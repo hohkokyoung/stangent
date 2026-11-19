@@ -10,5 +10,105 @@
  {
   "call": "checker",
   "costUsd": 0.624557
+ },
+ {
+  "call": "side GATE-1 A",
+  "costUsd": 0.078666
+ },
+ {
+  "call": "side GATE-1 B",
+  "costUsd": 0.067419
+ },
+ {
+  "call": "side GATE-2 A",
+  "costUsd": 0.050989
+ },
+ {
+  "call": "side GATE-2 B",
+  "costUsd": 0.046669
+ },
+ {
+  "call": "side GATE-3 A",
+  "costUsd": 0.050854
+ },
+ {
+  "call": "side GATE-3 B",
+  "costUsd": 0.044146
+ },
+ {
+  "call": "side GATE-4 A",
+  "costUsd": 0.036011
+ },
+ {
+  "call": "side GATE-4 B",
+  "costUsd": 0.049883
+ },
+ {
+  "call": "side GATE-5 A",
+  "costUsd": 0.050362
+ },
+ {
+  "call": "side GATE-5 B",
+  "costUsd": 0.060782
+ },
+ {
+  "call": "side GATE-6 A",
+  "costUsd": 0.060475
+ },
+ {
+  "call": "side GATE-6 B",
+  "costUsd": 0.05289
+ },
+ {
+  "call": "side GATE-7 A",
+  "costUsd": 0.056214
+ },
+ {
+  "call": "side GATE-7 B",
+  "costUsd": 0.031512
+ },
+ {
+  "call": "side GATE-8 A",
+  "costUsd": 0.043952
+ },
+ {
+  "call": "side GATE-8 B",
+  "costUsd": 0.03811
+ },
+ {
+  "call": "side GATE-9 A",
+  "costUsd": 0.047223
+ },
+ {
+  "call": "side GATE-9 B",
+  "costUsd": 0.045052
+ },
+ {
+  "call": "side GATE-10 A",
+  "costUsd": 0.038717
+ },
+ {
+  "call": "side GATE-10 B",
+  "costUsd": 0.033699
+ },
+ {
+  "call": "side GATE-11 A",
+  "costUsd": 0.044126
+ },
+ {
+  "call": "side GATE-11 B",
+  "costUsd": 0.045725
+ },
+ {
+  "call": "side GATE-12 A",
+  "costUsd": 0.053758
+ },
+ {
+  "call": "side GATE-12 B",
+  "costUsd": 0.046292
+ },
+ {
+  "call": "grader",
+  "costUsd": 0.293113
  }
 ]

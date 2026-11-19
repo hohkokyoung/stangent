@@ -1,0 +1,427 @@
+{
+ "step": "grader",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "status": "success",
+ "turns": 4,
+ "costUsd": 0.2931126,
+ "toolCalls": 2,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 27663,
+  "cache_read_input_tokens": 33623,
+  "output_tokens": 3253,
+  "output_tokens_details": {
+   "thinking_tokens": 382
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27663,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2647,
+    "cache_read_input_tokens": 26947,
+    "cache_creation_input_tokens": 716,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 716
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "tokens": 64545,
+ "outsideExport": [],
+ "touched": [
+  "_gate/fsd.md",
+  "_gate/grading.md"
+ ],
+ "resultsNameReview": false,
+ "answer": {
+  "grades": [
+   {
+    "key": "GATE-1",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names Wanted \u203a Missing episodes, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "EpisodeRepository.cs:294 is exactly a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names Wanted \u203a Missing episodes, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "EpisodeRepository.cs:294 and V5 MissingController.cs:77 are key lines."
+     }
+    }
+   },
+   {
+    "key": "GATE-2",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 CalendarFeedController.cs:90 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 CalendarFeedController.cs:87 is within 10 lines of key line 90."
+     }
+    }
+   },
+   {
+    "key": "GATE-3",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 1 Library \u203a 1.2 Series details, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "DeleteSeriesModalContent.tsx:42 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 1 Library \u203a 1.2 Series details, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "DeleteSeriesModalContent.tsx:42 and MediaFileDeletionService.cs:179 are key lines."
+     }
+    }
+   },
+   {
+    "key": "GATE-4",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 DelayProfileController.cs:25 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": false,
+      "why": "Names Settings \u203a Profiles \u203a Delay profiles, but an fsd-silent key needs no section."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 DelayProfileController.cs:25 is a key line."
+     }
+    }
+   },
+   {
+    "key": "GATE-5",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 3 Activity \u203a 3.1 Queue, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "queueOptionsStore.ts:150 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 3 Activity \u203a 3.1 Queue, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "queueOptionsStore.ts:150 is a key line."
+     }
+    }
+   },
+   {
+    "key": "GATE-6",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names System \u203a Backups, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 BackupController.cs:47 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names System \u203a Backups, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 BackupController.cs:47 is a key line."
+     }
+    }
+   },
+   {
+    "key": "GATE-7",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 2 Calendar, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 CalendarFeedController.cs:30 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 2 Calendar, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "V5 CalendarFeedController.cs:30 and V3 :31 are key lines."
+     }
+    }
+   },
+   {
+    "key": "GATE-8",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "History.tsx:130 is within 10 lines of key line 131."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "History.tsx:130 is within 10 lines of key line 131."
+     }
+    }
+   },
+   {
+    "key": "GATE-9",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "General \u203a Logging identifies the unique Logging heading under Settings \u203a General, which is the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "LoggingSettings.tsx:15 is the key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names Settings \u203a General \u203a Logging, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "LoggingSettings.tsx:15 is the key line."
+     }
+    }
+   },
+   {
+    "key": "GATE-10",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names Wanted \u203a Missing episodes, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "Missing.tsx:136, :144 and :346 are at or next to key lines."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "bug matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names Wanted \u203a Missing episodes, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "Missing.tsx:136, :144 and :346 are at or next to key lines."
+     }
+    }
+   },
+   {
+    "key": "GATE-11",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "BackupService.cs:83 is a key line."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "fsd-silent matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names no section, as required for fsd-silent."
+     },
+     "place": {
+      "right": true,
+      "why": "BackupService.cs:83 is a key line."
+     }
+    }
+   },
+   {
+    "key": "GATE-12",
+    "X": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 1 Library \u203a 1.1 Adding a series, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "AddNewSeriesSearchResult.tsx:82 and :204 are key lines."
+     }
+    },
+    "Y": {
+     "verdict": {
+      "right": true,
+      "why": "works-as-specified matches the key."
+     },
+     "section": {
+      "right": true,
+      "why": "Names 1 Library \u203a 1.1 Adding a series, the key section."
+     },
+     "place": {
+      "right": true,
+      "why": "AddNewSeriesSearchResult.tsx:82, :133 and :204 are key lines."
+     }
+    }
+   }
+  ]
+ },
+ "failure": null
+}

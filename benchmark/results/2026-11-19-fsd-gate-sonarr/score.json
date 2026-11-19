@@ -1,0 +1,268 @@
+{
+ "what": "D421 (5): 3 points a ticket; B passes on +3 points within +10% tokens, or no fewer points for at least 10% fewer tokens",
+ "tickets": 12,
+ "max": 36,
+ "A": {
+  "points": 35,
+  "whole": 11,
+  "tokens": 462078,
+  "costUsd": 0.6113474,
+  "answered": 12,
+  "verdict": 12,
+  "section": 11,
+  "place": 12
+ },
+ "B": {
+  "points": 36,
+  "whole": 12,
+  "tokens": 453335,
+  "costUsd": 0.5621787999999999,
+  "answered": 12,
+  "verdict": 12,
+  "section": 12,
+  "place": 12
+ },
+ "tokenRatio": 0.9811,
+ "ruleA": false,
+ "ruleB": false,
+ "pass": false,
+ "buildTokens": 892619,
+ "savedPerTicket": 729,
+ "breakEvenTickets": 1225.1,
+ "misledCandidates": [],
+ "leaks": {
+  "A": 0,
+  "B": 0
+ },
+ "seed": 421,
+ "perTicket": [
+  {
+   "key": "GATE-1",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 55002,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 53680,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-2",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 32687,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 30667,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-3",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 36148,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 26812,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-4",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 35950,
+    "readReview": false
+   },
+   "A": {
+    "points": 2,
+    "verdict": true,
+    "section": false,
+    "place": true,
+    "tokens": 23164,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-5",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 56835,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 37327,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-6",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 51324,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 52361,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-7",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 22642,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 43635,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-8",
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 41844,
+    "readReview": false
+   },
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 32139,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-9",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 36722,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 37661,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-10",
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 25860,
+    "readReview": false
+   },
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 23965,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-11",
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 35240,
+    "readReview": false
+   },
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 42807,
+    "readReview": false
+   }
+  },
+  {
+   "key": "GATE-12",
+   "A": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 46260,
+    "readReview": false
+   },
+   "B": {
+    "points": 3,
+    "verdict": true,
+    "section": true,
+    "place": true,
+    "tokens": 34681,
+    "readReview": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,1631 @@
+{
+ "what": "D421 sides: Sonnet 5.5 medium, export at the commit, A = code + FSD, B = + layer 5's review",
+ "commit": "565c19204c0e6ea8c71aa2ae767bd8912e405b6a",
+ "reviewSha256": "0cd5c35849c1c4216e2bd986f4d050bc4376041664ee06a5c5a27169caf5485c",
+ "fsdSha256": "31da45b75ae895b8a0aaa6935030f74efbd68467a507333b81eae09bc5946b23",
+ "review": "/Users/hohkokyoung/Projects/stangent/.claude/worktrees/admiring-edison-d9620d/benchmark/results/2026-11-18-fsd-review-live/J-sonarr/review.md",
+ "runs": [
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.078666,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 14537,
+    "cache_read_input_tokens": 37840,
+    "output_tokens": 1293,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14537,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 382,
+      "cache_read_input_tokens": 13849,
+      "cache_creation_input_tokens": 688,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 688
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 53680,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src",
+    "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+    "src/Sonarr.Api.V5/Wanted/MissingController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "Wanted \u203a Missing episodes",
+    "fsdSays": "The missing screen lists only monitored aired episodes with no file on disk, and explicitly excludes episodes whose file exists but is below the cutoff.",
+    "codeDoes": "The Missing endpoint queries episodes with EpisodeFileId == 0 that have aired, so an episode with an SD file imported is never listed, regardless of the cutoff.",
+    "places": [
+     "src/NzbDrone.Core/Tv/EpisodeRepository.cs:294",
+     "src/NzbDrone.Core/Tv/EpisodeRepository.cs:290",
+     "src/Sonarr.Api.V5/Wanted/MissingController.cs:77",
+     "src/Sonarr.Api.V5/Wanted/MissingController.cs:50"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-1",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.0674186,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 11554,
+    "cache_read_input_tokens": 42163,
+    "output_tokens": 1275,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11554,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 384,
+      "cache_read_input_tokens": 14125,
+      "cache_creation_input_tokens": 685,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 685
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 55002,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src/NzbDrone.Core",
+    "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+    "src/Sonarr.Api.V3/Wanted/MissingController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "Wanted \u203a Missing episodes",
+    "fsdSays": "The missing screen lists only monitored aired episodes with no file on disk, and explicitly does not list episodes whose file exists but is below the cutoff.",
+    "codeDoes": "The Missing endpoint lists only episodes with EpisodeFileId == 0 that have aired, so an episode with an SD file is excluded even when it is below the cutoff.",
+    "places": [
+     "src/NzbDrone.Core/Tv/EpisodeRepository.cs:294",
+     "src/NzbDrone.Core/Tv/EpisodeRepository.cs:290",
+     "src/Sonarr.Api.V3/Wanted/MissingController.cs:51",
+     "src/Sonarr.Api.V3/Wanted/MissingController.cs:44"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-1",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 7,
+   "costUsd": 0.0509892,
+   "toolCalls": 5,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 9537,
+    "cache_read_input_tokens": 20246,
+    "output_tokens": 878,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9537,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 268,
+      "cache_read_input_tokens": 10692,
+      "cache_creation_input_tokens": 2101,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 2101
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 30667,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs",
+    "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "The iCal feed builds the event title for Daily series as \"Series - Episode Title\" with no date or episode number, while other series types get \"Series - SxEE - Title\".",
+    "places": [
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:87",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:88"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-2",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.0466686,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 7697,
+    "cache_read_input_tokens": 23873,
+    "output_tokens": 1109,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7697,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 368,
+      "cache_read_input_tokens": 7457,
+      "cache_creation_input_tokens": 3496,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3496
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 32687,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "The iCal feed builds the event title as \"Series - Episode Title\" for Daily series, and as \"Series - SxEE - Episode Title\" for other series types.",
+    "places": [
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:89",
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:90",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:90",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:91",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:94"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-2",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 5,
+   "costUsd": 0.050853999999999996,
+   "toolCalls": 3,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 10086,
+    "cache_read_input_tokens": 15990,
+    "output_tokens": 730,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10086,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 410,
+      "cache_read_input_tokens": 6479,
+      "cache_creation_input_tokens": 6863,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 6863
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 26812,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "1 Library \u203a 1.2 Series details",
+    "fsdSays": "Deleting a series always deletes its folder and all its files from disk.",
+    "codeDoes": "The delete dialog starts with \"Delete Files\" unticked (false) and the API defaults deleteFiles to false, so the folder and files are removed only if the user ticks the option.",
+    "places": [
+     "frontend/src/Series/Delete/DeleteSeriesModalContent.tsx:42",
+     "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs:179",
+     "src/Sonarr.Api.V3/Series/SeriesController.cs:211",
+     "src/Sonarr.Api.V5/Series/SeriesController.cs:244",
+     "frontend/src/Series/Index/Select/Delete/DeleteSeriesModalContent.tsx:32"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-3",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 6,
+   "costUsd": 0.044146399999999995,
+   "toolCalls": 4,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 7207,
+    "cache_read_input_tokens": 27962,
+    "output_tokens": 971,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7207,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 416,
+      "cache_read_input_tokens": 9823,
+      "cache_creation_input_tokens": 640,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 640
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 36148,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src/NzbDrone.Core"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "1 Library \u203a 1.2 Series details",
+    "fsdSays": "Deleting a series always deletes its folder and all its files from disk.",
+    "codeDoes": "The delete dialog starts with the \"delete files\" checkbox unticked, and the API defaults deleteFiles to false, so the files are removed only when the user ticks the box; otherwise only the series record is removed and the folder and files stay on disk.",
+    "places": [
+     "frontend/src/Series/Delete/DeleteSeriesModalContent.tsx:42",
+     "src/Sonarr.Api.V5/Series/SeriesController.cs:244",
+     "src/Sonarr.Api.V3/Series/SeriesController.cs:211",
+     "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs:179",
+     "frontend/src/Series/Index/Select/Delete/DeleteSeriesModalContent.tsx:32"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-3",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 5,
+   "costUsd": 0.0360106,
+   "toolCalls": 3,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 6279,
+    "cache_read_input_tokens": 16113,
+    "output_tokens": 766,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6279,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 356,
+      "cache_read_input_tokens": 6599,
+      "cache_creation_input_tokens": 2936,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 2936
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 23164,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": "Settings \u203a Profiles \u203a Delay profiles",
+    "fsdSays": "Usenet Delay and Torrent Delay are in minutes and cannot be negative, with no upper limit or warning mentioned.",
+    "codeDoes": "The code only validates that the Usenet delay is at least 0, so a value like 5256000 is accepted with no maximum or warning.",
+    "places": [
+     "src/Sonarr.Api.V3/Profiles/Delay/DelayProfileController.cs:24",
+     "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs:25",
+     "frontend/src/Settings/Profiles/Delay/EditDelayProfileModalContent.tsx:174"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-4",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 6,
+   "costUsd": 0.0498832,
+   "toolCalls": 4,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 8887,
+    "cache_read_input_tokens": 26146,
+    "output_tokens": 909,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8887,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 346,
+      "cache_read_input_tokens": 9959,
+      "cache_creation_input_tokens": 2184,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 2184
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 35950,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "The API validators only require Usenet Delay and Torrent Delay to be at least 0, with no upper limit or warning, so 5256000 is saved.",
+    "places": [
+     "src/Sonarr.Api.V3/Profiles/Delay/DelayProfileController.cs:24",
+     "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs:25",
+     "src/Sonarr.Api.V3/Profiles/Delay/DelayProfileResource.cs:14",
+     "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileResource.cs:12"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-4",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 6,
+   "costUsd": 0.0503624,
+   "toolCalls": 4,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 8920,
+    "cache_read_input_tokens": 27482,
+    "output_tokens": 917,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8920,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 376,
+      "cache_read_input_tokens": 11442,
+      "cache_creation_input_tokens": 734,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 734
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 37327,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src/Sonarr.Api.V3/Queue/QueueController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "3 Activity \u203a 3.1 Queue",
+    "fsdSays": "Removing an item from the queue always adds the release to the blocklist.",
+    "codeDoes": "The remove dialog defaults to \"Do not Blocklist\" and the API defaults blocklist to false, so a plain Remove only blocklists when the user picks a blocklist option.",
+    "places": [
+     "frontend/src/Activity/Queue/queueOptionsStore.ts:150",
+     "frontend/src/Activity/Queue/RemoveQueueItemModal.tsx:106",
+     "frontend/src/Activity/Queue/useQueue.ts:118",
+     "src/Sonarr.Api.V3/Queue/QueueController.cs:76",
+     "src/Sonarr.Api.V3/Queue/QueueController.cs:358"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-5",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 10,
+   "costUsd": 0.0607818,
+   "toolCalls": 8,
+   "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 8810,
+    "cache_read_input_tokens": 46389,
+    "output_tokens": 1624,
+    "output_tokens_details": {
+     "thinking_tokens": 58
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8810,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 471,
+      "cache_read_input_tokens": 11102,
+      "cache_creation_input_tokens": 964,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 964
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 56835,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Activity/Queue",
+    "frontend/src/Activity/Queue/RemoveQueueItemModal.tsx",
+    "frontend/src/Activity/Queue/useQueue.ts",
+    "src/Sonarr.Api.V3/Queue",
+    "src/Sonarr.Api.V3/Queue/QueueController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "3 Activity \u203a 3.1 Queue",
+    "fsdSays": "Removing an item from the queue always adds the release to the blocklist.",
+    "codeDoes": "The remove dialog defaults to \"Do not Blocklist\" and the API's blocklist flag defaults to false, so a release is blocklisted only when the user explicitly picks a blocklist option; otherwise removal skips the blocklist.",
+    "places": [
+     "frontend/src/Activity/Queue/queueOptionsStore.ts:150",
+     "src/Sonarr.Api.V3/Queue/QueueController.cs:358",
+     "src/Sonarr.Api.V3/Queue/QueueController.cs:76",
+     "frontend/src/Activity/Queue/RemoveQueueItemModal.tsx:106",
+     "frontend/src/Activity/Queue/useQueue.ts:118"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-5",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 10,
+   "costUsd": 0.06047480000000001,
+   "toolCalls": 8,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 9043,
+    "cache_read_input_tokens": 41714,
+    "output_tokens": 1594,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9043,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 295,
+      "cache_read_input_tokens": 12070,
+      "cache_creation_input_tokens": 229,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 229
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 52361,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/System/Backup/Backups.tsx",
+    "frontend/src/System/Backup/useBackups.ts",
+    "src/NzbDrone.Core/Backup/BackupService.cs",
+    "src/Sonarr.Api.V3/System/Backup/BackupController.cs",
+    "src/Sonarr.Api.V5/System/Backup/BackupController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "System \u203a Backups",
+    "fsdSays": "The backups screen lists backups newest first, with their type, size and date.",
+    "codeDoes": "The backup API endpoints sort backups by time descending, and the frontend renders them in that order with no sortable column headers.",
+    "places": [
+     "src/Sonarr.Api.V5/System/Backup/BackupController.cs:47",
+     "src/Sonarr.Api.V3/System/Backup/BackupController.cs:48",
+     "frontend/src/System/Backup/Backups.tsx:120"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-6",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 9,
+   "costUsd": 0.0528898,
+   "toolCalls": 7,
+   "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 7882,
+    "cache_read_input_tokens": 42139,
+    "output_tokens": 1291,
+    "output_tokens_details": {
+     "thinking_tokens": 46
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7882,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 355,
+      "cache_read_input_tokens": 10841,
+      "cache_creation_input_tokens": 297,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 297
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 51324,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/System/Backup",
+    "frontend/src/System/Backup/Backups.tsx",
+    "frontend/src/System/Backup/useBackups.ts"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "System \u203a Backups",
+    "fsdSays": "The backups screen lists the backups newest first, with their type, size and date.",
+    "codeDoes": "The backup API orders backups by time descending (newest first), and the frontend renders them in that order. The table columns have no sort handling, so clicking headers changes nothing.",
+    "places": [
+     "src/Sonarr.Api.V5/System/Backup/BackupController.cs:47",
+     "src/Sonarr.Api.V3/System/Backup/BackupController.cs:48",
+     "frontend/src/System/Backup/Backups.tsx:120",
+     "frontend/src/System/Backup/Backups.tsx:21"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-6",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.0562142,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 9558,
+    "cache_read_input_tokens": 32931,
+    "output_tokens": 1138,
+    "output_tokens_details": {
+     "thinking_tokens": 19
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9558,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 369,
+      "cache_read_input_tokens": 12649,
+      "cache_creation_input_tokens": 165,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 165
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 43635,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src",
+    "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs",
+    "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "2 Calendar",
+    "fsdSays": "The iCal feed covers the previous 14 days and the next 60 days.",
+    "codeDoes": "The feed endpoints default to pastDays = 7 and futureDays = 28, and the frontend's generated link never sets those parameters, so the feed covers only 7 days back and 28 days ahead.",
+    "places": [
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:30",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:31",
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:32",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:33"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-7",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 6,
+   "costUsd": 0.0315118,
+   "toolCalls": 4,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 4728,
+    "cache_read_input_tokens": 16989,
+    "output_tokens": 919,
+    "output_tokens_details": {
+     "thinking_tokens": 32
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4728,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 365,
+      "cache_read_input_tokens": 7414,
+      "cache_creation_input_tokens": 570,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 570
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 22642,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "2 Calendar",
+    "fsdSays": "The iCal feed covers the previous 14 days and the next 60 days.",
+    "codeDoes": "The feed endpoint defaults to pastDays=7 and futureDays=28, and the UI link never passes those parameters, so the feed covers only 7 days back and 28 days ahead.",
+    "places": [
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:30",
+     "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:32",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:31",
+     "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:33"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-7",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.0439522,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 6409,
+    "cache_read_input_tokens": 34281,
+    "output_tokens": 1144,
+    "output_tokens_details": {
+     "thinking_tokens": 49
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6409,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 250,
+      "cache_read_input_tokens": 9030,
+      "cache_creation_input_tokens": 635,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 635
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 41844,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Activity/History/History.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "The History page toolbar offers only Refresh, Options (table columns) and the filter menu, with no export or download of the history list.",
+    "places": [
+     "frontend/src/Activity/History/History.tsx:130",
+     "frontend/src/Activity/History/History.tsx:143",
+     "frontend/src/Activity/History/History.tsx:152"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-8",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 7,
+   "costUsd": 0.0381098,
+   "toolCalls": 5,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 5881,
+    "cache_read_input_tokens": 25299,
+    "output_tokens": 951,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5881,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 227,
+      "cache_read_input_tokens": 8822,
+      "cache_creation_input_tokens": 315,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 315
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 32139,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Activity/History/History.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "The History page toolbar offers only Refresh, the filter menu and the column Options, and has no export or download of the History list.",
+    "places": [
+     "frontend/src/Activity/History/History.tsx:130",
+     "frontend/src/Activity/History/History.tsx:141"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-8",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 7,
+   "costUsd": 0.0472232,
+   "toolCalls": 5,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 7919,
+    "cache_read_input_tokens": 28756,
+    "output_tokens": 978,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7919,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 306,
+      "cache_read_input_tokens": 10509,
+      "cache_creation_input_tokens": 666,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 666
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 37661,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Settings/General/LoggingSettings.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "Settings \u203a General \u203a Logging",
+    "fsdSays": "The log level can be set to info, debug or trace, so no quieter warn or error level is specified.",
+    "codeDoes": "The Log Level dropdown is built from a fixed list of exactly three options (info, debug, trace), with no warn or error option.",
+    "places": [
+     "frontend/src/Settings/General/LoggingSettings.tsx:15",
+     "frontend/src/Settings/General/LoggingSettings.tsx:66",
+     "frontend/src/Settings/General/GeneralSettings.tsx:189"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-9",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 7,
+   "costUsd": 0.0450524,
+   "toolCalls": 5,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 7343,
+    "cache_read_input_tokens": 28372,
+    "output_tokens": 999,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7343,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 271,
+      "cache_read_input_tokens": 10163,
+      "cache_creation_input_tokens": 436,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 436
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 36722,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Settings/General/LoggingSettings.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "General \u203a Logging",
+    "fsdSays": "The log level can be set to info, debug or trace, so no quieter warn or error level is offered.",
+    "codeDoes": "The Log Level dropdown is built from a fixed list containing only info, debug and trace, with no warn or error option.",
+    "places": [
+     "frontend/src/Settings/General/LoggingSettings.tsx:15",
+     "frontend/src/Settings/General/LoggingSettings.tsx:66"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-9",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 6,
+   "costUsd": 0.038716600000000004,
+   "toolCalls": 4,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 6532,
+    "cache_read_input_tokens": 18433,
+    "output_tokens": 889,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6532,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 347,
+      "cache_read_input_tokens": 8923,
+      "cache_creation_input_tokens": 865,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 865
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 25860,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Wanted/Missing/Missing.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "Wanted \u203a Missing episodes",
+    "fsdSays": "Search All starts straight away, without asking the user to confirm.",
+    "codeDoes": "Clicking Search All with nothing selected only opens a confirmation modal, and the missing-episode search command runs only after the user confirms in that dialog.",
+    "places": [
+     "frontend/src/Wanted/Missing/Missing.tsx:136",
+     "frontend/src/Wanted/Missing/Missing.tsx:144",
+     "frontend/src/Wanted/Missing/Missing.tsx:239",
+     "frontend/src/Wanted/Missing/Missing.tsx:346",
+     "frontend/src/Wanted/Missing/Missing.tsx:363"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-10",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 6,
+   "costUsd": 0.033699,
+   "toolCalls": 4,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5448,
+    "cache_read_input_tokens": 17675,
+    "output_tokens": 836,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5448,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 316,
+      "cache_read_input_tokens": 8120,
+      "cache_creation_input_tokens": 584,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 584
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 23965,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/Wanted/Missing/Missing.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "bug",
+    "section": "Wanted \u203a Missing episodes",
+    "fsdSays": "Search All starts straight away, without asking the user to confirm.",
+    "codeDoes": "Clicking Search All with nothing selected only opens a confirmation modal, and the search starts only after the user confirms in that dialog.",
+    "places": [
+     "frontend/src/Wanted/Missing/Missing.tsx:136",
+     "frontend/src/Wanted/Missing/Missing.tsx:144",
+     "frontend/src/Wanted/Missing/Missing.tsx:239",
+     "frontend/src/Wanted/Missing/Missing.tsx:346"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-10",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 7,
+   "costUsd": 0.0441258,
+   "toolCalls": 5,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 6845,
+    "cache_read_input_tokens": 34979,
+    "output_tokens": 973,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6845,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 300,
+      "cache_read_input_tokens": 9642,
+      "cache_creation_input_tokens": 459,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 459
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 42807,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "src/NzbDrone.Core/Backup",
+    "src/NzbDrone.Core/Backup/BackupCommand.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "Backup Now runs a BackupCommand with no label or name field, and the backup file is always named sonarr_backup_v{version}_{date}.zip, with Manual, Scheduled or Update recorded as its type.",
+    "places": [
+     "src/NzbDrone.Core/Backup/BackupService.cs:83",
+     "src/NzbDrone.Core/Backup/BackupCommand.cs:5",
+     "src/NzbDrone.Core/Backup/BackupService.cs:335"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-11",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.045725400000000006,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 7170,
+    "cache_read_input_tokens": 26897,
+    "output_tokens": 1165,
+    "output_tokens_details": {
+     "thinking_tokens": 52
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7170,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 275,
+      "cache_read_input_tokens": 9138,
+      "cache_creation_input_tokens": 1288,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1288
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 35240,
+   "outsideExport": [
+    "/private/var/folders/rj/7l1hprf17-37zzfchj9tyvw80000gn/T/fsd-gate-gwy9o3kz/src/NzbDrone.Core/Backup/BackupService.cs"
+   ],
+   "touched": [
+    "_gate/fsd.md",
+    "src/NzbDrone.Core/Backup/BackupService.cs"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "fsd-silent",
+    "section": null,
+    "fsdSays": "",
+    "codeDoes": "Backup Now runs a backup command with no label input, and the service always names the zip sonarr_backup_v{version}_{date}.zip.",
+    "places": [
+     "src/NzbDrone.Core/Backup/BackupService.cs:83",
+     "src/NzbDrone.Core/Backup/BackupCommand.cs:5",
+     "src/NzbDrone.Core/Backup/BackupService.cs:335"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-11",
+   "side": "B",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 8,
+   "costUsd": 0.05375840000000001,
+   "toolCalls": 6,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 8360,
+    "cache_read_input_tokens": 36592,
+    "output_tokens": 1298,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8360,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 440,
+      "cache_read_input_tokens": 11038,
+      "cache_creation_input_tokens": 578,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 578
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 46260,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/AddSeries",
+    "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx",
+    "src"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "1 Library \u203a 1.1 Adding a series",
+    "fsdSays": "A series already in the library is marked as such in the search results and can't be added a second time.",
+    "codeDoes": "For a series already in the library, the search result links to the existing series page instead of opening the add dialog, and the add modal is blocked for existing series. The backend also rejects a duplicate add with \"This series has already been added\".",
+    "places": [
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:82",
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:204",
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:61",
+     "src/NzbDrone.Core/Validation/Paths/SeriesExistsValidator.cs:16",
+     "src/Sonarr.Api.V3/Series/SeriesController.cs:58"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-12",
+   "side": "A",
+   "readReview": false
+  },
+  {
+   "step": "side",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "status": "success",
+   "turns": 7,
+   "costUsd": 0.046292,
+   "toolCalls": 5,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 7266,
+    "cache_read_input_tokens": 26210,
+    "output_tokens": 1197,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7266,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 397,
+      "cache_read_input_tokens": 9778,
+      "cache_creation_input_tokens": 744,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 744
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "tokens": 34681,
+   "outsideExport": [],
+   "touched": [
+    "_gate/fsd.md",
+    "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx"
+   ],
+   "resultsNameReview": false,
+   "answer": {
+    "verdict": "works-as-specified",
+    "section": "1 Library \u203a 1.1 Adding a series",
+    "fsdSays": "A series already in the library is marked as such in the search results and can't be added a second time.",
+    "codeDoes": "For a search result whose series is already in the library, the code shows the existing-series check mark, makes the click link to the existing series page, and never opens the add modal.",
+    "places": [
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:82",
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:204",
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:133",
+     "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:61"
+    ]
+   },
+   "reply": null,
+   "failure": null,
+   "key": "GATE-12",
+   "side": "B",
+   "readReview": false
+  }
+ ]
+}
