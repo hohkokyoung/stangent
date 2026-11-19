@@ -1,0 +1,64 @@
+{
+ "tickets": [
+  {
+   "key": "GATE-1",
+   "title": "Episodes with a poor-quality file don't show up in Missing",
+   "body": "### What happens\nI have several episodes that I only have in SD, and my quality profile wants 1080p. None of them appear on the Wanted > Missing page, so I have no way to see them alongside the episodes I still need.\n\n### What I expected\nI expected Missing to also list episodes whose file isn't good enough yet, so I can search for better copies from the same place.\n\n### Steps\n1. Have a series with a quality profile whose cutoff is 1080p.\n2. Import an SD file for one of its aired, monitored episodes.\n3. Open Wanted > Missing.\n4. The episode isn't in the list."
+  },
+  {
+   "key": "GATE-2",
+   "title": "Calendar feed events for daily shows have no date or episode number in the title",
+   "body": "### What happens\nIn my phone's calendar (subscribed to the iCal link), events for my daily talk shows only say the show name and the episode title, e.g. \"Late Show - Guest Name\". Regular shows get \"Show - 3x05 - Title\".\n\n### What I expected\nI expected daily shows to also carry something identifying in the event title (the air date or an episode number), like the other shows do.\n\n### Steps\n1. Add a series and set its series type to Daily.\n2. Open Calendar > iCal link and subscribe to the feed in a calendar app.\n3. Look at an upcoming event for the daily show: the title is only \"Series - Episode Title\"."
+  },
+  {
+   "key": "GATE-3",
+   "title": "Deleting a series leaves its folder and files on disk",
+   "body": "### What happens\nI deleted a series from the library and clicked Delete without changing anything in the dialog. The series disappeared from Sonarr, but its folder and all the video files are still on my drive.\n\n### What I expected\nI expected deleting a series to remove its folder and files too, so I don't have to go and clean up the disk by hand.\n\n### Steps\n1. Open a series that has downloaded episodes.\n2. Click Delete.\n3. Leave the dialog as it opens and press Delete.\n4. Check the series' folder on disk: it is still there with all files."
+  },
+  {
+   "key": "GATE-4",
+   "title": "Delay profile accepts absurdly large delays",
+   "body": "### What happens\nI mistyped the Usenet delay as 5256000 minutes (meant 525) and the delay profile saved without complaint. Nothing got grabbed for that series for days until I noticed.\n\n### What I expected\nI expected some sensible upper limit or at least a warning when the delay is huge (years long).\n\n### Steps\n1. Go to Settings > Profiles and edit or add a delay profile.\n2. Enter 5256000 in Usenet Delay (or Torrent Delay).\n3. Save: it is accepted with no error or warning."
+  },
+  {
+   "key": "GATE-5",
+   "title": "Removing a download from the queue doesn't blocklist it",
+   "body": "### What happens\nI removed a bad release from the queue. The remove dialog has a blocklist dropdown that starts on \"Do not Blocklist\", and since I just clicked Remove, the release wasn't blocklisted. Sonarr grabbed the exact same release again later.\n\n### What I expected\nI expected that removing something from the queue would always blocklist that release so it never gets picked again.\n\n### Steps\n1. Open Activity > Queue with at least one item downloading.\n2. Click the remove (X) button on an item.\n3. Press Remove without touching the dropdowns.\n4. Open Activity > Blocklist: the release isn't there."
+  },
+  {
+   "key": "GATE-6",
+   "title": "Backups list should be in date order, oldest first",
+   "body": "### What happens\nSystem > Backups shows the most recent backup at the top and the oldest at the bottom. Clicking the column headers doesn't change the order.\n\n### What I expected\nI expected the list to run oldest to newest, like a timeline, so I can read through them in order.\n\n### Steps\n1. Have a few backups (manual and scheduled).\n2. Open System > Backups.\n3. The newest backup is at the top."
+  },
+  {
+   "key": "GATE-7",
+   "title": "iCal feed only covers one week back and four weeks ahead",
+   "body": "### What happens\nThe calendar feed I subscribed to only contains episodes from the last 7 days and the next 28 days. Shows coming back in six weeks aren't in my calendar app yet.\n\n### What I expected\nI expected the feed to cover a bigger window: two weeks back and about two months ahead.\n\n### Steps\n1. Open Calendar and click the iCal link button.\n2. Copy the link (with or without any of the options ticked) and subscribe in a calendar app.\n3. Look for an episode airing 40 days from now: it isn't in the feed, while it shows in Sonarr's own calendar."
+  },
+  {
+   "key": "GATE-8",
+   "title": "No way to export the History list",
+   "body": "### What happens\nI want to keep a record of what was grabbed and imported last month, but the History page only has Refresh, Options and the filter menu. There's nothing to download the list.\n\n### What I expected\nI expected to be able to export the History list (e.g. as a CSV file) to keep or open in a spreadsheet.\n\n### Steps\n1. Open Activity > History.\n2. Look through the toolbar and the Options window.\n3. There is no export or download option."
+  },
+  {
+   "key": "GATE-9",
+   "title": "Can't set logging to only warnings and errors",
+   "body": "### What happens\nUnder Settings > General > Logging, the Log Level dropdown only offers Info, Debug and Trace. Info still writes a lot of lines I don't care about.\n\n### What I expected\nI expected a quieter level like \"Warn\" or \"Error\" so the log only has problems in it.\n\n### Steps\n1. Go to Settings > General.\n2. Open the Log Level dropdown in the Logging section.\n3. Only Info, Debug and Trace are offered."
+  },
+  {
+   "key": "GATE-10",
+   "title": "Search All on Missing pops up an extra confirmation",
+   "body": "### What happens\nOn Wanted > Missing, when I click Search All (nothing selected), a dialog pops up asking me to confirm searching for all missing episodes. Nothing happens until I click Search in that dialog.\n\n### What I expected\nI expected Search All to start the search right away when I click it, with no extra prompt.\n\n### Steps\n1. Open Wanted > Missing with some episodes listed.\n2. Make sure no rows are selected.\n3. Click Search All.\n4. A confirmation dialog appears instead of the search starting."
+  },
+  {
+   "key": "GATE-11",
+   "title": "Let me name a manual backup",
+   "body": "### What happens\nWhen I click Backup Now, the backup is created straight away with an automatic file name (sonarr_backup_v\u2026_date.zip). There is no way to add a label.\n\n### What I expected\nI expected to be able to give a manual backup a name or note, like \"before changing indexers\", so I can find it later.\n\n### Steps\n1. Open System > Backups.\n2. Click Backup Now.\n3. The new backup appears with a generated name; nothing asked for a label and it can't be renamed."
+  },
+  {
+   "key": "GATE-12",
+   "title": "Can't add the same show again for my 4K library",
+   "body": "### What happens\nI keep a separate root folder for 4K copies. When I search for a show I already have, the result has a check mark and clicking it just opens the existing series instead of the add options.\n\n### What I expected\nI expected to be able to add the same show a second time with a different root folder and quality profile.\n\n### Steps\n1. Have a series already in the library.\n2. Go to Add New and search for that series by name.\n3. Click the search result: it opens the existing series page; there's no way to add it again."
+  }
+ ]
+}

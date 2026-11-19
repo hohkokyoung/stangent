@@ -1,0 +1,14 @@
+[
+ {
+  "call": "smoke",
+  "costUsd": 0.002387
+ },
+ {
+  "call": "writer",
+  "costUsd": 1.571993
+ },
+ {
+  "call": "checker",
+  "costUsd": 0.624557
+ }
+]

@@ -1,0 +1,492 @@
+{
+ "version": 1,
+ "tickets": [
+  {
+   "key": "GATE-1",
+   "verdict": "works-as-specified",
+   "section": "Wanted \u203a Missing episodes",
+   "sectionAlso": [],
+   "fsdSays": "Episodes whose file exists but whose quality is below the cutoff are not listed here.",
+   "codeDoes": "The Missing endpoint only returns episodes with no file (EpisodeFileId == 0); episodes with a below-cutoff file are served by the separate cutoff-unmet query.",
+   "places": [
+    {
+     "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+     "line": 294,
+     "note": "Missing query filters on EpisodeFileId == 0"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/Wanted/MissingController.cs",
+     "line": 77,
+     "note": "Missing page uses EpisodesWithoutFiles"
+    },
+    {
+     "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+     "line": 323,
+     "note": "below-cutoff episodes (EpisodeFileId != 0) live in a separate cutoff-unmet query"
+    }
+   ],
+   "placeRule": "Code showing the Missing list is built only from episodes without a file, excluding episodes that have a file below cutoff.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "EpisodesWithoutFiles",
+     "found": "src/Sonarr.Api.V5/Wanted/MissingController.cs:77: var resource = pagingSpec.ApplyToPage(spec => _episodeService.EpisodesWithoutFiles(spec, includeSpecials, seriesTags), ...)"
+    },
+    {
+     "tool": "Read",
+     "path": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+     "found": "294: .Where<Episode>(f => f.EpisodeFileId == 0)"
+    },
+    {
+     "tool": "Read",
+     "path": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+     "found": "323: .Where<Episode>(e => e.EpisodeFileId != 0) (EpisodesWhereCutoffUnmetBuilder)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-2",
+   "verdict": "fsd-silent",
+   "section": null,
+   "sectionAlso": [],
+   "fsdSays": "",
+   "codeDoes": "For series of type Daily the iCal event summary is \"{series title} - {episode title}\", while other types get \"{series title} - {season}x{episode} - {episode title}\".",
+   "places": [
+    {
+     "file": "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs",
+     "line": 90,
+     "note": "Daily summary: series title - episode title"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs",
+     "line": 93,
+     "note": "Other types include SxEE"
+    },
+    {
+     "file": "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs",
+     "line": 91,
+     "note": "Same logic in v3 feed"
+    }
+   ],
+   "placeRule": "The iCal feed code that builds the event summary and omits season/episode number or date for daily series.",
+   "evidence": [
+    {
+     "tool": "Read",
+     "path": "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs",
+     "found": "89-90: case SeriesTypes.Daily: occurrence.Summary = $\"{series.Title} - {episode.Title}\";"
+    },
+    {
+     "tool": "Read",
+     "path": "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs",
+     "found": "93: occurrence.Summary = $\"{series.Title} - {episode.SeasonNumber}x{episode.EpisodeNumber:00} - {episode.Title}\";"
+    },
+    {
+     "tool": "Read",
+     "path": "_gate/fsd.md",
+     "found": "59-61: iCal feed covers window, can be limited to tags and premieres only; nothing about event titles"
+    }
+   ]
+  },
+  {
+   "key": "GATE-3",
+   "verdict": "bug",
+   "section": "1 Library \u203a 1.2 Series details",
+   "sectionAlso": [],
+   "fsdSays": "Deleting a series always deletes its folder and all its files from disk.",
+   "codeDoes": "The delete dialog has a 'Delete Series Folder / Delete Episode Files' checkbox that starts unticked, and the backend only removes files when deleteFiles is true (default false).",
+   "places": [
+    {
+     "file": "frontend/src/Series/Delete/DeleteSeriesModalContent.tsx",
+     "line": 42,
+     "note": "deleteFiles state defaults to false"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/Series/SeriesController.cs",
+     "line": 244,
+     "note": "DeleteSeries(int id, bool deleteFiles = false, ...)"
+    },
+    {
+     "file": "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs",
+     "line": 179,
+     "note": "files only deleted if message.DeleteFiles"
+    }
+   ],
+   "placeRule": "Code showing that deleting a series removes the folder/files only when an optional delete-files flag is set.",
+   "evidence": [
+    {
+     "tool": "Read",
+     "path": "frontend/src/Series/Delete/DeleteSeriesModalContent.tsx",
+     "found": "42: const [deleteFiles, setDeleteFiles] = useState(false);"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "bool deleteFiles",
+     "found": "src/Sonarr.Api.V5/Series/SeriesController.cs:244: public NoContent DeleteSeries(int id, bool deleteFiles = false, bool addImportListExclusion = false)"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "message.DeleteFiles",
+     "found": "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs:179: if (message.DeleteFiles)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-4",
+   "verdict": "fsd-silent",
+   "section": null,
+   "sectionAlso": [],
+   "fsdSays": "",
+   "codeDoes": "Usenet and Torrent delay are only validated to be >= 0; there is no upper limit in the validator or the number inputs.",
+   "places": [
+    {
+     "file": "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs",
+     "line": 25,
+     "note": "UsenetDelay GreaterThanOrEqualTo(0) only"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs",
+     "line": 26,
+     "note": "TorrentDelay GreaterThanOrEqualTo(0) only"
+    },
+    {
+     "file": "frontend/src/Settings/Profiles/Delay/EditDelayProfileModalContent.tsx",
+     "line": 176,
+     "note": "number input with no max"
+    }
+   ],
+   "placeRule": "The delay profile validation or input showing only a lower bound (no maximum) on the delay values.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "RuleFor|Delay (DelayProfileController.cs)",
+     "found": "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs:25: SharedValidator.RuleFor(d => d.UsenetDelay).GreaterThanOrEqualTo(0);"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "RuleFor|Delay (DelayProfileController.cs)",
+     "found": "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs:26: SharedValidator.RuleFor(d => d.TorrentDelay).GreaterThanOrEqualTo(0);"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "Delay (EditDelayProfileModalContent.tsx)",
+     "found": "frontend/src/Settings/Profiles/Delay/EditDelayProfileModalContent.tsx:176-180: <FormInput type={inputTypes.NUMBER} name=\"usenetDelay\" unit=\"minutes\" ...> (no max)"
+    },
+    {
+     "tool": "Read",
+     "path": "_gate/fsd.md",
+     "found": "132: Usenet Delay and Torrent Delay: in minutes; neither can be negative. (no upper limit stated)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-5",
+   "verdict": "bug",
+   "section": "3 Activity \u203a 3.1 Queue",
+   "sectionAlso": [],
+   "fsdSays": "Removing an item from the queue always adds the release to the blocklist.",
+   "codeDoes": "The remove dialog offers a blocklist choice (Do not Blocklist / Blocklist and Search / Blocklist Only) whose stored default is doNotBlocklist, and the API takes the blocklist method as a parameter.",
+   "places": [
+    {
+     "file": "frontend/src/Activity/Queue/queueOptionsStore.ts",
+     "line": 150,
+     "note": "default blocklistMethod: 'doNotBlocklist'"
+    },
+    {
+     "file": "frontend/src/Activity/Queue/RemoveQueueItemModal.tsx",
+     "line": 109,
+     "note": "'doNotBlocklist' option in the remove dialog"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/Queue/QueueController.cs",
+     "line": 71,
+     "note": "RemoveAction takes an optional blocklistMethod"
+    }
+   ],
+   "placeRule": "Code showing queue removal can proceed without blocklisting (a do-not-blocklist option or default).",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "blocklist (frontend/src/Activity/Queue)",
+     "found": "frontend/src/Activity/Queue/queueOptionsStore.ts:150: blocklistMethod: 'doNotBlocklist',"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "blocklist (frontend/src/Activity/Queue)",
+     "found": "frontend/src/Activity/Queue/RemoveQueueItemModal.tsx:109: key: 'doNotBlocklist',"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "public .*Remove(Action|Many)?\\(",
+     "found": "src/Sonarr.Api.V5/Queue/QueueController.cs:71: public Results<NoContent, NotFound> RemoveAction(int id, [FromQuery] QueueRemovalMethod? removalMethod, [FromQuery] QueueBlocklistMethod? blocklistMethod, ...)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-6",
+   "verdict": "works-as-specified",
+   "section": "System \u203a Backups",
+   "sectionAlso": [],
+   "fsdSays": "The backups screen lists the backups Sonarr has made, newest first, with their type, size and date.",
+   "codeDoes": "The backup API orders backups by time descending and the backups table renders them in that order with no sortable columns.",
+   "places": [
+    {
+     "file": "src/Sonarr.Api.V5/System/Backup/BackupController.cs",
+     "line": 47,
+     "note": ".OrderByDescending(b => b.Time)"
+    },
+    {
+     "file": "frontend/src/System/Backup/Backups.tsx",
+     "line": 118,
+     "note": "table renders items as returned; columns not sortable"
+    }
+   ],
+   "placeRule": "Code that orders the backup list newest first (descending by time).",
+   "evidence": [
+    {
+     "tool": "Read",
+     "path": "src/Sonarr.Api.V5/System/Backup/BackupController.cs",
+     "found": "47: .OrderByDescending(b => b.Time)"
+    },
+    {
+     "tool": "Read",
+     "path": "frontend/src/System/Backup/Backups.tsx",
+     "found": "21-47: columns type/name/size/time/actions without isSortable; 118: <Table columns={columns}>"
+    }
+   ]
+  },
+  {
+   "key": "GATE-7",
+   "verdict": "bug",
+   "section": "2 Calendar",
+   "sectionAlso": [],
+   "fsdSays": "Sonarr can share the calendar as an iCal feed, which covers the previous 14 days and the next 60 days.",
+   "codeDoes": "The feed defaults to pastDays = 7 and futureDays = 28, and the link built by the UI never passes other values.",
+   "places": [
+    {
+     "file": "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs",
+     "line": 30,
+     "note": "pastDays = 7, futureDays = 28 defaults"
+    },
+    {
+     "file": "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs",
+     "line": 31,
+     "note": "same defaults in v3 feed"
+    },
+    {
+     "file": "frontend/src/Calendar/iCal/CalendarLinkModalContent.tsx",
+     "line": 52,
+     "note": "feed URL built without pastDays/futureDays"
+    }
+   ],
+   "placeRule": "The iCal feed code setting its date window to 7 days back and 28 days ahead.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "pastDays|futureDays",
+     "found": "src/Sonarr.Api.V5/Calendar/CalendarFeedController.cs:30: public ... GetCalendarFeed(int pastDays = 7, int futureDays = 28, ...)"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "pastDays|futureDays",
+     "found": "src/Sonarr.Api.V3/Calendar/CalendarFeedController.cs:31: public IActionResult GetCalendarFeed(int pastDays = 7, int futureDays = 28, ...)"
+    },
+    {
+     "tool": "Read",
+     "path": "frontend/src/Calendar/iCal/CalendarLinkModalContent.tsx",
+     "found": "52: let icalUrl = `${window.location.host}${window.Sonarr.urlBase}/feed/v5/calendar/Sonarr.ics?`; (only unmonitored, premieresOnly, asAllDay, tags appended)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-8",
+   "verdict": "fsd-silent",
+   "section": null,
+   "sectionAlso": [],
+   "fsdSays": "",
+   "codeDoes": "The History page toolbar has only Refresh, Options and Filter, and the history API has no export endpoint.",
+   "places": [
+    {
+     "file": "frontend/src/Activity/History/History.tsx",
+     "line": 131,
+     "note": "toolbar: Refresh, Options (143), Filter (152); no export"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/History/HistoryController.cs",
+     "line": 65,
+     "note": "only GET listings and mark-failed (167); no export"
+    }
+   ],
+   "placeRule": "The History page toolbar or history API showing there is no export/download of the list.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "ToolbarItem|label=\\{translate (History.tsx)",
+     "found": "frontend/src/Activity/History/History.tsx:135: label={translate('Refresh')}; 147: label={translate('Options')}; 152: <ToolbarItem id=\"filter\" pinned={true}>"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "\\[(Http\\w+|Rest\\w+)",
+     "found": "src/Sonarr.Api.V5/History/HistoryController.cs:65 [HttpGet], 106 [HttpGet(\"since\")], 116 [HttpGet(\"series\")], 132 [HttpGet(\"season\")], 148 [HttpGet(\"episode\")], 167 [HttpPost(\"failed/{id:int}\")]"
+    },
+    {
+     "tool": "Read",
+     "path": "_gate/fsd.md",
+     "found": "79-87: History section covers filter, columns, grab details, undo; CSV export only mentioned for a series' episode list (45)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-9",
+   "verdict": "works-as-specified",
+   "section": "Settings \u203a General \u203a Logging",
+   "sectionAlso": [],
+   "fsdSays": "The log level can be set to info, debug or trace.",
+   "codeDoes": "The Log Level dropdown offers exactly info, debug and trace.",
+   "places": [
+    {
+     "file": "frontend/src/Settings/General/LoggingSettings.tsx",
+     "line": 15,
+     "note": "logLevelOptions: info, debug, trace"
+    }
+   ],
+   "placeRule": "The log level option list containing only info, debug and trace.",
+   "evidence": [
+    {
+     "tool": "Read",
+     "path": "frontend/src/Settings/General/LoggingSettings.tsx",
+     "found": "15-34: const logLevelOptions = [{ key: 'info' }, { key: 'debug' }, { key: 'trace' }]"
+    }
+   ]
+  },
+  {
+   "key": "GATE-10",
+   "verdict": "bug",
+   "section": "Wanted \u203a Missing episodes",
+   "sectionAlso": [],
+   "fsdSays": "Search All starts straight away, without asking the user to confirm.",
+   "codeDoes": "Clicking Search All opens a confirmation modal, and the missing-episode search command is only sent when the user confirms.",
+   "places": [
+    {
+     "file": "frontend/src/Wanted/Missing/Missing.tsx",
+     "line": 137,
+     "note": "handleSearchAllPress opens the confirm modal"
+    },
+    {
+     "file": "frontend/src/Wanted/Missing/Missing.tsx",
+     "line": 345,
+     "note": "ConfirmModal for searching all missing episodes"
+    },
+    {
+     "file": "frontend/src/Wanted/Missing/Missing.tsx",
+     "line": 144,
+     "note": "search command only executed on confirm"
+    }
+   ],
+   "placeRule": "The Missing page code that shows a confirmation before running Search All.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "SearchAll|isConfirmSearchAll|ConfirmModal",
+     "found": "frontend/src/Wanted/Missing/Missing.tsx:137: setIsConfirmSearchAllModalOpen(true);"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "SearchAll|isConfirmSearchAll|ConfirmModal",
+     "found": "frontend/src/Wanted/Missing/Missing.tsx:345: <ConfirmModal"
+    },
+    {
+     "tool": "Read",
+     "path": "frontend/src/Wanted/Missing/Missing.tsx",
+     "found": "144-147: const handleSearchAllMissingConfirmed = useCallback(() => { executeCommand(toWantedSearchCommandBody(CommandNames.MissingEpisodeSearch, ..."
+    }
+   ]
+  },
+  {
+   "key": "GATE-11",
+   "verdict": "fsd-silent",
+   "section": null,
+   "sectionAlso": [],
+   "fsdSays": "",
+   "codeDoes": "Backup Now sends a Backup command with no name, and the backup file is always named sonarr_backup_v{version}_{timestamp}.zip.",
+   "places": [
+    {
+     "file": "src/NzbDrone.Core/Backup/BackupService.cs",
+     "line": 83,
+     "note": "fixed generated backup file name"
+    },
+    {
+     "file": "frontend/src/System/Backup/Backups.tsx",
+     "line": 62,
+     "note": "Backup Now sends only the command name"
+    }
+   ],
+   "placeRule": "Code showing backup names are generated automatically with no user-supplied label.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "BackupFileName|\\.zip|_backup_",
+     "found": "src/NzbDrone.Core/Backup/BackupService.cs:83: var backupFilename = $\"sonarr_backup_v{BuildInfo.Version}_{dateNow:yyyy.MM.dd_HH.mm.ss}.zip\";"
+    },
+    {
+     "tool": "Read",
+     "path": "frontend/src/System/Backup/Backups.tsx",
+     "found": "61-65: const handleBackupPress = useCallback(() => { executeCommand({ name: CommandNames.Backup, }); }"
+    },
+    {
+     "tool": "Read",
+     "path": "_gate/fsd.md",
+     "found": "175: The user can take a backup now, restore from a backup in the list, or restore from a backup file they upload. (nothing about naming)"
+    }
+   ]
+  },
+  {
+   "key": "GATE-12",
+   "verdict": "works-as-specified",
+   "section": "1 Library \u203a 1.1 Adding a series",
+   "sectionAlso": [],
+   "fsdSays": "A series that is already in the library is marked as such in the search results and can't be added a second time.",
+   "codeDoes": "A search result for an existing series shows an 'already in your library' icon, links to the existing series instead of opening the add modal, and the API rejects a duplicate TVDB id.",
+   "places": [
+    {
+     "file": "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx",
+     "line": 82,
+     "note": "existing series links to its page instead of opening add"
+    },
+    {
+     "file": "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx",
+     "line": 133,
+     "note": "AlreadyInYourLibrary icon"
+    },
+    {
+     "file": "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx",
+     "line": 204,
+     "note": "add modal only opens when !isExistingSeries"
+    },
+    {
+     "file": "src/Sonarr.Api.V5/Series/SeriesController.cs",
+     "line": 115,
+     "note": "SeriesExistsValidator on POST"
+    }
+   ],
+   "placeRule": "Code that marks an existing series in search results or blocks adding a series already in the library.",
+   "evidence": [
+    {
+     "tool": "Grep",
+     "pattern": "isExistingSeries",
+     "found": "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:82: const linkProps = isExistingSeries ? { to: `/series/${titleSlug}` } : { onPress: handlePress };"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "isExistingSeries",
+     "found": "frontend/src/AddSeries/AddNewSeries/AddNewSeriesSearchResult.tsx:204: isOpen={isNewAddSeriesModalOpen && !isExistingSeries}"
+    },
+    {
+     "tool": "Grep",
+     "pattern": "SeriesExistsValidator|seriesExistsValidator",
+     "found": "src/Sonarr.Api.V5/Series/SeriesController.cs:115: PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(seriesExistsValidator);"
+    }
+   ]
+  }
+ ],
+ "dropped": []
+}

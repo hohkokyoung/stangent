@@ -97,6 +97,7 @@ if text.startswith("A bug report about"):
     has_review = "_gate/review.md" in text and os.path.exists(os.path.join(cwd, "_gate", "review.md"))
     tool("Read", file_path=os.path.join(cwd, "_gate", "fsd.md"))
     tool("Grep", pattern="x", path="src")
+    events.append({"type": "system", "subtype": "permission_denied", "message": "Permission to read /x has been denied."})
     if has_review:
         tool("Read", file_path=os.path.join(cwd, "_gate", "review.md"))
     n = int(re.search(r"Problem (\d+)", text).group(1))

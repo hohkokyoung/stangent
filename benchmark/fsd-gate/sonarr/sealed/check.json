@@ -1,0 +1,68 @@
+{
+ "tickets": [
+  {
+   "key": "GATE-1",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-2",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-3",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-4",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-5",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-6",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-7",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-8",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-9",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-10",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-11",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "key": "GATE-12",
+   "ok": true,
+   "problems": []
+  }
+ ],
+ "set": {
+  "ok": true,
+  "problems": []
+ }
+}

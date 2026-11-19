@@ -197,7 +197,8 @@ def call(step, clone, work, text, transcript, schema=None, writes=False):
     result = next((e for e in reversed(events) if e.get("type") == "result"), {})
     touched, calls, results_text = [], 0, []
     for e in events:
-        for c in (e.get("message") or {}).get("content") or []:
+        msg = e.get("message")  # a system event's message (e.g. permission_denied) is a plain string
+        for c in (msg.get("content") or [] if isinstance(msg, dict) else []):
             if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") != "StructuredOutput":
                 calls += 1
                 inp = c.get("input") or {}
