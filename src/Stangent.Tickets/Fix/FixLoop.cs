@@ -24,7 +24,7 @@ public static partial class FixLoop
     public const string RunSchema = "agent-run.v1.json";
     public const string RunSchemaV2 = "agent-run.v2.json";
     public static readonly string[] Contexts = ["files", "ticket", "bundle"];
-    public static readonly string[] CheckNames = ["plan", "files", "build", "tests", "test-reach"];
+    public static readonly string[] CheckNames = ["plan", "files", "style", "build", "tests", "test-reach"];
     /// <summary>How much of a check's output goes back to the fixer on its retry.</summary>
     const int RetryChars = 4000;
 
@@ -300,6 +300,8 @@ public static partial class FixLoop
             sb.Append($"How it failed on the unchanged code:\n\n````text\n{state["failedBefore"]}\n````\n\n");
         }
 
+        if (Skills.ProjectInstructions.Markdown(Skills.ProjectInstructions.Find(wtRoot), "your current folder") is { } own) sb.Append(own);
+
         var target = Target(paths, state);
         sb.Append("# Where you work\n\nYour current folder is the worktree: edit the repo's source there and nowhere else.\n\n");
         sb.Append("| what | command |\n|---|---|\n");
@@ -363,6 +365,8 @@ public static partial class FixLoop
         };
         denied.AddRange(ProofTests(state).Select(t => t.File).Distinct().Select(f => $"Edit({wt}/{f})"));
         denied.Add($"Edit({wt}/{StangentRepo.ConfigFile})");
+        // D430: the repo's own instructions and skills are the developers', read but never edited.
+        denied.AddRange(Skills.ProjectInstructions.Protected(Skills.ProjectInstructions.Find(WorktreeRoot(paths, state))).Select(p => $"Edit({wt}/{p})"));
         foreach (var c in state["copied"]!.AsArray().Select(c => (string)c!).Where(c => c != StangentRepo.ConfigFile))
         {
             denied.Add($"Edit({wt}/{c})");
@@ -494,6 +498,7 @@ public static partial class FixLoop
         checks.Add(c1);
         if (!c1.Failed) WritePlan(repo, paths, state, plan!, points.Select(p => (p.File, p.Id, reach.GetValueOrDefault(p.File) ?? [])).ToList());
         if (!c1.Failed) checks.Add(CheckFiles(paths, state, plan!, reach));
+        if (!checks[^1].Failed) checks.Add(await CheckStyle(repo, paths, state, runner, ct));
         if (!checks[^1].Failed) checks.Add(await CheckBuild(paths, state, runner, ct));
         if (!checks[^1].Failed) checks.Add(await CheckTests(repo, paths, state, points, runner, ct));
         if (!checks[^1].Failed) checks.Add(await CheckReach(paths, state, points, rebuild, ct));
@@ -665,6 +670,15 @@ public static partial class FixLoop
         return outside.Count == 0
             ? new("files", "passed", $"{fixes.Count} file(s) edited, each planned or in a planned file's reach", string.Join('\n', lines))
             : new("files", "failed", $"{outside.Count} edited file(s) in neither the plan nor its reach: {string.Join(", ", outside.Take(5))}", string.Join('\n', lines));
+    }
+
+    /// <summary>The style check (D431): the repo's own linters on the edited files, failing only problems the fix added.</summary>
+    static async Task<CheckResult> CheckStyle(StangentRepo repo, FixPaths paths, JsonObject state, ICommandRunner runner, CancellationToken ct)
+    {
+        var edited = state["edited"]!.AsArray().Select(e => (string)e!).ToList();
+        var o = await StyleCheck.RunAsync(repo.Root, WorktreeRoot(paths, state), (string?)state["prefix"] ?? "", (string)state["baseCommit"]!,
+            edited, Path.Combine(paths.Work, "style"), runner, ct);
+        return new("style", o.Result, o.Summary, o.Output);
     }
 
     /// <summary>Check 3: the proof target's build command, in the worktree.</summary>

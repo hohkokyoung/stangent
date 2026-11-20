@@ -284,6 +284,8 @@ FixCommands.Add(root);
 FeatureCommands.Add(root);
 FlowCommands.Add(root);
 InventoryCommands.Add(root);
+DesignCommands.Add(root);
+SkillsCommands.Add(root);
 AreaCommands.Add(root);
 PageCommands.Add(root);
 

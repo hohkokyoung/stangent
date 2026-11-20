@@ -101,6 +101,7 @@ public static partial class AcceptanceTests
         }
         var missing = Levels.Where(l => targets.All(t => t.Level != l)).ToList();
         if (missing.Count > 0) sb.Append($"\nThis repo has no {string.Join(" or ", missing)} level for this code: use the others, and say so in `notes`.\n");
+        if (Skills.ProjectInstructions.Markdown(Skills.ProjectInstructions.Find(repo.Root), "your current folder") is { } own) sb.Append('\n').Append(own);
         var budget = repo.Config.Fix.TestBudget;
         sb.Append($"\n# Your limits\n\n- Write and edit files only in the targets' folders; never the code under test.\n- Run only the build and test commands above.\n");
         sb.Append($"- At most {budget.Turns} turns and ${budget.Usd:0.##}.\n");

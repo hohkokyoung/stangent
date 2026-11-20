@@ -1,0 +1,78 @@
+# The design system and project skills (D424, D429–D432)
+
+What Stangent's agents follow in a target repo, beyond the ticket and the code: the repo's own instructions and skills,
+its design system, and allow-listed online packs. Code finds and checks; a developer confirms by committing (D7, D424 (3)).
+
+## What agents get (D430)
+
+The fixer and the feature test writer get, in their input, the repo's **committed** standing files (`CLAUDE.md`,
+`.claude/CLAUDE.md`, `AGENTS.md`, each whole up to 16,000 characters) and a list of its committed skills
+(`.claude/skills/<folder>/SKILL.md`, and `DESIGN.md` as "design system"), with "read each that fits before you edit". The
+fixer may not edit any of them. Untracked or malformed ones are left out and `stangent skills check` names them.
+
+Not through Claude Code's own skill loader. Its init event (free to read: it comes before any model call) shows
+`--disable-slash-commands` loads no skill, and dropping it hands a locked-down step Claude Code's own ~20 skills. A skill's
+id is its folder name; a skill nested one folder deep isn't loaded on its own.
+
+## The style check (D431)
+
+A fix-loop check after `files`: the repo's linters on the edited files, failing only problems the fix added (`docs/fix.md`).
+A file the fix moved or renamed has no base text, so its old problems count as added (not handled yet).
+With a `DESIGN.md`, it also fails a **new use of a `legacy` value** (D429 (3)) in a style or script file; old uses stay.
+
+## The design system (D429)
+
+The target app's own, pulled from its CSS by code, never designed fresh.
+
+| file | in git | what |
+|---|---|---|
+| `DESIGN.md` | yes | front matter code reads (`tokens`: the app's own central files; `legacy`: values new code may not use); body: rules and reasons for people and agents |
+| the app's token files | yes | Sonarr `frontend/src/Styles/Themes/themes.css`, `Variables/variables.css`, `dimensions.ts`; never a second copy |
+| `.stangent/design/` | no | `scan.json`, `scan.md`, `index.html`, `shots/` |
+
+```bash
+stangent design scan            # hard-coded colours and lengths, counts, file:line, near-identical colours grouped
+stangent design init            # drafts DESIGN.md (never over an existing one); read, edit, commit
+stangent design page --screens  # .stangent/design/index.html; --screens starts the app and screenshots each screen light and dark
+```
+
+**Tokens** are read from CSS custom properties (`:root` is light; a selector or media query naming `dark` is dark), SCSS
+variables, and number or string members of a TS/JS object. References (`var(--x)`, `$x`) resolve in the same mode first;
+a token set once as `var(--paper)` follows `--paper` into dark mode. Kinds by value, then name: colour, font, font-size,
+spacing, radius, shadow, breakpoint, size, other.
+
+**The scan** reads every tracked style file but the token files (`node_modules`, `dist`, `vendor`, `_output` skipped):
+colour literals (hex, `rgb()`, `hsl()`, `oklch()`) and lengths (`px`, `rem`, `em`, zero left out). Colours closer than
+0.02 in OKLab are one group, its most-used value proposed; the rest become `legacy` in the draft. Lengths group only when
+equal, and "a token with this value" is a hint, not a match: Sonarr's `12px` equals `--toolbarSeparatorMargin` by chance.
+
+**The page** shows each colour token light and dark with WCAG contrast against white and black, the type ramp, spacing
+and radius scales, the other tokens, the hard-coded colours with legacy marked, and with `--screens` every screen the code
+graph knows with a plain route (at most 40), light and dark. Screens come from the app started as Playwright proofs start
+it (`tickets.app`); dark mode is the browser's colour scheme plus the token file's dark selector applied to `<html>`
+(`[data-theme=dark]` an attribute, `.dark` a class). Sonarr: 469 tokens, 68 screenshots in 1 min 40 s, none failed.
+
+## Skills and packs (D432)
+
+```bash
+stangent skills check           # what agents get; each skill's format; pinned copies unchanged; flagged lines
+stangent skills packs           # the allow-list
+stangent skills add ui-design   # the design skill, uncommitted; --update replaces the copies, keeps the conductor
+```
+
+**`.claude/skills/ui-design/`** (D429 (6), D430 (3)): a conductor `SKILL.md`, the only description Claude sees, and three
+packs copied unchanged: `before/` UI UX Pro Max (MIT), `during/` Anthropic's frontend-design (Apache-2.0), `after/`
+impeccable (Apache-2.0), each with its licence and a `PINNED.md` (repo, commit, hash). The conductor makes `DESIGN.md`
+win over each pack's taste and maps the paths packs write for their own plugin (`${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/`
+is `before/`). About 6 MB. Checked free: only `ui-design` loads; the packs inside don't trigger on their own.
+
+**The allow-list** is code (`SkillPacks.AllowList`): each pack's repo, commit, path, licence and reason. Fetched once,
+shallow, at that commit, into `.stangent/skills/cache/`; never at run time. **Flags**, for a person to read, never
+judged by code: lines that run a command, fetch a URL (licence links aside) or name a secret (API keys, passwords, auth
+tokens, `.env`; "design token" isn't one), and every script a pack ships.
+
+**The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
+design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
+
+**Not built:** packs for ASP.NET Core, React, Angular and Flask (none picked yet: each needs a person to choose it by the
+allow-list's bar); the D320 gate on the D345 harness (D424 (4)); learned-from-code skills (paid, after the gate).

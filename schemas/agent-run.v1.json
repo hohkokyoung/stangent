@@ -42,7 +42,7 @@
         "additionalProperties": false,
         "properties": {
           "round": { "description": "1, or 2 for the one retry (D343).", "type": "integer", "minimum": 1, "maximum": 2 },
-          "name": { "enum": ["plan", "files", "build", "tests", "test-reach"] },
+          "name": { "enum": ["plan", "files", "style", "build", "tests", "test-reach"] },
           "result": { "description": "not-checked: code couldn't tell (a graph that couldn't be rebuilt), never a pass.", "enum": ["passed", "failed", "not-checked", "skipped"] },
           "summary": { "type": "string" },
           "output": { "description": "The check's full output, relative to the repo.", "type": ["string", "null"] }

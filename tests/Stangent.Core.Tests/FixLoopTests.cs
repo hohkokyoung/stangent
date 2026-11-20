@@ -346,6 +346,47 @@ public class FixLoopTests
     }
 
     [Fact]
+    public void D430_the_fixer_gets_the_repos_committed_instructions_and_skills_and_may_not_edit_them()
+    {
+        using var rig = new Rig();
+        void Write(string rel, string text) { Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(rig.Root, rel))!); File.WriteAllText(Path.Combine(rig.Root, rel), text); }
+        Write("AGENTS.md", "# AGENTS.md\n\nMoney is decimal, never double.\n");
+        Write(".claude/skills/orders/SKILL.md", "---\nname: orders\ndescription: >\n  Order rules: approval,\n  limits.\n---\nApprovals go through ApprovalQueue.\n");
+        Write(".claude/skills/broken/SKILL.md", "no front matter\n");
+        Write(".claude/skills/orders/before/SKILL.md", "---\ndescription: nested, not a skill\n---\n");
+        rig.Git("add", "AGENTS.md", ".claude/skills/orders/SKILL.md", ".claude/skills/broken/SKILL.md");
+        rig.Git("commit", "-q", "-m", "instructions");
+        Write(".claude/skills/draft/SKILL.md", "---\ndescription: Not committed yet.\n---\n");   // not confirmed: left out
+        File.Delete(Path.Combine(rig.Root, ".claude/skills/orders/before/SKILL.md"));
+        // An untracked skill is no dirt for Start (as an untracked stangent.yaml isn't); the worktree holds only committed ones.
+        rig.Start();
+        var step = rig.Prepare("ticket");
+        var input = File.ReadAllText(rig.Paths.Input);
+        Assert.Contains("# The project's own instructions (D424)", input);
+        Assert.Contains("Money is decimal, never double.", input);
+        Assert.Contains("| orders | Order rules: approval, limits. | `.claude/skills/orders/SKILL.md` |", input);
+        Assert.DoesNotContain("| broken |", input);
+        Assert.DoesNotContain(".claude/skills/draft", input);
+        var denied = step["next"]!["limits"]!["disallowedTools"]!.AsArray().Select(t => (string)t!).ToList();
+        var wt = ClaudeRules.Absolute(rig.Wt);
+        Assert.Contains($"Edit({wt}/AGENTS.md)", denied);
+        Assert.Contains($"Edit({wt}/.claude/skills/orders/**)", denied);
+
+        var found = Stangent.Tickets.Skills.ProjectInstructions.Find(rig.Root);
+        Assert.Equal([".claude/skills/draft/SKILL.md"], found.Untracked);
+        Assert.Equal(["no front matter (`---` lines with a `description:`)"], found.Skills.Single(s => s.Folder == "broken").Problems);
+    }
+
+    [Fact]
+    public void D430_a_repo_with_no_instructions_adds_no_section()
+    {
+        using var rig = new Rig();
+        rig.Start();
+        rig.Prepare("ticket");
+        Assert.DoesNotContain("# The project's own instructions", File.ReadAllText(rig.Paths.Input));
+    }
+
+    [Fact]
     public void With_the_bundle_the_input_has_it()
     {
         using var rig = new Rig();
@@ -445,7 +486,7 @@ public class FixLoopTests
         Assert.Equal("fixed", (string?)result["status"]);
         Assert.Equal("none", (string?)result["next"]!["action"]);
         var checks = rig.State["checks"]!.AsArray().Select(c => ((string)c!["name"]!, (string)c["result"]!)).ToList();
-        Assert.Equal([("plan", "passed"), ("files", "passed"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed")], checks);
+        Assert.Equal([("plan", "passed"), ("files", "passed"), ("style", "skipped"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed")], checks);
         Assert.Equal("fix: SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
         Assert.Equal([Service], rig.WtGit("diff", "--name-only", "HEAD~1", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries));
         // Every command ran in the worktree, never the checkout.

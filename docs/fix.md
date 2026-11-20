@@ -22,7 +22,7 @@ fixed     SONB-14  fix
 | `stangent fix start <KEY> [--base REF] [--replace]` | worktree `.stangent/fix/<KEY>/worktree`, branch `stangent/fix-<KEY>` from HEAD (or `--base`); the proof's test copied from the checkout and committed first, `test: reproduce <KEY>` | code |
 | `stangent fix prepare <KEY> --context ticket\|bundle` | the fixer's input (`work/input.md`) and its limits | code |
 | fixer (`stangent-fixer`'s instructions; started without `--agent`, D354) | edits in the worktree, returns its plan (`fixer-output` v1) as structured output | AI, multi-turn |
-| `stangent fix check <KEY> --usage <result>` | the five checks in order; one retry with the failures | code |
+| `stangent fix check <KEY> --usage <result>` | the checks in order (five, and the style check, D431); one retry with the failures | code |
 | `stangent fix report <KEY>` | `report.md` and `agent-run.json` (`agent-run` v1); the run's telemetry event | code |
 
 `fix start` refuses a ticket with no reproduced proof (`no_failing_test`: recorded, so `fix report` says "no failing
@@ -37,6 +37,12 @@ code (the worktree), the failing test with its failure, and the file finder's st
 same without the files. `bundle`: the whole ticket bundle as `docs/tickets.md` describes it (starting points, pages,
 FSD sections, impact, attachments). Only `bundle` allows an FSD reason. D345 measured `ticket` against `bundle`: both
 fixed all 12 unit-test bugs, the bundle for 27% more tokens, so it failed its bar and `files` became the default.
+
+**The project's own instructions (D430).** Every `--context` also gets the repo's committed standing files (`CLAUDE.md`,
+`.claude/CLAUDE.md`, `AGENTS.md`, each whole up to 16,000 characters) and a list of its committed skills
+(`.claude/skills/<folder>/SKILL.md`: folder, description, path) to read with Read before editing. Untracked or
+malformed ones are left out. The fixer may not edit them. The feature test writer gets the same. Not through Claude
+Code's skill loader: that needs `--disable-slash-commands` dropped, which also hands the step Claude Code's own skills.
 
 ## The plan (D344)
 
@@ -64,6 +70,7 @@ worktree. Each check's full output is in `.stangent/fix/<KEY>/checks/round-<n>-<
 |---|---|---|
 | 1 | plan | it matches `fixer-output` v1; every point is in the base graph in its file; every quote is word for word (`Quotes.InText`: whitespace collapsed, at least 4 words or a whole line); every test name is the proof's test or a test in the graph; no planned file holds existing tests (D352) |
 | 2 | files | every file edited since the test's commit (the proof test, `.stangent/` and a copied `stangent.yaml` left out) is a planned file or in a planned file's reach (tests are never reach, D352); an edited proof test fails it |
+| – | style (D431) | the repo's own linters, run by code on the edited files, report no problem the fix added: eslint, stylelint and prettier where the repo configures them (each file linted from the checkout, where the tools are installed, with the worktree's text on stdin), `dotnet format whitespace` for C# under an `.editorconfig` (on a scratch copy holding the file and the `.editorconfig` files above it). Each file is linted as the base had it and as the fix left it; only problems not there before fail (errors only: eslint and stylelint warnings don't count). Prettier inside eslint (`plugin:prettier`) is reported once, through eslint. A configured linter that isn't installed or crashes is listed and makes the check **not checked**; no config for the changed files skips it. Analyzers run in the build. Unnumbered so checks 3–5 keep the numbers the decisions use |
 | 3 | build | the proof target's build command succeeds in the worktree (skipped for a target with none) |
 | 4 | tests | the proof's `--verify` (D105) in the worktree gives `passed`: the test passes and a full run of its target shows no other test newly failing; other tests not checked (the full run timed out or gave none) fail it too (D352). `new-failures`, `same-failure`, `different-failure`, `not-compiled`, `not-run` and an edited test fail it. A Playwright proof's "other tests" are the browser specs near the change (D425, below) |
 | 5 | test reach | the graph, rebuilt in the worktree, puts the proof's test among the tests reaching a planned point; for a Playwright proof, whose spec is linked to screens not points, it passes when the spec opens a screen a planned point reaches ("screen-level" in the summary, D428). A graph that can't be rebuilt (or a plan of only new files) is **not checked**, never passed |

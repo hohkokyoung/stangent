@@ -139,6 +139,7 @@
             "enum": [
               "plan",
               "files",
+              "style",
               "build",
               "tests",
               "test-reach"

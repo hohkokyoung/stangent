@@ -26,7 +26,9 @@ Your job: **change the code so the failing test passes**, without breaking other
   - `test`: a failing test's full name, such as the one you were given.
 
 Code then checks, in order: every point is in the code graph at the base commit and every quote is word for word; the
-files you changed are planned or in a planned file's reach; the build; the failing test passes and no other test in
+files you changed are planned or in a planned file's reach; the repo's own linters (eslint, stylelint, prettier,
+`dotnet format whitespace`, where it configures them) on the files you changed, failing only problems your change added,
+so match the code around you; the build; the failing test passes and no other test in
 its project newly fails; and the graph shows the test reaching a planned point. One retry, with the failures, if a
 check fails.
 
