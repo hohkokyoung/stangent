@@ -19,12 +19,7 @@ public static class NearbySpecs
     /// </summary>
     public static List<string> From(CodeGraph graph, IEnumerable<Node> starts, StangentRepo? repo = null)
     {
-        var points = starts.DistinctBy(n => n.Id).ToList();
-        if (points.Count == 0) return [];
-        var analyzer = new ImpactAnalyzer(graph);
-        var pages = points.Where(n => n.Kind == NodeKind.Page)
-            .Concat(analyzer.Affected(points).Where(a => a.Node.Kind == NodeKind.Page).Select(a => a.Node))
-            .DistinctBy(n => n.Id).ToList();
+        var pages = ReachedPages(graph, starts);
         if (pages.Count == 0) return [];
         var ids = pages.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var found = graph.ScreenTests.Where(t => ids.Contains(t.Page)).Select(t => t.Spec).ToList();
@@ -45,6 +40,36 @@ public static class NearbySpecs
                 }
         }
         return [.. found.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>The screens an impact walk back from <paramref name="starts"/> reaches (a start that is a page counts).</summary>
+    static List<Node> ReachedPages(CodeGraph graph, IEnumerable<Node> starts)
+    {
+        var points = starts.DistinctBy(n => n.Id).ToList();
+        if (points.Count == 0) return [];
+        var analyzer = new ImpactAnalyzer(graph);
+        return points.Where(n => n.Kind == NodeKind.Page)
+            .Concat(analyzer.Affected(points).Where(a => a.Node.Kind == NodeKind.Page).Select(a => a.Node))
+            .DistinctBy(n => n.Id).ToList();
+    }
+
+    /// <summary>
+    /// Check 5 for a browser proof (D428): the routes of the screens reached from <paramref name="starts"/> that the spec
+    /// <paramref name="specFile"/> opens, by the graph's <c>opens-screen</c> lines or, with its text, by a literal <c>goto</c>
+    /// (a spec git ignores, or the proof's own under stangent's folder, isn't in the graph). A browser spec is linked to
+    /// screens, never to code points, so this is the screen-level form of "the test reaches the planned point".
+    /// </summary>
+    public static List<string> OpenedScreens(CodeGraph graph, IEnumerable<Node> starts, string specFile, string? specText)
+    {
+        var pages = ReachedPages(graph, starts);
+        var opened = graph.ScreenTests.Where(t => t.Spec == specFile).Select(t => t.Page).ToHashSet(StringComparer.Ordinal);
+        var routes = pages.Where(p => opened.Contains(p.Id)).Select(p => p.Name).ToList();
+        if (specText is not null)
+        {
+            var gotos = PlaywrightSpecs.LiteralGotos(specText).ToList();
+            routes.AddRange(pages.Select(p => p.Name).Where(r => r.StartsWith('/') && gotos.Any(g => PlaywrightSpecs.RouteMatches(r, g))));
+        }
+        return [.. routes.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
     }
 
     /// <summary>

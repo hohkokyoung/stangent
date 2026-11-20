@@ -730,6 +730,23 @@ public static partial class FixLoop
             lines.Add($"{id}: {tests.Count} test(s){(hit is null ? "" : $", {what} among them ({hit.Id})")}");
             if (hit is not null) return new("test-reach", "passed", $"{what} reaches the planned point {analyzer.Find(id!)?.Name ?? id}", string.Join('\n', lines));
         }
+        // D428: a browser spec is linked to the screens it opens, never to code points, so for a Playwright proof the test
+        // reaches a planned point when it opens a screen that point reaches. Weaker than a point-level hit, and said so.
+        if (Target(paths, state)?.Kind == TestTarget.Playwright)
+            foreach (var (file, id) in points.Where(p => p.Id is not null))
+            {
+                var starts = analyzer.Find(id!) is { } n ? [n] : analyzer.InFile(file).ToList();
+                foreach (var t in mine)
+                {
+                    string? text = null;
+                    try { text = File.ReadAllText(Path.Combine(WorktreeRoot(paths, state), t.File)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                    if (NearbySpecs.OpenedScreens(graph, starts, t.File, text) is { Count: > 0 } screens)
+                    {
+                        lines.Add($"{id}: {t.File} opens {string.Join(", ", screens)}, which the point reaches");
+                        return new("test-reach", "passed", $"{(IsFeature(state) ? "a spec of this slice" : "the proof's spec")} opens {screens[0]}, which the planned point {analyzer.Find(id!)?.Name ?? id} reaches (screen-level: browser specs aren't linked to code points)", string.Join('\n', lines));
+                    }
+                }
+            }
         return new("test-reach", "failed", $"{(IsFeature(state) ? "no test of this slice" : "the proof's test")} reaches none of the planned points in the rebuilt graph: the plan may name the wrong place, or the test passes for another reason", string.Join('\n', lines));
     }
 

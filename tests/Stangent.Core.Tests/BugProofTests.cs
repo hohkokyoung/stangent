@@ -995,6 +995,32 @@ public class BugProofTests
     }
 
     [Fact]
+    public void D428_a_spec_reaches_a_planned_point_when_it_opens_a_screen_the_point_reaches()
+    {
+        var g = new CodeGraph { Commit = "c" };
+        var f = new ProjectFragment { ProjectId = "web", Fingerprint = "x" };
+        f.Nodes.AddRange([
+            new Node("page:/orders", NodeKind.Page, "/orders", "web", "web/routes.ts", 3, 3),
+            new Node("page:/series", NodeKind.Page, "/series", "web", "web/routes.ts", 4, 4),
+            new Node("web|Orders", NodeKind.Component, "Orders", "web", "web/Orders.tsx", 1, 30),
+            new Node("web|Total", NodeKind.Method, "total", "web", "web/total.ts", 1, 5),
+        ]);
+        f.Edges.Add(new Edge("page:/orders", "web|Orders", EdgeKind.RoutesTo, Label.Certain));
+        f.Edges.Add(new Edge("web|Orders", "web|Total", EdgeKind.Calls, Label.Certain));
+        g.Fragments["web"] = f;
+        g.ScreenTests.Add(new ScreenTest("e2e/orders.spec.ts", 3, "/orders", "page:/orders"));
+        var total = NearbySpecs.Starts(g, ["web|Total"], []);
+
+        // By the graph's line, and by the spec's own goto when the graph doesn't hold it (a proof under stangent's folder).
+        Assert.Equal(["/orders"], NearbySpecs.OpenedScreens(g, total, "e2e/orders.spec.ts", null));
+        Assert.Equal(["/orders"], NearbySpecs.OpenedScreens(g, total, "e2e/stangent/proof.spec.ts", "await page.goto('/orders?x=1');"));
+        // A spec that opens another screen, or none, doesn't reach the point.
+        Assert.Empty(NearbySpecs.OpenedScreens(g, total, "e2e/stangent/proof.spec.ts", "await page.goto('/series');"));
+        Assert.Empty(NearbySpecs.OpenedScreens(g, total, "e2e/stangent/proof.spec.ts", null));
+        Assert.Empty(NearbySpecs.OpenedScreens(g, NearbySpecs.Starts(g, [], ["README.md"]), "e2e/orders.spec.ts", null));
+    }
+
+    [Fact]
     public void The_cap_covers_the_whole_attempt_and_a_retry_gets_only_what_is_left()
     {
         using var p = new Proof();

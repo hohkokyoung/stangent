@@ -66,7 +66,7 @@ worktree. Each check's full output is in `.stangent/fix/<KEY>/checks/round-<n>-<
 | 2 | files | every file edited since the test's commit (the proof test, `.stangent/` and a copied `stangent.yaml` left out) is a planned file or in a planned file's reach (tests are never reach, D352); an edited proof test fails it |
 | 3 | build | the proof target's build command succeeds in the worktree (skipped for a target with none) |
 | 4 | tests | the proof's `--verify` (D105) in the worktree gives `passed`: the test passes and a full run of its target shows no other test newly failing; other tests not checked (the full run timed out or gave none) fail it too (D352). `new-failures`, `same-failure`, `different-failure`, `not-compiled`, `not-run` and an edited test fail it. A Playwright proof's "other tests" are the browser specs near the change (D425, below) |
-| 5 | test reach | the graph, rebuilt in the worktree, puts the proof's test among the tests reaching a planned point. A graph that can't be rebuilt (or a plan of only new files) is **not checked**, never passed |
+| 5 | test reach | the graph, rebuilt in the worktree, puts the proof's test among the tests reaching a planned point; for a Playwright proof, whose spec is linked to screens not points, it passes when the spec opens a screen a planned point reaches ("screen-level" in the summary, D428). A graph that can't be rebuilt (or a plan of only new files) is **not checked**, never passed |
 
 All pass → `fixed` (with "test reach not checked" when check 5 couldn't tell). Round 2 fails → `check-failed`.
 
@@ -89,8 +89,9 @@ changed files taken from the proof's commit to the working tree.
 
 A spec in the set that couldn't run while others did is named in the reason, not failed (D425 (3)'s wording). No baseline
 of failing specs is kept for Playwright: a spec failing twice that already failed before the fix fails check 4, and the
-developer reads it. For Sonarr, `fix.localFiles` needs `.stangent-app/` and `e2e/` (both untracked there), or the
-worktree can't build or run the app.
+developer reads it. For Sonarr, `fix.localFiles` lists the `.stangent-app/` scripts and `e2e/`'s setup (both untracked there; not
+`e2e/stangent/`, other tickets' proofs, nor `.stangent-app/data`), or the worktree can't build or run the app. `fix start
+--replace` takes `--base <the proof's commit>` too.
 
 ## Features, test-first (D426)
 
