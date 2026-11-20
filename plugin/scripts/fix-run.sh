@@ -7,10 +7,13 @@
 # "no failing test" (D346). Every fix is on its own branch, stangent/fix-<KEY>, in .stangent/fix/<KEY>/worktree:
 # nothing is ever pushed and no pull request is opened (D347).
 #
-# usage: fix-run.sh [--jobs N] [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] [--context files|ticket|bundle] [--base REF] [--replace] <KEY>...
+# usage: fix-run.sh [--jobs N] [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] [--context files|ticket|bundle] [--base REF] [--replace] [--feature] <KEY>...
 # --context (D345, D357): what the fixer gets: files (the ticket, the code, the failing test and the finder's files, the
 # default), ticket (without the files) or bundle (the whole ticket bundle). --base: the commit the branch starts from (default HEAD). --replace: start again,
 # removing the ticket's earlier fix worktree and branch.
+# --feature (D426): a feature whose acceptance tests a developer approved and `stangent feature slices` grouped: branch
+# stangent/feature-<KEY>, the tests committed first, then one fixer per slice in order, each through checks 1–5; a slice
+# that passes is committed and the next prepared; one that fails after its retry stops the feature.
 # --model, --effort (D348, D351): Sonnet 5.5 at medium effort unless given; they win over stangent.yaml, as on every driver.
 # Caps (D348): each fixer call 30 turns and $1 and never more than what's left of the ticket's $3, the proof's cost
 # included (stangent.yaml `fix:`); --max-cost is the run's hard stop (cost-guard.sh). A call starts only if all its cap is left.
@@ -31,6 +34,7 @@ EFFORT=""
 CONTEXT=files
 BASE=""
 REPLACE=""
+FEATURE=""
 MAXCOST=""
 STOPUSAGE=""
 ESTIMATE=""
@@ -47,6 +51,7 @@ while [ $# -gt 0 ]; do
     --context) CONTEXT="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
     --replace) REPLACE=1; shift ;;
+    --feature) FEATURE=1; shift ;;
     -*) usage ;;
     *) KEYS+=("$1"); shift ;;
   esac
@@ -58,7 +63,7 @@ case "$CONTEXT" in files|ticket|bundle) ;; *) usage ;; esac
 MODEL="${MODEL:-claude-sonnet-5-5}"
 EFFORT="${EFFORT:-medium}"
 
-export STANGENT="${STANGENT:-stangent}" CLAUDE="${CLAUDE:-claude}" MODEL EFFORT CONTEXT BASE REPLACE
+export STANGENT="${STANGENT:-stangent}" CLAUDE="${CLAUDE:-claude}" MODEL EFFORT CONTEXT BASE REPLACE FEATURE
 export PLUGIN_DIR="${PLUGIN_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 # The fixer: the plugin's agent, started in the ticket's worktree with its input on stdin (it may not read stangent's
@@ -73,8 +78,10 @@ fixer_call() {
   input="$(cat "$(jq -r '.result.next.input' <<<"$step")")"
   while IFS= read -r t; do allowed+=("$t"); done < <(jq -r '.allowedTools[]' <<<"$limits")
   while IFS= read -r t; do denied+=("$t"); done < <(jq -r '.disallowedTools[]?' <<<"$limits")
-  mkdir -p ".stangent/fix/$key/transcripts"
-  transcript="$PWD/.stangent/fix/$key/transcripts/fixer-$(date +%Y%m%d-%H%M%S).jsonl"
+  local kind=fix
+  [ -z "${FEATURE:-}" ] || kind=feature
+  mkdir -p ".stangent/$kind/$key/transcripts"
+  transcript="$PWD/.stangent/$kind/$key/transcripts/fixer-$(date +%Y%m%d-%H%M%S).jsonl"
   rm -f "$out"
   # No user or project settings (their allow rules would widen the fixer's), no MCP, no auto memory. Each command starts
   # back in the worktree (D89). Not `--agent stangent:stangent-fixer`: an agent's `tools:` list drops the StructuredOutput
@@ -106,7 +113,7 @@ stop_if_no_envelope() {
 # One ticket to the end: start, prepare, the fixer and its check (again on the one retry), the report.
 run_fix() {
   local key="$1" out step usage action reason
-  out="$($STANGENT fix start "$key" ${BASE:+--base "$BASE"} ${REPLACE:+--replace} || true)"
+  out="$($STANGENT fix start "$key" ${BASE:+--base "$BASE"} ${REPLACE:+--replace} ${FEATURE:+--feature} || true)"
   stop_if_no_envelope "$out" "$key" start ""
   printf '%s\t%s\tstart\n' "$(jq -r 'if .ok then "started" else .error.code end' <<<"$out")" "$key"
   if ! jq -e '.ok' <<<"$out" >/dev/null 2>&1; then
@@ -121,7 +128,15 @@ run_fix() {
   stop_if_no_envelope "$step" "$key" prepare ""
   usage="$(mktemp)"
   action="$(jq -r '.result.next.action // "none"' <<<"$step")"
-  while [ "$action" = run ]; do
+  while [ "$action" = run ] || [ "$action" = prepare ]; do
+    # A feature's slice passed (D426): the next slice is prepared, then its fixer runs.
+    if [ "$action" = prepare ]; then
+      step="$($STANGENT fix prepare "$key" --context "$CONTEXT" || true)"
+      stop_if_no_envelope "$step" "$key" prepare "$usage"
+      printf '%s\t%s\tslice %s\n' "$(jq -r '.result.status // .error.code' <<<"$step")" "$key" "$(jq -r '.result.slice // ""' <<<"$step")"
+      action="$(jq -r '.result.next.action // "none"' <<<"$step")"
+      continue
+    fi
     if { [ -z "${AI_ALL_CHECKED:-}" ] && ! ai_settings_all; } || ! ai_settings stangent-fixer; then
       printf 'error\t%s\tfix\t%s\n' "$key" "$AI_SETTINGS_ERROR"
       rm -f "$usage"

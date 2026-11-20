@@ -16,12 +16,13 @@ namespace Stangent.Tickets.Fix;
 /// fixer's input and limits; <c>fix check</c> runs the five checks in order (plan, files, build, tests, test reach) and
 /// gives one retry; <c>fix report</c> writes <c>report.md</c> and <c>agent-run.json</c>. Nothing here pushes (D347).
 /// </summary>
-public static class FixLoop
+public static partial class FixLoop
 {
     public const string Agent = "stangent-fixer";
     public const string OutputSchema = "fixer-output.v1.json";
     public const string PlanSchema = "task-plan.v1.json";
     public const string RunSchema = "agent-run.v1.json";
+    public const string RunSchemaV2 = "agent-run.v2.json";
     public static readonly string[] Contexts = ["files", "ticket", "bundle"];
     public static readonly string[] CheckNames = ["plan", "files", "build", "tests", "test-reach"];
     /// <summary>How much of a check's output goes back to the fixer on its retry.</summary>
@@ -236,16 +237,17 @@ public static class FixLoop
     {
         if (!Contexts.Contains(context))
             throw new StangentException("usage", $"--context is files, ticket or bundle, not '{context}'.", ExitCodes.Usage);
-        var paths = new FixPaths(repo.Root, key);
+        var paths = FixPaths.For(repo.Root, key);
         var state = LoadOrFail(paths);
         if ((string?)state["stop"]?["reason"] != "in-progress") return Step(repo, paths, state, (string)state["stop"]!["reason"]!);
-        if (state["calls"]!.AsArray().Count > 0)
-            throw new StangentException("already_run", $"{key}'s fixer has run already. Start again with `stangent fix start {key} --replace`.", ExitCodes.Usage);
+        // A feature (D426 (3)): each slice is prepared once, after the one before it passed.
+        if (IsFeature(state) ? (int?)state["round"] is not 0 : state["calls"]!.AsArray().Count > 0)
+            throw new StangentException("already_run", $"{key}'s fixer has run already{(IsFeature(state) ? $" on slice {state["slice"]}" : "")}. Start again with `stangent fix start {key}{(IsFeature(state) ? " --feature" : "")} --replace`.", ExitCodes.Usage);
         if (context != "ticket") TicketBundle.LoadOrFail(repo.Root, key);
         AiPolicy.EnsureAllowed(repo.Config, "fix prepare");
         state["context"] = context;
         state["round"] = 1;
-        if (Left(state) < 0.01) return Stop(repo, paths, state, "cap-hit", $"the ticket's ${(double)state["capUsd"]!:0.##} is spent (the proof took ${(double)state["proofCostUsd"]!:0.##})");
+        if (Left(state) < 0.01) return Stop(repo, paths, state, "cap-hit", $"the ticket's ${(double)state["capUsd"]!:0.##} is spent (the {(IsFeature(state) ? "acceptance tests" : "proof")} took ${(double)state["proofCostUsd"]!:0.##})");
         WriteInput(repo, paths, state, null);
         Save(paths, state);
         return Step(repo, paths, state, "prepared");
@@ -254,7 +256,9 @@ public static class FixLoop
     static double Spent(JsonObject state) =>
         (double)state["proofCostUsd"]! + state["calls"]!.AsArray().Sum(c => (double)c!["costUsd"]!);
 
-    static double Left(JsonObject state) => Math.Round((double)state["capUsd"]! - Spent(state), 4);
+    static double Left(JsonObject state) => Math.Round(IsFeature(state)
+        ? Math.Min((double)state["capUsd"]! - Spent(state), SliceLeft(state))
+        : (double)state["capUsd"]! - Spent(state), 4);
 
     static void WriteInput(StangentRepo repo, FixPaths paths, JsonObject state, string? retry)
     {
@@ -286,11 +290,15 @@ public static class FixLoop
             }
         }
 
-        var testFile = (string)state["testFile"]!;
-        var testPath = Path.Combine(wtRoot, testFile);
-        sb.Append($"# The failing test\n\n`{state["testName"]}` in `{testFile}`, committed on this branch before you started. **Don't edit it.**\n\n");
-        if (File.Exists(testPath)) sb.Append($"```{Fence(testFile)}\n{File.ReadAllText(testPath).TrimEnd('\n')}\n```\n\n");
-        sb.Append($"How it failed on the unchanged code:\n\n````text\n{state["failedBefore"]}\n````\n\n");
+        if (IsFeature(state)) SliceInput(sb, wtRoot, state);
+        else
+        {
+            var testFile = (string)state["testFile"]!;
+            var testPath = Path.Combine(wtRoot, testFile);
+            sb.Append($"# The failing test\n\n`{state["testName"]}` in `{testFile}`, committed on this branch before you started. **Don't edit it.**\n\n");
+            if (File.Exists(testPath)) sb.Append($"```{Fence(testFile)}\n{File.ReadAllText(testPath).TrimEnd('\n')}\n```\n\n");
+            sb.Append($"How it failed on the unchanged code:\n\n````text\n{state["failedBefore"]}\n````\n\n");
+        }
 
         var target = Target(paths, state);
         sb.Append("# Where you work\n\nYour current folder is the worktree: edit the repo's source there and nowhere else.\n\n");
@@ -298,7 +306,7 @@ public static class FixLoop
         if (target?.BuildCommand is { } build) sb.Append($"| build | `{build}` |\n");
         foreach (var c in TestCommands(target)) sb.Append($"| run tests | `{c} …` |\n");
         sb.Append($"\n# Your limits\n\n- At most {CallTurns(state)} turns and ${CallBudget(state):0.##} for this call; stopping at the cap stops the ticket (D348).\n");
-        sb.Append("- Edit only files in your current folder; never the failing test, `.stangent/`, `.git/` or `stangent.yaml`.\n");
+        sb.Append($"- Edit only files in your current folder; never the {(IsFeature(state) ? "acceptance tests" : "failing test")}, `.stangent/`, `.git/` or `stangent.yaml`.\n");
         sb.Append("- Run only the commands above. Don't commit, push or open a pull request.\n");
         if (retry is not null) sb.Append("\n# Your previous attempt (retry)\n\nYour edits are still in the worktree. The checks that failed:\n\n").Append(retry).Append('\n');
         Directory.CreateDirectory(paths.Work);
@@ -315,6 +323,7 @@ public static class FixLoop
     /// <summary>The proof's test target as the worktree's copy of the proof has it (the repo's path moved there).</summary>
     static TestTarget? Target(FixPaths paths, JsonObject state)
     {
+        if (IsFeature(state)) return SliceTarget(state);
         var proof = BugProof.Load(new TicketPaths(WorktreeRoot(paths, state), paths.Key));
         var latest = proof?["attempts"]?.AsArray().OfType<JsonObject>().LastOrDefault(a => (string?)a["outcome"] == "reproduced");
         return latest?["targetSpec"] is JsonObject spec ? TestTarget.FromJson(spec) : null;
@@ -351,8 +360,8 @@ public static class FixLoop
         var denied = new List<string>
         {
             $"Read({wt}/.stangent/**)", $"Edit({wt}/.stangent/**)", $"Read({gitRoot}/.git/**)", $"Edit({gitRoot}/.git/**)", $"Edit({gitRoot}/.git)",
-            $"Edit({wt}/{(string)state["testFile"]!})",
         };
+        denied.AddRange(ProofTests(state).Select(t => t.File).Distinct().Select(f => $"Edit({wt}/{f})"));
         denied.Add($"Edit({wt}/{StangentRepo.ConfigFile})");
         foreach (var c in state["copied"]!.AsArray().Select(c => (string)c!).Where(c => c != StangentRepo.ConfigFile))
         {
@@ -385,6 +394,7 @@ public static class FixLoop
         {
             ["key"] = paths.Key, ["status"] = status, ["round"] = (int?)state["round"] ?? 0, ["branch"] = paths.Branch,
             ["stop"] = state["stop"]!.DeepClone(), ["spentUsd"] = Math.Round(Spent(state), 4), ["capUsd"] = state["capUsd"]!.DeepClone(), ["next"] = next,
+            ["slice"] = IsFeature(state) ? (int?)state["slice"] : null,
         };
     }
 
@@ -392,7 +402,7 @@ public static class FixLoop
     {
         // What the fixer edited stays on the branch (D348), committed so the branch holds it.
         if (Directory.Exists(paths.Worktree) && Edited(paths, state).Count > 0)
-            CommitEdits(paths, state, reason == "fixed" ? $"fix: {paths.Key}" : $"wip: {paths.Key} (stopped: {reason})", detail);
+            CommitEdits(paths, state, reason == "fixed" ? (IsFeature(state) ? $"feat: {paths.Key} slice {state["slice"]}" : $"fix: {paths.Key}") : $"wip: {paths.Key} (stopped: {reason})", detail);
         Move(repo, paths, (string?)state["stop"]?["reason"], reason, detail);
         state["stop"] = new JsonObject { ["reason"] = reason, ["detail"] = detail };
         Save(paths, state);
@@ -441,7 +451,7 @@ public static class FixLoop
     /// </summary>
     public static async Task<JsonObject> CheckAsync(StangentRepo repo, string key, JsonNode? claudeResult, ICommandRunner runner, GraphRebuild rebuild, CancellationToken ct = default)
     {
-        var paths = new FixPaths(repo.Root, key);
+        var paths = FixPaths.For(repo.Root, key);
         var state = LoadOrFail(paths);
         if ((string?)state["stop"]?["reason"] != "in-progress") return Step(repo, paths, state, (string)state["stop"]!["reason"]!);
         if ((int?)state["round"] is not (1 or 2))
@@ -463,6 +473,8 @@ public static class FixLoop
 
         if (subtype is { } s && (s.Contains("max_turns", StringComparison.Ordinal) || s.Contains("budget", StringComparison.Ordinal)))
             return Stop(repo, paths, state, "cap-hit", $"the fixer's call {round} stopped at its cap ({s}: {turns} turns, ${usage.CostUsd:0.##})");
+        if (IsFeature(state) && SliceLeft(state) < -0.005)
+            return Stop(repo, paths, state, "cap-hit", $"slice {state["slice"]}'s ${(double)state["sliceCapUsd"]!:0.##} is spent");
         if (Spent(state) > (double)state["capUsd"]! + 0.005)
             return Stop(repo, paths, state, "cap-hit", $"the ticket's ${(double)state["capUsd"]!:0.##} is spent (${Spent(state):0.##})");
 
@@ -483,24 +495,26 @@ public static class FixLoop
         if (!c1.Failed) WritePlan(repo, paths, state, plan!, points.Select(p => (p.File, p.Id, reach.GetValueOrDefault(p.File) ?? [])).ToList());
         if (!c1.Failed) checks.Add(CheckFiles(paths, state, plan!, reach));
         if (!checks[^1].Failed) checks.Add(await CheckBuild(paths, state, runner, ct));
-        if (!checks[^1].Failed) checks.Add(await CheckTests(paths, state, runner, ct));
+        if (!checks[^1].Failed) checks.Add(await CheckTests(repo, paths, state, points, runner, ct));
         if (!checks[^1].Failed) checks.Add(await CheckReach(paths, state, points, rebuild, ct));
 
         Directory.CreateDirectory(paths.Checks);
         for (var i = 0; i < checks.Count; i++)
         {
             var c = checks[i];
-            var file = Path.Combine(paths.Checks, $"round-{round}-{i + 1}-{c.Name}.txt");
+            var file = Path.Combine(paths.Checks, $"{(IsFeature(state) ? $"slice-{state["slice"]}-" : "")}round-{round}-{i + 1}-{c.Name}.txt");
             File.WriteAllText(file, c.Output);
             state["checks"]!.AsArray().Add(new JsonObject { ["round"] = round, ["name"] = c.Name, ["result"] = c.Result, ["summary"] = c.Summary, ["output"] = paths.Relative(file) });
         }
 
         var failed = checks.FirstOrDefault(c => c.Failed);
+        if (failed is null && IsFeature(state) && await NextSlice(repo, paths, state, checks[^1], runner, ct) is { } next) return next;
         if (failed is null)
         {
             var reached = checks[^1];
-            return Stop(repo, paths, state, "fixed", reached.Result == "passed"
-                ? "every check passed" : $"every check passed; test reach not checked: {reached.Summary}");
+            var skippedNote = IsFeature(state) && state["skipped"] is JsonArray { Count: > 0 } sk ? $"; slice(s) {string.Join(", ", sk.Select(x => (int)x!))} already passed with no edit" : "";
+            return Stop(repo, paths, state, "fixed", (reached.Result == "passed"
+                ? "every check passed" : $"every check passed; test reach not checked: {reached.Summary}") + skippedNote);
         }
         if (round == 2)
             return Stop(repo, paths, state, "check-failed", $"the {failed.Name} check failed after the retry: {failed.Summary}");
@@ -570,8 +584,8 @@ public static class FixLoop
             string? id = null;
             if (file.StartsWith('/') || file.Split('/').Contains("..") || IsStangent(file) || file.StartsWith(".git/", StringComparison.Ordinal))
                 errors.Add($"{at}: `{file}` isn't a path inside the repo's source");
-            else if (file == testFile)
-                errors.Add($"{at}: `{file}` is the proof's test, which the fix may not change");
+            else if (ProofTests(state).Any(t => t.File == file))
+                errors.Add($"{at}: `{file}` is {(IsFeature(state) ? "an acceptance test" : "the proof's test")}, which the fix may not change");
             else if (Git.Run(repo.Root, "cat-file", "-e", $"{baseCommit}:{prefix}{file}").Ok)
             {
                 var point = (string?)c["point"];
@@ -612,7 +626,7 @@ public static class FixLoop
                     break;
                 case "test":
                     var name = (string?)why["test"];
-                    if (name is null || !RealTest(graph, name, testName)) errors.Add($"{at}.why: `{name}` isn't a test in the code graph or the proof's test");
+                    if (name is null || !ProofTests(state).Any(t => RealTest(graph, name, t.Name))) errors.Add($"{at}.why: `{name}` isn't a test in the code graph or the proof's test");
                     break;
             }
         }
@@ -637,10 +651,11 @@ public static class FixLoop
     /// <summary>Check 2 (D344): every edited file is planned or in a planned file's reach; the others are listed and fail it.</summary>
     static CheckResult CheckFiles(FixPaths paths, JsonObject state, JsonObject plan, Dictionary<string, List<string>> reach)
     {
-        var testFile = (string)state["testFile"]!;
+        var frozen = ProofTests(state).Select(t => t.File).ToHashSet(StringComparer.Ordinal);
         var edited = Edited(paths, state);
-        state["edited"] = new JsonArray([.. edited.Where(f => f != testFile).Select(f => (JsonNode)f)]);
-        if (edited.Contains(testFile)) return new("files", "failed", $"the proof's test `{testFile}` was edited; the fix may not change it", string.Join('\n', edited));
+        state["edited"] = new JsonArray([.. edited.Where(f => !frozen.Contains(f)).Select(f => (JsonNode)f)]);
+        if (edited.FirstOrDefault(frozen.Contains) is { } touched)
+            return new("files", "failed", IsFeature(state) ? $"the acceptance test file `{touched}` was edited; they're frozen once approved (D426)" : $"the proof's test `{touched}` was edited; the fix may not change it", string.Join('\n', edited));
         var fixes = edited.ToList();
         if (fixes.Count == 0) return new("files", "failed", "nothing was edited", "");
         var allowed = reach.Keys.Concat(reach.Values.SelectMany(v => v)).ToHashSet(StringComparer.Ordinal);
@@ -663,19 +678,32 @@ public static class FixLoop
             : new("build", "failed", $"`{build}` failed (exit {r.ExitCode})", Tail(r.Output, 20_000));
     }
 
-    /// <summary>Check 4 (D105, D350): the proof's <c>--verify</c> in the worktree; only <c>passed</c> passes.</summary>
-    static async Task<CheckResult> CheckTests(FixPaths paths, JsonObject state, ICommandRunner runner, CancellationToken ct)
+    /// <summary>Check 4 (D105, D350): the proof's <c>--verify</c> in the worktree; only <c>passed</c> passes. For a
+    /// Playwright proof (D425) the other tests are the browser specs near the change: the proof's own spec file plus every
+    /// spec opening a screen that the base graph says reaches a planned point, or any point in an edited file the plan
+    /// names no point in (a reach file).</summary>
+    static async Task<CheckResult> CheckTests(StangentRepo repo, FixPaths paths, JsonObject state, List<(string File, string? Id)> points, ICommandRunner runner, CancellationToken ct)
     {
+        if (IsFeature(state)) return await CheckSliceTests(repo, paths, state, points, runner, ct);
         var wt = StangentRepo.Discover(WorktreeRoot(paths, state));
+        List<string>? nearby = null;
+        if (Target(paths, state)?.Kind == TestTarget.Playwright)
+        {
+            var graph = GraphStore.Load(GraphStore.PathFor(repo));
+            var testFile = (string)state["testFile"]!;
+            nearby = graph is null ? [] : NearbySpecs.From(graph, NearbySpecs.Starts(graph, points.Select(p => p.Id).OfType<string>(), Edited(paths, state).Where(f => f != testFile)), wt);
+        }
         JsonObject proof;
-        try { proof = await BugProof.VerifyAsync(wt, paths.Key, runner, ct); }
+        try { proof = await BugProof.VerifyAsync(wt, paths.Key, runner, ct, nearby); }
         catch (StangentException e) { return new("tests", "failed", $"--verify couldn't run: {e.Message}", e.Message); }
         var v = proof["verification"]!.AsObject();
         var result = (string)v["result"]!;
         var output = CanonicalJson.Serialize(v);
         // D343: "the other tests still pass" only when a full run said so; unknown is never a pass (fresh check, D352).
         if (result == "passed" && (bool?)v["othersChecked"] != true)
-            return new("tests", "failed", "the test passes, but the other tests in its project weren't checked (the full run timed out or gave no results)", output);
+            return new("tests", "failed", nearby is null
+                ? "the test passes, but the other tests in its project weren't checked (the full run timed out or gave no results)"
+                : "the test passes, but no browser spec near the change ran, the proof's own file included, so the other tests weren't checked (D425)", output);
         return result == "passed" && (bool?)v["testChanged"] != true
             ? new("tests", "passed", (string)v["reason"]!, output)
             : new("tests", "failed", $"{result}: {(string)v["reason"]!}", output);
@@ -691,19 +719,18 @@ public static class FixLoop
         catch (Exception e) when (e is not OperationCanceledException) { return new("test-reach", "not-checked", $"the graph couldn't be rebuilt in the worktree: {Short(e.Message)}", e.ToString()); }
         if (graph is null) return new("test-reach", "not-checked", "the graph couldn't be rebuilt in the worktree", "");
         var analyzer = new ImpactAnalyzer(graph);
-        var testFile = (string)state["testFile"]!;
-        var testName = (string)state["testName"]!;
-        var method = testName.Split('.')[^1];
+        var mine = CurrentTests(state);
         var lines = new List<string>();
         foreach (var (file, id) in points.Where(p => p.Id is not null))
         {
             var starts = analyzer.Find(id!) is { } n ? [n] : analyzer.InFile(file).ToList();
             var tests = analyzer.Affected(starts).Where(a => a.Node.IsTest).Select(a => a.Node).ToList();
-            var hit = tests.FirstOrDefault(t => t.File == testFile && (t.Name.Split('.')[^1] == method || MethodName(t.Id).EndsWith("." + method, StringComparison.Ordinal)));
-            lines.Add($"{id}: {tests.Count} test(s){(hit is null ? "" : $", the proof's test among them ({hit.Id})")}");
-            if (hit is not null) return new("test-reach", "passed", $"the proof's test reaches the planned point {analyzer.Find(id!)?.Name ?? id}", string.Join('\n', lines));
+            var hit = tests.FirstOrDefault(t => mine.Any(m => t.File == m.File && (t.Name.Split('.')[^1] == m.Name.Split('.')[^1] || MethodName(t.Id).EndsWith("." + m.Name.Split('.')[^1], StringComparison.Ordinal))));
+            var what = IsFeature(state) ? "a test of this slice" : "the proof's test";
+            lines.Add($"{id}: {tests.Count} test(s){(hit is null ? "" : $", {what} among them ({hit.Id})")}");
+            if (hit is not null) return new("test-reach", "passed", $"{what} reaches the planned point {analyzer.Find(id!)?.Name ?? id}", string.Join('\n', lines));
         }
-        return new("test-reach", "failed", "the proof's test reaches none of the planned points in the rebuilt graph: the plan may name the wrong place, or the test passes for another reason", string.Join('\n', lines));
+        return new("test-reach", "failed", $"{(IsFeature(state) ? "no test of this slice" : "the proof's test")} reaches none of the planned points in the rebuilt graph: the plan may name the wrong place, or the test passes for another reason", string.Join('\n', lines));
     }
 
     // ---- report ----
@@ -712,13 +739,13 @@ public static class FixLoop
     /// check's output, the branch. Returns the agent-run record.</summary>
     public static JsonObject Report(StangentRepo repo, string key)
     {
-        var paths = new FixPaths(repo.Root, key);
+        var paths = FixPaths.For(repo.Root, key);
         var state = LoadOrFail(paths);
         var calls = state["calls"]!.AsArray().OfType<JsonObject>().ToList();
         var steps = new JsonArray();
         // The proof's turns aren't kept on its record; its cost is, and counts toward the ticket's cap (D348).
         if ((double?)state["proofCostUsd"] is > 0)
-            steps.Add(new JsonObject { ["name"] = "proof", ["turns"] = null, ["costUsd"] = (double)state["proofCostUsd"]! });
+            steps.Add(new JsonObject { ["name"] = IsFeature(state) ? "tests" : "proof", ["turns"] = null, ["costUsd"] = (double)state["proofCostUsd"]! });
         foreach (var c in calls)
             steps.Add(new JsonObject
             {
@@ -741,7 +768,8 @@ public static class FixLoop
             ["commits"] = state["commits"]!.DeepClone(),
             ["costUsd"] = Math.Round(Spent(state), 6), ["capUsd"] = (double)state["capUsd"]!,
         };
-        var errors = SchemaRegistry.Embedded.Validate(RunSchema, run.ToJsonString());
+        if (IsFeature(state)) FeatureRun(state, run);
+        var errors = SchemaRegistry.Embedded.Validate(IsFeature(state) ? RunSchemaV2 : RunSchema, run.ToJsonString());
         if (errors.Count > 0) throw new StangentException("invalid_report", "The agent-run record broke its contract (a stangent bug).", ExitCodes.Failed, errors);
         File.WriteAllText(paths.AgentRun, CanonicalJson.Serialize(run));
         File.WriteAllText(paths.Report, Markdown(repo, paths, run));

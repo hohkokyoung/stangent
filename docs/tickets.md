@@ -135,6 +135,10 @@ a symbol point's file, a file a page point's statements cite; not the impact ans
 state, standing, ruling, the PM's words, confidence, who ruled, the review's notes and its lines, whether it **can back
 a ticket** (ruled, a confirmed match, or an unconfirmed match of high confidence; never blank, flagged, not found
 again, not a match, or an unconfirmed medium or low match, D366 (4)), and the full text of each section they sit in.
+A sentence a feature wrote into the FSD on its branch (D426 (4), `specs/fsd/<doc>/features/<KEY>.json`, `docs/fix.md`)
+joins the list when one of the files carrying the feature is a ticket file (`via: file`) or its section is among the
+ticket's (`via: section`): standing `pending`, which never backs a ticket, until the commit holding it is on the default
+branch, then `confirmed`; it carries `feature` (the key, its branch, the tests it came from).
 **Also through flows and screens (D410):** the ticket's own code is the method each file point's quoted line sits in
 (the smallest graph node below a type holding it; none when the line is in no method, or reads the same in two) and each symbol point's span; the flows with a step on a line inside it (from
 `specs/flows/index.json`), plus the flows that continue into a shared one among them (one hop), are listed as

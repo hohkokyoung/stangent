@@ -2,13 +2,23 @@ using System.Diagnostics;
 
 namespace Stangent.Tickets.Fix;
 
-/// <summary>Where one ticket's fix loop keeps its files (D350): all under <c>.stangent/fix/&lt;KEY&gt;/</c>, git-ignored.</summary>
-public sealed class FixPaths(string root, string key)
+/// <summary>Where one ticket's fix loop keeps its files (D350): all under <c>.stangent/fix/&lt;KEY&gt;/</c>, git-ignored; a
+/// feature's run (D426) under <c>.stangent/feature/&lt;KEY&gt;/</c>, on the branch <c>stangent/feature-&lt;KEY&gt;</c>.</summary>
+public sealed class FixPaths(string root, string key, bool feature = false)
 {
     public string Key { get; } = TicketKeys.Check(key);
     public string Root => root;
+    public bool Feature => feature;
     public static string FixDir(string root) => Path.Combine(root, ".stangent", "fix");
-    public string Dir => Path.Combine(FixDir(root), Key);
+    public static string FeatureDir(string root) => Path.Combine(root, ".stangent", "feature");
+    public string Dir => Path.Combine(feature ? FeatureDir(root) : FixDir(root), Key);
+
+    /// <summary>The ticket's run, a feature's when one was started (a ticket is a bug or a feature, never both).</summary>
+    public static FixPaths For(string root, string key)
+    {
+        var f = new FixPaths(root, key, feature: true);
+        return File.Exists(f.State) ? f : new FixPaths(root, key);
+    }
     public string Worktree => Path.Combine(Dir, "worktree");
     public string State => Path.Combine(Dir, "fix.json");
     public string Work => Path.Combine(Dir, "work");
@@ -18,7 +28,7 @@ public sealed class FixPaths(string root, string key)
     public string Plan => Path.Combine(Dir, "task-plan.json");
     public string Report => Path.Combine(Dir, "report.md");
     public string AgentRun => Path.Combine(Dir, "agent-run.json");
-    public string Branch => "stangent/fix-" + Key;
+    public string Branch => (feature ? "stangent/feature-" : "stangent/fix-") + Key;
     public string Relative(string path) => Path.GetRelativePath(root, path).Replace('\\', '/');
 }
 

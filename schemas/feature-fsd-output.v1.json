@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:feature-fsd-output:v1",
+  "title": "What stangent-feature-fsd-writer returns (Phase 4, D426 (4))",
+  "description": "The FSD change a feature makes, drafted from its approved acceptance tests: new or changed sentences in one FSD section the ticket touches, each saying in the PM's plain words what one or more approved tests show. Code checks the section exists, each sentence is one plain line, cites real approved tests, and a replaced sentence is in the section word for word, once; then writes it on the feature's branch, where the PM approves it in the pull request.",
+  "type": "object",
+  "required": ["doc", "section", "sentences"],
+  "additionalProperties": false,
+  "properties": {
+    "doc": { "description": "The FSD document's id, as the input gives it.", "type": "string", "minLength": 1 },
+    "section": { "description": "The section's id, as the input gives it.", "type": "string", "minLength": 1 },
+    "sentences": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["text", "tests"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "description": "One sentence on one line, in the section's own style: what the software does, not how it's built.", "type": "string", "minLength": 3, "maxLength": 400 },
+          "replaces": { "description": "A sentence of the section the new one replaces, copied word for word; leave it out to add the sentence at the end of the section.", "type": "string", "minLength": 3, "maxLength": 600 },
+          "tests": { "description": "The approved acceptance tests (their numbers) the sentence comes from.", "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } }
+        }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 2000 }
+  }
+}

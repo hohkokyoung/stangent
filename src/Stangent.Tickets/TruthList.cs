@@ -31,6 +31,7 @@ public static class TruthList
         "flagged" => (false, "its ruling needs another look"),
         "not-found" => (false, "the last FSD review didn't find it again"),
         "not-a-match" => (false, "the PM said the code doesn't do what the FSD says, and no rule says what it should do"),
+        "pending" => (false, "a feature wrote it into the FSD on its branch; it counts once that pull request merges, with the PM's approval (D426 (4))"),
         _ => (false, standing),
     };
 
@@ -174,6 +175,12 @@ public static class TruthList
                 });
                 if (s is not null && !used.Contains(s)) used.Add(s);
             }
+            // D426 (4): sentences features wrote into this doc on their branches: pending until merged.
+            foreach (var e in FeatureEntries(repo.Root, Path.GetDirectoryName(path)!, doc, fileSet, used))
+            {
+                e["id"] = $"T{++n}";
+                entries.Add(e);
+            }
             foreach (var s in used)
                 sections.Add(new JsonObject
                 {
@@ -185,6 +192,46 @@ public static class TruthList
             ["state"] = maps.Count == 0 ? "none" : "built", ["docs"] = docs, ["entries"] = entries, ["sections"] = sections,
             ["reach"] = new JsonObject { ["flows"] = new JsonArray([.. reach.All.Select(f => (JsonNode)f)]), ["tooMany"] = reach.TooMany },
         };
+    }
+
+    /// <summary>
+    /// D426 (4): each sentence of <c>specs/fsd/&lt;doc&gt;/features/*.json</c> as an entry: a match on the new sentence, standing
+    /// <c>pending</c> until the commit holding it is on the default branch, then <c>confirmed</c> (the PM approved the pull
+    /// request). It reaches the ticket through its evidence (the feature's tests and changed code) or its section, when
+    /// the ticket's other entries sit in that section. Adds the section to <paramref name="used"/> when it's in the map.
+    /// </summary>
+    static List<JsonObject> FeatureEntries(string root, string docDir, string doc, HashSet<string> fileSet, List<JsonObject> used)
+    {
+        var dir = Path.Combine(docDir, "features");
+        var found = new List<JsonObject>();
+        if (!Directory.Exists(dir)) return found;
+        foreach (var file in Directory.GetFiles(dir, "*.json").Order(StringComparer.Ordinal))
+        {
+            if (PageRun.LoadJson(file) is not JsonObject record || record["sentences"] is not JsonArray sentences) continue;
+            var sectionId = (string?)record["sectionId"];
+            var evidence = (record["evidence"] as JsonArray ?? []).Select(v => (string)v!).ToList();
+            var inSection = used.Any(s => (string?)s["sectionId"] == sectionId || (string?)s["section"] == sectionId);
+            var via = evidence.Any(fileSet.Contains) ? "file" : inSection ? "section" : null;
+            if (via is null) continue;
+            var settled = Stangent.Tickets.Feature.FeatureFsd.Settled(root, file);
+            var standing = settled ? "confirmed" : "pending";
+            var (usable, why) = Usable(standing, "high");
+            foreach (var s in sentences.OfType<JsonObject>())
+                found.Add(new JsonObject
+                {
+                    ["doc"] = doc, ["n"] = 0, ["section"] = sectionId, ["sectionId"] = sectionId, ["title"] = (string?)record["title"],
+                    ["key"] = new JsonObject { ["section"] = sectionId, ["quote"] = (string)s["text"]! }, ["state"] = "match", ["standing"] = standing,
+                    ["ruling"] = settled ? "confirmed" : null, ["statement"] = (string)s["text"]!, ["confidence"] = "high",
+                    ["by"] = (string?)record["testsApprovedBy"], ["notes"] = new JsonArray($"written from the approved acceptance tests of {(string?)record["key"]}"),
+                    ["evidence"] = new JsonArray([.. evidence.Select(v => (JsonNode)v)]), ["usable"] = usable, ["why"] = why, ["via"] = via,
+                    ["feature"] = new JsonObject
+                    {
+                        ["key"] = (string?)record["key"], ["branch"] = (string?)record["branch"],
+                        ["tests"] = new JsonArray([.. (s["tests"] as JsonArray ?? []).OfType<JsonObject>().Select(t => (JsonNode)(string)t["name"]!)]),
+                    },
+                });
+        }
+        return found;
     }
 
     /// <summary>How an entry reaches the ticket, or null: <c>file</c> (an evidence line in a ticket file), else

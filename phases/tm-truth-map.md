@@ -1,7 +1,7 @@
 ---
 phase: tm
 name: truth map
-status: done
+status: needs review
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 6, source-document: 4, ticket-bundle: 3, bug-proof: 2 }
 provides: { rulings: 2, truth-map: 3 }
 ---

@@ -161,7 +161,7 @@ public static partial class BugProof
 
     /// <summary>The commands a target lets the reproducer run, as the start of a command line: its build, its test run,
     /// and for Playwright the script stangent wrote (by its repo-relative and its absolute path).</summary>
-    static IEnumerable<string> Commands(TicketPaths paths, TestTarget t)
+    internal static IEnumerable<string> Commands(TicketPaths paths, TestTarget t)
     {
         if (t.BuildCommand is { } build) yield return build;
         switch (t.Runner)
@@ -192,7 +192,7 @@ public static partial class BugProof
     /// (an endpoint's action and the services behind it). That code only widens the search, never outranks the points'
     /// own projects. Without it, a backend point picked as a page offered only Playwright, which can't reach server code.
     /// </summary>
-    static List<TestTarget> Targets(StangentRepo repo, TicketContext ctx, JsonObject bundle)
+    internal static List<TestTarget> Targets(StangentRepo repo, TicketContext ctx, JsonObject bundle)
     {
         var all = (bundle["points"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var points = all.Where(p => (string)p["kind"]! != StartingPoint.File).Select(p => (string)p["id"]!).ToList();
@@ -420,7 +420,7 @@ public static partial class BugProof
             attempt["expectedQuote"] = (string)output["expectedQuote"]!;
             attempt["actualQuote"] = (string)output["actualQuote"]!;
             List<JsonObject> results;
-            try { results = await RunTest(repo, paths, target, testFile!, (string)output["testName"]!, span, runner, target.Kind == TestTarget.Playwright ? PlaywrightRuns : 1, ct); }
+            try { results = await RunTest(repo, Path.Combine(AiStep.Work(paths, StepSpec.Prove), "runs"), target, testFile!, (string)output["testName"]!, span, runner, target.Kind == TestTarget.Playwright ? PlaywrightRuns : 1, ct); }
             catch (StangentException e) when (e.Code.StartsWith("app_", StringComparison.Ordinal))
             {
                 // The app didn't build, start or seed: not the test's fault, and not something a retry fixes (D91: a
@@ -469,7 +469,7 @@ public static partial class BugProof
         attempt["runs"] = runs;
         JsonArray? baseline = null;
         if (outcome == "reproduced" && target!.Kind == TestTarget.Unit)
-            baseline = new JsonArray([.. (await FailingTests(repo, paths, target, runner, ct) ?? []).Where(n =>!SameTest(n, (string)output!["testName"]!)).Select(n => (JsonNode)n)]);
+            baseline = new JsonArray([.. (await FailingTests(repo, Path.Combine(AiStep.Work(paths, StepSpec.Prove), "runs"), target, runner, ct) ?? []).Where(n =>!SameTest(n, (string)output!["testName"]!)).Select(n => (JsonNode)n)]);
         return Finish(repo, paths, state, attempt, outcome, outcome switch
         {
             "not-reproduced" => "the test passes: the code already does what the ticket expects, or the test doesn't reach the reported behaviour",
@@ -627,8 +627,12 @@ public static partial class BugProof
     };
 
     /// <summary>On the fix branch (D18's test row): the reproduction test passes, and no other test in its target fails
-    /// that wasn't already failing when the bug was reproduced. Anything else says what kind of failure it was (D105).</summary>
-    public static async Task<JsonObject> VerifyAsync(StangentRepo repo, string key, ICommandRunner runner, CancellationToken ct = default)
+    /// that wasn't already failing when the bug was reproduced. Anything else says what kind of failure it was (D105).
+    /// A Playwright proof has no full run: its other tests are the browser specs near the change (D425), the proof's own
+    /// spec file plus <paramref name="nearby"/> (the specs opening a screen the graph says reaches a changed point; when
+    /// null, worked out from the files changed since the proof's commit), each run whole against the app, once more if it
+    /// fails, failing only if it fails twice.</summary>
+    public static async Task<JsonObject> VerifyAsync(StangentRepo repo, string key, ICommandRunner runner, CancellationToken ct = default, IReadOnlyList<string>? nearby = null)
     {
         var paths = new TicketPaths(repo.Root, key);
         var proof = Load(paths) ?? throw new StangentException("no_proof", $"{key} has no proof yet.", ExitCodes.NotFound);
@@ -643,28 +647,134 @@ public static partial class BugProof
         var lines = there ? System.IO.File.ReadAllLines(Path.Combine(repo.Root, testFile)) : [];
         var line = (int)latest["assertion"]!["line"]!;
         var testName = (string)latest["testName"]!;
+        var browser = target.Kind == TestTarget.Playwright;
+        // D425: the proof's own file first, then the specs near the change; each once.
+        var set = browser && there
+            ? new[] { testFile }.Concat((nearby ?? NearbyFromChanges(repo, latest, testFile)).Where(s => s != testFile)).Distinct(StringComparer.Ordinal).ToList()
+            : [];
+        var specRuns = new List<JsonObject>();
+        var runsDir = Path.Combine(AiStep.Work(paths, StepSpec.Prove), "runs");
         List<JsonObject> runs = there
-            ? await RunTest(repo, paths, target, testFile, testName, lines.Length >= line ? Span(lines, line) : (line, line), runner, target.Kind == TestTarget.Playwright ? PlaywrightRuns : 1, ct)
+            ? await RunTest(repo, runsDir, target, testFile, testName, lines.Length >= line ? Span(lines, line) : (line, line), runner, browser ? PlaywrightRuns : 1, ct,
+                set.Count == 0 ? null : async () => specRuns.AddRange(await RunSpecs(repo, runsDir, target, set, [testFile], (spec, name) => spec == testFile && SameTest(name, testName), runner, ct)))
             : [];
         var baseline = (latest["baseline"]?.AsArray() ?? []).Select(b => (string)b!).ToHashSet(StringComparer.Ordinal);
         // A build that failed can't say what else broke.
         var built = there && runs.All(r => (string)r["result"]! != "compile-error");
-        // Null: no full run judged the other tests (Playwright has none, or the run gave no results).
-        var failing = built && target.Kind == TestTarget.Unit ? await FailingTests(repo, paths, target, runner, ct) : null;
+        // Null: nothing judged the other tests (no full run, no browser spec that ran, or a run that gave no results).
+        var failing = !built ? null
+            : target.Kind == TestTarget.Unit ? await FailingTests(repo, runsDir, target, runner, ct)
+            : browser && specRuns.Any(r => (string)r["result"]! != "not-run")
+                ? [.. specRuns.Where(r => (string)r["result"]! == "failed").SelectMany(r => r["failing"]!.AsArray().Select(f => $"{(string)r["spec"]!}: {(string)f!}"))]
+                : null;
         // The test failing on its own is `result`'s business, not a new failure. Passing alone and failing with the rest is one.
         var ownFailed = runs.Any(r => (string)r["result"]! != "passed");
         var fresh = (failing ?? []).Where(f => !baseline.Contains(f) && !(ownFailed && SameTest(f, testName))).Order(StringComparer.Ordinal).ToList();
         var result = OnFixResult(latest, runs, fresh.Count);
         // Editing the test is the normal answer to `not-compiled`; a pass then isn't on the test that was reproduced.
         bool? changed = (string?)latest["testHash"] is { } hash && there ? TestHash(repo.Root, testFile) != hash : null;
-        proof["verification"] = new JsonObject
+        var reason = OnFixReason(result, testFile, runs, fresh.Count, failing is not null, changed == true);
+        if (browser && built && runs.Count > 0) reason += "; " + SpecsSentence(specRuns, set.Count - 1);
+        var verification = new JsonObject
         {
-            ["commit"] = Commit(repo.Root, null), ["result"] = result, ["reason"] = OnFixReason(result, testFile, runs, fresh.Count, failing is not null, changed == true),
+            ["commit"] = Commit(repo.Root, null), ["result"] = result, ["reason"] = reason,
             ["passed"] = result == "passed", ["testChanged"] = changed, ["othersChecked"] = failing is not null,
             ["newFailures"] = new JsonArray([.. fresh.Select(f => (JsonNode)f)]), ["runs"] = new JsonArray([.. runs.Select(r => (JsonNode)Stored(r))]),
         };
+        if (browser) verification["specs"] = new JsonArray([.. specRuns.Select(r => (JsonNode)r)]);
+        proof["verification"] = verification;
         Save(paths, proof);
         return proof;
+    }
+
+    /// <summary>The browser specs part of the reason (D425), in a few words.</summary>
+    static string SpecsSentence(List<JsonObject> specRuns, int nearby)
+    {
+        if (specRuns.Count == 0) return "no browser spec was run beside it";
+        string Of(string result) => string.Join(", ", specRuns.Where(r => (string)r["result"]! == result).Select(r => $"`{(string)r["spec"]!}`"));
+        var parts = new List<string> { $"{specRuns.Count} browser spec file(s) run whole (the proof's own and {nearby} near the change)" };
+        foreach (var (kind, words) in new[] { ("failed", "failed twice"), ("flaky", "failed once, then passed"), ("not-run", "couldn't be run") })
+            if (Of(kind) is { Length: > 0 } list) parts.Add($"{words}: {list}");
+        if (specRuns.All(r => (string)r["result"]! == "not-run")) parts.Add("so other tests weren't checked");
+        return string.Join("; ", parts);
+    }
+
+    /// <summary>
+    /// D425 outside the fix loop (<c>ticket prove --verify</c> by hand): the changed points are every point the graph holds
+    /// in a file changed since the proof's commit (the proof's test left out), and the specs near them. No graph, or no
+    /// commit to compare with, gives none: the proof's own file still runs.
+    /// </summary>
+    static List<string> NearbyFromChanges(StangentRepo repo, JsonObject latest, string testFile)
+    {
+        var commit = ((string?)latest["commit"] ?? "").Replace("-dirty", "");
+        if (commit is "" or "unknown") return [];
+        var graph = GraphStore.Load(GraphStore.PathFor(repo));
+        if (graph is null) return [];
+        var diff = Stangent.Graph.Git.Run(repo.Root, $"diff --name-only --relative {commit}");
+        if (diff is null) return [];
+        var files = diff.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(f => f != testFile && !f.StartsWith(".stangent/", StringComparison.Ordinal));
+        return NearbySpecs.From(graph, NearbySpecs.Starts(graph, [], files), repo);
+    }
+
+    /// <summary>
+    /// D425 (2): each spec file run whole against the running app, and once more if the first run didn't pass. It fails
+    /// only if both runs fail (<c>failed</c>, with what failed the second time); a pass on the second is <c>flaky</c>, a
+    /// pass; a file that gave no results either time is <c>not-run</c>. Tests <paramref name="ignore"/> names are left out
+    /// (a proof's own test, judged by the verification's <c>result</c>; a feature's acceptance tests, judged one by one).
+    /// <paramref name="own"/> are the files run because they hold the tests being verified (<c>why: proof</c>).
+    /// </summary>
+    internal static async Task<List<JsonObject>> RunSpecs(StangentRepo repo, string runsDir, TestTarget target, IReadOnlyList<string> specs, IReadOnlyCollection<string> own,
+        Func<string, string, bool> ignore, ICommandRunner runner, CancellationToken ct)
+    {
+        var all = new List<JsonObject>();
+        for (var index = 1; index <= specs.Count; index++)
+        {
+            var spec = specs[index - 1];
+            var runs = new JsonArray();
+            string? first = null, last = null;
+            List<string> failing = [];
+            for (var i = 1; i <= 2; i++)
+            {
+                var (result, failed, message) = await RunSpecOnce(repo, runsDir, target, spec, $"set-{index}-{i}", ignore, runner, ct);
+                runs.Add(new JsonObject { ["result"] = result, ["failing"] = new JsonArray([.. failed.Select(f => (JsonNode)f)]), ["message"] = Short(message, 2000) });
+                first ??= result;
+                last = result;
+                failing = failed;
+                if (result == "passed") break;
+            }
+            // A run that failed and one that couldn't run is neither a pass nor two failures: unknown, so not-run (D352).
+            var outcome = first == "passed" ? "passed" : last == "passed" ? "flaky" : first == "failed" && last == "failed" ? "failed" : "not-run";
+            all.Add(new JsonObject
+            {
+                ["spec"] = spec, ["why"] = own.Contains(spec) ? "proof" : "near", ["result"] = outcome,
+                ["failing"] = new JsonArray([.. (outcome == "failed" ? failing : []).Select(f => (JsonNode)f)]), ["runs"] = runs,
+            });
+        }
+        return all;
+    }
+
+    static async Task<(string Result, List<string> Failing, string Message)> RunSpecOnce(StangentRepo repo, string runsDir, TestTarget target, string spec, string name,
+        Func<string, string, bool> ignore, ICommandRunner runner, CancellationToken ct)
+    {
+        if (!System.IO.File.Exists(Path.Combine(repo.Root, spec))) return ("not-run", [], $"`{spec}` isn't on this branch");
+        Directory.CreateDirectory(runsDir);
+        var report = Path.Combine(runsDir, name + ".json");
+        if (System.IO.File.Exists(report)) System.IO.File.Delete(report);
+        var fileArg = Path.GetRelativePath(target.WorkingDir(repo.Root), Path.Combine(repo.Root, spec)).Replace('\\', '/');
+        var env = new Dictionary<string, string> { ["PLAYWRIGHT_JSON_OUTPUT_NAME"] = report, ["BASE_URL"] = repo.Config.Tickets.App?.Url ?? "" };
+        var r = await runner.RunAsync(target.TestCommand(fileArg, null, report, false), target.WorkingDir(repo.Root), CommandTimeout, env, ct);
+        if (r.TimedOut) return ("not-run", [], "the run timed out");
+        if (MissingTool(r) is { } missing) return ("not-run", [], missing);
+        if (!System.IO.File.Exists(report)) return ("not-run", [], $"no report: {Errors(r.Output)}");
+        List<TestCaseResult> cases;
+        try { cases = TestReports.ParsePlaywright(System.IO.File.ReadAllText(report)); }
+        catch (JsonException e) { return ("not-run", [], $"unreadable report: {e.Message}"); }
+        cases = [.. cases.Where(c => c.Status != "skipped")];
+        if (cases.Count == 0) return ("not-run", [], "no test in it ran");
+        var failed = cases.Where(c => c.Status is "failed" or "timeout" && !ignore(spec, c.Name))
+            .Select(c => c.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var message = string.Join("\n", cases.Where(c => failed.Contains(c.Name)).Select(c => $"{c.Name}: {c.Message}").Take(5));
+        return (failed.Count == 0 ? "passed" : "failed", failed, message);
     }
 
     /// <summary>
@@ -714,56 +824,78 @@ public static partial class BugProof
     static bool InFile(string line, string file) => line.Replace('\\', '/').Contains(file, StringComparison.Ordinal);
 
     /// <summary>The test as written, whatever line endings a checkout gave it (D105).</summary>
-    static string TestHash(string root, string testFile) =>
+    internal static string TestHash(string root, string testFile) =>
         CanonicalJson.Hash(System.IO.File.ReadAllText(Path.Combine(root, testFile)).Replace("\r\n", "\n"));
 
     // ---- running ----
 
-    static async Task<List<JsonObject>> RunTest(StangentRepo repo, TicketPaths paths, TestTarget target, string testFile, string testName, (int From, int To) span,
-        ICommandRunner runner, int times, CancellationToken ct)
+    /// <param name="whileUp">Run after the test's own runs, while the app is still up (D425's browser specs).</param>
+    static async Task<List<JsonObject>> RunTest(StangentRepo repo, string runsDir, TestTarget target, string testFile, string testName, (int From, int To) span,
+        ICommandRunner runner, int times, CancellationToken ct, Func<Task>? whileUp = null) =>
+        (await RunTests(repo, runsDir, target, [new TestToRun(testFile, testName, span)], runner, times, ct, whileUp))[0];
+
+    /// <summary>A test to run: its file, its name, and the lines its named assertion spans.</summary>
+    internal sealed record TestToRun(string File, string Name, (int From, int To) Span);
+
+    /// <summary>
+    /// Several tests of one target, each <paramref name="times"/> times: the target built once, the app (Playwright) started
+    /// once and kept up for <paramref name="whileUp"/>. One list of runs per test, in order. A build that fails or times out
+    /// gives every test that one run.
+    /// </summary>
+    internal static async Task<List<List<JsonObject>>> RunTests(StangentRepo repo, string runsDir, TestTarget target, IReadOnlyList<TestToRun> tests,
+        ICommandRunner runner, int times, CancellationToken ct, Func<Task>? whileUp = null)
     {
-        var dir = Path.Combine(AiStep.Work(paths, StepSpec.Prove), "runs");
+        var dir = runsDir;
         Directory.CreateDirectory(dir);
         if (target.BuildCommand is { } build)
         {
             var b = await runner.RunAsync(build, repo.Root, CommandTimeout, null, ct);
-            if (b.TimedOut) return [Run("timeout", "the build timed out", null, null, b.Ms)];
-            if (b.ExitCode != 0) return [Run("compile-error", Errors(b.Output, testFile), null, null, b.Ms)];
+            if (b.TimedOut) return [.. tests.Select(_ => new List<JsonObject> { Run("timeout", "the build timed out", null, null, b.Ms) })];
+            if (b.ExitCode != 0) return [.. tests.Select(t => new List<JsonObject> { Run("compile-error", Errors(b.Output, t.File), null, null, b.Ms) })];
         }
         if (target.Kind == TestTarget.Playwright) AppSession.WriteConfig(repo);   // on a fix branch too
         await using var app = target.Kind == TestTarget.Playwright ? await StartApp(repo, runner, ct) : null;
-        var results = new List<JsonObject>();
-        for (var i = 1; i <= times; i++)
+        var all = new List<List<JsonObject>>();
+        for (var t = 0; t < tests.Count; t++)
         {
-            var report = Path.Combine(dir, $"run-{i}" + (target.Runner == "dotnet" ? ".trx" : ".json"));
-            if (System.IO.File.Exists(report)) System.IO.File.Delete(report);
-            var fileArg = target.Runner is "vitest" or "jest" or "playwright" ? Path.GetRelativePath(target.WorkingDir(repo.Root), Path.Combine(repo.Root, testFile)).Replace('\\', '/') : testFile;
-            var env = target.Kind == TestTarget.Playwright
-                ? new Dictionary<string, string> { ["PLAYWRIGHT_JSON_OUTPUT_NAME"] = report, ["BASE_URL"] = repo.Config.Tickets.App?.Url ?? "" } : null;
-            var r = await runner.RunAsync(target.TestCommand(target.Runner == "dotnet" ? null : fileArg, testName, report, !UsesMtp(repo.Root)), target.WorkingDir(repo.Root), CommandTimeout, env, ct);
-            results.Add(Classify(target, report, r, testFile, testName, span));
+            var (testFile, testName, span) = tests[t];
+            var results = new List<JsonObject>();
+            for (var i = 1; i <= times; i++)
+            {
+                // One test keeps the names it always had (run-1 …); more get their index too.
+                var report = Path.Combine(dir, (tests.Count == 1 ? $"run-{i}" : $"run-{t + 1}-{i}") + (target.Runner == "dotnet" ? ".trx" : ".json"));
+                if (System.IO.File.Exists(report)) System.IO.File.Delete(report);
+                var fileArg = target.Runner is "vitest" or "jest" or "playwright" ? Path.GetRelativePath(target.WorkingDir(repo.Root), Path.Combine(repo.Root, testFile)).Replace('\\', '/') : testFile;
+                var env = target.Kind == TestTarget.Playwright
+                    ? new Dictionary<string, string> { ["PLAYWRIGHT_JSON_OUTPUT_NAME"] = report, ["BASE_URL"] = repo.Config.Tickets.App?.Url ?? "" } : null;
+                var r = await runner.RunAsync(target.TestCommand(target.Runner == "dotnet" ? null : fileArg, testName, report, !UsesMtp(repo.Root)), target.WorkingDir(repo.Root), CommandTimeout, env, ct);
+                results.Add(Classify(target, report, r, testFile, testName, span));
+            }
+            all.Add(results);
         }
+        if (whileUp is not null) await whileUp();
         // D90: the runner is broken only if it can't list the project's tests at all (an adapter that won't load, a
         // missing runtime). Then "no test named X ran" isn't the reproducer's mistake; and a run with no result but an
         // error is a runner failure only then, else the test crashed the host (its own doing, it gets the retry).
         // A run with no report and a non-zero exit (MTP with no runtime writes none) is checked the same way.
-        if (results.Any(x => (string)x["result"]! is "not-found" or RunnerError or "error") && target.ListCommand(!UsesMtp(repo.Root)) is { } list)
+        if (all.SelectMany(x => x).Any(x => (string)x["result"]! is "not-found" or RunnerError or "error") && target.ListCommand(!UsesMtp(repo.Root)) is { } list)
         {
             var l = await runner.RunAsync(list, target.WorkingDir(repo.Root), CommandTimeout, null, ct);
             // VSTest prints its "available" header even when it finds nothing: a test listed means a name under it.
             var lists = ListedTest().IsMatch(l.Output);
             var broken = !lists && (l.Output.Contains("No test is available in", StringComparison.Ordinal) || l.Output.Contains("You must install or update .NET", StringComparison.Ordinal)
                 || l.Output.Contains("Discovered 0 tests", StringComparison.Ordinal));
-            for (var i = 0; i < results.Count; i++)
-            {
-                var kind = (string)results[i]["result"]!;
-                if (broken && kind is "not-found" or "error")
-                    results[i] = Run(RunnerError, $"the test runner finds no tests at all in {target.Project}: {Short(RunnerLines(l.Output), 800)}", null, null, l.Ms);
-                else if (!broken && kind == RunnerError)
-                    results[i] = Run("error", $"the test run stopped before reporting a result (the test may have crashed the test host): {(string?)results[i]["message"]}", null, null, (long?)results[i]["ms"] ?? 0);
-            }
+            foreach (var results in all)
+                for (var i = 0; i < results.Count; i++)
+                {
+                    var kind = (string)results[i]["result"]!;
+                    if (broken && kind is "not-found" or "error")
+                        results[i] = Run(RunnerError, $"the test runner finds no tests at all in {target.Project}: {Short(RunnerLines(l.Output), 800)}", null, null, l.Ms);
+                    else if (!broken && kind == RunnerError)
+                        results[i] = Run("error", $"the test run stopped before reporting a result (the test may have crashed the test host): {(string?)results[i]["message"]}", null, null, (long?)results[i]["ms"] ?? 0);
+                }
         }
-        return results;
+        return all;
     }
 
     static JsonObject Classify(TestTarget target, string report, CommandResult r, string testFile, string testName, (int From, int To) span)
@@ -816,9 +948,10 @@ public static partial class BugProof
 
     /// <summary>The tests failing in the whole target; null when the run judged nothing (it timed out, left no report or
     /// an unreadable one, or one with no results, as a crashed test host does), so nothing is known.</summary>
-    static async Task<List<string>?> FailingTests(StangentRepo repo, TicketPaths paths, TestTarget target, ICommandRunner runner, CancellationToken ct)
+    internal static async Task<List<string>?> FailingTests(StangentRepo repo, string runsDir, TestTarget target, ICommandRunner runner, CancellationToken ct)
     {
-        var report = Path.Combine(AiStep.Work(paths, StepSpec.Prove), "runs", "all" + (target.Runner == "dotnet" ? ".trx" : ".json"));
+        Directory.CreateDirectory(runsDir);
+        var report = Path.Combine(runsDir, "all" + (target.Runner == "dotnet" ? ".trx" : ".json"));
         if (System.IO.File.Exists(report)) System.IO.File.Delete(report);
         var run = await runner.RunAsync(target.TestCommand(null, null, report, !UsesMtp(repo.Root)), target.WorkingDir(repo.Root), CommandTimeout, null, ct);
         if (run.TimedOut || !System.IO.File.Exists(report)) return null;
@@ -905,7 +1038,7 @@ public static partial class BugProof
         return run;
     }
 
-    static JsonObject Stored(JsonObject run)
+    internal static JsonObject Stored(JsonObject run)
     {
         var copy = run.DeepClone().AsObject();
         copy.Remove("full");
@@ -1002,7 +1135,7 @@ public static partial class BugProof
     }
 
     /// <summary>The commit, with <c>-dirty</c> when the working tree has tracked changes beyond the test file.</summary>
-    static string Commit(string root, string? testFile)
+    internal static string Commit(string root, string? testFile)
     {
         string Git(string args)
         {

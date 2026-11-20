@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:acceptance-tests:v1",
+  "title": "A feature ticket's acceptance tests (Phase 4, D426)",
+  "description": "Written by stangent-test-writer, checked by code (each quote, level and target; no mocks in an integration test; each fails today on its named assertion), then approved by a developer: from then on they're frozen, and the feature is built in slices until every one passes. `.stangent/tickets/<KEY>/acceptance-tests.json`.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "key",
+    "status",
+    "commit",
+    "tests",
+    "baseline",
+    "approvedBy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "key": {
+      "type": "string"
+    },
+    "status": {
+      "description": "written: checked by code, waiting for a developer; approved: a developer approved them and they're frozen.",
+      "enum": [
+        "written",
+        "approved"
+      ]
+    },
+    "commit": {
+      "description": "The commit they were run on (-dirty when the checkout had other changes).",
+      "type": "string"
+    },
+    "approvedBy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "approvedOn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "levels": {
+      "description": "The levels the repo has, each with its targets; a level with none is listed in missing (the report says so).",
+      "type": "object"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "criterion",
+          "level",
+          "target",
+          "targetSpec",
+          "testFile",
+          "testName",
+          "assertion",
+          "shows",
+          "why",
+          "runs",
+          "hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "criterion": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "unit",
+              "integration",
+              "browser"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "targetSpec": {
+            "type": "object"
+          },
+          "testFile": {
+            "type": "string"
+          },
+          "testName": {
+            "type": "string"
+          },
+          "assertion": {
+            "type": "object"
+          },
+          "shows": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "runs": {
+            "description": "Its runs on today's code: each failed on the named assertion.",
+            "type": "array"
+          },
+          "hash": {
+            "description": "The test file as checked; approval freezes it, and the loop refuses any change.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "baseline": {
+      "description": "Per target, the tests already failing in a full run of it on today's code (the acceptance tests left out): not new failures later.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "usage": {
+      "type": "object"
+    },
+    "inputs": {
+      "description": "The test writer's input hash: the same input makes no new AI call (D18).",
+      "type": "string"
+    }
+  }
+}

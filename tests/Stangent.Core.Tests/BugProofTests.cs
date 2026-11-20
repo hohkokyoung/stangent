@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Stangent.Core;
+using Stangent.Graph;
 using Stangent.Spec.Pages;
 using Stangent.Tickets;
 using Stangent.Tickets.Proof;
@@ -861,6 +862,136 @@ public class BugProofTests
         p.Check(output);
         Assert.Equal("reproduced", (string?)p.Record["outcome"]);
         Assert.Equal(3, p.Record["attempts"]![1]!["runs"]!.AsArray().Count);
+    }
+
+    /// <summary>A Playwright report of one spec file: each test's title and whether it passed.</summary>
+    static string PwReport(string file, params (string Title, bool Passed)[] tests) =>
+        new JsonObject
+        {
+            ["suites"] = new JsonArray(new JsonObject
+            {
+                ["title"] = file,
+                ["specs"] = new JsonArray([.. tests.Select(t => (JsonNode)new JsonObject
+                {
+                    ["title"] = t.Title,
+                    ["tests"] = new JsonArray(new JsonObject { ["results"] = new JsonArray(t.Passed ? new JsonObject { ["status"] = "passed" }
+                        : new JsonObject { ["status"] = "failed", ["error"] = new JsonObject { ["message"] = "Error: expect(locator).toBeVisible() failed", ["stack"] = $"at /repo/e2e/{file}:4:50" } }) }),
+                })]),
+            }),
+        }.ToJsonString();
+
+    /// <summary>A reproduced Playwright proof on the orders screen, as D425's verify starts from.</summary>
+    static (TinyServer Server, Proof P) PlaywrightProof()
+    {
+        var server = new TinyServer();
+        var p = new Proof($"  app: {{ start: ./run.sh, url: \"{server.Url}\" }}\n");
+        p.Prepare();
+        p.App.Write(PwSpec, "import { test, expect } from '@playwright/test';\ntest('orders rejects big totals', async ({ page }) => {\n  await page.goto('/orders');\n  await expect(page.getByText('Needs approval')).toBeVisible();\n});\ntest('orders shows the total', async ({ page }) => {});");
+        p.App.Write(NearSpec, "import { test } from '@playwright/test';\ntest('lists orders', async ({ page }) => { await page.goto('/orders/list'); });");
+        for (var i = 0; i < 3; i++) p.Runner.Playwright.Enqueue(PwReport("orders.spec.ts", ("orders rejects big totals", false)));
+        p.Check(new JsonObject
+        {
+            ["outcome"] = "test-written", ["target"] = "playwright:e2e/stangent", ["testFile"] = PwSpec, ["testName"] = "orders rejects big totals",
+            ["assertion"] = new JsonObject { ["line"] = 4, ["text"] = "await expect(page.getByText('Needs approval')).toBeVisible();" },
+            ["expectedQuote"] = "Orders over 100 are rejected until someone approves them.",
+            ["actualQuote"] = "An order of 150 is placed without approval.", ["shows"] = "toBeVisible() failed",
+        }.ToJsonString());
+        Assert.Equal("reproduced", (string?)p.Record["outcome"]);
+        return (server, p);
+    }
+
+    const string PwSpec = "e2e/stangent/orders.spec.ts";
+    const string NearSpec = "e2e/tests/orders-list.spec.ts";
+
+    [Fact]
+    public async Task D425_a_Playwright_fix_runs_its_own_spec_file_and_the_specs_near_the_change_and_a_flake_gets_one_rerun()
+    {
+        var (server, p) = PlaywrightProof();
+        using var _ = server;
+        using var __ = p;
+        var ct = TestContext.Current.CancellationToken;
+        void TestPasses() { for (var i = 0; i < 3; i++) p.Runner.Playwright.Enqueue(PwReport("orders.spec.ts", ("orders rejects big totals", true))); }
+
+        // The proof's file passes (its own test left out of it), the nearby spec fails once and then passes: flaky, a pass.
+        TestPasses();
+        p.Runner.Playwright.Enqueue(PwReport("orders.spec.ts", ("orders rejects big totals", false), ("orders shows the total", true)));
+        p.Runner.Playwright.Enqueue(PwReport("orders-list.spec.ts", ("lists orders", false)));
+        p.Runner.Playwright.Enqueue(PwReport("orders-list.spec.ts", ("lists orders", true)));
+        var v = (await BugProof.VerifyAsync(p.App.Repo, Key, p.Runner, ct, [NearSpec]))["verification"]!;
+        Assert.Equal("passed", (string?)v["result"]);
+        Assert.True((bool)v["othersChecked"]!);
+        var specs = v["specs"]!.AsArray();
+        Assert.Equal([PwSpec, NearSpec], specs.Select(x => (string)x!["spec"]!));
+        Assert.Equal(["proof", "near"], specs.Select(x => (string)x!["why"]!));
+        Assert.Equal(["passed", "flaky"], specs.Select(x => (string)x!["result"]!));
+        Assert.Equal(2, specs[1]!["runs"]!.AsArray().Count);   // both runs are kept
+        Assert.Contains("failed once, then passed: `e2e/tests/orders-list.spec.ts`", (string)v["reason"]!);
+        Assert.Equal(2, p.Runner.Started);   // one app for the test and its set (the first was the proof's)
+        Assert.Empty(p.Runner.Playwright);
+
+        // Failing twice is a new failure, named by its spec.
+        TestPasses();
+        p.Runner.Playwright.Enqueue(PwReport("orders.spec.ts", ("orders rejects big totals", true), ("orders shows the total", true)));
+        p.Runner.Playwright.Enqueue(PwReport("orders-list.spec.ts", ("lists orders", false)));
+        p.Runner.Playwright.Enqueue(PwReport("orders-list.spec.ts", ("lists orders", false)));
+        v = (await BugProof.VerifyAsync(p.App.Repo, Key, p.Runner, ct, [NearSpec]))["verification"]!;
+        Assert.Equal("new-failures", (string?)v["result"]);
+        Assert.Equal([$"{NearSpec}: lists orders"], v["newFailures"]!.AsArray().Select(x => (string)x!));
+        Assert.Empty(p.Runner.Playwright);
+    }
+
+    [Fact]
+    public async Task D425_no_spec_near_the_change_and_the_proofs_own_file_giving_nothing_is_not_checked()
+    {
+        var (server, p) = PlaywrightProof();
+        using var _ = server;
+        using var __ = p;
+        for (var i = 0; i < 3; i++) p.Runner.Playwright.Enqueue(PwReport("orders.spec.ts", ("orders rejects big totals", true)));
+        p.Runner.Playwright.Enqueue("""{"suites":[]}""");
+        p.Runner.Playwright.Enqueue("""{"suites":[]}""");
+        var v = (await BugProof.VerifyAsync(p.App.Repo, Key, p.Runner, TestContext.Current.CancellationToken, []))["verification"]!;
+        Assert.Equal("passed", (string?)v["result"]);   // the test itself passes ...
+        Assert.False((bool)v["othersChecked"]!);         // ... but nothing judged the rest: check 4 fails it (D352)
+        Assert.Equal("not-run", (string?)v["specs"]![0]!["result"]);
+        Assert.Contains("so other tests weren't checked", (string)v["reason"]!);
+    }
+
+    [Fact]
+    public void D425_the_specs_near_a_change_open_a_screen_the_graph_says_reaches_it()
+    {
+        var g = new CodeGraph { Commit = "c" };
+        var f = new ProjectFragment { ProjectId = "web", Fingerprint = "x" };
+        f.Nodes.AddRange([
+            new Node("page:/orders", NodeKind.Page, "/orders", "web", "web/routes.ts", 3, 3),
+            new Node("page:/series", NodeKind.Page, "/series", "web", "web/routes.ts", 4, 4),
+            new Node("web|Orders", NodeKind.Component, "Orders", "web", "web/Orders.tsx", 1, 30),
+            new Node("web|Total", NodeKind.Method, "total", "web", "web/total.ts", 1, 5),
+            new Node("web|Series", NodeKind.Component, "Series", "web", "web/Series.tsx", 1, 30),
+            new Node("web|OrdersTest", NodeKind.Method, "OrdersTest", "web", "web/Orders.test.ts", 1, 5, IsTest: true),
+        ]);
+        f.Edges.Add(new Edge("page:/orders", "web|Orders", EdgeKind.RoutesTo, Label.Certain));
+        f.Edges.Add(new Edge("page:/series", "web|Series", EdgeKind.RoutesTo, Label.Certain));
+        f.Edges.Add(new Edge("web|Orders", "web|Total", EdgeKind.Calls, Label.Certain));
+        g.Fragments["web"] = f;
+        g.ScreenTests.AddRange([new ScreenTest("e2e/orders.spec.ts", 3, "/orders", "page:/orders"), new ScreenTest("e2e/series.spec.ts", 3, "/series", "page:/series"),
+            new ScreenTest("e2e/orders.spec.ts", 9, "/orders", "page:/orders")]);
+
+        // A named point two lines below the screen.
+        Assert.Equal(["e2e/orders.spec.ts"], NearbySpecs.From(g, NearbySpecs.Starts(g, ["web|Total"], [])));
+        // An edited file with no named point: every point in it; a test file's own points don't count.
+        Assert.Equal(["e2e/series.spec.ts"], NearbySpecs.From(g, NearbySpecs.Starts(g, [], ["web/Series.tsx", "web/Orders.test.ts"])));
+        // A file the plan names a point in isn't widened to the whole file.
+        Assert.Equal(["e2e/orders.spec.ts"], NearbySpecs.From(g, NearbySpecs.Starts(g, ["web|Total"], ["web/total.ts"])));
+        // Nothing the graph holds: no set.
+        Assert.Empty(NearbySpecs.From(g, NearbySpecs.Starts(g, [], ["README.md"])));
+
+        // Specs git ignores (Sonarr's local e2e/) aren't in the graph: the Playwright folder is read for gotos too, and
+        // stangent's own folder, other tickets' proofs failing by design, isn't.
+        using var app = new SpecApp("version: 1\ntickets:\n  app: { start: ./run.sh, url: \"http://127.0.0.1:1/\", playwrightDir: e2e }\n");
+        app.Write("e2e/tests/orders-detail.spec.ts", "test('x', async ({ page }) => { await page.goto('/orders?sort=1'); });");
+        app.Write("e2e/tests/series.spec.ts", "test('x', async ({ page }) => { await page.goto('/series'); });");
+        app.Write("e2e/stangent/other-ticket.spec.ts", "test('x', async ({ page }) => { await page.goto('/orders'); });");
+        Assert.Equal(["e2e/orders.spec.ts", "e2e/tests/orders-detail.spec.ts"], NearbySpecs.From(g, NearbySpecs.Starts(g, ["web|Total"], []), app.Repo));
     }
 
     [Fact]

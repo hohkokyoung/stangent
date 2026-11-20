@@ -281,6 +281,7 @@ AiCommands.Add(root);
 JiraCommands.Add(root);
 TicketCommands.Add(root);
 FixCommands.Add(root);
+FeatureCommands.Add(root);
 FlowCommands.Add(root);
 InventoryCommands.Add(root);
 AreaCommands.Add(root);

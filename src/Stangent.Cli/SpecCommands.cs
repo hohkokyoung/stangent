@@ -247,9 +247,9 @@ static class SpecCommands
     }
 
     /// <summary>A step that ends the page as failed, or asks for a retry, is a check that found problems: exit 1, with the next step in result.</summary>
-    public static JsonNode Finish(RunStep step, string id)
+    public static JsonNode Finish(RunStep step, string id, JsonObject? built = null)
     {
-        var json = step.ToJson(id);
+        var json = built ?? step.ToJson(id);
         if (step.Status == "retry")
             throw new CheckFailed("check_failed", $"{id}: the code check failed; the subagent gets one retry with the errors.", json);
         if (step.Status == "failed")

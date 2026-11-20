@@ -283,7 +283,7 @@
           "type": "string"
         },
         "othersChecked": {
-          "description": "A full run of the target judged the other tests. False for Playwright (it has none), a build that failed, a missing test file, or a run that gave no results (a timeout, no report or an unreadable one, none in it): passed then means only the test passes.",
+          "description": "Something judged the other tests: a full run of a unit target, or for Playwright at least one browser spec near the change (D425: the proof's own spec file and the specs opening a screen the graph says reaches a changed point). False for a build that failed, a missing test file, a run that gave no results (a timeout, no report or an unreadable one, none in it), or no browser spec that ran: passed then means only the test passes.",
           "type": "boolean"
         },
         "testChanged": {
@@ -294,7 +294,7 @@
           ]
         },
         "newFailures": {
-          "description": "Tests failing here that weren't in the baseline; the reproduction test only when it passes alone and fails with the rest.",
+          "description": "Tests failing here that weren't in the baseline; the reproduction test only when it passes alone and fails with the rest. For Playwright, `<spec>: <test title>` from a spec that failed twice (D425).",
           "type": "array",
           "items": {
             "type": "string"
@@ -304,6 +304,79 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/run"
+          }
+        },
+        "specs": {
+          "description": "Playwright only (D425): each browser spec file run whole against the app, the proof's own first. A spec that fails runs once more: failed only if both runs fail; flaky when the second passes (a pass); not-run when it gave no results (or failed once and couldn't run the other time).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "spec",
+              "why",
+              "result",
+              "failing",
+              "runs"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "spec": {
+                "type": "string",
+                "description": "Repo-relative."
+              },
+              "why": {
+                "enum": [
+                  "proof",
+                  "near"
+                ],
+                "description": "proof: the proof's own spec file (its test left out, judged by result); near: it opens a screen the graph says reaches a changed point."
+              },
+              "result": {
+                "enum": [
+                  "passed",
+                  "flaky",
+                  "failed",
+                  "not-run"
+                ]
+              },
+              "failing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The tests that failed on the second run, when result is failed."
+              },
+              "runs": {
+                "type": "array",
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "result",
+                    "failing"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "result": {
+                      "enum": [
+                        "passed",
+                        "failed",
+                        "not-run"
+                      ]
+                    },
+                    "failing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

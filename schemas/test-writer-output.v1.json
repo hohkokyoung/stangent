@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:test-writer-output:v1",
+  "title": "What stangent-test-writer returns (Phase 4, D426)",
+  "description": "The acceptance tests written for a feature ticket, test first: each turns one of the ticket's acceptance criteria into a test at the lowest level that can show it (unit for a rule or calculation, integration for what the system does against the real endpoint and storage, browser for what only the screen shows). Code checks every quote, level and target, refuses an integration test that mocks what it claims to test, and runs each test on today's code: it must fail on its named assertion, for the missing behaviour. A developer approves them before anything is built. `cannot` instead: no tests, and why.",
+  "type": "object",
+  "required": ["outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "outcome": { "enum": ["tests-written", "cannot"] },
+    "reason": { "description": "cannot: why no test can be written here (e.g. the criteria are a colour, or outside the repo).", "type": "string", "minLength": 3, "maxLength": 1000 },
+    "tests": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["criterion", "level", "target", "testFile", "testName", "assertion", "shows", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "criterion": { "description": "The acceptance criterion this test shows, copied word for word from the ticket; at least 4 words or a whole line.", "type": "string", "minLength": 3, "maxLength": 600 },
+          "level": { "enum": ["unit", "integration", "browser"] },
+          "target": { "description": "The test target's id, as the input lists it for that level.", "type": "string", "minLength": 1 },
+          "testFile": { "description": "Relative to the repo, forward slashes.", "type": "string", "minLength": 1 },
+          "testName": { "description": "The test's full name (Namespace.Class.Method), or a browser test's title.", "type": "string", "minLength": 1 },
+          "assertion": {
+            "type": "object", "required": ["line", "text"], "additionalProperties": false,
+            "properties": {
+              "line": { "description": "The 1-based line of the assertion that shows the criterion.", "type": "integer", "minimum": 1 },
+              "text": { "description": "That line, trimmed, as written.", "type": "string", "minLength": 1 }
+            }
+          },
+          "shows": { "description": "Words from the failure message on today's code that show the behaviour is missing (what the code did instead), not words written in the test.", "type": "string", "minLength": 3, "maxLength": 400 },
+          "why": { "description": "Why this level: the lowest that can show the criterion, in a sentence.", "type": "string", "minLength": 3, "maxLength": 400 }
+        }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 2000 }
+  }
+}

@@ -872,8 +872,10 @@
                   "not-found",
                   "confirmed",
                   "unconfirmed",
-                  "not-a-match"
-                ]
+                  "not-a-match",
+                  "pending"
+                ],
+                "description": "pending (D426 (4)): a sentence a feature wrote into the FSD on its branch, from its approved acceptance tests; it counts once that commit is on the default branch (the PM approved it in the pull request), so a ticket is never backed by it before."
               },
               "ruling": {
                 "type": [
@@ -924,9 +926,32 @@
                 ]
               },
               "via": {
-                "description": "How it reaches the ticket (D410): file (an evidence line in a ticket file), flow:<id> (its link is a flow the ticket's own code sits in), screen:<id> (its link is the screen that screen-opens flow opens). Absent in bundles from before D410.",
+                "description": "How it reaches the ticket (D410): file (an evidence line in a ticket file), flow:<id> (its link is a flow the ticket's own code sits in), screen:<id> (its link is the screen that screen-opens flow opens). Absent in bundles from before D410. section (D426 (4)): a feature's FSD sentence in a section the ticket's other entries sit in.",
                 "type": "string",
-                "pattern": "^(file|flow:.+|screen:.+)$"
+                "pattern": "^(file|section|flow:.+|screen:.+)$"
+              },
+              "feature": {
+                "description": "D426 (4): the feature ticket whose approved tests the sentence was written from, and its branch.",
+                "type": "object",
+                "required": [
+                  "key",
+                  "branch"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "branch": {
+                    "type": "string"
+                  },
+                  "tests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             }
           }

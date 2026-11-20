@@ -183,6 +183,28 @@ public static partial class TestTargets
         return unit;
     }
 
+    /// <summary>D426 (2): a .NET test project that runs against the real endpoint and storage: listed in
+    /// <c>fix.integrationProjects</c>, or with "Integration" in its file name (Sonarr's <c>NzbDrone.Integration.Test</c>).</summary>
+    public static bool IsIntegration(StangentRepo repo, string? project) =>
+        project is not null && (Path.GetFileNameWithoutExtension(project).Contains("Integration", StringComparison.OrdinalIgnoreCase)
+            || repo.Config.Fix.IntegrationProjects.Any(p => TestTarget.Normalize(p) == TestTarget.Normalize(project)));
+
+    /// <summary>D426 (2): every integration test project in the repo as a target, whatever code it reaches (the bug proof's
+    /// ranking prefers the project referencing the code directly, and leaves these out).</summary>
+    public static List<TestTarget> Integration(StangentRepo repo)
+    {
+        var found = new List<TestTarget>();
+        string? args = null;
+        foreach (var test in Files(repo.Root, "*.csproj").Where(p => IsIntegration(repo, p)).Order(StringComparer.Ordinal))
+        {
+            args ??= DotnetArgs(repo);
+            if (!IsTestProject(repo, test, args)) continue;
+            var dir = Path.GetDirectoryName(test)!.Replace('\\', '/') is { Length: > 0 } d ? d : ".";
+            found.Add(new TestTarget("dotnet:" + test, TestTarget.Unit, "dotnet", dir, test, ["*.cs"], []) { Args = args, Filter = repo.Config.Tickets.TestFilter });
+        }
+        return found;
+    }
+
     /// <summary>
     /// The properties the graph build loads projects with (audit item 4): the main solution's folder (projects that
     /// build relative to $(SolutionDir)), NuGet audit off (old commits pin packages with advisories published since)

@@ -1,0 +1,42 @@
+---
+description: Build a feature test-first (Phase 4, D426): acceptance tests written and checked, approved here by you, then built in slices on its own branch, the FSD change drafted for the PM. Never pushes.
+argument-hint: "<KEY>"
+allowed-tools: Bash(*feature-run.sh:*), Bash(*fix-run.sh:*), Bash(stangent feature show:*), Bash(stangent feature approve:*), Bash(stangent feature slices:*), Bash(stangent fix report:*), Read
+---
+
+Build one Jira feature with stangent, test-first (D426). Code runs every check; the drivers run the agents headless with
+the model, effort and caps stangent sets. **You are the developer's session: the approval of the acceptance tests is
+theirs, asked here, one test at a time** (D18: code can't tell whether the tests capture what was wanted). Never write
+or edit the tests or the code yourself, never approve for the developer, never push, open a pull request or merge.
+
+`$ARGUMENTS` is a ticket key. It needs a bundle (`/stangent:ticket <KEY>`); a bug goes through `/stangent:fix` instead.
+
+1. **The acceptance tests.** If `stangent feature show <KEY>` says there are none, or the developer asks for changes,
+   say the cost first (the test writer: 30 turns and $1, one retry), ask for the run's cap if `STANGENT_MAX_COST` isn't
+   set, then run:
+
+   ```bash
+   ${CLAUDE_PLUGIN_ROOT}/scripts/feature-run.sh --tests --max-cost "$STANGENT_MAX_COST" <KEY>
+   ```
+
+   With the developer's change requests, add `--hint "<their words>"`.
+2. **The approval, in this chat.** Show `stangent feature show <KEY> --format md` one test at a time: the criterion it
+   shows, its level and why, the file and assertion, and how it fails today. Ask: keep it, or what should change?
+   Point out a level that looks higher than needed (a browser test for a rule) and a criterion with no test. When every
+   test is kept, ask once more, plainly, "approve these N tests? They're frozen from here", and only on their yes run
+   `stangent feature approve <KEY>`. Any change requested: back to step 1 with their words as the hint.
+3. **The slices.** Run `stangent feature slices <KEY>` and show the slices in order (level, criterion, tests).
+4. **The build.** Say the cost first: each slice gets the ticket's cap (30 turns and $1 a call, one retry, $3 a slice),
+   then run:
+
+   ```bash
+   ${CLAUDE_PLUGIN_ROOT}/scripts/fix-run.sh --feature --max-cost "$STANGENT_MAX_COST" <KEY>
+   ```
+
+   Read `.stangent/feature/<KEY>/report.md` and show it: why it stopped, each slice and its checks, the branch
+   `stangent/feature-<KEY>`.
+5. **The FSD.** Once the build is `fixed`, offer the FSD change (about $1): `feature-run.sh --fsd --max-cost … <KEY>`.
+   It lands on the same branch; the PM approves it in the pull request. If it warns that no `CODEOWNERS` line covers
+   `specs/fsd/`, pass that on: without one the PM's approval isn't required.
+6. The next steps are the developer's: read the diff (`git diff <base>..stangent/feature-<KEY>`), push, open the pull
+   request, and ask the PM to review the FSD part.

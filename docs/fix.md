@@ -65,10 +65,108 @@ worktree. Each check's full output is in `.stangent/fix/<KEY>/checks/round-<n>-<
 | 1 | plan | it matches `fixer-output` v1; every point is in the base graph in its file; every quote is word for word (`Quotes.InText`: whitespace collapsed, at least 4 words or a whole line); every test name is the proof's test or a test in the graph; no planned file holds existing tests (D352) |
 | 2 | files | every file edited since the test's commit (the proof test, `.stangent/` and a copied `stangent.yaml` left out) is a planned file or in a planned file's reach (tests are never reach, D352); an edited proof test fails it |
 | 3 | build | the proof target's build command succeeds in the worktree (skipped for a target with none) |
-| 4 | tests | the proof's `--verify` (D105) in the worktree gives `passed`: the test passes and a full run of its target shows no other test newly failing; other tests not checked (the full run timed out or gave none) fail it too (D352). `new-failures`, `same-failure`, `different-failure`, `not-compiled`, `not-run` and an edited test fail it |
+| 4 | tests | the proof's `--verify` (D105) in the worktree gives `passed`: the test passes and a full run of its target shows no other test newly failing; other tests not checked (the full run timed out or gave none) fail it too (D352). `new-failures`, `same-failure`, `different-failure`, `not-compiled`, `not-run` and an edited test fail it. A Playwright proof's "other tests" are the browser specs near the change (D425, below) |
 | 5 | test reach | the graph, rebuilt in the worktree, puts the proof's test among the tests reaching a planned point. A graph that can't be rebuilt (or a plan of only new files) is **not checked**, never passed |
 
 All pass → `fixed` (with "test reach not checked" when check 5 couldn't tell). Round 2 fails → `check-failed`.
+
+## Playwright bugs: the browser specs near the change (D425)
+
+A Playwright target has no full run, so check 4 runs a **set**: the proof's own spec file, whole, plus every spec that
+opens a screen the graph says reaches a changed point. The changed points are the plan's points and every point in an
+edited file the plan names none in (a reach file); the screens are the page points an impact walk back from them reaches,
+as `graph impact` lists its pages; a spec opens one when the graph's 🟡 `opens-screen` line says so, or (for specs git
+ignores, as Sonarr's local `e2e/` is) when its literal `goto` matches the screen's route in `tickets.app.playwrightDir`.
+Stangent's own spec folder is left out of that scan: it holds other tickets' proofs, which fail by design.
+
+Each spec file runs against the app the repo's scripts start (`tickets.app`), in the same app session as the proof's
+three runs. A spec that doesn't pass runs once more: it **fails** only if both runs fail (its tests are then new failures,
+`<spec>: <title>`), it's **flaky** (a pass) if the second passes, and **not-run** if it gave no results. In the proof's
+own file its test is left out (the verification's `result` judges it). If nothing in the set ran, the proof's own file
+included, the other tests stay **not checked**, which fails check 4 (D352). Both runs of each spec are in
+`bug-proof.json`'s `verification.specs` and the check's output. `ticket prove --verify` by hand does the same, with the
+changed files taken from the proof's commit to the working tree.
+
+A spec in the set that couldn't run while others did is named in the reason, not failed (D425 (3)'s wording). No baseline
+of failing specs is kept for Playwright: a spec failing twice that already failed before the fix fails check 4, and the
+developer reads it. For Sonarr, `fix.localFiles` needs `.stangent-app/` and `e2e/` (both untracked there), or the
+worktree can't build or run the app.
+
+## Features, test-first (D426)
+
+A feature has no bug proof; its proof is **acceptance tests, written first**, approved by a developer, then frozen.
+
+```
+plugin/scripts/feature-run.sh --tests --max-cost 2 SHOP-2     # the test writer, then code's checks
+/stangent:feature SHOP-2                                       # the developer reads and approves them, in their session
+stangent feature slices SHOP-2
+plugin/scripts/fix-run.sh --feature --max-cost 10 SHOP-2       # slice by slice on stangent/feature-SHOP-2
+plugin/scripts/feature-run.sh --fsd --max-cost 1 SHOP-2        # the FSD change, on the same branch
+```
+
+| command | what it does | who |
+|---|---|---|
+| `stangent feature tests <KEY> [--hint T]` | the test writer's input: the ticket, the bundle (its FSD sections and truth map rulings), the repo's test levels with their targets and commands | code |
+| `stangent-test-writer` | writes the tests in the repo's test folders; returns them (`test-writer-output` v1) | AI, multi-turn |
+| `stangent feature tests-check <KEY> --usage F` | code's checks, one retry; writes `.stangent/tickets/<KEY>/acceptance-tests.json` (`acceptance-tests` v1, `written`) | code |
+| `stangent feature show <KEY> [--format md]` / `approve <KEY>` | the developer reads them and approves: `approved`, frozen (state `acceptance-tests`, a person's move only) | person |
+| `stangent feature slices <KEY>` | the graph rebuilt with the tests, then the slices (`feature-slices` v1) | code |
+| `stangent fix start <KEY> --feature` | branch `stangent/feature-<KEY>`, worktree `.stangent/feature/<KEY>/worktree`, the tests committed first | code |
+| `stangent fix prepare` / fixer / `fix check` | per slice, as for a bug; a passing slice is committed (`feat: <KEY> slice n`) and the next prepared | code, AI |
+| `stangent feature fsd <KEY>` / `stangent-feature-fsd-writer` / `feature fsd-check` | the FSD change from the approved tests, written and committed on the feature branch | code, AI |
+
+**Levels (D426 (2)).** Each criterion's test is at the lowest level that shows it: **unit** for a rule, **integration**
+for what the system does (an endpoint, saved data, a job) against the real endpoint and storage, **browser** for what
+only the screen shows. The levels are the bug proof's targets (a unit target unless its project is an integration
+one, Playwright as browser) plus every integration project: one listed in `fix.integrationProjects`, or with
+"Integration" in its file name (Sonarr's `NzbDrone.Integration.Test`; Kavita's `API.Tests` must be listed). A repo
+with none gets unit and browser tests, and the record lists the level as `missing`.
+
+**The test writer's checks (D426 (1)).** In order: the schema; each `criterion` word for word in the ticket; when the
+ticket lists its criteria (an "Acceptance criteria" heading or label with list items), every item shown by a test; each
+level one the repo has and its target that level's; the file one its target runs and the assertion line as written;
+**no mock in an integration test file** (Moq, Sonarr's `Mocker`, NSubstitute, FakeItEasy, an in-memory database, a faked
+HTTP handler, `jest.mock`, `vi.mock`, nock, msw, sinon: any of them refuses the file); a test named twice. Then each test
+runs on today's code (a browser test three times, the app started): it must **fail on its named assertion** every run,
+with its `shows` words in the message and not written in the test. A compile error is the wrong reason ("write it
+against what exists today"); a pass shows nothing missing. A full run of each unit and integration target records what
+already fails (the baseline, the new tests left out); a full run that gives no results fails the check, since unknown
+isn't "nothing failing". The writer doesn't run browser tests itself: only the check does.
+
+**Approval (D426 (1), D18).** In the developer's own Claude Code session, `/stangent:feature` shows each test (what it
+shows, its level and why, where, how it fails today) and asks keep or change; changes go back to the writer as
+`--hint`, and approval needs the developer's plain yes. `feature approve` refuses a test file edited since the check.
+From then on the tests are frozen: the fixer may not edit them (deny rules), check 1 refuses a plan naming one, check
+2 fails an edit to one, and `fix start --feature` refuses one changed since approval.
+
+**Slices (D426 (3)).** Code groups the approved tests: one slice per criterion and target; unit and integration
+slices before browser ones, in the writer's order; each test in exactly one slice (checked). `waves` lists the slices
+that could run side by side: only those whose tests the graph holds and whose reached code files (followed forward from
+each test) are disjoint, never a browser slice beside an earlier level's. **Today every slice runs one after another**:
+two fixers in one worktree would collide, and D343 builds parallel runs only when a measured feature needs them. Each
+slice runs checks 1–5; check 4 for a slice: its tests and every earlier slice's pass, nothing newly fails in a full run
+of each of the feature's unit and integration targets (the baseline and the acceptance tests left out), and a browser
+slice's own spec files plus the specs near the change pass (D425). Each slice gets the ticket's cap (`fix.ticketUsd`),
+so the feature's cap is that times the slices, the tests' cost counted once; a slice also stops at its own cap. Before
+each later slice's fixer, code runs that slice's tests: if an earlier slice's code already made them pass, the slice is
+marked done and skipped with no AI call. `fix start --feature` refuses slices built from other tests than the approved
+ones (`testsHash`); check output files are named per slice. A slice that fails after its retry stops
+the feature with the branch as it is. `agent-run` v2 records the slices (bug runs still write v1).
+
+**The FSD (D426 (4)).** After the build (`feature fsd` refuses a run that isn't `fixed`), the FSD writer drafts new or changed sentences in one section the ticket
+touches, each citing the approved tests it comes from. Code checks them as `fsd write-check` does a draft: the section
+is one the bundle names; each sentence one plain line (no heading, list, table, fence, marker, HTML or line break, at
+most 400 characters); a replaced sentence word for word in the section, found once on one line. The edit lands in the
+chapter file on the feature branch, a new sentence as a paragraph at the end of the section's own text; it's refused, and
+the file put back, if any other section (but those above it) would read differently or a heading came or went. With it,
+`specs/fsd/<doc>/features/<KEY>.json` (`feature-fsd` v1) records the sentences, their tests and the files carrying the
+feature; both are committed on the branch (`docs: FSD for <KEY> …`). The PM approves them in the pull request; without a
+`CODEOWNERS` line covering `specs/fsd/` the check warns that the approval isn't required. **Until that commit is on the
+default branch** (origin's, else `main` or `master`), a ticket's truth list shows each sentence with standing `pending`,
+which can't back a ticket; merged, it's `confirmed` (`ticket-bundle` v3's standing gains `pending`, its `via` gains
+`section`, and an entry may carry `feature`).
+
+The measurement (D426 (5)) isn't run: its plan and price are in `benchmark/features/plan.md`.
 
 ## Caps (D348)
 

@@ -34,7 +34,7 @@ public static class StateKinds
         Proof = "proof", ProofConfirmation = "proof-confirmation", DraftPosted = "draft-posted",
         PageRun = "page-run", PageCorrection = "page-correction", TicketStep = "ticket-step",
         FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run",
-        FixRun = "fix-run", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
+        FixRun = "fix-run", AcceptanceTests = "acceptance-tests", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
 
     // Committed state gets committed history; run state in .stangent/ gets history beside it, ignored the same way.
     const string TraceHistory = "specs/trace-history.jsonl",
@@ -130,6 +130,11 @@ public static class StateKinds
             [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
 
         // D343, D350: one ticket's fix loop. Code ends it; `fix start --replace` (a person's command) starts it again from any end.
+        // D426: the test writer's tests pass code's checks (written); only a developer approves them, which freezes them.
+        // Written again (a new hint) takes the approval away.
+        new(AcceptanceTests, TicketHistory, ["written"],
+            [By(Person, "written", "approved"), By(Code, "approved", "written"), By(Code, "written", "written")], Field: "status"),
+
         new(FixRun, ".stangent/fix/state-history.jsonl", ["in-progress", "no-failing-test"],
         [
             .. Each(Code, "in-progress", "fixed", "gave-up", "cap-hit", "check-failed"),

@@ -44,6 +44,11 @@ public sealed class StangentConfig
         /// <c>global.json</c> (D351): changed in the checkout without making it dirty, copied into the worktree as they
         /// are, left out of every check, and never the fixer's to edit. Relative to the repo.</summary>
         public List<string> LocalFiles { get; set; } = [];
+        /// <summary>D426: .NET test projects that test against the real endpoint and storage, beside any whose file name
+        /// holds "Integration" (Sonarr's <c>NzbDrone.Integration.Test</c>). Kavita's <c>API.Tests</c> is listed here.</summary>
+        public List<string> IntegrationProjects { get; set; } = [];
+        /// <summary>D426: the test writer's cap, as the reproducer's (30 turns, $1).</summary>
+        public ProveBudgetConfig TestBudget { get; set; } = new();
     }
 
     public sealed class StoreConfig
@@ -259,7 +264,7 @@ public sealed class StangentRepo
     public const string ConfigFile = "stangent.yaml";
 
     /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore: derived and run data, never committed (D7, D21; AI run files, D52).</summary>
-    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/"];
+    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/"];
 
     static readonly IDeserializer Reader = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)

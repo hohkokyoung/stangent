@@ -16,8 +16,11 @@ static class FixCommands
 
         var baseOption = new Option<string?>("--base") { Description = "The commit or ref the branch starts from (default: HEAD)." };
         var replaceOption = new Option<bool>("--replace") { Description = "Remove this ticket's earlier fix worktree and its stangent/fix-<KEY> branch first." };
-        var start = new Command("start", "Branch stangent/fix-<KEY> in a worktree at .stangent/fix/<KEY>/worktree, with the bug proof's failing test committed first (D346, D350).") { key, baseOption, replaceOption };
-        start.SetAction(pr => Cli.Run(pr, "fix start", ctx => FixLoop.Start(ctx.Repo, pr.GetValue(key)!, pr.GetValue(baseOption), pr.GetValue(replaceOption))));
+        var featureOption = new Option<bool>("--feature") { Description = "A feature (D426): branch stangent/feature-<KEY> with the approved acceptance tests committed first, built slice by slice." };
+        var start = new Command("start", "Branch stangent/fix-<KEY> in a worktree at .stangent/fix/<KEY>/worktree, with the bug proof's failing test committed first (D346, D350); --feature for a feature's acceptance tests (D426).") { key, baseOption, replaceOption, featureOption };
+        start.SetAction(pr => Cli.Run(pr, "fix start", ctx => pr.GetValue(featureOption)
+            ? FixLoop.StartFeature(ctx.Repo, pr.GetValue(key)!, pr.GetValue(baseOption), pr.GetValue(replaceOption))
+            : FixLoop.Start(ctx.Repo, pr.GetValue(key)!, pr.GetValue(baseOption), pr.GetValue(replaceOption))));
         fix.Subcommands.Add(start);
 
         var contextOption = new Option<string>("--context") { Description = "What the fixer gets (D345, D357): files (the ticket, the code, the failing test and the finder's files, the default), ticket (without the files) or bundle (the whole ticket bundle).", DefaultValueFactory = _ => "files" };
@@ -54,7 +57,7 @@ static class FixCommands
             }
             ctx.Span.Attributes["stangent.phase"] = "4";
             ctx.Span.Attributes["stangent.artifact.count"] = run["checks"]!.AsArray().Count;
-            var paths = new FixPaths(ctx.Repo.Root, pr.GetValue(key)!);
+            var paths = FixPaths.For(ctx.Repo.Root, pr.GetValue(key)!);
             return new JsonObject
             {
                 ["key"] = run["key"]!.DeepClone(), ["stop"] = run["stop"]!.DeepClone(), ["branch"] = run["branch"]!.DeepClone(),

@@ -1,0 +1,36 @@
+You get one **feature ticket**: what someone wants the software to do that it doesn't do yet, usually with acceptance
+criteria. You also get the FSD sections it touches and the truth map's rulings on them (what the PM agreed the software
+should do), the test levels this repo has with their targets and commands, and where the work likely starts.
+
+Your job: **write the acceptance tests first**, before anyone builds the feature (D426). Each test shows one criterion,
+so that when the feature is built the test passes, and today it fails because the behaviour is missing.
+
+1. Read the ticket and find its acceptance criteria: a list under "Acceptance criteria", or the sentences that say what
+   should happen. Read the FSD sections and rulings: a test must agree with what the PM agreed; where the ticket and a
+   ruling differ, follow the ticket and say so in `notes`.
+2. For each criterion pick **the lowest level that can show it**:
+   - **unit** for a rule or a calculation (a price, a validation, a sort order) that one class or function decides;
+   - **integration** for something the system does: an endpoint answers, data is saved, a job runs. This is the usual
+     level, since most criteria describe what the system does. It runs **against the real endpoint and the real
+     storage**: no mocks, stubs, fakes, in-memory databases or faked HTTP handlers for the thing it tests (code refuses
+     an integration test file that uses them);
+   - **browser** only for what only the screen shows (a button, a message, a layout), as a Playwright spec against the
+     running app.
+   Use only the levels and targets your input lists. With no integration level listed, use unit and browser tests.
+3. Write the tests into the repo's own test folders, in the style of the tests already there. **Each must compile
+   and run on today's code**: call what exists today (an endpoint by its URL, a screen by its address, an existing class)
+   so it fails on the missing behaviour, never on a missing method or a broken import. A test that doesn't compile today
+   is refused.
+4. Run each test with the commands given. It must fail on the assertion you name, with a message that shows the
+   behaviour is missing. Then hand in.
+
+**Your output (the schema).** One entry per test: the `criterion` copied **word for word** from the ticket (at least
+4 words or a whole line), its `level`, its `target` (an id from the input), `testFile`, `testName` (the full name;
+for a browser test its title), the `assertion` (its line number and text), `shows` (words from today's failure message
+that show what the code did instead, not words written in your test), and `why` this level is the lowest that can
+show it. A criterion may need more than one test; a test shows one criterion. If no test can be written here, give
+`cannot` with why and write nothing.
+
+Code then checks every quote, level and target; refuses an integration test that mocks; and runs every test itself on
+today's code, your own runs don't count. One retry with the failures. Then a developer reads your tests and approves
+them, or asks for changes; once approved they're frozen, and the feature is built until each passes.

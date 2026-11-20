@@ -15,7 +15,7 @@ Only what's still open, sorted by when it needs answering (D136). When one is an
 - **Under D137, who answers "is it true?", and who confirms what it throws away? (raised 2026-11-05):** D119 has `refuted` and `unreachable` wait for a person, and the PM shouldn't be that person. Recommended: decide after the disprove re-score shows whether the step works at all. Until then, every finding still reaches a person.
 
 - **A first real pilot, a cut rule, a cap and an earlier bundle test (proposed by the assistant, 2026-11-04; the owner: "ok what we gonna do next, and lets do it in a new sessin"; not numbered until confirmed; order on `roadmap.md`):**
-  (a) **The next milestone is a first real pilot** on the owner's own project, even with no FSD: pages, impact, one real ticket. Nothing added lately has met a real FSD or a real project, and the core result is still 24 of 30 found with 44% false alarms. Free steps first; AI steps on the owner's OK.
+  (a) *(Answered 2026-11-19 by D423: no real-project pilot for now; the planted Kavita and Sonarr FSDs are enough; untested is a real PM on a real document.)* **The next milestone is a first real pilot** on the owner's own project, even with no FSD: pages, impact, one real ticket. Nothing added lately has met a real FSD or a real project, and the core result is still 24 of 30 found with 44% false alarms. Free steps first; AI steps on the owner's OK.
   (b) **Cut rule:** decided, D138.
   (c) **Cap on new items:** rejected, D139.
   (d) **"Does the bundle help a fix?" runs earlier:** *(designed by D345, 2026-11-16: Phase 4's first measurement.)* in the test phase, before Phase 4 is grilled, not with it. Every Phase 3 bar checks a piece; none shows the bundle helps. Paid, on the owner's OK.

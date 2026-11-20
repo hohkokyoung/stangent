@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:feature-fsd:v1",
+  "title": "A feature's FSD change, on its branch (Phase 4, D426 (4))",
+  "description": "Committed beside the FSD at specs/fsd/<doc>/features/<KEY>.json, on the feature's branch with the code and the chapter edit, so the PM approves all of it in one pull request (a CODEOWNERS line on specs/fsd/ makes that approval required). Tickets judged meanwhile read each sentence as pending: it counts as confirmed only once the commit holding this file is on the default branch.",
+  "type": "object",
+  "required": ["schemaVersion", "key", "doc", "sectionId", "title", "sentences", "evidence", "branch", "testsApprovedBy"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string" },
+    "doc": { "type": "string" },
+    "sectionId": { "type": "string" },
+    "title": { "type": "string" },
+    "sentences": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["text", "replaces", "tests"], "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string" },
+          "replaces": { "type": ["string", "null"] },
+          "tests": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["n", "name", "file"], "additionalProperties": false,
+            "properties": { "n": { "type": "integer" }, "name": { "type": "string" }, "file": { "type": "string" } } } }
+        }
+      }
+    },
+    "evidence": { "description": "The files that carry the feature: its acceptance tests and the code the branch changed when the draft was written; a ticket on one of them sees these sentences.", "type": "array", "items": { "type": "string" } },
+    "branch": { "type": "string" },
+    "testsApprovedBy": { "type": ["string", "null"] }
+  }
+}

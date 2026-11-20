@@ -121,6 +121,8 @@ public class FixLoopTests
 
         public string WtGit(params string[] args) => Git(["-C", Wt, .. args]);
 
+        public string WtGitIn(string worktree, params string[] args) => Git(["-C", worktree, .. args]);
+
         public JsonObject Start(string? baseRef = null, bool replace = false) => FixLoop.Start(Repo, Key, baseRef, replace);
 
         public JsonObject Prepare(string context = "files") => FixLoop.Prepare(Repo, Key, context);
@@ -694,6 +696,170 @@ public class FixLoopTests
     }
 
     /// <summary>Stands in for dotnet: canned reports written where the command asks, and where each command ran.</summary>
+    // ---- D426: a feature through the same loop, slice by slice ----
+
+    const string FeatureFile = "Shop.Tests/ApprovalFeatureTests.cs";
+    const string WaitsTest = "Shop.Tests.ApprovalFeatureTests.An_order_over_the_limit_waits";
+    const string ReceiptTest = "Shop.Tests.ApprovalFeatureTests.A_waiting_order_says_so_on_its_receipt";
+
+    /// <summary>Approved acceptance tests and their slices, as `feature approve` and `feature slices` leave them: two
+    /// criteria in the unit target, so two slices.</summary>
+    static void ApprovedFeature(Rig rig)
+    {
+        File.WriteAllText(Path.Combine(rig.Root, FeatureFile), """
+            using Shop.Core;
+            using Xunit;
+            namespace Shop.Tests;
+            public class ApprovalFeatureTests
+            {
+                [Fact]
+                public void An_order_over_the_limit_waits() => Assert.True(new OrderService().Place(150).NeedsApproval);
+                [Fact]
+                public void A_waiting_order_says_so_on_its_receipt() => Assert.Equal("waiting for approval", new Receipts().For(new OrderService().Place(150)));
+            }
+            """);
+        var target = new TestTarget("dotnet:Shop.Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Shop.Tests", "Shop.Tests/Shop.Tests.csproj", ["*.cs"], []).ToJson();
+        JsonObject Test(int n, string name, int line, string criterion) => new()
+        {
+            ["n"] = n, ["criterion"] = criterion, ["level"] = "unit", ["target"] = "dotnet:Shop.Tests/Shop.Tests.csproj", ["targetSpec"] = target.DeepClone(),
+            ["testFile"] = FeatureFile, ["testName"] = name, ["assertion"] = new JsonObject { ["line"] = line, ["text"] = "x" }, ["shows"] = "Expected: True", ["why"] = "a rule",
+            ["runs"] = new JsonArray(new JsonObject { ["result"] = "failed-on-assertion", ["message"] = "Assert.True() Failure" }),
+            ["hash"] = BugProof.TestHash(rig.Root, FeatureFile),
+        };
+        var record = new JsonObject
+        {
+            ["schemaVersion"] = 1, ["key"] = Key, ["status"] = "approved", ["commit"] = rig.Base, ["approvedBy"] = "Pat Developer", ["approvedOn"] = "2026-11-20",
+            ["tests"] = new JsonArray(Test(1, WaitsTest, 7, Expected), Test(2, ReceiptTest, 9, "An order of 150 is placed without approval.")),
+            ["baseline"] = new JsonObject { ["dotnet:Shop.Tests/Shop.Tests.csproj"] = new JsonArray() },
+        };
+        Assert.Empty(SchemaRegistry.Embedded.Validate(Stangent.Tickets.Feature.AcceptanceTests.Schema, record.ToJsonString()));
+        File.WriteAllText(Stangent.Tickets.Feature.AcceptanceTests.File(new TicketPaths(rig.Root, Key)), record.ToJsonString());
+        var slices = Stangent.Tickets.Feature.FeatureSlices.Build(rig.Repo, Key, null);
+        Assert.Equal(2, slices["slices"]!.AsArray().Count);
+    }
+
+    /// <summary>The worktree's graph after the slice: the acceptance tests reach the code they call.</summary>
+    static CodeGraph FeatureGraph()
+    {
+        var g = Graph("next", withProofTest: false);
+        var f = g.Fragments["project:all"];
+        const string tests = "project:Shop.Tests/Shop.Tests.csproj", receipt = "Shop.Core|M:Shop.Core.Receipts.For(Shop.Core.Order)";
+        const string waits = "Shop.Tests|M:Shop.Tests.ApprovalFeatureTests.An_order_over_the_limit_waits", says = "Shop.Tests|M:Shop.Tests.ApprovalFeatureTests.A_waiting_order_says_so_on_its_receipt";
+        f.Nodes.Add(new Node(waits, NodeKind.Method, "ApprovalFeatureTests.An_order_over_the_limit_waits", tests, FeatureFile, 7, 7, IsTest: true));
+        f.Nodes.Add(new Node(says, NodeKind.Method, "ApprovalFeatureTests.A_waiting_order_says_so_on_its_receipt", tests, FeatureFile, 9, 9, IsTest: true));
+        f.Edges.Add(new Edge(waits, Place, EdgeKind.Calls, Label.Certain));
+        f.Edges.Add(new Edge(says, receipt, EdgeKind.Calls, Label.Certain));
+        f.Edges.Add(new Edge(says, Place, EdgeKind.Calls, Label.Certain));
+        return g;
+    }
+
+    [Fact]
+    public async Task D426_a_feature_is_built_slice_by_slice_on_its_own_branch_with_its_approved_tests_frozen()
+    {
+        using var rig = new Rig(reproduce: false);
+        ApprovedFeature(rig);
+        var started = FixLoop.StartFeature(rig.Repo, Key, null, false);
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        Assert.Equal("stangent/feature-" + Key, (string)started["branch"]!);
+        Assert.StartsWith("test: acceptance tests for " + Key, rig.Git("-C", paths.Worktree, "log", "-1", "--format=%s").Trim());
+        Assert.True(FixPaths.For(rig.Root, Key).Feature);
+
+        // Slice 1: its test passes, nothing else newly fails, the test reaches the planned point.
+        var prepared = FixLoop.Prepare(rig.Repo, Key, "files");
+        Assert.Equal(1, (int)prepared["slice"]!);
+        var input = File.ReadAllText(paths.Input);
+        Assert.Contains("slice 1 of 2", input);
+        Assert.Contains(WaitsTest.Split('.')[^1], input);
+        var limits = prepared["next"]!["limits"]!["disallowedTools"]!.AsArray().Select(x => (string)x!).ToList();
+        Assert.Contains(limits, l => l.EndsWith(FeatureFile + ")", StringComparison.Ordinal));
+        File.WriteAllText(Path.Combine(paths.Worktree, Service), File.ReadAllText(Path.Combine(paths.Worktree, Service)).Replace("total > ApprovalLimit * 10", "total > ApprovalLimit"));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        // Before slice 2's fixer, code runs slice 2's test: still failing, so there's work for it.
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ReceiptTest, "Failed", "Assert.Equal() Failure", $"   at x in /ci/{FeatureFile}:line 9")));
+        rig.Runner.All = TestReportTests.Trx((WaitsTest, "Passed", null, null), (ReceiptTest, "Failed", "later slice", ""), ("Shop.Tests.ReceiptTests.A_paid_order_says_paid", "Passed", null, null));
+        rig.Rebuilt = (_, _) => Task.FromResult<CodeGraph?>(FeatureGraph());
+        Directory.CreateDirectory(paths.Work);
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var one = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("slice-done", (string)one["status"]!);
+        Assert.Equal("prepare", (string)one["next"]!["action"]!);
+        Assert.StartsWith("feat: " + Key + " slice 1", rig.Git("-C", paths.Worktree, "log", "-1", "--format=%s").Trim());
+
+        // Slice 2: its own test, and slice 1's still passing; an edited acceptance test would fail check 2.
+        FixLoop.Prepare(rig.Repo, Key, "files");
+        File.AppendAllText(Path.Combine(paths.Worktree, Service), "\n// the receipt reads the flag\n");
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ReceiptTest, "Passed", null, null)));
+        rig.Runner.All = TestReportTests.Trx((WaitsTest, "Passed", null, null), (ReceiptTest, "Passed", null, null));
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var two = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("fixed", (string)two["stop"]!["reason"]!);
+        Assert.Empty(rig.Runner.Tests);
+
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.Equal(2, (int)run["schemaVersion"]!);
+        Assert.Equal("feature", (string)run["mode"]!);
+        Assert.All(run["slices"]!.AsArray(), s => Assert.True((bool)s!["done"]!));
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
+    [Fact]
+    public async Task D426_a_later_slice_already_green_is_skipped_by_code_with_no_fixer_call()
+    {
+        using var rig = new Rig(reproduce: false);
+        ApprovedFeature(rig);
+        FixLoop.StartFeature(rig.Repo, Key, null, false);
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        FixLoop.Prepare(rig.Repo, Key, "files");
+        File.WriteAllText(Path.Combine(paths.Worktree, Service), File.ReadAllText(Path.Combine(paths.Worktree, Service)).Replace("total > ApprovalLimit * 10", "total > ApprovalLimit"));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ReceiptTest, "Passed", null, null)));   // slice 1's fix made slice 2 pass too
+        rig.Runner.All = TestReportTests.Trx((WaitsTest, "Passed", null, null), (ReceiptTest, "Passed", null, null));
+        rig.Rebuilt = (_, _) => Task.FromResult<CodeGraph?>(FeatureGraph());
+        Directory.CreateDirectory(paths.Work);
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var done = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("fixed", (string)done["stop"]!["reason"]!);
+        Assert.Contains("slice(s) 2 already passed with no edit", (string)done["stop"]!["detail"]!);
+        Assert.Single(FixLoop.Load(paths)!["calls"]!.AsArray());
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
+    [Fact]
+    public async Task D426_an_edited_acceptance_test_fails_check_2_and_a_slice_test_still_failing_fails_check_4()
+    {
+        using var rig = new Rig(reproduce: false);
+        ApprovedFeature(rig);
+        // Slices of other tests than the approved ones are refused (written and approved again, slices not rebuilt).
+        var slicesFile = Stangent.Tickets.Feature.FeatureSlices.File(new TicketPaths(rig.Root, Key));
+        var good = File.ReadAllText(slicesFile);
+        var stale = JsonNode.Parse(good)!.AsObject();
+        stale["testsHash"] = "stale";
+        File.WriteAllText(slicesFile, stale.ToJsonString());
+        Assert.Equal("stale_slices", Assert.Throws<StangentException>(() => FixLoop.StartFeature(rig.Repo, Key, null, false)).Code);
+        File.WriteAllText(slicesFile, good);
+        FixLoop.StartFeature(rig.Repo, Key, null, false);
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        FixLoop.Prepare(rig.Repo, Key, "files");
+        File.AppendAllText(Path.Combine(paths.Worktree, FeatureFile), "\n// loosened\n");
+        File.WriteAllText(Path.Combine(paths.Worktree, Service), File.ReadAllText(Path.Combine(paths.Worktree, Service)).Replace("total > ApprovalLimit * 10", "total > ApprovalLimit"));
+        Directory.CreateDirectory(paths.Work);
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var retry = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("retry", (string)retry["status"]!);
+        var files = FixLoop.Load(paths)!["checks"]!.AsArray().Last()!;
+        Assert.Equal("files", (string)files["name"]!);
+        Assert.Contains("frozen", (string)files["summary"]!);
+
+        rig.WtGitIn(paths.Worktree, "checkout", "--", FeatureFile);
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Failed", "Assert.True() Failure", $"   at x in /ci/{FeatureFile}:line 7")));
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var stopped = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("check-failed", (string)stopped["stop"]!["reason"]!);
+        Assert.Contains("this slice's test", (string)stopped["stop"]!["detail"]!);
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
     sealed class Runner : ICommandRunner
     {
         public List<string> Commands { get; } = [];
