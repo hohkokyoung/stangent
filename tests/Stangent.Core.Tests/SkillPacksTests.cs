@@ -91,6 +91,27 @@ public class SkillPacksTests : IDisposable
     }
 
     [Fact]
+    public void D433_a_stack_pack_goes_in_its_own_folder_pinned_and_the_repos_stacks_are_detected()
+    {
+        Write(Path.Combine(root, "Api", "Api.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><FrameworkReference Include=\"Microsoft.AspNetCore.App\" /></ItemGroup></Project>\n");
+        Write(Path.Combine(root, "web", "package.json"), "{ \"dependencies\": { \"react\": \"18.3.1\" } }\n");
+        Write(Path.Combine(root, "svc", "requirements.txt"), "Flask==3.0.0\n");
+        Write(Path.Combine(root, "node_modules", "x", "package.json"), "{ \"dependencies\": { \"@angular/core\": \"1\" } }\n");
+        Git("add", "-A", "Api", "web", "svc");
+        Git("commit", "-q", "-m", "app");
+        Assert.Equal(["aspnetcore", "flask", "react"], SkillPacks.Detect(root));
+
+        var r = SkillPacks.AddPack(root, "dotnet-webapi", update: false);
+        Assert.True((bool)r["stackDetected"]!);
+        var dir = Path.Combine(root, ".claude", "skills", "dotnet-webapi");
+        Assert.True(File.Exists(Path.Combine(dir, "SKILL.md")));
+        Assert.Contains("- for: aspnetcore,", File.ReadAllText(Path.Combine(dir, SkillPacks.PinFile)));
+        Assert.Equal("skill_exists", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "dotnet-webapi", update: false)).Code);
+        Assert.Equal("usage", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "impeccable", update: false)).Code);   // a design stage, not a stack pack
+        Assert.Equal("usage", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "flask-anything", update: false)).Code);
+    }
+
+    [Fact]
     public void D432_secrets_are_flagged_by_their_names_not_by_the_word_token()
     {
         var dir = Path.Combine(root, "s");

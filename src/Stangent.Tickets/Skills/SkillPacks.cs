@@ -17,7 +17,9 @@ namespace Stangent.Tickets.Skills;
 public static partial class SkillPacks
 {
     /// <summary>One allow-listed pack: where it is, pinned, and why it's there.</summary>
-    public sealed record Pack(string Id, string Name, string Repo, string Commit, string Path, string License, string Stage, string Why);
+    /// <param name="Stage">before, during or after for a design pack (into <c>ui-design/</c>); "" for a stack pack (its own folder).</param>
+    /// <param name="Stack">The stack a stack pack is for (<see cref="Detect"/>); null for the design packs.</param>
+    public sealed record Pack(string Id, string Name, string Repo, string Commit, string Path, string License, string Stage, string Why, string? Stack = null);
 
     /// <summary>
     /// The allow-list. A pack is added by a person, with its commit, licence and reason, and moved to a newer commit only by
@@ -34,7 +36,65 @@ public static partial class SkillPacks
         new("impeccable", "impeccable", "https://github.com/pbakaus/impeccable", "b49177d32788f2dc585c42831d845dacf1ebed2c",
             ".claude/skills/impeccable", "Apache-2.0", "after",
             "critique, accessibility audit and polish against DESIGN.md (D424 (5))"),
+        // D433: stack packs, by the bar "reputable and many voted" (D424 (2)): the framework's own team where it publishes one.
+        new("dotnet-webapi", "dotnet-webapi (Microsoft)", "https://github.com/dotnet/skills", "c227688ed14de4467e3e45f95dc69a94e905e219",
+            "plugins/dotnet-aspnetcore/skills/dotnet-webapi", "MIT", "",
+            "Microsoft's own .NET skills repo: ASP.NET Core Web API endpoints, HTTP semantics, OpenAPI, error handling", "aspnetcore"),
+        new("react-best-practices", "react-best-practices (Vercel)", "https://github.com/vercel-labs/agent-skills", "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+            "skills/react-best-practices", "MIT", "",
+            "Vercel Engineering's React performance rules, the most-starred skills repo for React", "react"),
+        new("angular-developer", "angular-developer (Angular team)", "https://github.com/angular/skills", "2f2b8d08818b050baaf2d0f7f2b97594f50e4f30",
+            "angular-developer", "MIT", "",
+            "the Angular team's official skill: signals, components, services, testing, the CLI", "angular"),
     ];
+
+    /// <summary>The stacks a repo uses, from its tracked files: an ASP.NET Core project (the web SDK or a Microsoft.AspNetCore reference), React or Angular in a package.json, Flask in Python requirements.</summary>
+    public static List<string> Detect(string root)
+    {
+        var r = Git.Run(root, "ls-files", "-z");
+        if (!r.Ok) return [];
+        var found = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var f in r.Out.Split('\0', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (f.Split('/').Contains("node_modules")) continue;
+            var name = System.IO.Path.GetFileName(f);
+            var path = System.IO.Path.Combine(root, f);
+            if (!File.Exists(path)) continue;
+            string Text() { try { return File.ReadAllText(path); } catch (IOException) { return ""; } }
+            if (name.EndsWith(".csproj", StringComparison.Ordinal) && Text() is var proj && (proj.Contains("Microsoft.NET.Sdk.Web", StringComparison.Ordinal) || proj.Contains("Microsoft.AspNetCore", StringComparison.Ordinal))) found.Add("aspnetcore");
+            else if (name == "angular.json") found.Add("angular");
+            else if (name == "package.json")
+            {
+                var t = Text();
+                if (t.Contains("\"@angular/core\"", StringComparison.Ordinal)) found.Add("angular");
+                if (t.Contains("\"react\"", StringComparison.Ordinal)) found.Add("react");
+            }
+            else if ((name.StartsWith("requirements", StringComparison.Ordinal) && name.EndsWith(".txt", StringComparison.Ordinal)) || name == "pyproject.toml")
+                if (Regex.IsMatch(Text(), @"(?im)^\s*""?flask\b")) found.Add("flask");
+        }
+        return [.. found];
+    }
+
+    /// <summary>
+    /// Copies one stack pack into <c>.claude/skills/&lt;id&gt;/</c>, unchanged, with its licence and <c>PINNED.md</c>; refuses
+    /// over an existing one unless <paramref name="update"/>. Nothing is committed: the developer reads the flags and commits.
+    /// </summary>
+    public static JsonObject AddPack(string root, string id, bool update)
+    {
+        var pack = AllowList.FirstOrDefault(p => p.Id == id && p.Stage == "")
+            ?? throw new StangentException("usage", $"`{id}` isn't on the allow-list: `stangent skills packs` lists what is.", ExitCodes.Usage);
+        var dest = System.IO.Path.Combine(root, ProjectInstructions.SkillsDir, pack.Id);
+        if (Directory.Exists(dest) && !update)
+            throw new StangentException("skill_exists", $"`{ProjectInstructions.SkillsDir}/{pack.Id}/` exists; `--update` replaces it with the allow-list's commit.", ExitCodes.Usage);
+        var flags = new JsonArray();
+        foreach (var f in Install(root, pack, dest)) flags.Add(new JsonObject { ["kind"] = f.Kind, ["at"] = f.Line > 0 ? $"{f.File}:{f.Line}" : f.File, ["text"] = f.Text });
+        return new JsonObject
+        {
+            ["skill"] = $"{ProjectInstructions.SkillsDir}/{pack.Id}/", ["pack"] = pack.Name, ["commit"] = pack.Commit[..7], ["licence"] = pack.License,
+            ["stackDetected"] = pack.Stack is { } st && Detect(root).Contains(st), ["flags"] = flags,
+            ["next"] = "Read the flagged lines and the skill, then commit the folder: the commit is the confirmation (D424 (3)).",
+        };
+    }
 
     public const string DesignSkill = "ui-design";
     public const string PinFile = "PINNED.md";
@@ -133,21 +193,10 @@ public static partial class SkillPacks
             throw new StangentException("skill_exists", $"`{ProjectInstructions.SkillsDir}/{DesignSkill}/` exists; `stangent skills add {DesignSkill} --update` replaces the pinned copies (never the conductor).", ExitCodes.Usage);
         var flags = new JsonArray();
         var stages = new JsonArray();
-        foreach (var pack in AllowList)
+        foreach (var pack in AllowList.Where(p => p.Stage != ""))
         {
-            var source = Fetch(root, pack);
             var dest = System.IO.Path.Combine(target, pack.Stage);
-            if (Directory.Exists(dest)) Directory.Delete(dest, recursive: true);
-            Copy(source, dest);
-            // The licence travels with the copy (Apache-2.0, MIT both ask for it).
-            if (!Directory.EnumerateFiles(dest).Any(f => System.IO.Path.GetFileName(f).StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase)))
-                foreach (var up in Ancestors(source, System.IO.Path.Combine(Cache(root), pack.Id, pack.Commit)))
-                    if (Directory.EnumerateFiles(up).FirstOrDefault(f => System.IO.Path.GetFileName(f).StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase)) is { } lic)
-                    { File.Copy(lic, System.IO.Path.Combine(dest, "LICENSE"), overwrite: true); break; }
-            File.WriteAllText(System.IO.Path.Combine(dest, PinFile),
-                $"# {pack.Name}, pinned\n\nCopied unchanged by `stangent skills add {DesignSkill}` (D424, D429 (6)). Don't edit: an update is a new copy.\n\n" +
-                $"- repo: {pack.Repo}\n- commit: {pack.Commit}\n- path: {pack.Path}\n- licence: {pack.License}\n- stage: {pack.Stage}, {pack.Why}\n- hash: {Hash(dest)}\n");
-            foreach (var f in Flags(dest, root)) flags.Add(new JsonObject { ["kind"] = f.Kind, ["at"] = f.Line > 0 ? $"{f.File}:{f.Line}" : f.File, ["text"] = f.Text });
+            foreach (var f in Install(root, pack, dest)) flags.Add(new JsonObject { ["kind"] = f.Kind, ["at"] = f.Line > 0 ? $"{f.File}:{f.Line}" : f.File, ["text"] = f.Text });
             stages.Add(new JsonObject { ["folder"] = pack.Stage, ["pack"] = pack.Name, ["commit"] = pack.Commit[..7], ["licence"] = pack.License });
         }
         var wroteConductor = !File.Exists(conductor);
@@ -158,6 +207,25 @@ public static partial class SkillPacks
             ["flags"] = flags,
             ["next"] = "Read the flagged lines and the conductor, then commit the folder: the commit is the confirmation (D424 (3)).",
         };
+    }
+
+    /// <summary>One pack copied unchanged into <paramref name="dest"/>, its licence beside it and a <c>PINNED.md</c>; its flags.</summary>
+    static List<Flag> Install(string root, Pack pack, string dest)
+    {
+        var source = Fetch(root, pack);
+        if (Directory.Exists(dest)) Directory.Delete(dest, recursive: true);
+        Copy(source, dest);
+        // The licence travels with the copy (Apache-2.0, MIT both ask for it); some packs carry it only in SKILL.md's front matter.
+        if (!Directory.EnumerateFiles(dest).Any(f => System.IO.Path.GetFileName(f).StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase)))
+            foreach (var up in Ancestors(source, System.IO.Path.Combine(Cache(root), pack.Id, pack.Commit)))
+                if (Directory.EnumerateFiles(up).FirstOrDefault(f => System.IO.Path.GetFileName(f).StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase)) is { } lic)
+                { File.Copy(lic, System.IO.Path.Combine(dest, "LICENSE"), overwrite: true); break; }
+        var where = pack.Stage == "" ? $"`stangent skills add {pack.Id}`" : $"`stangent skills add {DesignSkill}`";
+        File.WriteAllText(System.IO.Path.Combine(dest, PinFile),
+            $"# {pack.Name}, pinned\n\nCopied unchanged by {where} (D424, D432). Don't edit: an update is a new copy.\n\n" +
+            $"- repo: {pack.Repo}\n- commit: {pack.Commit}\n- path: {pack.Path}\n- licence: {pack.License}\n" +
+            (pack.Stage == "" ? $"- for: {pack.Stack}, {pack.Why}\n" : $"- stage: {pack.Stage}, {pack.Why}\n") + $"- hash: {Hash(dest)}\n");
+        return Flags(dest, root);
     }
 
     static IEnumerable<string> Ancestors(string dir, string top)

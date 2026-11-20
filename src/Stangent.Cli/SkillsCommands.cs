@@ -21,26 +21,31 @@ static class SkillsCommands
         skills.Subcommands.Add(check);
 
         var packs = new Command("packs", "The allow-listed online packs, each pinned to a commit with its licence and why it's there.");
-        packs.SetAction(pr => Cli.Run(pr, "skills packs", _ => new JsonObject
+        packs.SetAction(pr => Cli.Run(pr, "skills packs", ctx =>
         {
-            ["packs"] = new JsonArray([.. SkillPacks.AllowList.Select(p => (JsonNode)new JsonObject
+            var stacks = SkillPacks.Detect(ctx.Repo.Root);
+            return new JsonObject
             {
-                ["id"] = p.Id, ["name"] = p.Name, ["repo"] = p.Repo, ["commit"] = p.Commit, ["path"] = p.Path, ["licence"] = p.License,
-                ["into"] = $"{ProjectInstructions.SkillsDir}/{SkillPacks.DesignSkill}/{p.Stage}/", ["why"] = p.Why,
-            })]),
-            ["notYet"] = "Packs for ASP.NET Core, React, Angular and Flask aren't chosen yet (D432): none is on the list until a person picks one by its bar.",
+                ["stacksDetected"] = new JsonArray([.. stacks.Select(x => (JsonNode)x)]),
+                ["packs"] = new JsonArray([.. SkillPacks.AllowList.Select(p => (JsonNode)new JsonObject
+                {
+                    ["id"] = p.Id, ["name"] = p.Name, ["repo"] = p.Repo, ["commit"] = p.Commit, ["path"] = p.Path, ["licence"] = p.License,
+                    ["into"] = p.Stage == "" ? $"{ProjectInstructions.SkillsDir}/{p.Id}/" : $"{ProjectInstructions.SkillsDir}/{SkillPacks.DesignSkill}/{p.Stage}/",
+                    ["add"] = p.Stage == "" ? $"stangent skills add {p.Id}" : $"stangent skills add {SkillPacks.DesignSkill}",
+                    ["fits"] = p.Stack is null ? null : stacks.Contains(p.Stack), ["why"] = p.Why,
+                })]),
+                ["notYet"] = "No Flask pack: none met the bar (no official one; the best community one has about 300 stars), D433.",
+            };
         }));
         skills.Subcommands.Add(packs);
 
-        var name = new Argument<string>("skill") { Description = $"The skill to add: {SkillPacks.DesignSkill}." };
+        var name = new Argument<string>("skill") { Description = $"The skill to add: {SkillPacks.DesignSkill}, or a stack pack's id from `stangent skills packs`." };
         var update = new Option<bool>("--update") { Description = "Replace the pinned copies with the allow-list's commits; the conductor is kept." };
-        var add = new Command("add", $"Copy allow-listed packs into the repo, pinned and unchanged, and list what code flags; nothing is committed. Today: {SkillPacks.DesignSkill} (D429 (6)).") { name, update };
+        var add = new Command("add", $"Copy allow-listed packs into the repo, pinned and unchanged, and list what code flags; nothing is committed: {SkillPacks.DesignSkill} (D429 (6)) or a stack pack (D433).") { name, update };
         add.SetAction(pr => Cli.Run(pr, "skills add", ctx =>
         {
             var skill = pr.GetValue(name)!;
-            if (skill != SkillPacks.DesignSkill)
-                throw new StangentException("usage", $"`{skill}` isn't a skill stangent adds; it adds `{SkillPacks.DesignSkill}`.", ExitCodes.Usage);
-            return SkillPacks.AddDesign(ctx.Repo.Root, pr.GetValue(update));
+            return skill == SkillPacks.DesignSkill ? SkillPacks.AddDesign(ctx.Repo.Root, pr.GetValue(update)) : SkillPacks.AddPack(ctx.Repo.Root, skill, pr.GetValue(update));
         }));
         skills.Subcommands.Add(add);
     }

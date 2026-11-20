@@ -27,8 +27,11 @@ the files is how the developer confirms them (D7).
 4. **Clashes.** Where a pack or skill says one thing and `DESIGN.md` or `CLAUDE.md` another, show both side by side and
    let the developer pick; write their pick into `DESIGN.md` or the conductor, never into a pinned copy (`PINNED.md` marks
    one; `stangent skills check` fails an edited copy).
-5. Run `stangent skills check` again and end with what to commit: the exact files, and that committing them is what puts
+5. Offer the stack packs (below).
+6. Run `stangent skills check` again and end with what to commit: the exact files, and that committing them is what puts
    them in front of Stangent's agents.
 
-Stack packs for ASP.NET Core, React, Angular and Flask aren't on the allow-list yet (`stangent skills packs`). Say so if
-the developer asks; don't fetch skills from anywhere else.
+**Stack packs (D433).** Run `stangent skills packs`: for each pack that fits the repo's detected stacks (ASP.NET Core:
+Microsoft's `dotnet-webapi`; React: Vercel's `react-best-practices`; Angular: the Angular team's `angular-developer`),
+offer `stangent skills add <id>`, show its flags the same way, and let the developer keep or drop it. There's no Flask
+pack: say so if asked. Don't fetch skills from anywhere else.

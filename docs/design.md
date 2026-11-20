@@ -71,8 +71,18 @@ shallow, at that commit, into `.stangent/skills/cache/`; never at run time. **Fl
 judged by code: lines that run a command, fetch a URL (licence links aside) or name a secret (API keys, passwords, auth
 tokens, `.env`; "design token" isn't one), and every script a pack ships.
 
+**Stack packs (D433)**: the framework's own team where it publishes one. `stangent skills add <id>` copies one into
+`.claude/skills/<id>/`, unchanged, pinned, flagged; `stangent skills packs` shows which fit the stacks detected from
+tracked files (an ASP.NET Core project, React or Angular in a `package.json`, Flask in requirements).
+
+| stack | pack | from | licence |
+|---|---|---|---|
+| ASP.NET Core | `dotnet-webapi` | Microsoft, `dotnet/skills` | MIT |
+| React | `react-best-practices` | Vercel Engineering, `vercel-labs/agent-skills` | MIT (front matter) |
+| Angular | `angular-developer` | the Angular team, `angular/skills` | MIT (front matter) |
+| Flask | none | no official pack; the best community one is under the bar | |
+
 **The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
 design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
 
-**Not built:** packs for ASP.NET Core, React, Angular and Flask (none picked yet: each needs a person to choose it by the
-allow-list's bar); the D320 gate on the D345 harness (D424 (4)); learned-from-code skills (paid, after the gate).
+**Not built:** a Flask pack (none meets the bar); the D320 gate on the D345 harness (D424 (4)); learned-from-code skills (paid, after the gate).
