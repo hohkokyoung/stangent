@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Common/Disk/DiskTransferService.cs b/src/NzbDrone.Common/Disk/DiskTransferService.cs
+index f89c31b212..707270bfb7 100644
+--- a/src/NzbDrone.Common/Disk/DiskTransferService.cs
++++ b/src/NzbDrone.Common/Disk/DiskTransferService.cs
+@@ -36,7 +36,7 @@ private string ResolveRealParentPath(string path)
+ 
+             var realParentPath = parentPath.GetActualCasing();
+ 
+-            var partialChildPath = path.Substring(parentPath.Length);
++            var partialChildPath = path.Substring(path.Length - new OsPath(path).Name.Length - 1);
+ 
+             return realParentPath + partialChildPath;
+         }

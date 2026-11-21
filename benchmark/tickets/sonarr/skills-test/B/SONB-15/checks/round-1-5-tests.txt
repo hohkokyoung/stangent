@@ -1,0 +1,18 @@
+{
+  "commit": "6b1372d03db48de3b431138a9d8c5587756f2d84-dirty",
+  "newFailures": [],
+  "othersChecked": false,
+  "passed": false,
+  "reason": "this branch doesn't build, and the errors shown aren't in the test: fix the build and verify again",
+  "result": "not-compiled",
+  "runs": [
+    {
+      "file": null,
+      "line": null,
+      "message": "  Determining projects to restore...\n",
+      "ms": 468,
+      "result": "compile-error"
+    }
+  ],
+  "testChanged": null
+}

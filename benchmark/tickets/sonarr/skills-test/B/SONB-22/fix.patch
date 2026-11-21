@@ -1,0 +1,15 @@
+diff --git a/src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs b/src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs
+index d0fd3c23a2..2dc80cc47d 100644
+--- a/src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs
++++ b/src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs
+@@ -409,6 +409,10 @@ public override MetadataFileResult EpisodeMetadata(Series series, EpisodeFile ep
+                 // details.Add(new XElement("director", tvdbEpisode.Directors.FirstOrDefault()));
+ 
+                 using var sw = new Utf8StringWriter();
++
++                // Only the first document gets an XML declaration, multiple declarations break multi-episode parsing
++                xws.OmitXmlDeclaration = xmlResult.Length > 0;
++
+                 using var xw = XmlWriter.Create(sw, xws);
+ 
+                 doc.Add(details);

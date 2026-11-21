@@ -1,0 +1,28 @@
+{
+  "why": {
+    "A SONB-12": "clean: Identical to the developer's fix.",
+    "A SONB-13": "clean: Adds the Authorization header to the GET and POST helpers, covering every request path.",
+    "A SONB-15": "symptom: Fixes only ResolutionSpecification; SourceSpecification keeps the same NotEmpty rejecting Unknown that the developer also fixed.",
+    "A SONB-19": "clean: Trims both separator kinds before joining, fixing the drive-root path.",
+    "A SONB-20": "clean: Identical to the developer's fix.",
+    "A SONB-21": "clean: Resolves the child name properly so extra slashes no longer break the path join.",
+    "A SONB-22": "clean: Omits the XML declaration after the first episode, solving the multiple-declaration problem.",
+    "A SONB-23": "symptom: Only adds the username to the cache key; leaves the stored request cookie reuse that the developer also fixed.",
+    "A SONB-24": "symptom: Skips the notification when no episodes instead of fixing the formatting code that fails on empty episodes in the notifiers.",
+    "A SONB-25": "clean: Replaces the consuming delimiters with lookarounds so adjacent languages both match.",
+    "A SONB-26": "clean: Compares the mtime in local time like the air date, removing the perpetual mismatch.",
+    "A SONB-27": "clean: Corrects the faulty tracked-download filter logic with All().",
+    "B SONB-12": "clean: Identical to the developer's fix.",
+    "B SONB-13": "clean: Adds the Authorization header to all request helpers.",
+    "B SONB-15": "symptom: Fixes only Resolution; Source specification has the same NotEmpty flaw for Unknown and is left unfixed.",
+    "B SONB-19": "clean: Trims trailing separators before joining.",
+    "B SONB-20": "clean: Identical to the developer's fix.",
+    "B SONB-21": "clean: Takes the last path component instead of a length-based substring that broke on repeated slashes.",
+    "B SONB-22": "clean: Emits the XML declaration only once for multi-episode NFOs.",
+    "B SONB-23": "symptom: Only adds the username to the cache key; leaves the shared request cookie and credential handling the developer also changed.",
+    "B SONB-24": "symptom: Skips the notification when no episodes instead of fixing the formatting code that fails on empty episodes in the notifiers.",
+    "B SONB-25": "clean: Makes the french match non-consuming so adjacent language tokens no longer swallow each other's delimiter.",
+    "B SONB-26": "clean: Converts the last-write time to local before comparing, fixing the repeat updates.",
+    "B SONB-27": "clean: Fixes the inverted untracked-import filter with All()."
+  }
+}

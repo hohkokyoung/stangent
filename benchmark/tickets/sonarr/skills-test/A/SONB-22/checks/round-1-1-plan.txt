@@ -1,0 +1,2 @@
+note: the graph was built at de0f1d4, the base is fd4a296
+src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs · Sonarr.Core|M:NzbDrone.Core.Extras.Metadata.Consumers.Xbmc.XbmcMetadata.EpisodeMetadata(NzbDrone.Core.Tv.Series,NzbDrone.Core.MediaFiles.EpisodeFile)

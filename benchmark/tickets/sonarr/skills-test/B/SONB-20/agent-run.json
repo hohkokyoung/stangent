@@ -1,0 +1,87 @@
+{
+  "base": "68ae672043a2729f65e77ddf6f17ac44ca0ceaad",
+  "baseCommit": "68ae672043a2729f65e77ddf6f17ac44ca0ceaad",
+  "branch": "stangent/fix-SONB-20",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-20/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-20/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-20/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-20/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-20/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-20/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point PlexMetadata.SeriesMetadata"
+    }
+  ],
+  "commits": [
+    "562e54f0b56656926d3a367dfa6366a48584f105",
+    "5c5b6fa8c7f997e8202d3d00c87ea705565b432f"
+  ],
+  "context": "files",
+  "costUsd": 0.223588,
+  "edited": [
+    "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-20",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-20/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.173292,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.050296400000000005,
+      "ended": "success",
+      "inputTokens": 45814,
+      "name": "fixer",
+      "outputTokens": 652,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-20/worktree"
+}

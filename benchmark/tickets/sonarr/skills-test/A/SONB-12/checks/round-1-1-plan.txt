@@ -1,0 +1,2 @@
+note: the graph was built at 2ae9bc0, the base is 687ac8e
+src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs · Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.ProcessFile(System.String,System.String,System.String,System.String,NzbDrone.Core.Tv.Series)

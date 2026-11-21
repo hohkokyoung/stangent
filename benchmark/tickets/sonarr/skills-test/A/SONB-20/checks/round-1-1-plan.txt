@@ -1,0 +1,2 @@
+note: the graph was built at 6b479a5, the base is 756b606
+src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs · Sonarr.Core|M:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadata.SeriesMetadata(NzbDrone.Core.Tv.Series,NzbDrone.Core.Extras.Metadata.SeriesMetadataReason)

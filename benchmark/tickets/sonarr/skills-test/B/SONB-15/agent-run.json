@@ -1,0 +1,142 @@
+{
+  "base": "eb0ad5c29d99f6e1d0b09cff8c8b7a0f42d331c8",
+  "baseCommit": "eb0ad5c29d99f6e1d0b09cff8c8b7a0f42d331c8",
+  "branch": "stangent/fix-SONB-15",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-15/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-15/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-15/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-15/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-15/checks/round-1-5-tests.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "not-compiled: this branch doesn't build, and the errors shown aren't in the test: fix the build and verify again"
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-15/checks/round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-15/checks/round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-15/checks/round-2-3-style.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-15/checks/round-2-4-build.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-15/checks/round-2-5-tests.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-15/checks/round-2-6-test-reach.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the proof's test reaches the planned point NzbDrone.Core.CustomFormats.ResolutionSpecificationValidator"
+    }
+  ],
+  "commits": [
+    "6b1372d03db48de3b431138a9d8c5587756f2d84",
+    "ae4c8a564d38f9195dda7c874d7977fa916b1065"
+  ],
+  "context": "files",
+  "costUsd": 0.256574,
+  "edited": [
+    "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-15",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-15/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "RuleFor(c => c.Value).NotEmpty();",
+      "places": [
+        "src/NzbDrone.Core/AutoTagging/Specifications/GenreSpecification.cs:15",
+        "src/NzbDrone.Core/AutoTagging/Specifications/NetworkSpecification.cs:15",
+        "src/NzbDrone.Core/AutoTagging/Specifications/OriginalCountrySpecification.cs:15",
+        "src/NzbDrone.Core/CustomFormats/Specifications/IndexerFlagSpecification.cs:13",
+        "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs:12"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.15206,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.057105399999999994,
+      "ended": "success",
+      "inputTokens": 59174,
+      "name": "fixer",
+      "outputTokens": 1106,
+      "turns": 4
+    },
+    {
+      "call": 2,
+      "costUsd": 0.0474086,
+      "ended": "success",
+      "inputTokens": 44103,
+      "name": "fixer",
+      "outputTokens": 611,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-15/worktree"
+}

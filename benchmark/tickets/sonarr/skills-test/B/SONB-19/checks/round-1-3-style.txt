@@ -1,0 +1,4 @@
+was there  src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs:177  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 7 characters.
+was there  src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs:178  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 7 characters.
+was there  src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs:179  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 7 characters.
+no new     src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs  dotnet-format (3 old)

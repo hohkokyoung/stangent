@@ -1,0 +1,2 @@
+note: the graph was built at b04b9f9, the base is 4a1dd5c
+src/NzbDrone.Core/Notifications/NotificationService.cs · Sonarr.Core|M:NzbDrone.Core.Notifications.NotificationService.Handle(NzbDrone.Core.Download.DownloadCompletedEvent)

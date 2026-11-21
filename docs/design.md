@@ -85,4 +85,6 @@ tracked files (an ASP.NET Core project, React or Angular in a `package.json`, Fl
 **The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
 design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
 
-**Not built:** a Flask pack (none meets the bar); the D320 gate on the D345 harness (D424 (4)); learned-from-code skills (paid, after the gate).
+**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (decided, not built yet).
+
+**Not built:** a Flask pack (none meets the bar); leaving pinned packs out of agents' input (D435); learned-from-code skills (paid, with their own gate).

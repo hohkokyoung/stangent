@@ -1,0 +1,2 @@
+note: the graph was built at 3d0029e, the base is 4b4cd37
+src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs · Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserProxy.ProcessGetRequest``1(NzbDrone.Common.Http.HttpRequest,NzbDrone.Core.Notifications.Emby.MediaBrowserSettings)

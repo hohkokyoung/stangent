@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Common/Disk/DiskTransferService.cs  dotnet-format

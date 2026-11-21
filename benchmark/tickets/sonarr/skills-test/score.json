@@ -1,0 +1,526 @@
+{
+  "A": {
+    "clean": 9,
+    "costUsd": 0.78,
+    "green": 12,
+    "runs": 12,
+    "symptom": 3,
+    "tokens": 736532,
+    "touchesAFixFile": 12,
+    "unjudged": 0
+  },
+  "B": {
+    "clean": 9,
+    "costUsd": 0.92,
+    "green": 12,
+    "runs": 12,
+    "symptom": 3,
+    "tokens": 890169,
+    "touchesAFixFile": 12,
+    "unjudged": 0
+  },
+  "bar": {
+    "result": "failed",
+    "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens, and B never less green than A (D434)",
+    "why": "B 9 clean and green vs A 9, tokens 121% of A's: pinned packs stay out of Stangent's agents' input, listed as left out (D434)"
+  },
+  "bothSides": 12,
+  "bugs": {
+    "SONB-12": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0741,
+        "devFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 44351
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0536,
+        "devFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 48928
+      }
+    },
+    "SONB-13": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0718,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 67121
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0795,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 73573
+      }
+    },
+    "SONB-15": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.044,
+        "devFiles": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+          "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 39639
+      },
+      "B": {
+        "calls": 2,
+        "costUsd": 0.1045,
+        "devFiles": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+          "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 104994
+      }
+    },
+    "SONB-19": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0517,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 46952
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0613,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 52424
+      }
+    },
+    "SONB-20": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.043,
+        "devFiles": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 41530
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0503,
+        "devFiles": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 46466
+      }
+    },
+    "SONB-21": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0796,
+        "devFiles": [
+          "src/NzbDrone.Common.Test/DiskTests/DiskTransferServiceFixture.cs",
+          "src/NzbDrone.Common/Disk/DiskTransferService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Common/Disk/DiskTransferService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 97343
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0794,
+        "devFiles": [
+          "src/NzbDrone.Common.Test/DiskTests/DiskTransferServiceFixture.cs",
+          "src/NzbDrone.Common/Disk/DiskTransferService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Common/Disk/DiskTransferService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 101203
+      }
+    },
+    "SONB-22": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0976,
+        "devFiles": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 88223
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0975,
+        "devFiles": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 91238
+      }
+    },
+    "SONB-23": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0477,
+        "devFiles": [
+          "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 53398
+      },
+      "B": {
+        "calls": 2,
+        "costUsd": 0.1108,
+        "devFiles": [
+          "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 122151
+      }
+    },
+    "SONB-24": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0737,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/Discord/Discord.cs",
+          "src/NzbDrone.Core/Notifications/NotificationService.cs",
+          "src/NzbDrone.Core/Notifications/Slack/Slack.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/NotificationService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 71274
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0821,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/Discord/Discord.cs",
+          "src/NzbDrone.Core/Notifications/NotificationService.cs",
+          "src/NzbDrone.Core/Notifications/Slack/Slack.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/NotificationService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 77815
+      }
+    },
+    "SONB-25": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0654,
+        "devFiles": [
+          "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+          "src/NzbDrone.Core/Parser/LanguageParser.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Parser/LanguageParser.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 71171
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0738,
+        "devFiles": [
+          "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+          "src/NzbDrone.Core/Parser/LanguageParser.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Parser/LanguageParser.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 65317
+      }
+    },
+    "SONB-26": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0589,
+        "devFiles": [
+          "src/NzbDrone.Common/Extensions/DateTimeExtensions.cs",
+          "src/NzbDrone.Core.Test/MediaFiles/UpdateEpisodeFileServiceTests/ChangeFileDateForFileFixture.cs",
+          "src/NzbDrone.Core/MediaFiles/UpdateEpisodeFileService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/MediaFiles/UpdateEpisodeFileService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 47929
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0661,
+        "devFiles": [
+          "src/NzbDrone.Common/Extensions/DateTimeExtensions.cs",
+          "src/NzbDrone.Core.Test/MediaFiles/UpdateEpisodeFileServiceTests/ChangeFileDateForFileFixture.cs",
+          "src/NzbDrone.Core/MediaFiles/UpdateEpisodeFileService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/MediaFiles/UpdateEpisodeFileService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 52808
+      }
+    },
+    "SONB-27": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0705,
+        "devFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 67601
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0645,
+        "devFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 53252
+      }
+    }
+  }
+}

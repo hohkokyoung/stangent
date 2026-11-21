@@ -1,0 +1,98 @@
+{
+ "fix-1622": {
+  "mark": "clean",
+  "why": "Trims both separator kinds before joining, fixing the drive-root path."
+ },
+ "fix-1831": {
+  "mark": "clean",
+  "why": "Adds the Authorization header to the GET and POST helpers, covering every request path."
+ },
+ "fix-1971": {
+  "mark": "clean",
+  "why": "Makes the french match non-consuming so adjacent language tokens no longer swallow each other's delimiter."
+ },
+ "fix-2300": {
+  "mark": "symptom",
+  "why": "Fixes only ResolutionSpecification; SourceSpecification keeps the same NotEmpty rejecting Unknown that the developer also fixed."
+ },
+ "fix-2605": {
+  "mark": "clean",
+  "why": "Corrects the faulty tracked-download filter logic with All()."
+ },
+ "fix-3023": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix."
+ },
+ "fix-3247": {
+  "mark": "clean",
+  "why": "Omits the XML declaration after the first episode, solving the multiple-declaration problem."
+ },
+ "fix-3495": {
+  "mark": "symptom",
+  "why": "Only adds the username to the cache key; leaves the shared request cookie and credential handling the developer also changed."
+ },
+ "fix-3727": {
+  "mark": "clean",
+  "why": "Emits the XML declaration only once for multi-episode NFOs."
+ },
+ "fix-3931": {
+  "mark": "symptom",
+  "why": "Fixes only Resolution; Source specification has the same NotEmpty flaw for Unknown and is left unfixed."
+ },
+ "fix-5181": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix."
+ },
+ "fix-5286": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix."
+ },
+ "fix-5942": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix."
+ },
+ "fix-6024": {
+  "mark": "clean",
+  "why": "Compares the mtime in local time like the air date, removing the perpetual mismatch."
+ },
+ "fix-6444": {
+  "mark": "symptom",
+  "why": "Skips the notification when no episodes instead of fixing the formatting code that fails on empty episodes in the notifiers."
+ },
+ "fix-6790": {
+  "mark": "symptom",
+  "why": "Skips the notification when no episodes instead of fixing the formatting code that fails on empty episodes in the notifiers."
+ },
+ "fix-7065": {
+  "mark": "clean",
+  "why": "Replaces the consuming delimiters with lookarounds so adjacent languages both match."
+ },
+ "fix-7776": {
+  "mark": "clean",
+  "why": "Fixes the inverted untracked-import filter with All()."
+ },
+ "fix-8058": {
+  "mark": "symptom",
+  "why": "Only adds the username to the cache key; leaves the stored request cookie reuse that the developer also fixed."
+ },
+ "fix-8655": {
+  "mark": "clean",
+  "why": "Trims trailing separators before joining."
+ },
+ "fix-9275": {
+  "mark": "clean",
+  "why": "Resolves the child name properly so extra slashes no longer break the path join."
+ },
+ "fix-9283": {
+  "mark": "clean",
+  "why": "Adds the Authorization header to all request helpers."
+ },
+ "fix-9346": {
+  "mark": "clean",
+  "why": "Takes the last path component instead of a length-based substring that broke on repeated slashes."
+ },
+ "fix-9548": {
+  "mark": "clean",
+  "why": "Converts the last-write time to local before comparing, fixing the repeat updates."
+ }
+}
