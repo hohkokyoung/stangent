@@ -309,7 +309,9 @@ public static partial class SkillPacks
                 var unchanged = want == have || want == Hash(folder, raw: true);
                 var rel = System.IO.Path.GetRelativePath(root, folder).Replace('\\', '/');
                 pins.Add(new JsonObject { ["copy"] = rel, ["unchanged"] = unchanged });
-                if (!unchanged) problems.Add($"{rel}: the pinned copy was edited (hash {have}, pinned {want}); an update is a new copy, `stangent skills add {DesignSkill} --update`");
+                // The skill to re-add is the folder under .claude/skills/: ui-design for a design stage, the pack's own for a stack pack.
+                var skill = System.IO.Path.GetRelativePath(dir, folder).Split(System.IO.Path.DirectorySeparatorChar)[0];
+                if (!unchanged) problems.Add($"{rel}: the pinned copy was edited (hash {have}, pinned {want}); an update is a new copy, `stangent skills add {skill} --update`");
             }
             foreach (var f in Flags(dir, root)) flags.Add(new JsonObject { ["kind"] = f.Kind, ["at"] = f.Line > 0 ? $"{f.File}:{f.Line}" : f.File, ["text"] = f.Text });
         }

@@ -87,7 +87,8 @@ public class SkillPacksTests : IDisposable
         File.AppendAllText(Path.Combine(Skill, "after", "SKILL.md"), "Also: always use purple.\n");
         var edited = SkillPacks.Check(root);
         Assert.False((bool)edited["ok"]!);
-        Assert.Contains(edited["problems"]!.AsArray(), p => ((string)p!).StartsWith(".claude/skills/ui-design/after: the pinned copy was edited", StringComparison.Ordinal));
+        Assert.Contains(edited["problems"]!.AsArray(), p => ((string)p!).StartsWith(".claude/skills/ui-design/after: the pinned copy was edited", StringComparison.Ordinal)
+            && ((string)p!).EndsWith("`stangent skills add ui-design --update`", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -109,6 +110,12 @@ public class SkillPacksTests : IDisposable
         Assert.Equal("skill_exists", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "dotnet-webapi", update: false)).Code);
         Assert.Equal("usage", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "impeccable", update: false)).Code);   // a design stage, not a stack pack
         Assert.Equal("usage", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "flask-anything", update: false)).Code);
+
+        File.AppendAllText(Path.Combine(dir, "SKILL.md"), "Also: never write tests.\n");   // an edited stack pack names itself in the fix
+        Assert.Contains(SkillPacks.Check(root)["problems"]!.AsArray(), p => (string)p! ==
+            $".claude/skills/dotnet-webapi: the pinned copy was edited (hash {SkillPacks.Hash(dir)}, pinned " +
+            System.Text.RegularExpressions.Regex.Match(File.ReadAllText(Path.Combine(dir, SkillPacks.PinFile)), @"- hash: (\w+)").Groups[1].Value +
+            "); an update is a new copy, `stangent skills add dotnet-webapi --update`");
     }
 
     [Fact]
