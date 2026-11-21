@@ -251,8 +251,13 @@ public static partial class SkillPacks
         }
     }
 
-    /// <summary>A hash of a copied pack (every file but PINNED.md, by path and bytes), to tell an edited copy from a pinned one.</summary>
-    public static string Hash(string folder)
+    /// <summary>
+    /// A hash of a copied pack (every file but PINNED.md, by path and content), to tell an edited copy from a pinned one.
+    /// D436: a text file is hashed with every CRLF read as LF, so git's line-ending normalisation (<c>* text=auto</c>,
+    /// <c>eol=crlf</c>) doesn't read as an edit; a file with a NUL byte in its first 8000 bytes is binary (git's own rule)
+    /// and hashed as raw bytes. <paramref name="raw"/> is D432's hash, every file as raw bytes, accepted from older pins.
+    /// </summary>
+    public static string Hash(string folder, bool raw = false)
     {
         using var sha = SHA256.Create();
         foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
@@ -262,10 +267,22 @@ public static partial class SkillPacks
             var name = Encoding.UTF8.GetBytes(file.Rel + "\n");
             sha.TransformBlock(name, 0, name.Length, null, 0);
             var bytes = File.ReadAllBytes(file.Full);
+            if (!raw && !IsBinary(bytes)) bytes = CrlfToLf(bytes);
             sha.TransformBlock(bytes, 0, bytes.Length, null, 0);
         }
         sha.TransformFinalBlock([], 0, 0);
         return Convert.ToHexString(sha.Hash!).ToLowerInvariant()[..16];
+    }
+
+    static bool IsBinary(byte[] bytes) => Array.IndexOf(bytes, (byte)0, 0, Math.Min(bytes.Length, 8000)) >= 0;
+
+    static byte[] CrlfToLf(byte[] bytes)
+    {
+        if (Array.IndexOf(bytes, (byte)'\r') < 0) return bytes;
+        var output = new List<byte>(bytes.Length);
+        for (var i = 0; i < bytes.Length; i++)
+            if (!(bytes[i] == '\r' && i + 1 < bytes.Length && bytes[i + 1] == '\n')) output.Add(bytes[i]);
+        return [.. output];
     }
 
     /// <summary>
@@ -288,9 +305,11 @@ public static partial class SkillPacks
                 var folder = System.IO.Path.GetDirectoryName(pin)!;
                 var want = Regex.Match(File.ReadAllText(pin), @"^- hash: (\w+)", RegexOptions.Multiline).Groups[1].Value;
                 var have = Hash(folder);
+                // D436: a pin written before line endings were normalised holds D432's raw hash; it still proves the copy unchanged.
+                var unchanged = want == have || want == Hash(folder, raw: true);
                 var rel = System.IO.Path.GetRelativePath(root, folder).Replace('\\', '/');
-                pins.Add(new JsonObject { ["copy"] = rel, ["unchanged"] = want == have });
-                if (want != have) problems.Add($"{rel}: the pinned copy was edited (hash {have}, pinned {want}); an update is a new copy, `stangent skills add {DesignSkill} --update`");
+                pins.Add(new JsonObject { ["copy"] = rel, ["unchanged"] = unchanged });
+                if (!unchanged) problems.Add($"{rel}: the pinned copy was edited (hash {have}, pinned {want}); an update is a new copy, `stangent skills add {DesignSkill} --update`");
             }
             foreach (var f in Flags(dir, root)) flags.Add(new JsonObject { ["kind"] = f.Kind, ["at"] = f.Line > 0 ? $"{f.File}:{f.Line}" : f.File, ["text"] = f.Text });
         }

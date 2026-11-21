@@ -112,6 +112,49 @@ public class SkillPacksTests : IDisposable
     }
 
     [Fact]
+    public void D436_a_text_file_hashes_the_same_with_crlf_or_lf_and_a_binary_file_by_its_bytes()
+    {
+        var dir = Path.Combine(root, "h");
+        Directory.CreateDirectory(dir);
+        var cmd = Path.Combine(dir, "impeccable.cmd");
+        File.WriteAllBytes(cmd, "@echo off\r\nnode impeccable.js %*\r\n"u8.ToArray());
+        var crlf = SkillPacks.Hash(dir);
+        var rawCrlf = SkillPacks.Hash(dir, raw: true);
+        File.WriteAllBytes(cmd, "@echo off\nnode impeccable.js %*\n"u8.ToArray());
+        Assert.Equal(crlf, SkillPacks.Hash(dir));
+        Assert.NotEqual(rawCrlf, SkillPacks.Hash(dir, raw: true));   // D432's raw hash told them apart
+
+        var bin = Path.Combine(dir, "font.woff2");
+        File.WriteAllBytes(bin, [0x77, 0x00, 0x0D, 0x0A, 0x01]);
+        var before = SkillPacks.Hash(dir);
+        File.WriteAllBytes(bin, [0x77, 0x00, 0x0A, 0x01]);
+        Assert.NotEqual(before, SkillPacks.Hash(dir));
+    }
+
+    [Fact]
+    public void D436_a_crlf_script_normalised_by_text_auto_is_not_an_edit_and_an_older_raw_pin_still_passes()
+    {
+        var after = SkillPacks.AllowList.Single(p => p.Stage == "after");
+        File.WriteAllBytes(Path.Combine(SkillPacks.Cache(root), after.Id, after.Commit, after.Path, "scripts", "impeccable.cmd"),
+            "@echo off\r\nnode \"%~dp0impeccable.js\" %*\r\n"u8.ToArray());
+        Git("config", "core.autocrlf", "false");
+        Write(Path.Combine(root, ".gitattributes"), "* text=auto\n");
+        SkillPacks.AddDesign(root, update: false);
+        Git("add", "-A");
+        Git("commit", "-q", "-m", "skills");
+        var copy = Path.Combine(Skill, "after");
+        Directory.Delete(copy, recursive: true);
+        Git("checkout", "--", ".claude");   // a fresh checkout: git stored the script as LF
+        Assert.DoesNotContain((byte)'\r', File.ReadAllBytes(Path.Combine(copy, "scripts", "impeccable.cmd")));
+        var r = SkillPacks.Check(root);
+        Assert.True((bool)r["ok"]!, r.ToJsonString());
+
+        var pin = Path.Combine(copy, SkillPacks.PinFile);   // a pin written by D432, raw bytes, on a copy git left alone
+        File.WriteAllText(pin, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(pin), @"- hash: \w+", $"- hash: {SkillPacks.Hash(copy, raw: true)}"));
+        Assert.True((bool)SkillPacks.Check(root)["ok"]!);
+    }
+
+    [Fact]
     public void D432_secrets_are_flagged_by_their_names_not_by_the_word_token()
     {
         var dir = Path.Combine(root, "s");

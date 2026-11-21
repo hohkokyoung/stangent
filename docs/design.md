@@ -82,6 +82,11 @@ tracked files (an ASP.NET Core project, React or Angular in a `package.json`, Fl
 | Angular | `angular-developer` | the Angular team, `angular/skills` | MIT (front matter) |
 | Flask | none | no official pack; the best community one is under the bar | |
 
+**The pin's hash (D436)** is SHA-256 over each file's path and content, first 16 hex. A text file is read with CRLF as LF, so
+git's line-ending normalisation (`* text=auto`) isn't an edit; a file with a NUL byte in its first 8000 bytes is binary
+(git's rule) and read as raw bytes. An older pin's raw-bytes hash (D432) is still accepted; `skills add … --update` writes
+the new one, and is the fix for an old pin on a copy git has already normalised.
+
 **The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
 design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
 
