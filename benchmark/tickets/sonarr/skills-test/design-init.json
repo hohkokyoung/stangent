@@ -1,0 +1,1 @@
+{"ok":true,"result":{"legacy":1,"next":"Read DESIGN.md, fix the token files and legacy list in its front matter, write the rules ('when to use'), then commit it (D7).","tokenFiles":["frontend/src/Styles/Themes/themes.css","frontend/src/Styles/Variables/dimensions.ts","frontend/src/Styles/Variables/variables.css"],"tokens":469,"written":"DESIGN.md"}}

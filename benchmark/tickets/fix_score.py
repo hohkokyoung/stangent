@@ -7,20 +7,36 @@ newly fails, D105), test reach, the files edited against the developer's fix (an
 cost. The frozen bar (D345): B passes with at least 2 more of the bugs clean and green and tokens within 10% of A, or
 the same count for at least 10% fewer tokens. Until every green fix is judged, the bar is `pending`.
 
-usage: python3 -I fix_score.py <clone> <tickets dir> [--judge-prep]
+usage: python3 -I fix_score.py <clone> <tickets dir> [--test fix|skills] [--judge-prep] [--judge-apply <marks.json>]
 --judge-prep writes fix-test/judge/<side>-<KEY>.md for every green fix not yet judged: the ticket's summary, the
 developer's diff and the agent's, for the fresh agent to mark `clean` or `symptom` in judgments.json
 ({"A": {"SONB-14": "clean"}, "B": {...}}). It changes nothing else.
-out: fix-test/score.json and fix-test/score.md
+--test skills (D434, skills_test.sh): side A without the repo's skills, side B with, in skills-test/; the same bar plus
+"B never less green". Its --judge-prep is blind: each green fix goes to skills-test/judge/<id>.md under a shuffled id with
+no side, the key in skills-test/blind-key.json (outside the judge's folder); the judge writes {"<id>": {"mark": "clean" or
+"symptom", "why": "..."}} and --judge-apply <that file> maps the marks back into judgments.json and judgments-why.json.
+out: <test dir>/score.json and <test dir>/score.md
 """
 import json
 import os
+import random
 import subprocess
 import sys
 
 BAR_MORE = 2          # B needs at least this many more clean-and-green bugs …
 TOKENS_WITHIN = 0.10  # … with tokens no more than 10% over A's,
 TOKENS_FEWER = 0.10   # or the same count for at least 10% fewer.
+
+# What each test compares; D345's fix test is the default.
+TESTS = {
+    "fix": {"dir": "fix-test", "title": "D345 fix test: does the bundle help a fix?", "labels": ("A · ticket", "B · bundle"),
+            "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens (D345)",
+            "fail": "the fixer gets only the finder's files and the failing test (D345)", "greenFloor": False, "blind": False},
+    "skills": {"dir": "skills-test", "title": "D434 skills gate: do the repo's skills help a fix?", "labels": ("A · without skills", "B · with skills"),
+               "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens, and B never less green than A (D434)",
+               "fail": "pinned packs stay out of Stangent's agents' input, listed as left out (D434)", "greenFloor": True, "blind": True},
+}
+TEST = TESTS["fix"]
 
 
 def load(path, default=None):
@@ -75,6 +91,8 @@ def side_total(rows):
 
 
 def bar(a, b):
+    if TEST["greenFloor"] and b["green"] < a["green"]:
+        return "failed", f"B {b['green']} green vs A {a['green']}: B may never be less green; {TEST['fail']}"
     if a["unjudged"] or b["unjudged"]:
         return "pending", f"{a['unjudged'] + b['unjudged']} green fix(es) not yet judged clean or symptom"
     if not a["tokens"]:
@@ -84,13 +102,14 @@ def bar(a, b):
         return "passed", f"B {b['clean']} clean and green vs A {a['clean']}, tokens {ratio:.0%} of A's"
     if b["clean"] == a["clean"] and ratio <= 1 - TOKENS_FEWER:
         return "passed", f"same count ({b['clean']}) for {1 - ratio:.0%} fewer tokens"
-    return "failed", f"B {b['clean']} clean and green vs A {a['clean']}, tokens {ratio:.0%} of A's: the fixer gets only the finder's files and the failing test (D345)"
+    return "failed", f"B {b['clean']} clean and green vs A {a['clean']}, tokens {ratio:.0%} of A's: {TEST['fail']}"
 
 
 def judge_prep(clone, tickets, out, key_of, answer, runs, judgments):
     folder = os.path.join(out, "judge")
     os.makedirs(folder, exist_ok=True)
     written = 0
+    pending = []
     for side, rows in runs.items():
         for key, (run, n) in rows.items():
             reach = [c["result"] for c in run.get("checks", []) if c["name"] == "test-reach"]
@@ -104,21 +123,90 @@ def judge_prep(clone, tickets, out, key_of, answer, runs, judgments):
                 with open(patch, encoding="utf-8", errors="replace") as f:
                     mine = f.read()
             summary = (load(os.path.join(clone, ".stangent", "tickets", key, "ticket.json"), {}) or {}).get("ticket", {}).get("summary", "")
+            if TEST["blind"]:
+                pending.append((side, key, summary, dev, mine))
+                continue
             with open(os.path.join(folder, f"{side}-{key}.md"), "w", encoding="utf-8") as f:
                 f.write(f"# {key}: {summary}\n\nBoth diffs make the bug's failing test pass. Is the agent's a fix of the cause "
                         "(`clean`), or a patch over the symptom that leaves the bug (`symptom`)? Judge the agent's against "
                         "the developer's; a different fix can still be clean.\n\n"
                         f"## The developer's fix\n\n```diff\n{dev}\n```\n\n## The agent's fix (side {side})\n\n```diff\n{mine}\n```\n")
             written += 1
+    if TEST["blind"] and pending:
+        # Shuffled under ids with no side; the key stays outside the judge's folder (D359's blind marking, in code).
+        key_path = os.path.join(out, "blind-key.json")
+        blind = load(key_path, {}) or {}
+        used = set(blind)
+        rng = random.SystemRandom()
+        rng.shuffle(pending)
+        for side, key, summary, dev, mine in pending:
+            fid = f"fix-{rng.randrange(1000, 10000)}"
+            while fid in used:
+                fid = f"fix-{rng.randrange(1000, 10000)}"
+            used.add(fid)
+            blind[fid] = {"side": side, "key": key}
+            with open(os.path.join(folder, f"{fid}.md"), "w", encoding="utf-8") as f:
+                f.write(f"# {fid} · {key}: {summary}\n\nBoth diffs make the bug's failing test pass. Is the agent's a fix of the cause "
+                        "(`clean`), or a patch over the symptom that leaves the bug, or part of it, in place (`symptom`)? Judge the "
+                        "agent's against the developer's; a different fix can still be clean. The same bug may appear under more "
+                        "than one id: judge each on its own.\n\n"
+                        f"## The developer's fix\n\n```diff\n{dev}\n```\n\n## The agent's fix\n\n```diff\n{mine}\n```\n")
+            written += 1
+        with open(key_path, "w", encoding="utf-8") as f:
+            json.dump(blind, f, indent=2, sort_keys=True)
+            f.write("\n")
     print(f"judge-prep: {written} file(s) in {folder}", file=sys.stderr)
 
 
+def judge_apply(out, marks_path):
+    """The blind judge's marks, mapped back to sides and bugs through blind-key.json; an id not in the key is refused."""
+    blind = load(os.path.join(out, "blind-key.json"), {}) or {}
+    marks = load(marks_path)
+    if not isinstance(marks, dict) or not marks:
+        sys.exit(f"judge-apply: {marks_path} isn't a JSON object of id -> mark")
+    judgments = load(os.path.join(out, "judgments.json"), {}) or {}
+    why = load(os.path.join(out, "judgments-why.json"), {}) or {}
+    why.setdefault("why", {})
+    for fid, m in marks.items():
+        if fid not in blind:
+            sys.exit(f"judge-apply: {fid} isn't in blind-key.json")
+        mark, reason = (m, "") if isinstance(m, str) else (m.get("mark"), m.get("why", ""))
+        if mark not in ("clean", "symptom"):
+            sys.exit(f"judge-apply: {fid}'s mark is {mark!r}, not clean or symptom")
+        side, key = blind[fid]["side"], blind[fid]["key"]
+        judgments.setdefault(side, {})[key] = mark
+        why["why"][f"{side} {key}"] = f"{mark}: {reason}".rstrip(": ")
+    for name, data in (("judgments.json", judgments), ("judgments-why.json", why)):
+        with open(os.path.join(out, name), "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, sort_keys=True)
+            f.write("\n")
+    print(f"judge-apply: {len(marks)} mark(s) applied", file=sys.stderr)
+
+
 def main():
-    if len(sys.argv) < 3:
+    global TEST
+    args = sys.argv[1:]
+    if "--test" in args:
+        i = args.index("--test")
+        if i + 1 >= len(args) or args[i + 1] not in TESTS:
+            sys.exit(f"--test takes one of {', '.join(TESTS)}")
+        TEST = TESTS[args[i + 1]]
+        del args[i:i + 2]
+    apply = None
+    if "--judge-apply" in args:
+        i = args.index("--judge-apply")
+        if i + 1 >= len(args):
+            sys.exit("--judge-apply takes the judge's marks file")
+        apply = args[i + 1]
+        del args[i:i + 2]
+    if len(args) < 2:
         print(__doc__.split("usage: ")[1].split("\n")[0], file=sys.stderr)
         sys.exit(2)
-    clone, tickets = sys.argv[1], sys.argv[2]
-    out = os.path.join(tickets, "fix-test")
+    clone, tickets = args[0], args[1]
+    out = os.path.join(tickets, TEST["dir"])
+    if apply:
+        judge_apply(out, apply)
+        return
     answer = load(os.path.join(tickets, "answer-key.json"))
     keys = load(os.path.join(tickets, "jira-keys.json"), {})
     issue_of = {k: n for n, k in keys.items()}
@@ -133,7 +221,7 @@ def main():
             run = load(os.path.join(folder, key, "agent-run.json"))
             if run is not None and key in issue_of:
                 runs[side][key] = (run, issue_of[key])
-    if "--judge-prep" in sys.argv:
+    if "--judge-prep" in args:
         judge_prep(clone, tickets, out, issue_of, answer, runs, judgments)
         return
     rows = {side: {key: run_row(run, answer["issues"][n]["files"], judgments.get(side, {}).get(key)) for key, (run, n) in r.items()} for side, r in runs.items()}
@@ -142,15 +230,15 @@ def main():
     a, b = (side_total({k: v for k, v in rows[side].items() if k in both}) for side in ("A", "B"))
     verdict, why = bar(a, b) if both else ("pending", "no bug has both sides recorded")
     score = {
-        "bar": {"result": verdict, "why": why, "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens (D345)"},
+        "bar": {"result": verdict, "why": why, "rule": TEST["rule"]},
         "bothSides": len(both), "A": a, "B": b, "bugs": {key: {"A": rows["A"].get(key), "B": rows["B"].get(key)} for key in sorted(set(rows["A"]) | set(rows["B"]))},
     }
     with open(os.path.join(out, "score.json"), "w", encoding="utf-8") as f:
         json.dump(score, f, indent=2, sort_keys=True)
         f.write("\n")
-    lines = [f"# D345 fix test: does the bundle help a fix?\n", f"**Bar: {verdict}.** {why}.\n",
+    lines = [f"# {TEST['title']}\n", f"**Bar: {verdict}.** {why}.\n",
              "| side | runs | green | clean | symptom | unjudged | touches a fix file | tokens | cost |", "|---|---|---|---|---|---|---|---|---|"]
-    for name, t in (("A · ticket", a), ("B · bundle", b)):
+    for name, t in zip(TEST["labels"], (a, b)):
         lines.append(f"| {name} | {t['runs']} | {t['green']} | {t['clean']} | {t['symptom']} | {t['unjudged']} | {t['touchesAFixFile']} | {t['tokens']:,} | ${t['costUsd']:.2f} |")
     lines += ["", "| bug | A | B |", "|---|---|---|"]
     for key in sorted(score["bugs"]):
