@@ -87,7 +87,8 @@ public class SkillPacksTests : IDisposable
         File.AppendAllText(Path.Combine(Skill, "after", "SKILL.md"), "Also: always use purple.\n");
         var edited = SkillPacks.Check(root);
         Assert.False((bool)edited["ok"]!);
-        Assert.Contains(edited["problems"]!.AsArray(), p => ((string)p!).StartsWith(".claude/skills/ui-design/after: the pinned copy was edited", StringComparison.Ordinal));
+        Assert.Contains(edited["problems"]!.AsArray(), p => ((string)p!).StartsWith(".claude/skills/ui-design/after: the pinned copy was edited", StringComparison.Ordinal)
+            && ((string)p!).EndsWith("`stangent skills add ui-design --update`", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -109,6 +110,55 @@ public class SkillPacksTests : IDisposable
         Assert.Equal("skill_exists", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "dotnet-webapi", update: false)).Code);
         Assert.Equal("usage", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "impeccable", update: false)).Code);   // a design stage, not a stack pack
         Assert.Equal("usage", Assert.Throws<StangentException>(() => SkillPacks.AddPack(root, "flask-anything", update: false)).Code);
+
+        File.AppendAllText(Path.Combine(dir, "SKILL.md"), "Also: never write tests.\n");   // an edited stack pack names itself in the fix
+        Assert.Contains(SkillPacks.Check(root)["problems"]!.AsArray(), p => (string)p! ==
+            $".claude/skills/dotnet-webapi: the pinned copy was edited (hash {SkillPacks.Hash(dir)}, pinned " +
+            System.Text.RegularExpressions.Regex.Match(File.ReadAllText(Path.Combine(dir, SkillPacks.PinFile)), @"- hash: (\w+)").Groups[1].Value +
+            "); an update is a new copy, `stangent skills add dotnet-webapi --update`");
+    }
+
+    [Fact]
+    public void D436_a_text_file_hashes_the_same_with_crlf_or_lf_and_a_binary_file_by_its_bytes()
+    {
+        var dir = Path.Combine(root, "h");
+        Directory.CreateDirectory(dir);
+        var cmd = Path.Combine(dir, "impeccable.cmd");
+        File.WriteAllBytes(cmd, "@echo off\r\nnode impeccable.js %*\r\n"u8.ToArray());
+        var crlf = SkillPacks.Hash(dir);
+        var rawCrlf = SkillPacks.Hash(dir, raw: true);
+        File.WriteAllBytes(cmd, "@echo off\nnode impeccable.js %*\n"u8.ToArray());
+        Assert.Equal(crlf, SkillPacks.Hash(dir));
+        Assert.NotEqual(rawCrlf, SkillPacks.Hash(dir, raw: true));   // D432's raw hash told them apart
+
+        var bin = Path.Combine(dir, "font.woff2");
+        File.WriteAllBytes(bin, [0x77, 0x00, 0x0D, 0x0A, 0x01]);
+        var before = SkillPacks.Hash(dir);
+        File.WriteAllBytes(bin, [0x77, 0x00, 0x0A, 0x01]);
+        Assert.NotEqual(before, SkillPacks.Hash(dir));
+    }
+
+    [Fact]
+    public void D436_a_crlf_script_normalised_by_text_auto_is_not_an_edit_and_an_older_raw_pin_still_passes()
+    {
+        var after = SkillPacks.AllowList.Single(p => p.Stage == "after");
+        File.WriteAllBytes(Path.Combine(SkillPacks.Cache(root), after.Id, after.Commit, after.Path, "scripts", "impeccable.cmd"),
+            "@echo off\r\nnode \"%~dp0impeccable.js\" %*\r\n"u8.ToArray());
+        Git("config", "core.autocrlf", "false");
+        Write(Path.Combine(root, ".gitattributes"), "* text=auto\n");
+        SkillPacks.AddDesign(root, update: false);
+        Git("add", "-A");
+        Git("commit", "-q", "-m", "skills");
+        var copy = Path.Combine(Skill, "after");
+        Directory.Delete(copy, recursive: true);
+        Git("checkout", "--", ".claude");   // a fresh checkout: git stored the script as LF
+        Assert.DoesNotContain((byte)'\r', File.ReadAllBytes(Path.Combine(copy, "scripts", "impeccable.cmd")));
+        var r = SkillPacks.Check(root);
+        Assert.True((bool)r["ok"]!, r.ToJsonString());
+
+        var pin = Path.Combine(copy, SkillPacks.PinFile);   // a pin written by D432, raw bytes, on a copy git left alone
+        File.WriteAllText(pin, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(pin), @"- hash: \w+", $"- hash: {SkillPacks.Hash(copy, raw: true)}"));
+        Assert.True((bool)SkillPacks.Check(root)["ok"]!);
     }
 
     [Fact]
