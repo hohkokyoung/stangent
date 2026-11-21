@@ -378,6 +378,42 @@ public class FixLoopTests
     }
 
     [Fact]
+    public void D435_pinned_packs_stay_out_of_the_fixers_input_are_named_in_the_report_and_still_protected()
+    {
+        using var rig = new Rig();
+        void Write(string rel, string text) { Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(rig.Root, rel))!); File.WriteAllText(Path.Combine(rig.Root, rel), text); }
+        Write(".claude/skills/orders/SKILL.md", "---\ndescription: Order rules.\n---\nApprovals go through ApprovalQueue.\n");
+        Write(".claude/skills/webapi/SKILL.md", "---\ndescription: Web API endpoints.\n---\n");
+        Write(".claude/skills/webapi/PINNED.md", "- hash: 0123456789abcdef\n");   // a stack pack: pinned at its top
+        Write(".claude/skills/ui-design/SKILL.md", "---\ndescription: UI work.\n---\n");
+        Write(".claude/skills/ui-design/after/PINNED.md", "- hash: 0123456789abcdef\n");   // the design skill: pinned in a stage
+        rig.Git("add", ".claude");
+        rig.Git("commit", "-q", "-m", "skills");
+        rig.Start();
+        var step = rig.Prepare();
+        var input = File.ReadAllText(rig.Paths.Input);
+        Assert.Contains("| orders | Order rules. |", input);
+        Assert.DoesNotContain("webapi", input);
+        Assert.DoesNotContain("ui-design", input);
+        var wt = ClaudeRules.Absolute(rig.Wt);
+        var denied = step["next"]!["limits"]!["disallowedTools"]!.AsArray().Select(t => (string)t!).ToList();
+        Assert.Contains($"Edit({wt}/.claude/skills/webapi/**)", denied);   // left out, still not the fixer's to edit
+        Assert.Contains($"Edit({wt}/.claude/skills/ui-design/**)", denied);
+
+        rig.Fix();
+        rig.Check(Rig.Plan());
+        FixLoop.Report(rig.Repo, Key);
+        Assert.Contains("- **Left out of the fixer's input:** pinned skill packs `ui-design`, `webapi`, for the developer's own session (D435)", File.ReadAllText(rig.Paths.Report));
+
+        var check = Stangent.Tickets.Skills.SkillPacks.Check(rig.Root);
+        var agents = check["skills"]!.AsArray().ToDictionary(s => (string)s!["skill"]!, s => (bool)s!["agents"]!);
+        Assert.True(agents["orders"]);
+        Assert.False(agents["webapi"]);
+        Assert.False(agents["ui-design"]);
+        Assert.Equal(2, check["leftOutOfAgents"]!.AsArray().Count);
+    }
+
+    [Fact]
     public void D430_a_repo_with_no_instructions_adds_no_section()
     {
         using var rig = new Rig();

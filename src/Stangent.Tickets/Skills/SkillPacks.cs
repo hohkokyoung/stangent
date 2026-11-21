@@ -297,7 +297,9 @@ public static partial class SkillPacks
         return new JsonObject
         {
             ["ok"] = problems.Count == 0,
-            ["skills"] = new JsonArray([.. found.Skills.Select(s => (JsonNode)new JsonObject { ["skill"] = s.Folder, ["path"] = s.Path, ["description"] = s.Description })]),
+            ["skills"] = new JsonArray([.. found.Skills.Select(s => (JsonNode)new JsonObject { ["skill"] = s.Folder, ["path"] = s.Path, ["description"] = s.Description, ["agents"] = s.Problems.Count == 0 && !s.Pinned })]),
+            // D435: pinned packs are for the developer's session; Stangent's agents never get them. Listed, not a problem.
+            ["leftOutOfAgents"] = new JsonArray([.. found.PinnedLeftOut.Select(s => (JsonNode)$"{s.Path}: a pinned pack, for your own session only; Stangent's agents don't get it (D435)")]),
             ["standing"] = new JsonArray([.. found.Standing.Select(s => (JsonNode)s.Path)]),
             ["pinned"] = pins, ["flags"] = flags, ["problems"] = problems,
         };

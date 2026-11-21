@@ -41,7 +41,8 @@ fixed all 12 unit-test bugs, the bundle for 27% more tokens, so it failed its ba
 **The project's own instructions (D430).** Every `--context` also gets the repo's committed standing files (`CLAUDE.md`,
 `.claude/CLAUDE.md`, `AGENTS.md`, each whole up to 16,000 characters) and a list of its committed skills
 (`.claude/skills/<folder>/SKILL.md`: folder, description, path) to read with Read before editing. Untracked or
-malformed ones are left out. The fixer may not edit them. The feature test writer gets the same. Not through Claude
+malformed ones are left out, and so are pinned packs (a skill folder with a `PINNED.md` anywhere in it: the stack packs and
+`ui-design`), which the D434 gate found no help to the fixer (D435); the report names them. The fixer may not edit any of them. The feature test writer gets the same. Not through Claude
 Code's skill loader: that needs `--disable-slash-commands` dropped, which also hands the step Claude Code's own skills.
 
 ## The plan (D344)

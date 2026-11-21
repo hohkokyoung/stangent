@@ -8,7 +8,9 @@ its design system, and allow-listed online packs. Code finds and checks; a devel
 The fixer and the feature test writer get, in their input, the repo's **committed** standing files (`CLAUDE.md`,
 `.claude/CLAUDE.md`, `AGENTS.md`, each whole up to 16,000 characters) and a list of its committed skills
 (`.claude/skills/<folder>/SKILL.md`, and `DESIGN.md` as "design system"), with "read each that fits before you edit". The
-fixer may not edit any of them. Untracked or malformed ones are left out and `stangent skills check` names them.
+fixer may not edit any of them. Untracked or malformed ones are left out and `stangent skills check` names them. **Pinned
+packs are left out too (D435):** a skill folder with a `PINNED.md` anywhere in it (the stack packs, and `ui-design`, whose
+stages are pinned) is for the developer's own session; `skills check` lists it under `leftOutOfAgents`, the fix report names it.
 
 Not through Claude Code's own skill loader. Its init event (free to read: it comes before any model call) shows
 `--disable-slash-commands` loads no skill, and dropping it hands a locked-down step Claude Code's own ~20 skills. A skill's
@@ -85,6 +87,6 @@ tracked files (an ASP.NET Core project, React or Angular in a `package.json`, Fl
 **The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
 design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
 
-**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (decided, not built yet).
+**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (built 2026-11-22).
 
-**Not built:** a Flask pack (none meets the bar); leaving pinned packs out of agents' input (D435); learned-from-code skills (paid, with their own gate).
+**Not built:** a Flask pack (none meets the bar); learned-from-code skills (paid, with their own gate).

@@ -20,13 +20,27 @@ public static partial class ProjectInstructions
 
     public sealed record Standing(string Path, string Text);
 
-    /// <summary>One skill: its folder (Claude Code's id for it), its <c>description</c>, its path, and what's wrong with it.</summary>
-    public sealed record Skill(string Folder, string? Description, string Path, List<string> Problems);
+    /// <summary>
+    /// One skill: its folder (Claude Code's id for it), its <c>description</c>, its path, what's wrong with it, and whether
+    /// it is made of pinned online packs (a <c>PINNED.md</c> anywhere in its folder: a stack pack, or <c>ui-design</c>'s stages).
+    /// </summary>
+    public sealed record Skill(string Folder, string? Description, string Path, List<string> Problems, bool Pinned = false);
 
     public sealed record Found(List<Standing> Standing, List<Skill> Skills, List<string> Untracked)
     {
         public bool Empty => Standing.Count == 0 && Skills.Count == 0;
+
+        /// <summary>
+        /// The skills an agent is given: well-formed and not pinned packs. D435: with Sonarr's full set against none the
+        /// fixer was no cleaner, used more tokens and read no pack, so pinned packs are for the developer's own session.
+        /// </summary>
+        public List<Skill> ForAgents => Skills.Where(s => s.Problems.Count == 0 && !s.Pinned).ToList();
+
+        /// <summary>Pinned packs left out of every agent's input, for a report to name (D111, D435).</summary>
+        public List<Skill> PinnedLeftOut => Skills.Where(s => s.Pinned).ToList();
     }
+
+    public const string PinFile = "PINNED.md";
 
     /// <summary>
     /// What <paramref name="root"/> holds, read from its files at their tracked paths. Untracked ones are listed apart so a
@@ -54,7 +68,8 @@ public static partial class ProjectInstructions
                 if (!File.Exists(Path.Combine(root, rel))) continue;
                 if (!tracked.Contains(rel)) { untracked.Add(rel); continue; }
                 var (description, problems) = Parse(File.ReadAllText(Path.Combine(root, rel)));
-                skills.Add(new(name, description, rel, problems));
+                var pinned = Directory.EnumerateFiles(folder, PinFile, SearchOption.AllDirectories).Any();
+                skills.Add(new(name, description, rel, problems, pinned));
             }
         // D429: the design system, read for a change that touches UI.
         if (File.Exists(Path.Combine(root, DesignFile)))
@@ -99,7 +114,7 @@ public static partial class ProjectInstructions
     /// </summary>
     public static string? Markdown(Found found, string readFrom)
     {
-        var usable = found.Skills.Where(s => s.Problems.Count == 0).ToList();
+        var usable = found.ForAgents;
         if (found.Standing.Count == 0 && usable.Count == 0) return null;
         var sb = new StringBuilder("# The project's own instructions (D424)\n\n");
         sb.Append("The repo's developers wrote these for agents working in it. Follow them where they apply to your change; where one ");
