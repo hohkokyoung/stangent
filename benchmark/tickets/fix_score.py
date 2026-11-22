@@ -7,7 +7,7 @@ newly fails, D105), test reach, the files edited against the developer's fix (an
 cost. The frozen bar (D345): B passes with at least 2 more of the bugs clean and green and tokens within 10% of A, or
 the same count for at least 10% fewer tokens. Until every green fix is judged, the bar is `pending`.
 
-usage: python3 -I fix_score.py <clone> <tickets dir> [--test fix|skills] [--judge-prep] [--judge-apply <marks.json>]
+usage: python3 -I fix_score.py <clone> <tickets dir> [--test fix|skills|skills-fe] [--judge-prep] [--judge-apply <marks.json>]
 --judge-prep writes fix-test/judge/<side>-<KEY>.md for every green fix not yet judged: the ticket's summary, the
 developer's diff and the agent's, for the fresh agent to mark `clean` or `symptom` in judgments.json
 ({"A": {"SONB-14": "clean"}, "B": {...}}). It changes nothing else.
@@ -15,6 +15,9 @@ developer's diff and the agent's, for the fresh agent to mark `clean` or `sympto
 "B never less green". Its --judge-prep is blind: each green fix goes to skills-test/judge/<id>.md under a shuffled id with
 no side, the key in skills-test/blind-key.json (outside the judge's folder); the judge writes {"<id>": {"mark": "clean" or
 "symptom", "why": "..."}} and --judge-apply <that file> maps the marks back into judgments.json and judgments-why.json.
+--test skills-fe (D440): the same harness on the repo's browser-proven bugs, in skills-test-fe/, with its own bar: B >= A + 1
+clean and green with tokens at most 125% of A's (a pack that fits gets read, and that costs), or the same count for >= 10%
+fewer, never less green.
 out: <test dir>/score.json and <test dir>/score.md
 """
 import json
@@ -35,6 +38,10 @@ TESTS = {
     "skills": {"dir": "skills-test", "title": "D434 skills gate: do the repo's skills help a fix?", "labels": ("A · without skills", "B · with skills"),
                "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens, and B never less green than A (D434)",
                "fail": "pinned packs stay out of Stangent's agents' input, listed as left out (D434)", "greenFloor": True, "blind": True},
+    "skills-fe": {"dir": "skills-test-fe", "title": "D440 frontend skills gate: do the packs help fix browser-proven bugs?",
+                  "labels": ("A · without skills", "B · with skills"), "more": 1, "within": 0.25,
+                  "rule": "B >= A + 1 clean and green with tokens at most 125% of A's, or the same count for >= 10% fewer tokens, and B never less green than A (D440)",
+                  "fail": "D437 stands: pinned packs stay out of Stangent's agents' input (D440)", "greenFloor": True, "blind": True},
 }
 TEST = TESTS["fix"]
 
@@ -98,7 +105,7 @@ def bar(a, b):
     if not a["tokens"]:
         return "pending", "side A used no tokens: nothing to compare against"
     ratio = b["tokens"] / a["tokens"]
-    if b["clean"] >= a["clean"] + BAR_MORE and ratio <= 1 + TOKENS_WITHIN:
+    if b["clean"] >= a["clean"] + TEST.get("more", BAR_MORE) and ratio <= 1 + TEST.get("within", TOKENS_WITHIN):
         return "passed", f"B {b['clean']} clean and green vs A {a['clean']}, tokens {ratio:.0%} of A's"
     if b["clean"] == a["clean"] and ratio <= 1 - TOKENS_FEWER:
         return "passed", f"same count ({b['clean']}) for {1 - ratio:.0%} fewer tokens"

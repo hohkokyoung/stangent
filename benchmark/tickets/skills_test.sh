@@ -15,7 +15,10 @@
 #   score  free: fix_score.py --test skills; --judge-prep writes the green fixes shuffled under ids for a blind judge,
 #          --judge-apply maps its marks back (fix_score.py's usage)
 #
-# usage: skills_test.sh <bench clone> <tickets dir> <parent graphs dir> <phase>... [--max-cost USD|none] [--only KEY,...] [--sides A,B] [--packs ID,...]
+# usage: skills_test.sh <bench clone> <tickets dir> <parent graphs dir> <phase>... [--max-cost USD|none] [--only KEY,...] [--sides A,B] [--packs ID,...] [--test skills|skills-fe] [--set-from CLONE]
+# --test skills-fe (D440): the browser-proven bugs (--only them), results in skills-test-fe/, clone <name>-skills-fe, its own bar
+#        in fix_score.py. Check 4 starts the app, so setup copies the bench clone's fix.localFiles and its .git/info/exclude.
+# --set-from: take the set ref (refs/bench/skills/set) from another skills clone instead of making it (D440 reuses D435's).
 # --only: default the bugs D345 ran (<tickets dir>/fix-test/A/*/agent-run.json); they must qualify in fix-test/recheck.jsonl.
 # --packs: the allow-listed packs in the set (default: the ones `stangent skills packs` says fit, plus ui-design).
 # env:   SKILLS_CLONE (default ~/stangent-bench/<tickets dir name>-skills), STANGENT (default the d434 build),
@@ -27,13 +30,15 @@ set -euo pipefail
 usage() { sed -n 's/^# usage: //p' "$0" >&2; exit 2; }
 [ $# -ge 4 ] || usage
 CLONE="$(cd "$1" && pwd)"; TICKETS="$(cd "$2" && pwd)"; GRAPHS="$(cd "$3" && pwd)"; shift 3
-PHASES=(); ONLY=""; SIDES="A,B"; PACKS=""; SCORE_ARGS=()
+PHASES=(); ONLY=""; SIDES="A,B"; PACKS=""; SCORE_ARGS=(); TEST=skills; SET_FROM=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --max-cost) [ $# -ge 2 ] || usage; export STANGENT_MAX_COST="$2"; shift 2 ;;
     --only) [ $# -ge 2 ] || usage; ONLY="$2"; shift 2 ;;
     --sides) [ $# -ge 2 ] || usage; SIDES="$2"; shift 2 ;;
     --packs) [ $# -ge 2 ] || usage; PACKS="$2"; shift 2 ;;
+    --test) [ $# -ge 2 ] || usage; TEST="$2"; shift 2 ;;
+    --set-from) [ $# -ge 2 ] || usage; SET_FROM="$(cd "$2" && pwd)"; shift 2 ;;
     --judge-prep) SCORE_ARGS+=(--judge-prep); shift ;;
     --judge-apply) [ $# -ge 2 ] || usage; SCORE_ARGS+=(--judge-apply "$2"); shift 2 ;;
     -*) usage ;;
@@ -47,9 +52,10 @@ export STANGENT="${STANGENT:-dotnet $HOME/stangent-bench/stangent-bin-d434/stang
 export PLUGIN_DIR="${PLUGIN_DIR:-$HERE/plugin}"
 BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
-SC="${SKILLS_CLONE:-$HOME/stangent-bench/$(basename "$TICKETS")-skills}"
+case "$TEST" in skills) SUFFIX="" ;; skills-fe) SUFFIX="-fe" ;; *) usage ;; esac
+SC="${SKILLS_CLONE:-$HOME/stangent-bench/$(basename "$TICKETS")-skills$SUFFIX}"
 SDK="$HERE/benchmark/configs/$(basename "$TICKETS").global.json"
-OUT="$TICKETS/skills-test"
+OUT="$TICKETS/skills-test$SUFFIX"
 mkdir -p "$OUT"
 PINNED="$(jq -r .pinned "$TICKETS/selection.json")"
 st() { $STANGENT "$@"; }
@@ -114,16 +120,38 @@ phase_setup() {
   # Stangent's settings and local files, as the bench clone has them; its state but the fix runs, the tickets (only the
   # bugs' are copied) and the graph (each run copies the parent's).
   cp "$CLONE/stangent.yaml" stangent.yaml
+  # fix.localFiles (D356, D428): the fix loop copies them from this checkout into each worktree; for a browser proof they
+  # are the app's scripts and the Playwright setup with its node_modules. Files and folders, as stangent.yaml lists them.
+  local f
+  awk '/^ *localFiles:/{on=1; next} on && /^ *- /{sub(/^ *- */, ""); gsub(/["\047]/, ""); print; next} on{exit}' stangent.yaml \
+    | while read -r f; do
+        if [ -d "$CLONE/$f" ]; then mkdir -p "$f"; rsync -a --delete "$CLONE/$f/" "$f/"
+        elif [ -f "$CLONE/$f" ]; then mkdir -p "$(dirname "$f")"; cp "$CLONE/$f" "$f"
+        else log "setup: fix.localFiles lists $f, not in $CLONE"; fi
+      done
   for f in .stangent-app/build.sh .stangent-app/start.sh .stangent-app/seed.sql; do
-    [ -f "$CLONE/$f" ] && { mkdir -p "$(dirname "$f")"; cp "$CLONE/$f" "$f"; }
+    [ -f "$CLONE/$f" ] && [ ! -f "$f" ] && { mkdir -p "$(dirname "$f")"; cp "$CLONE/$f" "$f"; }
   done
   mkdir -p .stangent/tickets
   rsync -a --exclude /fix --exclude /tickets --exclude /graph.sqlite --exclude /skills --exclude /design "$CLONE/.stangent/" .stangent/
   local n key parent file
   bugs | while read -r n key parent file; do rsync -a "$CLONE/.stangent/tickets/$key/" ".stangent/tickets/$key/"; done
   grep -qx '.stangent/' .git/info/exclude 2>/dev/null || printf '.stangent/\nstangent.yaml\n.stangent-app/\n' >>.git/info/exclude
+  # The bench clone's own ignores too (Sonarr's: e2e/, the generated Playwright config, specs/), or the copied files make
+  # the base look dirty to fix start.
+  grep -v '^#' "$CLONE/.git/info/exclude" 2>/dev/null | while read -r f; do
+    [ -z "$f" ] || grep -qxF -- "$f" .git/info/exclude || printf '%s\n' "$f" >>.git/info/exclude
+  done
 
   # The set, made once at the pin by stangent's own commands and committed on a ref only this clone has.
+  if [ -n "$SET_FROM" ] && ! git rev-parse -q --verify "$SET_REF" >/dev/null; then
+    git fetch -q "$SET_FROM" "+$SET_REF:$SET_REF"
+    log "setup: the set from $SET_FROM: $(git rev-parse --short "$SET_REF")"
+    jq -n --arg pin "$PINNED" --arg from "$SET_FROM" --arg commit "$(git rev-parse "$SET_REF")" \
+      --argjson files "$(git ls-tree -r --name-only "$SET_REF" -- "${OWN[@]}" | jq -R . | jq -s 'length')" \
+      --argjson packs "$(git ls-tree -d --name-only "$SET_REF" .claude/skills/ | sed 's|.*/||' | jq -R . | jq -s .)" \
+      '{pin: $pin, packs: $packs, setCommit: $commit, files: $files, from: $from}' >"$OUT/set.json"
+  fi
   if ! git rev-parse -q --verify "$SET_REF" >/dev/null; then
     local packs="$PACKS"
     if [ -z "$packs" ]; then
@@ -194,7 +222,7 @@ for phase in "${PHASES[@]}"; do
   case "$phase" in
     setup) phase_setup ;;
     run) phase_run ;;
-    score) python3 -I "$HERE/benchmark/tickets/fix_score.py" "$SC" "$TICKETS" --test skills ${SCORE_ARGS[@]+"${SCORE_ARGS[@]}"} ;;
+    score) python3 -I "$HERE/benchmark/tickets/fix_score.py" "$SC" "$TICKETS" --test "$TEST" ${SCORE_ARGS[@]+"${SCORE_ARGS[@]}"} ;;
     *) usage ;;
   esac
 done
