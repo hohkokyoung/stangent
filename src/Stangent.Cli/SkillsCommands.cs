@@ -48,5 +48,37 @@ static class SkillsCommands
             return skill == SkillPacks.DesignSkill ? SkillPacks.AddDesign(ctx.Repo.Root, pr.GetValue(update)) : SkillPacks.AddPack(ctx.Repo.Root, skill, pr.GetValue(update));
         }));
         skills.Subcommands.Add(add);
+
+        var learnCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI that learns the skills (rule 9), or `none` for the learner's own cap. Without it the folders and families are counted and the command named." };
+        var learn = new Command("learn", "Learn skills from the repo's own code (D424 (4), D439): code lists the main folders and their class families from the graph at HEAD; with --max-cost, `stangent-skill-learner` writes at most 8 skills of at most 5 rules, each citing 2+ real lines (D60), checked by `skills learn-check`.") { learnCost };
+        learn.SetAction(pr => Cli.Run(pr, "skills learn", ctx =>
+        {
+            var (result, step) = SkillLearn.Run(ctx.Repo, pr.GetValue(learnCost));
+            if (step is null) return result;
+            var json = SpecCommands.Finish(step, "skills learn").AsObject();
+            json["next"]!["limits"] = SkillLearn.DriverLimits(ctx.Repo);
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            return json;
+        }));
+        skills.Subcommands.Add(learn);
+
+        var usage = new Option<string?>("--usage") { Description = "Claude Code's JSON result of the call just made: its tokens and cost are recorded." };
+        var learnCheck = new Command("learn-check", "Check the learner's skills (D439): every cited path:line is in the prepared commit and holds the quoted text; a rule with any failing citation is dropped. One retry; then the passing rules are written to .claude/skills/<folder>/SKILL.md, unpinned and uncommitted.") { usage };
+        learnCheck.SetAction(pr => Cli.Run(pr, "skills learn-check", ctx =>
+        {
+            var (result, step) = SkillLearn.Check(ctx.Repo, SpecCommands.ReadUsage(ctx, pr.GetValue(usage)));
+            if (step.Status == "retry")
+            {
+                var retry = step.ToJson("skills learn");
+                retry["next"]!["limits"] = SkillLearn.DriverLimits(ctx.Repo);
+                foreach (var (k, v) in result.ToList()) retry[k] = v?.DeepClone();
+                throw new CheckFailed("check_failed", "skills learn: some rules failed the code check; the learner gets one retry with the errors.", retry);
+            }
+            var json = step.ToJson("skills learn");
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            json["after"] = result["next"]?.DeepClone();
+            return json;
+        }));
+        skills.Subcommands.Add(learnCheck);
     }
 }
