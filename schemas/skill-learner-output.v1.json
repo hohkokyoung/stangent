@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:skill-learner-output:v1",
+  "title": "What stangent-skill-learner returns (D439)",
+  "description": "Skills learned from the repo's own code, one per area: each a folder name, a description saying when it applies, and up to 5 rules, every rule citing at least 2 real lines (path:line and the line's text). Code checks every citation at the commit the run was prepared on and drops a rule with any that fails.",
+  "type": "object",
+  "required": ["skills"],
+  "additionalProperties": false,
+  "properties": {
+    "skills": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["folder", "description", "rules"],
+        "additionalProperties": false,
+        "properties": {
+          "folder": { "description": "The skill's folder under .claude/skills/: lower-case words joined by hyphens (notifications, custom-formats), at most 40 characters.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,39}$" },
+          "description": { "description": "When the skill applies, starting with \"Use when changing\" and naming the folders it covers, then its topics in a few words. At most 300 characters.", "type": "string", "minLength": 1, "maxLength": 400 },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["rule", "cites"],
+              "additionalProperties": false,
+              "properties": {
+                "rule": { "description": "One rule of this repo, as an instruction to someone about to change code here: what the code does consistently and what a change must keep doing. At most 500 characters, no line breaks.", "type": "string", "minLength": 1, "maxLength": 600 },
+                "cites": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "required": ["at", "quote"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "at": { "description": "path:line, the path from the repo root as Glob shows it, the line number as Read shows it.", "type": "string", "pattern": "^[^:\\s][^:]*:[0-9]+$" },
+                      "quote": { "description": "That line's text, copied exactly (leading spaces may go), at least 12 characters of it.", "type": "string", "minLength": 1, "maxLength": 300 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

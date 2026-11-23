@@ -15,6 +15,9 @@ developer's diff and the agent's, for the fresh agent to mark `clean` or `sympto
 "B never less green". Its --judge-prep is blind: each green fix goes to skills-test/judge/<id>.md under a shuffled id with
 no side, the key in skills-test/blind-key.json (outside the judge's folder); the judge writes {"<id>": {"mark": "clean" or
 "symptom", "why": "..."}} and --judge-apply <that file> maps the marks back into judgments.json and judgments-why.json.
+--test skills-learned (D439, skills_test.sh --set learned): side B holds only skills learned from the code, in
+skills-test-learned/; the same bar, and a B fix counts toward B's gain over A only if that run read a learned skill (its
+skills-read.json lists a .claude/skills/ file), so run-to-run luck can't pass it.
 out: <test dir>/score.json and <test dir>/score.md
 """
 import json
@@ -35,6 +38,11 @@ TESTS = {
     "skills": {"dir": "skills-test", "title": "D434 skills gate: do the repo's skills help a fix?", "labels": ("A · without skills", "B · with skills"),
                "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens, and B never less green than A (D434)",
                "fail": "pinned packs stay out of Stangent's agents' input, listed as left out (D434)", "greenFloor": True, "blind": True},
+    "skills-learned": {"dir": "skills-test-learned", "title": "D439 learned-skills gate: do skills learned from the code help a fix?",
+                       "labels": ("A · without skills", "B · learned skills"),
+                       "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens, B never less green than A, and a B fix counts toward the gain only if that run read a learned skill (D439)",
+                       "fail": "learned skills don't go to the fixer for backend bugs; they stay for PR review (D438, D439)",
+                       "greenFloor": True, "blind": True, "needRead": True},
 }
 TEST = TESTS["fix"]
 
@@ -51,7 +59,7 @@ def git(clone, *args):
     return subprocess.run(["git", "-C", clone, *args], capture_output=True, text=True, check=False).stdout
 
 
-def run_row(run, fix_files, judgment):
+def run_row(run, fix_files, judgment, skills_read=None):
     checks = {c["name"]: c["result"] for c in run.get("checks", []) if c.get("round") == max((x.get("round", 1) for x in run.get("checks", [])), default=1)}
     fixer = [s for s in run.get("steps", []) if s["name"] == "fixer"]
     edited = set(run.get("edited", []))
@@ -73,6 +81,7 @@ def run_row(run, fix_files, judgment):
         "filesPrecision": round(len(edited & dev) / len(edited), 3) if edited else None,
         "outsideReach": run.get("outsideReach", []),
         "judgment": judgment if green else None,
+        "skillsRead": [p for p in (skills_read or []) if p.startswith(".claude/skills/")],
     }
 
 
@@ -220,15 +229,21 @@ def main():
         for key in sorted(os.listdir(folder)):
             run = load(os.path.join(folder, key, "agent-run.json"))
             if run is not None and key in issue_of:
-                runs[side][key] = (run, issue_of[key])
+                runs[side][key] = (run, issue_of[key], load(os.path.join(folder, key, "skills-read.json"), []))
     if "--judge-prep" in args:
-        judge_prep(clone, tickets, out, issue_of, answer, runs, judgments)
+        judge_prep(clone, tickets, out, issue_of, answer, {side: {k: v[:2] for k, v in r.items()} for side, r in runs.items()}, judgments)
         return
-    rows = {side: {key: run_row(run, answer["issues"][n]["files"], judgments.get(side, {}).get(key)) for key, (run, n) in r.items()} for side, r in runs.items()}
+    rows = {side: {key: run_row(run, answer["issues"][n]["files"], judgments.get(side, {}).get(key), read) for key, (run, n, read) in r.items()} for side, r in runs.items()}
     # Only bugs both sides ran are compared: a partial or resumed run mustn't weigh one side with more bugs.
     both = sorted(set(rows["A"]) & set(rows["B"]))
     a, b = (side_total({k: v for k, v in rows[side].items() if k in both}) for side in ("A", "B"))
-    verdict, why = bar(a, b) if both else ("pending", "no bug has both sides recorded")
+    if TEST.get("needRead"):
+        # D439: a B fix clean where A's wasn't counts only if that B run read a learned skill.
+        unread = [k for k in both if rows["B"][k]["green"] and rows["B"][k]["judgment"] == "clean"
+                  and rows["A"][k]["judgment"] != "clean" and not rows["B"][k]["skillsRead"]]
+        b["cleanUncounted"] = unread
+        b["readASkill"] = sum(1 for k in both if rows["B"][k]["skillsRead"])
+    verdict, why = bar(a, dict(b, clean=b["clean"] - len(b.get("cleanUncounted", [])))) if both else ("pending", "no bug has both sides recorded")
     score = {
         "bar": {"result": verdict, "why": why, "rule": TEST["rule"]},
         "bothSides": len(both), "A": a, "B": b, "bugs": {key: {"A": rows["A"].get(key), "B": rows["B"].get(key)} for key in sorted(set(rows["A"]) | set(rows["B"]))},
@@ -240,9 +255,11 @@ def main():
              "| side | runs | green | clean | symptom | unjudged | touches a fix file | tokens | cost |", "|---|---|---|---|---|---|---|---|---|"]
     for name, t in zip(TEST["labels"], (a, b)):
         lines.append(f"| {name} | {t['runs']} | {t['green']} | {t['clean']} | {t['symptom']} | {t['unjudged']} | {t['touchesAFixFile']} | {t['tokens']:,} | ${t['costUsd']:.2f} |")
+    if TEST.get("needRead"):
+        lines += ["", f"B runs that read a learned skill: {b['readASkill']} of {b['runs']}. B clean fixes not counted (no skill read): {', '.join(b['cleanUncounted']) or 'none'}."]
     lines += ["", "| bug | A | B |", "|---|---|---|"]
     for key in sorted(score["bugs"]):
-        cell = lambda r: "—" if r is None else f"{r['stop']}{' · ' + r['judgment'] if r['judgment'] else ''} · {r['sharedFiles']}/{len(r['devFiles'])} files · {r['tokens']:,} tok"
+        cell = lambda r: "—" if r is None else f"{r['stop']}{' · ' + r['judgment'] if r['judgment'] else ''} · {r['sharedFiles']}/{len(r['devFiles'])} files · {r['tokens']:,} tok" + (f" · read {len(r['skillsRead'])} skill(s)" if r.get("skillsRead") else "")
         lines.append(f"| {key} | {cell(score['bugs'][key]['A'])} | {cell(score['bugs'][key]['B'])} |")
     with open(os.path.join(out, "score.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

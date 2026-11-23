@@ -95,3 +95,25 @@ design skill and its flags, clashes side by side; code writes only what the deve
 **The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (built 2026-11-22).
 
 **Not built:** a Flask pack (none meets the bar); learned-from-code skills (paid, with their own gate).
+
+## Skills learned from the code (D439, D424 (4))
+
+```bash
+stangent skills learn                              # free: the folders and families waiting, and the command to run
+plugin/scripts/skills-learn-run.sh --max-cost 2    # paid: learn → stangent-skill-learner → learn-check; then read, edit, commit
+```
+
+**First form, test-only until its gate passes.** `skills learn` reads the code graph at HEAD (refused if the graph is from
+another commit) and lists the repo's main folders (by the first three path parts, biggest first, at most 40, the rest
+counted) and, in each, its families: a type with 3 or more non-test types inheriting or implementing it, each with
+`path:line`. `stangent-skill-learner` (Read, Grep, Glob, in a throwaway worktree of HEAD: no `.stangent/`, nothing
+untracked) writes at most 8 skills, one per area, at most 5 rules each; every rule cites at least 2 distinct lines as
+`path:line` with the line's text. `skills learn-check` reads each cited line at the prepared commit: the file must be in
+it, the line must exist and hold the quote (whitespace aside, at least 12 characters); it says when the quote is a line or
+two off. A rule with any failing citation is dropped, listed (D111). One retry; then the passing rules are written as
+plain skills (`.claude/skills/<folder>/SKILL.md`, no `PINNED.md`, so agents get them, D437), never over an existing
+folder, uncommitted: committing is the developer's confirmation (D430). The record is `.stangent/skills/learn/learned.json`.
+
+**The gate (D439):** `skills_test.sh --set learned` learns once at the oldest bug's parent (no developer fix in its
+history, no tickets in sight), keeps every rule that passes (no hand-picking), and runs A none against B the learned
+skills only; `fix_score.py --test skills-learned` counts a B fix toward the gain only if that run read a learned skill.
