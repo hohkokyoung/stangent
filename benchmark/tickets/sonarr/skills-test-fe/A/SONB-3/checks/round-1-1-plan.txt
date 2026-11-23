@@ -1,0 +1,2 @@
+note: the graph was built at 5dc4c25, the base is 00372bb
+frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx · ts|frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx#EditCustomFormatModalContent

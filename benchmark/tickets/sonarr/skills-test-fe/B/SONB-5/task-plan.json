@@ -1,0 +1,35 @@
+{
+  "baseCommit": "18ed6b20ee75230025ef79708b7aad799e303576",
+  "changes": [
+    {
+      "file": "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx",
+      "point": "ts|frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx#MAX",
+      "reach": [
+        "frontend/src/App/App.tsx",
+        "frontend/src/App/AppRoutes.tsx",
+        "frontend/src/Settings/Profiles/Profiles.tsx",
+        "frontend/src/Settings/Profiles/Quality/EditQualityProfileModal.tsx",
+        "frontend/src/Settings/Profiles/Quality/EditQualityProfileModalContent.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfile.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItem.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItems.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfiles.tsx",
+        "frontend/src/bootstrap.tsx",
+        "frontend/src/index.ts"
+      ],
+      "why": {
+        "kind": "ticket",
+        "quote": "The editor's limit is `const MAX = 400`."
+      }
+    }
+  ],
+  "gaveUp": null,
+  "key": "SONB-5",
+  "schemaVersion": 1,
+  "test": {
+    "failedBefore": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoHaveValue\u001B[2m(\u001B[22m\u001B[32mexpected\u001B[39m\u001B[2m)\u001B[22m failed\n\nLocator:  getByRole('dialog', { name: /Edit Quality Profile/ }).getByRole('button', { name: /^HDTV-1080p / }).getByRole('spinbutton').nth(2)\nExpected: \u001B[32m\"\u001B[7m75\u001B[27m0\"\u001B[39m\nReceived: \u001B[31m\"\u001B[7m40\u001B[27m0\"\u001B[39m\nTimeout:  5000ms\n\nCall log:\n\u001B[2m  - Expect \"toHaveValue\" getByRole('dialog', { name: /Edit Quality Profile/ }).getByRole('button', { name: /^HDTV-1080p / }).getByRole('spinbutton').nth(2) with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('dialog', { name: /Edit Quality Profile/ }).getByRole('button', { name: /^HDTV-1080p / }).getByRole('spinbutton').nth(2)\u001B[22m\n\u001B[2m    14 × locator resolved to <input max=\"400\" step=\"0.1\" min=\"62.9\" value=\"400\" name=\"9.max\" type=\"number\" class=\"QualityProfileItemSize-module_sizeInput_W09NN\"/>\u001B[22m\n\u001B[2m       - unexpected value \"400\"\u001B[22m\n",
+    "file": "e2e/stangent/quality-profile-size-max.spec.ts",
+    "name": "quality profile size editor accepts a Maximum above 400 MiB/min"
+  }
+}

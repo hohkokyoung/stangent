@@ -1,0 +1,47 @@
+{
+  "commit": "36eaf89e348a297a311999a37b6b07b39270a070-dirty",
+  "newFailures": [],
+  "othersChecked": true,
+  "passed": false,
+  "reason": "the test still fails the way the proof did: the fix may not work, or the test may not reach what the fix changed; 1 browser spec file(s) run whole (the proof's own and 0 near the change)",
+  "result": "same-failure",
+  "runs": [
+    {
+      "file": "e2e/stangent/custom-format-import.spec.ts",
+      "line": 24,
+      "message": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeVisible\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator: getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001B[2m  - Expect \"toBeVisible\" getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback') with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\u001B[22m\n",
+      "ms": 6916,
+      "result": "failed-on-assertion"
+    },
+    {
+      "file": "e2e/stangent/custom-format-import.spec.ts",
+      "line": 24,
+      "message": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeVisible\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator: getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001B[2m  - Expect \"toBeVisible\" getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback') with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\u001B[22m\n",
+      "ms": 6271,
+      "result": "failed-on-assertion"
+    },
+    {
+      "file": "e2e/stangent/custom-format-import.spec.ts",
+      "line": 24,
+      "message": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeVisible\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator: getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001B[2m  - Expect \"toBeVisible\" getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback') with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\u001B[22m\n",
+      "ms": 6517,
+      "result": "failed-on-assertion"
+    }
+  ],
+  "specs": [
+    {
+      "failing": [],
+      "result": "passed",
+      "runs": [
+        {
+          "failing": [],
+          "message": "",
+          "result": "passed"
+        }
+      ],
+      "spec": "e2e/stangent/custom-format-import.spec.ts",
+      "why": "proof"
+    }
+  ],
+  "testChanged": null
+}

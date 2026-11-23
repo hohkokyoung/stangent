@@ -1,0 +1,240 @@
+{
+  "A": {
+    "clean": 2,
+    "costUsd": 0.58,
+    "green": 5,
+    "runs": 5,
+    "symptom": 3,
+    "tokens": 558694,
+    "touchesAFixFile": 5,
+    "unjudged": 0
+  },
+  "B": {
+    "clean": 2,
+    "costUsd": 0.76,
+    "green": 5,
+    "runs": 5,
+    "symptom": 3,
+    "tokens": 791598,
+    "touchesAFixFile": 5,
+    "unjudged": 0
+  },
+  "bar": {
+    "result": "failed",
+    "rule": "B >= A + 1 clean and green with tokens at most 125% of A's, or the same count for >= 10% fewer tokens, and B never less green than A (D440)",
+    "why": "B 2 clean and green vs A 2, tokens 142% of A's: D437 stands: pinned packs stay out of Stangent's agents' input (D440)"
+  },
+  "bothSides": 5,
+  "bugs": {
+    "SONB-3": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.1258,
+        "devFiles": [
+          "frontend/src/Settings/CustomFormats/CustomFormats/CustomFormat.tsx",
+          "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx",
+          "frontend/src/Settings/CustomFormats/CustomFormats/ImportCustomFormatModalContent.tsx"
+        ],
+        "edited": [
+          "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 93745
+      },
+      "B": {
+        "calls": 2,
+        "costUsd": 0.2683,
+        "devFiles": [
+          "frontend/src/Settings/CustomFormats/CustomFormats/CustomFormat.tsx",
+          "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx",
+          "frontend/src/Settings/CustomFormats/CustomFormats/ImportCustomFormatModalContent.tsx"
+        ],
+        "edited": [
+          "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 298789
+      }
+    },
+    "SONB-4": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0945,
+        "devFiles": [
+          "frontend/src/Components/Form/NumberInput.tsx",
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "edited": [
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 73391
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.1008,
+        "devFiles": [
+          "frontend/src/Components/Form/NumberInput.tsx",
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "edited": [
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 79723
+      }
+    },
+    "SONB-5": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.039,
+        "devFiles": [
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "edited": [
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 39504
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0448,
+        "devFiles": [
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "edited": [
+          "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 44168
+      }
+    },
+    "SONB-7": {
+      "A": {
+        "calls": 2,
+        "costUsd": 0.2193,
+        "devFiles": [
+          "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx",
+          "frontend/src/Calendar/useCalendar.ts"
+        ],
+        "edited": [
+          "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 251187
+      },
+      "B": {
+        "calls": 2,
+        "costUsd": 0.2239,
+        "devFiles": [
+          "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx",
+          "frontend/src/Calendar/useCalendar.ts"
+        ],
+        "edited": [
+          "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 240579
+      }
+    },
+    "SONB-8": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0991,
+        "devFiles": [
+          "frontend/src/Activity/Queue/Status/useQueueStatus.ts"
+        ],
+        "edited": [
+          "frontend/src/Activity/Queue/Status/QueueStatus.tsx",
+          "frontend/src/Activity/Queue/Status/useQueueStatus.ts"
+        ],
+        "filesPrecision": 0.5,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 100867
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.1178,
+        "devFiles": [
+          "frontend/src/Activity/Queue/Status/useQueueStatus.ts"
+        ],
+        "edited": [
+          "frontend/src/Activity/Queue/Queue.tsx",
+          "frontend/src/Activity/Queue/Status/useQueueStatus.ts"
+        ],
+        "filesPrecision": 0.5,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 128339
+      }
+    }
+  }
+}

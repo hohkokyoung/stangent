@@ -1,0 +1,57 @@
+diff --git a/frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx b/frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx
+index f9bfa42919..b2beb250c0 100644
+--- a/frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx
++++ b/frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx
+@@ -1,16 +1,13 @@
+-import moment from 'moment-timezone';
+ import React, { useCallback } from 'react';
+ import { useQueueDetails } from 'Activity/Queue/Details/QueueDetailsProvider';
+-import { useCommands } from 'Commands/useCommands';
++import CommandNames from 'Commands/CommandNames';
++import { useCommands, useExecuteCommand } from 'Commands/useCommands';
+ import PageToolbarButton from 'Components/Page/Toolbar/PageToolbarButton';
+ import { icons } from 'Helpers/Props';
+ import { isCommandExecuting } from 'Utilities/Command';
+ import isBefore from 'Utilities/Date/isBefore';
+ import translate from 'Utilities/String/translate';
+-import useCalendar, {
+-  useCalendarRange,
+-  useCalendarSearchMissingCommandId,
+-} from './useCalendar';
++import useCalendar, { useCalendarSearchMissingCommandId } from './useCalendar';
+ 
+ function useIsSearching(searchMissingCommandId: number | undefined) {
+   const { data: commands } = useCommands();
+@@ -27,7 +24,6 @@ function useIsSearching(searchMissingCommandId: number | undefined) {
+ }
+ 
+ const useMissingEpisodeIdsSelector = () => {
+-  const { start, end } = useCalendarRange();
+   const { data } = useCalendar();
+   const queueDetails = useQueueDetails();
+ 
+@@ -36,8 +32,6 @@ const useMissingEpisodeIdsSelector = () => {
+ 
+     if (
+       !episode.episodeFileId &&
+-      moment(airDateUtc).isAfter(start) &&
+-      moment(airDateUtc).isBefore(end) &&
+       isBefore(episode.airDateUtc) &&
+       !queueDetails.some((details) => details.episodeIds?.includes(episode.id))
+     ) {
+@@ -53,7 +47,14 @@ export default function CalendarMissingEpisodeSearchButton() {
+   const missingEpisodeIds = useMissingEpisodeIdsSelector();
+   const isSearchingForMissing = useIsSearching(searchMissingCommandId);
+ 
+-  const handlePress = useCallback(() => {}, []);
++  const executeCommand = useExecuteCommand();
++
++  const handlePress = useCallback(() => {
++    executeCommand({
++      name: CommandNames.EpisodeSearch,
++      episodeIds: missingEpisodeIds,
++    });
++  }, [missingEpisodeIds, executeCommand]);
+ 
+   return (
+     <PageToolbarButton

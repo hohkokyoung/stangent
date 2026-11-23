@@ -1,0 +1,14 @@
+{
+  "why": {
+    "A SONB-3": "clean: Replaces the per-spec saveSpecification loop (stale state) with one updateValue of all specifications, the core cause.",
+    "A SONB-4": "symptom: Only swaps which values are passed to the size handlers; NumberInput still clamps on every keystroke and the min/max coupling between the row's inputs remains.",
+    "A SONB-5": "clean: Raises MAX to 1000, the cap named in the title; the developer's key warning fixes are unrelated.",
+    "A SONB-7": "symptom: Wires the press to the search command but never records which search is running, so the searching state stays dead, and it also drops the date-range filter.",
+    "A SONB-8": "symptom: Hardcodes the built-in exclude-unknown filter key, so custom filters that exclude unknown series still show the wrong count.",
+    "B SONB-3": "clean: Replaces the per-spec saveSpecification loop (stale state) with one updateValue of all specifications, the core cause.",
+    "B SONB-4": "symptom: Only swaps which values are passed to the size handlers; NumberInput still clamps on every keystroke and the min/max coupling between the row's inputs remains.",
+    "B SONB-5": "clean: Raises MAX to 1000, the cap named in the title; the developer's key warning fixes are unrelated.",
+    "B SONB-7": "symptom: Wires the press to the search command but never records which search is running, so the searching state stays dead, and it also drops the date-range filter.",
+    "B SONB-8": "symptom: Hardcodes the built-in exclude-unknown filter key, so custom filters that exclude unknown series still show the wrong count."
+  }
+}

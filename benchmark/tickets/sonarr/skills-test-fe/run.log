@@ -23,3 +23,155 @@ error	SONB-4	fix
 xargs: bash: exited with status 255; aborting
 spent: 1 AI calls, $0.00 of $1
 03:22:37	stopped (125) at B SONB-4: see run.log
+03:24:18	A SONB-3 (#9128) from 00372bb7e4 on 5dc4c256d7, --context files
+estimate: at least 1 AI calls, about $0.08 (42 earlier `fix check` calls in this repo, average $0.0769)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-3	start
+note: SONB-3: the proof was made at 5dc4c25, the base is 00372bb: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 93% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-3	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-3	fix
+spent: 1 AI calls, $0.13 of $5
+03:26:00	A SONB-3: fixed
+03:26:00	B SONB-3 (#9128) from 6bb99512dc on 5dc4c256d7, --context files
+estimate: at least 1 AI calls, about $0.08 (43 earlier `fix check` calls in this repo, average $0.078)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-3	start
+note: SONB-3: the proof was made at 5dc4c25, the base is 6bb9951: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+retry	SONB-3	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-3	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-3	fix
+spent: 3 AI calls, $0.39 of $5
+03:28:29	B SONB-3: fixed
+03:28:29	A SONB-4 (#9127) from f223bab4cb on 4471c0ffaf, --context files
+estimate: at least 1 AI calls, about $0.08 (45 earlier `fix check` calls in this repo, average $0.0805)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-4	start
+note: SONB-4: the proof was made at 4471c0f, the base is f223bab: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-4	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-4	fix
+spent: 4 AI calls, $0.49 of $5
+03:30:15	A SONB-4: fixed
+03:30:16	B SONB-4 (#9127) from 726243aa22 on 4471c0ffaf, --context files
+estimate: at least 1 AI calls, about $0.08 (46 earlier `fix check` calls in this repo, average $0.0808)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-4	start
+note: SONB-4: the proof was made at 4471c0f, the base is 726243a: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-4	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-4	fix
+spent: 5 AI calls, $0.59 of $5
+03:32:17	B SONB-4: fixed
+03:32:17	A SONB-5 (#9126) from c3e49bce00 on 460022a72e, --context files
+estimate: at least 1 AI calls, about $0.08 (47 earlier `fix check` calls in this repo, average $0.0812)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-5	start
+note: SONB-5: the proof was made at 460022a, the base is c3e49bc: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-5	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-5	fix
+spent: 6 AI calls, $0.63 of $5
+03:33:59	A SONB-5: fixed
+03:33:59	B SONB-5 (#9126) from 18ed6b20ee on 460022a72e, --context files
+estimate: at least 1 AI calls, about $0.08 (48 earlier `fix check` calls in this repo, average $0.0803)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-5	start
+note: SONB-5: the proof was made at 460022a, the base is 18ed6b2: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-5	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-5	fix
+spent: 7 AI calls, $0.67 of $5
+03:35:38	B SONB-5: fixed
+03:35:38	A SONB-7 (#9121) from 4d74ce1dc6 on 76c006b946, --context files
+estimate: at least 1 AI calls, about $0.08 (49 earlier `fix check` calls in this repo, average $0.0796)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-7	start
+note: SONB-7: the proof was made at 76c006b, the base is 4d74ce1: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+retry	SONB-7	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-7	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-7	fix
+spent: 9 AI calls, $0.89 of $5
+03:38:28	A SONB-7: fixed
+03:38:28	B SONB-7 (#9121) from aafe1f8594 on 76c006b946, --context files
+estimate: at least 1 AI calls, about $0.08 (51 earlier `fix check` calls in this repo, average $0.0808)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-7	start
+note: SONB-7: the proof was made at 76c006b, the base is aafe1f8: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+retry	SONB-7	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 94% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-7	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-7	fix
+spent: 11 AI calls, $1.12 of $5
+03:41:02	B SONB-7: fixed
+03:41:02	A SONB-8 (#9111) from 890aaf1ec4 on af34322ff6, --context files
+estimate: at least 1 AI calls, about $0.08 (53 earlier `fix check` calls in this repo, average $0.082)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-8	start
+note: SONB-8: the proof was made at af34322, the base is 890aaf1: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 95% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-8	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-8	fix
+spent: 12 AI calls, $1.22 of $5
+03:42:28	A SONB-8: fixed
+03:42:28	B SONB-8 (#9111) from e7e6a4b8ee on af34322ff6, --context files
+estimate: at least 1 AI calls, about $0.08 (54 earlier `fix check` calls in this repo, average $0.0823)
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+started	SONB-8	start
+note: SONB-8: the proof was made at af34322, the base is e7e6a4b: the test may fail differently here
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+usage: allowed_warning, seven_day window 95% used, resets 2026-11-24T16:00:00Z
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-8	check
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+fixed	SONB-8	fix
+spent: 13 AI calls, $1.33 of $5
+03:44:02	B SONB-8: fixed

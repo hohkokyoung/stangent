@@ -1,0 +1,47 @@
+{
+  "commit": "7871d1ace69d652129e187142e993cf4f6817202-dirty",
+  "newFailures": [],
+  "othersChecked": true,
+  "passed": false,
+  "reason": "the test still fails, but not the way the proof did: the reported failure looks gone and something else fails, perhaps the test's own setup; compare the two messages; 1 browser spec file(s) run whole (the proof's own and 0 near the change)",
+  "result": "different-failure",
+  "runs": [
+    {
+      "file": "e2e/stangent/calendar-search-missing.spec.ts",
+      "line": 49,
+      "message": "failed on an assertion at line 49, not the named one at line 54: Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeEnabled\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator:  getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n\u001B[2m  - Expect \"toBeEnabled\" getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' }) with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' })\u001B[22m\n\u001B[2m    12 × locator resolved to <button disabled title=\"Search for Missing\" class=\"PageToolbarButton-module_toolbarButton_hYfdz Link-module_link_j16Dm PageToolbarButton-module_isDisabled_687QT Link-module_link_j16Dm isDisabled\">…</button>\u001B[22m\n\u001B[2m       - unexpected value \"disabled\"\u001B[22m\n",
+      "ms": 6098,
+      "result": "failed-other"
+    },
+    {
+      "file": "e2e/stangent/calendar-search-missing.spec.ts",
+      "line": 49,
+      "message": "failed on an assertion at line 49, not the named one at line 54: Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeEnabled\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator:  getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n\u001B[2m  - Expect \"toBeEnabled\" getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' }) with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' })\u001B[22m\n\u001B[2m    12 × locator resolved to <button disabled title=\"Search for Missing\" class=\"PageToolbarButton-module_toolbarButton_hYfdz Link-module_link_j16Dm PageToolbarButton-module_isDisabled_687QT Link-module_link_j16Dm isDisabled\">…</button>\u001B[22m\n\u001B[2m       - unexpected value \"disabled\"\u001B[22m\n",
+      "ms": 5743,
+      "result": "failed-other"
+    },
+    {
+      "file": "e2e/stangent/calendar-search-missing.spec.ts",
+      "line": 49,
+      "message": "failed on an assertion at line 49, not the named one at line 54: Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeEnabled\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator:  getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n\u001B[2m  - Expect \"toBeEnabled\" getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' }) with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('main', { name: 'Calendar' }).getByRole('button', { name: 'Search for Missing' })\u001B[22m\n\u001B[2m    12 × locator resolved to <button disabled title=\"Search for Missing\" class=\"PageToolbarButton-module_toolbarButton_hYfdz Link-module_link_j16Dm PageToolbarButton-module_isDisabled_687QT Link-module_link_j16Dm isDisabled\">…</button>\u001B[22m\n\u001B[2m       - unexpected value \"disabled\"\u001B[22m\n",
+      "ms": 5703,
+      "result": "failed-other"
+    }
+  ],
+  "specs": [
+    {
+      "failing": [],
+      "result": "passed",
+      "runs": [
+        {
+          "failing": [],
+          "message": "",
+          "result": "passed"
+        }
+      ],
+      "spec": "e2e/stangent/calendar-search-missing.spec.ts",
+      "why": "proof"
+    }
+  ],
+  "testChanged": null
+}

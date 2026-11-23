@@ -1,0 +1,1 @@
+not run: eslint for frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)

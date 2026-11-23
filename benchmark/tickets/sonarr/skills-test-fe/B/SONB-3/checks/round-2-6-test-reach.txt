@@ -1,0 +1,2 @@
+ts|frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx#EditCustomFormatModalContent: 0 test(s)
+ts|frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx#EditCustomFormatModalContent: e2e/stangent/custom-format-import.spec.ts opens /settings/customformats, which the point reaches

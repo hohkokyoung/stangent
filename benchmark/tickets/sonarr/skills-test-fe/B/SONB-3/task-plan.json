@@ -1,0 +1,34 @@
+{
+  "baseCommit": "6bb99512dc102abf1efe3cedbb4611e3d43f1323",
+  "changes": [
+    {
+      "file": "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx",
+      "point": "ts|frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx#EditCustomFormatModalContent",
+      "reach": [
+        "frontend/src/App/App.tsx",
+        "frontend/src/App/AppRoutes.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormatSettingsPage.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormats/CustomFormat.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormats/CustomFormats.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModal.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormats/Manage/ManageCustomFormatsModal.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormats/Manage/ManageCustomFormatsModalContent.tsx",
+        "frontend/src/Settings/CustomFormats/CustomFormats/Manage/ManageCustomFormatsModalRow.tsx",
+        "frontend/src/bootstrap.tsx",
+        "frontend/src/index.ts"
+      ],
+      "why": {
+        "kind": "test",
+        "test": "importing a custom format with several conditions keeps all of them"
+      }
+    }
+  ],
+  "gaveUp": null,
+  "key": "SONB-3",
+  "schemaVersion": 1,
+  "test": {
+    "failedBefore": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeVisible\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator: getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001B[2m  - Expect \"toBeVisible\" getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback') with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('dialog', { name: 'Add Custom Format' }).getByText('DV With HDR10 fallback')\u001B[22m\n",
+    "file": "e2e/stangent/custom-format-import.spec.ts",
+    "name": "importing a custom format with several conditions keeps all of them"
+  }
+}

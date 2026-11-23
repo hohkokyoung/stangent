@@ -1,0 +1,47 @@
+{
+  "commit": "7871d1ace69d652129e187142e993cf4f6817202-dirty",
+  "newFailures": [],
+  "othersChecked": true,
+  "passed": true,
+  "reason": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)",
+  "result": "passed",
+  "runs": [
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 2792,
+      "result": "passed"
+    },
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 2371,
+      "result": "passed"
+    },
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 2377,
+      "result": "passed"
+    }
+  ],
+  "specs": [
+    {
+      "failing": [],
+      "result": "passed",
+      "runs": [
+        {
+          "failing": [],
+          "message": "",
+          "result": "passed"
+        }
+      ],
+      "spec": "e2e/stangent/calendar-search-missing.spec.ts",
+      "why": "proof"
+    }
+  ],
+  "testChanged": null
+}

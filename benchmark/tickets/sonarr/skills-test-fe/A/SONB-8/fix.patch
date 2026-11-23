@@ -1,0 +1,49 @@
+diff --git a/frontend/src/Activity/Queue/Status/QueueStatus.tsx b/frontend/src/Activity/Queue/Status/QueueStatus.tsx
+index 3899e245d6..c89baa309c 100644
+--- a/frontend/src/Activity/Queue/Status/QueueStatus.tsx
++++ b/frontend/src/Activity/Queue/Status/QueueStatus.tsx
+@@ -1,10 +1,16 @@
+ import React from 'react';
+ import PageSidebarStatus from 'Components/Page/Sidebar/PageSidebarStatus';
+ import translate from 'Utilities/String/translate';
++import { useQueueOptions } from '../queueOptionsStore';
+ import useQueueStatus from './useQueueStatus';
+ 
+ function QueueStatus() {
+-  const { errors, warnings, count } = useQueueStatus();
++  const status = useQueueStatus();
++  const { selectedFilterKey } = useQueueOptions();
++  const excludeUnknown = selectedFilterKey === 'excludeUnknownSeriesItems';
++  const count = excludeUnknown ? status.knownCount : status.count;
++  const errors = excludeUnknown ? status.knownErrors : status.errors;
++  const warnings = excludeUnknown ? status.knownWarnings : status.warnings;
+ 
+   return (
+     <PageSidebarStatus
+diff --git a/frontend/src/Activity/Queue/Status/useQueueStatus.ts b/frontend/src/Activity/Queue/Status/useQueueStatus.ts
+index d739f17d1f..4f09c3184a 100644
+--- a/frontend/src/Activity/Queue/Status/useQueueStatus.ts
++++ b/frontend/src/Activity/Queue/Status/useQueueStatus.ts
+@@ -18,8 +18,11 @@ export default function useQueueStatus() {
+   if (!data) {
+     return {
+       count: 0,
++      knownCount: 0,
+       errors: false,
+       warnings: false,
++      knownErrors: false,
++      knownWarnings: false,
+     };
+   }
+ 
+@@ -27,7 +30,10 @@ export default function useQueueStatus() {
+ 
+   return {
+     count: totalCount,
++    knownCount: data.count,
+     errors: errors || unknownErrors,
+     warnings: warnings || unknownWarnings,
++    knownErrors: errors,
++    knownWarnings: warnings,
+   };
+ }

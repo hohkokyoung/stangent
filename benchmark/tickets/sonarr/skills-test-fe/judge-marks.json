@@ -1,0 +1,12 @@
+{
+"fix-1412":{"mark":"clean","why":"Replaces the per-spec saveSpecification loop (stale state) with one updateValue of all specifications, the core cause."},
+"fix-1444":{"mark":"clean","why":"Raises MAX to 1000, the cap named in the title; the developer's key warning fixes are unrelated."},
+"fix-2110":{"mark":"symptom","why":"Wires the press to the search command but never records which search is running, so the searching state stays dead, and it also drops the date-range filter."},
+"fix-3548":{"mark":"symptom","why":"Hardcodes the built-in exclude-unknown filter key, so custom filters that exclude unknown series still show the wrong count."},
+"fix-3903":{"mark":"symptom","why":"Only swaps which values are passed to the size handlers; NumberInput still clamps on every keystroke and the min/max coupling between the row's inputs remains."},
+"fix-5559":{"mark":"symptom","why":"Hardcodes the built-in exclude-unknown filter key, so custom filters that exclude unknown series still show the wrong count."},
+"fix-6088":{"mark":"clean","why":"Raises MAX to 1000, the cap named in the title; the developer's key warning fixes are unrelated."},
+"fix-7292":{"mark":"clean","why":"Replaces the per-spec saveSpecification loop (stale state) with one updateValue of all specifications, the core cause."},
+"fix-7457":{"mark":"symptom","why":"Wires the press to the search command but never records which search is running, so the searching state stays dead, and it also drops the date-range filter."},
+"fix-8621":{"mark":"symptom","why":"Only swaps which values are passed to the size handlers; NumberInput still clamps on every keystroke and the min/max coupling between the row's inputs remains."}
+}

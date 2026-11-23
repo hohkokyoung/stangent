@@ -1,0 +1,47 @@
+{
+  "commit": "3d4c83578795c0f95193324bc5de829741a28fad-dirty",
+  "newFailures": [],
+  "othersChecked": true,
+  "passed": true,
+  "reason": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)",
+  "result": "passed",
+  "runs": [
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 1956,
+      "result": "passed"
+    },
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 1618,
+      "result": "passed"
+    },
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 1587,
+      "result": "passed"
+    }
+  ],
+  "specs": [
+    {
+      "failing": [],
+      "result": "passed",
+      "runs": [
+        {
+          "failing": [],
+          "message": "",
+          "result": "passed"
+        }
+      ],
+      "spec": "e2e/stangent/quality-profile-size-max.spec.ts",
+      "why": "proof"
+    }
+  ],
+  "testChanged": null
+}

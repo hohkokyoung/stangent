@@ -1,0 +1,71 @@
+diff --git a/frontend/src/Activity/Queue/Queue.tsx b/frontend/src/Activity/Queue/Queue.tsx
+index 0f14c556b2..9900acc1d8 100644
+--- a/frontend/src/Activity/Queue/Queue.tsx
++++ b/frontend/src/Activity/Queue/Queue.tsx
+@@ -78,7 +78,7 @@ function QueueContent() {
+   const { isRemoving, removeQueueItems } = useRemoveQueueItems();
+   const { isGrabbing, grabQueueItems } = useGrabQueueItems();
+ 
+-  const { count } = useQueueStatus();
++  const { totalCount } = useQueueStatus();
+ 
+   const episodeIds = useMemo(() => {
+     return selectUniqueIds<QueueModel, number>(records, 'episodeIds');
+@@ -258,7 +258,7 @@ function QueueContent() {
+ 
+         {isAllPopulated && !hasError && !records.length ? (
+           <PageMessage>
+-            {selectedFilterKey !== 'all' && count > 0
++            {selectedFilterKey !== 'all' && totalCount > 0
+               ? translate('QueueFilterHasNoItems')
+               : translate('QueueIsEmpty')}
+           </PageMessage>
+diff --git a/frontend/src/Activity/Queue/Status/useQueueStatus.ts b/frontend/src/Activity/Queue/Status/useQueueStatus.ts
+index d739f17d1f..fa75d8aad3 100644
+--- a/frontend/src/Activity/Queue/Status/useQueueStatus.ts
++++ b/frontend/src/Activity/Queue/Status/useQueueStatus.ts
+@@ -1,4 +1,5 @@
+ import useApiQuery from 'Helpers/Hooks/useApiQuery';
++import { useQueueOptions } from '../queueOptionsStore';
+ 
+ export interface QueueStatus {
+   totalCount: number;
+@@ -11,6 +12,7 @@ export interface QueueStatus {
+ }
+ 
+ export default function useQueueStatus() {
++  const { selectedFilterKey } = useQueueOptions();
+   const { data } = useApiQuery<QueueStatus>({
+     path: '/queue/status',
+   });
+@@ -18,16 +20,26 @@ export default function useQueueStatus() {
+   if (!data) {
+     return {
+       count: 0,
++      totalCount: 0,
+       errors: false,
+       warnings: false,
+     };
+   }
+ 
+-  const { errors, warnings, unknownErrors, unknownWarnings, totalCount } = data;
++  const {
++    errors,
++    warnings,
++    unknownErrors,
++    unknownWarnings,
++    totalCount,
++    count,
++  } = data;
++  const excludeUnknown = selectedFilterKey === 'excludeUnknownSeriesItems';
+ 
+   return {
+-    count: totalCount,
+-    errors: errors || unknownErrors,
+-    warnings: warnings || unknownWarnings,
++    count: excludeUnknown ? count : totalCount,
++    totalCount,
++    errors: excludeUnknown ? errors : errors || unknownErrors,
++    warnings: excludeUnknown ? warnings : warnings || unknownWarnings,
+   };
+ }

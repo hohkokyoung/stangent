@@ -1,0 +1,2 @@
+note: the graph was built at 4471c0f, the base is 726243a
+frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx · ts|frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx#QualityProfileItemSize

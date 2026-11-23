@@ -1,0 +1,2 @@
+clean      frontend/src/Settings/CustomFormats/CustomFormats/ImportCustomFormatModalContent.tsx  design
+not run: eslint for frontend/src/Settings/CustomFormats/CustomFormats/ImportCustomFormatModalContent.tsx: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)

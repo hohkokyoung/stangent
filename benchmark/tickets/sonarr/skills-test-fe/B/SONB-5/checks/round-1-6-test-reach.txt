@@ -1,0 +1,2 @@
+ts|frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx#MAX: 0 test(s)
+ts|frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx#MAX: e2e/stangent/quality-profile-size-max.spec.ts opens /settings/profiles, which the point reaches

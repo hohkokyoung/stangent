@@ -1,0 +1,35 @@
+{
+  "baseCommit": "f223bab4cb2a4579174fa71508eb54c48905f22b",
+  "changes": [
+    {
+      "file": "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx",
+      "point": "ts|frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx#QualityProfileItemSize",
+      "reach": [
+        "frontend/src/App/App.tsx",
+        "frontend/src/App/AppRoutes.tsx",
+        "frontend/src/Settings/Profiles/Profiles.tsx",
+        "frontend/src/Settings/Profiles/Quality/EditQualityProfileModal.tsx",
+        "frontend/src/Settings/Profiles/Quality/EditQualityProfileModalContent.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfile.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItem.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItems.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfiles.tsx",
+        "frontend/src/bootstrap.tsx",
+        "frontend/src/index.ts"
+      ],
+      "why": {
+        "kind": "ticket",
+        "quote": "typing a value into one of Minimum, Preferred or Maximum also changes the other two fields on that row"
+      }
+    }
+  ],
+  "gaveUp": null,
+  "key": "SONB-4",
+  "schemaVersion": 1,
+  "test": {
+    "failedBefore": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoHaveValue\u001B[2m(\u001B[22m\u001B[32mexpected\u001B[39m\u001B[2m)\u001B[22m failed\n\nLocator:  getByRole('dialog', { name: 'Edit Quality ProfileSD' }).getByRole('button', { name: /^SDTV \\d/ }).getByRole('spinbutton').nth(1)\nExpected: \u001B[32m\"95\"\u001B[39m\nReceived: \u001B[31m\"62.8\"\u001B[39m\nTimeout:  5000ms\n\nCall log:\n\u001B[2m  - Expect \"toHaveValue\" getByRole('dialog', { name: 'Edit Quality ProfileSD' }).getByRole('button', { name: /^SDTV \\d/ }).getByRole('spinbutton').nth(1) with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByRole('dialog', { name: 'Edit Quality ProfileSD' }).getByRole('button', { name: /^SDTV \\d/ }).getByRole('spinbutton').nth(1)\u001B[22m\n\u001B[2m    14 × locator resolved to <input min=\"0\" step=\"0.1\" max=\"60.8\" value=\"62.8\" type=\"number\" name=\"1.preferred\" class=\"QualityProfileItemSize-module_sizeInput_W09NN\"/>\u001B[22m\n\u001B[2m       - unexpected value \"62.8\"\u001B[22m\n",
+    "file": "e2e/stangent/quality-profile-sizes.spec.ts",
+    "name": "typing a Minimum size in the quality profile editor leaves Preferred and Maximum unchanged"
+  }
+}

@@ -1,0 +1,72 @@
+diff --git a/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx b/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx
+index 1230de066a..8ac2032be7 100644
+--- a/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx
++++ b/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx
+@@ -113,7 +113,7 @@ export default function QualityProfileItemSize({
+   const handleMinSizeChange = useCallback(
+     ({ value }: InputChanged<number>) => {
+       setSizes({
+-        minSize: value,
++        minSize: getSliderValue(value, MIN),
+         preferredSize: sizes.preferredSize,
+         maxSize: sizes.maxSize,
+       });
+@@ -121,29 +121,29 @@ export default function QualityProfileItemSize({
+       onSizeChange?.({
+         qualityId: id,
+         minSize: value,
+-        preferredSize: sizes.preferredSize,
+-        maxSize: sizes.maxSize,
++        preferredSize,
++        maxSize,
+       });
+     },
+-    [id, sizes, setSizes, onSizeChange]
++    [id, sizes, preferredSize, maxSize, setSizes, onSizeChange]
+   );
+ 
+   const handlePreferredSizeChange = useCallback(
+     ({ value }: InputChanged<number>) => {
+       setSizes({
+         minSize: sizes.minSize,
+-        preferredSize: value,
++        preferredSize: getSliderValue(value, SLIDER_PREFERRED_DEFAULT),
+         maxSize: sizes.maxSize,
+       });
+ 
+       onSizeChange?.({
+         qualityId: id,
+-        minSize: sizes.minSize,
++        minSize,
+         preferredSize: value,
+-        maxSize: sizes.maxSize,
++        maxSize,
+       });
+     },
+-    [id, sizes, setSizes, onSizeChange]
++    [id, sizes, minSize, maxSize, setSizes, onSizeChange]
+   );
+ 
+   const handleMaxSizeChange = useCallback(
+@@ -151,17 +151,17 @@ export default function QualityProfileItemSize({
+       setSizes({
+         minSize: sizes.minSize,
+         preferredSize: sizes.preferredSize,
+-        maxSize: value,
++        maxSize: getSliderValue(value, SLIDER_MAX),
+       });
+ 
+       onSizeChange?.({
+         qualityId: id,
+-        minSize: sizes.minSize,
+-        preferredSize: sizes.preferredSize,
++        minSize,
++        preferredSize,
+         maxSize: value,
+       });
+     },
+-    [id, sizes, setSizes, onSizeChange]
++    [id, sizes, minSize, preferredSize, setSizes, onSizeChange]
+   );
+ 
+   const handleAfterSliderChange = useCallback(() => {

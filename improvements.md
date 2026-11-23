@@ -85,6 +85,8 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 - Hooks never block Claude, and that is tested.  
   *The plugin has no hooks. Applies only if we add some.*
   *Since: T.8 added `read-only-hook.sh` (D126).*
+- The fixer finds the whole cause, not just the place the failing test points at: when the flaw it fixes has a twin (a second validator, the input that also clamps, the state that also needs setting), the fix covers both.  
+  *Seen in three gates: D359's and D435's 3 partial fixes of 12 backend bugs, and D441's 3 of 5 screen bugs, the same on both sides each time; skills in the input changed none of them (D435, D441). Recommend: decide how before the next fix-loop measurement; e.g. a step after green that asks where else the same cause lives, checked against the graph.*
 
 ## 10. From comparing a step-by-step journey workflow (2026-11-05, D129)
 

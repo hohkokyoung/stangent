@@ -1,0 +1,131 @@
+{
+  "base": "6bb99512dc102abf1efe3cedbb4611e3d43f1323",
+  "baseCommit": "6bb99512dc102abf1efe3cedbb4611e3d43f1323",
+  "branch": "stangent/fix-SONB-3",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-3/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-3/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-3/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added; 1 not run"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-3/checks/round-1-4-build.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-3/checks/round-1-5-tests.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "same-failure: the test still fails the way the proof did: the fix may not work, or the test may not reach what the fix changed; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-3/checks/round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-3/checks/round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-3/checks/round-2-3-style.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added; 1 not run"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-3/checks/round-2-4-build.txt",
+      "result": "skipped",
+      "round": 2,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-3/checks/round-2-5-tests.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-3/checks/round-2-6-test-reach.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the proof's spec opens /settings/customformats, which the planned point EditCustomFormatModalContent reaches (screen-level: browser specs aren't linked to code points)"
+    }
+  ],
+  "commits": [
+    "36eaf89e348a297a311999a37b6b07b39270a070",
+    "3c7d50d076303680a2ad4bb0f2dbd065706c8ae8"
+  ],
+  "context": "files",
+  "costUsd": 0.549239,
+  "edited": [
+    "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx"
+  ],
+  "effort": "medium",
+  "key": "SONB-3",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-3/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.280984,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.1216274,
+      "ended": "success",
+      "inputTokens": 128054,
+      "name": "fixer",
+      "outputTokens": 1336,
+      "turns": 5
+    },
+    {
+      "call": 2,
+      "costUsd": 0.14662760000000002,
+      "ended": "success",
+      "inputTokens": 167641,
+      "name": "fixer",
+      "outputTokens": 1758,
+      "turns": 6
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-3/worktree"
+}

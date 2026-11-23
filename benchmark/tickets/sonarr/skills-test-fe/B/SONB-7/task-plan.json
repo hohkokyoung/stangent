@@ -1,0 +1,28 @@
+{
+  "baseCommit": "aafe1f85947e9a3bb66826f64916b398661c02f4",
+  "changes": [
+    {
+      "file": "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx",
+      "point": "ts|frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx#CalendarMissingEpisodeSearchButton",
+      "reach": [
+        "frontend/src/App/App.tsx",
+        "frontend/src/App/AppRoutes.tsx",
+        "frontend/src/Calendar/CalendarPage.tsx",
+        "frontend/src/bootstrap.tsx",
+        "frontend/src/index.ts"
+      ],
+      "why": {
+        "kind": "ticket",
+        "quote": "\"search for missing\" in calendar tab is not doing anything"
+      }
+    }
+  ],
+  "gaveUp": null,
+  "key": "SONB-7",
+  "schemaVersion": 1,
+  "test": {
+    "failedBefore": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mreceived\u001B[39m\u001B[2m).\u001B[22mtoBe\u001B[2m(\u001B[22m\u001B[32mexpected\u001B[39m\u001B[2m) // Object.is equality\u001B[22m\n\nExpected: \u001B[32mtrue\u001B[39m\nReceived: \u001B[31mfalse\u001B[39m",
+    "file": "e2e/stangent/calendar-search-missing.spec.ts",
+    "name": "calendar search for missing sends a command to the server"
+  }
+}

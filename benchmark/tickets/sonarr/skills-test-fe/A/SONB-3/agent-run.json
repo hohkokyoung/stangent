@@ -1,0 +1,87 @@
+{
+  "base": "00372bb7e4489d84a6fa85e64a5cbe732508865c",
+  "baseCommit": "00372bb7e4489d84a6fa85e64a5cbe732508865c",
+  "branch": "stangent/fix-SONB-3",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-3/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-3/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-3/checks/round-1-3-style.txt",
+      "result": "not-checked",
+      "round": 1,
+      "summary": "the repo's linters couldn't run: eslint for frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-3/checks/round-1-4-build.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-3/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-3/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's spec opens /settings/customformats, which the planned point EditCustomFormatModalContent reaches (screen-level: browser specs aren't linked to code points)"
+    }
+  ],
+  "commits": [
+    "d35ef6597a0d3c49f9c1e82f372580254400fc5e",
+    "f51ebec6d5483ba785f9685c186e2df2b90e442e"
+  ],
+  "context": "files",
+  "costUsd": 0.40676,
+  "edited": [
+    "frontend/src/Settings/CustomFormats/CustomFormats/EditCustomFormatModalContent.tsx"
+  ],
+  "effort": "medium",
+  "key": "SONB-3",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-3/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.280984,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.1257762,
+      "ended": "success",
+      "inputTokens": 92608,
+      "name": "fixer",
+      "outputTokens": 1137,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-3/worktree"
+}

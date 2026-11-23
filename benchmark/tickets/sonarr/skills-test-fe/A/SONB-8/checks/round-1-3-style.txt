@@ -1,0 +1,2 @@
+not run: eslint for frontend/src/Activity/Queue/Status/QueueStatus.tsx: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)
+not run: eslint for frontend/src/Activity/Queue/Status/useQueueStatus.ts: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)

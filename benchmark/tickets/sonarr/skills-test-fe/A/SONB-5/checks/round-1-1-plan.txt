@@ -1,0 +1,2 @@
+note: the graph was built at 460022a, the base is c3e49bc
+frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx · ts|frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx#MAX

@@ -1,0 +1,46 @@
+{
+  "baseCommit": "890aaf1ec4061ef78a71a9d29f14e6bec8420052",
+  "changes": [
+    {
+      "file": "frontend/src/Activity/Queue/Status/useQueueStatus.ts",
+      "point": "ts|frontend/src/Activity/Queue/Status/useQueueStatus.ts#useQueueStatus",
+      "reach": [
+        "frontend/src/Activity/Queue/Queue.tsx",
+        "frontend/src/Activity/Queue/Status/QueueStatus.tsx",
+        "frontend/src/App/App.tsx",
+        "frontend/src/App/AppRoutes.tsx",
+        "frontend/src/Components/Page/Page.tsx",
+        "frontend/src/Components/Page/Sidebar/PageSidebar.tsx",
+        "frontend/src/bootstrap.tsx",
+        "frontend/src/index.ts"
+      ],
+      "why": {
+        "kind": "ticket",
+        "quote": "The count of entries in the activity queue matches the filter used."
+      }
+    },
+    {
+      "file": "frontend/src/Activity/Queue/Status/QueueStatus.tsx",
+      "point": "ts|frontend/src/Activity/Queue/Status/QueueStatus.tsx#QueueStatus",
+      "reach": [
+        "frontend/src/App/App.tsx",
+        "frontend/src/Components/Page/Page.tsx",
+        "frontend/src/Components/Page/Sidebar/PageSidebar.tsx",
+        "frontend/src/bootstrap.tsx",
+        "frontend/src/index.ts"
+      ],
+      "why": {
+        "kind": "test",
+        "test": "the sidebar queue count matches the Exclude Unknown Series Items filter"
+      }
+    }
+  ],
+  "gaveUp": null,
+  "key": "SONB-8",
+  "schemaVersion": 1,
+  "test": {
+    "failedBefore": "Error: \u001B[2mexpect(\u001B[22m\u001B[31mlocator\u001B[39m\u001B[2m).\u001B[22mtoBeAttached\u001B[2m(\u001B[22m\u001B[2m)\u001B[22m failed\n\nLocator: getByLabel('1 queue item', { exact: true }).first()\nExpected: attached\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001B[2m  - Expect \"toBeAttached\" getByLabel('1 queue item', { exact: true }).first() with timeout 5000ms\u001B[22m\n\u001B[2m  - waiting for getByLabel('1 queue item', { exact: true }).first()\u001B[22m\n",
+    "file": "e2e/stangent/queue-status-count-filter.spec.ts",
+    "name": "the sidebar queue count matches the Exclude Unknown Series Items filter"
+  }
+}

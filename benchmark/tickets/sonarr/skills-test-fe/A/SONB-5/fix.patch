@@ -1,0 +1,13 @@
+diff --git a/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx b/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx
+index 1488664829..ae5011a8ef 100644
+--- a/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx
++++ b/frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx
+@@ -14,7 +14,7 @@ import { emptyItemFailures, ItemFailures } from './qualityProfileItemFailures';
+ import styles from './QualityProfileItemSize.module.css';
+ 
+ const MIN = 0;
+-const MAX = 400;
++const MAX = 1000;
+ const STEP_SIZE = 0.1;
+ const MIN_DISTANCE = 3;
+ const SLIDER_MAX = roundNumber(Math.pow(MAX, 1 / 1.1));

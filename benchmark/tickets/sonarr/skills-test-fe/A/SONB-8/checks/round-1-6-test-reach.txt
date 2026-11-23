@@ -1,0 +1,3 @@
+ts|frontend/src/Activity/Queue/Status/useQueueStatus.ts#useQueueStatus: 0 test(s)
+ts|frontend/src/Activity/Queue/Status/QueueStatus.tsx#QueueStatus: 0 test(s)
+ts|frontend/src/Activity/Queue/Status/useQueueStatus.ts#useQueueStatus: e2e/stangent/queue-status-count-filter.spec.ts opens /activity/queue, which the point reaches

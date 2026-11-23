@@ -1,0 +1,185 @@
+{
+  "base": "4d74ce1dc6c45bf6e700e3d5bb0f051f484ba995",
+  "baseCommit": "4d74ce1dc6c45bf6e700e3d5bb0f051f484ba995",
+  "branch": "stangent/fix-SONB-7",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-7/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-7/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-7/checks/round-1-3-style.txt",
+      "result": "not-checked",
+      "round": 1,
+      "summary": "the repo's linters couldn't run: eslint for frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-7/checks/round-1-4-build.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-7/checks/round-1-5-tests.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "different-failure: the test still fails, but not the way the proof did: the reported failure looks gone and something else fails, perhaps the test's own setup; compare the two messages; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-7/checks/round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-7/checks/round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-7/checks/round-2-3-style.txt",
+      "result": "not-checked",
+      "round": 2,
+      "summary": "the repo's linters couldn't run: eslint for frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx: configured, but no node_modules/.bin/eslint in the checkout (install the repo's packages)"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-7/checks/round-2-4-build.txt",
+      "result": "skipped",
+      "round": 2,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-7/checks/round-2-5-tests.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-7/checks/round-2-6-test-reach.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the proof's spec opens /calendar, which the planned point CalendarMissingEpisodeSearchButton reaches (screen-level: browser specs aren't linked to code points)"
+    }
+  ],
+  "commits": [
+    "013ccc79042c243063a100b25f3eafef1d90fa1d",
+    "019002dc335c877dfdc1fa8c74f806059f13c292"
+  ],
+  "context": "files",
+  "costUsd": 0.35958,
+  "edited": [
+    "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx"
+  ],
+  "effort": "medium",
+  "key": "SONB-7",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-7/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "import moment from 'moment-timezone';",
+      "places": [
+        "frontend/src/Calendar/Agenda/AgendaEvent.tsx:2",
+        "frontend/src/Calendar/Day/CalendarDay.tsx:2",
+        "frontend/src/Calendar/Day/CalendarDays.tsx:2",
+        "frontend/src/Calendar/Day/CalendarTableHeader.tsx:1",
+        "frontend/src/Calendar/Day/DayOfWeek.tsx:2",
+        "frontend/src/Calendar/Day/DaysOfWeek.tsx:1",
+        "frontend/src/Calendar/Events/CalendarEvent.tsx:2",
+        "frontend/src/Calendar/Events/CalendarEventGroup.tsx:2",
+        "frontend/src/Calendar/Header/CalendarHeader.tsx:1",
+        "frontend/src/Components/Page/Page.tsx:1"
+      ]
+    },
+    {
+      "line": "import { useCommands } from 'Commands/useCommands';",
+      "places": [
+        "frontend/src/System/Tasks/Queued/QueuedTasks.tsx:2"
+      ]
+    },
+    {
+      "line": "import useCalendar, {",
+      "places": [
+        "frontend/src/Calendar/Calendar.tsx:19",
+        "frontend/src/Calendar/CalendarFilterModal.tsx:5",
+        "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx:10",
+        "frontend/src/Calendar/CalendarPage.tsx:35",
+        "frontend/src/Calendar/Day/CalendarDay.tsx:8",
+        "frontend/src/Calendar/Header/CalendarHeader.tsx:9"
+      ]
+    },
+    {
+      "line": "useCalendarRange,",
+      "places": [
+        "frontend/src/Calendar/Header/CalendarHeader.tsx:14"
+      ]
+    },
+    {
+      "line": "} from './useCalendar';",
+      "places": [
+        "frontend/src/Calendar/Calendar.tsx:19",
+        "frontend/src/Calendar/CalendarFilterModal.tsx:5",
+        "frontend/src/Calendar/CalendarMissingEpisodeSearchButton.tsx:10",
+        "frontend/src/Calendar/CalendarPage.tsx:39"
+      ]
+    },
+    {
+      "line": "const { start, end } = useCalendarRange();",
+      "places": [
+        "frontend/src/Calendar/Header/CalendarHeader.tsx:35"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.140278,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0908976,
+      "ended": "success",
+      "inputTokens": 96439,
+      "name": "fixer",
+      "outputTokens": 1957,
+      "turns": 6
+    },
+    {
+      "call": 2,
+      "costUsd": 0.1284042,
+      "ended": "success",
+      "inputTokens": 149474,
+      "name": "fixer",
+      "outputTokens": 3317,
+      "turns": 8
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-7/worktree"
+}

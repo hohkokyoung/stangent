@@ -1,0 +1,16 @@
+{
+  "A": {
+    "SONB-3": "clean",
+    "SONB-4": "symptom",
+    "SONB-5": "clean",
+    "SONB-7": "symptom",
+    "SONB-8": "symptom"
+  },
+  "B": {
+    "SONB-3": "clean",
+    "SONB-4": "symptom",
+    "SONB-5": "clean",
+    "SONB-7": "symptom",
+    "SONB-8": "symptom"
+  }
+}

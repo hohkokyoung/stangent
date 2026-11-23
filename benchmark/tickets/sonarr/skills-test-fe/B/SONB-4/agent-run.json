@@ -1,0 +1,127 @@
+{
+  "base": "726243aa22dac94c2a2682b1af371005605abc24",
+  "baseCommit": "726243aa22dac94c2a2682b1af371005605abc24",
+  "branch": "stangent/fix-SONB-4",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-4/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-4/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-4/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added; 1 not run"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-4/checks/round-1-4-build.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-4/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-4/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's spec opens /settings/profiles, which the planned point QualityProfileItemSize reaches (screen-level: browser specs aren't linked to code points)"
+    }
+  ],
+  "commits": [
+    "5ee5fae1a2b91a244979a6fc653249bc244d8ff8",
+    "df8ec57d4ebbef54d10555aae5b54e8e64864632"
+  ],
+  "context": "files",
+  "costUsd": 0.37569,
+  "edited": [
+    "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx"
+  ],
+  "effort": "medium",
+  "key": "SONB-4",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-4/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "minSize: value,",
+      "places": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:123"
+      ]
+    },
+    {
+      "line": "preferredSize: sizes.preferredSize,",
+      "places": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:117",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:153"
+      ]
+    },
+    {
+      "line": "maxSize: sizes.maxSize,",
+      "places": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:118",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:136"
+      ]
+    },
+    {
+      "line": "preferredSize: value,",
+      "places": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:142"
+      ]
+    },
+    {
+      "line": "minSize: sizes.minSize,",
+      "places": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:134",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:152"
+      ]
+    },
+    {
+      "line": "maxSize: value,",
+      "places": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemSize.tsx:161"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.274912,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.10077799999999999,
+      "ended": "success",
+      "inputTokens": 77186,
+      "name": "fixer",
+      "outputTokens": 2537,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-4/worktree"
+}

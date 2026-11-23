@@ -1,0 +1,88 @@
+{
+  "base": "e7e6a4b8eeed035c2c6799fe661406fee5a49d82",
+  "baseCommit": "e7e6a4b8eeed035c2c6799fe661406fee5a49d82",
+  "branch": "stangent/fix-SONB-8",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-8/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-8/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-8/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 linter run(s) on the changed files, no problem the fix added; 2 not run"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-8/checks/round-1-4-build.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "the proof's test target has no build command; the tests check builds what it runs"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-8/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails; 1 browser spec file(s) run whole (the proof's own and 0 near the change)"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-8/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's spec opens /activity/queue, which the planned point useQueueStatus reaches (screen-level: browser specs aren't linked to code points)"
+    }
+  ],
+  "commits": [
+    "d9f4a6825d4d2d7bb286f0e8ab0ee1df5f55ca87",
+    "b3825a30302306aab61e632cffc2d4a564ec616a"
+  ],
+  "context": "files",
+  "costUsd": 0.348234,
+  "edited": [
+    "frontend/src/Activity/Queue/Queue.tsx",
+    "frontend/src/Activity/Queue/Status/useQueueStatus.ts"
+  ],
+  "effort": "medium",
+  "key": "SONB-8",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-8/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.230483,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.1177514,
+      "ended": "success",
+      "inputTokens": 124572,
+      "name": "fixer",
+      "outputTokens": 3767,
+      "turns": 7
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-8/worktree"
+}

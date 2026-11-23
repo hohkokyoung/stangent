@@ -1,0 +1,42 @@
+{
+  "fix-1412": {
+    "key": "SONB-3",
+    "side": "B"
+  },
+  "fix-1444": {
+    "key": "SONB-5",
+    "side": "B"
+  },
+  "fix-2110": {
+    "key": "SONB-7",
+    "side": "A"
+  },
+  "fix-3548": {
+    "key": "SONB-8",
+    "side": "B"
+  },
+  "fix-3903": {
+    "key": "SONB-4",
+    "side": "B"
+  },
+  "fix-5559": {
+    "key": "SONB-8",
+    "side": "A"
+  },
+  "fix-6088": {
+    "key": "SONB-5",
+    "side": "A"
+  },
+  "fix-7292": {
+    "key": "SONB-3",
+    "side": "A"
+  },
+  "fix-7457": {
+    "key": "SONB-7",
+    "side": "B"
+  },
+  "fix-8621": {
+    "key": "SONB-4",
+    "side": "A"
+  }
+}
