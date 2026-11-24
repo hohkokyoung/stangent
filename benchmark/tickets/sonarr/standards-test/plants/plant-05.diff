@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/Notifications/NotificationBase.cs b/src/NzbDrone.Core/Notifications/NotificationBase.cs
+index 3d8b65994f..ea0b6125b7 100644
+--- a/src/NzbDrone.Core/Notifications/NotificationBase.cs
++++ b/src/NzbDrone.Core/Notifications/NotificationBase.cs
+@@ -93,7 +93,7 @@ public virtual void ProcessQueue()
+         {
+         }
+ 
+-        public bool SupportsOnGrab => HasConcreteImplementation("OnGrab");
++        public bool SupportsOnGrab => true;
+         public bool SupportsOnRename => HasConcreteImplementation("OnRename");
+         public bool SupportsOnDownload => HasConcreteImplementation("OnDownload");
+         public bool SupportsOnUpgrade => SupportsOnDownload;

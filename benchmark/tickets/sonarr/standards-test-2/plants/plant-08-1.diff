@@ -1,0 +1,17 @@
+diff --git a/src/NzbDrone.Core/Download/DownloadClientStatusService.cs b/src/NzbDrone.Core/Download/DownloadClientStatusService.cs
+index 19f11d4b74..7b392f5518 100644
+--- a/src/NzbDrone.Core/Download/DownloadClientStatusService.cs
++++ b/src/NzbDrone.Core/Download/DownloadClientStatusService.cs
+@@ -18,5 +18,12 @@ public DownloadClientStatusService(IDownloadClientStatusRepository providerStatu
+             MinimumTimeSinceInitialFailure = TimeSpan.FromMinutes(5);
+             MaximumEscalationLevel = 5;
+         }
++
++        protected override TimeSpan CalculateBackOffPeriod(DownloadClientStatus status)
++        {
++            var level = Math.Min(MaximumEscalationLevel, status.EscalationLevel);
++
++            return TimeSpan.FromSeconds(EscalationBackOff.Periods[level]);
++        }
+     }
+ }

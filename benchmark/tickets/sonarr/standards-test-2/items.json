@@ -1,0 +1,164 @@
+[
+  {
+    "id": "R01",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-01-2.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R02",
+    "base": "83b2c9e97a05416a5ae7bf1c5fb2066a604d2b13",
+    "diff": "standards-test-2/real/da29de4cfe.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R03",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-07-2.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R04",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-01-1.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R05",
+    "base": "3cb6f866cc91c0a6948ddbb79d5b93eb00074235",
+    "diff": "standards-test-2/real/6f451b2206.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R06",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-03-1.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R07",
+    "base": "71553ad67b6089f673915f3275dcb459caef5c28",
+    "diff": "standards-test-2/real/bd20ebfad7.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R08",
+    "base": "5d16169e52359a5ac5ff5fd1a098d75bc1926f4d",
+    "diff": "standards-test-2/real/b99e06acc0.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R09",
+    "base": "31e02bdeada8c85d67a75b69e57d3e7ea46989c6",
+    "diff": "standards-test-2/real/094df71301.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R10",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-05-2.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R11",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-02-1.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R12",
+    "base": "3c8268c428688cc703af76b648c9b3385858274f",
+    "diff": "standards-test-2/real/1fea0b3d10.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R13",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-03-2.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R14",
+    "base": "413d6b996b6e0359ee2dd085ddd010c30d9ab778",
+    "diff": "standards-test-2/real/bb0ad312f1.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R15",
+    "base": "bef298635765108dca8c8160724c1e1488ce8cb0",
+    "diff": "standards-test-2/real/5f846ab51e.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R16",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-08-1.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R17",
+    "base": "93713c3827bf14b340b0ab51de97bc261fbbd2fa",
+    "diff": "standards-test-2/real/8fa16e3542.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R18",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-05-1.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R19",
+    "base": "f2f4edad0c1e360c279d5652ae90f0ef0fa7cda5",
+    "diff": "standards-test-2/real/3796c9e30f.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R20",
+    "base": "f089df054fc2d60af1491626a833b3397ff6a986",
+    "diff": "standards-test-2/real/1579a8bb7f.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R21",
+    "base": "178b034505935065f81f941aa1509a9dfa1c8cdf",
+    "diff": "standards-test-2/real/14771abc54.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R22",
+    "base": "c589c4f85e49d9d30c48e778e9ea08e692544730",
+    "diff": "standards-test-2/real/3c8268c428.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R23",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-06-2.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R24",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-04-1.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R25",
+    "base": "ec73a1339632c1c41137ccf2c5bea0a4a7d8de58",
+    "diff": "standards-test-2/real/7d77500667.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R26",
+    "base": "6f287cb1deae1523c3d6686b8eef7cdcd08e6d52",
+    "diff": "standards-test-2/real/bef2986357.diff",
+    "addSkills": true
+  },
+  {
+    "id": "R27",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test-2/plants/plant-07-1.diff",
+    "addSkills": false
+  }
+]

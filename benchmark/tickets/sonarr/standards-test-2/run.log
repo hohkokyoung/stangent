@@ -1,0 +1,31 @@
+real: 15 commits from 8 rule folders, 2 skipped
+plant: 12 plants of 8 rules, 4 refused
+items: 0 saved fixes, 15 real commits, 12 plants
+review: R01 checked, 1 findings, $0.030
+review: R02 checked, 0 findings, $0.099
+review: R03 checked, 1 findings, $0.027
+review: R04 checked, 1 findings, $0.025
+review: R05 checked, 0 findings, $0.055
+review: R06 checked, 1 findings, $0.026
+review: R07 checked, 1 findings, $0.046
+review: R08 checked, 0 findings, $0.033
+review: R09 checked, 0 findings, $0.048
+review: R10 checked, 1 findings, $0.025
+review: R11 checked, 1 findings, $0.007
+review: R12 checked, 0 findings, $0.025
+review: R13 checked, 1 findings, $0.026
+review: R14 checked, 0 findings, $0.026
+review: R15 checked, 0 findings, $0.033
+review: R16 checked, 1 findings, $0.039
+review: R17 checked, 0 findings, $0.050
+review: R18 checked, 1 findings, $0.025
+review: R19 checked, 0 findings, $0.050
+review: R20 checked, 0 findings, $0.065
+review: R21 checked, 0 findings, $0.077
+review: R22 checked, 0 findings, $0.028
+review: R23 checked, 1 findings, $0.028
+review: R24 checked, 1 findings, $0.025
+review: R25 checked, 0 findings, $0.044
+review: R26 checked, 0 findings, $0.026
+review: R27 checked, 1 findings, $0.026
+judge: 13 judged, 0 unjudged

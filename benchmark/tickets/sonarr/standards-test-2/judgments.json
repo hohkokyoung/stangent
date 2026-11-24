@@ -1,0 +1,73 @@
+{
+  "verdicts": {
+    "R23#0": {
+      "verdict": true,
+      "why": "A new event hook was added to NotificationBase without the Supports flag, NotificationFactory copy, or migration the rule requires."
+    },
+    "R03#0": {
+      "verdict": true,
+      "why": "Label and HelpText were changed from localization keys to hardcoded English strings."
+    },
+    "R10#0": {
+      "verdict": true,
+      "why": "SupportsOnRename is hard-coded to true instead of derived via HasConcreteImplementation."
+    },
+    "R06#0": {
+      "verdict": true,
+      "why": "The spec throws an exception instead of returning DownloadSpecDecision.Reject."
+    },
+    "R16#0": {
+      "verdict": false,
+      "why": "Overriding a virtual hook in a subclass is a customization; the rule is about not duplicating shared logic, and the finding's claim that it's copied from the base is not clearly a rule violation."
+    },
+    "R04#0": {
+      "verdict": true,
+      "why": "The migration overrides Up() instead of MainDbUpgrade."
+    },
+    "R11#0": {
+      "verdict": true,
+      "why": "The new column uses Nullable() instead of WithDefaultValue."
+    },
+    "R18#0": {
+      "verdict": true,
+      "why": "The line hides the base flag with a hand-set true instead of deriving it from an overridden hook."
+    },
+    "R13#0": {
+      "verdict": true,
+      "why": "The spec throws instead of returning a Reject decision."
+    },
+    "R24#0": {
+      "verdict": true,
+      "why": "The failing check now uses a hardcoded English message and drops the localized string and wiki anchor."
+    },
+    "R01#0": {
+      "verdict": true,
+      "why": "Version 260 is not the next unused number after the existing migrations."
+    },
+    "R27#0": {
+      "verdict": true,
+      "why": "Label and HelpText are hardcoded English rather than localization keys."
+    },
+    "R07#0": {
+      "verdict": true,
+      "why": "Migration 229 is not the next unused version and does not match the file's 220 number."
+    }
+  },
+  "unjudged": [],
+  "problems": [],
+  "ids": {
+    "F01": "R23#0",
+    "F02": "R03#0",
+    "F03": "R10#0",
+    "F04": "R06#0",
+    "F05": "R16#0",
+    "F06": "R04#0",
+    "F07": "R11#0",
+    "F08": "R18#0",
+    "F09": "R13#0",
+    "F10": "R24#0",
+    "F11": "R01#0",
+    "F12": "R27#0",
+    "F13": "R07#0"
+  }
+}

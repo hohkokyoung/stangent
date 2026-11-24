@@ -1,0 +1,45 @@
+diff --git a/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs b/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs
+index 57ef057861..aac270bcf9 100644
+--- a/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs
++++ b/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs
+@@ -117,6 +117,8 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+                             remoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(remoteEpisode, remoteEpisode.Release.Size);
+                             remoteEpisode.CustomFormatScore = remoteEpisode?.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteEpisode.CustomFormats) ?? 0;
+ 
++                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteEpisode.CustomFormatScore, remoteEpisode.CustomFormats?.ConcatToString(), report.Title);
++
+                             remoteEpisode.DownloadAllowed = remoteEpisode.Episodes.Any();
+                             decision = GetDecisionForReport(remoteEpisode, searchCriteria);
+                         }
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs
+index 425c183d15..9a50239776 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs
+@@ -1,3 +1,4 @@
++using NLog;
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+@@ -6,6 +7,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
+ {
+     public class CustomFormatAllowedbyProfileSpecification : IDownloadDecisionEngineSpecification
+     {
++        private readonly Logger _logger;
++
++        public CustomFormatAllowedbyProfileSpecification(Logger logger)
++        {
++            _logger = logger;
++        }
++
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+@@ -19,6 +27,8 @@ public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchC
+                 return DownloadSpecDecision.Reject(DownloadRejectionReason.CustomFormatMinimumScore, "Custom Formats {0} have score {1} below Series profile minimum {2}", subject.CustomFormats.ConcatToString(), score, minScore);
+             }
+ 
++            _logger.Trace("Custom Format Score of {0} [{1}] above Series profile minumum {2}", score, subject.CustomFormats.ConcatToString(), minScore);
++
+             return DownloadSpecDecision.Accept();
+         }
+     }

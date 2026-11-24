@@ -1,0 +1,15 @@
+diff --git a/src/NzbDrone.Core/Notifications/NotificationBase.cs b/src/NzbDrone.Core/Notifications/NotificationBase.cs
+index 3d8b65994f..013ce07298 100644
+--- a/src/NzbDrone.Core/Notifications/NotificationBase.cs
++++ b/src/NzbDrone.Core/Notifications/NotificationBase.cs
+@@ -69,6 +69,10 @@ public virtual void OnSeriesAdd(SeriesAddMessage message)
+         {
+         }
+ 
++        public virtual void OnSeriesRefresh(SeriesAddMessage message)
++        {
++        }
++
+         public virtual void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+         {
+         }

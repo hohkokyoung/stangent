@@ -112,17 +112,18 @@ stop_if_no_envelope "$step"
 guard_mark_refused "$step" "skills learn"
 usage="$(mktemp)"
 action="$(jq -r '.result.next.action // "none"' <<<"$step" 2>/dev/null || echo none)"
-guard_app_before
+# The guard watches only the agent's call: `skills learn-check` writes .claude/skills/ on purpose, after it (D443).
 while [ "$action" = learn ]; do
   own="$(jq -r '.result.next.limits.maxBudgetUsd // empty' <<<"$step")"
   if ! guard_before_call "$own"; then guard_stopped_line learn; break; fi
+  guard_app_before
   learn "$step" "$usage"
+  guard_app_after
   if ! guard_after_call "$usage.raw" "$usage" "$usage.err"; then guard_stopped_line learn; break; fi
   if ! jq -e '.type == "result" and ((.is_error | not) or ((.subtype // "") | test("max_turns|budget")))' "$usage" >/dev/null 2>&1; then
     why="$(jq -r '.result // .error // empty' "$usage" 2>/dev/null | head -c 200 | tr '\n' ' ')"
     printf 'error\tlearn\t%s\n' "${why:-claude exited without a result}"
     rm -f "$usage" "$usage.raw" "$usage.err"
-    guard_app_after
     exit 125
   fi
   stamp_usage "$usage" "$AGENT" agentic
@@ -130,7 +131,6 @@ while [ "$action" = learn ]; do
   stop_if_no_envelope "$step"
   action="$(jq -r '.result.next.action // "none"' <<<"$step")"
 done
-guard_app_after
 rm -f "$usage" "$usage.raw" "$usage.err"
 printf '%s\tlearn\t%s\n' "$(jq -r 'if .ok then .result.run // "learned" else .error.code end' <<<"$step")" "$(jq -r '.result.summary // empty' <<<"$step")"
 guard_mark_refused "$step" "skills learn-check"

@@ -1,0 +1,231 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/217_add_mal_and_anilist_ids.cs b/src/NzbDrone.Core/Datastore/Migration/217_add_mal_and_anilist_ids.cs
+new file mode 100644
+index 0000000000..55a2c3b46a
+--- /dev/null
++++ b/src/NzbDrone.Core/Datastore/Migration/217_add_mal_and_anilist_ids.cs
+@@ -0,0 +1,15 @@
++﻿using FluentMigrator;
++using NzbDrone.Core.Datastore.Migration.Framework;
++
++namespace NzbDrone.Core.Datastore.Migration
++{
++    [Migration(217)]
++    public class add_mal_and_anilist_ids : NzbDroneMigrationBase
++    {
++        protected override void MainDbUpgrade()
++        {
++            Alter.Table("Series").AddColumn("MalIds").AsString().WithDefaultValue("[]");
++            Alter.Table("Series").AddColumn("AniListIds").AsString().WithDefaultValue("[]");
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemRepository.cs b/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemRepository.cs
+index abe546026c..91a1c3a568 100644
+--- a/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemRepository.cs
++++ b/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemRepository.cs
+@@ -1,18 +1,16 @@
+ using System.Collections.Generic;
+-using System.Linq;
+ using NzbDrone.Core.Datastore;
+ using NzbDrone.Core.Messaging.Events;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.ImportLists.ImportListItems
+ {
+-    public interface IImportListItemInfoRepository : IBasicRepository<ImportListItemInfo>
++    public interface IImportListItemRepository : IBasicRepository<ImportListItemInfo>
+     {
+         List<ImportListItemInfo> GetAllForLists(List<int> listIds);
+-        bool Exists(int tvdbId, string imdbId);
+     }
+ 
+-    public class ImportListItemRepository : BasicRepository<ImportListItemInfo>, IImportListItemInfoRepository
++    public class ImportListItemRepository : BasicRepository<ImportListItemInfo>, IImportListItemRepository
+     {
+         public ImportListItemRepository(IMainDatabase database, IEventAggregator eventAggregator)
+             : base(database, eventAggregator)
+@@ -23,21 +21,5 @@ public List<ImportListItemInfo> GetAllForLists(List<int> listIds)
+         {
+             return Query(x => listIds.Contains(x.ImportListId));
+         }
+-
+-        public bool Exists(int tvdbId, string imdbId)
+-        {
+-            List<ImportListItemInfo> items;
+-
+-            if (string.IsNullOrWhiteSpace(imdbId))
+-            {
+-                items = Query(x => x.TvdbId == tvdbId);
+-            }
+-            else
+-            {
+-                items = Query(x => x.TvdbId == tvdbId || x.ImdbId == imdbId);
+-            }
+-
+-            return items.Any();
+-        }
+     }
+ }
+diff --git a/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs b/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs
+index 793d6c5481..f7faf607b7 100644
+--- a/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs
++++ b/src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs
+@@ -1,6 +1,5 @@
+ using System.Collections.Generic;
+ using System.Linq;
+-using NLog;
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Messaging.Events;
+ using NzbDrone.Core.Parser.Model;
+@@ -10,21 +9,18 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
+ {
+     public interface IImportListItemService
+     {
++        List<ImportListItemInfo> All();
+         List<ImportListItemInfo> GetAllForLists(List<int> listIds);
+         int SyncSeriesForList(List<ImportListItemInfo> listSeries, int listId);
+-        bool Exists(int tvdbId, string imdbId);
+     }
+ 
+     public class ImportListItemService : IImportListItemService, IHandleAsync<ProviderDeletedEvent<IImportList>>
+     {
+-        private readonly IImportListItemInfoRepository _importListSeriesRepository;
+-        private readonly Logger _logger;
++        private readonly IImportListItemRepository _importListItemRepository;
+ 
+-        public ImportListItemService(IImportListItemInfoRepository importListSeriesRepository,
+-                             Logger logger)
++        public ImportListItemService(IImportListItemRepository importListItemRepository)
+         {
+-            _importListSeriesRepository = importListSeriesRepository;
+-            _logger = logger;
++            _importListItemRepository = importListItemRepository;
+         }
+ 
+         public int SyncSeriesForList(List<ImportListItemInfo> listSeries, int listId)
+@@ -58,27 +54,27 @@ public int SyncSeriesForList(List<ImportListItemInfo> listSeries, int listId)
+                 existingItem.ReleaseDate = item.ReleaseDate;
+             });
+ 
+-            _importListSeriesRepository.InsertMany(toAdd);
+-            _importListSeriesRepository.UpdateMany(toUpdate);
+-            _importListSeriesRepository.DeleteMany(existingListSeries);
++            _importListItemRepository.InsertMany(toAdd);
++            _importListItemRepository.UpdateMany(toUpdate);
++            _importListItemRepository.DeleteMany(existingListSeries);
+ 
+             return existingListSeries.Count;
+         }
+ 
+-        public List<ImportListItemInfo> GetAllForLists(List<int> listIds)
++        public List<ImportListItemInfo> All()
+         {
+-            return _importListSeriesRepository.GetAllForLists(listIds).ToList();
++            return _importListItemRepository.All().ToList();
+         }
+ 
+-        public void HandleAsync(ProviderDeletedEvent<IImportList> message)
++        public List<ImportListItemInfo> GetAllForLists(List<int> listIds)
+         {
+-            var seriesOnList = _importListSeriesRepository.GetAllForLists(new List<int> { message.ProviderId });
+-            _importListSeriesRepository.DeleteMany(seriesOnList);
++            return _importListItemRepository.GetAllForLists(listIds).ToList();
+         }
+ 
+-        public bool Exists(int tvdbId, string imdbId)
++        public void HandleAsync(ProviderDeletedEvent<IImportList> message)
+         {
+-            return _importListSeriesRepository.Exists(tvdbId, imdbId);
++            var seriesOnList = _importListItemRepository.GetAllForLists(new List<int> { message.ProviderId });
++            _importListItemRepository.DeleteMany(seriesOnList);
+         }
+ 
+         private ImportListItemInfo FindItem(List<ImportListItemInfo> existingItems, ImportListItemInfo item)
+diff --git a/src/NzbDrone.Core/ImportLists/ImportListSyncService.cs b/src/NzbDrone.Core/ImportLists/ImportListSyncService.cs
+index 291ecba27d..489b4a7bcd 100644
+--- a/src/NzbDrone.Core/ImportLists/ImportListSyncService.cs
++++ b/src/NzbDrone.Core/ImportLists/ImportListSyncService.cs
+@@ -299,12 +299,18 @@ private void CleanLibrary()
+ 
+             var seriesToUpdate = new List<Series>();
+             var seriesInLibrary = _seriesService.GetAllSeries();
++            var allListItems = _importListItemService.All();
+ 
+             foreach (var series in seriesInLibrary)
+             {
+-                var seriesExists = _importListItemService.Exists(series.TvdbId, series.ImdbId);
+-
+-                if (!seriesExists)
++                var seriesExists = allListItems.Where(l =>
++                    l.TvdbId == series.TvdbId ||
++                    l.ImdbId == series.ImdbId ||
++                    l.TmdbId == series.TmdbId ||
++                    series.MalIds.Contains(l.MalId) ||
++                    series.AniListIds.Contains(l.AniListId)).ToList();
++
++                if (!seriesExists.Any())
+                 {
+                     switch (_configService.ListSyncLevel)
+                     {
+diff --git a/src/NzbDrone.Core/MetadataSource/SkyHook/Resource/ShowResource.cs b/src/NzbDrone.Core/MetadataSource/SkyHook/Resource/ShowResource.cs
+index 5cc7fce36b..b7a9d7a427 100644
+--- a/src/NzbDrone.Core/MetadataSource/SkyHook/Resource/ShowResource.cs
++++ b/src/NzbDrone.Core/MetadataSource/SkyHook/Resource/ShowResource.cs
+@@ -24,7 +24,8 @@ public ShowResource()
+         public int? TvRageId { get; set; }
+         public int? TvMazeId { get; set; }
+         public int? TmdbId { get; set; }
+-
++        public HashSet<int> MalIds { get; set; }
++        public HashSet<int> AniListIds { get; set; }
+         public string Status { get; set; }
+         public int? Runtime { get; set; }
+         public TimeOfDayResource TimeOfDay { get; set; }
+diff --git a/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs b/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs
+index f600057a74..c97c524dc0 100644
+--- a/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs
++++ b/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs
+@@ -194,6 +194,8 @@ private Series MapSeries(ShowResource show)
+             }
+ 
+             series.ImdbId = show.ImdbId;
++            series.MalIds = show.MalIds;
++            series.AniListIds = show.AniListIds;
+             series.Title = show.Title;
+             series.CleanTitle = Parser.Parser.CleanSeriesTitle(show.Title);
+             series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
+diff --git a/src/NzbDrone.Core/Tv/RefreshSeriesService.cs b/src/NzbDrone.Core/Tv/RefreshSeriesService.cs
+index b9dd084824..b5af905272 100644
+--- a/src/NzbDrone.Core/Tv/RefreshSeriesService.cs
++++ b/src/NzbDrone.Core/Tv/RefreshSeriesService.cs
+@@ -94,6 +94,8 @@ private Series RefreshSeriesInfo(int seriesId)
+             series.TvMazeId = seriesInfo.TvMazeId;
+             series.TmdbId = seriesInfo.TmdbId;
+             series.ImdbId = seriesInfo.ImdbId;
++            series.MalIds = seriesInfo.MalIds;
++            series.AniListIds = seriesInfo.AniListIds;
+             series.AirTime = seriesInfo.AirTime;
+             series.Overview = seriesInfo.Overview;
+             series.OriginalLanguage = seriesInfo.OriginalLanguage;
+diff --git a/src/NzbDrone.Core/Tv/Series.cs b/src/NzbDrone.Core/Tv/Series.cs
+index 9819773a0d..2464742b72 100644
+--- a/src/NzbDrone.Core/Tv/Series.cs
++++ b/src/NzbDrone.Core/Tv/Series.cs
+@@ -17,6 +17,8 @@ public Series()
+             Seasons = new List<Season>();
+             Tags = new HashSet<int>();
+             OriginalLanguage = Language.English;
++            MalIds = new HashSet<int>();
++            AniListIds = new HashSet<int>();
+         }
+ 
+         public int TvdbId { get; set; }
+@@ -24,6 +26,8 @@ public Series()
+         public int TvMazeId { get; set; }
+         public string ImdbId { get; set; }
+         public int TmdbId { get; set; }
++        public HashSet<int> MalIds { get; set; }
++        public HashSet<int> AniListIds { get; set; }
+         public string Title { get; set; }
+         public string CleanTitle { get; set; }
+         public string SortTitle { get; set; }

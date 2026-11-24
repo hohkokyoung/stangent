@@ -1,0 +1,17 @@
+diff --git a/src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs b/src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs
+index f090333705..8a3fa6aec2 100644
+--- a/src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs
++++ b/src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs
+@@ -43,11 +43,7 @@ public override HealthCheck Check()
+             {
+                 return new HealthCheck(GetType(),
+                     HealthCheckResult.Error,
+-                    _localizationService.GetLocalizedString("ProxyResolveIpHealthCheckMessage", new Dictionary<string, object>
+-                    {
+-                        { "proxyHostName", _configService.ProxyHostname }
+-                    }),
+-                    "#proxy-failed-resolve-ip");
++                    $"Failed to resolve the IP Address for the Configured Proxy Host {_configService.ProxyHostname}");
+             }
+ 
+             var request = _cloudRequestBuilder.Create()

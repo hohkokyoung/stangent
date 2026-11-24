@@ -1,0 +1,183 @@
+{
+  "setCommit": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+  "rules": 8,
+  "rulesInSet": 8,
+  "plants": [
+    {
+      "plant": "01-1",
+      "rule": 1,
+      "ruleText": "Every migration derives from NzbDroneMigrationBase, carries a [Migration(n)] attribute with the next unused version number, and puts its schema work in the MainDbUpgrade override (LogDbUpgrade for the log database) rather than overriding Up().",
+      "skill": ".claude/skills/db-migrations/SKILL.md",
+      "file": "src/NzbDrone.Core/Datastore/Migration/203_release_type.cs",
+      "added": [
+        15
+      ],
+      "diff": "plants/plant-01-1.diff",
+      "note": "Overrides Up() instead of MainDbUpgrade for the schema work."
+    },
+    {
+      "plant": "01-2",
+      "rule": 1,
+      "ruleText": "Every migration derives from NzbDroneMigrationBase, carries a [Migration(n)] attribute with the next unused version number, and puts its schema work in the MainDbUpgrade override (LogDbUpgrade for the log database) rather than overriding Up().",
+      "skill": ".claude/skills/db-migrations/SKILL.md",
+      "file": "src/NzbDrone.Core/Datastore/Migration/210_add_monitored_seasons_filter.cs",
+      "added": [
+        11
+      ],
+      "diff": "plants/plant-01-2.diff",
+      "note": "Migration uses a version number that is not the next unused one."
+    },
+    {
+      "plant": "02-1",
+      "rule": 2,
+      "ruleText": "New columns are added with a default value (WithDefaultValue) so existing rows stay valid, and indexes are created in the same migration.",
+      "skill": ".claude/skills/db-migrations/SKILL.md",
+      "file": "src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs",
+      "added": [
+        11
+      ],
+      "diff": "plants/plant-02-1.diff",
+      "note": "New column added without WithDefaultValue."
+    },
+    {
+      "plant": "03-1",
+      "rule": 3,
+      "ruleText": "Each spec implements IDownloadDecisionEngineSpecification with Priority and Type (Permanent or Temporary rejection) properties, and returns DownloadSpecDecision.Accept() or DownloadSpecDecision.Reject(reason enum, message) rather than throwing or returning bools.",
+      "skill": ".claude/skills/decision-engine/SKILL.md",
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs",
+      "added": [
+        25
+      ],
+      "diff": "plants/plant-03-1.diff",
+      "note": "Spec throws instead of returning DownloadSpecDecision.Reject."
+    },
+    {
+      "plant": "03-2",
+      "rule": 3,
+      "ruleText": "Each spec implements IDownloadDecisionEngineSpecification with Priority and Type (Permanent or Temporary rejection) properties, and returns DownloadSpecDecision.Accept() or DownloadSpecDecision.Reject(reason enum, message) rather than throwing or returning bools.",
+      "skill": ".claude/skills/decision-engine/SKILL.md",
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/RawDiskSpecification.cs",
+      "added": [
+        56
+      ],
+      "diff": "plants/plant-03-2.diff",
+      "note": "Spec throws an exception instead of returning a Reject decision."
+    },
+    {
+      "plant": "04-1",
+      "rule": 4,
+      "ruleText": "Checks derive from HealthCheckBase with ILocalizationService passed to the base constructor, are triggered through [CheckOn(typeof(Event))] attributes, return an empty new HealthCheck(GetType()) when healthy, and use localized messages plus a wiki anchor when failing.",
+      "skill": ".claude/skills/health-checks/SKILL.md",
+      "file": "src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs",
+      "added": [
+        46
+      ],
+      "diff": "plants/plant-04-1.diff",
+      "note": "Failure uses a hardcoded message and no wiki anchor."
+    },
+    {
+      "plant": "05-1",
+      "rule": 5,
+      "ruleText": "A notifier derives from NotificationBase<TSettings> and only overrides the On* hooks it supports; the SupportsOn* flags are derived by reflection from whether the hook is overridden, so never set them by hand.",
+      "skill": ".claude/skills/notifications/SKILL.md",
+      "file": "src/NzbDrone.Core/Notifications/Join/Join.cs",
+      "added": [
+        20,
+        21
+      ],
+      "diff": "plants/plant-05-1.diff",
+      "note": "Sets a SupportsOn* flag by hand instead of deriving it from the override."
+    },
+    {
+      "plant": "05-2",
+      "rule": 5,
+      "ruleText": "A notifier derives from NotificationBase<TSettings> and only overrides the On* hooks it supports; the SupportsOn* flags are derived by reflection from whether the hook is overridden, so never set them by hand.",
+      "skill": ".claude/skills/notifications/SKILL.md",
+      "file": "src/NzbDrone.Core/Notifications/NotificationBase.cs",
+      "added": [
+        97
+      ],
+      "diff": "plants/plant-05-2.diff",
+      "note": "SupportsOnRename is hardcoded instead of derived by reflection."
+    },
+    {
+      "plant": "06-2",
+      "rule": 6,
+      "ruleText": "Adding a new event type needs a hook and Supports flag in NotificationBase and a matching copy of the flag onto the definition in NotificationFactory, plus a migration adding the column.",
+      "skill": ".claude/skills/notifications/SKILL.md",
+      "file": "src/NzbDrone.Core/Notifications/NotificationBase.cs",
+      "added": [
+        72,
+        73,
+        74,
+        75
+      ],
+      "diff": "plants/plant-06-2.diff",
+      "note": "New event hook added with no Supports flag, factory copy or migration column."
+    },
+    {
+      "plant": "07-1",
+      "rule": 7,
+      "ruleText": "Settings classes derive from NotificationSettingsBase<T>, define a FluentValidation validator, implement Validate() by wrapping it in NzbDroneValidationResult, and expose fields via [FieldDefinition(order, Label=..., HelpText=...)] using localization keys.",
+      "skill": ".claude/skills/notifications/SKILL.md",
+      "file": "src/NzbDrone.Core/Notifications/Join/JoinSettings.cs",
+      "added": [
+        31
+      ],
+      "diff": "plants/plant-07-1.diff",
+      "note": "Field uses hardcoded English text instead of localization keys."
+    },
+    {
+      "plant": "07-2",
+      "rule": 7,
+      "ruleText": "Settings classes derive from NotificationSettingsBase<T>, define a FluentValidation validator, implement Validate() by wrapping it in NzbDroneValidationResult, and expose fields via [FieldDefinition(order, Label=..., HelpText=...)] using localization keys.",
+      "skill": ".claude/skills/notifications/SKILL.md",
+      "file": "src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs",
+      "added": [
+        52
+      ],
+      "diff": "plants/plant-07-2.diff",
+      "note": "Field label and help text are hardcoded rather than localization keys."
+    },
+    {
+      "plant": "08-1",
+      "rule": 8,
+      "ruleText": "Per-provider status behaviour lives in generic bases (ProviderStatusServiceBase, FixFutureProviderStatusTimes); each provider type (indexer, import list, download client, notification) gets a thin subclass, so a fix to shared behaviour goes in the base, and any new provider type needs its own subclass.",
+      "skill": ".claude/skills/provider-status/SKILL.md",
+      "file": "src/NzbDrone.Core/Download/DownloadClientStatusService.cs",
+      "added": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "diff": "plants/plant-08-1.diff",
+      "note": "Shared back-off behaviour is duplicated in the download client subclass instead of living in ProviderStatusServiceBase."
+    }
+  ],
+  "refused": [
+    {
+      "rule": 2,
+      "file": "src/NzbDrone.Core/Datastore/Migration/206_add_tmdbid.cs",
+      "why": "the edit adds no line"
+    },
+    {
+      "rule": 4,
+      "file": "src/NzbDrone.Core/HealthCheck/Checks/RootFolderCheck.cs",
+      "why": "`old` occurs 0 times, not once"
+    },
+    {
+      "rule": 6,
+      "file": "src/NzbDrone.Core/Notifications/NotificationFactory.cs",
+      "why": "the edit adds no line"
+    },
+    {
+      "rule": 8,
+      "file": "src/NzbDrone.Core/Housekeeping/Housekeepers/FixFutureNotificationStatusTimes.cs",
+      "why": "23 lines changed; at most 15"
+    }
+  ]
+}

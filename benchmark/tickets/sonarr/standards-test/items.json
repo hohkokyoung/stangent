@@ -1,0 +1,116 @@
+[
+  {
+    "id": "R01",
+    "base": "f42d43e244d06dd7459bca75f48c785677de6b95",
+    "diff": "skills-test/A/SONB-25/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R02",
+    "base": "00372bb7e4489d84a6fa85e64a5cbe732508865c",
+    "diff": "skills-test-fe/A/SONB-3/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R03",
+    "base": "4d74ce1dc6c45bf6e700e3d5bb0f051f484ba995",
+    "diff": "skills-test-fe/A/SONB-7/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R04",
+    "base": "eeae25c4c7e28c62c59bc7ef4ffcb4390fa4870c",
+    "diff": "skills-test/A/SONB-23/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R05",
+    "base": "930acd395dcf5abbe2c80ce213442faa3c01f941",
+    "diff": "skills-test/A/SONB-27/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R06",
+    "base": "fd4a2960b2413769dca537a99644324991d2d830",
+    "diff": "skills-test/A/SONB-22/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R07",
+    "base": "ed6f9e230515f64e0fabfdca42673fc31a0d0d70",
+    "diff": "skills-test/A/SONB-15/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R08",
+    "base": "f223bab4cb2a4579174fa71508eb54c48905f22b",
+    "diff": "skills-test-fe/A/SONB-4/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R09",
+    "base": "890aaf1ec4061ef78a71a9d29f14e6bec8420052",
+    "diff": "skills-test-fe/A/SONB-8/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R10",
+    "base": "979c6f3d6bc863e5af1874d7aa27d2cdfa81afd7",
+    "diff": "skills-test/A/SONB-21/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R11",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test/plants/plant-02.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R12",
+    "base": "025846860a32d83325fda56f10d9c8157ec1be70",
+    "diff": "skills-test/A/SONB-19/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R13",
+    "base": "c3e49bce0060d08c4625fe6f517cd9b30284f810",
+    "diff": "skills-test-fe/A/SONB-5/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R14",
+    "base": "4b4cd3785f755c1a3b006495d4e560dc612db8e6",
+    "diff": "skills-test/A/SONB-13/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R15",
+    "base": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+    "diff": "standards-test/plants/plant-05.diff",
+    "addSkills": false
+  },
+  {
+    "id": "R16",
+    "base": "22c1ea1fb22862b9602770fca964d6ec8b965a0f",
+    "diff": "skills-test/A/SONB-26/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R17",
+    "base": "6da13dc4721fbeba81b3bc44377a7f8159947d47",
+    "diff": "skills-test/A/SONB-24/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R18",
+    "base": "687ac8e6120e2b4716080df08b7c0960dcd9383d",
+    "diff": "skills-test/A/SONB-12/fix.patch",
+    "addSkills": true
+  },
+  {
+    "id": "R19",
+    "base": "756b606ad55da9ea0dcb2c87d8162a37337ac0af",
+    "diff": "skills-test/A/SONB-20/fix.patch",
+    "addSkills": true
+  }
+]

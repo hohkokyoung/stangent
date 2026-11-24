@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs:46",
+      "code": "$\"Failed to resolve the IP Address for the Configured Proxy Host {_configService.ProxyHostname}\");",
+      "rule": "use localized messages plus a wiki anchor when failing",
+      "ruleFile": ".claude/skills/health-checks/SKILL.md",
+      "why": "The failing health check now uses a hardcoded English message and drops both the localized string and the wiki anchor."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5633,
+    "calls": 1,
+    "costUsd": 0.025449,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2619,
+    "outputTokens": 198,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

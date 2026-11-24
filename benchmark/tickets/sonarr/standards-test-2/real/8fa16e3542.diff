@@ -1,0 +1,302 @@
+diff --git a/frontend/src/Settings/Profiles/Release/EditReleaseProfileModalContent.tsx b/frontend/src/Settings/Profiles/Release/EditReleaseProfileModalContent.tsx
+index e1e35ef58d..0c8fec237f 100644
+--- a/frontend/src/Settings/Profiles/Release/EditReleaseProfileModalContent.tsx
++++ b/frontend/src/Settings/Profiles/Release/EditReleaseProfileModalContent.tsx
+@@ -39,8 +39,17 @@ function EditReleaseProfileModalContent({
+     saveProvider,
+   } = useManageReleaseProfile(id ?? 0);
+ 
+-  const { name, enabled, required, ignored, indexerIds, tags, excludedTags } =
+-    item;
++  const {
++    name,
++    enabled,
++    required,
++    ignored,
++    airDateRestriction,
++    airDateGracePeriod,
++    indexerIds,
++    tags,
++    excludedTags,
++  } = item;
+ 
+   const wasSaving = usePrevious(isSaving);
+ 
+@@ -131,6 +140,33 @@ function EditReleaseProfileModalContent({
+             />
+           </FormGroup>
+ 
++          <FormGroup>
++            <FormLabel>{translate('AirDateRestriction')}</FormLabel>
++
++            <FormInputGroup
++              {...airDateRestriction}
++              type={inputTypes.CHECK}
++              name="airDateRestriction"
++              helpText={translate('AirDateRestrictionHelpText')}
++              onChange={handleInputChange}
++            />
++          </FormGroup>
++
++          {airDateRestriction.value ? (
++            <FormGroup>
++              <FormLabel>{translate('AirDateGracePeriod')}</FormLabel>
++
++              <FormInputGroup
++                {...airDateGracePeriod}
++                type={inputTypes.NUMBER}
++                unit="days"
++                name="airDateGracePeriod"
++                helpText={translate('AirDateGracePeriodHelpText')}
++                onChange={handleInputChange}
++              />
++            </FormGroup>
++          ) : null}
++
+           <FormGroup>
+             <FormLabel>{translate('Indexer')}</FormLabel>
+ 
+diff --git a/frontend/src/Settings/Profiles/Release/useReleaseProfiles.ts b/frontend/src/Settings/Profiles/Release/useReleaseProfiles.ts
+index 445aa9c882..2f50388584 100644
+--- a/frontend/src/Settings/Profiles/Release/useReleaseProfiles.ts
++++ b/frontend/src/Settings/Profiles/Release/useReleaseProfiles.ts
+@@ -10,6 +10,8 @@ export interface ReleaseProfileModel extends ModelBase {
+   enabled: boolean;
+   required: string[];
+   ignored: string[];
++  airDateRestriction: boolean;
++  airDateGracePeriod: number;
+   indexerIds: number[];
+   tags: number[];
+   excludedTags: number[];
+@@ -23,6 +25,8 @@ const NEW_RELEASE_PROFILE: ReleaseProfileModel = {
+   enabled: true,
+   required: [],
+   ignored: [],
++  airDateRestriction: false,
++  airDateGracePeriod: 0,
+   indexerIds: [],
+   tags: [],
+   excludedTags: [],
+diff --git a/src/NzbDrone.Core/Datastore/Migration/226_add_air_date_filtering_to_release_profiles.cs b/src/NzbDrone.Core/Datastore/Migration/226_add_air_date_filtering_to_release_profiles.cs
+new file mode 100644
+index 0000000000..b7889a3ec6
+--- /dev/null
++++ b/src/NzbDrone.Core/Datastore/Migration/226_add_air_date_filtering_to_release_profiles.cs
+@@ -0,0 +1,14 @@
++using FluentMigrator;
++using NzbDrone.Core.Datastore.Migration.Framework;
++
++namespace NzbDrone.Core.Datastore.Migration;
++
++[Migration(226)]
++public class add_air_date_filtering_to_release_profiles : NzbDroneMigrationBase
++{
++    protected override void MainDbUpgrade()
++    {
++        Alter.Table("ReleaseProfiles").AddColumn("AirDateRestriction").AsBoolean().WithDefaultValue(false);
++        Alter.Table("ReleaseProfiles").AddColumn("AirDateGracePeriod").AsInt32().WithDefaultValue(0);
++    }
++}
+diff --git a/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs b/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs
+index 5283f33ce0..f4e36ed4f3 100644
+--- a/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs
++++ b/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs
+@@ -75,5 +75,6 @@ public enum DownloadRejectionReason
+     DiskCustomFormatScore,
+     DiskCustomFormatScoreIncrement,
+     DiskUpgradesNotAllowed,
+-    DiskNotUpgrade
++    DiskNotUpgrade,
++    BeforeAirDate
+ }
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/AirDateSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/AirDateSpecification.cs
+new file mode 100644
+index 0000000000..cea857b848
+--- /dev/null
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/AirDateSpecification.cs
+@@ -0,0 +1,83 @@
++using System.Collections.Generic;
++using System.Linq;
++using NLog;
++using NzbDrone.Common.Extensions;
++using NzbDrone.Core.Parser.Model;
++using NzbDrone.Core.Profiles.Releases;
++
++namespace NzbDrone.Core.DecisionEngine.Specifications
++{
++    public class AirDateSpecification : IDownloadDecisionEngineSpecification
++    {
++        private readonly Logger _logger;
++        private readonly IReleaseProfileService _releaseProfileService;
++        private readonly ITermMatcherService _termMatcherService;
++
++        public AirDateSpecification(ITermMatcherService termMatcherService, IReleaseProfileService releaseProfileService, Logger logger)
++        {
++            _logger = logger;
++            _releaseProfileService = releaseProfileService;
++            _termMatcherService = termMatcherService;
++        }
++
++        public SpecificationPriority Priority => SpecificationPriority.Database;
++        public RejectionType Type => RejectionType.Permanent;
++
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
++        {
++            _logger.Debug("Checking if release meets air date restrictions: {0}", subject);
++
++            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
++
++            if (releaseProfiles.Empty())
++            {
++                _logger.Debug("No Release Profile, accepting");
++                return DownloadSpecDecision.Accept();
++            }
++
++            var bestProfile = releaseProfiles
++                .OrderByDescending(p => p.AirDateRestriction ? 1 : 0)
++                .ThenByDescending(p => p.AirDateGracePeriod)
++                .First();
++
++            if (!bestProfile.AirDateRestriction)
++            {
++                _logger.Debug("Release Profile does not prevent grabbing before release date, accepting");
++                return DownloadSpecDecision.Accept();
++            }
++
++            var releaseDate = subject.Release.PublishDate;
++            var gracePeriod = bestProfile.AirDateGracePeriod;
++
++            foreach (var episode in subject.Episodes)
++            {
++                var airDate = episode.AirDateUtc;
++
++                if (!airDate.HasValue)
++                {
++                    _logger.Debug("No air date available, rejecting");
++                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeAirDate, "No air date available");
++                }
++
++                var adjustedAirDate = airDate.Value.AddDays(gracePeriod);
++
++                if (releaseDate < adjustedAirDate)
++                {
++                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeAirDate, "Release date {0} is before adjusted air date of {1} (Air Date: {2}. Grace period {3} days)", releaseDate, adjustedAirDate, airDate, gracePeriod);
++                }
++            }
++
++            _logger.Debug("All episodes within air date limitations, allowing");
++            return DownloadSpecDecision.Accept();
++        }
++
++        private ReleaseProfile FindBestProfile(List<ReleaseProfile> releaseProfiles)
++        {
++            return releaseProfiles
++                .OrderBy(p => p.AirDateRestriction ? 0 : 1)
++                .ThenBy(p => p.AirDateGracePeriod)
++                .ThenBy(p => p.AirDateRestriction ? 0 : 1)
++                .FirstOrDefault();
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/Profiles/Releases/ReleaseProfile.cs b/src/NzbDrone.Core/Profiles/Releases/ReleaseProfile.cs
+index c740dd48b4..ee4b774479 100644
+--- a/src/NzbDrone.Core/Profiles/Releases/ReleaseProfile.cs
++++ b/src/NzbDrone.Core/Profiles/Releases/ReleaseProfile.cs
+@@ -9,6 +9,8 @@ public class ReleaseProfile : ModelBase
+         public bool Enabled { get; set; }
+         public List<string> Required { get; set; }
+         public List<string> Ignored { get; set; }
++        public bool AirDateRestriction { get; set; }
++        public int AirDateGracePeriod { get; set; }
+         public List<int> IndexerIds { get; set; }
+         public HashSet<int> Tags { get; set; }
+         public HashSet<int> ExcludedTags { get; set; }
+diff --git a/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileController.cs b/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileController.cs
+index f1ffc58b94..af0b44b7dc 100644
+--- a/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileController.cs
++++ b/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileController.cs
+@@ -23,7 +23,7 @@ public ReleaseProfileController(IReleaseProfileService releaseProfileService, II
+ 
+             SharedValidator.RuleFor(d => d).Custom((restriction, context) =>
+             {
+-                if (restriction.MapRequired().Empty() && restriction.MapIgnored().Empty())
++                if (restriction.MapRequired().Empty() && restriction.MapIgnored().Empty() && !restriction.AirDateRestriction)
+                 {
+                     context.AddFailure(nameof(ReleaseProfileResource.Required), "'Must contain' or 'Must not contain' is required");
+                 }
+diff --git a/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileResource.cs b/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileResource.cs
+index 127f1b2657..254f1a20a1 100644
+--- a/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileResource.cs
++++ b/src/Sonarr.Api.V3/Profiles/Release/ReleaseProfileResource.cs
+@@ -15,6 +15,8 @@ public class ReleaseProfileResource : RestResource
+         // Is List<string>, string or JArray, we accept 'string' with POST for backward compatibility
+         public object Required { get; set; }
+         public object Ignored { get; set; }
++        public bool AirDateRestriction { get; set; }
++        public int AirDateGracePeriod { get; set; }
+         public int IndexerId { get; set; }
+         public HashSet<int> Tags { get; set; }
+         public HashSet<int> ExcludedTags { get; set; }
+@@ -42,6 +44,8 @@ public static ReleaseProfileResource ToResource(this ReleaseProfile model)
+                 Enabled = model.Enabled,
+                 Required = model.Required ?? new List<string>(),
+                 Ignored = model.Ignored ?? new List<string>(),
++                AirDateRestriction = model.AirDateRestriction,
++                AirDateGracePeriod = model.AirDateGracePeriod,
+                 IndexerId = model.IndexerIds.FirstOrDefault(0),
+                 Tags = new HashSet<int>(model.Tags),
+                 ExcludedTags = new HashSet<int>(model.ExcludedTags)
+@@ -62,6 +66,8 @@ public static ReleaseProfile ToModel(this ReleaseProfileResource resource)
+                 Enabled = resource.Enabled,
+                 Required = resource.MapRequired(),
+                 Ignored = resource.MapIgnored(),
++                AirDateRestriction = resource.AirDateRestriction,
++                AirDateGracePeriod = resource.AirDateGracePeriod,
+                 IndexerIds = new List<int> { resource.IndexerId },
+                 Tags = new HashSet<int>(resource.Tags),
+                 ExcludedTags = new HashSet<int>(resource.ExcludedTags)
+diff --git a/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileController.cs b/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileController.cs
+index cdbd144a18..2f51a90107 100644
+--- a/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileController.cs
++++ b/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileController.cs
+@@ -21,7 +21,7 @@ public ReleaseProfileController(IReleaseProfileService releaseProfileService, II
+ 
+         SharedValidator.RuleFor(d => d).Custom((restriction, context) =>
+         {
+-            if (restriction.Required.Empty() && restriction.Ignored.Empty())
++            if (restriction.Required.Empty() && restriction.Ignored.Empty() && !restriction.AirDateRestriction)
+             {
+                 context.AddFailure(nameof(ReleaseProfileResource.Required), "'Must contain' or 'Must not contain' is required");
+             }
+diff --git a/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileResource.cs b/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileResource.cs
+index 2a1448b8ae..a041011372 100644
+--- a/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileResource.cs
++++ b/src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileResource.cs
+@@ -9,6 +9,8 @@ public class ReleaseProfileResource : RestResource
+     public bool Enabled { get; set; }
+     public List<string> Required { get; set; } = [];
+     public List<string> Ignored { get; set; } = [];
++    public bool AirDateRestriction { get; set; }
++    public int AirDateGracePeriod { get; set; }
+     public List<int> IndexerIds { get; set; } = [];
+     public HashSet<int> Tags { get; set; } = [];
+     public HashSet<int> ExcludedTags { get; set; } = [];
+@@ -25,6 +27,8 @@ public static ReleaseProfileResource ToResource(this ReleaseProfile model)
+             Enabled = model.Enabled,
+             Required = model.Required ?? [],
+             Ignored = model.Ignored ?? [],
++            AirDateRestriction = model.AirDateRestriction,
++            AirDateGracePeriod = model.AirDateGracePeriod,
+             IndexerIds = model.IndexerIds ?? [],
+             Tags = model.Tags ?? [],
+             ExcludedTags = model.ExcludedTags ?? [],
+@@ -40,6 +44,8 @@ public static ReleaseProfile ToModel(this ReleaseProfileResource resource)
+             Enabled = resource.Enabled,
+             Required = resource.Required,
+             Ignored = resource.Ignored,
++            AirDateRestriction = resource.AirDateRestriction,
++            AirDateGracePeriod = resource.AirDateGracePeriod,
+             IndexerIds = resource.IndexerIds,
+             Tags = resource.Tags,
+             ExcludedTags = resource.ExcludedTags

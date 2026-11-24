@@ -1,0 +1,12 @@
+{
+  "set": "learned",
+  "learnedAt": "c885fb81f9fe2395984ded8c0b275f9c675915cc",
+  "setCommit": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+  "files": [
+    ".claude/skills/db-migrations/SKILL.md",
+    ".claude/skills/decision-engine/SKILL.md",
+    ".claude/skills/health-checks/SKILL.md",
+    ".claude/skills/notifications/SKILL.md",
+    ".claude/skills/provider-status/SKILL.md"
+  ]
+}

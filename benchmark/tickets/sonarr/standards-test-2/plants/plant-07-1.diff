@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/Notifications/Join/JoinSettings.cs b/src/NzbDrone.Core/Notifications/Join/JoinSettings.cs
+index 9bc4290145..2d6814adbf 100644
+--- a/src/NzbDrone.Core/Notifications/Join/JoinSettings.cs
++++ b/src/NzbDrone.Core/Notifications/Join/JoinSettings.cs
+@@ -28,7 +28,7 @@ public JoinSettings()
+         [FieldDefinition(1, Label = "NotificationsJoinSettingsDeviceIds", HelpText = "NotificationsJoinSettingsDeviceIdsHelpText", Hidden = HiddenType.HiddenIfNotSet)]
+         public string DeviceIds { get; set; }
+ 
+-        [FieldDefinition(2, Label = "NotificationsJoinSettingsDeviceNames", HelpText = "NotificationsJoinSettingsDeviceNamesHelpText", HelpLink = "https://joaoapps.com/join/api/")]
++        [FieldDefinition(2, Label = "Device Names", HelpText = "Comma separated list of full or partial device names you'd like to send notifications to", HelpLink = "https://joaoapps.com/join/api/")]
+         public string DeviceNames { get; set; }
+ 
+         [FieldDefinition(3, Label = "NotificationsJoinSettingsNotificationPriority", Type = FieldType.Select, SelectOptions = typeof(JoinPriority))]

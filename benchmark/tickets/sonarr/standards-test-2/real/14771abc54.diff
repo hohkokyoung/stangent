@@ -1,0 +1,868 @@
+diff --git a/frontend/src/login.html b/frontend/src/login.html
+index f82d48c48e..3b8170ad18 100644
+--- a/frontend/src/login.html
++++ b/frontend/src/login.html
+@@ -163,6 +163,7 @@
+       }
+ 
+       .button {
++        box-sizing: border-box;
+         display: block;
+         overflow: hidden;
+         margin-top: 20px;
+@@ -190,6 +191,18 @@
+         text-decoration: none;
+       }
+ 
++      .button-default {
++        border-color: var(--defaultBorderColor);
++        background-color: var(--defaultBackgroundColor);
++        color: var(--defaultColor);
++      }
++
++      .button-default:hover {
++        border-color: var(--defaultHoverBorderColor);
++        background-color: var(--defaultHoverBackgroundColor);
++        color: var(--defaultColor);
++      }
++
+       .copy {
+         margin-top: 15px;
+         color: var(--inkMuted);
+@@ -225,6 +238,35 @@
+         color: var(--inkMuted);
+       }
+ 
++      .reset-note {
++        margin-top: 15px;
++        color: var(--textColor);
++        font-size: 13px;
++        line-height: 1.4;
++      }
++
++      .reset-note code {
++        color: var(--accent);
++        white-space: nowrap;
++        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
++        font-size: 12px;
++      }
++
++      .back-to-login {
++        display: block;
++        margin-top: 15px;
++        color: var(--forgotPasswordColor);
++        text-decoration: none;
++        text-align: center;
++        font-size: 13px;
++      }
++
++      .reset-succeeded {
++        margin-top: 20px;
++        color: var(--textColor);
++        font-size: 14px;
++      }
++
+       .login-failed {
+         margin-top: 20px;
+         color: var(--dangerColor);
+@@ -280,7 +322,7 @@
+             <img src="/Content/Images/logo.svg" alt="Image" class="logo" />
+           </div>
+ 
+-          <div class="panel-body">
++          <div id="sign-in-panel" class="panel-body">
+             <div class="sign-in">SIGN IN TO CONTINUE</div>
+ 
+             <form
+@@ -326,9 +368,7 @@
+                   <label for="rememberMe">Remember Me</label>
+                 </span>
+ 
+-                <a
+-                  href="https://wiki.servarr.com/sonarr/faq#help-i-have-locked-myself-out"
+-                  class="forgot-password"
++                <a href="login?resetPassword=true" class="forgot-password"
+                   >Forgot your password?</a
+                 >
+               </div>
+@@ -337,6 +377,10 @@
+               <div id="login-failed" class="login-failed hidden">
+                 Incorrect Username or Password
+               </div>
++
++              <div id="password-reset" class="reset-succeeded hidden">
++                Your password has been reset, sign in with your new password.
++              </div>
+             </form>
+ 
+             <div class="oidc-only">
+@@ -354,6 +398,104 @@
+               </div>
+             </div>
+           </div>
++
++          <div id="reset-request-panel" class="panel-body hidden">
++            <div class="sign-in">RESET YOUR PASSWORD</div>
++
++            <form role="form" method="POST" action="reset-password/request">
++              <div class="reset-note">
++                Sonarr will write a single-use reset token to its log file. Copy
++                it from the <code>Auth-ResetRequested</code> line in the latest
++                log.
++              </div>
++
++              <button type="submit" class="button">Write a reset token to the log</button>
++            </form>
++
++            <a
++              href="login?resetPassword=true&amp;tokenSent=true"
++              class="button button-default"
++              >I already have a reset token</a
++            >
++
++            <a href="login" class="back-to-login">Back to sign in</a>
++          </div>
++
++          <div id="reset-panel" class="panel-body hidden">
++            <div class="sign-in">RESET YOUR PASSWORD</div>
++
++            <form role="form" method="POST" action="reset-password">
++              <div class="reset-note">
++                Enter the token from the <code>Auth-ResetRequested</code> line in
++                the log. It's valid for 15 minutes and can only be used once.
++                If you set <code>SONARR__AUTH__RESETTOKEN</code>, enter its value
++                instead.
++              </div>
++
++              <div class="form-group">
++                <input
++                  type="text"
++                  name="token"
++                  class="form-input"
++                  placeholder="Reset token"
++                  autocomplete="off"
++                  autocapitalize="false"
++                  required
++                  autofocus="true"
++                />
++              </div>
++
++              <div class="form-group">
++                <input
++                  type="text"
++                  name="username"
++                  class="form-input"
++                  placeholder="Username"
++                  autocomplete="off"
++                  autocapitalize="false"
++                  required
++                />
++              </div>
++
++              <div class="form-group">
++                <input
++                  type="password"
++                  name="password"
++                  class="form-input"
++                  placeholder="New password"
++                  required
++                />
++              </div>
++
++              <div class="form-group">
++                <input
++                  type="password"
++                  name="passwordConfirmation"
++                  class="form-input"
++                  placeholder="Confirm new password"
++                  required
++                />
++              </div>
++
++              <button type="submit" class="button">Reset password</button>
++
++              <div id="reset-failed" class="login-failed hidden">
++                Invalid or expired reset token
++              </div>
++
++              <div id="reset-invalid" class="login-failed hidden">
++                Username and password are required, and the passwords must match
++              </div>
++
++              <div id="token-unavailable" class="reset-note hidden">
++                A new reset token wasn't written to the log. One may already be
++                active, so check the log first. Restarting Sonarr clears it and
++                lets you request another.
++              </div>
++            </form>
++
++            <a href="login" class="back-to-login">Back to sign in</a>
++          </div>
+         </div>
+ 
+         <div id="copy" class="copy hidden">
+@@ -375,6 +517,32 @@
+ 
+     var searchParams = new URLSearchParams(window.location.search);
+ 
++    if (searchParams.get('resetPassword') === 'true') {
++      document.getElementById('sign-in-panel').classList.add('hidden');
++
++      if (searchParams.get('tokenSent') === 'true') {
++        document.getElementById('reset-panel').classList.remove('hidden');
++
++        if (searchParams.get('resetFailed') === 'true') {
++          document.getElementById('reset-failed').classList.remove('hidden');
++        }
++
++        if (searchParams.get('resetInvalid') === 'true') {
++          document.getElementById('reset-invalid').classList.remove('hidden');
++        }
++
++        if (searchParams.get('tokenUnavailable') === 'true') {
++          document.getElementById('token-unavailable').classList.remove('hidden');
++        }
++      } else {
++        document.getElementById('reset-request-panel').classList.remove('hidden');
++      }
++    }
++
++    if (searchParams.get('passwordReset') === 'true') {
++      document.getElementById('password-reset').classList.remove('hidden');
++    }
++
+     if (searchParams.get('loginFailed') === 'true') {
+       var loginFailedDiv = document.getElementById('login-failed');
+       var lockoutUntil = parseInt(searchParams.get('lockoutUntil'), 10);
+diff --git a/src/NzbDrone.Common/Options/AuthOptions.cs b/src/NzbDrone.Common/Options/AuthOptions.cs
+index aaab075565..cba9f49334 100644
+--- a/src/NzbDrone.Common/Options/AuthOptions.cs
++++ b/src/NzbDrone.Common/Options/AuthOptions.cs
+@@ -3,6 +3,9 @@ namespace NzbDrone.Common.Options;
+ public class AuthOptions
+ {
+     public string ApiKey { get; set; }
++    public string InitialUsername { get; set; }
++    public string InitialPassword { get; set; }
++    public string ResetToken { get; set; }
+     public bool? Enabled { get; set; }
+     public string Method { get; set; }
+     public string Required { get; set; }
+diff --git a/src/NzbDrone.Common/SecretGenerator.cs b/src/NzbDrone.Common/SecretGenerator.cs
+new file mode 100644
+index 0000000000..c78aaee75c
+--- /dev/null
++++ b/src/NzbDrone.Common/SecretGenerator.cs
+@@ -0,0 +1,14 @@
++using System.Security.Cryptography;
++
++namespace NzbDrone.Common
++{
++    public static class SecretGenerator
++    {
++        private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
++
++        public static string Generate(int length)
++        {
++            return RandomNumberGenerator.GetString(Alphabet, length);
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/Authentication/InitialUserService.cs b/src/NzbDrone.Core/Authentication/InitialUserService.cs
+new file mode 100644
+index 0000000000..b94b74fb50
+--- /dev/null
++++ b/src/NzbDrone.Core/Authentication/InitialUserService.cs
+@@ -0,0 +1,124 @@
++using System;
++using System.Linq;
++using System.Xml.Linq;
++using Microsoft.Extensions.Options;
++using NLog;
++using NzbDrone.Common;
++using NzbDrone.Common.Disk;
++using NzbDrone.Common.EnvironmentInfo;
++using NzbDrone.Common.Extensions;
++using NzbDrone.Common.Options;
++using NzbDrone.Core.Configuration;
++using NzbDrone.Core.Lifecycle;
++using NzbDrone.Core.Messaging.Events;
++
++namespace NzbDrone.Core.Authentication
++{
++    public class InitialUserService : IHandle<ApplicationStartedEvent>
++    {
++        private const string DefaultUsername = "sonarr";
++        private const int GeneratedPasswordLength = 20;
++
++        private readonly IUserService _userService;
++        private readonly IConfigFileProvider _configFileProvider;
++        private readonly IAppFolderInfo _appFolderInfo;
++        private readonly IDiskProvider _diskProvider;
++        private readonly AuthOptions _authOptions;
++        private readonly Logger _logger;
++
++        private static readonly Logger _authLogger = LogManager.GetLogger("Auth");
++
++        public InitialUserService(IUserService userService,
++                                  IConfigFileProvider configFileProvider,
++                                  IAppFolderInfo appFolderInfo,
++                                  IDiskProvider diskProvider,
++                                  IOptions<AuthOptions> authOptions,
++                                  Logger logger)
++        {
++            _userService = userService;
++            _configFileProvider = configFileProvider;
++            _appFolderInfo = appFolderInfo;
++            _diskProvider = diskProvider;
++            _authOptions = authOptions.Value;
++            _logger = logger;
++        }
++
++        public void Handle(ApplicationStartedEvent message)
++        {
++            try
++            {
++                CreateInitialUser();
++            }
++            catch (Exception ex)
++            {
++                _logger.Error(ex, "Failed to create the initial user, sign in will not be possible until a user is created");
++            }
++        }
++
++        private void CreateInitialUser()
++        {
++            if (_userService.FindUser() != null)
++            {
++                return;
++            }
++
++            if (MigrateFromConfigFile())
++            {
++                return;
++            }
++
++            if (_configFileProvider.AuthenticationMethod != AuthenticationType.Forms)
++            {
++                return;
++            }
++
++            var username = _authOptions.InitialUsername.IsNullOrWhiteSpace() ? DefaultUsername : _authOptions.InitialUsername;
++            var password = _authOptions.InitialPassword;
++            var isGenerated = password.IsNullOrWhiteSpace();
++
++            if (isGenerated)
++            {
++                password = SecretGenerator.Generate(GeneratedPasswordLength);
++            }
++
++            _userService.Add(username, password);
++
++            if (isGenerated)
++            {
++                _authLogger.Warn("Authentication is enabled and no user existed, created '{0}' with the password: {1}", username, password);
++                _authLogger.Warn("Change this password from Settings: General once you have signed in.");
++            }
++            else
++            {
++                _logger.Info("Authentication is enabled and no user existed, created '{0}' with the configured password", username);
++            }
++        }
++
++        private bool MigrateFromConfigFile()
++        {
++            var configFile = _appFolderInfo.GetConfigPath();
++
++            if (!_diskProvider.FileExists(configFile))
++            {
++                return false;
++            }
++
++            var xDoc = XDocument.Load(configFile);
++            var config = xDoc.Descendants("Config").Single();
++            var usernameElement = config.Descendants("Username").FirstOrDefault();
++            var passwordElement = config.Descendants("Password").FirstOrDefault();
++
++            var username = usernameElement?.Value;
++            var password = passwordElement?.Value;
++
++            if (username.IsNullOrWhiteSpace() || password.IsNullOrWhiteSpace())
++            {
++                return false;
++            }
++
++            _userService.Add(username, password);
++
++            return true;
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/Authentication/UserService.cs b/src/NzbDrone.Core/Authentication/UserService.cs
+index 03bf6b7b5b..1b556322f1 100644
+--- a/src/NzbDrone.Core/Authentication/UserService.cs
++++ b/src/NzbDrone.Core/Authentication/UserService.cs
+@@ -1,13 +1,7 @@
+ using System;
+-using System.Linq;
+ using System.Security.Cryptography;
+-using System.Xml.Linq;
+ using Microsoft.AspNetCore.Cryptography.KeyDerivation;
+-using NzbDrone.Common.Disk;
+-using NzbDrone.Common.EnvironmentInfo;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.Lifecycle;
+-using NzbDrone.Core.Messaging.Events;
+ 
+ namespace NzbDrone.Core.Authentication
+ {
+@@ -21,21 +15,17 @@ public interface IUserService
+         User FindUser(Guid identifier);
+     }
+ 
+-    public class UserService : IUserService, IHandle<ApplicationStartedEvent>
++    public class UserService : IUserService
+     {
+         private const int ITERATIONS = 220000;
+         private const int SALT_SIZE = 128 / 8;
+         private const int NUMBER_OF_BYTES = 256 / 8;
+ 
+         private readonly IUserRepository _repo;
+-        private readonly IAppFolderInfo _appFolderInfo;
+-        private readonly IDiskProvider _diskProvider;
+ 
+-        public UserService(IUserRepository repo, IAppFolderInfo appFolderInfo, IDiskProvider diskProvider)
++        public UserService(IUserRepository repo)
+         {
+             _repo = repo;
+-            _appFolderInfo = appFolderInfo;
+-            _diskProvider = diskProvider;
+         }
+ 
+         public User Add(string username, string password)
+@@ -166,35 +156,5 @@ private bool VerifyHashedPassword(User user, string password)
+ 
+             return user.Password == hashedPassword;
+         }
+-
+-        public void Handle(ApplicationStartedEvent message)
+-        {
+-            if (_repo.All().Any())
+-            {
+-                return;
+-            }
+-
+-            var configFile = _appFolderInfo.GetConfigPath();
+-
+-            if (!_diskProvider.FileExists(configFile))
+-            {
+-                return;
+-            }
+-
+-            var xDoc = XDocument.Load(configFile);
+-            var config = xDoc.Descendants("Config").Single();
+-            var usernameElement = config.Descendants("Username").FirstOrDefault();
+-            var passwordElement = config.Descendants("Password").FirstOrDefault();
+-
+-            if (usernameElement == null || passwordElement == null)
+-            {
+-                return;
+-            }
+-
+-            var username = usernameElement.Value;
+-            var password = passwordElement.Value;
+-
+-            Add(username, password);
+-        }
+     }
+ }
+diff --git a/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs b/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+index ad723192bd..56dd3136ac 100644
+--- a/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
++++ b/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+@@ -222,15 +222,21 @@ public AuthenticationType AuthenticationMethod
+                 if (enabled)
+                 {
+                     SetValue("AuthenticationMethod", AuthenticationType.Forms);
++
+                     return AuthenticationType.Forms;
+                 }
+ 
+-                var value = Enum.TryParse<AuthenticationType>(_authOptions.Method, out var enumValue)
+-                    ? enumValue
+-                    : GetValueEnum("AuthenticationMethod", AuthenticationType.None);
++                if (Enum.TryParse<AuthenticationType>(_authOptions.Method, out var enumValue))
++                {
++#pragma warning disable CS0618 // Type or member is obsolete
++                    return enumValue == AuthenticationType.Basic ? AuthenticationType.Forms : enumValue;
++#pragma warning restore CS0618 // Type or member is obsolete
++                }
++
++                var value = GetValueEnum("AuthenticationMethod", AuthenticationType.Forms);
+ 
+ #pragma warning disable CS0618 // Type or member is obsolete
+-                if (value == AuthenticationType.Basic)
++                if (value is AuthenticationType.Basic or AuthenticationType.None)
+ #pragma warning restore CS0618 // Type or member is obsolete
+                 {
+                     SetValue("AuthenticationMethod", AuthenticationType.Forms);
+diff --git a/src/NzbDrone.Core/HealthCheck/Checks/PasswordResetTokenCheck.cs b/src/NzbDrone.Core/HealthCheck/Checks/PasswordResetTokenCheck.cs
+new file mode 100644
+index 0000000000..ccf29bf1ab
+--- /dev/null
++++ b/src/NzbDrone.Core/HealthCheck/Checks/PasswordResetTokenCheck.cs
+@@ -0,0 +1,47 @@
++using System.Collections.Generic;
++using Microsoft.Extensions.Options;
++using NzbDrone.Common.Extensions;
++using NzbDrone.Common.Options;
++using NzbDrone.Core.Lifecycle;
++using NzbDrone.Core.Localization;
++
++namespace NzbDrone.Core.HealthCheck.Checks
++{
++    [CheckOn(typeof(ApplicationStartedEvent))]
++    public class PasswordResetTokenCheck : HealthCheckBase
++    {
++        private const int MinimumLength = 20;
++
++        private readonly AuthOptions _authOptions;
++
++        public PasswordResetTokenCheck(IOptions<AuthOptions> authOptions, ILocalizationService localizationService)
++            : base(localizationService)
++        {
++            _authOptions = authOptions.Value;
++        }
++
++        public override HealthCheck Check()
++        {
++            if (_authOptions.ResetToken.IsNullOrWhiteSpace())
++            {
++                return new HealthCheck(GetType());
++            }
++
++            if (_authOptions.ResetToken.Length < MinimumLength)
++            {
++                return new HealthCheck(GetType(),
++                    HealthCheckResult.Warning,
++                    HealthCheckReason.PasswordResetTokenConfigured,
++                    _localizationService.GetLocalizedString("PasswordResetTokenTooShortHealthCheckMessage",
++                        new Dictionary<string, object> { { "length", MinimumLength } }),
++                    "#password-reset-token");
++            }
++
++            return new HealthCheck(GetType(),
++                HealthCheckResult.Notice,
++                HealthCheckReason.PasswordResetTokenConfigured,
++                _localizationService.GetLocalizedString("PasswordResetTokenConfiguredHealthCheckMessage"),
++                "#password-reset-token");
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/HealthCheck/HealthCheck.cs b/src/NzbDrone.Core/HealthCheck/HealthCheck.cs
+index 866ecdf7b7..b020286649 100644
+--- a/src/NzbDrone.Core/HealthCheck/HealthCheck.cs
++++ b/src/NzbDrone.Core/HealthCheck/HealthCheck.cs
+@@ -90,6 +90,7 @@ public enum HealthCheckReason
+         OidcDiscoveryFailed,
+         OidcNotConfigured,
+         Package,
++        PasswordResetTokenConfigured,
+         ProxyBadRequest,
+         ProxyFailed,
+         ProxyResolveIp,
+diff --git a/src/NzbDrone.Test.Common/NzbDroneRunner.cs b/src/NzbDrone.Test.Common/NzbDroneRunner.cs
+index 66223a456d..f0c1d04f23 100644
+--- a/src/NzbDrone.Test.Common/NzbDroneRunner.cs
++++ b/src/NzbDrone.Test.Common/NzbDroneRunner.cs
+@@ -21,6 +21,7 @@ public class NzbDroneRunner
+         private readonly IProcessProvider _processProvider;
+         private readonly IRestClient _restClient;
+         private Process _nzbDroneProcess;
++        private bool _enableAuth;
+ 
+         public string AppData { get; private set; }
+         public string ApiKey { get; private set; }
+@@ -38,6 +39,7 @@ public NzbDroneRunner(Logger logger, PostgresOptions postgresOptions, int port =
+ 
+         public void Start(bool enableAuth = false)
+         {
++            _enableAuth = enableAuth;
+             AppData = Path.Combine(TestContext.CurrentContext.TestDirectory, "_intg_" + TestBase.GetUID());
+             Directory.CreateDirectory(AppData);
+ 
+@@ -137,6 +139,11 @@ public void KillAll()
+         private void Start(string outputSonarrConsoleExe)
+         {
+             StringDictionary envVars = new();
++            if (!_enableAuth)
++            {
++                envVars.Add("Sonarr__Auth__Method", "None");
++            }
++
+             if (PostgresOptions?.Host != null)
+             {
+                 envVars.Add("Sonarr__Postgres__Host", PostgresOptions.Host);
+diff --git a/src/NzbDrone.Test.Common/TestBase.cs b/src/NzbDrone.Test.Common/TestBase.cs
+index e13c0aff71..4f161a768b 100644
+--- a/src/NzbDrone.Test.Common/TestBase.cs
++++ b/src/NzbDrone.Test.Common/TestBase.cs
+@@ -70,7 +70,7 @@ protected int RandomNumber
+             }
+         }
+ 
+-        private string VirtualPath
++        protected string VirtualPath
+         {
+             get
+             {
+diff --git a/src/Sonarr.Http/Authentication/AuthenticationController.cs b/src/Sonarr.Http/Authentication/AuthenticationController.cs
+index 5869acc890..e85d8d2878 100644
+--- a/src/Sonarr.Http/Authentication/AuthenticationController.cs
++++ b/src/Sonarr.Http/Authentication/AuthenticationController.cs
+@@ -111,6 +111,39 @@ public async Task<Results<RedirectHttpResult, UnauthorizedHttpResult>> Login([Fr
+             return TypedResults.Redirect(GetRedirectUrl(returnUrl));
+         }
+ 
++        [HttpPost("reset-password/request")]
++        [ProducesResponseType(StatusCodes.Status302Found)]
++        public RedirectHttpResult RequestPasswordReset()
++        {
++            var token = _authService.RequestPasswordReset(HttpContext.Request);
++
++            if (token == null)
++            {
++                return TypedResults.Redirect("~/login?resetPassword=true&tokenSent=true&tokenUnavailable=true");
++            }
++
++            return TypedResults.Redirect("~/login?resetPassword=true&tokenSent=true");
++        }
++
++        [HttpPost("reset-password")]
++        [ProducesResponseType(StatusCodes.Status302Found)]
++        public RedirectHttpResult ResetPassword([FromForm] ResetPasswordResource resource)
++        {
++            if (resource.Username.IsNullOrWhiteSpace() ||
++                resource.Password.IsNullOrWhiteSpace() ||
++                resource.Password != resource.PasswordConfirmation)
++            {
++                return TypedResults.Redirect("~/login?resetPassword=true&tokenSent=true&resetInvalid=true");
++            }
++
++            if (!_authService.ResetPassword(HttpContext.Request, resource.Token, resource.Username, resource.Password))
++            {
++                return TypedResults.Redirect("~/login?resetPassword=true&tokenSent=true&resetFailed=true");
++            }
++
++            return TypedResults.Redirect("~/login?passwordReset=true");
++        }
++
+         [HttpGet("logout")]
+         [ProducesResponseType(StatusCodes.Status302Found)]
+         public async Task<Results<RedirectHttpResult, EmptyHttpResult>> Logout()
+diff --git a/src/Sonarr.Http/Authentication/AuthenticationService.cs b/src/Sonarr.Http/Authentication/AuthenticationService.cs
+index de8922382a..ed12c36b58 100644
+--- a/src/Sonarr.Http/Authentication/AuthenticationService.cs
++++ b/src/Sonarr.Http/Authentication/AuthenticationService.cs
+@@ -1,7 +1,14 @@
+ using System;
++using System.Security.Cryptography;
++using System.Text;
+ using Microsoft.AspNetCore.Http;
++using Microsoft.Extensions.Options;
+ using NLog;
++using NzbDrone.Common;
+ using NzbDrone.Common.Cache;
++using NzbDrone.Common.EnvironmentInfo;
++using NzbDrone.Common.Extensions;
++using NzbDrone.Common.Options;
+ using NzbDrone.Core.Authentication;
+ using NzbDrone.Core.Configuration;
+ using Sonarr.Http.Extensions;
+@@ -14,23 +21,37 @@ public interface IAuthenticationService
+         User Login(HttpRequest request, string username, string password);
+         DateTime? GetLockoutEndTime(HttpRequest request);
+         void Logout(HttpContext context);
++        string RequestPasswordReset(HttpRequest request);
++        bool ResetPassword(HttpRequest request, string token, string username, string password);
+     }
+ 
+     public class AuthenticationService : IAuthenticationService
+     {
+         private const int MaxFailedAttempts = 5;
++        private const int ResetTokenLength = 20;
++        private const int MinimumConfiguredResetTokenLength = 20;
++        private const string ResetTokenKey = "passwordResetToken";
++
+         private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(5);
++        private static readonly TimeSpan ResetTokenLifetime = TimeSpan.FromMinutes(15);
++        private static readonly TimeSpan ResetRequestThrottle = TimeSpan.FromMinutes(1);
+ 
+         private static readonly Logger _authLogger = LogManager.GetLogger("Auth");
+         private readonly IConfigFileProvider _configFileProvider;
+         private readonly IUserService _userService;
+         private readonly ICached<FailedLoginAttempts> _failedAttempts;
++        private readonly ICached<string> _resetToken;
++        private readonly ICached<string> _resetRequests;
++        private string _configuredResetTokenHash;
+ 
+-        public AuthenticationService(IConfigFileProvider configFileProvider, IUserService userService, ICacheManager cacheManager)
++        public AuthenticationService(IConfigFileProvider configFileProvider, IUserService userService, ICacheManager cacheManager, IOptions<AuthOptions> authOptions)
+         {
+             _configFileProvider = configFileProvider;
+             _userService = userService;
+             _failedAttempts = cacheManager.GetCache<FailedLoginAttempts>(GetType(), "failedLoginAttempts");
++            _resetToken = cacheManager.GetCache<string>(GetType(), "passwordResetToken");
++            _resetRequests = cacheManager.GetCache<string>(GetType(), "passwordResetRequests");
++            _configuredResetTokenHash = GetConfiguredResetTokenHash(authOptions.Value.ResetToken);
+         }
+ 
+         public User Login(HttpRequest request, string username, string password)
+@@ -88,6 +109,131 @@ public void Logout(HttpContext context)
+             }
+         }
+ 
++        public string RequestPasswordReset(HttpRequest request)
++        {
++            if (_configFileProvider.EffectiveAuthenticationMethod() != AuthenticationType.Forms)
++            {
++                return null;
++            }
++
++            _resetRequests.ClearExpired();
++
++            var remoteIP = request.GetRemoteIP();
++
++            if (_resetRequests.Find(remoteIP) != null)
++            {
++                _authLogger.Debug("Auth-ResetThrottled ip {0}", remoteIP);
++
++                return null;
++            }
++
++            _resetRequests.Set(remoteIP, remoteIP, ResetRequestThrottle);
++
++            if (_resetToken.Find(ResetTokenKey) != null)
++            {
++                _authLogger.Info("Auth-ResetTokenActive ip {0} a password reset token has already been issued, restart {1} to issue another", remoteIP, BuildInfo.AppName);
++
++                return null;
++            }
++
++            var token = SecretGenerator.Generate(ResetTokenLength);
++
++            _resetToken.Set(ResetTokenKey, HashToken(token), ResetTokenLifetime);
++
++            _authLogger.Warn("Auth-ResetRequested ip {0} token: {1} valid for {2} minutes", remoteIP, token, ResetTokenLifetime.TotalMinutes);
++
++            return token;
++        }
++
++        public bool ResetPassword(HttpRequest request, string token, string username, string password)
++        {
++            if (_configFileProvider.EffectiveAuthenticationMethod() != AuthenticationType.Forms)
++            {
++                return false;
++            }
++
++            var remoteIP = request.GetRemoteIP();
++
++            if (IsLockedOut(remoteIP))
++            {
++                LogLockout(remoteIP, username);
++
++                return false;
++            }
++
++            if (username.IsNullOrWhiteSpace())
++            {
++                RecordFailedAttempt(remoteIP, username);
++
++                return false;
++            }
++
++            var expected = _resetToken.Find(ResetTokenKey);
++            var isMatchingToken = expected != null && IsMatchingToken(expected, token);
++            var isMatchingConfiguredToken = _configuredResetTokenHash != null && IsMatchingToken(_configuredResetTokenHash, token);
++
++            if (!isMatchingToken && !isMatchingConfiguredToken)
++            {
++                RecordFailedAttempt(remoteIP, username);
++
++                return false;
++            }
++
++            if (isMatchingToken)
++            {
++                _resetToken.Remove(ResetTokenKey);
++            }
++
++            if (isMatchingConfiguredToken)
++            {
++                _configuredResetTokenHash = null;
++
++                _authLogger.Info("Auth-ResetTokenDisabled ip {0} the configured password reset token has been used and is now disabled, remove the SONARR__AUTH__RESETTOKEN environment variable", remoteIP);
++            }
++
++            _userService.Upsert(username, password);
++
++            _failedAttempts.Remove(remoteIP);
++
++            _authLogger.Warn("Auth-PasswordReset ip {0} username '{1}'", remoteIP, username);
++
++            return true;
++        }
++
++        private static string GetConfiguredResetTokenHash(string configuredResetToken)
++        {
++            if (configuredResetToken.IsNullOrWhiteSpace())
++            {
++                return null;
++            }
++
++            if (configuredResetToken.Length < MinimumConfiguredResetTokenLength)
++            {
++                _authLogger.Error("Configured password reset token is shorter than {0} characters and will be ignored", MinimumConfiguredResetTokenLength);
++
++                return null;
++            }
++
++            return HashToken(configuredResetToken);
++        }
++
++        private static string HashToken(string token)
++        {
++            return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
++        }
++
++        private static bool IsMatchingToken(string expectedHash, string token)
++        {
++            if (token.IsNullOrWhiteSpace())
++            {
++                return false;
++            }
++
++            return CryptographicOperations.FixedTimeEquals(
++                Encoding.UTF8.GetBytes(expectedHash),
++                Encoding.UTF8.GetBytes(HashToken(token)));
++        }
++
+         private bool IsLockedOut(string remoteIP)
+         {
+             _failedAttempts.ClearExpired();
+diff --git a/src/Sonarr.Http/Authentication/ResetPasswordResource.cs b/src/Sonarr.Http/Authentication/ResetPasswordResource.cs
+new file mode 100644
+index 0000000000..35e912de26
+--- /dev/null
++++ b/src/Sonarr.Http/Authentication/ResetPasswordResource.cs
+@@ -0,0 +1,10 @@
++namespace Sonarr.Http.Authentication
++{
++    public class ResetPasswordResource
++    {
++        public string Token { get; set; }
++        public string Username { get; set; }
++        public string Password { get; set; }
++        public string PasswordConfirmation { get; set; }
++    }
++}

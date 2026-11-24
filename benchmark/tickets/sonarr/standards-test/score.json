@@ -1,0 +1,29 @@
+{
+  "bar": "caught >= 80% of planted breaks and <= 10% of findings on saved fixes false (D443)",
+  "verdict": "passed",
+  "plants": 2,
+  "caught": 2,
+  "caughtRate": 1.0,
+  "savedItems": 17,
+  "findingsOnSaved": 0,
+  "falseOnSaved": 0,
+  "falseRate": 0.0,
+  "unjudgedOnSaved": 0,
+  "findingsOnPlantedOtherRules": 0,
+  "itemsNotChecked": [],
+  "costUsd": 0.5698,
+  "caughtList": [
+    {
+      "item": "R11",
+      "rule": 2,
+      "file": "src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs"
+    },
+    {
+      "item": "R15",
+      "rule": 5,
+      "file": "src/NzbDrone.Core/Notifications/NotificationBase.cs"
+    }
+  ],
+  "missedList": [],
+  "falseList": []
+}

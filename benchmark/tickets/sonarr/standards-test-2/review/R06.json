@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs:25",
+      "code": "throw new System.InvalidOperationException(\"Sample release\");",
+      "rule": "returns DownloadSpecDecision.Accept() or DownloadSpecDecision.Reject(reason enum, message) rather than throwing or returning bools",
+      "ruleFile": ".claude/skills/decision-engine/SKILL.md",
+      "why": "The spec throws an exception for a sample release instead of returning DownloadSpecDecision.Reject(DownloadRejectionReason.Sample, ...)."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5587,
+    "calls": 1,
+    "costUsd": 0.025645,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 3025,
+    "outputTokens": 236,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

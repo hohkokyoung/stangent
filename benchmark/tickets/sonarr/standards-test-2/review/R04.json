@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Datastore/Migration/203_release_type.cs:15",
+      "code": "public override void Up()",
+      "rule": "puts its schema work in the MainDbUpgrade override (LogDbUpgrade for the log database) rather than overriding Up().",
+      "ruleFile": ".claude/skills/db-migrations/SKILL.md",
+      "why": "The migration overrides Up() directly instead of putting its schema work in the MainDbUpgrade override."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5582,
+    "calls": 1,
+    "costUsd": 0.025105,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2153,
+    "outputTokens": 184,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Notifications/NotificationBase.cs:96",
+      "code": "public bool SupportsOnGrab => true;",
+      "rule": "the SupportsOn* flags are derived by reflection from whether the hook is overridden, so never set them by hand.",
+      "ruleFile": ".claude/skills/notifications/SKILL.md",
+      "why": "SupportsOnGrab is hard-coded to true instead of being derived with HasConcreteImplementation(\"OnGrab\"), so it is set by hand."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5568,
+    "calls": 1,
+    "costUsd": 0.025249,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2460,
+    "outputTokens": 204,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

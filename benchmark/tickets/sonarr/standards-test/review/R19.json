@@ -1,0 +1,22 @@
+{
+  "dropped": [],
+  "findings": [],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5555,
+    "calls": 1,
+    "costUsd": 0.023687,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2210,
+    "outputTokens": 53,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Datastore/Migration/220_enable_season_pack_seeding_goal.cs:12",
+      "code": "[Migration(229)]",
+      "rule": "carries a [Migration(n)] attribute with the next unused version number",
+      "ruleFile": ".claude/skills/db-migrations/SKILL.md",
+      "why": "The attribute uses version 229, but the latest existing migration is 218 and the file is named 220, so 229 is neither the next unused number nor the file's own number."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 30891,
+    "cacheWriteTokens": 8964,
+    "calls": 1,
+    "costUsd": 0.046346,
+    "inputTokens": 6,
+    "model": "claude-sonnet-5-5",
+    "ms": 6918,
+    "outputTokens": 430,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

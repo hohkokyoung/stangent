@@ -1,0 +1,22 @@
+diff --git a/src/NzbDrone.Core/HealthCheck/Checks/DownloadClientRootFolderCheck.cs b/src/NzbDrone.Core/HealthCheck/Checks/DownloadClientRootFolderCheck.cs
+index c11f8bc130..77d2fc9d51 100644
+--- a/src/NzbDrone.Core/HealthCheck/Checks/DownloadClientRootFolderCheck.cs
++++ b/src/NzbDrone.Core/HealthCheck/Checks/DownloadClientRootFolderCheck.cs
+@@ -48,7 +48,7 @@ public override HealthCheck Check()
+                 try
+                 {
+                     var status = client.GetStatus();
+-                    var folders = status.OutputRootFolders.Where(folder => rootFolders.Any(r => r.Path.PathEquals(folder.FullPath)));
++                    var folders = rootFolders.Where(r => status.OutputRootFolders.Any(folder => r.Path.PathEquals(folder.FullPath) || r.Path.IsParentPath(folder.FullPath)));
+ 
+                     foreach (var folder in folders)
+                     {
+@@ -57,7 +57,7 @@ public override HealthCheck Check()
+                             _localizationService.GetLocalizedString("DownloadClientRootFolderHealthCheckMessage", new Dictionary<string, object>
+                             {
+                                 { "downloadClientName", client.Definition.Name },
+-                                { "rootFolderPath", folder.FullPath }
++                                { "rootFolderPath", folder.Path }
+                             }),
+                             "#downloads-in-root-folder");
+                     }

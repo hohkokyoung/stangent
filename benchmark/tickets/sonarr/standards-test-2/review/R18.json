@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Notifications/Join/Join.cs:20",
+      "code": "public new bool SupportsOnHealthRestored => true;",
+      "rule": "the SupportsOn* flags are derived by reflection from whether the hook is overridden, so never set them by hand.",
+      "ruleFile": ".claude/skills/notifications/SKILL.md",
+      "why": "The line hand-sets a SupportsOn* flag by hiding the base property with `new` instead of letting reflection derive it from an overridden hook."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5536,
+    "calls": 1,
+    "costUsd": 0.025091,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 3342,
+    "outputTokens": 201,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

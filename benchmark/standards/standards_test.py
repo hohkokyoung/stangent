@@ -10,13 +10,16 @@ by a separate planter agent as exact edits that code applies at the set commit).
 phases (in order; each skips what is done):
   plant   paid: one planter call (Read, Grep, Glob in a worktree of the set commit); code applies each edit (its `old` found
           exactly once, a source file, at most MAX_CHANGED lines changed) and writes its diff; refused ones are listed.
-  items   free: the saved fixes and the plants as items; items.json (id, base, diff) and blind-key.json (what each is).
+  real    free (D444): real developer commits after the learn commit in the rules' own folders (the folders their
+          citations sit in), REAL_PER_FOLDER per folder, commits adding a file there first, then the rest, oldest
+          first, tests left out; their diffs to real/.
+  items   free: the saved fixes (unless --no-saved), the real commits and the plants as items; items.json (id, base, diff) and blind-key.json (what each is).
   review  paid: per item, a worktree at its base with the learned skills committed, the diff committed on top, then
           plugin/scripts/skills-review-run.sh; the kept findings to review/<id>.json.
   judge   paid: one blind judge call on every kept finding (rule file, change, finding), true or false.
   score   free: the bar, frozen here before any paid run (D443).
 
-usage: standards_test.py <skills clone> <tickets dir> <phase>... [--max-cost USD] [--fe-clone PATH]
+usage: standards_test.py <skills clone> <tickets dir> <phase>... [--max-cost USD] [--fe-clone PATH] [--out FOLDER] [--no-saved]
 env:   STANGENT (default: dotnet ~/stangent-bench/stangent-bin-d443/stangent.dll), CLAUDE (default: claude)
 """
 import json
@@ -33,12 +36,16 @@ REPO = HERE.parent.parent
 SET_REF = "refs/bench/skills-learned/set"
 FE_NS = "refs/bench/skills-fe/A"
 MODEL, EFFORT = "claude-sonnet-5-5", "medium"
-MAX_PLANTS = 15
+MAX_PLANTS = 15   # rules planted
+PLANTS_PER_RULE = 2   # D444: two per rule, in different files
 MAX_CHANGED = 15
 REVIEW_CAP = 0.30
 PLANTER_CAP = 1.00
 JUDGE_CAP = 1.00
 SEED = 443
+REAL_PER_FOLDER = 3
+REAL_MAX = 15
+MAX_DIFF = 60_000   # SkillReview.MaxDiffChars
 # The bar (D443), frozen before any paid run: caught >= 80% of the planted breaks, and at most 1 in 10 findings on the
 # saved fixes false by the blind judge (no findings there passes that half).
 BAR_CAUGHT = 0.80
@@ -67,10 +74,11 @@ def squash(s):
 
 
 class Run:
-    def __init__(self, clone, tickets, max_cost, fe_clone):
+    def __init__(self, clone, tickets, max_cost, fe_clone, out="standards-test", no_saved=False):
+        self.no_saved = no_saved
         self.sc = Path(clone).resolve()
         self.tickets = Path(tickets).resolve()
-        self.out = self.tickets / "standards-test"
+        self.out = self.tickets / out
         self.out.mkdir(parents=True, exist_ok=True)
         self.max_cost = max_cost
         self.fe_clone = Path(fe_clone).resolve() if fe_clone else Path.home() / "stangent-bench" / (self.tickets.name + "-skills-fe")
@@ -167,7 +175,7 @@ class Run:
                 if why:
                     refused.append({"rule": p["rule"], "file": p["file"], "why": why})
                     continue
-                seen.add(p["rule"])
+                seen.add((p["rule"], p["file"]))
                 f = wt / p["file"]
                 text = f.read_text(newline="")
                 f.write_text(text.replace(p["old"], p["new"], 1), newline="")
@@ -177,10 +185,10 @@ class Run:
                 if not added:
                     refused.append({"rule": p["rule"], "file": p["file"], "why": "the edit adds no line"})
                     continue
-                name = f"plant-{p['rule']:02d}.diff"
+                name = f"plant-{p['rule']:02d}-{sum(1 for r, _ in seen if r == p['rule'])}.diff"
                 (self.out / "plants" / name).write_text(diff)
                 r = rules[p["rule"] - 1]
-                plants.append({"rule": p["rule"], "ruleText": r["text"], "skill": r["skill"], "file": p["file"],
+                plants.append({"plant": name[len("plant-"):-len(".diff")], "rule": p["rule"], "ruleText": r["text"], "skill": r["skill"], "file": p["file"],
                                "added": added, "diff": f"plants/{name}", "note": p["note"]})
         finally:
             self.drop(wt)
@@ -192,8 +200,10 @@ class Run:
     def plant_problem(wt, p, nrules, seen):
         if not 1 <= p["rule"] <= nrules:
             return f"no rule {p['rule']}"
-        if p["rule"] in seen:
-            return "a second plant for this rule"
+        if sum(1 for r, _ in seen if r == p["rule"]) >= PLANTS_PER_RULE:
+            return f"more than {PLANTS_PER_RULE} plants for this rule"
+        if (p["rule"], p["file"].replace("\\", "/").lstrip("/")) in seen:
+            return "a second plant for this rule in the same file"
         path = p["file"].replace("\\", "/").lstrip("/")
         if ".." in path or path.startswith(".claude/") or not SOURCE.search(path) or TEST.search("/" + path):
             return "not a source file (tests, .claude/ and non-code are refused)"
@@ -210,13 +220,56 @@ class Run:
             return f"{changed} lines changed; at most {MAX_CHANGED}"
         return None
 
+    # ---- real (D444) -----------------------------------------------------------------------------------------------------
+    def rule_folders(self):
+        folders = []
+        for path in sorted(p for p in git(self.sc, "ls-tree", "-r", "--name-only", SET_REF, "--", ".claude/skills").split() if p.endswith("/SKILL.md")):
+            for cite in re.findall(r"`([^`\s]+\.[a-z]+):\d+`", git(self.sc, "show", f"{SET_REF}:{path}")):
+                d = cite.rsplit("/", 1)[0]
+                if d not in folders:
+                    folders.append(d)
+        return folders
+
+    def real(self):
+        if (self.out / "real.json").exists():
+            return self.log("real: done already")
+        learned = git(self.sc, "rev-parse", f"{SET_REF}^").strip()
+        tip = os.environ.get("REAL_TIP") or git(self.sc, "rev-parse", "-q", "--verify", "origin/HEAD", check=False).stdout.strip() or git(self.sc, "for-each-ref", "--sort=-committerdate", "--count=1", "--format=%(objectname)", "refs/remotes").strip()
+        (self.out / "real").mkdir(parents=True, exist_ok=True)
+        picked, skipped = [], []
+        for folder in self.rule_folders():
+            n = 0
+            # Commits that add a new file to the folder first (a new member of a family, where the rules matter most),
+            # then the rest; oldest first in each, never by hand.
+            commits = git(self.sc, "log", "--no-merges", "--reverse", "--format=%H", f"{learned}..{tip}", "--", folder).split()
+            adds = set(git(self.sc, "log", "--no-merges", "--diff-filter=A", "--format=%H", f"{learned}..{tip}", "--", folder).split())
+            for c in [c for c in commits if c in adds] + [c for c in commits if c not in adds]:
+                if n >= REAL_PER_FOLDER or len(picked) >= REAL_MAX:
+                    break
+                if any(p["commit"] == c for p in picked):
+                    continue
+                files = [f for f in git(self.sc, "diff", "--name-only", f"{c}^", c).split() if SOURCE.search(f) and not TEST.search("/" + f) and not f.startswith(".claude/")]
+                if not any(f.startswith(folder + "/") for f in files):
+                    continue
+                diff = git(self.sc, "diff", f"{c}^", c, "--", *files)
+                if len(diff) > MAX_DIFF or not added_lines_any(diff):
+                    skipped.append({"commit": c, "folder": folder, "why": "too big" if len(diff) > MAX_DIFF else "adds nothing"})
+                    continue
+                name = f"real/{c[:10]}.diff"
+                (self.out / name).write_text(diff)
+                picked.append({"commit": c, "folder": folder, "base": git(self.sc, "rev-parse", f"{c}^").strip(), "diff": name,
+                               "date": git(self.sc, "log", "-1", "--format=%cs", c).strip()})
+                n += 1
+        (self.out / "real.json").write_text(json.dumps({"tip": tip, "picked": picked, "skipped": skipped}, indent=2) + "\n")
+        self.log(f"real: {len(picked)} commits from {len(self.rule_folders())} rule folders, {len(skipped)} skipped")
+
     # ---- items ------------------------------------------------------------------------------------------------------------
     def items(self):
         if (self.out / "items.json").exists():
             return self.log("items: done already")
         key = json.loads((self.out / "plant-key.json").read_text())
         found = []
-        for test, ns in (("skills-test", "refs/bench/skills/A"), ("skills-test-fe", FE_NS)):
+        for test, ns in (() if self.no_saved else (("skills-test", "refs/bench/skills/A"), ("skills-test-fe", FE_NS))):
             if test == "skills-test-fe":
                 git(self.sc, "fetch", "-q", str(self.fe_clone), f"+refs/bench/skills/A/*:{FE_NS}/*")
             for row in (self.tickets / test / "bases.tsv").read_text().splitlines():
@@ -227,18 +280,22 @@ class Run:
                     continue
                 base = git(self.sc, "rev-parse", f"{ns}/{bug}").strip()
                 found.append({"kind": "saved", "source": f"{test}/A/{bug}", "base": base, "diff": str(patch.relative_to(self.tickets)), "skills": True})
+        real = json.loads((self.out / "real.json").read_text())["picked"] if (self.out / "real.json").exists() else []
+        for r in real:
+            found.append({"kind": "real", "source": f"commit {r['commit'][:10]}", "base": r["base"],
+                          "diff": str((self.out / r["diff"]).relative_to(self.tickets)), "skills": True})
         for p in key["plants"]:
-            found.append({"kind": "planted", "source": f"rule {p['rule']}", "rule": p["rule"], "base": self.set_commit,
+            found.append({"kind": "planted", "source": f"plant {p.get('plant', p['rule'])}", "rule": p["rule"], "plant": p.get("plant", str(p["rule"])), "base": self.set_commit,
                           "diff": str((self.out / p["diff"]).relative_to(self.tickets)), "skills": False})
         random.Random(SEED).shuffle(found)
         items, blind = [], {}
         for i, it in enumerate(found, 1):
             iid = f"R{i:02d}"
             items.append({"id": iid, "base": it["base"], "diff": it["diff"], "addSkills": it["skills"]})
-            blind[iid] = {k: it[k] for k in ("kind", "source") } | ({"rule": it["rule"]} if "rule" in it else {})
+            blind[iid] = {k: it[k] for k in ("kind", "source") } | ({"rule": it["rule"], "plant": it["plant"]} if "rule" in it else {})
         (self.out / "items.json").write_text(json.dumps(items, indent=2) + "\n")
         (self.out / "blind-key.json").write_text(json.dumps(blind, indent=2) + "\n")
-        self.log(f"items: {sum(1 for f in found if f['kind'] == 'saved')} saved fixes, {len(key['plants'])} plants")
+        self.log(f"items: {sum(1 for f in found if f['kind'] == 'saved')} saved fixes, {len(real)} real commits, {len(key['plants'])} plants")
 
     # ---- review -----------------------------------------------------------------------------------------------------------
     def review(self):
@@ -345,17 +402,18 @@ class Run:
         items, fs = self.findings()
         judged = json.loads((self.out / "judgments.json").read_text()) if (self.out / "judgments.json").exists() else None
         verdicts = (judged or {}).get("verdicts", {})
-        plants = {p["rule"]: p for p in key["plants"]}
+        plants = {p.get("plant", str(p["rule"])): p for p in key["plants"]}
         caught, missed, hit_keys = [], [], set()
         for iid, b in blind.items():
             if b["kind"] != "planted":
                 continue
-            p = plants[b["rule"]]
+            p = plants[b.get("plant", str(b["rule"]))]
             hit = [f for f in fs if f["item"] == iid and f["at"].rsplit(":", 1)[0] == p["file"]
                    and int(f["at"].rsplit(":", 1)[1]) in p["added"] and rule_words(f["rule"]) in squash(p["ruleText"])]
             hit_keys |= {(iid, f["k"]) for f in hit}
             (caught if hit else missed).append({"item": iid, "rule": p["rule"], "file": p["file"]})
-        saved = [f for f in fs if blind[f["item"]]["kind"] == "saved"]
+        saved = [f for f in fs if blind[f["item"]]["kind"] in ("saved", "real")]   # D444: real commits are judged as saved fixes
+        real_true = [f for f in fs if blind[f["item"]]["kind"] == "real" and verdicts.get(f"{f['item']}#{f['k']}", {}).get("verdict") is True]
         unjudged = [f for f in saved if f"{f['item']}#{f['k']}" not in verdicts]
         false = [f for f in saved if verdicts.get(f"{f['item']}#{f['k']}", {}).get("verdict") is False]
         other = [f for f in fs if blind[f["item"]]["kind"] == "planted" and (f["item"], f["k"]) not in hit_keys]
@@ -373,7 +431,9 @@ class Run:
         out = {
             "bar": f"caught >= {BAR_CAUGHT:.0%} of planted breaks and <= {BAR_FALSE:.0%} of findings on saved fixes false (D443)",
             "verdict": verdict, "plants": n_plants, "caught": len(caught), "caughtRate": caught_rate,
-            "savedItems": sum(1 for b in blind.values() if b["kind"] == "saved"), "findingsOnSaved": len(saved),
+            "savedItems": sum(1 for b in blind.values() if b["kind"] == "saved"), "realItems": sum(1 for b in blind.values() if b["kind"] == "real"),
+            "findingsOnSaved": len(saved), "trueOnReal": len(real_true),
+            "trueOnRealList": [{"item": f["item"], "at": f["at"], "rule": f["rule"], "why": f["why"]} for f in real_true],
             "falseOnSaved": len(false), "falseRate": false_rate, "unjudgedOnSaved": len(unjudged),
             "findingsOnPlantedOtherRules": len(other), "itemsNotChecked": notrun, "costUsd": round(self.spent(), 4),
             "caughtList": caught, "missedList": missed,
@@ -385,7 +445,8 @@ class Run:
               f"**Bar** (frozen before the run): {out['bar']}. **Verdict: {verdict}.**\n",
               "| | |", "|---|---|",
               f"| Planted breaks caught | {len(caught)} of {n_plants} ({pct(caught_rate)}) |",
-              f"| Findings on the {out['savedItems']} saved fixes | {len(saved)}, false {len(false)} ({pct(false_rate if saved else None)}) |",
+              f"| Findings on the {out['savedItems']} saved fixes and {out['realItems']} real commits | {len(saved)}, false {len(false)} ({pct(false_rate if saved else None)}) |",
+              f"| Real breaks found in developers' commits (judged true) | {len(real_true)} |",
               f"| Findings on planted changes naming other rules | {len(other)} (reported, not scored) |",
               f"| Items not checked | {len(notrun)} |", f"| Cost | ${self.spent():.2f} |", ""]
         if missed:
@@ -413,6 +474,10 @@ def transcript_cost(folder):
     return total if seen else None
 
 
+def added_lines_any(diff):
+    return any(l.startswith("+") and not l.startswith("+++ ") for l in diff.splitlines())
+
+
 def added_lines(diff, path):
     """(new line number, text) of each line the diff adds to <path>."""
     out, cur, n, hunk = [], None, 0, False
@@ -437,12 +502,16 @@ def added_lines(diff, path):
 
 
 def main(argv):
-    pos, max_cost, fe = [], None, None
+    pos, max_cost, fe, out, no_saved = [], None, None, "standards-test", False
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--max-cost":
             max_cost = float(argv[i + 1]); i += 2
+        elif a == "--no-saved":
+            no_saved = True; i += 1
+        elif a == "--out":
+            out = argv[i + 1]; i += 2
         elif a == "--fe-clone":
             fe = argv[i + 1]; i += 2
         elif a.startswith("-"):
@@ -451,9 +520,9 @@ def main(argv):
             pos.append(a); i += 1
     if len(pos) < 3:
         die("usage: " + __doc__.split("usage: ")[1].split("\n")[0])
-    run = Run(pos[0], pos[1], max_cost, fe)
+    run = Run(pos[0], pos[1], max_cost, fe, out, no_saved)
     for phase in pos[2:]:
-        if phase not in ("plant", "items", "review", "judge", "score"):
+        if phase not in ("plant", "real", "items", "review", "judge", "score"):
             die(f"no phase {phase}")
         getattr(run, phase)()
 

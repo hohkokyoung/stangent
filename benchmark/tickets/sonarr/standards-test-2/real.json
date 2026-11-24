@@ -1,0 +1,122 @@
+{
+  "tip": "465b5192ac",
+  "picked": [
+    {
+      "commit": "7d77500667b70a44d85984b585f58392efd0490d",
+      "folder": "src/NzbDrone.Core/Datastore/Migration",
+      "base": "ec73a1339632c1c41137ccf2c5bea0a4a7d8de58",
+      "diff": "real/7d77500667.diff",
+      "date": "2025-01-10"
+    },
+    {
+      "commit": "094df7130150ebf08a78a7c682bb6c32934a6703",
+      "folder": "src/NzbDrone.Core/Datastore/Migration",
+      "base": "31e02bdeada8c85d67a75b69e57d3e7ea46989c6",
+      "diff": "real/094df71301.diff",
+      "date": "2025-02-18"
+    },
+    {
+      "commit": "bd20ebfad7f016ef0449b436c8b51c2761eeaef5",
+      "folder": "src/NzbDrone.Core/Datastore/Migration",
+      "base": "71553ad67b6089f673915f3275dcb459caef5c28",
+      "diff": "real/bd20ebfad7.diff",
+      "date": "2025-08-10"
+    },
+    {
+      "commit": "3796c9e30f6d8dec28a7587fcbe9cf530ebb26d7",
+      "folder": "src/NzbDrone.Core/Datastore/Migration/Framework",
+      "base": "f2f4edad0c1e360c279d5652ae90f0ef0fa7cda5",
+      "diff": "real/3796c9e30f.diff",
+      "date": "2025-09-27"
+    },
+    {
+      "commit": "bef298635765108dca8c8160724c1e1488ce8cb0",
+      "folder": "src/NzbDrone.Core/Datastore/Migration/Framework",
+      "base": "6f287cb1deae1523c3d6686b8eef7cdcd08e6d52",
+      "diff": "real/bef2986357.diff",
+      "date": "2025-12-12"
+    },
+    {
+      "commit": "5f846ab51e12f2ec58a617cb85ebfb81995be278",
+      "folder": "src/NzbDrone.Core/Datastore/Migration/Framework",
+      "base": "bef298635765108dca8c8160724c1e1488ce8cb0",
+      "diff": "real/5f846ab51e.diff",
+      "date": "2025-12-12"
+    },
+    {
+      "commit": "da29de4cfe369aec89df43ec04c70148c45bf9b3",
+      "folder": "src/NzbDrone.Core/DecisionEngine/Specifications",
+      "base": "83b2c9e97a05416a5ae7bf1c5fb2066a604d2b13",
+      "diff": "real/da29de4cfe.diff",
+      "date": "2025-03-24"
+    },
+    {
+      "commit": "8fa16e35425eefe705af951d57c27e8db4d64803",
+      "folder": "src/NzbDrone.Core/DecisionEngine/Specifications",
+      "base": "93713c3827bf14b340b0ab51de97bc261fbbd2fa",
+      "diff": "real/8fa16e3542.diff",
+      "date": "2026-02-16"
+    },
+    {
+      "commit": "3c8268c428688cc703af76b648c9b3385858274f",
+      "folder": "src/NzbDrone.Core/DecisionEngine/Specifications",
+      "base": "c589c4f85e49d9d30c48e778e9ea08e692544730",
+      "diff": "real/3c8268c428.diff",
+      "date": "2025-01-10"
+    },
+    {
+      "commit": "1579a8bb7f89803d0850369f3ff7980d6edaf31d",
+      "folder": "src/NzbDrone.Core/HealthCheck/Checks",
+      "base": "f089df054fc2d60af1491626a833b3397ff6a986",
+      "diff": "real/1579a8bb7f.diff",
+      "date": "2026-08-25"
+    },
+    {
+      "commit": "14771abc54ab66859568b1b34ca43cb4849dff24",
+      "folder": "src/NzbDrone.Core/HealthCheck/Checks",
+      "base": "178b034505935065f81f941aa1509a9dfa1c8cdf",
+      "diff": "real/14771abc54.diff",
+      "date": "2026-10-08"
+    },
+    {
+      "commit": "bb0ad312f18d80d395ce4cbed5748a8d596320d9",
+      "folder": "src/NzbDrone.Core/HealthCheck/Checks",
+      "base": "413d6b996b6e0359ee2dd085ddd010c30d9ab778",
+      "diff": "real/bb0ad312f1.diff",
+      "date": "2025-02-11"
+    },
+    {
+      "commit": "6f451b2206c89e73af43d7a331e5d1ebad533c46",
+      "folder": "src/NzbDrone.Core/Notifications",
+      "base": "3cb6f866cc91c0a6948ddbb79d5b93eb00074235",
+      "diff": "real/6f451b2206.diff",
+      "date": "2025-03-15"
+    },
+    {
+      "commit": "1fea0b3d1085aae8380dc84bae35b66b97236803",
+      "folder": "src/NzbDrone.Core/Notifications",
+      "base": "3c8268c428688cc703af76b648c9b3385858274f",
+      "diff": "real/1fea0b3d10.diff",
+      "date": "2025-01-10"
+    },
+    {
+      "commit": "b99e06acc0a3ecae2857d9225b35424c82c67a2b",
+      "folder": "src/NzbDrone.Core/Notifications",
+      "base": "5d16169e52359a5ac5ff5fd1a098d75bc1926f4d",
+      "diff": "real/b99e06acc0.diff",
+      "date": "2025-02-18"
+    }
+  ],
+  "skipped": [
+    {
+      "commit": "572bdc979c1717a91e21d1c9a816371428392bfc",
+      "folder": "src/NzbDrone.Core/Datastore/Migration",
+      "why": "too big"
+    },
+    {
+      "commit": "9f0cb9284b887eca4748381f8339932430a3c157",
+      "folder": "src/NzbDrone.Core/HealthCheck/Checks",
+      "why": "too big"
+    }
+  ]
+}

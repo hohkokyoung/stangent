@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Download/DownloadClientStatusService.cs:22",
+      "code": "protected override TimeSpan CalculateBackOffPeriod(DownloadClientStatus status)",
+      "rule": "each provider type (indexer, import list, download client, notification) gets a thin subclass, so a fix to shared behaviour goes in the base",
+      "ruleFile": ".claude/skills/provider-status/SKILL.md",
+      "why": "The override copies the base class's CalculateBackOffPeriod line for line, which adds shared back-off behaviour to the per-provider subclass instead of keeping it thin and leaving that logic in ProviderStatusServiceBase."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 25788,
+    "cacheWriteTokens": 6597,
+    "calls": 1,
+    "costUsd": 0.038778,
+    "inputTokens": 6,
+    "model": "claude-sonnet-5-5",
+    "ms": 7675,
+    "outputTokens": 722,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

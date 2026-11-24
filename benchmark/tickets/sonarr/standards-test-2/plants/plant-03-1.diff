@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs
+index 5a22882a55..a66254683d 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs
+@@ -22,7 +22,7 @@ public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaB
+             if (subject.Release.Title.ToLower().Contains("sample") && subject.Release.Size < 70.Megabytes())
+             {
+                 _logger.Debug("Sample release, rejecting.");
+-                return DownloadSpecDecision.Reject(DownloadRejectionReason.Sample, "Sample");
++                throw new System.InvalidOperationException("Sample release");
+             }
+ 
+             return DownloadSpecDecision.Accept();

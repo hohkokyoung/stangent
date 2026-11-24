@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs b/src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs
+index 0c6075f01f..2077b47ce2 100644
+--- a/src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs
++++ b/src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs
+@@ -49,7 +49,7 @@ public NtfySettings()
+         [FieldDefinition(4, Label = "Priority", Type = FieldType.Select, SelectOptions = typeof(NtfyPriority))]
+         public int Priority { get; set; }
+ 
+-        [FieldDefinition(5, Label = "NotificationsNtfySettingsTopics", HelpText = "NotificationsNtfySettingsTopicsHelpText", Type = FieldType.Tag)]
++        [FieldDefinition(5, Label = "Topics", HelpText = "List of Topics to send notifications to", Type = FieldType.Tag)]
+         public IEnumerable<string> Topics { get; set; }
+ 
+         [FieldDefinition(6, Label = "NotificationsNtfySettingsTagsEmojis", Type = FieldType.Tag, HelpText = "NotificationsNtfySettingsTagsEmojisHelpText", HelpLink = "https://ntfy.sh/docs/emojis/")]

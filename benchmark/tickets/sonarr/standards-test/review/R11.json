@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs:11",
+      "code": "Alter.Table(\"Notifications\").AddColumn(\"OnImportComplete\").AsBoolean().Nullable();",
+      "rule": "New columns are added with a default value (WithDefaultValue) so existing rows stay valid",
+      "ruleFile": ".claude/skills/db-migrations/SKILL.md",
+      "why": "The new column is added as Nullable() instead of with WithDefaultValue(false), so existing rows get NULL rather than a default value."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5556,
+    "calls": 1,
+    "costUsd": 0.025441,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2411,
+    "outputTokens": 228,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

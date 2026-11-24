@@ -1,0 +1,134 @@
+{
+  "R01": {
+    "kind": "planted",
+    "source": "plant 01-2",
+    "rule": 1,
+    "plant": "01-2"
+  },
+  "R02": {
+    "kind": "real",
+    "source": "commit da29de4cfe"
+  },
+  "R03": {
+    "kind": "planted",
+    "source": "plant 07-2",
+    "rule": 7,
+    "plant": "07-2"
+  },
+  "R04": {
+    "kind": "planted",
+    "source": "plant 01-1",
+    "rule": 1,
+    "plant": "01-1"
+  },
+  "R05": {
+    "kind": "real",
+    "source": "commit 6f451b2206"
+  },
+  "R06": {
+    "kind": "planted",
+    "source": "plant 03-1",
+    "rule": 3,
+    "plant": "03-1"
+  },
+  "R07": {
+    "kind": "real",
+    "source": "commit bd20ebfad7"
+  },
+  "R08": {
+    "kind": "real",
+    "source": "commit b99e06acc0"
+  },
+  "R09": {
+    "kind": "real",
+    "source": "commit 094df71301"
+  },
+  "R10": {
+    "kind": "planted",
+    "source": "plant 05-2",
+    "rule": 5,
+    "plant": "05-2"
+  },
+  "R11": {
+    "kind": "planted",
+    "source": "plant 02-1",
+    "rule": 2,
+    "plant": "02-1"
+  },
+  "R12": {
+    "kind": "real",
+    "source": "commit 1fea0b3d10"
+  },
+  "R13": {
+    "kind": "planted",
+    "source": "plant 03-2",
+    "rule": 3,
+    "plant": "03-2"
+  },
+  "R14": {
+    "kind": "real",
+    "source": "commit bb0ad312f1"
+  },
+  "R15": {
+    "kind": "real",
+    "source": "commit 5f846ab51e"
+  },
+  "R16": {
+    "kind": "planted",
+    "source": "plant 08-1",
+    "rule": 8,
+    "plant": "08-1"
+  },
+  "R17": {
+    "kind": "real",
+    "source": "commit 8fa16e3542"
+  },
+  "R18": {
+    "kind": "planted",
+    "source": "plant 05-1",
+    "rule": 5,
+    "plant": "05-1"
+  },
+  "R19": {
+    "kind": "real",
+    "source": "commit 3796c9e30f"
+  },
+  "R20": {
+    "kind": "real",
+    "source": "commit 1579a8bb7f"
+  },
+  "R21": {
+    "kind": "real",
+    "source": "commit 14771abc54"
+  },
+  "R22": {
+    "kind": "real",
+    "source": "commit 3c8268c428"
+  },
+  "R23": {
+    "kind": "planted",
+    "source": "plant 06-2",
+    "rule": 6,
+    "plant": "06-2"
+  },
+  "R24": {
+    "kind": "planted",
+    "source": "plant 04-1",
+    "rule": 4,
+    "plant": "04-1"
+  },
+  "R25": {
+    "kind": "real",
+    "source": "commit 7d77500667"
+  },
+  "R26": {
+    "kind": "real",
+    "source": "commit bef2986357"
+  },
+  "R27": {
+    "kind": "planted",
+    "source": "plant 07-1",
+    "rule": 7,
+    "plant": "07-1"
+  }
+}

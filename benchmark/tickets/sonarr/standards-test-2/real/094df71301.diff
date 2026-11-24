@@ -1,0 +1,284 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/218_telegram_link_preview.cs b/src/NzbDrone.Core/Datastore/Migration/218_telegram_link_preview.cs
+new file mode 100644
+index 0000000000..4f3572b5f9
+--- /dev/null
++++ b/src/NzbDrone.Core/Datastore/Migration/218_telegram_link_preview.cs
+@@ -0,0 +1,59 @@
++using System.Collections.Generic;
++using System.Data;
++using System.Linq;
++using Dapper;
++using FluentMigrator;
++using Newtonsoft.Json.Linq;
++using NzbDrone.Common.Serializer;
++using NzbDrone.Core.Datastore.Migration.Framework;
++
++namespace NzbDrone.Core.Datastore.Migration
++{
++    [Migration(218)]
++    public class telegram_link_preview : NzbDroneMigrationBase
++    {
++        protected override void MainDbUpgrade()
++        {
++            Execute.WithConnection(ChangeEncryption);
++        }
++
++        private void ChangeEncryption(IDbConnection conn, IDbTransaction tran)
++        {
++            var updated = new List<object>();
++            using (var cmd = conn.CreateCommand())
++            {
++                cmd.Transaction = tran;
++                cmd.CommandText = "SELECT \"Id\", \"Settings\" FROM \"Notifications\" WHERE \"Implementation\" = 'Telegram'";
++
++                using (var reader = cmd.ExecuteReader())
++                {
++                    while (reader.Read())
++                    {
++                        var id = reader.GetInt32(0);
++                        var settings = Json.Deserialize<JObject>(reader.GetString(1));
++
++                        var metadataLinks = settings["metadataLinks"] as JArray;
++
++                        if (metadataLinks == null)
++                        {
++                            settings["linkPreview"] = -1;
++                        }
++                        else
++                        {
++                            settings["linkPreview"] = metadataLinks.FirstOrDefault(l => l.Value<int?>() != 1) ?? -1;
++                        }
++
++                        updated.Add(new
++                        {
++                            Settings = settings.ToJson(),
++                            Id = id
++                        });
++                    }
++                }
++            }
++
++            var updateSql = "UPDATE \"Notifications\" SET \"Settings\" = @Settings WHERE \"Id\" = @Id";
++            conn.Execute(updateSql, updated, transaction: tran);
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/MetadataLinkType.cs b/src/NzbDrone.Core/Notifications/Telegram/MetadataLinkType.cs
+new file mode 100644
+index 0000000000..6c10bf80af
+--- /dev/null
++++ b/src/NzbDrone.Core/Notifications/Telegram/MetadataLinkType.cs
+@@ -0,0 +1,25 @@
++using NzbDrone.Core.Annotations;
++
++namespace NzbDrone.Core.Notifications.Telegram
++{
++    // Maintain the same values as MetadataLinkType
++
++    public enum MetadataLinkPreviewType
++    {
++        [FieldOption(Label = "None")]
++        None = -1,
++
++        [FieldOption(Label = "IMDb")]
++        Imdb = 0,
++
++        // No preview data is supported for TheTVDB at this time
++        // [FieldOption(Label = "TVDb")]
++        // Tvdb = 1,
++
++        [FieldOption(Label = "TVMaze")]
++        Tvmaze = 2,
++
++        [FieldOption(Label = "Trakt")]
++        Trakt = 3
++    }
++}
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/Telegram.cs b/src/NzbDrone.Core/Notifications/Telegram/Telegram.cs
+index b06328a362..17d429f2b3 100644
+--- a/src/NzbDrone.Core/Notifications/Telegram/Telegram.cs
++++ b/src/NzbDrone.Core/Notifications/Telegram/Telegram.cs
+@@ -133,22 +133,22 @@ private List<TelegramLink> GetLinks(Series series)
+ 
+                 if (linkType == MetadataLinkType.Imdb && series.ImdbId.IsNotNullOrWhiteSpace())
+                 {
+-                    links.Add(new TelegramLink("IMDb", $"https://www.imdb.com/title/{series.ImdbId}"));
++                    links.Add(new TelegramLink(MetadataLinkType.Imdb, "IMDb", $"https://www.imdb.com/title/{series.ImdbId}"));
+                 }
+ 
+                 if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
+                 {
+-                    links.Add(new TelegramLink("TVDb", $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}"));
++                    links.Add(new TelegramLink(MetadataLinkType.Tvdb, "TVDb", $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}"));
+                 }
+ 
+                 if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)
+                 {
+-                    links.Add(new TelegramLink("Trakt", $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show"));
++                    links.Add(new TelegramLink(MetadataLinkType.Trakt, "Trakt", $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show"));
+                 }
+ 
+                 if (linkType == MetadataLinkType.Tvmaze && series.TvMazeId > 0)
+                 {
+-                    links.Add(new TelegramLink("TVMaze", $"http://www.tvmaze.com/shows/{series.TvMazeId}/_"));
++                    links.Add(new TelegramLink(MetadataLinkType.Tvmaze, "TVMaze", $"http://www.tvmaze.com/shows/{series.TvMazeId}/_"));
+                 }
+             }
+ 
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/TelegramLink.cs b/src/NzbDrone.Core/Notifications/Telegram/TelegramLink.cs
+index ac131b483b..00cfd026ed 100644
+--- a/src/NzbDrone.Core/Notifications/Telegram/TelegramLink.cs
++++ b/src/NzbDrone.Core/Notifications/Telegram/TelegramLink.cs
+@@ -2,11 +2,13 @@ namespace NzbDrone.Core.Notifications.Telegram
+ {
+     public class TelegramLink
+     {
++        public MetadataLinkType? Type { get; set; }
+         public string Label { get; set; }
+         public string Link { get; set; }
+ 
+-        public TelegramLink(string label, string link)
++        public TelegramLink(MetadataLinkType? type, string label, string link)
+         {
++            Type = type;
+             Label = label;
+             Link = link;
+         }
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/TelegramLinkPreviewOptions.cs b/src/NzbDrone.Core/Notifications/Telegram/TelegramLinkPreviewOptions.cs
+new file mode 100644
+index 0000000000..45b4211072
+--- /dev/null
++++ b/src/NzbDrone.Core/Notifications/Telegram/TelegramLinkPreviewOptions.cs
+@@ -0,0 +1,20 @@
++using System.Collections.Generic;
++using System.Linq;
++using Newtonsoft.Json;
++
++namespace NzbDrone.Core.Notifications.Telegram;
++
++public class TelegramLinkPreviewOptions
++{
++    [JsonProperty("is_disabled")]
++    public bool IsDisabled { get; set; }
++
++    [JsonProperty("url")]
++    public string Url { get; set; }
++
++    public TelegramLinkPreviewOptions(List<TelegramLink> links, TelegramSettings settings)
++    {
++        IsDisabled = (MetadataLinkPreviewType)settings.LinkPreview == MetadataLinkPreviewType.None;
++        Url = links.FirstOrDefault(l => l.Type.HasValue && (int)l.Type.Value == settings.LinkPreview)?.Link;
++    }
++}
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/TelegramPayload.cs b/src/NzbDrone.Core/Notifications/Telegram/TelegramPayload.cs
+new file mode 100644
+index 0000000000..bde320dd9a
+--- /dev/null
++++ b/src/NzbDrone.Core/Notifications/Telegram/TelegramPayload.cs
+@@ -0,0 +1,22 @@
++using Newtonsoft.Json;
++
++namespace NzbDrone.Core.Notifications.Telegram;
++
++public class TelegramPayload
++{
++    [JsonProperty("chat_id")]
++    public string ChatId { get; set; }
++
++    [JsonProperty("parse_mode")]
++    public string ParseMode = "HTML";
++    public string Text { get; set; }
++
++    [JsonProperty("disable_notification")]
++    public bool DisableNotification { get; set; }
++
++    [JsonProperty("message_thread_id")]
++    public int? MessageThreadId { get; set; }
++
++    [JsonProperty("link_preview_options")]
++    public TelegramLinkPreviewOptions LinkPreviewOptions { get; set; }
++}
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/TelegramProxy.cs b/src/NzbDrone.Core/Notifications/Telegram/TelegramProxy.cs
+index bd657e3317..c830509924 100644
+--- a/src/NzbDrone.Core/Notifications/Telegram/TelegramProxy.cs
++++ b/src/NzbDrone.Core/Notifications/Telegram/TelegramProxy.cs
+@@ -50,13 +50,22 @@ public void SendNotification(string title, string message, List<TelegramLink> li
+             var requestBuilder = new HttpRequestBuilder(URL).Resource("bot{token}/sendmessage").Post();
+ 
+             var request = requestBuilder.SetSegment("token", settings.BotToken)
+-                                        .AddFormParameter("chat_id", settings.ChatId)
+-                                        .AddFormParameter("parse_mode", "HTML")
+-                                        .AddFormParameter("text", text)
+-                                        .AddFormParameter("disable_notification", settings.SendSilently)
+-                                        .AddFormParameter("message_thread_id", settings.TopicId)
++                                        .Accept(HttpAccept.Json)
+                                         .Build();
+ 
++            request.Headers.ContentType = "application/json";
++
++            var payload = new TelegramPayload
++            {
++                ChatId = settings.ChatId,
++                Text = text.ToString(),
++                DisableNotification = settings.SendSilently,
++                MessageThreadId = settings.TopicId,
++                LinkPreviewOptions = new TelegramLinkPreviewOptions(links, settings)
++            };
++
++            request.SetContent(payload.ToJson());
++
+             _httpClient.Post(request);
+         }
+ 
+@@ -70,7 +79,7 @@ public ValidationFailure Test(TelegramSettings settings)
+ 
+                 var links = new List<TelegramLink>
+                     {
+-                        new TelegramLink("Sonarr.tv", "https://sonarr.tv")
++                        new TelegramLink(null, "Sonarr.tv", "https://sonarr.tv")
+                     };
+ 
+                 var testMessageTitle = settings.IncludeAppNameInTitle ? brandedTitle : title;
+diff --git a/src/NzbDrone.Core/Notifications/Telegram/TelegramSettings.cs b/src/NzbDrone.Core/Notifications/Telegram/TelegramSettings.cs
+index 91bf68cfc0..c3a23b85fa 100644
+--- a/src/NzbDrone.Core/Notifications/Telegram/TelegramSettings.cs
++++ b/src/NzbDrone.Core/Notifications/Telegram/TelegramSettings.cs
+@@ -24,6 +24,20 @@ public TelegramSettingsValidator()
+                     }
+                 }
+             });
++
++            RuleFor(c => c.LinkPreview).Custom((link, context) =>
++            {
++                if (!Enum.IsDefined(typeof(MetadataLinkPreviewType), link))
++                {
++                    context.AddFailure("LinkPreview", $"Selected value is not valid: {link}");
++                }
++            });
++
++            // Ensure the select value is one of the selected metadata links
++            RuleFor(c => c.LinkPreview)
++                .Must((model, field) => model.MetadataLinks.Any(link => link == field))
++                .Unless(c => c.LinkPreview == (int)MetadataLinkPreviewType.None)
++                .WithMessage("Link Preview must be one of the selected Metadata Links");
+         }
+     }
+ 
+@@ -34,6 +48,7 @@ public class TelegramSettings : NotificationSettingsBase<TelegramSettings>
+         public TelegramSettings()
+         {
+             MetadataLinks = Enumerable.Empty<int>();
++            LinkPreview = (int)MetadataLinkPreviewType.None;
+         }
+ 
+         [FieldDefinition(0, Label = "NotificationsTelegramSettingsBotToken", Privacy = PrivacyLevel.ApiKey, HelpLink = "https://core.telegram.org/bots")]
+@@ -57,6 +72,9 @@ public TelegramSettings()
+         [FieldDefinition(6, Label = "NotificationsTelegramSettingsMetadataLinks", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkType), HelpText = "NotificationsTelegramSettingsMetadataLinksHelpText")]
+         public IEnumerable<int> MetadataLinks { get; set; }
+ 
++        [FieldDefinition(7, Label = "NotificationsTelegramSettingsLinkPreview", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkPreviewType), HelpText = "NotificationsTelegramSettingsLinkPreviewHelpText")]
++        public int LinkPreview { get; set; }
++
+         public override NzbDroneValidationResult Validate()
+         {
+             return new NzbDroneValidationResult(Validator.Validate(this));

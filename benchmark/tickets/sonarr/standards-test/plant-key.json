@@ -1,0 +1,30 @@
+{
+  "setCommit": "880c0bc10c052b34464dfbb25523332362ebe7ba",
+  "rules": 8,
+  "rulesInSet": 8,
+  "plants": [
+    {
+      "rule": 2,
+      "ruleText": "New columns are added with a default value (WithDefaultValue) so existing rows stay valid, and indexes are created in the same migration.",
+      "skill": ".claude/skills/db-migrations/SKILL.md",
+      "file": "src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs",
+      "added": [
+        11
+      ],
+      "diff": "plants/plant-02.diff",
+      "note": "New column added without a default value, so existing rows are not given a valid value."
+    },
+    {
+      "rule": 5,
+      "ruleText": "A notifier derives from NotificationBase<TSettings> and only overrides the On* hooks it supports; the SupportsOn* flags are derived by reflection from whether the hook is overridden, so never set them by hand.",
+      "skill": ".claude/skills/notifications/SKILL.md",
+      "file": "src/NzbDrone.Core/Notifications/NotificationBase.cs",
+      "added": [
+        96
+      ],
+      "diff": "plants/plant-05.diff",
+      "note": "Hand-sets the SupportsOnGrab flag instead of deriving it by reflection from whether OnGrab is overridden."
+    }
+  ],
+  "refused": []
+}

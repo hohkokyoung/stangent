@@ -1,0 +1,95 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/000_database_engine_version_check.cs b/src/NzbDrone.Core/Datastore/Migration/000_database_engine_version_check.cs
+index 7ac70ef805..0001b4dede 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/000_database_engine_version_check.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/000_database_engine_version_check.cs
+@@ -18,8 +18,8 @@ public DatabaseEngineVersionCheck()
+ 
+         public override void Up()
+         {
+-            IfDatabase("sqlite").Execute.WithConnection(LogSqliteVersion);
+-            IfDatabase("postgresql").Execute.WithConnection(LogPostgresVersion);
++            IfDatabase(ProcessorId.SQLite).Execute.WithConnection(LogSqliteVersion);
++            IfDatabase(ProcessorId.PostgreSQL).Execute.WithConnection(LogPostgresVersion);
+         }
+ 
+         private void LogSqliteVersion(IDbConnection conn, IDbTransaction tran)
+diff --git a/src/NzbDrone.Core/Datastore/Migration/184_remove_invalid_roksbox_metadata_images.cs b/src/NzbDrone.Core/Datastore/Migration/184_remove_invalid_roksbox_metadata_images.cs
+index 41bf34a920..40fbcec0b6 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/184_remove_invalid_roksbox_metadata_images.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/184_remove_invalid_roksbox_metadata_images.cs
+@@ -8,8 +8,8 @@ public class remove_invalid_roksbox_metadata_images : NzbDroneMigrationBase
+     {
+         protected override void MainDbUpgrade()
+         {
+-            IfDatabase("sqlite").Execute.Sql("DELETE FROM \"MetadataFiles\" WHERE \"Consumer\" = 'RoksboxMetadata' AND \"Type\" = 5 AND (\"RelativePath\" LIKE '%/metadata/%' OR \"RelativePath\" LIKE '%\\metadata\\%')");
+-            IfDatabase("postgresql").Execute.Sql("DELETE FROM \"MetadataFiles\" WHERE \"Consumer\" = 'RoksboxMetadata' AND \"Type\" = 5 AND (\"RelativePath\" LIKE '%/metadata/%' OR \"RelativePath\" LIKE '%\\\\metadata\\\\%')");
++            IfDatabase(ProcessorId.SQLite).Execute.Sql("DELETE FROM \"MetadataFiles\" WHERE \"Consumer\" = 'RoksboxMetadata' AND \"Type\" = 5 AND (\"RelativePath\" LIKE '%/metadata/%' OR \"RelativePath\" LIKE '%\\metadata\\%')");
++            IfDatabase(ProcessorId.PostgreSQL).Execute.Sql("DELETE FROM \"MetadataFiles\" WHERE \"Consumer\" = 'RoksboxMetadata' AND \"Type\" = 5 AND (\"RelativePath\" LIKE '%/metadata/%' OR \"RelativePath\" LIKE '%\\\\metadata\\\\%')");
+         }
+     }
+ }
+diff --git a/src/NzbDrone.Core/Datastore/Migration/192_import_exclusion_type.cs b/src/NzbDrone.Core/Datastore/Migration/192_import_exclusion_type.cs
+index 06d0d21e4f..baaaeea6b3 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/192_import_exclusion_type.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/192_import_exclusion_type.cs
+@@ -8,10 +8,10 @@ public class import_exclusion_type : NzbDroneMigrationBase
+     {
+         protected override void MainDbUpgrade()
+         {
+-            IfDatabase("sqlite").Alter.Table("ImportListExclusions").AlterColumn("TvdbId").AsInt32();
++            IfDatabase(ProcessorId.SQLite).Alter.Table("ImportListExclusions").AlterColumn("TvdbId").AsInt32();
+ 
+             // PG cannot autocast varchar to integer
+-            IfDatabase("postgresql").Execute.Sql("ALTER TABLE \"ImportListExclusions\" ALTER COLUMN \"TvdbId\" TYPE INTEGER USING \"TvdbId\"::integer");
++            IfDatabase(ProcessorId.PostgreSQL).Execute.Sql("ALTER TABLE \"ImportListExclusions\" ALTER COLUMN \"TvdbId\" TYPE INTEGER USING \"TvdbId\"::integer");
+         }
+     }
+ }
+diff --git a/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs b/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs
+index 8021b13d6b..384667b39a 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs
+@@ -1,6 +1,7 @@
+ using System;
+ using System.Diagnostics;
+ using System.Reflection;
++using FluentMigrator;
+ using FluentMigrator.Runner;
+ using FluentMigrator.Runner.Generators;
+ using FluentMigrator.Runner.Initialization;
+@@ -31,14 +32,19 @@ public void Migrate(string connectionString, MigrationContext migrationContext,
+ 
+             _logger.Info("*** Migrating {0} ***", connectionString);
+ 
+-            var db = databaseType == DatabaseType.SQLite ? "sqlite" : "postgresql";
++            var db = databaseType switch
++            {
++                DatabaseType.SQLite => ProcessorId.SQLite,
++                DatabaseType.PostgreSQL => ProcessorId.PostgreSQL,
++                _ => throw new NotImplementedException($"Unknown database type: {databaseType}")
++            };
+ 
+             var serviceProvider = new ServiceCollection()
+                 .AddLogging(b => b.AddNLog())
+                 .AddFluentMigratorCore()
+                 .Configure<RunnerOptions>(cfg => cfg.IncludeUntaggedMaintenances = true)
+                 .ConfigureRunner(builder => builder
+-                    .AddPostgres()
++                    .AddPostgres15_0()
+                     .AddNzbDroneSQLite()
+                     .WithGlobalConnectionString(connectionString)
+                     .ScanIn(Assembly.GetExecutingAssembly()).For.All())
+diff --git a/src/NzbDrone.Test.Common/Datastore/PostgresDatabase.cs b/src/NzbDrone.Test.Common/Datastore/PostgresDatabase.cs
+index 940334ca29..6473b9ef4c 100644
+--- a/src/NzbDrone.Test.Common/Datastore/PostgresDatabase.cs
++++ b/src/NzbDrone.Test.Common/Datastore/PostgresDatabase.cs
+@@ -50,7 +50,8 @@ private static string GetConnectionString(PostgresOptions options)
+                 Port = options.Port,
+                 Username = options.User,
+                 Password = options.Password,
+-                Enlist = false
++                Enlist = false,
++                IncludeErrorDetail = true,
+             };
+ 
+             return builder.ConnectionString;

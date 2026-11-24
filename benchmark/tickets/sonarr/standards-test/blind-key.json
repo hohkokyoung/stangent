@@ -1,0 +1,80 @@
+{
+  "R01": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-25"
+  },
+  "R02": {
+    "kind": "saved",
+    "source": "skills-test-fe/A/SONB-3"
+  },
+  "R03": {
+    "kind": "saved",
+    "source": "skills-test-fe/A/SONB-7"
+  },
+  "R04": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-23"
+  },
+  "R05": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-27"
+  },
+  "R06": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-22"
+  },
+  "R07": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-15"
+  },
+  "R08": {
+    "kind": "saved",
+    "source": "skills-test-fe/A/SONB-4"
+  },
+  "R09": {
+    "kind": "saved",
+    "source": "skills-test-fe/A/SONB-8"
+  },
+  "R10": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-21"
+  },
+  "R11": {
+    "kind": "planted",
+    "source": "rule 2",
+    "rule": 2
+  },
+  "R12": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-19"
+  },
+  "R13": {
+    "kind": "saved",
+    "source": "skills-test-fe/A/SONB-5"
+  },
+  "R14": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-13"
+  },
+  "R15": {
+    "kind": "planted",
+    "source": "rule 5",
+    "rule": 5
+  },
+  "R16": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-26"
+  },
+  "R17": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-24"
+  },
+  "R18": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-12"
+  },
+  "R19": {
+    "kind": "saved",
+    "source": "skills-test/A/SONB-20"
+  }
+}

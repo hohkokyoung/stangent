@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Notifications/Join/JoinSettings.cs:31",
+      "code": "[FieldDefinition(2, Label = \"Device Names\", HelpText = \"Comma separated list of full or partial device names you'd like to send notifications to\", HelpLink = \"https://joaoapps.com/join/api/\")]",
+      "rule": "expose fields via [FieldDefinition(order, Label=..., HelpText=...)] using localization keys",
+      "ruleFile": ".claude/skills/notifications/SKILL.md",
+      "why": "The Label and HelpText are hardcoded English strings instead of localization keys."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5779,
+    "calls": 1,
+    "costUsd": 0.026463,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2459,
+    "outputTokens": 241,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -1,0 +1,1044 @@
+diff --git a/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs b/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs
+index aac270bcf9..f41d28f88d 100644
+--- a/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs
++++ b/src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs
+@@ -92,6 +92,7 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+                     {
+                         var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
+                         remoteEpisode.Release = report;
++                        remoteEpisode.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
+ 
+                         if (remoteEpisode.Series == null)
+                         {
+@@ -120,7 +121,7 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+                             _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteEpisode.CustomFormatScore, remoteEpisode.CustomFormats?.ConcatToString(), report.Title);
+ 
+                             remoteEpisode.DownloadAllowed = remoteEpisode.Episodes.Any();
+-                            decision = GetDecisionForReport(remoteEpisode, searchCriteria);
++                            decision = GetDecisionForReport(remoteEpisode, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
+                         }
+                     }
+ 
+@@ -140,8 +141,9 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+                             var remoteEpisode = new RemoteEpisode
+                             {
+                                 Release = report,
++                                ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
+                                 ParsedEpisodeInfo = parsedEpisodeInfo,
+-                                Languages = parsedEpisodeInfo.Languages
++                                Languages = parsedEpisodeInfo.Languages,
+                             };
+ 
+                             decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
+@@ -152,7 +154,8 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+                 {
+                     _logger.Error(e, "Couldn't process release.");
+ 
+-                    var remoteEpisode = new RemoteEpisode { Release = report };
++                    var remoteEpisode = new RemoteEpisode { Release = report, ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria) };
++
+                     decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
+                 }
+ 
+@@ -160,26 +163,6 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+ 
+                 if (decision != null)
+                 {
+-                    var source = pushedRelease ? ReleaseSourceType.ReleasePush : ReleaseSourceType.Rss;
+-
+-                    if (searchCriteria != null)
+-                    {
+-                        if (searchCriteria.InteractiveSearch)
+-                        {
+-                            source = ReleaseSourceType.InteractiveSearch;
+-                        }
+-                        else if (searchCriteria.UserInvokedSearch)
+-                        {
+-                            source = ReleaseSourceType.UserInvokedSearch;
+-                        }
+-                        else
+-                        {
+-                            source = ReleaseSourceType.Search;
+-                        }
+-                    }
+-
+-                    decision.RemoteEpisode.ReleaseSource = source;
+-
+                     if (decision.Rejections.Any())
+                     {
+                         _logger.Debug("Release '{0}' from '{1}' rejected for the following reasons: {2}", report.Title, report.Indexer, string.Join(", ", decision.Rejections));
+@@ -194,13 +177,13 @@ private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bo
+             }
+         }
+ 
+-        private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria = null)
++        private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
+             var reasons = Array.Empty<DownloadRejection>();
+ 
+             foreach (var specifications in _specifications.GroupBy(v => v.Priority).OrderBy(v => v.Key))
+             {
+-                reasons = specifications.Select(c => EvaluateSpec(c, remoteEpisode, searchCriteria))
++                reasons = specifications.Select(c => EvaluateSpec(c, remoteEpisode, information))
+                                         .Where(c => c != null)
+                                         .ToArray();
+ 
+@@ -213,11 +196,11 @@ private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, Searc
+             return new DownloadDecision(remoteEpisode, reasons.ToArray());
+         }
+ 
+-        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteriaBase = null)
++        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
+             try
+             {
+-                var result = spec.IsSatisfiedBy(remoteEpisode, searchCriteriaBase);
++                var result = spec.IsSatisfiedBy(remoteEpisode, information);
+ 
+                 if (!result.Accepted)
+                 {
+@@ -234,5 +217,26 @@ private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec
+ 
+             return null;
+         }
++
++        private ReleaseSourceType GetReleaseSource(bool pushedRelease, SearchCriteriaBase searchCriteria = null)
++        {
++            if (searchCriteria == null)
++            {
++                return pushedRelease ? ReleaseSourceType.ReleasePush : ReleaseSourceType.Rss;
++            }
++
++            if (searchCriteria.InteractiveSearch)
++            {
++                return ReleaseSourceType.InteractiveSearch;
++            }
++            else if (searchCriteria.UserInvokedSearch)
++            {
++                return ReleaseSourceType.UserInvokedSearch;
++            }
++            else
++            {
++                return ReleaseSourceType.Search;
++            }
++        }
+     }
+ }
+diff --git a/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs b/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs
+index 09b21dcd21..ebef28f5b9 100644
+--- a/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs
++++ b/src/NzbDrone.Core/DecisionEngine/DownloadRejectionReason.cs
+@@ -10,6 +10,7 @@ public enum DownloadRejectionReason
+     Error,
+     DecisionError,
+     MinimumAgeDelay,
++    MinimumAgeDelayPushed,
+     SeriesNotMonitored,
+     EpisodeNotMonitored,
+     HistoryRecentCutoffMet,
+diff --git a/src/NzbDrone.Core/DecisionEngine/ReleaseDecisionInformation.cs b/src/NzbDrone.Core/DecisionEngine/ReleaseDecisionInformation.cs
+new file mode 100644
+index 0000000000..ec490672ff
+--- /dev/null
++++ b/src/NzbDrone.Core/DecisionEngine/ReleaseDecisionInformation.cs
+@@ -0,0 +1,21 @@
++using NzbDrone.Core.IndexerSearch.Definitions;
++
++namespace NzbDrone.Core.DecisionEngine;
++
++public class ReleaseDecisionInformation
++{
++    public bool PushedRelease { get; set; }
++    public SearchCriteriaBase SearchCriteria { get; set; }
++
++    public ReleaseDecisionInformation()
++    {
++        PushedRelease = false;
++        SearchCriteria = null;
++    }
++
++    public ReleaseDecisionInformation(bool pushedRelease, SearchCriteriaBase searchCriteria)
++    {
++        PushedRelease = pushedRelease;
++        SearchCriteria = searchCriteria;
++    }
++}
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/AcceptableSizeSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/AcceptableSizeSpecification.cs
+index bf53de38fb..e4e25b1093 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/AcceptableSizeSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/AcceptableSizeSpecification.cs
+@@ -1,7 +1,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Tv;
+ 
+@@ -21,7 +20,7 @@ public AcceptableSizeSpecification(IEpisodeService episodeService, Logger logger
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             _logger.Debug("Beginning size check for: {0}", subject);
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/AlreadyImportedSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/AlreadyImportedSpecification.cs
+index 6a4b7cd96c..ea5dde1999 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/AlreadyImportedSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/AlreadyImportedSpecification.cs
+@@ -4,7 +4,6 @@
+ using NzbDrone.Core.Configuration;
+ using NzbDrone.Core.History;
+ using NzbDrone.Core.Indexers;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -27,7 +26,7 @@ public AlreadyImportedSpecification(IHistoryService historyService,
+         public SpecificationPriority Priority => SpecificationPriority.Database;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/AnimeVersionUpgradeSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/AnimeVersionUpgradeSpecification.cs
+index 61e7a5535d..67b238693b 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/AnimeVersionUpgradeSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/AnimeVersionUpgradeSpecification.cs
+@@ -2,7 +2,6 @@
+ using NLog;
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Qualities;
+ using NzbDrone.Core.Tv;
+@@ -25,7 +24,7 @@ public AnimeVersionUpgradeSpecification(UpgradableSpecification upgradableSpecif
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var releaseGroup = subject.ParsedEpisodeInfo.ReleaseGroup;
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/BlockedIndexerSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/BlockedIndexerSpecification.cs
+index db5e59d6ee..36f94b6663 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/BlockedIndexerSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/BlockedIndexerSpecification.cs
+@@ -4,7 +4,6 @@
+ using NLog;
+ using NzbDrone.Common.Cache;
+ using NzbDrone.Core.Indexers;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -27,7 +26,7 @@ public BlockedIndexerSpecification(IIndexerStatusService indexerStatusService, I
+         public SpecificationPriority Priority => SpecificationPriority.Database;
+         public RejectionType Type => RejectionType.Temporary;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var status = _blockedIndexerCache.Find(subject.Release.IndexerId.ToString());
+             if (status != null)
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/BlocklistSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/BlocklistSpecification.cs
+index 61069b5b5c..232100a08b 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/BlocklistSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/BlocklistSpecification.cs
+@@ -1,6 +1,5 @@
+ using NLog;
+ using NzbDrone.Core.Blocklisting;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -19,7 +18,7 @@ public BlocklistSpecification(IBlocklistService blocklistService, Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Database;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (_blocklistService.Blocklisted(subject.Series.Id, subject.Release))
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs
+index eede061989..0092b9e769 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/CustomFormatAllowedByProfileSpecification.cs
+@@ -1,6 +1,5 @@
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -17,7 +16,7 @@ public CustomFormatAllowedbyProfileSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var minScore = subject.Series.QualityProfile.Value.MinFormatScore;
+             var score = subject.CustomFormatScore;
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/FreeSpaceSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/FreeSpaceSpecification.cs
+index a0964ad313..ad3adbfdb6 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/FreeSpaceSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/FreeSpaceSpecification.cs
+@@ -3,7 +3,6 @@
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -24,7 +23,7 @@ public FreeSpaceSpecification(IConfigService configService, IDiskProvider diskPr
+         public SpecificationPriority Priority => SpecificationPriority.Disk;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (_configService.SkipFreeSpaceCheckWhenImporting)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/FullSeasonSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/FullSeasonSpecification.cs
+index 91f886ae28..df75cc3209 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/FullSeasonSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/FullSeasonSpecification.cs
+@@ -2,7 +2,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -19,7 +18,7 @@ public FullSeasonSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.ParsedEpisodeInfo.FullSeason)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/IDownloadDecisionEngineSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/IDownloadDecisionEngineSpecification.cs
+index 9eecf0a931..03c546f467 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/IDownloadDecisionEngineSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/IDownloadDecisionEngineSpecification.cs
+@@ -1,4 +1,3 @@
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -9,6 +8,6 @@ public interface IDownloadDecisionEngineSpecification
+ 
+         SpecificationPriority Priority { get; }
+ 
+-        DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria);
++        DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information);
+     }
+ }
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/MaximumSizeSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/MaximumSizeSpecification.cs
+index d9c0b420b4..c2b586f68e 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/MaximumSizeSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/MaximumSizeSpecification.cs
+@@ -1,7 +1,6 @@
+ ﻿using NLog;
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -20,7 +19,7 @@ public MaximumSizeSpecification(IConfigService configService, Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var size = subject.Release.Size;
+             var maximumSize = _configService.MaximumSize.Megabytes();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/MinimumAgeSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/MinimumAgeSpecification.cs
+index 61972c6b57..becf49b832 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/MinimumAgeSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/MinimumAgeSpecification.cs
+@@ -1,7 +1,6 @@
+ ﻿using System;
+ using NLog;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -20,7 +19,7 @@ public MinimumAgeSpecification(IConfigService configService, Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Temporary;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.Release.DownloadProtocol != Indexers.DownloadProtocol.Usenet)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs
+index ba117324a9..ef643a72fb 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs
+@@ -1,5 +1,4 @@
+ ﻿using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -16,7 +15,7 @@ public MultiSeasonSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.ParsedEpisodeInfo.IsMultiSeason)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs
+index 5a22882a55..8593ca1798 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs
+@@ -1,6 +1,5 @@
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -17,7 +16,7 @@ public NotSampleSpecification(Logger logger)
+             _logger = logger;
+         }
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.Release.Title.ToLower().Contains("sample") && subject.Release.Size < 70.Megabytes())
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/ProtocolSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/ProtocolSpecification.cs
+index e950611ff3..512cc473c7 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/ProtocolSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/ProtocolSpecification.cs
+@@ -1,6 +1,5 @@
+ using NLog;
+ using NzbDrone.Core.Indexers;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Profiles.Delay;
+ 
+@@ -21,7 +20,7 @@ public ProtocolSpecification(IDelayProfileService delayProfileService,
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var delayProfile = _delayProfileService.BestForTags(subject.Series.Tags);
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/QualityAllowedByProfileSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/QualityAllowedByProfileSpecification.cs
+index 6e20578683..b735ba7c00 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/QualityAllowedByProfileSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/QualityAllowedByProfileSpecification.cs
+@@ -1,5 +1,4 @@
+ using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -16,7 +15,7 @@ public QualityAllowedByProfileSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             _logger.Debug("Checking if report meets quality requirements. {0}", subject.ParsedEpisodeInfo.Quality);
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/QueueSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/QueueSpecification.cs
+index a51cfe3bf2..3999798f44 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/QueueSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/QueueSpecification.cs
+@@ -3,7 +3,6 @@
+ using NzbDrone.Core.Configuration;
+ using NzbDrone.Core.CustomFormats;
+ using NzbDrone.Core.Download.TrackedDownloads;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Qualities;
+ using NzbDrone.Core.Queue;
+@@ -34,7 +33,7 @@ public QueueSpecification(IQueueService queueService,
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var queue = _queueService.GetQueue();
+             var matchingEpisode = queue.Where(q => q.RemoteEpisode?.Series != null &&
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RawDiskSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RawDiskSpecification.cs
+index 681a7ce29a..b6a38e668c 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RawDiskSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RawDiskSpecification.cs
+@@ -2,7 +2,6 @@
+ using System.Text.RegularExpressions;
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -29,7 +28,7 @@ public RawDiskSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.Release == null)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/ReleaseRestrictionsSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/ReleaseRestrictionsSpecification.cs
+index a125d4f01b..65c4e16494 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/ReleaseRestrictionsSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/ReleaseRestrictionsSpecification.cs
+@@ -2,7 +2,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Profiles.Releases;
+ 
+@@ -24,7 +23,7 @@ public ReleaseRestrictionsSpecification(ITermMatcherService termMatcherService,
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             _logger.Debug("Checking if release meets restrictions: {0}", subject);
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RepackSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RepackSpecification.cs
+index bda0cdeed6..c7cd9543ef 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RepackSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RepackSpecification.cs
+@@ -3,7 +3,6 @@
+ using NLog;
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Qualities;
+ 
+@@ -25,7 +24,7 @@ public RepackSpecification(UpgradableSpecification upgradableSpecification, ICon
+         public SpecificationPriority Priority => SpecificationPriority.Database;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (!subject.ParsedEpisodeInfo.Quality.Revision.IsRepack)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RetentionSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RetentionSpecification.cs
+index 22fcf42531..58edfc8b43 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RetentionSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RetentionSpecification.cs
+@@ -1,6 +1,5 @@
+ ﻿using NLog;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -19,7 +18,7 @@ public RetentionSpecification(IConfigService configService, Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.Release.DownloadProtocol != Indexers.DownloadProtocol.Usenet)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DelaySpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DelaySpecification.cs
+index cb7cd6cc0e..737b7ded21 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DelaySpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DelaySpecification.cs
+@@ -1,7 +1,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Core.Download.Pending;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Profiles.Delay;
+ using NzbDrone.Core.Qualities;
+@@ -26,9 +25,9 @@ public DelaySpecification(IPendingReleaseService pendingReleaseService,
+         public SpecificationPriority Priority => SpecificationPriority.Database;
+         public RejectionType Type => RejectionType.Temporary;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+-            if (searchCriteria != null && searchCriteria.UserInvokedSearch)
++            if (information.SearchCriteria is { UserInvokedSearch: true })
+             {
+                 _logger.Debug("Ignoring delay for user invoked search");
+                 return DownloadSpecDecision.Accept();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DeletedEpisodeFileSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DeletedEpisodeFileSpecification.cs
+index ca4d4f93d7..189c8c0819 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DeletedEpisodeFileSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/DeletedEpisodeFileSpecification.cs
+@@ -3,7 +3,6 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.MediaFiles;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Tv;
+@@ -26,14 +25,14 @@ public DeletedEpisodeFileSpecification(IDiskProvider diskProvider, IConfigServic
+         public SpecificationPriority Priority => SpecificationPriority.Disk;
+         public RejectionType Type => RejectionType.Temporary;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (!_configService.AutoUnmonitorPreviouslyDownloadedEpisodes)
+             {
+                 return DownloadSpecDecision.Accept();
+             }
+ 
+-            if (searchCriteria != null)
++            if (information.SearchCriteria != null)
+             {
+                 _logger.Debug("Skipping deleted episodefile check during search");
+                 return DownloadSpecDecision.Accept();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/HistorySpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/HistorySpecification.cs
+index a8ce354f70..85f7ad47d0 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/HistorySpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/HistorySpecification.cs
+@@ -4,7 +4,6 @@
+ using NzbDrone.Core.Configuration;
+ using NzbDrone.Core.CustomFormats;
+ using NzbDrone.Core.History;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
+@@ -33,9 +32,9 @@ public HistorySpecification(IHistoryService historyService,
+         public SpecificationPriority Priority => SpecificationPriority.Database;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+-            if (searchCriteria != null)
++            if (information.SearchCriteria != null)
+             {
+                 _logger.Debug("Skipping history check during search");
+                 return DownloadSpecDecision.Accept();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/IndexerTagSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/IndexerTagSpecification.cs
+index 0bdac306f6..24f066a714 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/IndexerTagSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/IndexerTagSpecification.cs
+@@ -3,7 +3,6 @@
+ using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Datastore;
+ using NzbDrone.Core.Indexers;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
+@@ -22,7 +21,7 @@ public IndexerTagSpecification(Logger logger, IIndexerFactory indexerFactory)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.Release == null || subject.Series?.Tags == null || subject.Release.IndexerId == 0)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/MonitoredEpisodeSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/MonitoredEpisodeSpecification.cs
+index cbd36198d2..71942c6f1a 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/MonitoredEpisodeSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/MonitoredEpisodeSpecification.cs
+@@ -1,6 +1,5 @@
+ using System.Linq;
+ using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
+@@ -17,15 +16,12 @@ public MonitoredEpisodeSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+-            if (searchCriteria != null)
++            if (information.SearchCriteria is { MonitoredEpisodesOnly: false })
+             {
+-                if (!searchCriteria.MonitoredEpisodesOnly)
+-                {
+-                    _logger.Debug("Skipping monitored check during search");
+-                    return DownloadSpecDecision.Accept();
+-                }
++                _logger.Debug("Skipping monitored check during search");
++                return DownloadSpecDecision.Accept();
+             }
+ 
+             if (!subject.Series.Monitored)
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/PendingSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/PendingSpecification.cs
+new file mode 100644
+index 0000000000..1be3fcb16c
+--- /dev/null
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/PendingSpecification.cs
+@@ -0,0 +1,54 @@
++using System.Linq;
++using NLog;
++using NzbDrone.Core.Download.Pending;
++using NzbDrone.Core.Parser.Model;
++
++namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
++{
++    public class PendingSpecification : IDownloadDecisionEngineSpecification
++    {
++        private readonly IPendingReleaseService _pendingReleaseService;
++        private readonly Logger _logger;
++
++        public PendingSpecification(IPendingReleaseService pendingReleaseService,
++                                  Logger logger)
++        {
++            _pendingReleaseService = pendingReleaseService;
++            _logger = logger;
++        }
++
++        public SpecificationPriority Priority => SpecificationPriority.Database;
++        public RejectionType Type => RejectionType.Temporary;
++
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
++        {
++            // Skip this check for RSS sync and interactive searches,
++
++            if (subject.ReleaseSource == ReleaseSourceType.Rss)
++            {
++                return DownloadSpecDecision.Accept();
++            }
++
++            if (information.SearchCriteria is { UserInvokedSearch: true })
++            {
++                _logger.Debug("Ignoring delay for user invoked search");
++                return DownloadSpecDecision.Accept();
++            }
++
++            var pending = _pendingReleaseService.GetPendingQueue();
++
++            var matchingEpisode = pending.Where(q => q.RemoteEpisode?.Series != null &&
++                                                     q.RemoteEpisode.Series.Id == subject.Series.Id &&
++                                                     q.RemoteEpisode.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
++                                       .ToList();
++
++            if (matchingEpisode.Any())
++            {
++                _logger.Debug("Release containing at least one matching episode is already pending. Delaying pushed release");
++                return DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelayPushed, "Release containing at least one matching episode is already pending, delaying pushed release");
++            }
++
++            return DownloadSpecDecision.Accept();
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/ProperSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/ProperSpecification.cs
+index ea7fc99aba..8a7106e4bf 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/ProperSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/RssSync/ProperSpecification.cs
+@@ -2,7 +2,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Qualities;
+ 
+@@ -24,9 +23,9 @@ public ProperSpecification(UpgradableSpecification upgradableSpecification, ICon
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+-            if (searchCriteria != null)
++            if (information.SearchCriteria != null)
+             {
+                 return DownloadSpecDecision.Accept();
+             }
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/SameEpisodesGrabSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/SameEpisodesGrabSpecification.cs
+index 7bddcd1750..8d0535c381 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/SameEpisodesGrabSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/SameEpisodesGrabSpecification.cs
+@@ -1,5 +1,4 @@
+ using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -18,7 +17,7 @@ public SameEpisodesGrabSpecification(SameEpisodesSpecification sameEpisodesSpeci
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (_sameEpisodesSpecification.IsSatisfiedBy(subject.Episodes))
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/SceneMappingSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/SceneMappingSpecification.cs
+index 271103b32c..605c1d9020 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/SceneMappingSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/SceneMappingSpecification.cs
+@@ -1,6 +1,5 @@
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -17,7 +16,7 @@ public SceneMappingSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Temporary; // Temporary till there's a mapping
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
+             if (remoteEpisode.SceneMapping == null)
+             {
+@@ -33,7 +32,7 @@ public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCri
+ 
+             var split = remoteEpisode.SceneMapping.SceneOrigin.Split(':');
+ 
+-            var isInteractive = searchCriteria != null && searchCriteria.InteractiveSearch;
++            var isInteractive = information.SearchCriteria is { InteractiveSearch: true };
+ 
+             if (remoteEpisode.SceneMapping.Comment.IsNotNullOrWhiteSpace())
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/EpisodeRequestedSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/EpisodeRequestedSpecification.cs
+index 4d94ccb72c..338fd08b6d 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/EpisodeRequestedSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/EpisodeRequestedSpecification.cs
+@@ -1,6 +1,5 @@
+ ﻿using System.Linq;
+ using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
+@@ -17,14 +16,14 @@ public EpisodeRequestedSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
+-            if (searchCriteria == null)
++            if (information.SearchCriteria == null)
+             {
+                 return DownloadSpecDecision.Accept();
+             }
+ 
+-            var criteriaEpisodes = searchCriteria.Episodes.Select(v => v.Id).ToList();
++            var criteriaEpisodes = information.SearchCriteria.Episodes.Select(v => v.Id).ToList();
+             var remoteEpisodes = remoteEpisode.Episodes.Select(v => v.Id).ToList();
+ 
+             if (!criteriaEpisodes.Intersect(remoteEpisodes).Any())
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs
+index f89c41988d..c9508d1111 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs
+@@ -19,14 +19,15 @@ public SeasonMatchSpecification(ISceneMappingService sceneMappingService, Logger
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
+-            if (searchCriteria == null)
++            if (information.SearchCriteria == null)
+             {
+                 return DownloadSpecDecision.Accept();
+             }
+ 
+-            var singleEpisodeSpec = searchCriteria as SeasonSearchCriteria;
++            var singleEpisodeSpec = information.SearchCriteria as SeasonSearchCriteria;
++
+             if (singleEpisodeSpec == null)
+             {
+                 return DownloadSpecDecision.Accept();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeriesSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeriesSpecification.cs
+index e1796eb41c..d6e82abe9e 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeriesSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeriesSpecification.cs
+@@ -1,5 +1,4 @@
+ using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
+@@ -16,8 +15,10 @@ public SeriesSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
++            var searchCriteria = information.SearchCriteria;
++
+             if (searchCriteria == null)
+             {
+                 return DownloadSpecDecision.Accept();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs
+index bd76be6989..eda6697905 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs
+@@ -20,21 +20,21 @@ public SingleEpisodeSearchMatchSpecification(ISceneMappingService sceneMappingSe
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
++            var searchCriteria = information.SearchCriteria;
++
+             if (searchCriteria == null)
+             {
+                 return DownloadSpecDecision.Accept();
+             }
+ 
+-            var singleEpisodeSpec = searchCriteria as SingleEpisodeSearchCriteria;
+-            if (singleEpisodeSpec != null)
++            if (searchCriteria is SingleEpisodeSearchCriteria singleEpisodeSpec)
+             {
+                 return IsSatisfiedBy(remoteEpisode, singleEpisodeSpec);
+             }
+ 
+-            var animeEpisodeSpec = searchCriteria as AnimeEpisodeSearchCriteria;
+-            if (animeEpisodeSpec != null)
++            if (searchCriteria is AnimeEpisodeSearchCriteria animeEpisodeSpec)
+             {
+                 return IsSatisfiedBy(remoteEpisode, animeEpisodeSpec);
+             }
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/SeasonPackOnlySpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/SeasonPackOnlySpecification.cs
+index 12939332ee..f95bba02ac 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/SeasonPackOnlySpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/SeasonPackOnlySpecification.cs
+@@ -2,7 +2,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ using NzbDrone.Core.Tv;
+ 
+@@ -20,8 +19,10 @@ public SeasonPackOnlySpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
++            var searchCriteria = information.SearchCriteria;
++
+             if (searchCriteria == null || searchCriteria.Episodes.Count == 1)
+             {
+                 return DownloadSpecDecision.Accept();
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/SplitEpisodeSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/SplitEpisodeSpecification.cs
+index c9bff29a32..beab15eb57 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/SplitEpisodeSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/SplitEpisodeSpecification.cs
+@@ -1,5 +1,4 @@
+ using NLog;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -16,7 +15,7 @@ public SplitEpisodeSpecification(Logger logger)
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             if (subject.ParsedEpisodeInfo.IsSplitEpisode)
+             {
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/TorrentSeedingSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/TorrentSeedingSpecification.cs
+index ee6df440b7..a42f426920 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/TorrentSeedingSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/TorrentSeedingSpecification.cs
+@@ -1,7 +1,6 @@
+ ﻿using NLog;
+ using NzbDrone.Core.Datastore;
+ using NzbDrone.Core.Indexers;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -20,7 +19,7 @@ public TorrentSeedingSpecification(IIndexerFactory indexerFactory, Logger logger
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria)
++        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+         {
+             var torrentInfo = remoteEpisode.Release as TorrentInfo;
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeAllowedSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeAllowedSpecification.cs
+index 9de0cead4e..0e98a14dc7 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeAllowedSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeAllowedSpecification.cs
+@@ -1,7 +1,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Core.CustomFormats;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -24,7 +23,7 @@ public UpgradeAllowedSpecification(UpgradableSpecification upgradableSpecificati
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var qualityProfile = subject.Series.QualityProfile.Value;
+ 
+diff --git a/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeDiskSpecification.cs b/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeDiskSpecification.cs
+index 87937b7628..7dfc7fc920 100644
+--- a/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeDiskSpecification.cs
++++ b/src/NzbDrone.Core/DecisionEngine/Specifications/UpgradeDiskSpecification.cs
+@@ -1,7 +1,6 @@
+ using System.Linq;
+ using NLog;
+ using NzbDrone.Core.CustomFormats;
+-using NzbDrone.Core.IndexerSearch.Definitions;
+ using NzbDrone.Core.Parser.Model;
+ 
+ namespace NzbDrone.Core.DecisionEngine.Specifications
+@@ -24,7 +23,7 @@ public UpgradeDiskSpecification(UpgradableSpecification upgradableSpecification,
+         public SpecificationPriority Priority => SpecificationPriority.Default;
+         public RejectionType Type => RejectionType.Permanent;
+ 
+-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
++        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+         {
+             var qualityProfile = subject.Series.QualityProfile.Value;
+ 

@@ -1,0 +1,569 @@
+diff --git a/frontend/src/FirstRun/AuthenticationRequiredModalContent.tsx b/frontend/src/FirstRun/AuthenticationRequiredModalContent.tsx
+index c4021b82a3..bdc134c8c6 100644
+--- a/frontend/src/FirstRun/AuthenticationRequiredModalContent.tsx
++++ b/frontend/src/FirstRun/AuthenticationRequiredModalContent.tsx
+@@ -3,7 +3,7 @@ import Alert from 'Components/Alert';
+ import FormGroup from 'Components/Form/FormGroup';
+ import FormInputGroup from 'Components/Form/FormInputGroup';
+ import FormLabel from 'Components/Form/FormLabel';
+-import SpinnerButton from 'Components/Link/SpinnerButton';
++import SpinnerErrorButton from 'Components/Link/SpinnerErrorButton';
+ import LoadingIndicator from 'Components/Loading/LoadingIndicator';
+ import ModalBody from 'Components/Modal/ModalBody';
+ import ModalContent from 'Components/Modal/ModalContent';
+@@ -28,8 +28,15 @@ function onModalClose() {
+ export default function AuthenticationRequiredModalContent() {
+   const { refetch: refetchStatus } = useSystemStatus();
+ 
+-  const { settings, isFetched, error, isSaving, saveSettings, updateSetting } =
+-    useManageGeneralSettings();
++  const {
++    settings,
++    isFetched,
++    error,
++    isSaving,
++    saveError,
++    saveSettings,
++    updateSetting,
++  } = useManageGeneralSettings();
+ 
+   const {
+     authenticationMethod,
+@@ -37,6 +44,7 @@ export default function AuthenticationRequiredModalContent() {
+     username,
+     password,
+     passwordConfirmation,
++    allowedHosts,
+   } = settings;
+ 
+   const wasSaving = usePrevious(isSaving);
+@@ -53,12 +61,12 @@ export default function AuthenticationRequiredModalContent() {
+     authenticationMethod && authenticationMethod.value !== 'none';
+ 
+   useEffect(() => {
+-    if (isSaving || !wasSaving) {
++    if (isSaving || !wasSaving || saveError) {
+       return;
+     }
+ 
+     refetchStatus();
+-  }, [isSaving, wasSaving, refetchStatus]);
++  }, [isSaving, wasSaving, saveError, refetchStatus]);
+ 
+   const onPress = useCallback(() => {
+     saveSettings();
+@@ -156,6 +164,20 @@ export default function AuthenticationRequiredModalContent() {
+                 {...passwordConfirmation}
+               />
+             </FormGroup>
++
++            <FormGroup>
++              <FormLabel>{translate('AllowedHosts')}</FormLabel>
++
++              <FormInputGroup
++                type={inputTypes.TEXT}
++                name="allowedHosts"
++                helpText={translate('AllowedHostsHelpText')}
++                helpTextWarning={translate('RestartRequiredHelpTextWarning')}
++                helpLink="https://wiki.servarr.com/sonarr/settings#host"
++                onChange={onInputChange}
++                {...allowedHosts}
++              />
++            </FormGroup>
+           </div>
+         ) : null}
+ 
+@@ -163,14 +185,15 @@ export default function AuthenticationRequiredModalContent() {
+       </ModalBody>
+ 
+       <ModalFooter>
+-        <SpinnerButton
++        <SpinnerErrorButton
+           kind={kinds.PRIMARY}
+           isSpinning={isSaving}
+           isDisabled={!authenticationEnabled}
++          error={saveError}
+           onPress={onPress}
+         >
+           {translate('Save')}
+-        </SpinnerButton>
++        </SpinnerErrorButton>
+       </ModalFooter>
+     </ModalContent>
+   );
+diff --git a/frontend/src/Settings/General/GeneralSettings.tsx b/frontend/src/Settings/General/GeneralSettings.tsx
+index 7cab9a1b15..3119ef6f6e 100644
+--- a/frontend/src/Settings/General/GeneralSettings.tsx
++++ b/frontend/src/Settings/General/GeneralSettings.tsx
+@@ -27,6 +27,7 @@ const requiresRestartKeys = [
+   'bindAddress',
+   'port',
+   'urlBase',
++  'allowedHosts',
+   'instanceName',
+   'enableSsl',
+   'sslPort',
+@@ -129,6 +130,7 @@ function GeneralSettings() {
+               urlBase={settings.urlBase}
+               instanceName={settings.instanceName}
+               applicationUrl={settings.applicationUrl}
++              allowedHosts={settings.allowedHosts}
+               enableSsl={settings.enableSsl}
+               sslPort={settings.sslPort}
+               sslCertPath={settings.sslCertPath}
+diff --git a/frontend/src/Settings/General/HostSettings.tsx b/frontend/src/Settings/General/HostSettings.tsx
+index f5e5b5b4e4..db8042a978 100644
+--- a/frontend/src/Settings/General/HostSettings.tsx
++++ b/frontend/src/Settings/General/HostSettings.tsx
+@@ -17,6 +17,7 @@ interface HostSettingsProps {
+   urlBase: PendingSection<GeneralSettingsModel>['urlBase'];
+   instanceName: PendingSection<GeneralSettingsModel>['instanceName'];
+   applicationUrl: PendingSection<GeneralSettingsModel>['applicationUrl'];
++  allowedHosts: PendingSection<GeneralSettingsModel>['allowedHosts'];
+   enableSsl: PendingSection<GeneralSettingsModel>['enableSsl'];
+   sslPort: PendingSection<GeneralSettingsModel>['sslPort'];
+   sslKeyPath: PendingSection<GeneralSettingsModel>['sslKeyPath'];
+@@ -32,6 +33,7 @@ function HostSettings({
+   urlBase,
+   instanceName,
+   applicationUrl,
++  allowedHosts,
+   enableSsl,
+   sslPort,
+   sslCertPath,
+@@ -86,6 +88,20 @@ function HostSettings({
+         />
+       </FormGroup>
+ 
++      <FormGroup>
++        <FormLabel>{translate('AllowedHosts')}</FormLabel>
++
++        <FormInputGroup
++          type={inputTypes.TEXT}
++          name="allowedHosts"
++          helpText={translate('AllowedHostsHelpText')}
++          helpTextWarning={translate('RestartRequiredHelpTextWarning')}
++          helpLink="https://wiki.servarr.com/sonarr/settings#host"
++          onChange={onInputChange}
++          {...allowedHosts}
++        />
++      </FormGroup>
++
+       <FormGroup advancedSettings={showAdvancedSettings} isAdvanced={true}>
+         <FormLabel>{translate('InstanceName')}</FormLabel>
+ 
+diff --git a/frontend/src/Settings/General/useGeneralSettings.ts b/frontend/src/Settings/General/useGeneralSettings.ts
+index 31cc2a0393..ec1e0c3728 100644
+--- a/frontend/src/Settings/General/useGeneralSettings.ts
++++ b/frontend/src/Settings/General/useGeneralSettings.ts
+@@ -19,6 +19,7 @@ export interface GeneralSettingsModel {
+   launchBrowser: boolean;
+   authenticationMethod: string;
+   authenticationRequired: string;
++  allowedHosts: string;
+   analyticsEnabled: boolean;
+   username: string;
+   password: string;
+diff --git a/src/NzbDrone.Common/Options/ServerOptions.cs b/src/NzbDrone.Common/Options/ServerOptions.cs
+index 011af965e1..4876a99eee 100644
+--- a/src/NzbDrone.Common/Options/ServerOptions.cs
++++ b/src/NzbDrone.Common/Options/ServerOptions.cs
+@@ -4,6 +4,7 @@ public class ServerOptions
+ {
+     public string UrlBase { get; set; }
+     public string BindAddress { get; set; }
++    public string AllowedHosts { get; set; }
+     public int? Port { get; set; }
+     public bool? EnableSsl { get; set; }
+     public int? SslPort { get; set; }
+diff --git a/src/NzbDrone.Core/Configuration/AllowedHostsParser.cs b/src/NzbDrone.Core/Configuration/AllowedHostsParser.cs
+new file mode 100644
+index 0000000000..bee93c10bb
+--- /dev/null
++++ b/src/NzbDrone.Core/Configuration/AllowedHostsParser.cs
+@@ -0,0 +1,56 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using NzbDrone.Common.Extensions;
++
++namespace NzbDrone.Core.Configuration
++{
++    public static class AllowedHostsParser
++    {
++        private static readonly char[] Separators = { ',', ';' };
++
++        public static List<string> Parse(string value)
++        {
++            if (value.IsNullOrWhiteSpace())
++            {
++                return new List<string>();
++            }
++
++            return value.Split(Separators)
++                        .Select(h => Normalize(h.Trim()))
++                        .Where(h => h.IsNotNullOrWhiteSpace())
++                        .Distinct()
++                        .ToList();
++        }
++
++        public static bool IsValidHost(string host)
++        {
++            if (host.IsNullOrWhiteSpace())
++            {
++                return false;
++            }
++
++            if (host.StartsWith("*."))
++            {
++                return Uri.CheckHostName(host.Substring(2)) == UriHostNameType.Dns;
++            }
++
++            return Uri.CheckHostName(host) != UriHostNameType.Unknown;
++        }
++
++        private static string Normalize(string host)
++        {
++            if (!IsBracketed(host) && host.Contains(':') && host.IsValidIpAddress())
++            {
++                return $"[{host}]";
++            }
++
++            return host;
++        }
++
++        private static bool IsBracketed(string host)
++        {
++            return host.StartsWith("[") && host.EndsWith("]");
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs b/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+index 1902a9773d..0eb1f3fc53 100644
+--- a/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
++++ b/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+@@ -36,6 +36,7 @@ public interface IConfigFileProvider : IHandleAsync<ApplicationStartedEvent>,
+         bool LaunchBrowser { get; }
+         AuthenticationType AuthenticationMethod { get; }
+         AuthenticationRequiredType AuthenticationRequired { get; }
++        string AllowedHosts { get; }
+         bool AnalyticsEnabled { get; }
+         string LogLevel { get; }
+         string ConsoleLogLevel { get; }
+@@ -243,6 +244,8 @@ public AuthenticationType AuthenticationMethod
+ 
+         public bool TrustCgnatIpAddresses => _authOptions.TrustCgnatIpAddresses ?? GetValueBoolean("TrustCgnatIpAddresses", false, persist: false);
+ 
++        public string AllowedHosts => _serverOptions.AllowedHosts ?? GetValue("AllowedHosts", string.Empty);
++
+         public bool AnalyticsEnabled => _logOptions.AnalyticsEnabled ?? GetValueBoolean("AnalyticsEnabled", true, persist: false);
+ 
+         public string Branch => _updateOptions.Branch ?? GetValue("Branch", "main").ToLowerInvariant();
+diff --git a/src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs b/src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs
+new file mode 100644
+index 0000000000..deabbb9162
+--- /dev/null
++++ b/src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs
+@@ -0,0 +1,45 @@
++using NLog;
++using NzbDrone.Core.Authentication;
++using NzbDrone.Core.Configuration;
++using NzbDrone.Core.Configuration.Events;
++using NzbDrone.Core.Lifecycle;
++using NzbDrone.Core.Localization;
++
++namespace NzbDrone.Core.HealthCheck.Checks
++{
++    [CheckOn(typeof(ApplicationStartedEvent))]
++    [CheckOn(typeof(ConfigSavedEvent))]
++    public class AllowedHostsCheck : HealthCheckBase
++    {
++        private readonly IConfigFileProvider _configFileProvider;
++        private readonly Logger _logger;
++
++        public AllowedHostsCheck(IConfigFileProvider configFileProvider, ILocalizationService localizationService, Logger logger)
++            : base(localizationService)
++        {
++            _configFileProvider = configFileProvider;
++            _logger = logger;
++        }
++
++        public override HealthCheck Check()
++        {
++            if (AllowedHostsParser.Parse(_configFileProvider.AllowedHosts).Count > 0)
++            {
++                return new HealthCheck(GetType());
++            }
++
++            if (_configFileProvider.AuthenticationRequired != AuthenticationRequiredType.Enabled)
++            {
++                _logger.Warn("Allowed Hosts is not configured, requests for any hostname will be accepted. You can set this via settings or the config file");
++
++                return new HealthCheck(GetType(),
++                    HealthCheckResult.Warning,
++                    HealthCheckReason.AllowedHostsNotConfigured,
++                    _localizationService.GetLocalizedString("AllowedHostsNotConfiguredHealthCheckMessage"),
++                    "#allowed-hosts-not-configured");
++            }
++
++            return new HealthCheck(GetType());
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/HealthCheck/HealthCheck.cs b/src/NzbDrone.Core/HealthCheck/HealthCheck.cs
+index f5c2a03954..5f6890bf7e 100644
+--- a/src/NzbDrone.Core/HealthCheck/HealthCheck.cs
++++ b/src/NzbDrone.Core/HealthCheck/HealthCheck.cs
+@@ -55,6 +55,7 @@ public enum HealthCheckResult
+ 
+     public enum HealthCheckReason
+     {
++        AllowedHostsNotConfigured,
+         AppDataLocation,
+         DownloadClientCheckNoneAvailable,
+         DownloadClientCheckUnableToCommunicate,
+diff --git a/src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs b/src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs
+index 9f8fdd0de7..61078a149a 100644
+--- a/src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs
++++ b/src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs
+@@ -1,8 +1,10 @@
+ using System;
++using System.Linq;
+ using System.Text.RegularExpressions;
+ using FluentValidation;
+ using FluentValidation.Validators;
+ using NzbDrone.Common.Extensions;
++using NzbDrone.Core.Configuration;
+ 
+ namespace NzbDrone.Core.Validation
+ {
+@@ -32,6 +34,17 @@ public static IRuleBuilderOptions<T, string> ValidHost<T>(this IRuleBuilder<T, s
+             return ruleBuilder.Must(x => HostRegex.IsMatch(x) || x.IsValidIpAddress()).WithMessage("must be valid Host without http://");
+         }
+ 
++        public static IRuleBuilderOptions<T, string> ValidHosts<T>(this IRuleBuilder<T, string> ruleBuilder)
++        {
++            return ruleBuilder.Must(x =>
++                              {
++                                  var hosts = AllowedHostsParser.Parse(x);
++
++                                  return hosts.Any() && hosts.All(AllowedHostsParser.IsValidHost);
++                              })
++                              .WithMessage("Must be a comma separated list of host names or IP addresses only, without a protocol or port");
++        }
++
+         public static IRuleBuilderOptions<T, string> ValidRootUrl<T>(this IRuleBuilder<T, string> ruleBuilder)
+         {
+             ruleBuilder.SetValidator(new NotEmptyValidator(null));
+diff --git a/src/NzbDrone.Host/ConfigureHostFilteringOptions.cs b/src/NzbDrone.Host/ConfigureHostFilteringOptions.cs
+new file mode 100644
+index 0000000000..23d71895a2
+--- /dev/null
++++ b/src/NzbDrone.Host/ConfigureHostFilteringOptions.cs
+@@ -0,0 +1,74 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Net;
++using Microsoft.AspNetCore.HostFiltering;
++using Microsoft.Extensions.Options;
++using NLog;
++using NzbDrone.Common.Extensions;
++using NzbDrone.Core.Configuration;
++
++namespace NzbDrone.Host
++{
++    public class ConfigureHostFilteringOptions : IConfigureOptions<HostFilteringOptions>
++    {
++        // Always allow localhost, loopback addresses and the hostname of the server, even if
++        // they aren't configured in the allowed hosts list so users can access the UI using them.
++        private static readonly string[] LoopbackHosts = { "localhost", "127.0.0.1", "[::1]" };
++
++        private readonly IConfigFileProvider _configFileProvider;
++        private readonly Logger _logger;
++
++        public ConfigureHostFilteringOptions(IConfigFileProvider configFileProvider, Logger logger)
++        {
++            _configFileProvider = configFileProvider;
++            _logger = logger;
++        }
++
++        public void Configure(HostFilteringOptions options)
++        {
++            var allowedHosts = AllowedHostsParser.Parse(_configFileProvider.AllowedHosts);
++
++            options.AllowEmptyHosts = true;
++
++            if (allowedHosts.Empty())
++            {
++                options.AllowedHosts = new List<string> { "*" };
++
++                _logger.Info("Allowed Hosts is not configured, accepting requests for any host");
++
++                return;
++            }
++
++            options.AllowedHosts = allowedHosts.Concat(LoopbackHosts).Concat(GetServerHostNames()).Distinct().ToList();
++
++            _logger.Info("Accepting requests for hosts: {0}", string.Join(", ", options.AllowedHosts));
++        }
++
++        private List<string> GetServerHostNames()
++        {
++            var hostNames = new List<string>();
++
++            if (Environment.MachineName.IsNotNullOrWhiteSpace())
++            {
++                hostNames.Add(Environment.MachineName);
++            }
++
++            try
++            {
++                var hostName = Dns.GetHostName();
++
++                if (hostName.IsNotNullOrWhiteSpace())
++                {
++                    hostNames.Add(hostName);
++                }
++            }
++            catch (Exception ex)
++            {
++                _logger.Debug(ex, "Unable to get the hostname of the server");
++            }
++
++            return hostNames;
++        }
++    }
++}
+diff --git a/src/NzbDrone.Host/Startup.cs b/src/NzbDrone.Host/Startup.cs
+index b5b1f13e58..03e37c5b10 100644
+--- a/src/NzbDrone.Host/Startup.cs
++++ b/src/NzbDrone.Host/Startup.cs
+@@ -8,12 +8,14 @@
+ using Microsoft.AspNetCore.Authorization;
+ using Microsoft.AspNetCore.Builder;
+ using Microsoft.AspNetCore.DataProtection;
++using Microsoft.AspNetCore.HostFiltering;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.HttpOverrides;
+ using Microsoft.AspNetCore.Mvc.Controllers;
+ using Microsoft.Extensions.Configuration;
+ using Microsoft.Extensions.DependencyInjection;
+ using Microsoft.Extensions.Logging;
++using Microsoft.Extensions.Options;
+ using Microsoft.OpenApi;
+ using NLog.Extensions.Logging;
+ using NzbDrone.Common.EnvironmentInfo;
+@@ -77,6 +79,8 @@ public void ConfigureServices(IServiceCollection services)
+ 
+             services.AddResponseCompression();
+ 
++            services.AddSingleton<IConfigureOptions<HostFilteringOptions>, ConfigureHostFilteringOptions>();
++
+             services.AddCors(options =>
+             {
+                 options.AddPolicy(VersionedApiControllerAttribute.API_CORS_POLICY,
+@@ -335,6 +339,7 @@ public void Configure(IApplicationBuilder app,
+             }
+ 
+             app.UseForwardedHeaders();
++            app.UseHostFiltering();
+             app.UseMiddleware<LoggingMiddleware>();
+             app.UsePathBase(new PathString(configFileProvider.UrlBase));
+             app.UseExceptionHandler(new ExceptionHandlerOptions
+diff --git a/src/NzbDrone.Test.Common/NzbDroneRunner.cs b/src/NzbDrone.Test.Common/NzbDroneRunner.cs
+index 4f3448e078..6af2e9add3 100644
+--- a/src/NzbDrone.Test.Common/NzbDroneRunner.cs
++++ b/src/NzbDrone.Test.Common/NzbDroneRunner.cs
+@@ -180,6 +180,7 @@ private void GenerateConfigFile(bool enableAuth)
+                              new XElement(nameof(ConfigFileProvider.AnalyticsEnabled), false),
+                              new XElement(nameof(ConfigFileProvider.AuthenticationMethod), enableAuth ? "Forms" : "None"),
+                              new XElement(nameof(ConfigFileProvider.AuthenticationRequired), "DisabledForLocalAddresses"),
++                             new XElement(nameof(ConfigFileProvider.AllowedHosts), "localhost"),
+                              new XElement(nameof(ConfigFileProvider.Port), Port)));
+ 
+             var data = xDoc.ToString();
+diff --git a/src/Sonarr.Api.V3/Config/HostConfigController.cs b/src/Sonarr.Api.V3/Config/HostConfigController.cs
+index 998c5481e0..4cd02668ce 100644
+--- a/src/Sonarr.Api.V3/Config/HostConfigController.cs
++++ b/src/Sonarr.Api.V3/Config/HostConfigController.cs
+@@ -39,6 +39,17 @@ public HostConfigController(IConfigFileProvider configFileProvider,
+ 
+             SharedValidator.RuleFor(c => c.Port).ValidPort();
+ 
++            SharedValidator.RuleFor(c => c.AllowedHosts).NotNull();
++
++            SharedValidator.RuleFor(c => c.AllowedHosts)
++                           .Must(h => AllowedHostsParser.Parse(h).Any())
++                           .When(c => c.AuthenticationRequired != AuthenticationRequiredType.Enabled)
++                           .WithMessage("Allowed Hosts is required when 'Authentication Required' is not 'Enabled'");
++
++            SharedValidator.RuleFor(c => c.AllowedHosts)
++                           .ValidHosts()
++                           .When(c => c.AllowedHosts.IsNotNullOrWhiteSpace());
++
+             SharedValidator.RuleFor(c => c.UrlBase).ValidUrlBase();
+             SharedValidator.RuleFor(c => c.InstanceName).StartsOrEndsWithSonarr();
+ 
+diff --git a/src/Sonarr.Api.V3/Config/HostConfigResource.cs b/src/Sonarr.Api.V3/Config/HostConfigResource.cs
+index d8e0d139aa..3ee1e8b931 100644
+--- a/src/Sonarr.Api.V3/Config/HostConfigResource.cs
++++ b/src/Sonarr.Api.V3/Config/HostConfigResource.cs
+@@ -17,6 +17,7 @@ public class HostConfigResource : RestResource, ISslCertificateResource
+         public bool LaunchBrowser { get; set; }
+         public AuthenticationType AuthenticationMethod { get; set; }
+         public AuthenticationRequiredType AuthenticationRequired { get; set; }
++        public string AllowedHosts { get; set; }
+         public bool AnalyticsEnabled { get; set; }
+         public string Username { get; set; }
+         public string Password { get; set; }
+@@ -64,6 +65,7 @@ public static HostConfigResource ToResource(this IConfigFileProvider model, ICon
+                 LaunchBrowser = model.LaunchBrowser,
+                 AuthenticationMethod = model.AuthenticationMethod,
+                 AuthenticationRequired = model.AuthenticationRequired,
++                AllowedHosts = model.AllowedHosts,
+                 AnalyticsEnabled = model.AnalyticsEnabled,
+ 
+                 // Username
+diff --git a/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs b/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs
+index 72d41ad053..729c88fc13 100644
+--- a/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs
++++ b/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs
+@@ -31,6 +31,17 @@ public GeneralSettingsController(IConfigFileProvider configFileProvider,
+ 
+         SharedValidator.RuleFor(c => c.Port).ValidPort();
+ 
++        SharedValidator.RuleFor(c => c.AllowedHosts).NotNull();
++
++        SharedValidator.RuleFor(c => c.AllowedHosts)
++                       .Must(h => AllowedHostsParser.Parse(h).Any())
++                       .When(c => c.AuthenticationRequired != AuthenticationRequiredType.Enabled)
++                       .WithMessage("Allowed Hosts is required when 'Authentication Required' is not 'Enabled'");
++
++        SharedValidator.RuleFor(c => c.AllowedHosts)
++                       .ValidHosts()
++                       .When(c => c.AllowedHosts.IsNotNullOrWhiteSpace());
++
+         SharedValidator.RuleFor(c => c.UrlBase).ValidUrlBase();
+         SharedValidator.RuleFor(c => c.InstanceName).StartsOrEndsWithSonarr();
+ 
+diff --git a/src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs b/src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs
+index 975888da93..11436af4a7 100644
+--- a/src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs
++++ b/src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs
+@@ -17,6 +17,7 @@ public class GeneralSettingsResource : RestResource, ISslCertificateResource
+     public bool LaunchBrowser { get; set; }
+     public AuthenticationType AuthenticationMethod { get; set; }
+     public AuthenticationRequiredType AuthenticationRequired { get; set; }
++    public string? AllowedHosts { get; set; }
+     public bool AnalyticsEnabled { get; set; }
+     public string? Username { get; set; }
+     public string? Password { get; set; }
+@@ -62,6 +63,7 @@ public static GeneralSettingsResource ToResource(IConfigFileProvider model, ICon
+             LaunchBrowser = model.LaunchBrowser,
+             AuthenticationMethod = model.AuthenticationMethod,
+             AuthenticationRequired = model.AuthenticationRequired,
++            AllowedHosts = model.AllowedHosts,
+             AnalyticsEnabled = model.AnalyticsEnabled,
+             LogLevel = model.LogLevel,
+             LogSizeLimit = model.LogSizeLimit,

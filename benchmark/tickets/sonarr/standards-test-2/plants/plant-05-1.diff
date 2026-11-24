@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/Notifications/Join/Join.cs b/src/NzbDrone.Core/Notifications/Join/Join.cs
+index f99b6e2599..72b4649572 100644
+--- a/src/NzbDrone.Core/Notifications/Join/Join.cs
++++ b/src/NzbDrone.Core/Notifications/Join/Join.cs
+@@ -17,6 +17,8 @@ public Join(IJoinProxy proxy)
+ 
+         public override string Link => "https://joaoapps.com/join/";
+ 
++        public new bool SupportsOnHealthRestored => true;
++
+         public override void OnGrab(GrabMessage message)
+         {
+             _proxy.SendNotification(EPISODE_GRABBED_TITLE_BRANDED, message.Message, Settings);

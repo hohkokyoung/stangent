@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/210_add_monitored_seasons_filter.cs b/src/NzbDrone.Core/Datastore/Migration/210_add_monitored_seasons_filter.cs
+index ad07f3a93d..cd6d3d1155 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/210_add_monitored_seasons_filter.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/210_add_monitored_seasons_filter.cs
+@@ -8,7 +8,7 @@
+ 
+ namespace NzbDrone.Core.Datastore.Migration
+ {
+-    [Migration(210)]
++    [Migration(260)]
+     public class add_monitored_seasons_filter : NzbDroneMigrationBase
+     {
+         protected override void MainDbUpgrade()

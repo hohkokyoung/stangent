@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs:52",
+      "code": "[FieldDefinition(5, Label = \"Topics\", HelpText = \"List of Topics to send notifications to\", Type = FieldType.Tag)]",
+      "rule": "expose fields via [FieldDefinition(order, Label=..., HelpText=...)] using localization keys.",
+      "ruleFile": ".claude/skills/notifications/SKILL.md",
+      "why": "The Label and HelpText are hardcoded English strings instead of localization keys like the replaced \"NotificationsNtfySettingsTopics\" and \"NotificationsNtfySettingsTopicsHelpText\"."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5747,
+    "calls": 1,
+    "costUsd": 0.026615,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 2925,
+    "outputTokens": 269,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

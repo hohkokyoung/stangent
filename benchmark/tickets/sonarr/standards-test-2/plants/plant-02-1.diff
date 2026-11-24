@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs b/src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs
+index dbbc4bbef6..653bf92627 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs
+@@ -8,7 +8,7 @@ public class add_on_import_complete_to_notifications : NzbDroneMigrationBase
+     {
+         protected override void MainDbUpgrade()
+         {
+-            Alter.Table("Notifications").AddColumn("OnImportComplete").AsBoolean().WithDefaultValue(false);
++            Alter.Table("Notifications").AddColumn("OnImportComplete").AsBoolean().Nullable();
+         }
+     }
+ }

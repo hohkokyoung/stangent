@@ -1,0 +1,43 @@
+{
+  "commit": "c885fb81f9fe2395984ded8c0b275f9c675915cc",
+  "dropped": [],
+  "skills": [
+    {
+      "folder": "db-migrations",
+      "rules": 2
+    },
+    {
+      "folder": "notifications",
+      "rules": 3
+    },
+    {
+      "folder": "decision-engine",
+      "rules": 1
+    },
+    {
+      "folder": "health-checks",
+      "rules": 1
+    },
+    {
+      "folder": "provider-status",
+      "rules": 1
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 196729,
+    "cacheWriteTokens": 16984,
+    "calls": 1,
+    "costUsd": 0.167532,
+    "inputTokens": 10,
+    "model": "claude-sonnet-5-5",
+    "ms": 41703,
+    "outputTokens": 6023,
+    "settings": {
+      "agent": "stangent-skill-learner",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -1,0 +1,154 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/220_enable_season_pack_seeding_goal.cs b/src/NzbDrone.Core/Datastore/Migration/220_enable_season_pack_seeding_goal.cs
+new file mode 100644
+index 0000000000..bc17da6d22
+--- /dev/null
++++ b/src/NzbDrone.Core/Datastore/Migration/220_enable_season_pack_seeding_goal.cs
+@@ -0,0 +1,66 @@
++using System.Collections.Generic;
++using System.Data;
++using System.Linq;
++using Dapper;
++using FluentMigrator;
++using Newtonsoft.Json.Linq;
++using NzbDrone.Common.Serializer;
++using NzbDrone.Core.Datastore.Migration.Framework;
++
++namespace NzbDrone.Core.Datastore.Migration
++{
++    [Migration(229)]
++    public class enable_season_pack_seeding_goal : NzbDroneMigrationBase
++    {
++        protected override void MainDbUpgrade()
++        {
++            Execute.WithConnection(SetSeasonPackSeedingGoal);
++        }
++
++        private void SetSeasonPackSeedingGoal(IDbConnection conn, IDbTransaction tran)
++        {
++            var updatedIndexers = new List<object>();
++
++            using var selectCommand = conn.CreateCommand();
++
++            selectCommand.Transaction = tran;
++            selectCommand.CommandText = "SELECT * FROM \"Indexers\"";
++
++            using var reader = selectCommand.ExecuteReader();
++
++            while (reader.Read())
++            {
++                var idIndex = reader.GetOrdinal("Id");
++                var settingsIndex = reader.GetOrdinal("Settings");
++
++                var id = reader.GetInt32(idIndex);
++                var settings = Json.Deserialize<Dictionary<string, object>>(reader.GetString(settingsIndex));
++
++                if (settings.TryGetValue("seedCriteria", out var seedCriteriaToken) && seedCriteriaToken is JObject seedCriteria)
++                {
++                    if (seedCriteria?["seasonPackSeedTime"] != null)
++                    {
++                        seedCriteria["seasonPackSeedGoal"] = 1;
++
++                        if (seedCriteria["seedRatio"] != null)
++                        {
++                            seedCriteria["seasonPackSeedRatio"] = seedCriteria["seedRatio"];
++                        }
++
++                        updatedIndexers.Add(new
++                        {
++                            Settings = settings.ToJson(),
++                            Id = id,
++                        });
++                    }
++                }
++            }
++
++            if (updatedIndexers.Any())
++            {
++                var updateSql = "UPDATE \"Indexers\" SET \"Settings\" = @Settings WHERE \"Id\" = @Id";
++                conn.Execute(updateSql, updatedIndexers, transaction: tran);
++            }
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core/Indexers/SeasonPackSeedGoal.cs b/src/NzbDrone.Core/Indexers/SeasonPackSeedGoal.cs
+new file mode 100644
+index 0000000000..7141a0a1eb
+--- /dev/null
++++ b/src/NzbDrone.Core/Indexers/SeasonPackSeedGoal.cs
+@@ -0,0 +1,11 @@
++using NzbDrone.Core.Annotations;
++
++namespace NzbDrone.Core.Indexers;
++
++public enum SeasonPackSeedGoal
++{
++    [FieldOption(Label = "IndexerSettingsSeasonPackSeedGoalUseStandardGoals")]
++    UseStandardSeedGoal = 0,
++    [FieldOption(Label = "IndexerSettingsSeasonPackSeedGoalUseSeasonPackGoals")]
++    UseSeasonPackSeedGoal = 1
++}
+diff --git a/src/NzbDrone.Core/Indexers/SeedConfigProvider.cs b/src/NzbDrone.Core/Indexers/SeedConfigProvider.cs
+index 29c9950375..f4043fed0f 100644
+--- a/src/NzbDrone.Core/Indexers/SeedConfigProvider.cs
++++ b/src/NzbDrone.Core/Indexers/SeedConfigProvider.cs
+@@ -49,12 +49,16 @@ public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSea
+                 return null;
+             }
+ 
++            var useSeasonPackSeedGoal = (SeasonPackSeedGoal)seedCriteria.SeasonPackSeedGoal == SeasonPackSeedGoal.UseSeasonPackSeedGoal;
++
+             var seedConfig = new TorrentSeedConfiguration
+             {
+-                Ratio = seedCriteria.SeedRatio
++                Ratio = (fullSeason && useSeasonPackSeedGoal)
++                    ? seedCriteria.SeasonPackSeedRatio
++                    : seedCriteria.SeedRatio
+             };
+ 
+-            var seedTime = fullSeason ? seedCriteria.SeasonPackSeedTime : seedCriteria.SeedTime;
++            var seedTime = (fullSeason && useSeasonPackSeedGoal) ? seedCriteria.SeasonPackSeedTime : seedCriteria.SeedTime;
+             if (seedTime.HasValue)
+             {
+                 seedConfig.SeedTime = TimeSpan.FromMinutes(seedTime.Value);
+diff --git a/src/NzbDrone.Core/Indexers/SeedCriteriaSettings.cs b/src/NzbDrone.Core/Indexers/SeedCriteriaSettings.cs
+index 144b69f1ac..2a673ff6e8 100644
+--- a/src/NzbDrone.Core/Indexers/SeedCriteriaSettings.cs
++++ b/src/NzbDrone.Core/Indexers/SeedCriteriaSettings.cs
+@@ -17,6 +17,10 @@ public SeedCriteriaSettingsValidator(double seedRatioMinimum = 0.0, int seedTime
+                 .When(c => c.SeedTime.HasValue)
+                 .AsWarning().WithMessage("Should be greater than zero");
+ 
++            RuleFor(c => c.SeasonPackSeedRatio).GreaterThan(0.0)
++                .When(c => c.SeasonPackSeedRatio.HasValue)
++                .AsWarning().WithMessage("Should be greater than zero");
++
+             RuleFor(c => c.SeasonPackSeedTime).GreaterThan(0)
+                 .When(c => c.SeasonPackSeedTime.HasValue)
+                 .AsWarning().WithMessage("Should be greater than zero");
+@@ -27,6 +31,11 @@ public SeedCriteriaSettingsValidator(double seedRatioMinimum = 0.0, int seedTime
+                     .When(c => c.SeedRatio > 0.0)
+                     .AsWarning()
+                     .WithMessage($"Under {seedRatioMinimum} leads to H&R");
++
++                RuleFor(c => c.SeasonPackSeedRatio).GreaterThanOrEqualTo(seedRatioMinimum)
++                    .When(c => c.SeasonPackSeedRatio > 0.0)
++                    .AsWarning()
++                    .WithMessage($"Under {seedRatioMinimum} leads to H&R");
+             }
+ 
+             if (seedTimeMinimum != 0)
+@@ -55,7 +64,13 @@ public class SeedCriteriaSettings : PropertywiseEquatable<SeedCriteriaSettings>
+         [FieldDefinition(1, Type = FieldType.Number, Label = "IndexerSettingsSeedTime", Unit = "minutes", HelpText = "IndexerSettingsSeedTimeHelpText", Advanced = true)]
+         public int? SeedTime { get; set; }
+ 
+-        [FieldDefinition(2, Type = FieldType.Number, Label = "Season-Pack Seed Time", Unit = "minutes", HelpText = "IndexerSettingsSeasonPackSeedTimeHelpText", Advanced = true)]
++        [FieldDefinition(2, Type = FieldType.Select, Label = "IndexerSettingsSeasonPackSeedGoal", SelectOptions = typeof(SeasonPackSeedGoal), HelpText = "IndexerSettingsSeasonPackSeedGoalHelpText", Advanced = true)]
++        public int SeasonPackSeedGoal { get; set; }
++
++        [FieldDefinition(3, Type = FieldType.Number, Label = "IndexerSettingsSeasonPackSeedRatio", HelpText = "IndexerSettingsSeasonPackSeedRatioHelpText", Advanced = true)]
++        public double? SeasonPackSeedRatio { get; set; }
++
++        [FieldDefinition(4, Type = FieldType.Number, Label = "IndexerSettingsSeasonPackSeedTime", Unit = "minutes", HelpText = "IndexerSettingsSeasonPackSeedTimeHelpText", Advanced = true)]
+         public int? SeasonPackSeedTime { get; set; }
+     }
+ }

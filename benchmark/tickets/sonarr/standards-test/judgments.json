@@ -1,0 +1,18 @@
+{
+  "verdicts": {
+    "R11#0": {
+      "verdict": true,
+      "why": "The rule requires new columns to use WithDefaultValue, and the added line replaces it with Nullable(), so existing rows get NULL."
+    },
+    "R15#0": {
+      "verdict": true,
+      "why": "The rule says SupportsOn* flags must be derived via reflection and never set by hand, but SupportsOnGrab is hard-coded to true."
+    }
+  },
+  "unjudged": [],
+  "problems": [],
+  "ids": {
+    "F01": "R11#0",
+    "F02": "R15#0"
+  }
+}

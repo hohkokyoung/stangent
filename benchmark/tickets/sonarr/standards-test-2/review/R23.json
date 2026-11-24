@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/NzbDrone.Core/Notifications/NotificationBase.cs:72",
+      "code": "public virtual void OnSeriesRefresh(SeriesAddMessage message)",
+      "rule": "Adding a new event type needs a hook and Supports flag in NotificationBase and a matching copy of the flag onto the definition in NotificationFactory, plus a migration adding the column.",
+      "ruleFile": ".claude/skills/notifications/SKILL.md",
+      "why": "The change adds a new OnSeriesRefresh event hook but no SupportsOnSeriesRefresh flag in NotificationBase, no copy in NotificationFactory, and no migration adding the column."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 5516,
+    "calls": 1,
+    "costUsd": 0.027721,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 4611,
+    "outputTokens": 472,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

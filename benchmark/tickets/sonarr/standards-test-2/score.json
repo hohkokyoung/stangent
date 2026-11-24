@@ -1,0 +1,89 @@
+{
+  "bar": "caught >= 80% of planted breaks and <= 10% of findings on saved fixes false (D443)",
+  "verdict": "passed",
+  "plants": 12,
+  "caught": 12,
+  "caughtRate": 1.0,
+  "savedItems": 0,
+  "realItems": 15,
+  "findingsOnSaved": 1,
+  "trueOnReal": 1,
+  "trueOnRealList": [
+    {
+      "item": "R07",
+      "at": "src/NzbDrone.Core/Datastore/Migration/220_enable_season_pack_seeding_goal.cs:12",
+      "rule": "carries a [Migration(n)] attribute with the next unused version number",
+      "why": "The attribute uses version 229, but the latest existing migration is 218 and the file is named 220, so 229 is neither the next unused number nor the file's own number."
+    }
+  ],
+  "falseOnSaved": 0,
+  "falseRate": 0.0,
+  "unjudgedOnSaved": 0,
+  "findingsOnPlantedOtherRules": 0,
+  "itemsNotChecked": [],
+  "costUsd": 1.3518,
+  "caughtList": [
+    {
+      "item": "R01",
+      "rule": 1,
+      "file": "src/NzbDrone.Core/Datastore/Migration/210_add_monitored_seasons_filter.cs"
+    },
+    {
+      "item": "R03",
+      "rule": 7,
+      "file": "src/NzbDrone.Core/Notifications/Ntfy/NtfySettings.cs"
+    },
+    {
+      "item": "R04",
+      "rule": 1,
+      "file": "src/NzbDrone.Core/Datastore/Migration/203_release_type.cs"
+    },
+    {
+      "item": "R06",
+      "rule": 3,
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/NotSampleSpecification.cs"
+    },
+    {
+      "item": "R10",
+      "rule": 5,
+      "file": "src/NzbDrone.Core/Notifications/NotificationBase.cs"
+    },
+    {
+      "item": "R11",
+      "rule": 2,
+      "file": "src/NzbDrone.Core/Datastore/Migration/209_add_on_import_complete_to_notifications.cs"
+    },
+    {
+      "item": "R13",
+      "rule": 3,
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/RawDiskSpecification.cs"
+    },
+    {
+      "item": "R16",
+      "rule": 8,
+      "file": "src/NzbDrone.Core/Download/DownloadClientStatusService.cs"
+    },
+    {
+      "item": "R18",
+      "rule": 5,
+      "file": "src/NzbDrone.Core/Notifications/Join/Join.cs"
+    },
+    {
+      "item": "R23",
+      "rule": 6,
+      "file": "src/NzbDrone.Core/Notifications/NotificationBase.cs"
+    },
+    {
+      "item": "R24",
+      "rule": 4,
+      "file": "src/NzbDrone.Core/HealthCheck/Checks/ProxyCheck.cs"
+    },
+    {
+      "item": "R27",
+      "rule": 7,
+      "file": "src/NzbDrone.Core/Notifications/Join/JoinSettings.cs"
+    }
+  ],
+  "missedList": [],
+  "falseList": []
+}
