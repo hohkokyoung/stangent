@@ -13,7 +13,8 @@ namespace Stangent.Tickets.Feature;
 /// (the ticket, the FSD sections and rulings it touches through the bundle, the repo's test levels and their targets);
 /// <c>stangent-test-writer</c> writes the tests; <c>check</c> checks each by code: its criterion word for word in the
 /// ticket, its level one the repo has and its target that level's, no mock in an integration test, and each fails on
-/// today's code on its named assertion (not a compile error, not another line), with the words it names in the message.
+/// today's code on an assertion in its own file (not a compile error), the same line every run; code takes that line and
+/// the failure's words from the run (D451), never the agent's copy.
 /// A developer approves them (<c>feature approve</c>): from then on they're frozen, and the feature is built in slices.
 /// </summary>
 public static partial class AcceptanceTests
@@ -32,6 +33,8 @@ public static partial class AcceptanceTests
     {
         var record = Load(new TicketPaths(root, key))
             ?? throw new StangentException("no_tests", $"{key} has no acceptance tests: run `stangent feature tests {key}` first (D426).", ExitCodes.NotFound);
+        if ((string?)record["status"] == "questions")
+            throw new StangentException("questions_open", $"{key} has no tests yet, only the test writer's questions: answer them with `stangent feature tests {key} --hint \"…\"` (D453).", ExitCodes.Usage);
         if ((string?)record["status"] != "approved")
             throw new StangentException("not_approved", $"{key}'s acceptance tests aren't approved yet: a developer reads them and runs `stangent feature approve {key}` (D426).", ExitCodes.Usage);
         return record;
@@ -67,11 +70,15 @@ public static partial class AcceptanceTests
         var record = Load(paths);
         if ((string?)record?["status"] == "approved" && hint is null)
             return new RunStep("current", "none", Warning: $"{key}'s acceptance tests are approved and frozen; pass --hint to write them again (approval is then needed again).");
+        if ((string?)record?["status"] == "questions" && hint is null)
+            return new RunStep("current", "none", Warning: $"{key}'s ticket was too thin to test: the test writer's questions wait for the developer's answers (`stangent feature show {key}`); pass them as --hint (D453).");
         var targets = Targets(repo, ctx, bundle);
         if (targets.Count == 0)
             throw new StangentException("no_test_target", "No test project covers the code at the ticket's starting points, and tickets.app isn't set for Playwright (D76): no acceptance test can be written.", ExitCodes.Usage);
         if (targets.Any(t => t.Target.Kind == TestTarget.Playwright)) { AppSession.WriteConfig(repo); AppSession.WriteScript(repo, paths, []); }
-        var input = Input(repo, pulled, bundle, targets, hint);
+        var asked = (string?)record?["status"] == "questions" ? record!["questions"] as JsonArray : null;
+        var earlier = asked is null ? null : record!["earlier"] as JsonArray;
+        var input = Input(repo, pulled, bundle, targets, hint, asked, earlier);
         var hash = CanonicalJson.Hash(input);
         if ((string?)record?["status"] == "written" && (string?)record["inputs"] == hash) return new RunStep("current", "none");
         AiPolicy.EnsureAllowed(repo.Config, "feature tests");
@@ -80,10 +87,12 @@ public static partial class AcceptanceTests
             ["hint"] = hint,
             ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject { ["level"] = t.Level, ["spec"] = t.Target.ToJson() })]),
             ["before"] = ExistingTests.Snapshot(repo.Root),   // D447 (a)
+            // D453: the questions these answers are to, and earlier rounds, carried into a later round of questions.
+            ["asked"] = asked?.DeepClone(), ["earlier"] = earlier?.DeepClone(),
         });
     }
 
-    static string Input(StangentRepo repo, JsonObject pulled, JsonObject bundle, List<(string Level, TestTarget Target)> targets, string? hint)
+    static string Input(StangentRepo repo, JsonObject pulled, JsonObject bundle, List<(string Level, TestTarget Target)> targets, string? hint, JsonArray? asked = null, JsonArray? earlier = null)
     {
         var paths = new TicketPaths(repo.Root, (string)pulled["key"]!);
         var sb = AiStep.Header(Step);
@@ -106,7 +115,18 @@ public static partial class AcceptanceTests
         var budget = repo.Config.Fix.TestBudget;
         sb.Append($"\n# Your limits\n\n- Write and edit files only in the targets' folders; never the code under test.\n- Run only the build and test commands above.\n");
         sb.Append($"- At most {budget.Turns} turns and ${budget.Usd:0.##}.\n");
-        if (hint is not null) sb.Append($"\n# What the developer asked for\n\n{hint}\n");
+        foreach (var (round, r) in (earlier ?? []).OfType<JsonObject>().Select((r, i) => (i + 1, r)))
+        {
+            sb.Append($"\n# Your earlier questions, round {round}, and the developer's answers (D453)\n\n");
+            foreach (var q in r["questions"]!.AsArray().OfType<JsonObject>()) sb.Append($"{q["n"]}. {q["question"]} (you proposed: {q["proposed"]})\n");
+            sb.Append($"\nThey answered:\n\n{r["answers"]}\n");
+        }
+        if (asked is { Count: > 0 })
+        {
+            sb.Append("\n# Your questions, which the developer answered below (D453)\n\n");
+            foreach (var q in asked.OfType<JsonObject>()) sb.Append($"{q["n"]}. {q["question"]} (you proposed: {q["proposed"]})\n");
+        }
+        if (hint is not null) sb.Append($"\n# What the developer {(asked is { Count: > 0 } ? "answered" : "asked for")}\n\n{hint}\n");
         return sb.ToString();
     }
 
@@ -149,9 +169,10 @@ public static partial class AcceptanceTests
     /// <summary>
     /// Code's checks on the tests (D426 (1, 2), D18), in order: the schema; each criterion word for word in the ticket and,
     /// when the ticket lists its acceptance criteria, every listed one shown by a test; each level one of the repo's and
-    /// its target that level's, the file allowed by the target and its assertion line as written; no mock in an
-    /// integration test file; then each test run on today's code, failing on its named assertion with its <c>shows</c>
-    /// words in the message. One retry with the errors; then the step is recorded as failed.
+    /// its target that level's, the file allowed by the target; no mock in an integration test file; then each test run
+    /// on today's code, failing on an assertion in its file, one line every run, with a message that isn't the test's own
+    /// words. That line and the message's words are recorded from the run (D451). One retry with the errors; then the
+    /// step is recorded as failed.
     /// </summary>
     public static async Task<RunStep> CheckAsync(StangentRepo repo, string key, JsonNode? claudeResult, ICommandRunner runner, CancellationToken ct = default)
     {
@@ -167,6 +188,7 @@ public static partial class AcceptanceTests
         }
         var targets = state["targets"]!.AsArray().Select(t => ((string)t!["level"]!, TestTarget.FromJson(t["spec"]!))).ToList();
         var pulled = TicketPull.LoadOrFail(repo.Root, key);
+        if (output is not null && (string)output["outcome"]! == "questions") return Questions(repo, paths, state, output, pulled);
         var tests = output?["tests"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         if (output is not null && tests.Count == 0) errors.Add("outcome is tests-written, but no test is listed");
         if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(pulled).Quotable, tests, targets));
@@ -174,6 +196,7 @@ public static partial class AcceptanceTests
         if (output is not null) errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, [.. tests.Select(t => TestTarget.Normalize((string)t["testFile"]!))]));
 
         var runs = new List<List<JsonObject>>();
+        var found = new List<(JsonObject? Assertion, string? Shows)>();   // D451: from each test's runs
         var baseline = new JsonObject();
         if (errors.Count == 0)
         {
@@ -182,7 +205,7 @@ public static partial class AcceptanceTests
             foreach (var group in tests.Select((t, i) => (t, i)).GroupBy(x => (string)x.t["target"]!))
             {
                 var target = targets.First(t => t.Item2.Id == group.Key).Item2;
-                var list = group.Select(x => new BugProof.TestToRun((string)x.t["testFile"]!, (string)x.t["testName"]!, SpanOf(repo, x.t))).ToList();
+                var list = group.Select(x => new BugProof.TestToRun((string)x.t["testFile"]!, (string)x.t["testName"]!, BugProof.AnyLine)).ToList();
                 List<List<JsonObject>> results;
                 try { results = await BugProof.RunTests(repo, Path.Combine(dir, Safe(group.Key)), target, list, runner, target.Kind == TestTarget.Playwright ? BugProof.PlaywrightRuns : 1, ct); }
                 catch (StangentException e) { errors.Add($"`{group.Key}` couldn't run: {e.Message}"); continue; }
@@ -197,7 +220,12 @@ public static partial class AcceptanceTests
                     baseline[group.Key] = new JsonArray([.. failing.Where(f => !names.Any(nm => BugProof.SameTest(f, nm))).Select(f => (JsonNode)f)]);
                 }
             }
-            for (var i = 0; i < tests.Count; i++) errors.AddRange(Failure(repo, tests[i], runs[i], i));
+            for (var i = 0; i < tests.Count; i++)
+            {
+                var (problems, assertion, shows) = Failure(repo, tests[i], runs[i], i);
+                errors.AddRange(problems);
+                found.Add((assertion, shows));
+            }
         }
 
         if (errors.Count > 0)
@@ -218,27 +246,20 @@ public static partial class AcceptanceTests
             {
                 ["n"] = i + 1, ["criterion"] = (string)t["criterion"]!, ["level"] = (string)t["level"]!, ["target"] = (string)t["target"]!,
                 ["targetSpec"] = targets.First(x => x.Item2.Id == (string)t["target"]!).Item2.ToJson(),
-                ["testFile"] = TestTarget.Normalize((string)t["testFile"]!), ["testName"] = (string)t["testName"]!, ["assertion"] = t["assertion"]!.DeepClone(),
-                ["shows"] = (string)t["shows"]!, ["why"] = (string)t["why"]!,
+                ["testFile"] = TestTarget.Normalize((string)t["testFile"]!), ["testName"] = (string)t["testName"]!, ["assertion"] = found[i].Assertion!,
+                ["shows"] = found[i].Shows!, ["why"] = (string)t["why"]!, ["oneCase"] = (string?)t["oneCase"],
                 ["runs"] = new JsonArray([.. runs[i].Select(x => (JsonNode)BugProof.Stored(x))]),
                 ["hash"] = BugProof.TestHash(repo.Root, TestTarget.Normalize((string)t["testFile"]!)),
             })]),
             ["baseline"] = baseline, ["usage"] = state["usage"]!.DeepClone(), ["inputs"] = (string)state["inputs"]!,
         };
+        foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>().Where(t => t["oneCase"] is null)) t.Remove("oneCase");
         Save(repo, paths, record, "written", StateActor.Code("stangent feature check"), "the tests passed code's checks");
         AiStep.Finish(paths, Step, state, "done", "tests checked");
         return new RunStep("recorded", "none");
     }
 
     static string Safe(string id) => Regex.Replace(id, @"[^A-Za-z0-9._-]", "_");
-
-    static (int From, int To) SpanOf(StangentRepo repo, JsonObject t)
-    {
-        var file = Path.Combine(repo.Root, TestTarget.Normalize((string)t["testFile"]!));
-        var line = (int)t["assertion"]!["line"]!;
-        var lines = System.IO.File.Exists(file) ? System.IO.File.ReadAllLines(file) : [];
-        return lines.Length >= line ? BugProof.Span(lines, line) : (line, line);
-    }
 
     /// <summary>The checks that need no run.</summary>
     internal static List<string> Static(StangentRepo repo, string ticket, List<JsonObject> tests, List<(string Level, TestTarget Target)> targets)
@@ -259,15 +280,19 @@ public static partial class AcceptanceTests
             if (!target.Target.Allows(file)) { errors.Add($"{at}: `{file}` isn't a file `{target.Target.Id}` runs (its folder `{target.Target.Dir}/`, {string.Join(", ", target.Target.Patterns)})"); continue; }
             var full = Path.Combine(repo.Root, file);
             if (!System.IO.File.Exists(full)) { errors.Add($"{at}: `{file}` doesn't exist"); continue; }
-            var lines = System.IO.File.ReadAllLines(full);
-            var line = (int)t["assertion"]!["line"]!;
-            if (line > lines.Length || Quotes.Normalize(lines[line - 1].Trim()) != Quotes.Normalize(((string)t["assertion"]!["text"]!).Trim()))
-                errors.Add($"{at}: line {line} of `{file}` isn't `{t["assertion"]!["text"]}`");
+            // D451: no assertion line to check: code takes it from the run, as it takes the failure's words.
             if (level == Integration && Mocks(System.IO.File.ReadAllText(full)) is { Count: > 0 } mocks)
                 errors.Add($"{at}: an integration test runs against the real endpoint and storage, but `{file}` mocks or fakes: {string.Join("; ", mocks.Take(3))} (D426 (2)); test the real thing, or make it a unit test");
         }
         var names = tests.GroupBy(t => ((string)t["testFile"]!, (string)t["testName"]!)).Where(g => g.Count() > 1).Select(g => g.Key.Item2).ToList();
         foreach (var name in names) errors.Add($"the test `{name}` is listed twice: a test shows one criterion");
+        // D454: two tests per criterion (its example and a close variation), or the writer's reason one is enough.
+        foreach (var g in tests.GroupBy(t => Norm((string)t["criterion"]!)))
+            if (g.Select(t => (string)t["testName"]!).Distinct(StringComparer.Ordinal).Count() < 2 && !g.Any(t => ((string?)t["oneCase"])?.Trim().Length > 0))
+            {
+                var c = (string)g.First()["criterion"]!;
+                errors.Add($"the criterion \"{(c.Length > 120 ? c[..117] + "…" : c)}\" has one test: add a close variation its words also cover (the same rule on a neighbouring input: with and without brackets, a season and an episode), or say in `oneCase` why one case is enough (D454)");
+            }
         foreach (var c in ListedCriteria(ticket))
             if (!tests.Any(t => Same(c, (string)t["criterion"]!)))
                 errors.Add($"the ticket's acceptance criterion \"{(c.Length > 120 ? c[..117] + "…" : c)}\" has no test");
@@ -312,6 +337,8 @@ public static partial class AcceptanceTests
     [GeneratedRegex(@"^([-*+]|\d+[.)]|\[[ xX]\])\s+(\[[ xX]\]\s+)?")]
     private static partial Regex ListItem();
 
+    static string Norm(string s) => Regex.Replace(Quotes.Normalize(s).ToLowerInvariant(), @"\s+", " ").Trim();
+
     static bool Same(string listed, string criterion)
     {
         static string N(string s) => Regex.Replace(Quotes.Normalize(s).ToLowerInvariant(), @"[^\p{L}\p{N} ]", "").Trim();
@@ -319,22 +346,75 @@ public static partial class AcceptanceTests
         return a.Length > 0 && b.Length > 0 && (a.Contains(b, StringComparison.Ordinal) || b.Contains(a, StringComparison.Ordinal));
     }
 
-    /// <summary>A test on today's code must fail on its named assertion, every run, with its words in the message (D426 (1)).</summary>
-    static IEnumerable<string> Failure(StangentRepo repo, JsonObject t, List<JsonObject> runs, int i)
+    /// <summary>
+    /// A test on today's code must fail on an assertion in its own file, on the same line every run (D426 (1)). Code then
+    /// takes that line and the words of the failure from the runs (D451: the agent no longer copies them), and checks the
+    /// words as D95 does: not words written in the test itself, which say nothing about what the code did.
+    /// </summary>
+    static (List<string> Errors, JsonObject? Assertion, string? Shows) Failure(StangentRepo repo, JsonObject t, List<JsonObject> runs, int i)
     {
         var at = $"tests[{i}] `{t["testName"]}`";
-        if (runs.Count == 0) { yield return $"{at}: it didn't run"; yield break; }
+        (List<string>, JsonObject?, string?) No(string why) => ([$"{at}: {why}"], null, null);
+        if (runs.Count == 0) return No("it didn't run");
         if (runs.Any(r => (string)r["result"]! == "compile-error"))
-        {
-            yield return $"{at}: it doesn't compile on today's code: {(string?)runs[0]["message"]}. Write it against what exists today (an endpoint by its URL, a screen by its address, an existing class), so it fails on the missing behaviour (D426 (1))";
-            yield break;
-        }
-        if (runs.Any(r => (string)r["result"]! == "passed")) { yield return $"{at}: it passes on today's code, so it doesn't show anything missing"; yield break; }
+            return No($"it doesn't compile on today's code: {(string?)runs[0]["message"]}. Write it against what exists today (an endpoint by its URL, a screen by its address, an existing class), so it fails on the missing behaviour (D426 (1))");
+        if (runs.Any(r => (string)r["result"]! == "passed")) return No("it passes on today's code, so it doesn't show anything missing");
+        var testFile = TestTarget.Normalize((string)t["testFile"]!);
         var off = runs.FirstOrDefault(r => (string)r["result"]! != "failed-on-assertion");
-        if (off is not null) { yield return $"{at}: it {off["result"]}, not on its named assertion at line {t["assertion"]!["line"]}: {(string?)off["message"]}"; yield break; }
-        var file = Path.Combine(repo.Root, TestTarget.Normalize((string)t["testFile"]!));
-        if (BugProof.ShowsProblem((string?)t["shows"], runs, System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file) : "") is { } shows)
-            yield return $"{at}: {shows}";
+        if (off is not null) return No($"it didn't fail on an assertion in `{testFile}` ({off["result"]}): {(string?)off["message"]}");
+        var lines = runs.Select(r => (int)r["line"]!).Distinct().ToList();
+        if (lines.Count > 1) return No($"it failed on a different assertion from run to run (lines {string.Join(", ", lines)} of `{testFile}`), so what it shows isn't settled");
+        var file = Path.Combine(repo.Root, testFile);
+        var source = System.IO.File.Exists(file) ? System.IO.File.ReadAllLines(file) : [];
+        if (lines[0] > source.Length) return No($"it failed at line {lines[0]}, past the end of `{testFile}`");
+        var words = BugProof.FailureWords(runs);
+        if (words is null) return No($"its failure message is empty or differs from run to run: {(string?)runs[0]["message"]}");
+        if (BugProof.ShowsProblem(words, runs, string.Join("\n", source)) is not null)
+            return No($"its failure message, \"{words}\", is words written in the test itself (an `Assert.Fail`, or its own message), so it shows nothing about what the code did today: assert on what the code returns or does");
+        return ([], new JsonObject { ["line"] = lines[0], ["text"] = source[lines[0] - 1].Trim() }, words);
+    }
+
+    /// <summary>
+    /// D453: the ticket is too thin to say what should happen, so the writer asks instead of guessing. Code checks the
+    /// form: each question's quote word for word in the ticket, and no tracked file changed (a question writes no test).
+    /// Passing, the record holds the questions with no tests, status <c>questions</c>, until the developer's answers come
+    /// back as a hint.
+    /// </summary>
+    static RunStep Questions(StangentRepo repo, TicketPaths paths, JsonObject state, JsonObject output, JsonObject pulled)
+    {
+        var asked = output["questions"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+        var errors = new List<string>();
+        if (asked.Count == 0) errors.Add("outcome is questions, but no question is listed");
+        if (output["tests"] is JsonArray { Count: > 0 }) errors.Add("outcome is questions, but tests are listed too: ask and write nothing, or write the tests");
+        var quotable = TicketText.From(pulled).Quotable;
+        for (var i = 0; i < asked.Count; i++)
+            if (!Quotes.InText((string)asked[i]["quote"]!, quotable))
+                errors.Add($"questions[{i}]: its quote \"{asked[i]["quote"]}\" isn't in the ticket word for word (or is under 4 words and not a whole line)");
+        errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, []).Select(e => e + " (a question writes no test: leave the files as they were)"));
+        if (errors.Count > 0)
+        {
+            if (AiStep.Retry(paths, Step, state, errors) is { } retry) return retry;
+            AiStep.Finish(paths, Step, state, "failed", string.Join("; ", errors.Take(3)));
+            return new RunStep("failed", "none", Errors: errors);
+        }
+        var record = new JsonObject
+        {
+            ["schemaVersion"] = 1, ["key"] = paths.Key, ["commit"] = BugProof.Commit(repo.Root, null),
+            ["approvedBy"] = null, ["approvedOn"] = null, ["tests"] = new JsonArray(), ["baseline"] = new JsonObject(),
+            ["questions"] = new JsonArray([.. asked.Select((q, i) => (JsonNode)new JsonObject
+            {
+                ["n"] = i + 1, ["question"] = (string)q["question"]!, ["proposed"] = (string)q["proposed"]!, ["quote"] = (string)q["quote"]!,
+            })]),
+            ["usage"] = state["usage"]!.DeepClone(), ["inputs"] = (string)state["inputs"]!,
+        };
+        // Answered questions asked again: the earlier rounds stay with the record, so the next answers don't lose them.
+        var earlier = state["earlier"]?.AsArray().DeepClone().AsArray() ?? [];
+        if (state["asked"] is JsonArray { Count: > 0 } before && (string?)state["hint"] is { Length: > 0 } answers)
+            earlier.Add(new JsonObject { ["questions"] = before.DeepClone(), ["answers"] = answers });
+        if (earlier.Count > 0) record["earlier"] = earlier;
+        Save(repo, paths, record, "questions", StateActor.Code("stangent feature check"), "the ticket is too thin to test: the writer asks the developer");
+        AiStep.Finish(paths, Step, state, "done", "questions for the developer");
+        return new RunStep("recorded", "none", Warning: $"the test writer asks {asked.Count} question(s) before writing tests: answer them, then `feature tests {paths.Key} --hint \"<answers>\"` (D453)");
     }
 
     /// <summary>The record's <c>status</c> moves through the state module (D114) to <paramref name="to"/>, then it's written.</summary>
@@ -357,6 +437,8 @@ public static partial class AcceptanceTests
         var paths = new TicketPaths(repo.Root, key);
         var record = Load(paths) ?? throw new StangentException("no_tests", $"{key} has no acceptance tests: run `stangent feature tests {key}` first.", ExitCodes.NotFound);
         if ((string)record["status"]! == "approved") return record;
+        if ((string)record["status"]! == "questions")
+            throw new StangentException("questions_open", $"{key} has no tests yet, only the test writer's questions: answer them with `stangent feature tests {key} --hint \"…\"` first (D453).", ExitCodes.Usage);
         var edited = record["tests"]!.AsArray().OfType<JsonObject>()
             .Where(t => !System.IO.File.Exists(Path.Combine(repo.Root, (string)t["testFile"]!)) || BugProof.TestHash(repo.Root, (string)t["testFile"]!) != (string)t["hash"]!)
             .Select(t => (string)t["testFile"]!).Distinct().ToList();
@@ -372,12 +454,21 @@ public static partial class AcceptanceTests
     public static string Markdown(JsonObject record)
     {
         var sb = new StringBuilder($"# Acceptance tests for {record["key"]} ({record["status"]})\n\n");
+        if (record["questions"] is JsonArray { Count: > 0 } questions)
+        {
+            sb.Append("The ticket is too thin to test, so the test writer asks before writing any (D453). Answer each, or say \"yes to all\" to take its proposed answers.\n\n");
+            foreach (var q in questions.OfType<JsonObject>())
+                sb.Append($"{q["n"]}. {q["question"]}\n   - **Proposed:** {q["proposed"]}\n   - **About:** \"{q["quote"]}\"\n");
+            return sb.ToString();
+        }
         if (record["missing"] is JsonArray { Count: > 0 } missing) sb.Append($"No {string.Join(" or ", missing.Select(m => (string)m!))} level here for this code.\n\n");
         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>())
         {
             sb.Append($"## {t["n"]}. {t["level"]}: `{t["testName"]}`\n\n");
             sb.Append($"- **Shows:** \"{t["criterion"]}\"\n- **Where:** `{t["testFile"]}` line {t["assertion"]!["line"]}: `{t["assertion"]!["text"]}`\n");
-            sb.Append($"- **Why this level:** {t["why"]}\n- **Fails today with:** \"{t["shows"]}\"\n\n");
+            sb.Append($"- **Why this level:** {t["why"]}\n- **Fails today with:** \"{t["shows"]}\"\n");
+            if ((string?)t["oneCase"] is { Length: > 0 } one) sb.Append($"- **The only test of this criterion, because:** {one}\n");
+            sb.Append('\n');
         }
         return sb.ToString();
     }

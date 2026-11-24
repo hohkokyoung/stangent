@@ -20,9 +20,15 @@ or edit the tests or the code yourself, never approve for the developer, never p
    ```
 
    With the developer's change requests, add `--hint "<their words>"`.
+
+   **Questions instead of tests (D453).** If `stangent feature show <KEY> --format md` lists the test writer's questions
+   (the ticket was too thin to test), ask the developer each one in plain words with the writer's proposed answer, and
+   offer "yes to all". Run step 1 again with their answers as the hint, numbered as the questions are
+   (`--hint "1. yes. 2. no, only absolute paths. 3. yes"`). Never answer for them.
 2. **The approval, in this chat.** Show `stangent feature show <KEY> --format md` one test at a time: the criterion it
    shows, its level and why, the file and assertion, and how it fails today. Ask: keep it, or what should change?
-   Point out a level that looks higher than needed (a browser test for a rule) and a criterion with no test. When every
+   Point out a level that looks higher than needed (a browser test for a rule), a criterion with no test, and a
+   criterion's one test with its reason (D454: each criterion gets its example and a close variation, or a reason). When every
    test is kept, ask once more, plainly, "approve these N tests? They're frozen from here", and only on their yes run
    `stangent feature approve <KEY>`. Any change requested: back to step 1 with their words as the hint.
 3. **The slices.** Run `stangent feature slices <KEY>` and show the slices in order (level, criterion, tests).

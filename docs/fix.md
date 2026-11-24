@@ -185,15 +185,29 @@ with none gets unit and browser tests, and the record lists the level as `missin
 
 **The test writer's checks (D426 (1)).** In order: the schema; each `criterion` word for word in the ticket; when the
 ticket lists its criteria (an "Acceptance criteria" heading or label with list items), every item shown by a test; each
-level one the repo has and its target that level's; the file one its target runs and the assertion line as written;
-**no mock in an integration test file** (Moq, Sonarr's `Mocker`, NSubstitute, FakeItEasy, an in-memory database, a faked
-HTTP handler, `jest.mock`, `vi.mock`, nock, msw, sinon: any of them refuses the file); a test named twice; **no existing
+level one the repo has and its target that level's; the file one its target runs; **no mock in an integration test file** (Moq, Sonarr's `Mocker`, NSubstitute, FakeItEasy, an in-memory database, a faked
+HTTP handler, `jest.mock`, `vi.mock`, nock, msw, sinon: any of them refuses the file); a test named twice; **each
+criterion tested at least twice** (D454: the ticket's own example and a close variation its words also cover, the same
+rule on a neighbouring input), or its one test carrying `oneCase`, the writer's sentence saying why one case is enough,
+shown to the developer (code counts; the developer judges the cases); **no existing
 test or file changed** (D447 (a), D448: the same check as the bug reproducer's, `docs/tickets.md`). Then each test
-runs on today's code (a browser test three times, the app started): it must **fail on its named assertion** every run,
-with its `shows` words in the message and not written in the test. A compile error is the wrong reason ("write it
+runs on today's code (a browser test three times, the app started): it must **fail on an assertion in its own file**,
+the same line every run. **Code takes that line and the failure's words from the run (D451)**: the writer names the test
+and its criterion, never copies the line or the message (D450 lost three features to copies that didn't match). The words
+are the start every run's message shares, spacing collapsed, at most 400 characters; as D95 checks a proof's words, they
+must not be written in the test (a test failing on its own `Assert.Fail("…")` says nothing about what the code did).
+The developer reads both as the test's "Where" and "Fails today with". A compile error is the wrong reason ("write it
 against what exists today"); a pass shows nothing missing. A full run of each unit and integration target records what
 already fails (the baseline, the new tests left out); a full run that gives no results fails the check, since unknown
 isn't "nothing failing". The writer doesn't run browser tests itself: only the check does.
+
+**A ticket too thin to test (D453).** When the ticket can't say what should happen (D450's S7: "Improve path validation
+when handling paths from different OSes", no description), the writer answers `questions` instead of guessing: at most
+3, each with its proposed answer and the ticket's words it's about (code checks the quote word for word and that no
+tracked file changed). The record is `questions`, with no tests; `feature show` lists them, `feature approve` refuses,
+and `feature tests` waits until the developer's answers come as `--hint` (`/stangent:feature` asks them one at a time,
+"yes to all" takes the guesses); the writer then gets its questions and the answers, and writes the tests. `cannot`
+stays for what no test here can show.
 
 **Approval (D426 (1), D18).** In the developer's own Claude Code session, `/stangent:feature` shows each test (what it
 shows, its level and why, where, how it fails today) and asks keep or change; changes go back to the writer as
@@ -201,11 +215,14 @@ shows, its level and why, where, how it fails today) and asks keep or change; ch
 From then on the tests are frozen: the fixer may not edit them (deny rules), check 1 refuses a plan naming one, check
 2 fails an edit to one, and `fix start --feature` refuses one changed since approval.
 
-**Slices (D426 (3)).** Code groups the approved tests: one slice per criterion and target; unit and integration
-slices before browser ones, in the writer's order; each test in exactly one slice (checked). `waves` lists the slices
-that could run side by side: only those whose tests the graph holds and whose reached code files (followed forward from
-each test) are disjoint, never a browser slice beside an earlier level's. **Today every slice runs one after another**:
-two fixers in one worktree would collide, and D343 builds parallel runs only when a measured feature needs them. Each
+**Slices (D426 (3), D452).** **One slice per feature:** D450 measured slicing against one slice and the frozen bar kept
+one (both right on the same 3 features, one slice with fewer tokens). Code puts every approved test in it, unit and
+integration before browser, in the writer's order; its level is the highest of theirs (a browser test keeps check 4's
+browser specs), its criterion every test's, its `target` the first test's; each test in exactly one slice (checked);
+`waves` is `[[1]]`. With one slice, check 5 passes when any of the feature's tests reaches a planned point (per slice
+it was any of that slice's). The slice's fixer gets the build and test commands of every target its tests run in, and check 3
+builds each. The loop still runs a `slices.json` of several slices one after another (a harness can write one; two
+fixers in one worktree would collide); code cuts a feature again only when a measured feature needs it (D343). Each
 slice runs checks 1–5 and the standards check (on that slice's own change); check 4 for a slice: its tests and every earlier slice's pass, nothing newly fails in a full run
 of each of the feature's unit and integration targets (the baseline and the acceptance tests left out), and a browser
 slice's own spec files plus the specs near the change pass (D425). Each slice gets the ticket's cap (`fix.ticketUsd`),

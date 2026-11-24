@@ -51,7 +51,8 @@ public static partial class FixLoop
         var slices = state["slices"]!.AsArray().Count;
         var slice = Slice(state, n);
         sb.Append($"# The feature, slice {n} of {slices}\n\nThe feature is built test-first, one slice at a time (D426). This slice's ")
-          .Append($"{slice["level"]} acceptance test(s) show: \"{slice["criterion"]}\". They were written and approved before you started, ")
+          .Append(CurrentTests(state).Select(t => t.Level).Distinct().Count() > 1 ? "acceptance tests show: " : $"{slice["level"]} acceptance test(s) show: ")
+          .Append($"\"{slice["criterion"]}\". They were written and approved before you started, ")
           .Append("and are committed on this branch. **Make them pass. Don't edit any acceptance test.**\n\n");
         foreach (var t in CurrentTests(state))
         {

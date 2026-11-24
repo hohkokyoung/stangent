@@ -1036,9 +1036,28 @@ public class FixLoopTests
     const string WaitsTest = "Shop.Tests.ApprovalFeatureTests.An_order_over_the_limit_waits";
     const string ReceiptTest = "Shop.Tests.ApprovalFeatureTests.A_waiting_order_says_so_on_its_receipt";
 
-    /// <summary>Approved acceptance tests and their slices, as `feature approve` and `feature slices` leave them: two
-    /// criteria in the unit target, so two slices.</summary>
+    /// <summary>Approved acceptance tests, two criteria in the unit target, in two slices: since D452 `feature slices`
+    /// makes one slice per feature, so the two-slice file is written as a harness would, for the loop's slice-by-slice
+    /// machinery, which stays.</summary>
     static void ApprovedFeature(Rig rig)
+    {
+        var record = ApprovedTests(rig);
+        var target = record["tests"]![0]!["target"]!.DeepClone();
+        var slices = new JsonObject
+        {
+            ["schemaVersion"] = 1, ["key"] = Key, ["testsHash"] = Stangent.Tickets.Feature.FeatureSlices.TestsHash(record),
+            ["slices"] = new JsonArray(
+                new JsonObject { ["n"] = 1, ["level"] = "unit", ["target"] = target.DeepClone(), ["criterion"] = Expected, ["tests"] = new JsonArray(1), ["files"] = null },
+                new JsonObject { ["n"] = 2, ["level"] = "unit", ["target"] = target.DeepClone(), ["criterion"] = "An order of 150 is placed without approval.", ["tests"] = new JsonArray(2), ["files"] = null }),
+            ["waves"] = new JsonArray(new JsonArray(1), new JsonArray(2)),
+        };
+        Assert.Empty(SchemaRegistry.Embedded.Validate(Stangent.Tickets.Feature.FeatureSlices.Schema, slices.ToJsonString()));
+        File.WriteAllText(Stangent.Tickets.Feature.FeatureSlices.File(new TicketPaths(rig.Root, Key)), slices.ToJsonString());
+    }
+
+    /// <summary>The approved acceptance tests, as `feature approve` leaves them; <paramref name="secondTarget"/> puts the
+    /// second test in another test target.</summary>
+    static JsonObject ApprovedTests(Rig rig, JsonObject? secondTarget = null)
     {
         File.WriteAllText(Path.Combine(rig.Root, FeatureFile), """
             using Shop.Core;
@@ -1053,9 +1072,9 @@ public class FixLoopTests
             }
             """);
         var target = new TestTarget("dotnet:Shop.Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Shop.Tests", "Shop.Tests/Shop.Tests.csproj", ["*.cs"], []).ToJson();
-        JsonObject Test(int n, string name, int line, string criterion) => new()
+        JsonObject Test(int n, string name, int line, string criterion, JsonObject? spec = null) => new()
         {
-            ["n"] = n, ["criterion"] = criterion, ["level"] = "unit", ["target"] = "dotnet:Shop.Tests/Shop.Tests.csproj", ["targetSpec"] = target.DeepClone(),
+            ["n"] = n, ["criterion"] = criterion, ["level"] = spec is null ? "unit" : "integration", ["target"] = (string)(spec ?? target)["id"]!, ["targetSpec"] = (spec ?? target).DeepClone(),
             ["testFile"] = FeatureFile, ["testName"] = name, ["assertion"] = new JsonObject { ["line"] = line, ["text"] = "x" }, ["shows"] = "Expected: True", ["why"] = "a rule",
             ["runs"] = new JsonArray(new JsonObject { ["result"] = "failed-on-assertion", ["message"] = "Assert.True() Failure" }),
             ["hash"] = BugProof.TestHash(rig.Root, FeatureFile),
@@ -1063,13 +1082,35 @@ public class FixLoopTests
         var record = new JsonObject
         {
             ["schemaVersion"] = 1, ["key"] = Key, ["status"] = "approved", ["commit"] = rig.Base, ["approvedBy"] = "Pat Developer", ["approvedOn"] = "2026-11-20",
-            ["tests"] = new JsonArray(Test(1, WaitsTest, 7, Expected), Test(2, ReceiptTest, 9, "An order of 150 is placed without approval.")),
+            ["tests"] = new JsonArray(Test(1, WaitsTest, 7, Expected), Test(2, ReceiptTest, 9, "An order of 150 is placed without approval.", secondTarget)),
             ["baseline"] = new JsonObject { ["dotnet:Shop.Tests/Shop.Tests.csproj"] = new JsonArray() },
         };
         Assert.Empty(SchemaRegistry.Embedded.Validate(Stangent.Tickets.Feature.AcceptanceTests.Schema, record.ToJsonString()));
         File.WriteAllText(Stangent.Tickets.Feature.AcceptanceTests.File(new TicketPaths(rig.Root, Key)), record.ToJsonString());
+        return record;
+    }
+
+    [Fact]
+    public async Task D452_a_feature_is_one_slice_and_its_fixer_gets_every_target_its_tests_run_in()
+    {
+        using var rig = new Rig(reproduce: false);
+        var it = new TestTarget("dotnet:Shop.IntegrationTests/Shop.IntegrationTests.csproj", TestTarget.Unit, "dotnet", "Shop.IntegrationTests", "Shop.IntegrationTests/Shop.IntegrationTests.csproj", ["*.cs"], []).ToJson();
+        ApprovedTests(rig, it);
         var slices = Stangent.Tickets.Feature.FeatureSlices.Build(rig.Repo, Key, null);
-        Assert.Equal(2, slices["slices"]!.AsArray().Count);
+        var only = Assert.Single(slices["slices"]!.AsArray())!;
+        Assert.Equal(("integration", "dotnet:Shop.Tests/Shop.Tests.csproj"), ((string)only["level"]!, (string)only["target"]!));
+        Assert.Equal([1, 2], only["tests"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal("[[1]]", slices["waves"]!.ToJsonString());
+
+        FixLoop.StartFeature(rig.Repo, Key, null, false);
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        var prepared = FixLoop.Prepare(rig.Repo, Key, "files");
+        Assert.Contains("slice 1 of 1", File.ReadAllText(paths.Input));
+        var allowed = prepared["next"]!["limits"]!["allowedTools"]!.AsArray().Select(x => (string)x!).ToList();
+        Assert.Contains(allowed, a => a.Contains("dotnet test 'Shop.Tests/Shop.Tests.csproj'", StringComparison.Ordinal) || a.Contains("dotnet test Shop.Tests/Shop.Tests.csproj", StringComparison.Ordinal));
+        Assert.Contains(allowed, a => a.Contains("Shop.IntegrationTests/Shop.IntegrationTests.csproj", StringComparison.Ordinal));
+        Assert.Contains("Shop.IntegrationTests/Shop.IntegrationTests.csproj", File.ReadAllText(paths.Input));
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
     }
 
     /// <summary>The worktree's graph after the slice: the acceptance tests reach the code they call.</summary>

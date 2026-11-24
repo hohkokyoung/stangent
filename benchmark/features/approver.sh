@@ -4,6 +4,8 @@
 # as written), never the key, and answers keep or change per test, plus anything the ticket asks for that no test shows.
 # Code checks the answer (every test answered once; a change says what). Then:
 #   all kept       stangent feature approve
+#   questions      (D453, the ticket too thin to test) the test writer again with its own proposed answers as the hint
+#                  ("yes to all": the stand-in knows nothing beyond the ticket), then the walk below
 #   any change     the test writer again with the changes as its hint (feature-run.sh --tests --hint, its own cap and
 #                  retry), then stangent feature approve with no second look: one round of changes at most
 # Benchmark only: the product's approval is a developer's (D18, D426 (1)); this answer counts toward no bar of its own.
@@ -48,11 +50,25 @@ line() { printf '%s\t%s\t%s\n' "$1" "$KEY" "$2"; }
 
 [ -f "$REC" ] || { line refused "no acceptance tests: run feature-run.sh --tests first"; exit 1; }
 if [ "$(jq -r .status "$REC")" = approved ]; then line approved "already approved"; exit 0; fi
-[ "$(jq -r .status "$REC")" = written ] || { line refused "the acceptance tests aren't written and checked ($(jq -r .status "$REC"))"; exit 1; }
+case "$(jq -r .status "$REC")" in written|questions) ;; *) line refused "the acceptance tests aren't written and checked ($(jq -r .status "$REC"))"; exit 1 ;; esac
 
 guard_init "$MAXCOST" "" 1 "$TYPED"
 # The test writer's second run, if any, shares this cap and ledger.
 [ -z "$COST_CAP" ] || export STANGENT_MAX_COST="$COST_CAP"
+
+# D453: questions instead of tests (the ticket too thin to test). The stand-in knows nothing beyond the ticket, so it
+# takes the writer's own proposed answers, "yes to all", and the tests are written once with them; then the walk below.
+if [ "$(jq -r .status "$REC")" = questions ]; then
+  # Once only: the writer answered with questions again after its own guesses were taken, and a rerun would pay again.
+  if [ -f "$OUT/answers.md" ]; then line refused "the test writer asked again after its own proposed answers were taken"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0; fi
+  hint="$(jq -r '"Yes to all your proposed answers:\n" + ([.questions[] | "\(.n). \(.proposed)"] | join("\n"))' "$REC")"
+  printf '%s\n' "$hint" >"$OUT/answers.md"
+  status="$("$PLUGIN_DIR/scripts/feature-run.sh" --tests --hint "$hint" "$KEY" | tail -n 1 | cut -f1)" || true
+  if [ -f "$STANGENT_COST_DIR/stopped" ]; then guard_stopped_line "$KEY" | sed 's/$/\tanswers/'; guard_finish 0; fi
+  if [ "$status" != recorded ] || [ "$(jq -r .status "$REC")" != written ]; then
+    line refused "the tests written from the writer's own proposed answers: $status ($(jq -r .status "$REC"))"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0
+  fi
+fi
 
 # The input: the instructions, the ticket, the tests as `/stangent:feature` shows them, and their code as written.
 input() {

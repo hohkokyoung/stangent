@@ -556,6 +556,29 @@ public static partial class BugProof
         return null;
     }
 
+    /// <summary>
+    /// D451: the words of a failure that every run printed, taken by code rather than copied by an agent: the runs'
+    /// messages without colour codes and with spacing collapsed, their common start, cut back to a whole word and to at
+    /// most <paramref name="max"/> characters. Null when the runs share fewer than 3 characters.
+    /// </summary>
+    public static string? FailureWords(IReadOnlyList<JsonObject> results, int max = 400)
+    {
+        if (results.Count == 0) return null;
+        var messages = results.Select(r => Plain((string?)r["full"] ?? (string?)r["message"] ?? "")).ToList();
+        var common = messages[0];
+        foreach (var m in messages.Skip(1))
+        {
+            var n = 0;
+            while (n < common.Length && n < m.Length && common[n] == m[n]) n++;
+            common = common[..n];
+        }
+        var cut = common.Length > max || messages.Any(m => m.Length > common.Length && m[common.Length] != ' ');
+        if (common.Length > max) common = common[..max];
+        if (cut && common.LastIndexOf(' ') is var space and > 0) common = common[..space];
+        common = common.Trim();
+        return common.Length >= 3 ? common : null;
+    }
+
     static string NoColour(string s) => Regex.Replace(s, @"\x1b\[[0-9;]*m|\[[0-9;]+m", "");
 
     static string Plain(string s) => Quotes.Normalize(NoColour(s))
@@ -840,6 +863,9 @@ public static partial class BugProof
     /// <summary>A test to run: its file, its name, and the lines its named assertion spans.</summary>
     internal sealed record TestToRun(string File, string Name, (int From, int To) Span);
 
+    /// <summary>D451: no assertion named, so any assertion in the test's file counts; code then takes the line from the run.</summary>
+    internal static readonly (int From, int To) AnyLine = (1, int.MaxValue);
+
     /// <summary>
     /// Several tests of one target, each <paramref name="times"/> times: the target built once, the app (Playwright) started
     /// once and kept up for <paramref name="whileUp"/>. One list of runs per test, in order. A build that fails or times out
@@ -924,6 +950,8 @@ public static partial class BugProof
         if (failed.Status == "timeout") return Run("timeout", failed.Message ?? "the test timed out", testFile, null, r.Ms);
         var line = TestReports.LineIn(failed, testFile);
         if (!TestReports.IsAssertion(failed)) return Run("failed-other", $"not an assertion failure: {failed.Message}", testFile, line, r.Ms);
+        if (line is null && span == AnyLine)
+            return Run("failed-other", $"failed on an assertion the report places on no line of `{testFile}` (a helper in another file?): {failed.Message}", testFile, line, r.Ms);
         if (line is null || line < span.From || line > span.To)
             return Run("failed-other", $"failed on an assertion at line {line?.ToString() ?? "?"}, not the named one at line {span.From}: {failed.Message}", testFile, line, r.Ms);
         return Run("failed-on-assertion", failed.Message ?? "", testFile, line, r.Ms);

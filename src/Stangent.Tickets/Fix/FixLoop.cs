@@ -302,11 +302,11 @@ public static partial class FixLoop
 
         if (Skills.ProjectInstructions.Markdown(Skills.ProjectInstructions.Find(wtRoot), "your current folder") is { } own) sb.Append(own);
 
-        var target = Target(paths, state);
+        var targets = Targets(paths, state);
         sb.Append("# Where you work\n\nYour current folder is the worktree: edit the repo's source there and nowhere else.\n\n");
         sb.Append("| what | command |\n|---|---|\n");
-        if (target?.BuildCommand is { } build) sb.Append($"| build | `{build}` |\n");
-        foreach (var c in TestCommands(target)) sb.Append($"| run tests | `{c} …` |\n");
+        foreach (var build in targets.Select(t => t.BuildCommand).OfType<string>().Distinct(StringComparer.Ordinal)) sb.Append($"| build | `{build}` |\n");
+        foreach (var c in targets.SelectMany(TestCommands).Distinct(StringComparer.Ordinal)) sb.Append($"| run tests | `{c} …` |\n");
         sb.Append($"\n# Your limits\n\n- At most {CallTurns(state)} turns and ${CallBudget(state):0.##} for this call; stopping at the cap stops the ticket (D348).\n");
         sb.Append($"- Edit only files in your current folder; never the {(IsFeature(state) ? "acceptance tests" : "failing test")}, `.stangent/`, `.git/` or `stangent.yaml`.\n");
         sb.Append("- Run only the commands above. Don't commit, push or open a pull request.\n");
@@ -329,6 +329,15 @@ public static partial class FixLoop
         var proof = BugProof.Load(new TicketPaths(WorktreeRoot(paths, state), paths.Key));
         var latest = proof?["attempts"]?.AsArray().OfType<JsonObject>().LastOrDefault(a => (string?)a["outcome"] == "reproduced");
         return latest?["targetSpec"] is JsonObject spec ? TestTarget.FromJson(spec) : null;
+    }
+
+    /// <summary>D452: every test target this round's tests run in, in order: a bug's proof target, or each distinct target
+    /// of the current slice's tests (a feature's one slice may hold unit, integration and browser tests).</summary>
+    static List<TestTarget> Targets(FixPaths paths, JsonObject state)
+    {
+        if (!IsFeature(state)) return Target(paths, state) is { } t ? [t] : [];
+        return [.. CurrentTests(state).Select(x => TestJson(state, x.N)["targetSpec"]!).DistinctBy(j => (string?)j["id"])
+            .Select(TestTarget.FromJson)];
     }
 
     static IEnumerable<string> TestCommands(TestTarget? t)
@@ -355,10 +364,13 @@ public static partial class FixLoop
         var wt = ClaudeRules.Absolute(WorktreeRoot(paths, state));
         var gitRoot = ClaudeRules.Absolute(paths.Worktree);
         var allowed = new List<string> { $"Read({wt}/**)", $"Edit({wt}/**)" };
-        var target = Target(paths, state);
-        if (target?.BuildCommand is { } build) allowed.Add($"Bash({build}:*)");
-        allowed.AddRange(TestCommands(target).Select(c => $"Bash({c}:*)"));
-        if (target?.Runner is "vitest" or "jest") allowed.Add($"Bash(cd {target.Dir})");
+        foreach (var target in Targets(paths, state))
+        {
+            if (target.BuildCommand is { } build) allowed.Add($"Bash({build}:*)");
+            allowed.AddRange(TestCommands(target).Select(c => $"Bash({c}:*)"));
+            if (target.Runner is "vitest" or "jest") allowed.Add($"Bash(cd {target.Dir})");
+        }
+        allowed = [.. allowed.Distinct(StringComparer.Ordinal)];
         var denied = new List<string>
         {
             $"Read({wt}/.stangent/**)", $"Edit({wt}/.stangent/**)", $"Read({gitRoot}/.git/**)", $"Edit({gitRoot}/.git/**)", $"Edit({gitRoot}/.git)",
@@ -716,12 +728,18 @@ public static partial class FixLoop
     /// <summary>Check 3: the proof target's build command, in the worktree.</summary>
     static async Task<CheckResult> CheckBuild(FixPaths paths, JsonObject state, ICommandRunner runner, CancellationToken ct)
     {
-        var target = Target(paths, state);
-        if (target?.BuildCommand is not { } build) return new("build", "skipped", "the proof's test target has no build command; the tests check builds what it runs", "");
-        var r = await runner.RunAsync(build, WorktreeRoot(paths, state), BugProof.CommandTimeout, null, ct);
-        if (r.TimedOut) return new("build", "failed", "the build timed out", Tail(r.Output, 20_000));
-        return r.ExitCode == 0 ? new("build", "passed", $"`{build}` built", Tail(r.Output, 4000))
-            : new("build", "failed", $"`{build}` failed (exit {r.ExitCode})", Tail(r.Output, 20_000));
+        // D452: a feature's one slice may span several targets; each one's build runs, in order, the first failure failing.
+        var builds = Targets(paths, state).Select(t => t.BuildCommand).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        if (builds.Count == 0) return new("build", "skipped", "the proof's test target has no build command; the tests check builds what it runs", "");
+        var outputs = new List<string>();
+        foreach (var build in builds)
+        {
+            var r = await runner.RunAsync(build, WorktreeRoot(paths, state), BugProof.CommandTimeout, null, ct);
+            if (r.TimedOut) return new("build", "failed", $"`{build}` timed out", Tail(r.Output, 20_000));
+            if (r.ExitCode != 0) return new("build", "failed", $"`{build}` failed (exit {r.ExitCode})", Tail(r.Output, 20_000));
+            outputs.Add(Tail(r.Output, 4000));
+        }
+        return new("build", "passed", $"{string.Join(", ", builds.Select(b => $"`{b}`"))} built", string.Join("\n", outputs));
     }
 
     /// <summary>Check 4 (D105, D350): the proof's <c>--verify</c> in the worktree; only <c>passed</c> passes. For a
@@ -778,7 +796,7 @@ public static partial class FixLoop
         }
         // D428: a browser spec is linked to the screens it opens, never to code points, so for a Playwright proof the test
         // reaches a planned point when it opens a screen that point reaches. Weaker than a point-level hit, and said so.
-        if (Target(paths, state)?.Kind == TestTarget.Playwright)
+        if (Targets(paths, state).Any(t => t.Kind == TestTarget.Playwright))
             foreach (var (file, id) in points.Where(p => p.Id is not null))
             {
                 var starts = analyzer.Find(id!) is { } n ? [n] : analyzer.InFile(file).ToList();

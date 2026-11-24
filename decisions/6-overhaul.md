@@ -768,3 +768,164 @@ feature. **What it says plainly:** the fix loop itself didn't fail here (every a
 upstream, in the test writer: its check refusals (4 of 10) and tests that don't pin the feature (3 of 6). Small
 evidence: 10 Sonarr/Kavita parser-style features, all unit level.
 
+
+## D451 · Code takes an acceptance test's failing line and failure words from the run; the writer no longer copies them
+
+**Date:** 2026-11-24. **Who:** the owner ("okay go", on the recommendation relayed by the D450 session); the details are
+my calls while building, stated for the owner to overrule. **Built free, with fakes; not committed.** **Why:** D450 lost
+three of ten features at the test writer's check over copies: S4's and S10's rewrites typed prose as `shows` ("the
+parser returned only Russian / Unknown" where the run said `Expected collection {Russian} to contain Original.`), and
+K1's writer named an assertion line that didn't hold that code, twice. Both are facts the run already has; copying them
+is a chore the AI can get wrong and code can't.
+
+1. **The writer names** each test's criterion, level, target, file, name and why. `assertion` and `shows` leave
+   `test-writer-output` v1's required fields, kept as optional and ignored if given (in place, additive: an older
+   output still validates). The instructions say not to copy either.
+2. **Code runs each test with no line named:** it must fail on an assertion the report places in the test's own file,
+   the same line every run (a browser test's three runs too). A failure outside the file (a helper elsewhere) or on
+   different lines from run to run is refused, with the reason, to the one retry. Compile errors and passes are refused
+   as before.
+3. **Code records** `assertion` as that line and its text from the file, and `shows` as the failure's words: the start
+   every run's message shares, colour codes off and spacing collapsed, cut back to a whole word and to 400 characters
+   (`BugProof.FailureWords`). `acceptance-tests` v1 is unchanged in shape; the developer sees both as before ("Where",
+   "Fails today with"), now the real message.
+4. **D95's check stays on those words:** they must not be written in the test. With the whole message taken, this now
+   catches a test failing on its own words (`Assert.Fail("orders over 100 should wait")`), not a short copied expected
+   value as before: the words now always carry what the code did, so the expected value inside them is no longer the
+   problem it was. Weaker than before in one way, said plainly: code no longer checks the failing assertion is the one
+   that shows the criterion (a precondition assertion failing first would pass); the developer reads the line at
+   approval (D18).
+5. **The bug reproducer (`BugProof.cs`): not changed; my recommendation, for the owner.** Its `assertion` line could be
+   taken from the run the same way (mechanical, nothing lost), but its `shows` should stay the reproducer's pick: D95
+   pairs it with `actualQuote` for the developer's side-by-side, and choosing which words of the message match the
+   ticket's actual result is a judgement the whole message can't stand in for. No measured proof was lost to either
+   copy (D450 measured features only), so neither is built until one is (D343's rule, and no refinement for its own sake).
+6. **Contracts (D20):** phase 4 is in progress and no phase consuming these is built, so both change in place, as D431,
+   D446 and D448 did: `test-writer-output` v1 (two fields optional, descriptions say code takes them), `acceptance-tests`
+   v1 (descriptions only). Recorded in `roadmap.md`.
+
+**Cost:** none paid. Not measured: whether this wins back S4, S10 and K1 needs D450's run again (paid, asked first).
+**Tests:** 3 in `FeatureTests` (a writer giving prose words and a wrong line, or none, recorded with the run's;
+`Assert.Fail` on its own words and a failure placed in another file refused; the words' cut).
+
+## D452 · One slice per feature by default; the slice's fixer gets every target its tests run in
+
+**Date:** 2026-11-24. **Who:** the owner ("Yes, build it", on the recommendation: D426 (3)'s frozen bar, which D450
+failed); the details are my calls while building. **Built free, with fakes; not committed.**
+
+1. **`feature slices` makes one slice:** every approved test, unit and integration before browser, in the writer's
+   order; its level the highest of theirs (so a browser test keeps check 4's browser specs, D425), its criterion every
+   test's joined by "; ", its `target` the first test's, `files` the tests' reach (null when one isn't in the graph),
+   `waves` `[[1]]`. As D449's arm B, which D450 measured right on the same 3 features as slicing for 671K tokens
+   against 833K.
+2. **Kept:** the loop's slice-by-slice running (a `slices.json` of several slices, as a harness writes, still runs in
+   order with each slice's checks and caps); `FeatureSlices.Reach`. **Removed** (the owner's yes): code's own cut by
+   criterion and target, and its waves; in git history. Cut again only once a measured feature needs it (D343).
+3. **The fixer gets every target (closes D449 (e)):** a one-slice feature may hold unit, integration and browser tests
+   in different projects. The fixer's input table and its limits now list the build and test commands of each distinct
+   target of the slice's tests, check 3 runs each build (the first failure fails it), and check 5's screen-level rule
+   (D428) applies when any of them is Playwright. A bug's run is unchanged (one target). Check 4 already ran each
+   target.
+4. **Caps unchanged:** the one slice gets `fix.ticketUsd` ($3) and each call `fix.callBudget` (30 turns, $1); arm B ran
+   at $4 and $2 a call, and no D450 arm came near either cap, so nothing measured asks for more. Said so in case a
+   bigger feature does.
+5. **Contracts:** `feature-slices` v1's shape is unchanged (description only). `benchmark/features/run.sh`'s arm B now
+   writes what the product writes for a one-target feature; left as it is (a re-run compares the caps only).
+
+**Fresh check (D158), 2026-11-25** (a Sonnet agent with a fresh context, about 123K tokens, read-only, D451 and D452
+together): no defect; five small points. Fixed: an approved record with no test now stops the slicer with a named error
+(it threw a null reference; no path reaches it); `test-writer-output`'s ignored `assertion` and `shows` lost their inner
+limits, so a writer's stray `line: 0` can't cost the retry; the fixer's input drops the slice's level when its tests
+mix levels. Said in `docs/fix.md`: with one slice, check 5 passes when any of the feature's tests reaches a planned
+point. Left: after a fix attempt, a multi-line assertion failing on an earlier line of its statement than the recorded
+one reads `failed-other` in check 4's message (wording only; pass and fail are the same).
+
+**Tests:** 1 new in `FixLoopTests` (one slice over two targets: both targets' commands in the fixer's limits and input).
+Changed as the owner decided, saying so (D447): `FeatureTests`' slicer test (its name and expected values: one slice,
+level browser, tests 4, 5, 2, 3, 1, waves `[[1]]`), and `FixLoopTests`' `ApprovedFeature` setup, which now writes its
+two-slice file by hand instead of asserting the slicer gives two, so the slice-by-slice loop tests run unchanged.
+
+## D453 · A ticket too thin to test: the test writer asks the developer, each question with its guess
+
+**Date:** 2026-11-25. **Who:** the owner ("yeah ask is better", on the recommendation, after a plainer retelling with
+S7's example). **Built in D455.** **Why:** D450's S7 was one line ("Improve path validation when handling paths
+from different OSes"): the writer couldn't tell what should happen, answered `cannot`, and nothing was built. Guessing
+silently would make the AI's guess the requirement with only a quick approval as the check (D18: code can't tell what
+was wanted, so a person says).
+
+1. **A new answer, `questions`:** instead of tests, up to 3 questions, each with the writer's proposed answer and the
+   ticket's words it's about, word for word (the title counts as a whole line). Example: "Should `C:\TV` count as a
+   valid folder when Sonarr runs on Linux? Proposed: yes." Code checks the form (the count, the quote in the ticket,
+   a proposed answer on each) and writes no tests.
+2. **The ticket stops for the developer** (the `acceptance-tests` record gains a state for it); `/stangent:feature`
+   shows the questions and their guesses, "yes to all" takes every guess; the answers go back to the writer as
+   `--hint`, and the tests are written and checked as always.
+3. **`cannot` stays** for what no test here can show (a colour, something outside the repo).
+
+**Contracts when built:** `test-writer-output` v1 gains the outcome and its field, `acceptance-tests` v1 the state, in
+place (phase 4 in progress, D20). **Measuring it:** in D449's harness the approver stand-in would answer with the
+writer's own guesses (it has no other knowledge), so a re-run shows whether asking reaches tests at all, not whether the
+answers were right. **Cost:** a person's answer before anything is built; free to build.
+
+## D454 · Acceptance tests try close variations, not only the ticket's one example
+
+**Date:** 2026-11-25. **Who:** the owner ("okay sure", on the recommendation, after a plainer retelling with S5's
+example). **Built in D455.** **Why:** in D450, S3 and S5 went green on Stangent's tests while the developers'
+hidden tests failed. On S5 the ticket showed one release name read wrong (`Star Wars Tripulación Perdida (2024/S01E07/…)`);
+the writer tested exactly that name, the fix made it pass, and the developers' key covered the same kind of name for
+whole seasons and single episodes (`benchmark/features/plan.md`: +4 cases). One example pins one input, not the
+feature.
+
+1. **At least two tests per criterion:** the ticket's own example and a close variation its words also cover (for S5,
+   the same bracketed year and season for a whole season); or one test with `oneCase`, one line saying why one is
+   enough, shown to the developer.
+2. **Code checks the count** (two differently named tests per criterion, or the reason), not whether the variation is
+   a good one: the developer reads the cases at approval (D18), and every variation must pass D451's checks as any
+   test does (fail today on an assertion, for the missing behaviour).
+3. **Instructions** say what a close variation is: the same rule on a neighbouring input the ticket's words also cover
+   (with and without brackets, a season and an episode, an empty list), never a new requirement the ticket doesn't
+   state.
+
+**Contracts when built:** `test-writer-output` v1 gains the optional `oneCase`, in place (D20). **Cost:** more tests to
+write and approve, a bit more of the writer's budget; free to build. Whether it wins S3 and S5 back needs D450's run
+again (paid, asked first). Not addressed: S2, whose hidden tests call names the ticket never gives (D449 (5)'s lean).
+
+## D455 · D453 and D454 built: the calls the build made
+
+**Date:** 2026-11-25. **Who:** the owner ("Yes, build them"); the details are my calls, stated for the owner to
+overrule. **Built free, with fakes; not committed.**
+
+1. **D453, the questions.** `test-writer-output` v1 gains the outcome `questions` and a `questions` list (1 to 3, each
+   `question`, `proposed`, `quote`), in place. Code checks each quote word for word in the ticket (summary, description
+   and comments, as a criterion's) and refuses any tracked file changed since the step was prepared (D448's audit with
+   no files of its own); a refusal goes to the one retry. Passing, `acceptance-tests` v1 holds status `questions`, an
+   empty `tests` and the questions (the record's `tests` loses its `minItems`: code still refuses an empty list for
+   written tests); the state table gains `questions` (code's move, from and to written, approved and itself).
+   `feature tests` without a hint says it waits; with one, the writer's input lists its questions and its own
+   proposals, then the answers. `feature approve` refuses (`questions_open`). `/stangent:feature` asks each question in
+   plain words with the proposal and offers "yes to all"; never answers for the developer. Not checked: untracked files
+   a questions answer leaves (the instructions say write nothing).
+2. **D454, the count.** Per criterion (spacing and case ignored), two differently named tests, or one carrying
+   `oneCase` (10 to 300 characters), else code refuses with what a close variation is. `oneCase` is kept on the record
+   and shown in `feature show` ("the only test of this criterion, because …"). The instructions put the variation
+   before writing: the same rule on a neighbouring input the ticket's words cover, never a new requirement.
+3. **The benchmark's stand-in (D449 (7))** answers questions with the writer's own proposals ("yes to all", the
+   answers saved as `approver/answers.md`) and the tests are written once with them; then its walk as before. It knows
+   nothing beyond the ticket, so a re-run shows whether asking reaches tests, not whether the guesses were right.
+4. **Tests changed as the owner decided (D447):** `FeatureTests`' shared `Test()` helper gives each canned test a
+   `oneCase`, since its fixtures test each criterion once and D454 now refuses that without a reason. **New:** 2 in
+   `FeatureTests` (questions refused on a bad quote, recorded, waited on, answered into tests; a lone test refused
+   without a reason, kept with one), 1 in `FeatureApproverDriverTests` (questions answered with the proposals, then
+   approved).
+
+**Fresh check (D158), 2026-11-25** (a Sonnet agent with a fresh context, about 112K tokens, read-only): no defect; six
+small points, four fixed the same day: (a) a second round of questions lost the first round's answers: the record now
+carries `earlier` rounds (questions and answers) and the writer's input lists them; (b) a `questions` answer that also
+lists tests is refused, not silently half-read; (c) a feature start on a `questions` record now says to answer the
+questions, not to approve; (d) the benchmark stand-in takes the writer's proposals once only, so a rerun can't pay
+again for questions asked a second time. Left: untracked files a questions answer leaves aren't caught (D448's audit
+sees tracked files only; the instructions say write nothing); D454's count groups by a criterion's exact words, so two
+tests quoting different parts of one listed criterion each need `oneCase` (over-refusal, never a pass it shouldn't
+give).
+
+**Cost:** none paid. Whether S7, S3 and S5 come back needs D450's run again (paid, about $4, asked first).

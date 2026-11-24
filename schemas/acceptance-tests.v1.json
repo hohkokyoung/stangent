@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "urn:stangent:schema:acceptance-tests:v1",
   "title": "A feature ticket's acceptance tests (Phase 4, D426)",
-  "description": "Written by stangent-test-writer, checked by code (each quote, level and target; no mocks in an integration test; each fails today on its named assertion), then approved by a developer: from then on they're frozen, and the feature is built in slices until every one passes. `.stangent/tickets/<KEY>/acceptance-tests.json`.",
+  "description": "Written by stangent-test-writer, checked by code (each quote, level and target; no mocks in an integration test; each fails today on an assertion in its own file, one line every run; that line and the failure's words recorded from the run, D451), then approved by a developer: from then on they're frozen, and the feature is built in slices until every one passes. `.stangent/tickets/<KEY>/acceptance-tests.json`.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -22,10 +22,11 @@
       "type": "string"
     },
     "status": {
-      "description": "written: checked by code, waiting for a developer; approved: a developer approved them and they're frozen.",
+      "description": "written: checked by code, waiting for a developer; approved: a developer approved them and they're frozen; questions (D453): the ticket was too thin to test, so no tests, only the writer's questions waiting for the developer's answers.",
       "enum": [
         "written",
-        "approved"
+        "approved",
+        "questions"
       ]
     },
     "commit": {
@@ -54,9 +55,33 @@
         "type": "string"
       }
     },
-    "tests": {
+    "questions": {
+      "description": "D453, status questions only: what the test writer asks, each with its proposed answer and the ticket's words it's about (checked word for word).",
       "type": "array",
-      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["n", "question", "proposed", "quote"],
+        "additionalProperties": false,
+        "properties": {
+          "n": { "type": "integer", "minimum": 1 },
+          "question": { "type": "string" },
+          "proposed": { "type": "string" },
+          "quote": { "type": "string" }
+        }
+      }
+    },
+    "earlier": {
+      "description": "D453, status questions only: earlier rounds of questions and the developer's answers, carried so a later round doesn't lose them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["questions", "answers"],
+        "properties": { "questions": { "type": "array" }, "answers": { "type": "string" } }
+      }
+    },
+    "tests": {
+      "description": "At least one when written or approved (code refuses an empty list); none when questions (D453).",
+      "type": "array",
       "items": {
         "type": "object",
         "required": [
@@ -102,16 +127,22 @@
             "type": "string"
           },
           "assertion": {
+            "description": "The failing assertion's line and its text, taken by code from the runs (D451).",
             "type": "object"
           },
           "shows": {
+            "description": "The words every run's failure message starts with, taken by code (D451); not written in the test.",
             "type": "string"
           },
           "why": {
             "type": "string"
           },
+          "oneCase": {
+            "description": "D454: why one test is enough for its criterion, in the writer's words; absent when the criterion has two or more tests.",
+            "type": "string"
+          },
           "runs": {
-            "description": "Its runs on today's code: each failed on the named assertion.",
+            "description": "Its runs on today's code: each failed on the recorded assertion.",
             "type": "array"
           },
           "hash": {

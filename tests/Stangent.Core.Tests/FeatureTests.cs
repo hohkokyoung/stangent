@@ -71,10 +71,12 @@ public class FeatureTests
         public void Dispose() => App.Dispose();
     }
 
+    // D454: a criterion's one test carries the writer's reason (the owner's decision changed what a lone test needs).
     static JsonObject Test(string criterion, string level, string target, string file, string name, int line, string text, string shows = "Expected: True") => new()
     {
         ["criterion"] = criterion, ["level"] = level, ["target"] = target, ["testFile"] = file, ["testName"] = name,
         ["assertion"] = new JsonObject { ["line"] = line, ["text"] = text }, ["shows"] = shows, ["why"] = "the lowest level that shows it",
+        ["oneCase"] = "one order over the limit is all this criterion covers",
     };
 
     static JsonObject Output(params JsonObject[] tests) => new() { ["outcome"] = "tests-written", ["tests"] = new JsonArray([.. tests]) };
@@ -223,7 +225,7 @@ public class FeatureTests
     }
 
     [Fact]
-    public void D426_slices_put_unit_and_integration_before_browser_each_test_once_and_waves_only_on_disjoint_code()
+    public void D452_one_slice_holds_every_test_unit_and_integration_before_browser_its_level_the_highest()
     {
         using var rig = new Rig();
         JsonObject T(int n, string criterion, string level, string target, string file, string name) => new()
@@ -255,12 +257,12 @@ public class FeatureTests
         g.Fragments["p"] = f;
 
         var slices = FeatureSlices.Build(rig.App.Repo, Key, g);
-        var list = slices["slices"]!.AsArray().OfType<JsonObject>().ToList();
-        Assert.Equal(["unit", "unit", "integration", "browser"], list.Select(s => (string)s["level"]!));
-        Assert.Equal([2, 3], list[2]["tests"]!.AsArray().Select(x => (int)x!));   // one criterion, one target: one slice
-        Assert.Equal(["Core/Receipts.cs"], list[0]["files"]!.AsArray().Select(x => (string)x!));
-        Assert.Null(list[2]["files"]);                                              // not in the graph: runs on its own
-        Assert.Equal("[[1,2],[3],[4]]", slices["waves"]!.ToJsonString());           // disjoint unit slices side by side
+        var only = Assert.Single(slices["slices"]!.AsArray().OfType<JsonObject>());   // D452: one slice per feature
+        Assert.Equal(("browser", "dotnet:U"), ((string)only["level"]!, (string)only["target"]!));
+        Assert.Equal([4, 5, 2, 3, 1], only["tests"]!.AsArray().Select(x => (int)x!)); // unit, integration, then browser
+        Assert.Equal("Receipts say so.; Totals round down.; Orders over 100 wait.; The button says Hold.", (string)only["criterion"]!);
+        Assert.Null(only["files"]);                                                    // tests 1–3 not in the graph
+        Assert.Equal("[[1]]", slices["waves"]!.ToJsonString());
         Assert.Equal("not_approved", Assert.Throws<StangentException>(() =>
         {
             record["status"] = "written";
@@ -317,6 +319,158 @@ public class FeatureTests
         Assert.True(FeatureFsd.Settled(temp.Root, record));    // merged, with the PM's approval
         Assert.Equal("confirmed", (string?)TruthList.Build(temp.Repo, ["Core/Receipts.cs"])["entries"]![0]!["standing"]);
         Assert.False(TruthList.Usable("pending", "high").Usable);
+    }
+
+    [Fact]
+    public async Task D451_code_takes_the_failing_line_and_the_failure_words_from_the_run_not_from_the_writer()
+    {
+        using var rig = new Rig();
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        // As D450's S4 and K1 lost: the writer's words are its own prose, its line another one; the other test names neither.
+        var prose = ItTest();
+        prose["shows"] = "the receipt doesn't mention the hold yet";
+        prose["assertion"] = new JsonObject { ["line"] = 3, ["text"] = "public class HoldApiTests" };
+        var bare = UnitTest();
+        bare.Remove("assertion");
+        bare.Remove("shows");
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nString:    \"Order 1: 150.00\"\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        Assert.Equal("recorded", (await rig.Check(Output(bare, prose))).Status);
+
+        var tests = rig.Record!["tests"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal((8, "Assert.True(new OrderService().Place(150).NeedsApproval);"), ((int)tests[0]["assertion"]!["line"]!, (string)tests[0]["assertion"]!["text"]!));
+        Assert.Equal("Assert.True() Failure Expected: True Actual: False", (string?)tests[0]["shows"]);
+        Assert.Equal((9, "Assert.Contains(\"waiting for approval\", receipt);"), ((int)tests[1]["assertion"]!["line"]!, (string)tests[1]["assertion"]!["text"]!));
+        Assert.Equal("Assert.Contains() Failure: Sub-string not found String: \"Order 1: 150.00\" Not found: \"waiting for approval\"", (string?)tests[1]["shows"]);
+        Assert.Contains("Fails today with:** \"Assert.True() Failure Expected: True Actual: False\"", AcceptanceTests.Markdown(rig.Record!));
+    }
+
+    [Fact]
+    public async Task D451_a_test_failing_on_its_own_words_or_outside_its_file_is_refused()
+    {
+        using var rig = new Rig();
+        rig.Prepare();
+        // The unit test fails on its own Assert.Fail text; the integration test's failure the report places in another file.
+        rig.App.Write(UnitFile, UnitCode.Replace("Assert.True(new OrderService().Place(150).NeedsApproval);", "Assert.Fail(\"orders over 100 should wait for approval\");"));
+        rig.App.Write(ItFile, ItCode);
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((UnitName, "Failed", "orders over 100 should wait for approval", $"   at Xunit.Assert.Fail(String message)\n   at {UnitName}() in /ci/{UnitFile}:line 8")));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ItName, "Failed", "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\"", $"   at Shop.Tests.Support.Check() in /ci/Support/Check.cs:line 4")));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        var retry = await rig.Check(Output(UnitTest(), ItTest()));
+        Assert.Equal("retry", retry.Status);
+        Assert.Contains(retry.Errors!, e => e.StartsWith($"tests[0] `{UnitName}`: its failure message, \"orders over 100 should wait for approval\", is words written in the test itself", StringComparison.Ordinal));
+        Assert.Contains(retry.Errors!, e => e.StartsWith($"tests[1] `{ItName}`: it didn't fail on an assertion in `{ItFile}` (failed-other)", StringComparison.Ordinal)
+            && e.Contains("places on no line of", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void D451_the_failure_words_are_what_every_run_printed_cut_to_a_whole_word()
+    {
+        static JsonObject R(string m) => new() { ["result"] = "failed-on-assertion", ["message"] = m };
+        Assert.Equal("Expected collection {Russian} to contain Original.", BugProof.FailureWords([R("Expected collection {Russian}\n  to contain Original.")]));
+        // Playwright's three runs differ in their call log: the start they share, ending on a whole word.
+        Assert.Equal("Error: expect(locator).toHaveText(expected) failed Expected: \"Hold\" Received: \"Place\" Call log: - waiting",
+            BugProof.FailureWords([R("Error: expect(locator).toHaveText(expected) failed\nExpected: \"Hold\"\nReceived: \"Place\"\nCall log:\n  - waiting 9 times"),
+                R("Error: expect(locator).toHaveText(expected) failed\nExpected: \"Hold\"\nReceived: \"Place\"\nCall log:\n  - waiting 10 times")]));
+        Assert.Equal(400, BugProof.FailureWords([R(new string('a', 500))])!.Length);
+        Assert.True(BugProof.FailureWords([R(string.Join(' ', Enumerable.Repeat("word", 200)))])!.Length <= 400);
+        Assert.Null(BugProof.FailureWords([R("ab"), R("ab")]));
+        Assert.Null(BugProof.FailureWords([R("left"), R("right")]));
+    }
+
+    [Fact]
+    public async Task D453_a_ticket_too_thin_to_test_gets_the_writers_questions_and_the_answers_write_the_tests()
+    {
+        using var rig = new Rig();
+        rig.Prepare();
+        JsonObject Ask(string quote) => new()
+        {
+            ["outcome"] = "questions",
+            ["questions"] = new JsonArray(
+                new JsonObject { ["question"] = "Should an order of exactly 100 wait for approval too?", ["proposed"] = "no, only over 100", ["quote"] = quote },
+                new JsonObject { ["question"] = "Who may approve a waiting order?", ["proposed"] = "any shop owner", ["quote"] = "Hold big orders" }),
+        };
+        // A quote that isn't the ticket's goes to the retry; no test ran.
+        var retry = await rig.Check(Ask("Orders of any size are always held."));
+        Assert.Equal("retry", retry.Status);
+        Assert.Contains(retry.Errors!, e => e.StartsWith("questions[0]: its quote", StringComparison.Ordinal));
+        Assert.Empty(rig.Runner.Commands);
+
+        var asked = await rig.Check(Ask("Orders over 100 wait for approval until someone approves them."));
+        Assert.Equal("recorded", asked.Status);
+        Assert.Contains("asks 2 question(s)", asked.Warning);
+        var record = rig.Record!;
+        Assert.Equal("questions", (string?)record["status"]);
+        Assert.Empty(record["tests"]!.AsArray());
+        Assert.Empty(SchemaRegistry.Embedded.Validate(AcceptanceTests.Schema, record.ToJsonString()));
+        var md = AcceptanceTests.Markdown(record);
+        Assert.Contains("1. Should an order of exactly 100 wait for approval too?\n   - **Proposed:** no, only over 100", md);
+        Assert.Equal("questions_open", Assert.Throws<StangentException>(() => AcceptanceTests.Approve(rig.App.Repo, Key, "Pat Developer")).Code);
+
+        // Without the answers it waits; with them, the writer gets its questions and the answers.
+        Assert.Equal("current", rig.Prepare().Status);
+        Assert.Equal(AcceptanceTests.Writer, rig.Prepare("1. yes to your guess. 2. any shop owner.").Agent);
+        var input = File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "input.md"));
+        Assert.Contains("1. Should an order of exactly 100 wait for approval too? (you proposed: no, only over 100)", input);
+        Assert.Contains("# What the developer answered\n\n1. yes to your guess.", input);
+
+        // It asks once more (questions and tests together are refused first): round 1's answers stay with the record
+        // and reach the writer with round 2's.
+        var both = Ask("Orders over 100 wait for approval until someone approves them.");
+        both["tests"] = new JsonArray(UnitTest());
+        Assert.Contains((await rig.Check(both)).Errors!, e => e.Contains("tests are listed too", StringComparison.Ordinal));
+        Assert.Equal("recorded", (await rig.Check(Ask("Orders over 100 wait for approval until someone approves them."))).Status);
+        Assert.Equal("1. yes to your guess. 2. any shop owner.", (string?)rig.Record!["earlier"]![0]!["answers"]);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(AcceptanceTests.Schema, rig.Record!.ToJsonString()));
+        rig.Prepare("1. no. 2. a manager.");
+        input = File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "input.md"));
+        Assert.Contains("round 1, and the developer's answers (D453)", input);
+        Assert.Contains("They answered:\n\n1. yes to your guess. 2. any shop owner.", input);
+        Assert.Contains("# What the developer answered\n\n1. no. 2. a manager.", input);
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        Assert.Equal("recorded", (await rig.Check(Output(UnitTest(), ItTest()))).Status);
+        Assert.Equal("written", (string?)rig.Record!["status"]);
+    }
+
+    [Fact]
+    public async Task D454_a_criterion_needs_two_tests_or_the_writers_reason_one_is_enough()
+    {
+        using var rig = new Rig();
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode.Replace("    }\n}", "    }\n    [Fact]\n    public void Orders_of_101_wait()\n    {\n        Assert.True(new OrderService().Place(101).NeedsApproval);\n    }\n}"));
+        rig.App.Write(ItFile, ItCode);
+        var lone = ItTest();
+        lone.Remove("oneCase");
+        var first = UnitTest();
+        first.Remove("oneCase");
+        var variation = UnitTest();
+        variation.Remove("oneCase");
+        variation["testName"] = "Shop.Tests.HoldTests.Orders_of_101_wait";
+        var retry = await rig.Check(Output(first, variation, lone));
+        Assert.Equal("retry", retry.Status);
+        var d454 = Assert.Single(retry.Errors!, e => e.Contains("(D454)", StringComparison.Ordinal));
+        Assert.StartsWith("the criterion \"A waiting order says so on its receipt.\" has one test", d454);   // the unit criterion has two
+        Assert.Empty(rig.Runner.Commands);
+
+        // The retry gives the lone test its reason: checked, recorded, and shown to the developer.
+        lone = lone.DeepClone().AsObject();
+        lone["oneCase"] = "a receipt shows the hold or it doesn't";
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(variation["testName"]!.ToString(), UnitFile, 14, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        Assert.Equal("recorded", (await rig.Check(Output(first.DeepClone().AsObject(), variation.DeepClone().AsObject(), lone.DeepClone().AsObject()))).Status);
+        var tests = rig.Record!["tests"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Null(tests[0]["oneCase"]);
+        Assert.Equal("a receipt shows the hold or it doesn't", (string?)tests[2]["oneCase"]);
+        Assert.Contains("The only test of this criterion, because:** a receipt shows the hold or it doesn't", AcceptanceTests.Markdown(rig.Record!));
     }
 
     static void Git(string root, params string[] args)

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "urn:stangent:schema:feature-slices:v1",
   "title": "How a feature is built, slice by slice (Phase 4, D426 (3))",
-  "description": "Grouped by code, not an AI: one slice per acceptance criterion and test target; unit and integration slices before browser ones; each approved test in exactly one slice. Slices run in order on one branch; each must turn its own tests green without breaking an earlier one, and checks 1–5 run on every slice. `waves` says which could run side by side: only slices whose tests the graph reaches and whose code files are disjoint. `.stangent/tickets/<KEY>/slices.json`.",
+  "description": "Grouped by code, not an AI: one slice per feature since D452 (every approved test, unit and integration before browser, its level the highest of theirs); each approved test in exactly one slice. A file of several slices (written by a harness) is still run in order. Slices run in order on one branch; each must turn its own tests green without breaking an earlier one, and checks 1–5 run on every slice. `waves` says which could run side by side: only slices whose tests the graph reaches and whose code files are disjoint. `.stangent/tickets/<KEY>/slices.json`.",
   "type": "object",
   "required": [
     "schemaVersion",

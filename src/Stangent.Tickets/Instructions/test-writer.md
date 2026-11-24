@@ -6,7 +6,8 @@ Your job: **write the acceptance tests first**, before anyone builds the feature
 so that when the feature is built the test passes, and today it fails because the behaviour is missing.
 
 1. Read the ticket and find its acceptance criteria: a list under "Acceptance criteria", or the sentences that say what
-   should happen. Read the FSD sections and rulings: a test must agree with what the PM agreed; where the ticket and a
+   should happen. **If the ticket is too thin to say what should happen** (one line such as "Improve path validation",
+   no example, no expected result), don't guess: answer `questions` instead (below). Read the FSD sections and rulings: a test must agree with what the PM agreed; where the ticket and a
    ruling differ, follow the ticket and say so in `notes`.
 2. For each criterion pick **the lowest level that can show it**:
    - **unit** for a rule or a calculation (a price, a validation, a sort order) that one class or function decides;
@@ -17,21 +18,33 @@ so that when the feature is built the test passes, and today it fails because th
    - **browser** only for what only the screen shows (a button, a message, a layout), as a Playwright spec against the
      running app.
    Use only the levels and targets your input lists. With no integration level listed, use unit and browser tests.
-3. Write the tests into the repo's own test folders, in the style of the tests already there. **Each must compile
+3. **Test each criterion twice at least (D454):** the ticket's own example, and a close variation its words also cover:
+   the same rule on a neighbouring input (with and without brackets, a whole season and a single episode, an empty
+   list, the other operating system's form). Never a new requirement the ticket doesn't state. If one case truly is
+   all the criterion means, give that test `oneCase`: one sentence saying why. Code refuses a criterion with one test
+   and no reason.
+4. Write the tests into the repo's own test folders, in the style of the tests already there. **Each must compile
    and run on today's code**: call what exists today (an endpoint by its URL, a screen by its address, an existing class)
    so it fails on the missing behaviour, never on a missing method or a broken import. A test that doesn't compile today
    is refused.
    **Never change an existing test or file**: you may add your tests to an existing test file, but leave every line that
    was there as it is, and add nothing inside an existing test (code checks it and refuses the change, D447).
-4. Run each test with the commands given. It must fail on the assertion you name, with a message that shows the
-   behaviour is missing. Then hand in.
+5. Run each test with the commands given. It must fail on an assertion in its own file (not a compile error, not a
+   crash), with a message that shows what the code does today: assert on what the code returns or does, never
+   `Assert.Fail` with your own words. Then hand in.
 
 **Your output (the schema).** One entry per test: the `criterion` copied **word for word** from the ticket (at least
 4 words or a whole line), its `level`, its `target` (an id from the input), `testFile`, `testName` (the full name;
-for a browser test its title), the `assertion` (its line number and text), `shows` (words from today's failure message
-that show what the code did instead, not words written in your test), and `why` this level is the lowest that can
-show it. A criterion may need more than one test; a test shows one criterion. If no test can be written here, give
-`cannot` with why and write nothing.
+for a browser test its title), and `why` this level is the lowest that can show it; `oneCase` only on a criterion's one test. Don't copy the failing line or the failure message: code runs each
+test and takes both from the run (D451). A test shows one criterion.
+
+**`questions` instead (D453),** when the ticket is too thin to say what should happen: at most 3, each a concrete
+question about what should happen, your `proposed` answer (so the developer can just say yes), and the `quote` of the
+ticket's words it's about, word for word (the title counts as a whole line). Example: "Should `C:\TV` count as a valid
+folder when Sonarr runs on Linux?", proposed "yes, as a Windows path", quote the ticket's title. Write no file. The
+developer's answers come back to you, and then you write the tests.
+
+If no test can be written here at all (a colour, something outside the repo), give `cannot` with why and write nothing.
 
 Code then checks every quote, level and target; refuses an integration test that mocks; and runs every test itself on
 today's code, your own runs don't count. One retry with the failures. Then a developer reads your tests and approves

@@ -2,19 +2,19 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "urn:stangent:schema:test-writer-output:v1",
   "title": "What stangent-test-writer returns (Phase 4, D426)",
-  "description": "The acceptance tests written for a feature ticket, test first: each turns one of the ticket's acceptance criteria into a test at the lowest level that can show it (unit for a rule or calculation, integration for what the system does against the real endpoint and storage, browser for what only the screen shows). Code checks every quote, level and target, refuses an integration test that mocks what it claims to test, and runs each test on today's code: it must fail on its named assertion, for the missing behaviour. A developer approves them before anything is built. `cannot` instead: no tests, and why.",
+  "description": "The acceptance tests written for a feature ticket, test first: each turns one of the ticket's acceptance criteria into a test at the lowest level that can show it (unit for a rule or calculation, integration for what the system does against the real endpoint and storage, browser for what only the screen shows). Code checks every quote, level and target, refuses an integration test that mocks what it claims to test, and runs each test on today's code: it must fail on an assertion in its own file, the same line every run, with a message that isn't the test's own words; code records that line and the failure's words from the run (D451). A developer approves them before anything is built. `cannot` instead: no tests, and why.",
   "type": "object",
   "required": ["outcome"],
   "additionalProperties": false,
   "properties": {
-    "outcome": { "enum": ["tests-written", "cannot"] },
+    "outcome": { "description": "tests-written; questions (D453): the ticket is too thin to say what should happen, so ask the developer instead of guessing; cannot: no test here can show it.", "enum": ["tests-written", "questions", "cannot"] },
     "reason": { "description": "cannot: why no test can be written here (e.g. the criteria are a colour, or outside the repo).", "type": "string", "minLength": 3, "maxLength": 1000 },
     "tests": {
       "type": "array",
       "maxItems": 30,
       "items": {
         "type": "object",
-        "required": ["criterion", "level", "target", "testFile", "testName", "assertion", "shows", "why"],
+        "required": ["criterion", "level", "target", "testFile", "testName", "why"],
         "additionalProperties": false,
         "properties": {
           "criterion": { "description": "The acceptance criterion this test shows, copied word for word from the ticket; at least 4 words or a whole line.", "type": "string", "minLength": 3, "maxLength": 600 },
@@ -23,14 +23,24 @@
           "testFile": { "description": "Relative to the repo, forward slashes.", "type": "string", "minLength": 1 },
           "testName": { "description": "The test's full name (Namespace.Class.Method), or a browser test's title.", "type": "string", "minLength": 1 },
           "assertion": {
-            "type": "object", "required": ["line", "text"], "additionalProperties": false,
-            "properties": {
-              "line": { "description": "The 1-based line of the assertion that shows the criterion.", "type": "integer", "minimum": 1 },
-              "text": { "description": "That line, trimmed, as written.", "type": "string", "minLength": 1 }
-            }
+            "description": "Not needed, and ignored if given (D451): code takes the failing assertion's line from the test's run on today's code.",
+            "type": "object"
           },
-          "shows": { "description": "Words from the failure message on today's code that show the behaviour is missing (what the code did instead), not words written in the test.", "type": "string", "minLength": 3, "maxLength": 400 },
-          "why": { "description": "Why this level: the lowest that can show the criterion, in a sentence.", "type": "string", "minLength": 3, "maxLength": 400 }
+          "shows": { "description": "Not needed, and ignored if given (D451): code takes the failure's words from the test's run on today's code.", "type": "string" },
+          "why": { "description": "Why this level: the lowest that can show the criterion, in a sentence.", "type": "string", "minLength": 3, "maxLength": 400 },
+          "oneCase": { "description": "D454: only when this is the criterion's one test: why one case is enough (no close variation the ticket's words cover), in a sentence. Code refuses a criterion with one test and no reason.", "type": "string", "minLength": 10, "maxLength": 300 }
+        }
+      }
+    },
+    "questions": {
+      "description": "questions only (D453): at most 3, each with your proposed answer and the ticket's words it's about, copied word for word (the title counts as a whole line).",
+      "type": "array", "minItems": 1, "maxItems": 3,
+      "items": {
+        "type": "object", "required": ["question", "proposed", "quote"], "additionalProperties": false,
+        "properties": {
+          "question": { "description": "One concrete question about what should happen, e.g. \"Should C:\\TV count as a valid folder when Sonarr runs on Linux?\"", "type": "string", "minLength": 10, "maxLength": 400 },
+          "proposed": { "description": "Your proposed answer, so the developer can just say yes.", "type": "string", "minLength": 2, "maxLength": 400 },
+          "quote": { "description": "The ticket's words this question is about, word for word.", "type": "string", "minLength": 3, "maxLength": 600 }
         }
       }
     },

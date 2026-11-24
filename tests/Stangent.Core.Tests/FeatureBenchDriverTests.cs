@@ -279,6 +279,33 @@ public sealed class FeatureApproverDriverTests : FeatureBenchRig
     }
 
     [Fact]
+    public void D453_questions_take_the_writers_own_proposed_answers_once_then_the_tests_are_walked_and_approved()
+    {
+        if (Skip) return;
+        var record = Path.Combine(checkout, ".stangent/tickets/K-1/acceptance-tests.json");
+        var written = File.ReadAllText(record);
+        rig.Put(Path.Combine(rig.Dir, "written.json"), written);
+        rig.Put(record, """{"status":"questions","tests":[],"questions":[{"n":1,"question":"Should C:\\TV be valid on Linux?","proposed":"yes, as a Windows path","quote":"Add the thing"}]}""");
+        // The test writer, given the answers, writes the tests.
+        rig.Put(Path.Combine(plugin, "scripts/feature-run.sh"), $$"""
+            #!/bin/bash
+            printf 'feature-run %s\n' "$*" >>"$FAKE_LOG"
+            cp '{{Path.Combine(rig.Dir, "written.json")}}' .stangent/tickets/K-1/acceptance-tests.json
+            printf 'recorded\t%s\ttests\n' "${@: -1}"
+            """);
+        Chmod(Path.Combine(plugin, "scripts/feature-run.sh"));
+        rig.ClaudeAnswers(Answer("""[{"n":1,"verdict":"keep","why":"w"},{"n":2,"verdict":"keep","why":"w"}]"""));
+        var result = Run();
+
+        Assert.Equal(0, result.Exit);
+        Assert.Equal("approved\tK-1\t2 kept, 0 changed, 0 missing\n", result.Out);
+        var answers = Assert.Single(rig.Calls(), c => c.StartsWith("feature-run", StringComparison.Ordinal));
+        Assert.Contains("--tests --hint Yes to all your proposed answers:", answers);
+        Assert.Contains("1. yes, as a Windows path", File.ReadAllText(Path.Combine(checkout, ".stangent/tickets/K-1/approver/answers.md")));
+        Assert.Single(rig.ClaudeCalls());   // the stand-in's one call is on the tests, not the questions
+    }
+
+    [Fact]
     public void A_change_writes_the_tests_again_once_with_it_as_the_hint_then_approves_without_a_second_look()
     {
         if (Skip) return;

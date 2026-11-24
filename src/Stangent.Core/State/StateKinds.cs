@@ -140,9 +140,11 @@ public static class StateKinds
 
         // D343, D350: one ticket's fix loop. Code ends it; `fix start --replace` (a person's command) starts it again from any end.
         // D426: the test writer's tests pass code's checks (written); only a developer approves them, which freezes them.
-        // Written again (a new hint) takes the approval away.
-        new(AcceptanceTests, TicketHistory, ["written"],
-            [By(Person, "written", "approved"), By(Code, "approved", "written"), By(Code, "written", "written")], Field: "status"),
+        // Written again (a new hint) takes the approval away. D453: a ticket too thin to test leaves the writer's questions
+        // instead (no tests); the developer's answers, as a hint, write the tests (or more questions).
+        new(AcceptanceTests, TicketHistory, ["written", "questions"],
+            [By(Person, "written", "approved"), By(Code, "approved", "written"), By(Code, "written", "written"),
+             By(Code, "written", "questions"), By(Code, "approved", "questions"), By(Code, "questions", "written"), By(Code, "questions", "questions")], Field: "status"),
 
         new(FixRun, ".stangent/fix/state-history.jsonl", ["in-progress", "no-failing-test"],
         [

@@ -58,7 +58,7 @@ static class FeatureCommands
         approve.SetAction(pr => Cli.Run(pr, "feature approve", ctx => AcceptanceTests.Approve(ctx.Repo, pr.GetValue(key)!, TicketCommands.Who(ctx))));
         feature.Subcommands.Add(approve);
 
-        var slices = new Command("slices", "Group the approved tests into slices by code: one per criterion and target, unit and integration before browser (D426 (3)).") { key };
+        var slices = new Command("slices", "Put the approved tests into the feature's one slice by code: unit and integration before browser, every target's commands for its fixer (D426 (3), D452).") { key };
         slices.SetAction(pr => Cli.Run(pr, "feature slices", ctx => TicketCommands.Async(async () =>
         {
             // The graph with the new tests in it, so the waves can tell which slices touch disjoint code.
