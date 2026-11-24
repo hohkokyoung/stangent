@@ -611,7 +611,7 @@ as `skills review` does: the fixer's edits aren't committed until the ticket sto
 `SkillReview.Rules` on the worktree: standing files, every `SKILL.md` (pinned packs included, D438) and `DESIGN.md`,
 tracked only. (4) **The consequence:** a kept finding fails the check; its output (each rule with its file, `path:line`,
 the line, why, and that the judgment is the reviewer's and the claim code-checked, D442 (2)) is the fixer's retry input,
-as any check's. (5) **No extra round** (the owner's call to overrule): a standards failure takes D343's one shared retry;
+as any check's. (5) **No extra round** (confirmed by the owner, 2026-11-24: "okay sure keep no"): a standards failure takes D343's one shared retry;
 when round 2 still breaks a rule, or round 1 failed another check and round 2 then breaks one, the ticket stops
 `check-failed` with the green code on the branch (`wip:` commit) and the finding in the report. Why: D445 saw the check fire
 on 1 of 15 real commits and 0 of 17 bug fixes, so an extra round would rarely be spent, while it would make the ticket's
@@ -635,3 +635,30 @@ by code alone was not sent back to the fixer, fixed); the
 report says why when no review ran; two tests made to prove their names (the slice cap binding, no extra round). Left,
 known: `--estimate` counts fixer calls only ("at least"). **Next:** ask to commit; the paid measurement on D426 features
 stays separate (asked first).
+
+## D447 · A test is never changed to make code pass; only a test shown wrong changes, and a person confirms it
+
+**Date:** 2026-11-24. **Who:** owner ("i want this project to always follow a rule, never purposely change the test to
+pass something unless the test actually indeed was written wrong, which we need to double confirm, imagine if our app
+accidentally calculate gst 30%, but test says 20% (which is correct), so the test kept failing, and agent would then change
+the test to 30% just to make the test pass"). **Scope (owner, same day: "this is not just the fixer, but stangent in overall but in any project in overall
+also"):** every Stangent step that runs, writes or judges tests (bug reproducer, feature test writer, fixer, Phase 5's test
+writer, Phase 6's PR review), in every project Stangent runs on, and anyone's work on a project, a person's or an agent's,
+Stangent's own repo included. **The rule:** a failing
+test means the code is wrong until shown otherwise. No agent edits a test to turn it green. A test changes only when it is
+shown wrong against the ticket, the FSD or a ruling, and a person confirms it (D18); an agent may claim a test is wrong,
+never act on the claim. **Already enforced by code in the fix loop:** the fixer can't edit the proof's test or a feature's
+acceptance tests (deny rules); check 1 refuses a plan naming a file that holds tests; check 2 fails an edit to any
+existing test (tests are never in a plan's reach) and to the proof's test; check 4 fails an edited test; the proof's test
+quotes the ticket's expected behaviour word for word (D95); acceptance tests are approved by a developer and frozen (D426).
+So the GST case (app 30%, test 20%) can only end with the app fixed or the ticket back to a person. **The gap, open:** the
+reverse case (test 30%, app's 20% right) leaves the fixer no honest way out: it can't edit the test and `gaveUp` is for a
+cause outside the repo, so it may bend correct code. Asked in `questions.md` (a `testWrong` answer that stops the ticket for
+a person). **To build (decided by the rule, not yet built):** (a) an audit of every step that touches tests, so each one either
+can't change an existing test or has its change named for a person: the fix loop is done; the bug reproducer's and test
+writer's retries (they may correct their own new test, never an existing one) to check by code; (b) Phase 6's PR review
+flags every change to an existing test's assertion or expected value ("this test's expectation changed: confirm the test
+was wrong"), whoever wrote the change, for the senior to confirm (a person's PR changing an expected `0.20m` to `0.30m` counts the same as an
+agent's); (c) the fixer's way out for a wrong test (open question). **In this repo:** when a Stangent test fails, the code is fixed unless the test is shown wrong and the owner
+agrees; a test is edited without asking only when the behaviour it checks was changed on purpose by a recorded decision
+(e.g. D446 adding a check to the list a test expects).
