@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"data\":{\"id\":\"8\",\"key\":\"FEAT-8\",\"appliedContentFormat\":\"markdown\",\"fields\":{\"issuetype\":{\"name\":\"Story\"},\"status\":{\"name\":\"To Do\"},\"summary\":\"Replace HTML Encoded values in release titles\",\"description\":\"\",\"labels\":[],\"versions\":[],\"issuelinks\":[],\"attachment\":[],\"comment\":{\"comments\":[],\"total\":0,\"maxResults\":0,\"startAt\":0},\"customFields\":{}}},\"benchmark\":\"the commit's subject (no issue)\"}"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# D426 (5)'s candidates (benchmark/features/plan.md), in the order setup.sh takes them. `spare` rows are taken, in order,
+# only while fewer than ten candidates have passed the pre-checks. Issue `-`: no issue, the commit's subject is the
+# ticket. The ticket key is the replay fixture's (benchmark/features/tickets/<key>/), project FEAT.
+# id	app	commit	issue	key	role
+S1	sonarr	1c01b720a5049d8597a46862dd31321206aea979	8944	FEAT-1	plan
+S2	sonarr	599ad86657bbb8125c4354000cfc94331041f984	3930	FEAT-2	plan
+S3	sonarr	1b90fbcf7df2c1086da4791c6491771924b1b7aa	4149	FEAT-3	plan
+S4	sonarr	88f4016fe0ed768f4206d04479156c45517f15b7	5805	FEAT-4	plan
+S5	sonarr	acebe87dbabe0def975bd43b9e4a40287f50fb33	7559	FEAT-5	plan
+S6	sonarr	ba88185deae22e0cd5fad6e6791b52e4686d1080	6757	FEAT-6	plan
+S7	sonarr	0321368cc392d7a0a488409bf6bd586ba45497af	-	FEAT-7	plan
+S8	sonarr	b135e5a2a43de73a382c7d505263d4318c00d647	-	FEAT-8	plan
+K1	kavita	a9a1ec02cac0162b6d4dad5cb9c0b964cd11fded	1275	FEAT-9	plan
+S9	sonarr	6421bb62188c9025a5cb7f34f70f7186e675807e	8923	FEAT-10	spare
+S10	sonarr	900cc21d3bc7441211aa71baf61577437501c839	8908	FEAT-11	spare
+S11	sonarr	10e445d556caf057c72c63938e18f8e95c7184ef	8881	FEAT-12	spare
+S12	sonarr	bee7e4325f8d3c79572f2a088e661d2133f15158	8341	FEAT-13	spare
+S13	sonarr	dacd4696274f63edbf8dd044f88a8cc23106a154	8121	FEAT-14	spare

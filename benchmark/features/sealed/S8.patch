@@ -1,0 +1,59 @@
+diff --git a/src/NzbDrone.Core.Test/Files/Indexers/encoded_title.xml b/src/NzbDrone.Core.Test/Files/Indexers/encoded_title.xml
+new file mode 100644
+index 0000000000..c0144045de
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/Files/Indexers/encoded_title.xml
+@@ -0,0 +1,18 @@
++<?xml version="1.0" encoding="utf-8"?>
++<rss version="2.0">
++
++  <channel>
++
++    <item>
++      <title>Series.&amp;amp;.Title.S02E19.EAC3.5.1.1080p.WEBRip.x265-iVy</title>
++      <guid isPermaLink="true">https://my.indexer.com/info.php?guid=abc123</guid>
++      <link>https://my.indexer.com/api?t=get&amp;id=abc123&amp;apikey=secret</link>
++      <comments>https://my.indexer.com/info.php?guid=abc123</comments>
++      <pubDate>Fri, 20 Dec 2024 05:16:34 +0000</pubDate>
++      <category>TV > HD</category>
++      <description>Series.&amp;.Title.S02E19.EAC3.5.1.1080p.WEBRip.x265-iVy</description>
++      <enclosure url="https://my.indexer.com/api?t=get&amp;id=abc123&amp;apikey=secret" length="724655000" type="application/x-nzb"/>
++    </item>
++
++  </channel>
++</rss>
+\ No newline at end of file
+diff --git a/src/NzbDrone.Core.Test/IndexerTests/BasicRssParserFixture.cs b/src/NzbDrone.Core.Test/IndexerTests/BasicRssParserFixture.cs
+index b2e171a580..bf46958265 100644
+--- a/src/NzbDrone.Core.Test/IndexerTests/BasicRssParserFixture.cs
++++ b/src/NzbDrone.Core.Test/IndexerTests/BasicRssParserFixture.cs
+@@ -58,5 +58,16 @@ public void should_handle_relative_url()
+             result.First().CommentUrl.Should().Be("http://my.indexer.com/details/123#comments");
+             result.First().DownloadUrl.Should().Be("http://my.indexer.com/getnzb/123.nzb&i=782&r=123");
+         }
++
++        [Test]
++        public void should_decode_html_entities_in_item_title()
++        {
++            var xml = ReadAllText("Files/Indexers/encoded_title.xml");
++
++            var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/rss", xml));
++
++            result.Should().HaveCount(1);
++            result.First().Title.Should().Be("Series.&.Title.S02E19.EAC3.5.1.1080p.WEBRip.x265-iVy");
++        }
+     }
+ }
+diff --git a/src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj b/src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+index 1bf36c807b..f5f9283ae4 100644
+--- a/src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
++++ b/src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+@@ -18,5 +18,8 @@
+     <None Update="Files\**\*.*">
+       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+     </None>
++    <None Update="Files\Indexers\encoded_title.xml">
++      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
++    </None>
+   </ItemGroup>
+ </Project>

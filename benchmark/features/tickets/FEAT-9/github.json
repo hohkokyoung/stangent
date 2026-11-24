@@ -1,0 +1,1 @@
+{"body":"We use \"第01卷\" or \"卷1\" for volume and \"第2话\" for chapter or episode.\r\nMy suggest regex\r\n`(?<Series>.*)第(?<Volume>\\d+)[卷册]`,`(?<Series>.*)卷(?<Volume>\\d+)`\r\n","number":1275,"title":"support for Chinese language","url":"https://github.com/Kareadita/Kavita/issues/1275"}

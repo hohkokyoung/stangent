@@ -20,7 +20,7 @@ complete); the counts are added `[Test]`/`[TestCase]` lines.
 
 | # | Sonarr commit | feature | issue | developers' tests |
 |---|---|---|---|---|
-| S1 | `1c01b720a5` (2026-10-12) | Fail executables and potentially dangerous files by default for most indexers | #8944 | +2, `IndexerServiceFixture` |
+| S1 | `1c01b720a5` (2026-10-12) | Fail executables and potentially dangerous files by default for most indexers | #8944 | +2, `IndexerServiceFixture`. **Dropped by the pre-check:** its key fails 1 of 3 on the commit itself here |
 | S2 | `599ad86657` (2023-01-13) | Use the file's format title for quality if parsed | #3930 | +2, Core.Test media files |
 | S3 | `1b90fbcf7d` (2022-12-05) | IPv6 support for connections, indexers, download clients | #4149 | +1, `HttpUriFixture` |
 | S4 | `88f4016fe0` (2024-11-06) | Parse "original" from the release name when specified | #5805 | +3, `LanguageParserFixture` |
@@ -28,6 +28,13 @@ complete); the counts are added `[Test]`/`[TestCase]` lines.
 | S6 | `ba88185dea` (2024-05-03) | Treat batch releases with a total episode count as a full season | #6757 | +2, `SeasonParserFixture` |
 | S7 | `0321368cc3` (2023-03-23) | Better path validation for paths from other operating systems | none (subject only) | +1, `PathExtensionFixture` |
 | S8 | `b135e5a2a4` (2026-03-02) | Replace HTML-encoded values in release titles | none (subject only) | +1, `BasicRssParserFixture` |
+| K1 | Kavita `a9a1ec02ca` (2022-05-25) | Parse Chinese volume and chapter keywords | #1275 | +5, `MangaParserTests` |
+| S9 (spare) | `6421bb6218` (2026-08-31) | Parse a WEB release with EAC3 audio as WEB-DL | #8923 | +1, `QualityParserFixture` |
+| S10 (spare) | `900cc21d3b` (2026-08-29) | Support for Polish tracker releases | #8908 | +4, parser fixtures |
+
+Added 2026-11-20 by the harness build (D449): K1 is Kavita's only commit that adds `API.Tests` cases for one feature with
+a linked issue (its other test-adding commits are bug-fix bundles or have no issue). Spares S9–S13 (`candidates.tsv`)
+are recent Sonarr `New:` commits with an issue and a small change, taken in order only while fewer than ten pass.
 
 **Kavita:** the benchmark clone holds 7 commits, so its history must be fetched first (`git fetch --unshallow`, free,
 into a separate clone). The same filter then picks 2–4 features with new `API.Tests` cases and an issue; Kavita's
@@ -84,8 +91,11 @@ expected: test writer about $0.30, approver stand-in about $0.05, arm A about $0
 $0.10: **about $0.60 a feature, about $6 for ten.** Every call has its own cap (at most about $8 a feature if each one
 spent all of it), so the run's hard stop is **`--max-cost 15`**; the owner's earlier estimate was $10–25.
 
-## Still to build before it runs (free)
+The run also runs the file finder before the test writer (`ticket-run.sh`, as the product does; about $0.05–0.10 a
+feature), so **about $6–7 for ten**, the hard stop unchanged.
 
-`benchmark/features/setup.sh` (sealed checkouts, keys, manifest, the pre-checks), the approver stand-in's prompt and
-driver, the arm-B switch (one slice, doubled call cap), and `benchmark/features/score.py`. Each with fake-`claude`
-driver tests, as the D345 harness has.
+## Built 2026-11-20 (D449), free
+
+`setup.sh` (sealed checkouts, keys, manifest, tickets, the pre-checks: 10 kept), `keyrun.py`, the approver stand-in
+(`approver.sh`, `prompts/approver.*`), `run.sh` (the run and arm B's switch: one slice, the call's cap doubled, the
+slice's cap $4) and `score.py`, with fake-`claude` driver tests. How to run them: `README.md`.

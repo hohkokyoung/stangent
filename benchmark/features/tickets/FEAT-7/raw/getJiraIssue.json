@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"data\":{\"id\":\"7\",\"key\":\"FEAT-7\",\"appliedContentFormat\":\"markdown\",\"fields\":{\"issuetype\":{\"name\":\"Story\"},\"status\":{\"name\":\"To Do\"},\"summary\":\"Improve path validation when handling paths from different OSes\",\"description\":\"\",\"labels\":[],\"versions\":[],\"issuelinks\":[],\"attachment\":[],\"comment\":{\"comments\":[],\"total\":0,\"maxResults\":0,\"startAt\":0},\"customFields\":{}}},\"benchmark\":\"the commit's subject (no issue)\"}"
+    }
+  ]
+}

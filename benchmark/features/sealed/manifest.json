@@ -1,0 +1,178 @@
+{
+  "S8": {
+    "app": "sonarr",
+    "commit": "b135e5a2a43de73a382c7d505263d4318c00d647",
+    "parent": "c64f4adfc435347da071e2fbd69847c9bb3e64ff",
+    "issue": "-",
+    "key": "FEAT-8",
+    "checkout": "S8",
+    "tree": "bff3ce03bbb1fb90e4cb23b083febdc51e506801",
+    "sealedCommit": "15441b33ea46b665e6f4ee4556f69b4bd24b76f3",
+    "keySha256": "121377eae640d9e3b02376d533ab309080968cae81e3601cd89fa47cbb1f5f23",
+    "keyCounts": {
+      "csFiles": 1,
+      "files": 3,
+      "keyTestLines": 1
+    }
+  },
+  "S1": {
+    "app": "sonarr",
+    "commit": "1c01b720a5049d8597a46862dd31321206aea979",
+    "parent": "179ff26355373926a868058349d4860b6750e3ad",
+    "issue": "8944",
+    "key": "FEAT-1",
+    "checkout": "S1",
+    "tree": "eb939545f29a5d59f7ce20983772f076d720ee35",
+    "sealedCommit": "6fe14068619891939e7179e22c9ed6ce06420e98",
+    "keySha256": "371e7bcf5a0ffc700bb2799126f85b6f15e3cc0f84c460f99478eceb4e32a146",
+    "keyCounts": {
+      "csFiles": 2,
+      "files": 2,
+      "keyTestLines": 2
+    }
+  },
+  "S2": {
+    "app": "sonarr",
+    "commit": "599ad86657bbb8125c4354000cfc94331041f984",
+    "parent": "3f598ffa6fbec90ecdbb266de4b0fe7558fbbc30",
+    "issue": "3930",
+    "key": "FEAT-2",
+    "checkout": "S2",
+    "tree": "f8c704ef42dc283e2a4cbac005db3e6879bd1c35",
+    "sealedCommit": "04bf69e8c4e98d67c1170d4660b29b070f59fcaa",
+    "keySha256": "f2f107238b40d3aeab71466d79617f03437167e9aa8a01615080dd490009692c",
+    "keyCounts": {
+      "csFiles": 2,
+      "files": 3,
+      "keyTestLines": 2
+    }
+  },
+  "S3": {
+    "app": "sonarr",
+    "commit": "1b90fbcf7df2c1086da4791c6491771924b1b7aa",
+    "parent": "6bdeafcf8c78e145595f52e885356be1210abe91",
+    "issue": "4149",
+    "key": "FEAT-3",
+    "checkout": "S3",
+    "tree": "ae4e52b8294a94e47ff32e9a7d1d55022b90f582",
+    "sealedCommit": "275a16b583c040aade43ce5b7023a84624c61d49",
+    "keySha256": "65532484695cfff4411ea806304b4a3e7778d427bfb6e35f50d3d79f9be09b28",
+    "keyCounts": {
+      "csFiles": 1,
+      "files": 1,
+      "keyTestLines": 1
+    }
+  },
+  "S4": {
+    "app": "sonarr",
+    "commit": "88f4016fe0ed768f4206d04479156c45517f15b7",
+    "parent": "78fb20282de73c0ea47375895a807235385d90e3",
+    "issue": "5805",
+    "key": "FEAT-4",
+    "checkout": "S4",
+    "tree": "7d2d3628ff68e5248d1cd8599a8f77bd18c449b5",
+    "sealedCommit": "e88dcc984f61b38f9a17d504d9a65a3f0930114d",
+    "keySha256": "d50baadb4d93a63f060eb28a0360120d4ac676a8f0c81020ef33a7aa1a6f8ab9",
+    "keyCounts": {
+      "csFiles": 1,
+      "files": 1,
+      "keyTestLines": 3
+    }
+  },
+  "S5": {
+    "app": "sonarr",
+    "commit": "acebe87dbabe0def975bd43b9e4a40287f50fb33",
+    "parent": "7d77500667b70a44d85984b585f58392efd0490d",
+    "issue": "7559",
+    "key": "FEAT-5",
+    "checkout": "S5",
+    "tree": "65f627855fffc32974f12ba26587238da4bb563a",
+    "sealedCommit": "7710ab8e27a656b324d80ad5ea3f6b51b113ae09",
+    "keySha256": "9d9bad1ed51c35b666f74b613a43bebfd8091cc27b68b9e684946470b52c8173",
+    "keyCounts": {
+      "csFiles": 2,
+      "files": 2,
+      "keyTestLines": 4
+    }
+  },
+  "S6": {
+    "app": "sonarr",
+    "commit": "ba88185deae22e0cd5fad6e6791b52e4686d1080",
+    "parent": "e24ce40eb8b52ad428dddf96a4223520bac7a52e",
+    "issue": "6757",
+    "key": "FEAT-6",
+    "checkout": "S6",
+    "tree": "76854e436980ee2f3cc0a3a81ff0dab53579774b",
+    "sealedCommit": "600dca01b77746acfbb43a87167435acec04ba13",
+    "keySha256": "d3cb90e3ed07cd996bac60b75d11694ed2b341357586c17fcb45b8ba11834dda",
+    "keyCounts": {
+      "csFiles": 1,
+      "files": 1,
+      "keyTestLines": 2
+    }
+  },
+  "S7": {
+    "app": "sonarr",
+    "commit": "0321368cc392d7a0a488409bf6bd586ba45497af",
+    "parent": "ed140dd396e0d2396d8e533af7f98e2a2a725436",
+    "issue": "-",
+    "key": "FEAT-7",
+    "checkout": "S7",
+    "tree": "eb977124aa16e9c2d1e3bd8e7eda36bd9d19dd83",
+    "sealedCommit": "dcdb129ff69165fcbf889d2663940d2fdb52c67b",
+    "keySha256": "89f724cb385de0d6103a8944433e3fd915562022388bd49d1dd69bd1aa742fdf",
+    "keyCounts": {
+      "csFiles": 2,
+      "files": 2,
+      "keyTestLines": 1
+    }
+  },
+  "K1": {
+    "app": "kavita",
+    "commit": "a9a1ec02cac0162b6d4dad5cb9c0b964cd11fded",
+    "parent": "1247f450e2c7001bcc4bb48ca16979656bd521c7",
+    "issue": "1275",
+    "key": "FEAT-9",
+    "checkout": "K1",
+    "tree": "bad94a635b68af2565665d2357ccdae9258c8e20",
+    "sealedCommit": "d18e1b1e779fb92008c56ba2849d9aa79959dce7",
+    "keySha256": "eb4139889002074368e809a722d5295fe4a5f3d78d1afafd1aae75ae3c98e39c",
+    "keyCounts": {
+      "csFiles": 1,
+      "files": 1,
+      "keyTestLines": 5
+    }
+  },
+  "S9": {
+    "app": "sonarr",
+    "commit": "6421bb62188c9025a5cb7f34f70f7186e675807e",
+    "parent": "9614f74c5f483c7aade6917707a435fd2b96f113",
+    "issue": "8923",
+    "key": "FEAT-10",
+    "checkout": "S9",
+    "tree": "3135be0f4a670d172efa5849bb72e8cb4ccdd695",
+    "sealedCommit": "268f54e8bf9e8bf7842afccda93d45b32f9c40e8",
+    "keySha256": "594bf54b668aa33f485846cbcbdd3d823e7269e6e5979481ba5c394fb965e62f",
+    "keyCounts": {
+      "csFiles": 1,
+      "files": 1,
+      "keyTestLines": 1
+    }
+  },
+  "S10": {
+    "app": "sonarr",
+    "commit": "900cc21d3bc7441211aa71baf61577437501c839",
+    "parent": "a4448b720db87e1b37d59d4cc7e8567f27973817",
+    "issue": "8908",
+    "key": "FEAT-11",
+    "checkout": "S10",
+    "tree": "94e78163be3133ffb1882c05740c2c55a1830ba5",
+    "sealedCommit": "c47b4702bce608732c1411e6ccd3ffbd33ef699c",
+    "keySha256": "e7867265cc7233f45f05ed506e88e25a04b8638caa7431ae360554ffd87ec940",
+    "keyCounts": {
+      "csFiles": 2,
+      "files": 2,
+      "keyTestLines": 4
+    }
+  }
+}

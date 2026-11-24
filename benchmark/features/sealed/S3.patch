@@ -1,0 +1,18 @@
+diff --git a/src/NzbDrone.Common.Test/Http/HttpUriFixture.cs b/src/NzbDrone.Common.Test/Http/HttpUriFixture.cs
+index 3627b04dc1..d25d07bfec 100644
+--- a/src/NzbDrone.Common.Test/Http/HttpUriFixture.cs
++++ b/src/NzbDrone.Common.Test/Http/HttpUriFixture.cs
+@@ -1,4 +1,4 @@
+-﻿using FluentAssertions;
++using FluentAssertions;
+ using NUnit.Framework;
+ using NzbDrone.Common.Http;
+ using NzbDrone.Test.Common;
+@@ -10,6 +10,7 @@ public class HttpUriFixture : TestBase
+         [TestCase("abc://my_host.com:8080/root/api/")]
+         [TestCase("abc://my_host.com:8080//root/api/")]
+         [TestCase("abc://my_host.com:8080/root//api/")]
++        [TestCase("abc://[::1]:8080/root//api/")]
+         public void should_parse(string uri)
+         {
+             var newUri = new HttpUri(uri);

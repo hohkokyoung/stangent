@@ -116,14 +116,17 @@ public static partial class AcceptanceTests
         return System.IO.File.Exists(global) && System.IO.File.ReadAllText(global).Contains("Microsoft.Testing.Platform", StringComparison.Ordinal);
     }
 
-    /// <summary>The limits the driver runs the test writer under (D60): edit only in the targets' folders, run only their
-    /// build and test commands, its turn and dollar caps (what's left after a first try).</summary>
+    /// <summary>The limits the driver runs the test writer under (D60): read only inside the repo (a Read rule also bounds
+    /// Grep and Glob, as the file finder's does), edit only in the targets' folders, run only their build and test
+    /// commands, its turn and dollar caps (what's left after a first try).</summary>
     public static JsonObject DriverLimits(StangentRepo repo, string key)
     {
         var paths = new TicketPaths(repo.Root, key);
         var state = AiStep.State(paths, Step);
         var targets = state["targets"]!.AsArray().Select(t => TestTarget.FromJson(t!["spec"]!)).ToList();
-        var tools = new List<string> { "Read", "Glob", "Grep" };
+        // D449: nothing outside the repo, so a benchmark's hidden key or the project's history elsewhere on the machine
+        // stays out of reach.
+        var tools = new List<string> { $"Read({ClaudeRules.Absolute(repo.Root)}/**)" };
         foreach (var t in targets)
         {
             tools.AddRange(t.EditRules(repo.Root));

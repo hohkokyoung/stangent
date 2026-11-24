@@ -1,0 +1,23 @@
+# stangent.yaml for a sealed Kavita checkout (D426 (5), benchmark/features/setup.sh writes it, untracked). {replay} is
+# benchmark/features/tickets. API.Tests is listed as an integration project (D427 (8)). Caps as the product's defaults;
+# arm B's are set by benchmark/features/run.sh only.
+version: 1
+store:
+  root: .stangent/store
+ai:
+  enabled: true
+  model: claude-sonnet-5-5
+  effort: medium
+detectorSettings: {}
+tickets:
+  site: features-replay.invalid
+  projects: [FEAT]
+  bugTypes: [Bug]
+  replay: '{replay}'
+  dotnetArgs: "-p:NuGetAudit=false"
+  proveBudget: { usd: 1, turns: 30 }
+fix:
+  callBudget: { usd: 1, turns: 30 }
+  ticketUsd: 3
+  testBudget: { usd: 1, turns: 30 }
+  integrationProjects: [API.Tests/API.Tests.csproj]

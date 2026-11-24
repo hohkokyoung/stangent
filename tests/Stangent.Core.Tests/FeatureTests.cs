@@ -125,6 +125,10 @@ public class FeatureTests
         Assert.Contains("| unit | `dotnet:Tests/Shop.Tests.csproj`", input);
         Assert.Contains("| integration | `dotnet:IntegrationTests/Shop.Integration.Tests.csproj`", input);   // found though nothing points at it
         Assert.Contains("Orders over 100 wait for approval", input);
+        // D449: the writer reads only inside the repo (a benchmark's hidden key sits outside it).
+        var allowed = AcceptanceTests.DriverLimits(rig.App.Repo, Key)["allowedTools"]!.AsArray().Select(x => (string)x!).ToList();
+        Assert.Contains($"Read({Stangent.Tickets.Proof.ClaudeRules.Absolute(rig.App.Repo.Root)}/**)", allowed);
+        Assert.DoesNotContain(allowed, a => a is "Read" or "Grep" or "Glob");
 
         rig.App.Write(UnitFile, UnitCode);
         rig.App.Write(ItFile, ItCode);

@@ -1,0 +1,77 @@
+diff --git a/src/NzbDrone.Core.Test/IndexerTests/IndexerServiceFixture.cs b/src/NzbDrone.Core.Test/IndexerTests/IndexerServiceFixture.cs
+index 1d611d6704..9ddb1f9d46 100644
+--- a/src/NzbDrone.Core.Test/IndexerTests/IndexerServiceFixture.cs
++++ b/src/NzbDrone.Core.Test/IndexerTests/IndexerServiceFixture.cs
+@@ -1,4 +1,5 @@
+ using System.Collections.Generic;
++using System.Linq;
+ using FizzWare.NBuilder;
+ using FluentAssertions;
+ using NUnit.Framework;
+@@ -44,5 +45,28 @@ public void should_remove_missing_indexers_on_startup()
+ 
+             ExceptionVerification.ExpectedWarns(1);
+         }
++
++        [Test]
++        public void should_set_default_fail_downloads_on_default_definitions()
++        {
++            var definitions = Subject.GetDefaultDefinitions().ToList();
++
++            definitions.Single(d => d.Implementation == nameof(Newznab)).Settings.As<NewznabSettings>().FailDownloads
++                .Should().BeEquivalentTo([(int)FailDownloads.Executables, (int)FailDownloads.PotentiallyDangerous]);
++
++            definitions.Single(d => d.Implementation == nameof(FileList)).Settings.As<FileListSettings>().FailDownloads
++                .Should().BeEmpty();
++        }
++
++        [Test]
++        public void should_set_default_fail_downloads_on_preset_definitions()
++        {
++            var definition = Subject.GetDefaultDefinitions().Single(d => d.Implementation == nameof(Newznab));
++            int[] expected = [(int)FailDownloads.Executables, (int)FailDownloads.PotentiallyDangerous];
++
++            Subject.GetPresetDefinitions(definition)
++                .Should().NotBeEmpty()
++                .And.OnlyContain(d => d.Settings.As<NewznabSettings>().FailDownloads.SequenceEqual(expected));
++        }
+     }
+ }
+diff --git a/src/NzbDrone.Integration.Test/Client/ClientBase.cs b/src/NzbDrone.Integration.Test/Client/ClientBase.cs
+index aa45059f6e..a1dadb3ae9 100644
+--- a/src/NzbDrone.Integration.Test/Client/ClientBase.cs
++++ b/src/NzbDrone.Integration.Test/Client/ClientBase.cs
+@@ -122,14 +122,14 @@ public PagingResource<TResource> GetPaged(int pageNumber, int pageSize, string s
+         public TResource Post(TResource body, HttpStatusCode statusCode = HttpStatusCode.Created)
+         {
+             var request = BuildRequest();
+-            request.AddJsonBody(body);
++            request.AddParameter("application/json", body.ToJson(), ParameterType.RequestBody);
+             return Post<TResource>(request, statusCode);
+         }
+ 
+         public TResource Put(TResource body, HttpStatusCode statusCode = HttpStatusCode.Accepted)
+         {
+             var request = BuildRequest();
+-            request.AddJsonBody(body);
++            request.AddParameter("application/json", body.ToJson(), ParameterType.RequestBody);
+             return Put<TResource>(request, statusCode);
+         }
+ 
+@@ -160,14 +160,14 @@ public object InvalidGet(int id, HttpStatusCode statusCode = HttpStatusCode.NotF
+         public object InvalidPost(TResource body, HttpStatusCode statusCode = HttpStatusCode.BadRequest)
+         {
+             var request = BuildRequest();
+-            request.AddJsonBody(body);
++            request.AddParameter("application/json", body.ToJson(), ParameterType.RequestBody);
+             return Post<object>(request, statusCode);
+         }
+ 
+         public object InvalidPut(TResource body, HttpStatusCode statusCode = HttpStatusCode.BadRequest)
+         {
+             var request = BuildRequest();
+-            request.AddJsonBody(body);
++            request.AddParameter("application/json", body.ToJson(), ParameterType.RequestBody);
+             return Put<object>(request, statusCode);
+         }
+ 

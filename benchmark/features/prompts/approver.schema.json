@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tests", "missing"],
+  "properties": {
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["n", "verdict", "why"],
+        "properties": {
+          "n": { "type": "integer" },
+          "verdict": { "enum": ["keep", "change"] },
+          "why": { "type": "string" },
+          "change": { "type": "string" }
+        }
+      }
+    },
+    "missing": { "type": "array", "items": { "type": "string" } }
+  }
+}

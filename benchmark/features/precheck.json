@@ -1,0 +1,310 @@
+{
+  "S1": {
+    "kept": false,
+    "why": "the key doesn't pass on the commit (failed)",
+    "parentBuild": {
+      "projects": 2,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 3,
+      "fixtures": 1,
+      "keyTestLines": 2,
+      "passed": 0,
+      "projects": 1,
+      "ran": 3,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 1,
+      "fixtures": 1,
+      "keyTestLines": 2,
+      "passed": 2,
+      "projects": 1,
+      "ran": 3,
+      "result": "failed",
+      "skipped": 0
+    }
+  },
+  "S2": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 0,
+      "fixtures": 2,
+      "keyTestLines": 2,
+      "passed": 0,
+      "projects": 1,
+      "ran": 0,
+      "result": "compile-error",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 2,
+      "keyTestLines": 2,
+      "passed": 37,
+      "projects": 1,
+      "ran": 37,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S3": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 1,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 64,
+      "projects": 1,
+      "ran": 65,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 65,
+      "projects": 1,
+      "ran": 65,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S4": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 3,
+      "fixtures": 1,
+      "keyTestLines": 3,
+      "passed": 165,
+      "projects": 1,
+      "ran": 168,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 3,
+      "passed": 168,
+      "projects": 1,
+      "ran": 168,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S5": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 3,
+      "fixtures": 2,
+      "keyTestLines": 4,
+      "passed": 218,
+      "projects": 1,
+      "ran": 221,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 2,
+      "keyTestLines": 4,
+      "passed": 221,
+      "projects": 1,
+      "ran": 221,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S6": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 2,
+      "fixtures": 1,
+      "keyTestLines": 2,
+      "passed": 43,
+      "projects": 1,
+      "ran": 45,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 2,
+      "passed": 45,
+      "projects": 1,
+      "ran": 45,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S7": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 0,
+      "projects": 1,
+      "ran": 0,
+      "result": "compile-error",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 49,
+      "projects": 1,
+      "ran": 78,
+      "result": "passed",
+      "skipped": 29
+    }
+  },
+  "S8": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 1,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 15,
+      "projects": 1,
+      "ran": 16,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 16,
+      "projects": 1,
+      "ran": 16,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "K1": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 5,
+      "fixtures": 1,
+      "keyTestLines": 5,
+      "passed": 247,
+      "projects": 1,
+      "ran": 252,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 5,
+      "passed": 252,
+      "projects": 1,
+      "ran": 252,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S9": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 1,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 319,
+      "projects": 1,
+      "ran": 320,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 1,
+      "keyTestLines": 1,
+      "passed": 320,
+      "projects": 1,
+      "ran": 320,
+      "result": "passed",
+      "skipped": 0
+    }
+  },
+  "S10": {
+    "kept": true,
+    "why": null,
+    "parentBuild": {
+      "projects": 1,
+      "result": "built"
+    },
+    "keyOnParent": {
+      "failed": 2,
+      "fixtures": 2,
+      "keyTestLines": 4,
+      "passed": 106,
+      "projects": 1,
+      "ran": 108,
+      "result": "failed",
+      "skipped": 0
+    },
+    "keyOnCommit": {
+      "failed": 0,
+      "fixtures": 2,
+      "keyTestLines": 4,
+      "passed": 108,
+      "projects": 1,
+      "ran": 108,
+      "result": "passed",
+      "skipped": 0
+    }
+  }
+}

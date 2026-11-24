@@ -229,7 +229,8 @@ default branch** (origin's, else `main` or `master`), a ticket's truth list show
 which can't back a ticket; merged, it's `confirmed` (`ticket-bundle` v3's standing gains `pending`, its `via` gains
 `section`, and an entry may carry `feature`).
 
-The measurement (D426 (5)) isn't run: its plan and price are in `benchmark/features/plan.md`.
+The measurement (D426 (5)) isn't run: its plan and price are in `benchmark/features/plan.md`, its harness (built, D449)
+in `benchmark/features/README.md`.
 
 ## Caps (D348)
 
