@@ -114,6 +114,31 @@ two off. A rule with any failing citation is dropped, listed (D111). One retry; 
 plain skills (`.claude/skills/<folder>/SKILL.md`, no `PINNED.md`, so agents get them, D437), never over an existing
 folder, uncommitted: committing is the developer's confirmation (D430). The record is `.stangent/skills/learn/learned.json`.
 
-**The gate (D439):** `skills_test.sh --set learned` learns once at the oldest bug's parent (no developer fix in its
+**The gate (D439, replaced by D443's below; its learn phase stays the way to learn the set):** `skills_test.sh --set learned` learns once at the oldest bug's parent (no developer fix in its
 history, no tickets in sight), keeps every rule that passes (no hand-picking), and runs A none against B the learned
 skills only; `fix_score.py --test skills-learned` counts a B fix toward the gain only if that run read a learned skill.
+
+## Checking a change against the rules (D442, D443)
+
+```bash
+stangent skills review --diff change.diff                                   # free: the rule files and added lines, and the command
+plugin/scripts/skills-review-run.sh --diff change.diff --max-cost 0.3       # paid: review → stangent-skill-reviewer → review-check
+```
+
+**Test-only until D443's gate passes; then it becomes a fix-loop check (D442 (1)) and serves Phase 6's review (D438).**
+`skills review` takes a git unified diff (at most 60,000 characters, at least one added line) and the repo's committed rule
+files: the standing files, every skill's `SKILL.md` (pinned packs included, since the reviewer writes no code) and
+`DESIGN.md`, tracked only. `stangent-skill-reviewer` (Read, Grep, Glob, 20 turns, in a throwaway worktree of HEAD, so the
+change must be committed) reports each added line that breaks a rule: the rule's words, `path:line` on the diff's new side,
+that line's text, and why. `skills review-check` keeps a finding only if the rule is quoted word for word (whitespace,
+backticks and asterisks aside, at least 20 characters) from one rule file and the line is one the diff adds and holds the
+quoted code (at least 12 characters); it says when the code is on another added line. The rest are dropped and listed
+(D111). One retry; no findings is a normal answer. The record is `.stangent/skills/review/findings.json`.
+
+**The gate (D443):** `benchmark/standards/standards_test.py <skills clone> <tickets dir> plant items review judge score
+--max-cost 4`, after `skills_test.sh ... learn --set learned --max-cost 2` (STANGENT pointed at a build with these
+commands). A planter writes one break per learned rule (at most 15) as exact edits that code applies at the set commit;
+the 17 saved green fixes (D435's and D441's side A) and the plants are reviewed one per call, shuffled under neutral ids;
+one blind judge marks each kept finding true or false. Bar: caught at least 80% of the plants and at most 10% of the
+findings on the saved fixes false.
+

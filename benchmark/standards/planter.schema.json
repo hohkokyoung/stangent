@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "D443 planter output (benchmark only)",
+  "type": "object",
+  "required": ["plants"],
+  "additionalProperties": false,
+  "properties": {
+    "plants": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": ["rule", "file", "old", "new", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "type": "integer", "minimum": 1 },
+          "file": { "type": "string", "minLength": 1 },
+          "old": { "type": "string", "minLength": 1 },
+          "new": { "type": "string" },
+          "note": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

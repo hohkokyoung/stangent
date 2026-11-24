@@ -19,6 +19,7 @@ it; `quote`: that line's text copied exactly, at least 12 characters of it). Cod
 drops the rule if any citation doesn't match, so read every line before you cite it.
 
 Rules about this repo only. Leave out general C#, JavaScript or framework advice an agent knows already ("use async",
-"validate input", "follow SOLID"), anything you only guess, and rules about tests, builds or tooling. A rule says what to
+"validate input", "follow SOLID"), anything you only guess, rules about tests, builds or tooling, and anything a linter or analyzer could check
+(naming, formatting, import order, unused code): those belong in the repo's linter config, not a skill. A rule says what to
 do, in one or two plain sentences with no line breaks; code names in it are fine. Fewer good rules beat many thin ones:
 a skill with one rule is fine, and so is leaving an area out.

@@ -25,7 +25,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/pages.md` | Pages (rebuild layer 4): the summary code cuts from flows, `pages summary`, `prepare`, `check`, the writer and its checks. |
 | `docs/tickets.md` | Tickets: Jira through the MCP, pull, starting points, the bundle, bug proof, drafts (Phase 3). |
 | `docs/fix.md` | The fix loop: one fix agent per bug on its own branch, the five checks, caps, the report (Phase 4). |
-| `docs/design.md` | The design system (`DESIGN.md`, tokens, the page) and project skills: what agents get, the style check, the `ui-design` skill, the allow-list, skills learned from the code (D424, D429–D432, D439). |
+| `docs/design.md` | The design system (`DESIGN.md`, tokens, the page) and project skills: what agents get, the style check, the `ui-design` skill, the allow-list, skills learned from the code, checking a change against them (D424, D429–D432, D439, D442, D443). |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
 ## How to work here
@@ -88,6 +88,7 @@ plugin/scripts/fsd-view-run.sh --max-cost 1 <doc>         # the view's linked fl
 stangent design init && stangent design page --screens  # D429: DESIGN.md drafted from the app's CSS; the page, each screen light and dark
 stangent skills add ui-design && stangent skills check   # D432: three pinned design packs and a conductor; flags; then the developer commits
 plugin/scripts/skills-learn-run.sh --max-cost 2              # D439: skills learned from the code, each rule's cited lines checked; then the developer reads and commits
+plugin/scripts/skills-review-run.sh --diff F --max-cost 0.3  # D443: a committed change checked against the repo's rule files; findings checked by code
 ```
 
 Python analysis needs `python3` (3.9 or newer), as frontends need Node: without it, `python_missing` in `loadErrors` and the rest still builds. The extractor is `tools/py-extractor/stangent_py_extract.py`, one standard-library file, copied beside the stangent assemblies (`py-extractor/`); `STANGENT_PY_EXTRACTOR` points elsewhere. It only parses: an app's code is never imported or run.

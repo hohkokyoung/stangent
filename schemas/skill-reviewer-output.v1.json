@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:skill-reviewer-output:v1",
+  "title": "What stangent-skill-reviewer returns (D442, D443)",
+  "description": "The places a change breaks one of the repo's own committed rules: each finding quotes the rule word for word from one of the rule files it was given, names a line the change adds (path:line on the new side) with that line's text, and says why in one sentence. No finding is a valid answer. Code checks every quote and line and drops a finding that fails.",
+  "type": "object",
+  "required": ["findings"],
+  "additionalProperties": false,
+  "properties": {
+    "findings": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["rule", "at", "code", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "description": "The words of the rule that is broken, copied exactly from one rule file (whitespace may differ), at least 20 characters of it.", "type": "string", "minLength": 1, "maxLength": 600 },
+          "at": { "description": "path:line of a line the change adds, the path from the repo root, the line number as the change shows it (its new side).", "type": "string", "pattern": "^[^:\\s][^:]*:[0-9]+$" },
+          "code": { "description": "That added line's text, copied exactly (leading spaces may go), at least 12 characters of it.", "type": "string", "minLength": 1, "maxLength": 300 },
+          "why": { "description": "One plain sentence: what the line does that the rule says not to, or fails to do that the rule requires.", "type": "string", "minLength": 1, "maxLength": 400 }
+        }
+      }
+    }
+  }
+}

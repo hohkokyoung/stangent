@@ -80,5 +80,37 @@ static class SkillsCommands
             return json;
         }));
         skills.Subcommands.Add(learnCheck);
+
+        var reviewDiff = new Option<string>("--diff") { Description = "The change to check: a git unified diff (`git diff <base>`), its added lines numbered on the new side.", Required = true };
+        var reviewCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI that checks the change (rule 9), or `none` for the reviewer's own cap. Without it the rule files and added lines are counted and the command named." };
+        var review = new Command("review", "Check a change against the repo's committed rules (D442, D443): code gathers the rule files (standing files, every skill's SKILL.md, DESIGN.md) and the change; with --max-cost, `stangent-skill-reviewer` reports each added line that breaks a rule, checked by `skills review-check`.") { reviewDiff, reviewCost };
+        review.SetAction(pr => Cli.Run(pr, "skills review", ctx =>
+        {
+            var (result, step) = SkillReview.Run(ctx.Repo, Path.GetFullPath(pr.GetValue(reviewDiff)!), pr.GetValue(reviewCost));
+            if (step is null) return result;
+            var json = SpecCommands.Finish(step, "skills review").AsObject();
+            json["next"]!["limits"] = SkillReview.DriverLimits(ctx.Repo);
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            return json;
+        }));
+        skills.Subcommands.Add(review);
+
+        var reviewUsage = new Option<string?>("--usage") { Description = "Claude Code's JSON result of the call just made: its tokens and cost are recorded." };
+        var reviewCheck = new Command("review-check", "Check the reviewer's findings (D443): each quotes a rule word for word from one rule file and names a line the change adds holding the quoted code; a finding that fails is dropped and listed. One retry; then the kept findings go to .stangent/skills/review/findings.json.") { reviewUsage };
+        reviewCheck.SetAction(pr => Cli.Run(pr, "skills review-check", ctx =>
+        {
+            var (result, step) = SkillReview.Check(ctx.Repo, SpecCommands.ReadUsage(ctx, pr.GetValue(reviewUsage)));
+            if (step.Status == "retry")
+            {
+                var retry = step.ToJson("skills review");
+                retry["next"]!["limits"] = SkillReview.DriverLimits(ctx.Repo);
+                foreach (var (k, v) in result.ToList()) retry[k] = v?.DeepClone();
+                throw new CheckFailed("check_failed", "skills review: some findings failed the code check; the reviewer gets one retry with the errors.", retry);
+            }
+            var json = step.ToJson("skills review");
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            return json;
+        }));
+        skills.Subcommands.Add(reviewCheck);
     }
 }
