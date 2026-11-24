@@ -1,0 +1,1 @@
+{"tests":[{"n":1,"verdict":"keep","why":"Uses the exact release title from the ticket and checks that the series title is 'Star Wars Tripulación Perdida' without the '(2024/' fragment, with season 1 episode 7. That is the expected behaviour the ticket describes, and it would pass once the parser is fixed."}],"missing":[]}

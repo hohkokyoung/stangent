@@ -1,0 +1,1 @@
+Sonarr.Core|F:NzbDrone.Core.Parser.Parser.PreSubstitutionRegex: 1875 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ParserTests.SingleEpisodeParserFixture.should_parse_series_title_with_unclosed_year_parenthesis_and_slash_separators(System.String,System.String,System.Int32,System.Int32))

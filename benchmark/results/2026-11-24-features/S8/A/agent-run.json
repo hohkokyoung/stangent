@@ -1,0 +1,107 @@
+{
+  "base": "HEAD",
+  "baseCommit": "15441b33ea46b665e6f4ee4556f69b4bd24b76f3",
+  "branch": "stangent/feature-FEAT-8",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S8/.stangent/feature/FEAT-8/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "a test of this slice reaches the planned point RssParser.ProcessItem"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-8/checks/slice-1-round-1-7-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "19b74affbb6929048e9567107846c904eeb7c078",
+    "90f7175b4835e3bd36edbf3d82cc4378076c403a"
+  ],
+  "context": "files",
+  "costUsd": 0.128004,
+  "edited": [
+    "src/NzbDrone.Core/Indexers/RssParser.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-8",
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-8/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Replace HTML Encoded values in release titles",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.072156,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.055848400000000006,
+      "ended": "success",
+      "inputTokens": 71504,
+      "name": "fixer",
+      "outputTokens": 1116,
+      "turns": 5
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-8/worktree"
+}

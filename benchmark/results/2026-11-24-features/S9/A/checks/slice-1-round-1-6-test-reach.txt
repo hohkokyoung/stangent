@@ -1,0 +1,1 @@
+Sonarr.Core|T:NzbDrone.Core.Parser.QualityParser: 2068 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ParserTests.QualityParserFixture.should_parse_web_with_eac3_audio_as_webdl(System.String))

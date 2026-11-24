@@ -1,0 +1,2 @@
+passed  NzbDrone.Core.Test.ValidationTests.ValidHostFixture.should_accept_ipv6_address_without_brackets (this slice's test)
+problem: the other tests in `dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj` weren't checked (the full run timed out or gave no results)

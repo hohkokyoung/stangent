@@ -1,0 +1,74 @@
+{
+  "key": "FEAT-6",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "n": 1,
+      "level": "unit",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "criterion": "The solution I'd like is for sonarr to consider releases of format `S$1E$2-$3 of $4`, where `$3` is equal to `$4`, to be full season.",
+      "tests": [
+        1
+      ],
+      "files": [
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/StartupContext.cs",
+        "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+        "src/NzbDrone.Common/Extensions/RegexExtensions.cs",
+        "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+        "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+        "src/NzbDrone.Core/Annotations/FieldDefinitionAttribute.cs",
+        "src/NzbDrone.Core/CustomFormats/CustomFormat.cs",
+        "src/NzbDrone.Core/CustomFormats/CustomFormatInput.cs",
+        "src/NzbDrone.Core/CustomFormats/Specifications/ICustomFormatSpecification.cs",
+        "src/NzbDrone.Core/Datastore/Database.cs",
+        "src/NzbDrone.Core/Datastore/LazyLoaded.cs",
+        "src/NzbDrone.Core/Datastore/LazyLoadedConverterFactory.cs",
+        "src/NzbDrone.Core/Languages/Language.cs",
+        "src/NzbDrone.Core/MediaCover/MediaCover.cs",
+        "src/NzbDrone.Core/MediaFiles/EpisodeFile.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaFileExtensions.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/HdrFormat.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs",
+        "src/NzbDrone.Core/Parser/InvalidDateException.cs",
+        "src/NzbDrone.Core/Parser/LanguageParser.cs",
+        "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/ReleaseInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/ReleaseType.cs",
+        "src/NzbDrone.Core/Parser/Model/SeriesTitleInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/SubtitleTitleInfo.cs",
+        "src/NzbDrone.Core/Parser/Parser.cs",
+        "src/NzbDrone.Core/Parser/QualityParser.cs",
+        "src/NzbDrone.Core/Parser/RegexReplace.cs",
+        "src/NzbDrone.Core/Profiles/ProfileFormatItem.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityIndex.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityProfile.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityProfileQualityItem.cs",
+        "src/NzbDrone.Core/Qualities/Quality.cs",
+        "src/NzbDrone.Core/Qualities/QualityDefinition.cs",
+        "src/NzbDrone.Core/Qualities/QualityDetectionSource.cs",
+        "src/NzbDrone.Core/Qualities/QualityFinder.cs",
+        "src/NzbDrone.Core/Qualities/QualityModel.cs",
+        "src/NzbDrone.Core/Qualities/QualitySource.cs",
+        "src/NzbDrone.Core/Qualities/Revision.cs",
+        "src/NzbDrone.Core/Tv/Actor.cs",
+        "src/NzbDrone.Core/Tv/AddSeriesOptions.cs",
+        "src/NzbDrone.Core/Tv/Episode.cs",
+        "src/NzbDrone.Core/Tv/MonitoringOptions.cs",
+        "src/NzbDrone.Core/Tv/Ratings.cs",
+        "src/NzbDrone.Core/Tv/Season.cs",
+        "src/NzbDrone.Core/Tv/Series.cs",
+        "src/NzbDrone.Core/Tv/SeriesStatusType.cs",
+        "src/NzbDrone.Core/Tv/SeriesTypes.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationFailure.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationResult.cs"
+      ]
+    }
+  ],
+  "testsHash": "4ae59fed828077af8463a9bbfad29b0a8bee3cdfdf5e24226f80cc291629e8c5",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

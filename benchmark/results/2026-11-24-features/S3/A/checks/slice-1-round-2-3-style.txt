@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs  dotnet-format

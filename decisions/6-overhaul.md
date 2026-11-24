@@ -741,3 +741,30 @@ writers' audit, D448).
 **Fresh check (D158), 2026-11-20** (a Sonnet agent with a fresh context, about 175K tokens, read-only, kept from the keys): eight findings, all acted on the same day. (a) **The test writer could read outside its checkout:** `feature tests`' limits allowed `Read`, `Grep` and `Glob` with no path, so it could reach the sealed keys (the checkout's `stangent.yaml` names the replay folder beside them), the pre-check logs and the full-history clones. A product fix, needed for the measurement to mean anything: its reads are now `Read(<repo>/**)`, as the file finder's are (a Read rule also bounds Grep and Glob), checked in `FeatureTests`. The bug reproducer's limits have the same unscoped reads (`BugProof.cs`); not changed here, raised as a follow-up. (b) A refused arm-B start (before it replaced arm A's run) would have been recorded with arm A's record and branch: `run.sh` now moves the last arm's record aside first and takes an arm only when it left a new record and a new branch commit; otherwise it isn't recorded and the next run tries again. (c) Bar 2 now compares the right counts over the features both arms ran, as its tokens are. (d) The key now takes Sonarr's test-support projects too (`src/*Test*/**`: `NzbDrone.Test.Common`, `NzbDrone.Test.Dummy`), so a key relying on a helper the commit changed there can't fail every implementation; no kept candidate touches one, so the ten keys are unchanged. (e) Arm B's one slice lets its fixer run only its first test's target itself (check 4 still runs all): reported per feature (tests spanning more than one target), not changed, since a slice has one target in the product. (f) A stopped arm whose branch passes the key counts as right, as plan.md defines it; reported apart ("right but not green") for the owner to read, the frozen bar unchanged. (g) A run killed hard inside arm B left its switch in place: the next run puts it back before anything else. (h) A test for a refused start, a cap stop and a killed run; the tests now skip visibly where python3 or jq is missing.
 
 **Cost:** none paid. Tests with fakes: 12 in `FeatureBenchDriverTests` (setup 3, approver 4, run 4, score 1), and one assertion in `FeatureTests` for the writer's limits.
+
+## D450 · D426 (5) measured: both bars failed; most features are lost at the test writer, then to tests weaker than the developers'
+
+**Date:** 2026-11-24. **Who:** measured (owner's yes: "Yes, both", the port and the run capped at $15). **Run**
+(`benchmark/results/2026-11-24-features/`, D449's harness on `5986a70`, so with D446's standards check and D448):
+$3.96 of the $15 cap, 60 AI calls; the fixer calls $0.78 (arm A) and $0.68 (arm B). **Results, by code:**
+
+| | ran | green | right by the developers' hidden tests | wrong tests (green, key fails) |
+|---|---|---|---|---|
+| A, slices | 6 of 10 | 6 | 3 (S6, S8, S9) | 3 (S2, S3, S5) |
+| B, one agent | 6 of 10 | 6 | 3 (the same) | 3 (the same) |
+
+**Bar 1 (arm A right on at least 6 of 10): failed, 3 of 10.** Where the other seven went: four never reached the fixer,
+all at the test writer's step: S4 and S10 had their tests rewritten after the approver stand-in named a missing case,
+and the rewrite failed code's check (D95's `shows` words written as the writer's own prose, not copied from the
+failure message; S10 also tests failing on another assertion and one passing today); K1's writer named an assertion
+line that didn't hold that code, twice; S7's writer answered `cannot` (its ticket is a one-line commit subject). Three
+went green on Stangent's tests while the developers' tests failed: S2's key doesn't compile (names the ticket never
+gives, the lean D449 (5) named), S3 and S5 fail on behaviour, so Stangent's tests captured less of the feature than the
+developers' did. **Bar 2 (slicing stays): failed:** A and B right on the same 3, B with fewer tokens (671K against 833K
+over the six). **But the run barely tested slicing:** only S3 was cut into 2 slices; the other five were one slice,
+where A and B differ only in their caps. **By the frozen bar** the slicer's default becomes one slice per feature,
+slicing kept only behind a measured need (D343); not built yet, put to the owner first because the evidence is one
+feature. **What it says plainly:** the fix loop itself didn't fail here (every arm that ran went green); the losses are
+upstream, in the test writer: its check refusals (4 of 10) and tests that don't pin the feature (3 of 6). Small
+evidence: 10 Sonarr/Kavita parser-style features, all unit level.
+

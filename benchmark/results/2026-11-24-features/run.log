@@ -1,0 +1,630 @@
+12:45:04	building stangent into /Users/hohkokyoung/stangent-bench/stangent-bin-features from 5986a70
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.86
+12:45:15	S2: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes yarn@1 install --frozen-lockfile --ignore-scripts --non-interactive in package.json
+stangent: extracting package.json
+{"ok":true,"result":{"blindSpots":349,"commit":"04bf69e8c4e98d67c1170d4660b29b070f59fcaa","crossCheck":{"disagreements":7,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":115868,"extractMs":38663,"extracted":27,"frontends":1,"historyLines":0,"historyMs":250,"historyStatus":"full","linkMs":421,"loadErrors":[],"loadMs":36586,"loadWarnings":["src/NzbDrone.Host/Sonarr.Host.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Host/Sonarr.Host.csproj","src/NzbDrone.Windows/Sonarr.Windows.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Windows/Sonarr.Windows.csproj","src/NzbDrone/Sonarr.csproj: Msbuild failed when processing the file 'src/NzbDrone/Sonarr.csproj' with message: There was no runtime pack for Microsoft.WindowsDesktop.App.WindowsForms available for the specified RuntimeIdentifier 'osx-x64'."],"nodes":29197,"projects":26,"reused":0,"rootScreens":{"screens":0,"unresolved":1},"routeRender":{"routes":0,"unresolved":1},"totalMs":78373}}
+12:46:34	S2 (FEAT-2): prepared
+12:46:34	S3: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes yarn@1 install --frozen-lockfile --ignore-scripts --non-interactive in package.json
+stangent: extracting package.json
+{"ok":true,"result":{"blindSpots":344,"commit":"275a16b583c040aade43ce5b7023a84624c61d49","crossCheck":{"disagreements":6,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":113674,"extractMs":30891,"extracted":27,"frontends":1,"historyLines":0,"historyMs":228,"historyStatus":"full","linkMs":359,"loadErrors":[],"loadMs":34221,"loadWarnings":["src/NzbDrone.Host/Sonarr.Host.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Host/Sonarr.Host.csproj","src/NzbDrone.Windows/Sonarr.Windows.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Windows/Sonarr.Windows.csproj","src/NzbDrone/Sonarr.csproj: Msbuild failed when processing the file 'src/NzbDrone/Sonarr.csproj' with message: There was no runtime pack for Microsoft.WindowsDesktop.App.WindowsForms available for the specified RuntimeIdentifier 'osx-x64'."],"nodes":28778,"projects":26,"reused":0,"rootScreens":{"screens":0,"unresolved":1},"routeRender":{"routes":0,"unresolved":1},"totalMs":68020}}
+12:47:43	S3 (FEAT-3): prepared
+12:47:43	S4: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes yarn@1 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":359,"commit":"e88dcc984f61b38f9a17d504d9a65a3f0930114d","crossCheck":{"disagreements":0,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":150652,"extractMs":33248,"extracted":27,"frontends":1,"historyLines":0,"historyMs":204,"historyStatus":"full","linkMs":300,"loadErrors":[],"loadMs":31447,"loadWarnings":["src/NzbDrone.Host/Sonarr.Host.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Host/Sonarr.Host.csproj","src/NzbDrone.Windows/Sonarr.Windows.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Windows/Sonarr.Windows.csproj","src/NzbDrone/Sonarr.csproj: Msbuild failed when processing the file 'src/NzbDrone/Sonarr.csproj' with message: There was no runtime pack for Microsoft.WindowsDesktop.App.WindowsForms available for the specified RuntimeIdentifier 'osx-x64'."],"nodes":34812,"projects":26,"reused":0,"rootScreens":{"screens":0,"unresolved":2},"routeRender":{"routes":0,"unresolved":3},"totalMs":67672}}
+12:48:51	S4 (FEAT-4): prepared
+12:48:51	S5: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes pnpm install --frozen-lockfile --ignore-scripts in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":360,"commit":"7710ab8e27a656b324d80ad5ea3f6b51b113ae09","crossCheck":{"disagreements":0,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":151757,"extractMs":45424,"extracted":27,"frontends":1,"historyLines":0,"historyMs":205,"historyStatus":"full","linkMs":250,"loadErrors":[],"loadMs":29378,"loadWarnings":["src/NzbDrone.Host/Sonarr.Host.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Host/Sonarr.Host.csproj","src/NzbDrone.Windows/Sonarr.Windows.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Windows/Sonarr.Windows.csproj","src/NzbDrone/Sonarr.csproj: Msbuild failed when processing the file 'src/NzbDrone/Sonarr.csproj' with message: There was no runtime pack for Microsoft.WindowsDesktop.App.WindowsForms available for the specified RuntimeIdentifier 'osx-x64'.","tsconfig.json: npx install failed (exit 1): Error: ERR_PNPM_BROKEN_LOCKFILE","tsconfig.json: node_modules is missing: library types don't resolve, so calls are matched by name (\uD83D\uDFE1)"],"nodes":35082,"projects":26,"reused":0,"rootScreens":{"screens":0,"unresolved":2},"routeRender":{"routes":0,"unresolved":3},"totalMs":77368}}
+12:50:09	S5 (FEAT-5): prepared
+12:50:09	S6: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes yarn@1 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":362,"commit":"600dca01b77746acfbb43a87167435acec04ba13","crossCheck":{"disagreements":0,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":141194,"extractMs":35621,"extracted":27,"frontends":1,"historyLines":0,"historyMs":244,"historyStatus":"full","linkMs":340,"loadErrors":[],"loadMs":27707,"loadWarnings":["src/NzbDrone.Host/Sonarr.Host.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Host/Sonarr.Host.csproj","src/NzbDrone.Windows/Sonarr.Windows.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Windows/Sonarr.Windows.csproj","src/NzbDrone/Sonarr.csproj: Msbuild failed when processing the file 'src/NzbDrone/Sonarr.csproj' with message: There was no runtime pack for Microsoft.WindowsDesktop.App.WindowsForms available for the specified RuntimeIdentifier 'osx-x64'."],"nodes":33227,"projects":26,"reused":0,"rootScreens":{"screens":0,"unresolved":2},"routeRender":{"routes":0,"unresolved":3},"totalMs":66646}}
+12:51:16	S6 (FEAT-6): prepared
+12:51:16	S7: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes yarn@1 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":339,"commit":"dcdb129ff69165fcbf889d2663940d2fdb52c67b","crossCheck":{"disagreements":0,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":124396,"extractMs":28350,"extracted":27,"frontends":1,"historyLines":0,"historyMs":196,"historyStatus":"full","linkMs":243,"loadErrors":[],"loadMs":33620,"loadWarnings":["src/NzbDrone.Host/Sonarr.Host.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Host/Sonarr.Host.csproj","src/NzbDrone.Windows/Sonarr.Windows.csproj: Found project reference without a matching metadata reference: src/NzbDrone.Windows/Sonarr.Windows.csproj","src/NzbDrone/Sonarr.csproj: Msbuild failed when processing the file 'src/NzbDrone/Sonarr.csproj' with message: There was no runtime pack for Microsoft.WindowsDesktop.App.WindowsForms available for the specified RuntimeIdentifier 'osx-x64'."],"nodes":29733,"projects":26,"reused":0,"rootScreens":{"screens":0,"unresolved":2},"routeRender":{"routes":0,"unresolved":3},"totalMs":64354}}
+12:52:20	S7 (FEAT-7): prepared
+12:52:21	S8: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Api.V5/Sonarr.Api.V5.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":327,"commit":"15441b33ea46b665e6f4ee4556f69b4bd24b76f3","crossCheck":{"disagreements":1,"sources":2},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":172422,"extractMs":30573,"extracted":28,"frontends":1,"historyLines":0,"historyMs":486,"historyStatus":"full","linkMs":448,"loadErrors":[],"loadMs":31166,"loadWarnings":[],"nodes":38529,"projects":27,"reused":0,"rootScreens":{"screens":0,"unresolved":1},"routeRender":{"routes":0,"unresolved":3},"totalMs":65742}}
+12:53:27	S8 (FEAT-8): prepared
+12:53:27	K1: building the graph
+stangent: dotnet restore Kavita.sln
+stangent: dotnet restore Kavita.Email/Kavita.Email.csproj
+stangent: loading API.Benchmark/API.Benchmark.csproj
+stangent: loading API.Tests/API.Tests.csproj
+stangent: loading Kavita.Email/Kavita.Email.csproj
+stangent: npm ci --ignore-scripts --no-audit --no-fund in UI/Web/tsconfig.app.json
+stangent: extracting UI/Web/tsconfig.app.json
+{"ok":true,"result":{"blindSpots":18,"commit":"d18e1b1e779fb92008c56ba2849d9aa79959dce7","crossCheck":{"disagreements":2,"sources":1},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":32739,"extractMs":67412,"extracted":6,"frontends":1,"historyLines":0,"historyMs":118,"historyStatus":"full","linkMs":187,"loadErrors":["Kavita.Email/Kavita.Email.csproj: restore failed: exit 1"],"loadMs":12646,"loadWarnings":["Kavita.Email/Kavita.Email.csproj: Msbuild failed when processing the file 'Kavita.Email/Kavita.Email.csproj' with message: Warning As Error: Detected package downgrade: Flurl.Http from 3.2.4 to 3.2.0. Reference the package directly from the project to select a different version. \n Kavita.Email -> Kavita.Common -> Flurl.Http (>= 3.2.…"],"nodes":7996,"projects":5,"reused":0,"rootScreens":{"screens":0,"unresolved":0},"routeRender":{"routes":0,"unresolved":0},"totalMs":81490}}
+12:54:49	K1 (FEAT-9): prepared
+12:54:49	S9: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Api.V5/Sonarr.Api.V5.csproj
+stangent: dotnet restore src/Sonarr.Http.Test/Sonarr.Http.Test.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: loading src/Sonarr.Http.Test/Sonarr.Http.Test.csproj
+stangent: npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":321,"commit":"268f54e8bf9e8bf7842afccda93d45b32f9c40e8","crossCheck":{"disagreements":1,"sources":2},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":177523,"extractMs":26483,"extracted":29,"frontends":1,"historyLines":0,"historyMs":232,"historyStatus":"full","linkMs":456,"loadErrors":[],"loadMs":28798,"loadWarnings":[],"nodes":39453,"projects":28,"reused":0,"rootScreens":{"screens":0,"unresolved":0},"routeRender":{"routes":0,"unresolved":0},"totalMs":58331}}
+12:55:47	S9 (FEAT-10): prepared
+12:55:47	S10: building the graph
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Api.V5/Sonarr.Api.V5.csproj
+stangent: dotnet restore src/Sonarr.Http.Test/Sonarr.Http.Test.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: loading src/Sonarr.Http.Test/Sonarr.Http.Test.csproj
+stangent: npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":321,"commit":"c47b4702bce608732c1411e6ccd3ffbd33ef699c","crossCheck":{"disagreements":1,"sources":2},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":177334,"extractMs":25829,"extracted":29,"frontends":1,"historyLines":0,"historyMs":232,"historyStatus":"full","linkMs":355,"loadErrors":["src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj: restore failed: exit 139"],"loadMs":28652,"loadWarnings":[],"nodes":39418,"projects":28,"reused":0,"rootScreens":{"screens":0,"unresolved":0},"routeRender":{"routes":0,"unresolved":0},"totalMs":57583}}
+12:56:45	S10 (FEAT-11): prepared
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-2	points
+built	FEAT-2	bundle
+spent: 1 AI calls, $0.09 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-2	tests
+spent: 3 AI calls, $0.27 of $15
+estimate: at least 1 AI calls, about $0.09 (2 earlier `feature tests-check` calls in this repo, average $0.0933)
+spent: 6 AI calls, $0.47 of $15
+approved	FEAT-2	1 kept, 0 changed, 3 missing, written again once
+spent: 6 AI calls, $0.47 of $15
+13:00:27	S2 (FEAT-2) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-2	start
+fixed	FEAT-2	check
+fixed	FEAT-2	fix
+spent: 7 AI calls, $0.65 of $15
+13:01:49	S2 A: fixed
+13:01:49	S2 (FEAT-2) arm B
+estimate: at least 1 AI calls, about $0.18 (1 earlier `fix check` calls in this repo, average $0.1849)
+started	FEAT-2	start
+fixed	FEAT-2	check
+fixed	FEAT-2	fix
+spent: 8 AI calls, $0.79 of $15
+13:03:08	S2 B: fixed
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-3	points
+built	FEAT-3	bundle
+spent: 9 AI calls, $0.84 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-3	tests
+spent: 11 AI calls, $0.96 of $15
+estimate: at least 1 AI calls, about $0.06 (2 earlier `feature tests-check` calls in this repo, average $0.0586)
+spent: 14 AI calls, $1.07 of $15
+approved	FEAT-3	1 kept, 0 changed, 1 missing, written again once
+spent: 14 AI calls, $1.07 of $15
+13:05:34	S3 (FEAT-3) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-3	start
+retry	FEAT-3	check
+fixed	FEAT-3	check
+fixed	FEAT-3	fix
+spent: 16 AI calls, $1.15 of $15
+13:06:50	S3 A: fixed
+13:06:50	S3 (FEAT-3) arm B
+estimate: at least 1 AI calls, about $0.04 (2 earlier `fix check` calls in this repo, average $0.04)
+started	FEAT-3	start
+fixed	FEAT-3	check
+fixed	FEAT-3	fix
+spent: 17 AI calls, $1.20 of $15
+13:07:48	S3 B: fixed
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-4	points
+built	FEAT-4	bundle
+spent: 18 AI calls, $1.25 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-4	tests
+spent: 20 AI calls, $1.40 of $15
+estimate: at least 1 AI calls, about $0.08 (2 earlier `feature tests-check` calls in this repo, average $0.0772)
+spent: 23 AI calls, $1.55 of $15
+refused or failed: FEAT-4 tests 
+refused	FEAT-4	the tests written again with the stand-in's changes: failed
+spent: 23 AI calls, $1.55 of $15
+refused or failed: FEAT-4 approver 
+13:11:21	S4: not approved: no arm runs
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-5	points
+built	FEAT-5	bundle
+spent: 24 AI calls, $1.61 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-5	tests
+spent: 26 AI calls, $1.74 of $15
+approved	FEAT-5	1 kept, 0 changed, 0 missing
+spent: 27 AI calls, $1.76 of $15
+13:13:26	S5 (FEAT-5) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-5	start
+fixed	FEAT-5	check
+fixed	FEAT-5	fix
+spent: 28 AI calls, $1.89 of $15
+13:14:49	S5 A: fixed
+13:14:49	S5 (FEAT-5) arm B
+estimate: at least 1 AI calls, about $0.13 (1 earlier `fix check` calls in this repo, average $0.1301)
+started	FEAT-5	start
+fixed	FEAT-5	check
+fixed	FEAT-5	fix
+spent: 29 AI calls, $2.02 of $15
+13:16:13	S5 B: fixed
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-6	points
+built	FEAT-6	bundle
+spent: 30 AI calls, $2.06 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-6	tests
+spent: 32 AI calls, $2.18 of $15
+approved	FEAT-6	1 kept, 0 changed, 0 missing
+spent: 33 AI calls, $2.20 of $15
+13:18:20	S6 (FEAT-6) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-6	start
+retry	FEAT-6	check
+fixed	FEAT-6	check
+fixed	FEAT-6	fix
+spent: 35 AI calls, $2.35 of $15
+13:19:53	S6 A: fixed
+13:19:53	S6 (FEAT-6) arm B
+estimate: at least 1 AI calls, about $0.08 (2 earlier `fix check` calls in this repo, average $0.0762)
+started	FEAT-6	start
+retry	FEAT-6	check
+fixed	FEAT-6	check
+fixed	FEAT-6	fix
+spent: 37 AI calls, $2.50 of $15
+13:21:31	S6 B: fixed
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-7	points
+built	FEAT-7	bundle
+spent: 38 AI calls, $2.55 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-7	tests
+spent: 39 AI calls, $2.61 of $15
+13:22:10	S7: the test writer's tests were refused by code: no arm runs
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-8	points
+built	FEAT-8	bundle
+spent: 40 AI calls, $2.65 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-8	tests
+spent: 41 AI calls, $2.72 of $15
+approved	FEAT-8	1 kept, 0 changed, 0 missing
+spent: 42 AI calls, $2.74 of $15
+13:24:33	S8 (FEAT-8) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-8	start
+fixed	FEAT-8	check
+fixed	FEAT-8	fix
+spent: 43 AI calls, $2.79 of $15
+13:26:31	S8 A: fixed
+13:26:31	S8 (FEAT-8) arm B
+estimate: at least 1 AI calls, about $0.06 (1 earlier `fix check` calls in this repo, average $0.0558)
+started	FEAT-8	start
+fixed	FEAT-8	check
+fixed	FEAT-8	fix
+spent: 44 AI calls, $2.84 of $15
+13:28:29	S8 B: fixed
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-9	points
+built	FEAT-9	bundle
+spent: 45 AI calls, $2.87 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+failed	FEAT-9	tests
+spent: 47 AI calls, $2.97 of $15
+refused or failed: FEAT-9 tests 
+13:30:00	K1: the test writer's tests were refused by code: no arm runs
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-10	points
+built	FEAT-10	bundle
+spent: 48 AI calls, $3.00 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-10	tests
+spent: 50 AI calls, $3.13 of $15
+approved	FEAT-10	1 kept, 0 changed, 0 missing
+spent: 51 AI calls, $3.15 of $15
+13:34:04	S9 (FEAT-10) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-10	start
+review	FEAT-10	check
+fixed	FEAT-10	standards
+fixed	FEAT-10	fix
+spent: 53 AI calls, $3.36 of $15
+13:36:50	S9 A: fixed
+13:36:50	S9 (FEAT-10) arm B
+estimate: at least 1 AI calls, about $0.18 (1 earlier `fix check` calls in this repo, average $0.1771)
+started	FEAT-10	start
+review	FEAT-10	check
+fixed	FEAT-10	standards
+fixed	FEAT-10	fix
+spent: 55 AI calls, $3.53 of $15
+13:39:14	S9 B: fixed
+estimate: at least 0 AI calls, cost unknown (no earlier `ticket check` call with a cost in this repo's telemetry)
+recorded	FEAT-11	points
+built	FEAT-11	bundle
+spent: 56 AI calls, $3.58 of $15
+estimate: at least 1 AI calls, cost unknown (no earlier `feature tests-check` call with a cost in this repo's telemetry)
+recorded	FEAT-11	tests
+spent: 57 AI calls, $3.75 of $15
+estimate: at least 1 AI calls, about $0.17 (1 earlier `feature tests-check` calls in this repo, average $0.1711)
+spent: 60 AI calls, $3.96 of $15
+refused or failed: FEAT-11 tests 
+refused	FEAT-11	the tests written again with the stand-in's changes: failed
+spent: 60 AI calls, $3.96 of $15
+refused or failed: FEAT-11 approver 
+13:45:36	S10: not approved: no arm runs

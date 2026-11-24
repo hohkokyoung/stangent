@@ -1,0 +1,124 @@
+{
+  "approvedBy": null,
+  "approvedOn": null,
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": [
+      "should_not_add_bluray576p_to_profile_with_bluray_576p"
+    ]
+  },
+  "commit": "e88dcc984f61b38f9a17d504d9a65a3f0930114d-dirty",
+  "inputs": "482b1a64788fa32ebe35fb6f9b7a9ba5c6aed0a0a713a33d593165a0aa52c568",
+  "key": "FEAT-4",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "written",
+  "tests": [
+    {
+      "assertion": {
+        "line": 498,
+        "text": "result.Should().Contain(Language.Original);"
+      },
+      "criterion": "The simplest solution would be to parse \"Original\" or \"ORIG\" or similar expressions in release titles in the exact same way as any other language like \"ENG\" or \"ITA\".",
+      "hash": "7478c018d7e1486b2401efe2a980344771e11018b1e224691ef0d96d4d430468",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+          "line": 498,
+          "message": "Expected collection {Russian} to contain Original.",
+          "ms": 5794,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected collection {Russian} to contain Original.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S4/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.LanguageParserFixture.should_parse_original_language_from_title",
+      "why": "ParseLanguages is a pure parsing function, so a unit test shows the rule."
+    },
+    {
+      "assertion": {
+        "line": 505,
+        "text": "result.Should().BeEquivalentTo(new[] { Language.Original, Language.Russian });"
+      },
+      "criterion": "the following release detects only Russian despite clearly stating that the original language (English) is included.",
+      "hash": "7478c018d7e1486b2401efe2a980344771e11018b1e224691ef0d96d4d430468",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+          "line": 505,
+          "message": "Expected root to be a collection with 2 item(s), but {Russian}\"\n\"contains 1 item(s) less than\"\n\"{Original, Russian}.\n\nWith configuration:\n- Use declared types and members\n- Compare enums by value\n- Compare tuples by their properties\n- Compare anonymous types by their properties\n- Compare records by their members\n- Include non-browsable members\n- Include all non-private properties\n- Include all non-private fields\n- Match member by name (or throw)\n- Be strict about the order of items in byte arrays\n- Without automatic conversion.\n",
+          "ms": 4078,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected root to be a collection with 2 item(s), but {Russian}\" \"contains 1 item(s) less than\" \"{Original, Russian}",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S4/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.LanguageParserFixture.should_parse_original_and_russian_together",
+      "why": "ParseLanguages is a pure parsing function, so a unit test shows the rule."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 129288,
+    "cacheWriteTokens": 21040,
+    "calls": 2,
+    "costUsd": 0.154454,
+    "inputTokens": 18,
+    "model": "claude-sonnet-5-5",
+    "ms": 37559,
+    "outputTokens": 4440,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

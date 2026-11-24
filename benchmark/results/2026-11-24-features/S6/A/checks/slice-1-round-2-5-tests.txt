@@ -1,0 +1,2 @@
+passed  NzbDrone.Core.Test.ParserTests.SeasonParserFixture.should_parse_episode_range_covering_all_episodes_as_full_season (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

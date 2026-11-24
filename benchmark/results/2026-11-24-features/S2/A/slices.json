@@ -1,0 +1,71 @@
+{
+  "key": "FEAT-2",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "files": [
+        "src/NzbDrone.Common/Cache/CacheManager.cs",
+        "src/NzbDrone.Common/Cache/Cached.cs",
+        "src/NzbDrone.Common/Cache/ICached.cs",
+        "src/NzbDrone.Common/Composition/AssemblyLoader.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/IOsVersionAdapter.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsVersionModel.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/StartupContext.cs",
+        "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+        "src/NzbDrone.Core/CustomFormats/CustomFormat.cs",
+        "src/NzbDrone.Core/CustomFormats/CustomFormatInput.cs",
+        "src/NzbDrone.Core/CustomFormats/Specifications/ICustomFormatSpecification.cs",
+        "src/NzbDrone.Core/Datastore/Database.cs",
+        "src/NzbDrone.Core/Datastore/LazyLoaded.cs",
+        "src/NzbDrone.Core/Datastore/LazyLoadedConverterFactory.cs",
+        "src/NzbDrone.Core/Languages/Language.cs",
+        "src/NzbDrone.Core/MediaCover/MediaCover.cs",
+        "src/NzbDrone.Core/MediaFiles/EpisodeFile.cs",
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs",
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/Confidence.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/HdrFormat.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs",
+        "src/NzbDrone.Core/Parser/Model/LocalEpisode.cs",
+        "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/SeriesTitleInfo.cs",
+        "src/NzbDrone.Core/Profiles/ProfileFormatItem.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityIndex.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityProfile.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityProfileQualityItem.cs",
+        "src/NzbDrone.Core/Qualities/Quality.cs",
+        "src/NzbDrone.Core/Qualities/QualityDefinition.cs",
+        "src/NzbDrone.Core/Qualities/QualityDetectionSource.cs",
+        "src/NzbDrone.Core/Qualities/QualityModel.cs",
+        "src/NzbDrone.Core/Qualities/QualitySource.cs",
+        "src/NzbDrone.Core/Qualities/Revision.cs",
+        "src/NzbDrone.Core/Tv/Actor.cs",
+        "src/NzbDrone.Core/Tv/AddSeriesOptions.cs",
+        "src/NzbDrone.Core/Tv/Episode.cs",
+        "src/NzbDrone.Core/Tv/Ratings.cs",
+        "src/NzbDrone.Core/Tv/Season.cs",
+        "src/NzbDrone.Core/Tv/Series.cs",
+        "src/NzbDrone.Core/Tv/SeriesStatusType.cs",
+        "src/NzbDrone.Core/Tv/SeriesTypes.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationFailure.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationResult.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1,
+        2
+      ]
+    }
+  ],
+  "testsHash": "3d6ef85f2a3df555216e0bd20df5f218000342041e801c403b10978f7ed3398b",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

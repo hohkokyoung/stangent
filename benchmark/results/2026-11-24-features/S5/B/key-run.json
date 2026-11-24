@@ -1,0 +1,10 @@
+{
+ "failed": 3,
+ "fixtures": 2,
+ "keyTestLines": 4,
+ "passed": 218,
+ "projects": 1,
+ "ran": 221,
+ "result": "failed",
+ "skipped": 0
+}

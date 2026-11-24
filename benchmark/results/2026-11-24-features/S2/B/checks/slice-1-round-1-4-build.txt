@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Sonarr.Common -> /Users/hohkokyoung/stangent-bench/features/S2/.stangent/feature/FEAT-2/worktree/_output/net6.0/Sonarr.Common.dll
+  Sonarr.Core -> /Users/hohkokyoung/stangent-bench/features/S2/.stangent/feature/FEAT-2/worktree/_output/net6.0/Sonarr.Core.dll
+  Sonarr.Test.Common -> /Users/hohkokyoung/stangent-bench/features/S2/.stangent/feature/FEAT-2/worktree/_tests/net6.0/Sonarr.Test.Common.dll
+  Sonarr.Core.Test -> /Users/hohkokyoung/stangent-bench/features/S2/.stangent/feature/FEAT-2/worktree/_tests/net6.0/Sonarr.Core.Test.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.18

@@ -1,0 +1,1 @@
+{"tests":[{"n":1,"verdict":"keep","why":"Checks that S1E1-8 of 8 style titles (range end equals total) parse as full season, with season number and series title as the ticket implies. Passes once the feature is built. The second case (S2E1-12 of 12) generalizes the rule fine."}],"missing":[]}

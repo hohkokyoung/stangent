@@ -1,0 +1,2 @@
+passed  NzbDrone.Core.Test.ParserTests.SingleEpisodeParserFixture.should_parse_series_title_with_unclosed_year_parenthesis_and_slash_separators (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

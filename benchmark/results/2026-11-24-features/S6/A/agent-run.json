@@ -1,0 +1,137 @@
+{
+  "base": "HEAD",
+  "baseCommit": "600dca01b77746acfbb43a87167435acec04ba13",
+  "branch": "stangent/feature-FEAT-6",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-1-3-style.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "1 problem(s) the fix added: src/NzbDrone.Core/Parser/Parser.cs:562 dotnet-format WHITESPACE: Fix whitespace formatting. Insert '\\s'."
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-3-style.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-4-build.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S6/.stangent/feature/FEAT-6/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-5-tests.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-6-test-reach.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "a test of this slice reaches the planned point Parser.ParseMatchCollection"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-6/checks/slice-1-round-2-7-standards.txt",
+      "result": "skipped",
+      "round": 2,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "96b7cba59a4d1e251ef5dd9e62819044135cadbc",
+    "ec667a253b4cc4abf7925b06b76366476604bfb1"
+  ],
+  "context": "files",
+  "costUsd": 0.279317,
+  "edited": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-6",
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-6/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "The solution I'd like is for sonarr to consider releases of format `S$1E$2-$3 of $4`, where `$3` is equal to `$4`, to be full season.",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.126936,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0922528,
+      "ended": "success",
+      "inputTokens": 94277,
+      "name": "fixer",
+      "outputTokens": 1861,
+      "turns": 5
+    },
+    {
+      "call": 2,
+      "costUsd": 0.060128600000000004,
+      "ended": "success",
+      "inputTokens": 53475,
+      "name": "fixer",
+      "outputTokens": 570,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-6/worktree"
+}

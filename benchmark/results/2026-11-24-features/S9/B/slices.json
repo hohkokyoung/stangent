@@ -1,0 +1,39 @@
+{
+  "key": "FEAT-10",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "n": 1,
+      "level": "unit",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "criterion": "Should be parsed as WEB-DL.",
+      "tests": [
+        1
+      ],
+      "files": [
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/StartupContext.cs",
+        "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+        "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+        "src/NzbDrone.Common/Instrumentation/CleansingClefLogLayout.cs",
+        "src/NzbDrone.Common/Instrumentation/CleansingConsoleLogLayout.cs",
+        "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaFileExtensions.cs",
+        "src/NzbDrone.Core/Parser/QualityParser.cs",
+        "src/NzbDrone.Core/Qualities/Quality.cs",
+        "src/NzbDrone.Core/Qualities/QualityDefinition.cs",
+        "src/NzbDrone.Core/Qualities/QualityDetectionSource.cs",
+        "src/NzbDrone.Core/Qualities/QualityFinder.cs",
+        "src/NzbDrone.Core/Qualities/QualityModel.cs",
+        "src/NzbDrone.Core/Qualities/QualitySource.cs",
+        "src/NzbDrone.Core/Qualities/Revision.cs"
+      ]
+    }
+  ],
+  "testsHash": "be561cc8066db11dc1464ce31aea7dbdbf0f93732a13900be8b24b9d3455f149",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

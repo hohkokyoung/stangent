@@ -1,0 +1,95 @@
+You stand in for the developer who approves a feature's acceptance tests before anything is built (D426). A test writer
+wrote them from the ticket below; code has already checked that each one fails today on its own assertion, for the
+reason it names. What code can't tell, and what you judge, is whether these tests capture what the ticket asks for.
+
+For each test, answer **keep** or **change**:
+
+- **keep** when the test checks behaviour the ticket asks for, in a way that would pass once the feature is built as
+  the ticket describes it.
+- **change** when it checks something the ticket doesn't ask for, asks for less or more than the ticket, or pins a
+  detail the ticket leaves open (an exact message, a name or format nobody asked for). Say plainly what should change,
+  in one or two sentences a test writer can act on.
+
+Under `missing`, list anything the ticket clearly asks for that no test shows (leave it empty when nothing is missing).
+Judge from the ticket and the tests only: you have no tools, and nothing else is shown to you. Don't ask questions;
+answer every test by its number, once. Return your answer as your structured output.
+
+# The ticket: FEAT-6
+
+## Summary
+
+````text
+Recognize title pattern "S1E1-8 of 8" as full season
+````
+
+## Description
+
+````text
+### Is there an existing issue for this?
+
+- [X] I have searched the existing open and closed issues
+
+### Is your feature request related to a problem? Please describe
+
+I'm using prowlarr's rutracker indexer and almost all the releases there contain this format `S1E1-8 of 8`. This format is recognized by prowlarr - see [here](https://github.com/Prowlarr/Prowlarr/blob/b29bc923fc870b9f2c0582ca20db0d16adb541d5/src/NzbDrone.Core/Indexers/Definitions/RuTracker.cs#L1724). But sonarr returns `"fullSeason": false` for such releases and they are not grabbed automatically because of that.
+
+### Describe the solution you'd like
+
+The solution I'd like is for sonarr to consider releases of format `S$1E$2-$3 of $4`, where `$3` is equal to `$4`, to be full season.
+
+### Describe alternatives you've considered
+
+I considered modifying some configuration either in Prowlarr or Sonarr which would instruct it to replace `S1E1-8 of 8` with `S1`. However I haven't found such configuration. If it exists and you can point me to it I would happily use it.
+
+### Anything else?
+
+_No response_
+````
+
+# The acceptance tests
+
+# Acceptance tests for FEAT-6 (written)
+
+No browser level here for this code.
+
+## 1. unit: `NzbDrone.Core.Test.ParserTests.SeasonParserFixture.should_parse_episode_range_covering_all_episodes_as_full_season`
+
+- **Shows:** "The solution I'd like is for sonarr to consider releases of format `S$1E$2-$3 of $4`, where `$3` is equal to `$4`, to be full season."
+- **Where:** `src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs` line 123: `result.FullSeason.Should().BeTrue();`
+- **Why this level:** Parser.ParseTitle decides FullSeason in one function, so a unit test on it shows the rule.
+- **Fails today with:** "Expected boolean to be true, but found False."
+
+
+# Their code, as the test writer wrote it
+
+````diff
+diff --git a/src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs b/src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs
+index 9910d61..13e8a12 100644
+--- a/src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs
++++ b/src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs
+@@ -111,5 +111,24 @@ public void should_not_parse_season_folders()
+             var result = Parser.Parser.ParseTitle("Season 3");
+             result.Should().BeNull();
+         }
++
++        [TestCase("Series Title S1E1-8 of 8 (2024) WEB-DL 1080p", "Series Title", 1)]
++        [TestCase("Series Title S2E1-12 of 12 (2024) WEB-DL 1080p", "Series Title", 2)]
++        public void should_parse_episode_range_covering_all_episodes_as_full_season(string postTitle, string title, int season)
++        {
++            var result = Parser.Parser.ParseTitle(postTitle);
++            result.Should().NotBeNull();
++            result.SeasonNumber.Should().Be(season);
++            result.SeriesTitle.Should().Be(title);
++            result.FullSeason.Should().BeTrue();
++        }
++
++        [Test]
++        public void should_not_parse_partial_episode_range_as_full_season()
++        {
++            var result = Parser.Parser.ParseTitle("Series Title S1E1-4 of 8 (2024) WEB-DL 1080p");
++            result.Should().NotBeNull();
++            result.FullSeason.Should().BeFalse();
++        }
+     }
+ }
+````

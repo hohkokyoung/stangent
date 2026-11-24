@@ -1,0 +1,1 @@
+Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseMatchCollection(System.Text.RegularExpressions.MatchCollection,System.String): 1744 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ParserTests.SeasonParserFixture.should_parse_episode_range_covering_all_episodes_as_full_season(System.String,System.String,System.Int32))

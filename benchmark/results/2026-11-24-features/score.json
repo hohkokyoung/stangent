@@ -1,0 +1,412 @@
+{
+ "features": [
+  {
+   "A": {
+    "costUsd": 0.1849,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 0,
+     "ran": 0,
+     "result": "compile-error"
+    },
+    "right": false,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 183421,
+    "wrongTests": true
+   },
+   "B": {
+    "costUsd": 0.1414,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 0,
+     "ran": 0,
+     "result": "compile-error"
+    },
+    "right": false,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 136547,
+    "wrongTests": true
+   },
+   "app": "sonarr",
+   "id": "S2",
+   "key": "FEAT-2",
+   "keyFailsOnParentBy": "compile-error",
+   "levels": [
+    "unit"
+   ],
+   "slices": 1,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.027348,
+    "kept": 1,
+    "missing": 3,
+    "rewritten": true
+   },
+   "targets": 1,
+   "tests": 2,
+   "testsStatus": "approved"
+  },
+  {
+   "A": {
+    "costUsd": 0.0799,
+    "fixerCalls": 2,
+    "green": true,
+    "key": {
+     "failed": 1,
+     "passed": 64,
+     "ran": 65,
+     "result": "failed"
+    },
+    "right": false,
+    "slicesDone": 2,
+    "stop": "fixed",
+    "tokens": 71044,
+    "wrongTests": true
+   },
+   "B": {
+    "costUsd": 0.0493,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 1,
+     "passed": 64,
+     "ran": 65,
+     "result": "failed"
+    },
+    "right": false,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 45565,
+    "wrongTests": true
+   },
+   "app": "sonarr",
+   "id": "S3",
+   "key": "FEAT-3",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 2,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.016163,
+    "kept": 1,
+    "missing": 1,
+    "rewritten": true
+   },
+   "targets": 1,
+   "tests": 2,
+   "testsStatus": "approved"
+  },
+  {
+   "A": null,
+   "B": null,
+   "app": "sonarr",
+   "id": "S4",
+   "key": "FEAT-4",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 0,
+   "standIn": null,
+   "targets": 1,
+   "tests": 2,
+   "testsStatus": "written"
+  },
+  {
+   "A": {
+    "costUsd": 0.1301,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 3,
+     "passed": 218,
+     "ran": 221,
+     "result": "failed"
+    },
+    "right": false,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 136849,
+    "wrongTests": true
+   },
+   "B": {
+    "costUsd": 0.133,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 3,
+     "passed": 218,
+     "ran": 221,
+     "result": "failed"
+    },
+    "right": false,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 138224,
+    "wrongTests": true
+   },
+   "app": "sonarr",
+   "id": "S5",
+   "key": "FEAT-5",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 1,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.019155,
+    "kept": 1,
+    "missing": 0,
+    "rewritten": false
+   },
+   "targets": 1,
+   "tests": 1,
+   "testsStatus": "approved"
+  },
+  {
+   "A": {
+    "costUsd": 0.1524,
+    "fixerCalls": 2,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 45,
+     "ran": 45,
+     "result": "passed"
+    },
+    "right": true,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 150183,
+    "wrongTests": false
+   },
+   "B": {
+    "costUsd": 0.1543,
+    "fixerCalls": 2,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 45,
+     "ran": 45,
+     "result": "passed"
+    },
+    "right": true,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 150389,
+    "wrongTests": false
+   },
+   "app": "sonarr",
+   "id": "S6",
+   "key": "FEAT-6",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 1,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.012895,
+    "kept": 1,
+    "missing": 0,
+    "rewritten": false
+   },
+   "targets": 1,
+   "tests": 1,
+   "testsStatus": "approved"
+  },
+  {
+   "A": null,
+   "B": null,
+   "app": "sonarr",
+   "id": "S7",
+   "key": "FEAT-7",
+   "keyFailsOnParentBy": "compile-error",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": {
+    "costUsd": 0.0558,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 16,
+     "ran": 16,
+     "result": "passed"
+    },
+    "right": true,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 72620,
+    "wrongTests": false
+   },
+   "B": {
+    "costUsd": 0.0513,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 16,
+     "ran": 16,
+     "result": "passed"
+    },
+    "right": true,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 57768,
+    "wrongTests": false
+   },
+   "app": "sonarr",
+   "id": "S8",
+   "key": "FEAT-8",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 1,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.012989,
+    "kept": 1,
+    "missing": 0,
+    "rewritten": false
+   },
+   "targets": 1,
+   "tests": 1,
+   "testsStatus": "approved"
+  },
+  {
+   "A": null,
+   "B": null,
+   "app": "kavita",
+   "id": "K1",
+   "key": "FEAT-9",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": {
+    "costUsd": 0.1771,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 320,
+     "ran": 320,
+     "result": "passed"
+    },
+    "right": true,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 218449,
+    "wrongTests": false
+   },
+   "B": {
+    "costUsd": 0.1507,
+    "fixerCalls": 1,
+    "green": true,
+    "key": {
+     "failed": 0,
+     "passed": 320,
+     "ran": 320,
+     "result": "passed"
+    },
+    "right": true,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 142853,
+    "wrongTests": false
+   },
+   "app": "sonarr",
+   "id": "S9",
+   "key": "FEAT-10",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 1,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.023566999999999998,
+    "kept": 1,
+    "missing": 0,
+    "rewritten": false
+   },
+   "targets": 1,
+   "tests": 1,
+   "testsStatus": "approved"
+  },
+  {
+   "A": null,
+   "B": null,
+   "app": "sonarr",
+   "id": "S10",
+   "key": "FEAT-11",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 0,
+   "standIn": null,
+   "targets": 1,
+   "tests": 4,
+   "testsStatus": "written"
+  }
+ ],
+ "result": {
+  "arms": {
+   "A": {
+    "costUsd": 0.7802,
+    "green": 6,
+    "ran": 6,
+    "right": 3,
+    "rightNotGreen": 0,
+    "wrongTests": 3
+   },
+   "B": {
+    "costUsd": 0.68,
+    "green": 6,
+    "ran": 6,
+    "right": 3,
+    "rightNotGreen": 0,
+    "wrongTests": 3
+   }
+  },
+  "bar1": {
+   "verdict": "failed",
+   "why": "arm A right by the key on 3 of 10 features (bar: at least 6 of 10)"
+  },
+  "bar2": {
+   "verdict": "failed",
+   "why": "A right on 3, B on 3; tokens A 832566, B 671346, over the 6 features both ran: the slicer's default becomes one slice per feature (D343)"
+  },
+  "features": 10,
+  "featuresBothRan": 6,
+  "standInChanged": 0,
+  "standInMissing": 4,
+  "tokensBothRan": {
+   "A": 832566,
+   "B": 671346
+  }
+ }
+}

@@ -1,0 +1,28 @@
+13:00:27	S2 (FEAT-2) arm A
+13:01:49	S2 A: fixed
+13:01:49	S2 (FEAT-2) arm B
+13:03:08	S2 B: fixed
+13:05:34	S3 (FEAT-3) arm A
+13:06:50	S3 A: fixed
+13:06:50	S3 (FEAT-3) arm B
+13:07:48	S3 B: fixed
+13:11:21	S4: not approved: no arm runs
+13:13:26	S5 (FEAT-5) arm A
+13:14:49	S5 A: fixed
+13:14:49	S5 (FEAT-5) arm B
+13:16:13	S5 B: fixed
+13:18:20	S6 (FEAT-6) arm A
+13:19:53	S6 A: fixed
+13:19:53	S6 (FEAT-6) arm B
+13:21:31	S6 B: fixed
+13:22:10	S7: the test writer's tests were refused by code: no arm runs
+13:24:33	S8 (FEAT-8) arm A
+13:26:31	S8 A: fixed
+13:26:31	S8 (FEAT-8) arm B
+13:28:29	S8 B: fixed
+13:30:00	K1: the test writer's tests were refused by code: no arm runs
+13:34:04	S9 (FEAT-10) arm A
+13:36:50	S9 A: fixed
+13:36:50	S9 (FEAT-10) arm B
+13:39:14	S9 B: fixed
+13:45:36	S10: not approved: no arm runs

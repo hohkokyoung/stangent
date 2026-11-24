@@ -1,0 +1,73 @@
+{
+  "key": "FEAT-8",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "Replace HTML Encoded values in release titles",
+      "files": [
+        "src/NzbDrone.Common/Cache/CacheManager.cs",
+        "src/NzbDrone.Common/Cache/Cached.cs",
+        "src/NzbDrone.Common/Cache/ICached.cs",
+        "src/NzbDrone.Common/Composition/AssemblyLoader.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/IOsVersionAdapter.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/IRuntimeInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsVersionModel.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/RuntimeInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/RuntimeMode.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/StartupContext.cs",
+        "src/NzbDrone.Common/Extensions/ExceptionExtensions.cs",
+        "src/NzbDrone.Common/Extensions/IEnumerableExtensions.cs",
+        "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+        "src/NzbDrone.Common/Extensions/TryParseExtensions.cs",
+        "src/NzbDrone.Common/Extensions/XmlExtensions.cs",
+        "src/NzbDrone.Common/Http/HttpAccept.cs",
+        "src/NzbDrone.Common/Http/HttpHeader.cs",
+        "src/NzbDrone.Common/Http/HttpRequest.cs",
+        "src/NzbDrone.Common/Http/HttpResponse.cs",
+        "src/NzbDrone.Common/Http/HttpUri.cs",
+        "src/NzbDrone.Common/Instrumentation/CleansingClefLogLayout.cs",
+        "src/NzbDrone.Common/Instrumentation/CleansingConsoleLogLayout.cs",
+        "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+        "src/NzbDrone.Core/Download/Pending/PendingReleaseReason.cs",
+        "src/NzbDrone.Core/Indexers/DownloadProtocol.cs",
+        "src/NzbDrone.Core/Indexers/Exceptions/ApiKeyException.cs",
+        "src/NzbDrone.Core/Indexers/Exceptions/IndexerException.cs",
+        "src/NzbDrone.Core/Indexers/Exceptions/RequestLimitReachedException.cs",
+        "src/NzbDrone.Core/Indexers/Exceptions/SizeParsingException.cs",
+        "src/NzbDrone.Core/Indexers/Exceptions/UnsupportedFeedException.cs",
+        "src/NzbDrone.Core/Indexers/EzrssTorrentRssParser.cs",
+        "src/NzbDrone.Core/Indexers/IndexerRequest.cs",
+        "src/NzbDrone.Core/Indexers/IndexerResponse.cs",
+        "src/NzbDrone.Core/Indexers/Newznab/NewznabException.cs",
+        "src/NzbDrone.Core/Indexers/Newznab/NewznabRssParser.cs",
+        "src/NzbDrone.Core/Indexers/RssEnclosure.cs",
+        "src/NzbDrone.Core/Indexers/RssParser.cs",
+        "src/NzbDrone.Core/Indexers/TorrentRssParser.cs",
+        "src/NzbDrone.Core/Indexers/Torznab/TorznabException.cs",
+        "src/NzbDrone.Core/Indexers/Torznab/TorznabRssParser.cs",
+        "src/NzbDrone.Core/Indexers/XElementExtensions.cs",
+        "src/NzbDrone.Core/Indexers/XmlCleaner.cs",
+        "src/NzbDrone.Core/Languages/Language.cs",
+        "src/NzbDrone.Core/Parser/IsoLanguage.cs",
+        "src/NzbDrone.Core/Parser/IsoLanguages.cs",
+        "src/NzbDrone.Core/Parser/Model/IndexerFlags.cs",
+        "src/NzbDrone.Core/Parser/Model/ReleaseInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/TorrentInfo.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1
+      ]
+    }
+  ],
+  "testsHash": "b5a22a233cb001b46e60d4879c69c4a9e8f3b5dcfcedcc3effe95aca63f3d81b",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

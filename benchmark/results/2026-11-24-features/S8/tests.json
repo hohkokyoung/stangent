@@ -1,0 +1,83 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-24",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "15441b33ea46b665e6f4ee4556f69b4bd24b76f3-dirty",
+  "inputs": "f9f6faf74309b1cdcaa4d8b42624495222a86707514f95f159e456d1754f9e1d",
+  "key": "FEAT-8",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 76,
+        "text": "result.First().Title.Should().Be(\"Law & Order 2015 S01E01 720p HDTV x264-BATV\");"
+      },
+      "criterion": "Replace HTML Encoded values in release titles",
+      "hash": "1aac445e26c6593bb4af0ac3dc33e2d195c4043207c84cf994133f1ca010a22a",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/IndexerTests/BasicRssParserFixture.cs",
+          "line": 76,
+          "message": "Expected string to be \"Law & Order 2015 S01E01 720p HDTV x264-BATV\" with a length of 43, but \"Law &amp; Order 2015 S01E01 720p HDTV x264-BATV\" has a length of 47, differs near \"amp\" (index 5).",
+          "ms": 2102,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "but \"Law &amp; Order 2015 S01E01 720p HDTV x264-BATV\" has a length of 47, differs near \"amp\"",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S8/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/IndexerTests/BasicRssParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.IndexerTests.BasicRssParserFixture.should_replace_html_encoded_values_in_title",
+      "why": "RssParser.ParseResponse is a pure parser over a response, so a unit test with an inline RSS item shows it without storage or network."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 60371,
+    "cacheWriteTokens": 9883,
+    "calls": 1,
+    "costUsd": 0.072156,
+    "inputTokens": 10,
+    "model": "claude-sonnet-5-5",
+    "ms": 28029,
+    "outputTokens": 2053,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

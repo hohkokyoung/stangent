@@ -1,0 +1,39 @@
+{
+  "key": "FEAT-3",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "supplying an Ipv6 address in the host field fails to validate, Sonarr compalins that it is not valid",
+      "files": [
+        "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1
+      ]
+    },
+    {
+      "criterion": "This is with or without the brackets.",
+      "files": [
+        "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs"
+      ],
+      "level": "unit",
+      "n": 2,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        2
+      ]
+    }
+  ],
+  "testsHash": "cf3be813a34ecb4ff2af6f3580b888e0ffd1ffbcfd77891d338d8e01d4665a97",
+  "waves": [
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ]
+}

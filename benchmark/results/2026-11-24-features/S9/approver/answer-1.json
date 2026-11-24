@@ -1,0 +1,1 @@
+{"tests":[{"n":1,"verdict":"keep","why":"It runs the exact release title from the ticket through QualityParser.ParseQuality. It expects WEBDL-2160p, which is the ticket's expected result, and it currently fails with HDTV-2160p. It checks only the quality and doesn't pin any other detail."}],"missing":[]}

@@ -1,0 +1,1 @@
+ADDED      src/NzbDrone.Core/Parser/Parser.cs:562  dotnet-format WHITESPACE: Fix whitespace formatting. Insert '\s'.

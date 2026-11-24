@@ -1,0 +1,3 @@
+passed  NzbDrone.Core.Test.ValidationTests.ValidHostFixture.should_accept_ipv6_address_without_brackets (this slice's test)
+passed  NzbDrone.Core.Test.ValidationTests.ValidHostFixture.should_accept_ipv6_address_with_brackets (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

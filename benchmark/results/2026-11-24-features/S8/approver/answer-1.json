@@ -1,0 +1,1 @@
+{"tests":[{"n":1,"verdict":"keep","why":"The XML escapes the ampersand twice, so the parser sees the literal text `&amp;`. The test expects the parsed title to have it decoded to `&`. That is what the ticket asks for, and it would pass once HTML-encoded values in release titles are decoded. It doesn't pin any message or format the ticket leaves open."}],"missing":[]}
