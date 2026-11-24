@@ -653,12 +653,65 @@ existing test (tests are never in a plan's reach) and to the proof's test; check
 quotes the ticket's expected behaviour word for word (D95); acceptance tests are approved by a developer and frozen (D426).
 So the GST case (app 30%, test 20%) can only end with the app fixed or the ticket back to a person. **The gap, open:** the
 reverse case (test 30%, app's 20% right) leaves the fixer no honest way out: it can't edit the test and `gaveUp` is for a
-cause outside the repo, so it may bend correct code. Asked in `questions.md` (a `testWrong` answer that stops the ticket for
-a person). **To build (decided by the rule, not yet built):** (a) an audit of every step that touches tests, so each one either
+cause outside the repo, so it may bend correct code. Closed by (c) below. **To build (decided by the rule, not yet built):** (a) an audit of every step that touches tests, so each one either
 can't change an existing test or has its change named for a person: the fix loop is done; the bug reproducer's and test
 writer's retries (they may correct their own new test, never an existing one) to check by code; (b) Phase 6's PR review
 flags every change to an existing test's assertion or expected value ("this test's expectation changed: confirm the test
 was wrong"), whoever wrote the change, for the senior to confirm (a person's PR changing an expected `0.20m` to `0.30m` counts the same as an
-agent's); (c) the fixer's way out for a wrong test (open question). **In this repo:** when a Stangent test fails, the code is fixed unless the test is shown wrong and the owner
+agent's); (c) **the fixer's way out for a wrong test (owner, 2026-11-24: "sure", on the recommendation):** a `testWrong` answer
+naming the test, its line, why, and a word-for-word quote from the ticket or FSD saying what's right, checked by code; the
+ticket stops as `test-disputed` with no edits kept, and only a person confirms and changes the test, never an agent. **In this repo:** when a Stangent test fails, the code is fixed unless the test is shown wrong and the owner
 agrees; a test is edited without asking only when the behaviour it checks was changed on purpose by a recorded decision
-(e.g. D446 adding a check to the list a test expects).
+(e.g. D446 adding a check to the list a test expects). **Built:** (a) and (c) as D448 (2026-11-24); (b) waits for Phase 6.
+
+## D448 · D447 (a) and (c) built: the fixer's `testWrong` answer, and test writers refused any change to an existing test
+
+**Date:** 2026-11-24. **Who:** my calls, building D447 (a) and (c) (task from the D447 session; the owner's standing word
+"keep going on my calls"), stated for the owner to overrule. **Built free, with fakes; not committed.**
+
+(1) **The fixer's `testWrong` answer (D447 (c)).** The fixer answers with an empty `changes`, no `gaveUp`, and
+`testWrong`: the test's full name, the `line` in its file that's wrong, `why`, and the `quote` saying what's right
+(`kind` `ticket`, or `fsd` with its `section`, bundle only). The file isn't asked for: code takes it from the test it
+matches. Code checks it as check 1 (`plan`): the schema; no edits left in the worktree; the test is one this round must
+turn green (the proof's, or one of the **current** slice's acceptance tests: a later slice's isn't this round's to
+dispute); the line is in that file and not blank; the quote word for word (`Quotes.InText`, the same code as a plan's
+reasons). Passing, the ticket stops **`test-disputed`**: nothing committed, no build or test run, the plan check
+recorded as passed ("whether the test is wrong is a person's call"), and the report's "The test is disputed" section
+shows the test, `file:line` with the line as the file has it, the fixer's why and the quote, labelled as an AI's claim
+whose form code checked, with what a person does next (the test wrong: they change it, or prove the ticket again, and
+`fix start --replace`; the test right: the code is wrong, the ticket goes to the developer). Failing, it's a failed
+`plan` check and goes to the one retry as any other; a retry may undo its edits and claim, or fix the code. Code never
+judges whether the test is wrong. Example: the ticket says "GST is 20%", the app computes 20%, the proof's test expects
+30%: the fixer claims line 12 with that quote, code checks the form, the ticket stops for a person, and no agent touches
+the test.
+
+(2) **The audit (D447 (a)).** The fix loop was already closed by code. The bug reproducer and the feature test writer
+were not: their edit rules let them change any file in the test targets' folders, and nothing checked. Now, after every
+call (first try and retry), `ExistingTests.Problems` compares the checkout with HEAD: each tracked file changed since
+the step was prepared (a person's own earlier changes, left as they were, pass) must be one of the agent's own test
+files; in one that existed at HEAD, `git diff -U0` may show only added lines (a changed or removed line, `0.20m` →
+`0.30m`, is refused), and none inside an existing test's body (between two of its lines, or right after its first line
+when that line opens the body, `test('x', () => {`; by the code graph's spans, used only when the graph read that file
+as HEAD has it). Any other existing
+file changed is refused. The refusal goes to the retry. **Why not "a new file only":** two of Sonarr's reproduced proofs
+added their test to an existing file (`ConfigFileProviderTest.cs`, `LocalizationServiceFixture.cs`); refusing that would
+fail real, honest proofs. The reproducer and test-writer instructions say so too.
+
+(3) **Contracts in place (D20).** Phase 4 is still in progress and no phase consuming these is built (Phase 6 not
+started), and the change only adds: `fixer-output` v1 gains the optional `testWrong`; `agent-run` v1 and v2 gain the
+`test-disputed` stop reason and an optional `testDisputed` (the claim as code checked it); `task-plan` v1 is unchanged
+(no changes, `gaveUp` null). As D431 and D446 did. The `fix-run` state gains `test-disputed` as an end, left only by
+`fix start --replace`. `fix-run.sh` needs no change: any stop but `fixed` is already reported with its reason.
+
+**Cost.** A claim costs a person's read even when it's wrong: the instructions say a hard fix is not a wrong test, and
+code checks only form. A shared setup line an agent truly needed to change is refused (a person changes it); so is an
+honest test added to a file a person had uncommitted edits in (compared with HEAD, so a later attempt may still rewrite
+its own earlier test). Not caught: a checkout outside git; an untracked or git-ignored existing file (another ticket's
+proof under `e2e/stangent/`); lines added right before an existing test's last line (git's diff may slide an honest
+test added after it there, and a line after its last statement can't change what it checked); body edits when the
+graph has no span for that test or read the file at another commit. The fresh check (Sonnet, ~85K tokens) found the
+first-line case of a test whose body opens on its signature line (`return;` slipped into a TS test); fixed, with a
+test. `agent-run`'s `testDisputed` is written only on a disputed run. A person still confirms every proof (D95),
+and D447 (b), Phase 6's review of changed expectations, is the backstop. **Tests:** 4 in `FixLoopTests` for the claim
+(bug and feature), 3 for the reproducer, 1 in `FeatureTests` for the test writer.
+

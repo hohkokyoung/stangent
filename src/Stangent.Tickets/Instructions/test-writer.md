@@ -21,6 +21,8 @@ so that when the feature is built the test passes, and today it fails because th
    and run on today's code**: call what exists today (an endpoint by its URL, a screen by its address, an existing class)
    so it fails on the missing behaviour, never on a missing method or a broken import. A test that doesn't compile today
    is refused.
+   **Never change an existing test or file**: you may add your tests to an existing test file, but leave every line that
+   was there as it is, and add nothing inside an existing test (code checks it and refuses the change, D447).
 4. Run each test with the commands given. It must fail on the assertion you name, with a message that shows the
    behaviour is missing. Then hand in.
 

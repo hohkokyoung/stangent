@@ -12,6 +12,8 @@ Your job: **write one test that fails because of the bug** and would pass once t
 2. Write one test, in one target's folder, as a file matching its patterns. Put it beside the existing tests and follow
    their style. Arrange the state the steps describe, act, then **assert the expected result** the ticket states. Use
    the repo's own test framework and helpers; no databases, network or services (D46, D76).
+   **Never change an existing test or file**: you may add your test to an existing test file, but leave every line
+   that was there as it is, and add nothing inside an existing test (code checks it and refuses the change, D447).
 3. **Test first:** build it and run it with the commands given (for Playwright, the script in the table). It must
    **compile** and **fail on your assertion**, not on an exception in setup, a missing mock, a missing element or a
    timeout. If it fails for another reason, fix the test, not the code. Hand it in only once you've seen it fail on

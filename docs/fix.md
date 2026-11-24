@@ -66,6 +66,21 @@ Each change names **where**, **why** and **reach**:
 
 A fixer that can't fix it here makes no edits and gives `gaveUp` with why: the report says so and the ticket goes back.
 
+**A wrong test (D447 (c), D448).** A failing test means the code is wrong until the test is shown wrong against the
+ticket or the FSD and a person confirms it; no agent changes a test to turn it green. The fixer's honest way out when
+the test is wrong and the code right (the ticket says GST is 20%, the code computes 20%, the test expects 30%) is a
+`testWrong` answer: an empty `changes`, no `gaveUp`, no edits left in the worktree, and the test's full name, the line
+in its file that's wrong, why, and what's right quoted word for word from the ticket (`kind: "ticket"`) or, with
+`--context bundle`, an FSD section (`kind: "fsd"`, `section`). Code checks its form as check 1 (`plan`): no edits, the
+test one this round must turn green (the proof's, or one of the current slice's acceptance tests), the line in that
+test's file and not blank, the quote word for word (`Quotes.InText`, as for a plan's reasons). It passes → the ticket
+stops `test-disputed`, nothing kept, no build or test run; the report's "The test is disputed" section shows the claim
+(the line as the file has it) for a person, who reads it against the quote and decides: the test wrong, they change it
+(or prove the ticket again) and start again with `--replace`; the test right, the code is wrong and the ticket goes to
+the developer. It fails → a failed `plan` check, sent back with the retry like any other (the retry may undo its edits
+and claim again, or fix the code). Code never judges whether the test is wrong, only that the claim is checkable.
+`agent-run.json`'s `testDisputed` holds the claim as code checked it.
+
 ## The checks, in order (D343, D346, D350)
 
 The first that fails stops the round; its output goes back to the fixer for the one retry, with its edits still in the
@@ -172,7 +187,8 @@ with none gets unit and browser tests, and the record lists the level as `missin
 ticket lists its criteria (an "Acceptance criteria" heading or label with list items), every item shown by a test; each
 level one the repo has and its target that level's; the file one its target runs and the assertion line as written;
 **no mock in an integration test file** (Moq, Sonarr's `Mocker`, NSubstitute, FakeItEasy, an in-memory database, a faked
-HTTP handler, `jest.mock`, `vi.mock`, nock, msw, sinon: any of them refuses the file); a test named twice. Then each test
+HTTP handler, `jest.mock`, `vi.mock`, nock, msw, sinon: any of them refuses the file); a test named twice; **no existing
+test or file changed** (D447 (a), D448: the same check as the bug reproducer's, `docs/tickets.md`). Then each test
 runs on today's code (a browser test three times, the app started): it must **fail on its named assertion** every run,
 with its `shows` words in the message and not written in the test. A compile error is the wrong reason ("write it
 against what exists today"); a pass shows nothing missing. A full run of each unit and integration target records what
@@ -248,7 +264,8 @@ dropped findings, or why it didn't run), the last failed check's output, and the
 edited files (any outside the plan's reach marked), and after a fix, each line the fixer replaced that still appears
 elsewhere in the repo ("Same code elsewhere, not changed", D360: a twin with the same flaw the test may not reach; a
 note, never a failed check). `agent-run.json` holds the same as data. Stop reasons: `fixed`,
-`no-failing-test`, `gave-up`, `cap-hit`, `check-failed`, `in-progress`.
+`no-failing-test`, `gave-up`, `test-disputed` (D447 (c): the fixer says the test is wrong, for a person to confirm), `cap-hit`,
+`check-failed`, `in-progress`.
 
 **Telemetry (D21).** Each `fix check` event (and each `fix standards` event, for the reviewer's call) carries its call's model, tokens and cost (so `guard_estimate "fix check"`
 reads a per-call cost); the `fix report` event carries the run's model, the fixer's tokens and the number of checks,

@@ -118,6 +118,7 @@ public static partial class BugProof
             ["related"] = new JsonArray([.. related.Select(r => (JsonNode)r)]),
             ["outside"] = new JsonArray([.. OutsidePart.Of(bundle).Select(o => o.Area).Distinct().Select(a => (JsonNode)a)]),
             ["truth"] = truth?.DeepClone(), ["verdictOnly"] = verdictOnly,
+            ["before"] = ExistingTests.Snapshot(repo.Root),   // D447 (a)
         });
     }
 
@@ -399,6 +400,8 @@ public static partial class BugProof
                         errors.Add($"line {line} of `{testFile}` isn't the assertion \"{Short(text)}\": copy the line number and its code exactly.");
                     else span = Span(lines, line);
                 }
+                // D447 (a): its own new test only; never an existing test or file.
+                if (target is not null) errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, [testFile]));
                 var quotable = Quotable(TicketPull.LoadOrFail(repo.Root, key));
                 if (!Quotes.InText((string)output["expectedQuote"]!, quotable))
                     errors.Add($"expectedQuote \"{Short((string)output["expectedQuote"]!)}\" isn't in the ticket word for word (at least 4 words, or a whole line).");

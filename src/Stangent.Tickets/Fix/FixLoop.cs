@@ -487,6 +487,18 @@ public static partial class FixLoop
         var output = File.Exists(paths.Output) ? File.ReadAllText(paths.Output) : "";
         JsonObject? plan = null;
         try { plan = output.Trim().Length > 0 ? JsonNode.Parse(output) as JsonObject : null; } catch (JsonException) { }
+        // D447 (c): the fixer says the test is wrong. Code checks the claim's form as check 1; it passes → the ticket
+        // stops for a person, nothing kept; it fails → a failed plan check, retried as any other.
+        if (plan is not null && plan.ContainsKey("testWrong"))
+        {
+            var (check, disputed) = CheckTestWrong(repo, paths, state, output, plan);
+            Directory.CreateDirectory(paths.Checks);
+            RecordCheck(paths, state, round, 1, check);
+            if (disputed is null) return await Finish(repo, paths, state, round, check, check, null, output, runner, ct);
+            WritePlan(repo, paths, state, plan, []);
+            state["testDisputed"] = disputed;
+            return Stop(repo, paths, state, "test-disputed", Disputed(disputed));
+        }
         if (plan is not null && plan["changes"] is JsonArray { Count: 0 } && (string?)plan["gaveUp"] is { Length: > 0 } gaveUp && Edited(paths, state).Count == 0)
         {
             WritePlan(repo, paths, state, plan, []);
@@ -633,16 +645,8 @@ public static partial class FixLoop
             if (extra.Count > 0) errors.Add($"{at}.why: one reason only; `{kind}` takes no {string.Join(", ", extra)}");
             switch (kind)
             {
-                case "ticket":
-                    if ((string?)why["quote"] is not { } q) errors.Add($"{at}.why: a ticket reason quotes the ticket");
-                    else if (!Quotes.InText(q, ticketText)) errors.Add($"{at}.why: \"{Short(q)}\" isn't in the ticket word for word (or is under 4 words and not a whole line)");
-                    break;
-                case "fsd":
-                    if (bundle is null) { errors.Add($"{at}.why: an FSD reason needs the bundle, and this run has --context ticket"); break; }
-                    var section = (bundle["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["id"] == (string?)why["section"]);
-                    if (section is null) errors.Add($"{at}.why: no FSD section `{why["section"]}` in the bundle");
-                    else if ((string?)why["quote"] is not { } fq || !Quotes.InText(fq, (string)section["text"]!))
-                        errors.Add($"{at}.why: the quote isn't in section `{why["section"]}` word for word");
+                case "ticket" or "fsd":
+                    if (QuoteError(why, kind, ticketText, bundle) is { } bad) errors.Add($"{at}.why: {bad}");
                     break;
                 case "test":
                     var name = (string?)why["test"];
@@ -655,6 +659,19 @@ public static partial class FixLoop
     }
 
     static string Short(string s) => s.Length <= 80 ? s : s[..77] + "…";
+
+    /// <summary>A ticket or FSD reason's quote, checked word for word (D344, <see cref="Quotes.InText"/>); null when it
+    /// checks out. Shared by check 1 and the <c>testWrong</c> claim (D447 (c)).</summary>
+    static string? QuoteError(JsonObject why, string kind, string ticketText, JsonObject? bundle)
+    {
+        if (kind == "ticket")
+            return (string?)why["quote"] is not { } q ? "a ticket reason quotes the ticket"
+                : Quotes.InText(q, ticketText) ? null : $"\"{Short(q)}\" isn't in the ticket word for word (or is under 4 words and not a whole line)";
+        if (bundle is null) return "an FSD reason needs the bundle, and this run has --context ticket";
+        var section = (bundle["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["id"] == (string?)why["section"]);
+        if (section is null) return $"no FSD section `{why["section"]}` in the bundle";
+        return (string?)why["quote"] is not { } fq || !Quotes.InText(fq, (string)section["text"]!) ? $"the quote isn't in section `{why["section"]}` word for word" : null;
+    }
 
     static bool RealTest(CodeGraph graph, string name, string proofTest) =>
         BugProof.SameTest(name, proofTest) || BugProof.SameTest(proofTest, name)
@@ -822,6 +839,7 @@ public static partial class FixLoop
             ["commits"] = state["commits"]!.DeepClone(),
             ["costUsd"] = Math.Round(Spent(state), 6), ["capUsd"] = (double)state["capUsd"]!,
         };
+        if (state["testDisputed"] is JsonObject disputed) run["testDisputed"] = disputed.DeepClone();   // only on a disputed run (D448)
         if (IsFeature(state)) FeatureRun(state, run);
         var errors = SchemaRegistry.Embedded.Validate(IsFeature(state) ? RunSchemaV2 : RunSchema, run.ToJsonString());
         if (errors.Count > 0) throw new StangentException("invalid_report", "The agent-run record broke its contract (a stangent bug).", ExitCodes.Failed, errors);
@@ -884,7 +902,7 @@ public static partial class FixLoop
         {
             sb.Append("## Plan\n\n");
             var changes = plan["changes"]!.AsArray().OfType<JsonObject>().ToList();
-            if (changes.Count == 0) sb.Append($"No edits: {(string?)plan["gaveUp"]}\n");
+            if (changes.Count == 0) sb.Append(run["testDisputed"] is JsonObject ? "No edits: the fixer says the test is wrong (below).\n" : $"No edits: {(string?)plan["gaveUp"]}\n");
             foreach (var c in changes)
             {
                 var why = c["why"]!;
@@ -910,6 +928,7 @@ public static partial class FixLoop
                 && File.Exists(Path.Combine(repo.Root, file)))
                 sb.Append($"## Last failed check: {last["name"]} (round {last["round"]})\n\n````text\n{Tail(File.ReadAllText(Path.Combine(repo.Root, file)).TrimEnd('\n'), 6000)}\n````\n\n");
         }
+        TestDisputed(sb, run);
         Standards(sb, run);
         var outside = run["outsideReach"]!.AsArray().Select(x => (string)x!).ToList();
         if (edited > 0)
@@ -931,10 +950,26 @@ public static partial class FixLoop
         {
             "fixed" => $"Next: a person reads the diff (`git diff {((string)run["baseCommit"]!)[..Math.Min(7, ((string)run["baseCommit"]!).Length)]}..{run["branch"]}`), then pushes and opens the pull request; stangent doesn't (D18, D347).\n",
             "no-failing-test" => "Next: the ticket goes to the developer with no fix tried (D346).\n",
+            "test-disputed" => "Next: a person reads the test's line against the quote and decides (D447). Test wrong: the person changes it (or proves the ticket again) and starts the fix again with `--replace`. Test right: the code is wrong, and the ticket goes to the developer. No agent changes the test.\n",
             "in-progress" => "Next: the run isn't finished; `stangent fix check` records the fixer's call.\n",
             _ => "Next: the ticket goes back to a person, with the branch as it is (D343).\n",
         });
         return sb.ToString();
+    }
+
+    /// <summary>The report's claim that the test is wrong (D447 (c)): what the fixer said, what code checked, and that
+    /// only a person decides.</summary>
+    static void TestDisputed(StringBuilder sb, JsonObject run)
+    {
+        if (run["testDisputed"] is not JsonObject d) return;
+        sb.Append("## The test is disputed (D447)\n\n")
+          .Append("The fixer made no fix: it says the test is wrong, not the code. That is the fixer's claim (an AI's), not a finding. ")
+          .Append("Code checked only its form: no edits kept, the test is the one this run had to turn green, the line is in its file, and the quote is word for word. ")
+          .Append("Whether the test is wrong is a person's call; until a person confirms it, the failing test means the code is wrong.\n\n")
+          .Append($"- **Test:** `{d["test"]}`\n")
+          .Append($"- **Line:** `{d["file"]}:{d["line"]}` · `{((string?)d["lineText"] ?? "").Replace("`", "'")}`\n")
+          .Append($"- **Why (the fixer's words):** {d["why"]}\n")
+          .Append($"- **What's right, quoted from {Source(d)}:** \"{d["quote"]}\"\n\n");
     }
 
     /// <summary>The report's standards section (D442 (2)): who judged, what code checked, and each review's findings.</summary>
@@ -979,6 +1014,7 @@ public static partial class FixLoop
         "gave-up" => "the fixer found no fix it could make here",
         "cap-hit" => "cap hit",
         "check-failed" => "a check failed after the retry",
+        "test-disputed" => "the fixer says the test is wrong, for a person to confirm",
         "in-progress" => "not finished",
         _ => reason,
     };

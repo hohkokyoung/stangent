@@ -179,6 +179,17 @@ as no truth map. The sections' text is the committed FSD's (D380), as `fsd rulin
   is in the ticket word for word; it compiles; and it **fails on that assertion** (TRX, Jest/Vitest and Playwright
   reports read by code; an exception in setup, a timeout or another assertion isn't proof; a mock's own check, such
   as Moq's `Verify`, is an assertion, D90). Playwright runs 3 times.
+- **Its own new test only (D447 (a), D448).** After every call, first try and retry alike, code compares the checkout
+  with HEAD: each tracked file changed since `prove` was prepared must be the reproducer's own test file (a file a
+  person had already changed before, left as it was, is theirs and passes). In an existing test file the change may only
+  add lines: a line at HEAD changed or removed (`0.20m` → `0.30m`) is refused, and so are lines added inside an existing
+  test's body (between two of its lines, or right after its first line when that line opens the body, as
+  `test('x', () => {` does; only when the code graph read that file as HEAD has it). Any other existing file changed is
+  refused. The refusal goes to the retry like any other check. Not seen: a checkout outside git, an untracked or
+  git-ignored existing file (another ticket's proof under `e2e/stangent/`), a line added right before an existing test's
+  last line, and body edits when the graph has no span for that test. The own file is compared with HEAD, so a person's
+  uncommitted edits in that same file read as changes: commit them first. The feature test writer gets the same check
+  (`docs/fix.md`).
 - **The verdict** (truth map layer 4, D361, D364, D372; a truth map built): it comes before the test check (D408): with
   no test target but an entry that can back the ticket, the reproducer gives the verdict only and returns `stopped`;
   backed is then recorded `not-provable` with its verdict and no test. With no entry that

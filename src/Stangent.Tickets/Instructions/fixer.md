@@ -34,3 +34,12 @@ check fails.
 
 If no fix is possible here (the cause is outside the repo, or the change can't be tested), make no edits and give
 `gaveUp` with why, and an empty `changes`.
+
+**If the test itself is wrong.** A failing test means the code is wrong, until shown otherwise: never bend correct code
+to match a wrong test, and never edit the test. Example: the ticket says "GST is 20%", the code computes 20%, the test
+expects 30%; the test is wrong. Only when the ticket (or, with the bundle, an FSD section) says what's right word for
+word and the test expects something else: undo any edits you made, give an empty `changes`, no `gaveUp`, and
+`testWrong` with the test's full name, the `line` in its file that's wrong (its assertion or expected value), `why`,
+and the `quote` (`kind` `ticket`, or `fsd` with its `section`). Code checks the claim (no edits left, the test is the one
+you were given, the line is in its file, the quote word for word) and stops the ticket for a person, who alone decides
+and changes the test. A hard fix is not a wrong test: claim it only when the quote shows it.

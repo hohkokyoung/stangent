@@ -146,8 +146,8 @@ public static class StateKinds
 
         new(FixRun, ".stangent/fix/state-history.jsonl", ["in-progress", "no-failing-test"],
         [
-            .. Each(Code, "in-progress", "fixed", "gave-up", "cap-hit", "check-failed"),
-            .. new[] { "fixed", "gave-up", "cap-hit", "check-failed", "no-failing-test" }.Select(end => By(Code, end, "in-progress")),
+            .. Each(Code, "in-progress", "fixed", "gave-up", "test-disputed", "cap-hit", "check-failed"),
+            .. new[] { "fixed", "gave-up", "test-disputed", "cap-hit", "check-failed", "no-failing-test" }.Select(end => By(Code, end, "in-progress")),
             By(Code, "in-progress", "no-failing-test"), By(Code, "in-progress", "in-progress"),
         ]),
 

@@ -702,6 +702,263 @@ public class FixLoopTests
         Assert.Equal("test: reproduce SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
     }
 
+    // ---- D447 (c): the fixer's way out for a wrong test ----
+
+    static JsonObject TestWrong(string test = TestName, int line = 12, string quote = Expected, string kind = "ticket", string? section = null)
+    {
+        var claim = new JsonObject
+        {
+            ["test"] = test, ["line"] = line, ["why"] = "The test expects the opposite of what the ticket says.", ["kind"] = kind, ["quote"] = quote,
+        };
+        if (section is not null) claim["section"] = section;
+        return new JsonObject { ["changes"] = new JsonArray(), ["testWrong"] = claim };
+    }
+
+    [Fact]
+    public void D447_a_test_wrong_claim_that_checks_out_stops_the_ticket_test_disputed_with_nothing_kept()
+    {
+        using var rig = new Rig();
+        rig.Start();
+        rig.Prepare("ticket");
+        var testBefore = File.ReadAllText(Path.Combine(rig.Wt, TestFile));
+        var result = rig.Check(TestWrong(), queuePass: false);
+
+        Assert.Equal("test-disputed", (string?)result["status"]);
+        Assert.Equal("none", (string?)result["next"]!["action"]);
+        var check = Assert.Single(rig.State["checks"]!.AsArray());
+        Assert.Equal(("plan", "passed"), ((string?)check!["name"], (string?)check["result"]));
+        // Nothing kept or changed: no commit after the proof's test, the test as it was, no build or test run.
+        Assert.Equal("test: reproduce SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
+        Assert.Equal(testBefore, File.ReadAllText(Path.Combine(rig.Wt, TestFile)));
+        Assert.Empty(rig.Runner.Commands);
+        Assert.Equal(("in-progress", "test-disputed"),
+            Stangent.Core.State.StateChanges.History(rig.Root, Stangent.Core.State.StateKinds.FixRun, Key).Select(m => (m.From, m.To)).Last());
+
+        var run = FixLoop.Report(rig.Repo, Key);
+        var d = run["testDisputed"]!;
+        Assert.Equal((TestName, TestFile, 12, "ticket", Expected), ((string?)d["test"], (string?)d["file"], (int)d["line"]!, (string?)d["kind"], (string?)d["quote"]));
+        Assert.StartsWith("Assert.True(order.NeedsApproval", (string?)d["lineText"]);
+        var report = File.ReadAllText(rig.Paths.Report);
+        Assert.Contains("stopped: the fixer says the test is wrong, for a person to confirm", report);
+        Assert.Contains("## The test is disputed (D447)", report);
+        Assert.Contains($"`{TestFile}:12`", report);
+        Assert.Contains($"quoted from the ticket:** \"{Expected}\"", report);
+        Assert.Contains("No agent changes the test.", report);
+        Assert.Contains("No edits: the fixer says the test is wrong (below).", report);
+
+        // A person may start again (D447: the person, having changed the test, runs the fix again).
+        rig.Start(replace: true);
+        Assert.Equal(("test-disputed", "in-progress"),
+            Stangent.Core.State.StateChanges.History(rig.Root, Stangent.Core.State.StateKinds.FixRun, Key).Select(m => (m.From, m.To)).Last());
+    }
+
+    [Fact]
+    public void D447_a_claim_code_cant_check_fails_the_plan_check_and_the_retry_may_make_a_good_one()
+    {
+        using var rig = new Rig();
+        rig.Start();
+        rig.Prepare("ticket");
+        rig.Fix();   // an edit left in the worktree
+        var bad = TestWrong(test: "Shop.Tests.ReceiptTests.A_paid_order_says_paid", quote: "Orders over 100 never need approval at all.");
+        bad["changes"] = new JsonArray(Rig.Change());
+        bad["gaveUp"] = "and giving up too";
+        var result = rig.Check(bad, queuePass: false);
+
+        Assert.Equal("retry", (string?)result["status"]);
+        var check = rig.State["checks"]!.AsArray().Last()!;
+        Assert.Equal(("plan", "failed"), ((string?)check["name"], (string?)check["result"]));
+        Assert.StartsWith("the test-wrong claim has 5 problem(s)", (string?)check["summary"]);
+        var output = File.ReadAllText(Path.Combine(rig.Root, (string)check["output"]!));
+        Assert.Contains("a test-wrong answer makes no change", output);
+        Assert.Contains("a test-wrong claim or gaveUp, not both", output);
+        Assert.Contains($"the worktree has edits ({Service})", output);
+        Assert.Contains($"isn't the proof's test `{TestName}`", output);
+        Assert.Contains("isn't in the ticket word for word", output);
+        Assert.Contains("the test-wrong claim has 5 problem(s)", File.ReadAllText(rig.Paths.Input));
+        Assert.Empty(rig.Runner.Commands);
+
+        // The retry undoes its edit and makes a claim that checks out.
+        rig.WtGit("checkout", "--", Service);
+        Assert.Equal("test-disputed", (string?)rig.Check(TestWrong(), queuePass: false)["status"]);
+        Assert.Equal("test: reproduce SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
+    }
+
+    [Fact]
+    public void D447_the_line_must_be_a_line_of_the_test_and_an_fsd_quote_needs_the_bundle()
+    {
+        using var rig = new Rig();
+        rig.Start();
+        rig.Prepare("ticket");
+        rig.Check(TestWrong(line: 3), queuePass: false);   // blank
+        Assert.Contains("line 3 of `Shop.Tests/OrderLimitTests.cs` is blank", (string?)rig.State["checks"]!.AsArray().Last()!["summary"]);
+
+        var result = rig.Check(TestWrong(line: 99, kind: "fsd", section: "orders-1"), queuePass: false);
+        Assert.Equal("check-failed", (string?)result["status"]);
+        var output = File.ReadAllText(Path.Combine(rig.Root, (string)rig.State["checks"]!.AsArray().Last()!["output"]!));
+        Assert.Contains("has 14 line(s), so there's no line 99", output);
+        Assert.Contains("an FSD reason needs the bundle", output);
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.Null(run["testDisputed"]);
+        Assert.DoesNotContain("The test is disputed", File.ReadAllText(rig.Paths.Report));
+    }
+
+    // ---- D447 (a): the bug reproducer writes and corrects only its own new test ----
+
+    const string Receipts = "Shop.Tests/ReceiptTests.cs";
+    const string AddedName = "Shop.Tests.ReceiptTests.Orders_over_100_wait_for_approval";
+
+    /// <summary>The reproducer's test added to the existing <c>ReceiptTests.cs</c>, its assertion on line 15.</summary>
+    static string WithAddedTest(string existing) => existing.TrimEnd('\n')[..^1].TrimEnd('\n') + """
+
+
+            [Fact]
+            public void Orders_over_100_wait_for_approval()
+            {
+                var order = new OrderService().Place(150);
+                Assert.True(order.NeedsApproval, "an order of 150 was placed without approval");
+            }
+        }
+
+        """;
+
+    static RunStep Reproducer(Rig rig, string testFile, string testName, int line, bool queueRun)
+    {
+        File.WriteAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "prove", "output.json"), new JsonObject
+        {
+            ["outcome"] = "test-written", ["target"] = "dotnet:Shop.Tests/Shop.Tests.csproj", ["testFile"] = testFile, ["testName"] = testName,
+            ["assertion"] = new JsonObject { ["line"] = line, ["text"] = "Assert.True(order.NeedsApproval, \"an order of 150 was placed without approval\");" },
+            ["expectedQuote"] = Expected, ["actualQuote"] = "An order of 150 is placed without approval.", ["shows"] = "Expected: True",
+        }.ToJsonString());
+        if (queueRun)
+        {
+            rig.Runner.Tests.Enqueue(TestReportTests.Trx((testName, "Failed", "Assert.True() Failure\nExpected: True\nActual:   False",
+                $"   at {testName}() in /ci/{testFile}:line {line}")));
+            rig.Runner.All = TestReportTests.Trx((testName, "Failed", "x", ""));
+        }
+        var claude = JsonNode.Parse("""{"type":"result","subtype":"success","num_turns":5,"rounds":5,"total_cost_usd":0.4}""");
+        return BugProof.CheckAsync(rig.Repo, Key, claude, rig.Runner, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+    }
+
+    [Fact]
+    public void D447_the_reproducer_may_add_its_test_to_an_existing_file_but_never_change_an_existing_line_or_file()
+    {
+        using var rig = new Rig(reproduce: false);
+        // A person's own uncommitted change before the step: theirs, so it passes.
+        File.AppendAllText(Path.Combine(rig.Root, "Shop.Tests/Shop.Tests.csproj"), "<!-- local -->\n");
+        BugProof.Prepare(rig.Repo, TicketContext.Load(rig.Repo), Key, null);
+        var existing = File.ReadAllText(Path.Combine(rig.Root, Receipts));
+        // The first try changes the existing test's expected value and the code under test too.
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), WithAddedTest(existing).Replace("\"paid 20\"", "\"paid 21\""));
+        File.AppendAllText(Path.Combine(rig.Root, Service), "\n// touched\n");
+        var first = Reproducer(rig, Receipts, AddedName, 15, queueRun: false);
+
+        Assert.Equal("retry", first.Status);
+        Assert.Contains(first.Errors!, e => e.Contains($"`{Receipts}` already existed, and its line 9 was changed or removed", StringComparison.Ordinal) && e.Contains("paid 20", StringComparison.Ordinal));
+        Assert.Contains(first.Errors!, e => e.StartsWith($"`{Service}` is an existing file and was changed", StringComparison.Ordinal));
+        Assert.DoesNotContain(first.Errors!, e => e.Contains("Shop.Tests.csproj", StringComparison.Ordinal));
+        Assert.Empty(rig.Runner.Commands);   // refused before any run
+
+        // The retry undoes both and keeps only its own added test: reproduced.
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), WithAddedTest(existing));
+        rig.Git("checkout", "--", Service);
+        Assert.Equal("recorded", Reproducer(rig, Receipts, AddedName, 15, queueRun: true).Status);
+        Assert.Equal("reproduced", (string?)BugProof.Load(new TicketPaths(rig.Root, Key))!["outcome"]);
+    }
+
+    [Fact]
+    public void D447_the_reproducer_may_not_add_lines_inside_an_existing_tests_body()
+    {
+        using var rig = new Rig(reproduce: false);
+        // An existing test of several lines, committed, and a graph built at that commit.
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), """
+            using Shop.Core;
+            using Xunit;
+
+            namespace Shop.Tests;
+
+            public class ReceiptTests
+            {
+                [Fact]
+                public void A_paid_order_says_paid()
+                {
+                    var receipt = new Receipts().For(new Order(20, false));
+                    Assert.Equal("paid 20", receipt);
+                }
+            }
+
+            """);
+        rig.Git("commit", "-q", "-am", "a longer receipt test");
+        var head = rig.Git("rev-parse", "HEAD").Trim();
+        var graph = Graph(head, withProofTest: false);
+        var f = graph.Fragments["project:all"];
+        var old = f.Nodes.First(n => n.File == Receipts);
+        f.Nodes.Remove(old);
+        f.Nodes.Add(old with { Line = 9, EndLine = 13 });
+        GraphStore.Save(graph, GraphStore.PathFor(rig.Repo));
+
+        BugProof.Prepare(rig.Repo, TicketContext.Load(rig.Repo), Key, null);
+        var existing = File.ReadAllText(Path.Combine(rig.Root, Receipts));
+        // Its own new file, plus a line slipped in before the existing test's assertion.
+        File.WriteAllText(Path.Combine(rig.Root, TestFile), File.ReadAllText(Path.Combine(Fixture, "proof", "OrderLimitTests.cs")));
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), existing.Replace("        Assert.Equal(\"paid 20\"", "        receipt = \"paid 20\";\n        Assert.Equal(\"paid 20\""));
+        var first = Reproducer(rig, TestFile, TestName, 12, queueRun: false);
+        Assert.Equal("retry", first.Status);
+        Assert.Contains(first.Errors!, e => e.StartsWith($"`{Receipts}` is an existing file and was changed", StringComparison.Ordinal));
+
+        // In its own test's file the same insertion is still refused: inside an existing test's body.
+        var added = WithAddedTest(existing).Replace("        Assert.Equal(\"paid 20\"", "        receipt = \"paid 20\";\n        Assert.Equal(\"paid 20\"");
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), added);
+        File.Delete(Path.Combine(rig.Root, TestFile));
+        var line = added.Split('\n').ToList().FindIndex(l => l.Contains("an order of 150 was placed", StringComparison.Ordinal)) + 1;
+        var second = Reproducer(rig, Receipts, AddedName, line, queueRun: false);
+        Assert.Equal("failed", second.Status);
+        Assert.Contains(second.Errors!, e => e.Contains("inside the existing test `ReceiptTests.A_paid_order_says_paid` (lines 9–13)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void D447_a_line_slipped_in_as_the_first_statement_of_a_test_whose_body_opens_on_its_signature_is_refused()
+    {
+        using var rig = new Rig(reproduce: false);
+        // The brace on the signature line, as a JS or TS test has it (`test('x', () => {`): its first statement follows line 9.
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), """
+            using Shop.Core;
+            using Xunit;
+
+            namespace Shop.Tests;
+
+            public class ReceiptTests
+            {
+                [Fact]
+                public void A_paid_order_says_paid() {
+                    var receipt = new Receipts().For(new Order(20, false));
+                    Assert.Equal("paid 20", receipt);
+                }
+            }
+
+            """);
+        rig.Git("commit", "-q", "-am", "a receipt test with its brace on the signature line");
+        var graph = Graph(rig.Git("rev-parse", "HEAD").Trim(), withProofTest: false);
+        var f = graph.Fragments["project:all"];
+        var old = f.Nodes.First(n => n.File == Receipts);
+        f.Nodes.Remove(old);
+        f.Nodes.Add(old with { Line = 9, EndLine = 12 });
+        GraphStore.Save(graph, GraphStore.PathFor(rig.Repo));
+
+        BugProof.Prepare(rig.Repo, TicketContext.Load(rig.Repo), Key, null);
+        var existing = File.ReadAllText(Path.Combine(rig.Root, Receipts));
+        var added = WithAddedTest(existing).Replace("says_paid() {\n", "says_paid() {\n        return;\n");
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), added);
+        var line = added.Split('\n').ToList().FindIndex(l => l.Contains("an order of 150 was placed", StringComparison.Ordinal)) + 1;
+        var first = Reproducer(rig, Receipts, AddedName, line, queueRun: false);
+        Assert.Equal("retry", first.Status);
+        Assert.Contains(first.Errors!, e => e.Contains("lines were added after line 9, inside the existing test `ReceiptTests.A_paid_order_says_paid` (lines 9–12)", StringComparison.Ordinal));
+
+        // Without the slipped-in line, its own added test passes.
+        File.WriteAllText(Path.Combine(rig.Root, Receipts), WithAddedTest(existing));
+        line = WithAddedTest(existing).Split('\n').ToList().FindIndex(l => l.Contains("an order of 150 was placed", StringComparison.Ordinal)) + 1;
+        Assert.Equal("recorded", Reproducer(rig, Receipts, AddedName, line, queueRun: true).Status);
+    }
+
     [Fact]
     public void An_fsd_reason_needs_the_bundle_and_a_test_reason_a_real_test()
     {
@@ -877,6 +1134,36 @@ public class FixLoopTests
         Assert.Equal(2, (int)run["schemaVersion"]!);
         Assert.Equal("feature", (string)run["mode"]!);
         Assert.All(run["slices"]!.AsArray(), s => Assert.True((bool)s!["done"]!));
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
+    [Fact]
+    public async Task D447_a_feature_may_dispute_only_its_current_slices_acceptance_test()
+    {
+        using var rig = new Rig(reproduce: false);
+        ApprovedFeature(rig);
+        FixLoop.StartFeature(rig.Repo, Key, null, false);
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        FixLoop.Prepare(rig.Repo, Key, "ticket");
+        Directory.CreateDirectory(paths.Work);
+        async Task<JsonObject> Check(JsonObject plan)
+        {
+            File.WriteAllText(paths.Output, plan.ToJsonString());
+            return await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        }
+
+        // Slice 2's test isn't this round's to dispute.
+        Assert.Equal("retry", (string?)(await Check(TestWrong(test: ReceiptTest, line: 9)))["status"]);
+        var state = FixLoop.Load(paths)!;
+        Assert.Contains("isn't one of slice 1's acceptance tests", (string?)state["checks"]!.AsArray().Last()!["summary"]);
+
+        var done = await Check(TestWrong(test: WaitsTest, line: 7));
+        Assert.Equal("test-disputed", (string?)done["stop"]!["reason"]);
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.Equal(2, (int)run["schemaVersion"]!);
+        Assert.Equal(FeatureFile, (string?)run["testDisputed"]!["file"]);
+        Assert.Empty(rig.Runner.Commands);
+        Assert.StartsWith("test: acceptance tests for " + Key, rig.Git("-C", paths.Worktree, "log", "-1", "--format=%s").Trim());
         if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
     }
 

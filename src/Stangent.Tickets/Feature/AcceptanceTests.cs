@@ -79,6 +79,7 @@ public static partial class AcceptanceTests
         {
             ["hint"] = hint,
             ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject { ["level"] = t.Level, ["spec"] = t.Target.ToJson() })]),
+            ["before"] = ExistingTests.Snapshot(repo.Root),   // D447 (a)
         });
     }
 
@@ -166,6 +167,8 @@ public static partial class AcceptanceTests
         var tests = output?["tests"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         if (output is not null && tests.Count == 0) errors.Add("outcome is tests-written, but no test is listed");
         if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(pulled).Quotable, tests, targets));
+        // D447 (a): its own new tests only; never an existing test or file.
+        if (output is not null) errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, [.. tests.Select(t => TestTarget.Normalize((string)t["testFile"]!))]));
 
         var runs = new List<List<JsonObject>>();
         var baseline = new JsonObject();

@@ -149,6 +149,31 @@ public class FeatureTests
     }
 
     [Fact]
+    public async Task D447_the_test_writer_writes_only_its_own_new_tests_never_an_existing_one()
+    {
+        using var rig = new Rig();
+        // An existing test in the repo, committed.
+        rig.App.Write("Tests/PriceTests.cs", "using Xunit;\nnamespace Shop.Tests;\npublic class PriceTests\n{\n    [Fact]\n    public void Gst_is_20_percent() => Assert.Equal(0.20m, Gst.Rate);\n}\n");
+        Git(rig.Root, "init", "-q", "-b", "main");
+        Git(rig.Root, "add", "-A");
+        Git(rig.Root, "commit", "-q", "-m", "the shop");
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        rig.App.Write("Tests/PriceTests.cs", File.ReadAllText(Path.Combine(rig.Root, "Tests/PriceTests.cs")).Replace("0.20m", "0.30m"));
+        var retry = await rig.Check(Output(UnitTest(), ItTest()));
+        Assert.Equal("retry", retry.Status);
+        Assert.Contains(retry.Errors!, e => e.StartsWith("`Tests/PriceTests.cs` is an existing file and was changed", StringComparison.Ordinal));
+        Assert.Empty(rig.Runner.Commands);
+
+        Git(rig.Root, "checkout", "--", "Tests/PriceTests.cs");
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        Assert.Equal("recorded", (await rig.Check(Output(UnitTest(), ItTest()))).Status);
+    }
+
+    [Fact]
     public async Task D426_a_test_that_doesnt_compile_today_or_mocks_in_an_integration_test_or_misses_a_listed_criterion_is_refused()
     {
         using var rig = new Rig();

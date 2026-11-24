@@ -182,6 +182,7 @@
             "fixed",
             "no-failing-test",
             "gave-up",
+            "test-disputed",
             "cap-hit",
             "check-failed",
             "in-progress"
@@ -192,6 +193,7 @@
         }
       }
     },
+    "testDisputed": { "description": "D447 (c): with stop `test-disputed`, the fixer's claim that the test is wrong, as code checked its form (no edits kept, the test one the run had to turn green, the line in its file, the quote word for word). Whether the test is wrong is a person's call; null otherwise.", "type": ["object", "null"], "additionalProperties": false, "required": ["test", "file", "line", "lineText", "why", "kind", "quote", "section"], "properties": { "test": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 }, "lineText": { "type": "string" }, "why": { "type": "string" }, "kind": { "enum": ["ticket", "fsd"] }, "quote": { "type": "string" }, "section": { "type": ["string", "null"] } } },
     "plan": {
       "description": "task-plan.json, relative to the repo; null when no plan was checked.",
       "type": [
