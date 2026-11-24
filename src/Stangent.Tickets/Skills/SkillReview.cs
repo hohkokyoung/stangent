@@ -15,7 +15,8 @@ namespace Stangent.Tickets.Skills;
 /// side. <b>An agent answers</b> (<c>stangent-skill-reviewer</c>, read-only in a throwaway worktree of HEAD, the change
 /// committed there). <b>Code checks</b> (<c>skills review-check</c>): each finding's rule is quoted word for word (whitespace
 /// aside) from one rule file, its <c>at</c> is a line the change adds and holds the quoted code; a finding that fails is
-/// dropped and listed (D111). One retry, as <see cref="SkillLearn"/>. Not yet a fix-loop check: D442 (1), on D443's pass.
+/// dropped and listed (D111). One retry, as <see cref="SkillLearn"/>. D442 (1), D446: the fix loop's <c>standards</c> check runs
+/// the same prepare and check in the ticket's own folder (<see cref="Begin"/>, <see cref="CheckIn"/>), on the fixer's worktree.
 /// </summary>
 public static partial class SkillReview
 {
@@ -140,20 +141,36 @@ public static partial class SkillReview
             return (result, null);
         }
         var dir = RunDir(root);
+        Begin(root, StandaloneId, dir, diff, rules, files, cap.Value, maxCost == "none" ? "none" : "usd");
+        result["summary"] = $"{added} added lines in {files.Count} files prepared for the reviewer against {rules.Count} rule files.";
+        return (result, Next(root, dir, "prepared"));
+    }
+
+    /// <summary>The <c>skills review</c> run's own id in the state history; a fix loop's run is <c>fix/&lt;KEY&gt;</c>.</summary>
+    const string StandaloneId = "review";
+
+    /// <summary>A review prepared in <paramref name="dir"/> (emptied first): the change, the reviewer's input, its state.
+    /// <paramref name="stateRoot"/> holds the state history, where the run is <paramref name="id"/>.</summary>
+    public static void Begin(string stateRoot, string id, string dir, string diff, List<RuleFile> rules, List<DiffFile> files, double cap, string capChosen)
+    {
         if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "change.diff"), diff);
         File.WriteAllText(Path.Combine(dir, InputFile), Input(rules, files));
+        var added = files.Sum(f => f.Added.Count);
         var state = new JsonObject
         {
-            ["capUsd"] = cap.Value, ["capChosen"] = maxCost == "none" ? "none" : "usd",
+            ["id"] = id, ["capUsd"] = cap, ["capChosen"] = capChosen,
             ["ruleFiles"] = rules.Count, ["addedLines"] = added, ["retryUsed"] = false, ["usage"] = Usage.None.ToJson(),
         };
-        MoveStage(root, state, "prepared", $"{added} added lines, {rules.Count} rule files");
+        MoveStage(stateRoot, state, "prepared", $"{added} added lines, {rules.Count} rule files");
         Save(dir, state);
-        result["summary"] = $"{added} added lines in {files.Count} files prepared for the reviewer against {rules.Count} rule files.";
-        return (result, Next(root, dir, "prepared"));
     }
+
+    public static string InputPath(string dir) => Path.Combine(dir, InputFile);
+    public static string OutputPath(string dir) => Path.Combine(dir, OutputFile);
+    public static string PreviousPath(string dir) => Path.Combine(dir, "previous-" + OutputFile);
+    public static string FeedbackPath(string dir) => Path.Combine(dir, "feedback.md");
 
     internal static string Input(List<RuleFile> rules, List<DiffFile> files)
     {
@@ -181,7 +198,8 @@ public static partial class SkillReview
         Rel(root, Path.Combine(dir, OutputFile)), Schema: OutputSchema);
 
     static void MoveStage(string root, JsonObject state, string to, string reason) =>
-        StateChanges.Apply(root, state, StateKinds.SkillReviewRun, "review", to, StateActor.Code("stangent skills review"), reason);
+        StateChanges.Apply(root, state, StateKinds.SkillReviewRun, (string?)state["id"] ?? StandaloneId, to,
+            StateActor.Code((string?)state["id"] is { } id && id != StandaloneId ? "stangent fix standards" : "stangent skills review"), reason);
 
     static void Save(string dir, JsonObject state) => Quotes.WriteAtomic(Path.Combine(dir, "state.json"), CanonicalJson.Serialize(state));
 
@@ -209,10 +227,13 @@ public static partial class SkillReview
     public sealed record Finding(string Rule, string RuleFile, string At, string Code, string Why);
 
     /// <summary><c>skills review-check</c>: every finding checked by code against the rule files and the change prepared.</summary>
-    public static (JsonObject Result, RunStep Step) Check(StangentRepo repo, Usage? usage)
+    public static (JsonObject Result, RunStep Step) Check(StangentRepo repo, Usage? usage) => CheckIn(repo.Root, repo.Root, RunDir(repo.Root), usage);
+
+    /// <summary>The check of a review prepared by <see cref="Begin"/> in <paramref name="dir"/>, its rules read from
+    /// <paramref name="rulesRoot"/> (the folder the change was made in) and its state history under <paramref name="stateRoot"/>.</summary>
+    public static (JsonObject Result, RunStep Step) CheckIn(string stateRoot, string rulesRoot, string dir, Usage? usage)
     {
-        var root = repo.Root;
-        var dir = RunDir(root);
+        var root = stateRoot;
         var state = PageRun.LoadJson(Path.Combine(dir, "state.json")) as JsonObject
             ?? throw new StangentException("not_prepared", "No review run: run `stangent skills review --diff <file> --max-cost <usd>` first.", ExitCodes.Usage);
         var stage = (string?)state["stage"];
@@ -234,7 +255,7 @@ public static partial class SkillReview
         var dropped = new List<string>();
         if (errors.Count == 0)
         {
-            var rules = Rules(root);
+            var rules = Rules(rulesRoot);
             var files = ParseDiff(File.ReadAllText(Path.Combine(dir, "change.diff")));
             var n = 0;
             foreach (var f in output!["findings"]!.AsArray().OfType<JsonObject>())

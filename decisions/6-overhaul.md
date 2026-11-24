@@ -595,3 +595,43 @@ The fresh check (r3 step 4) found 3 wrong ✅ on Kavita and 8 more general fault
 ## D445 · D444's run 2 passed: plants caught, a real hand-written break caught, no false alarms on code the rules cover
 
 **Date:** 2026-11-24. **Who:** measured (owner away; inside the $6 approved). **Run** (`benchmark/tickets/sonarr/standards-test-2/`, $1.35, Sonnet 5.5 medium): the planter planted 12 breaks (2 per rule where code accepted both; every one of the 8 rules got at least one; 4 refused: two added no line, one `old` not found, one 23 lines); 15 real developer commits picked by code; 27 reviewer calls, one blind judge call on 13 findings. A run stopped at review 8 on a blob the skills clone couldn't read: the bench clone is a partial clone (`blob:limit=200k`) and the `--shared` skills clone can't fetch through it; filled by reading each base's tree in the bench clone, then resumed (harness gotcha, not the check). **Result** (`score.md`): **12 of 12 plants caught (100%)**; **on the 15 real commits 1 finding, judged true, 0 false**; the bar reads `passed`. **The real catch, checked by me against the history:** `bd20ebfad7` (2025-08-10, "New: Indexer option for Season Pack Seed Ratio") adds `220_enable_season_pack_seeding_goal.cs` carrying `[Migration(229)]`, breaking the learned rule "carries a [Migration(n)] attribute with the next unused version number" (the newest at its parent was 218); Sonarr's developers fixed it themselves in `1610e54650` (2025-09-01, "correct migration number and fix for postgres"). That is the owner's case: hand-written code that breaks the team's standard, caught before anyone noticed. **Misses:** in the 90 days after each of the 15 commits, the developers' later fix commits to the same files are behaviour fixes (allowed hosts, IPv6, a pending-release bypass, a typo), none about the 8 rules; so no known miss, on a small sample. **With run 1:** the check stayed quiet on 17 bug fixes outside the rules and on 14 of 15 commits inside them, so it does not flood. **What it doesn't show:** 8 rules from one model on one repo; plants are a model's and look different from real changes; one true real catch is an example, not a rate; it says nothing about the fixer following a failure message (that's the loop's own check once built). **As D443 froze:** the check joins the fix loop (D442 (1)) and stays the tool for D438's Phase 6 review. **Next:** build it into the loop free (after green, a kept finding fails a `standards` check and goes back to the fixer with the rule and the line; a repo with no committed rule files skips it, reported), fresh-check, then ask to commit; a later paid run on features (D426) where adding family members is common.
+
+## D446 · D442 (1) built: the fix loop's `standards` check after green; one shared retry, the reviewer as measured
+
+**Date:** 2026-11-24. **Who:** my calls, building D442 (1) after D445's pass (task from the D443 session; the owner's
+standing word "keep going on my calls"), stated for the owner to overrule. **Built free, with fakes; not committed.**
+(1) **Where:** after every code check passed (plan, files, style, build, tests, test reach), a last unnumbered
+`standards` check, for bugs and for each slice of `fix start --feature` (D426). `fix check` prepares the review and
+returns `review`; the driver runs `stangent-skill-reviewer`; the new `stangent fix standards <KEY> --usage <result>`
+records the call and runs D443's code check (`SkillReview.CheckIn`, with its one retry for the reviewer). (2) **The
+change:** each edited file (frozen tests, `.stangent/`, copied files left out) against the commit the round started from
+(the proof's test commit, or the last slice's commit), a new file against nothing. The reviewer reads the fixer's
+worktree as it is (Read, Grep, Glob, read-only hook, never `.stangent/` or `.git/`), not a throwaway worktree of HEAD
+as `skills review` does: the fixer's edits aren't committed until the ticket stops. (3) **The rules:** what D443 measured,
+`SkillReview.Rules` on the worktree: standing files, every `SKILL.md` (pinned packs included, D438) and `DESIGN.md`,
+tracked only. (4) **The consequence:** a kept finding fails the check; its output (each rule with its file, `path:line`,
+the line, why, and that the judgment is the reviewer's and the claim code-checked, D442 (2)) is the fixer's retry input,
+as any check's. (5) **No extra round** (the owner's call to overrule): a standards failure takes D343's one shared retry;
+when round 2 still breaks a rule, or round 1 failed another check and round 2 then breaks one, the ticket stops
+`check-failed` with the green code on the branch (`wip:` commit) and the finding in the report. Why: D445 saw the check fire
+on 1 of 15 real commits and 0 of 17 bug fixes, so an extra round would rarely be spent, while it would make the ticket's
+cost and the loop's shape depend on which check failed; a person gets the branch and the exact rule and line. (6)
+**Cost:** each reviewer call 20 turns and at most $0.30 (D443's default), never more than what's left of `fix.ticketUsd`
+(a slice's cap for a feature), counted in the run's cost and `agent-run`'s steps (`reviewer`). D445's run averaged about
+$0.05 a review. (7) **Model:** the reviewer always runs as measured, Sonnet 5.5 at medium effort; `fix-run.sh`'s
+`--model`/`--effort` set the fixer only. (8) **Skipped** (D111, said in the checks table and the report): no committed
+rule files, or a change adding no line. **Not checked**, never passed, said in the stop's detail as test reach is: a
+change over 60,000 characters, a reviewer with no answer passing code's check after its retry, or nothing left of the cap
+for the call or its retry. (9) **Contracts:** `agent-run` v1 and v2 gain the `standards` check name, the `reviewer`
+step and a `standards` list (round, slice, rule files, kept findings, dropped) in place, as D431 did for `style` (phase 4
+still in progress, D20); `skill-reviewer-output` v1 consumed unchanged. **Doubts:** a false finding in round 2 stops a
+good fix (a person reads it; D445 saw none on 15 real commits); a fixer may bend code to satisfy a finding it can't argue
+with; nothing yet measures whether fixers follow the failure message (D445 said so). **Fresh check (D61, Sonnet, ~140K
+tokens):** no break in the main flow; fixed: a reviewer call that fails (an outage) ended the whole batch and left the
+ticket stuck with its review due, now recorded as "not checked" and the batch goes on; a second `fix standards` after a
+crash read findings that weren't there, now read from the review's saved findings; a fix adding or editing a rule file
+would be judged by its own words, now failed by code with no review (an edited existing one already fails check 2; its test found that a failure
+by code alone was not sent back to the fixer, fixed); the
+report says why when no review ran; two tests made to prove their names (the slice cap binding, no extra round). Left,
+known: `--estimate` counts fixer calls only ("at least"). **Next:** ask to commit; the paid measurement on D426 features
+stays separate (asked first).

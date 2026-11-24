@@ -26,7 +26,8 @@ or edit the tests or the code yourself, never approve for the developer, never p
    test is kept, ask once more, plainly, "approve these N tests? They're frozen from here", and only on their yes run
    `stangent feature approve <KEY>`. Any change requested: back to step 1 with their words as the hint.
 3. **The slices.** Run `stangent feature slices <KEY>` and show the slices in order (level, criterion, tests).
-4. **The build.** Say the cost first: each slice gets the ticket's cap (30 turns and $1 a call, one retry, $3 a slice),
+4. **The build.** Say the cost first: each slice gets the ticket's cap (30 turns and $1 a call, one retry, $3 a slice,
+   the standards reviewer's calls of at most $0.30 included when the repo has committed rule files),
    then run:
 
    ```bash

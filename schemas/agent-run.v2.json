@@ -65,7 +65,7 @@
       ]
     },
     "steps": {
-      "description": "The proof (already paid, counted toward the ticket's cap, D348) and each fixer call.",
+      "description": "The proof (already paid, counted toward the ticket's cap, D348), each fixer call and each reviewer call of the standards check (D442, D446).",
       "type": "array",
       "items": {
         "type": "object",
@@ -80,7 +80,8 @@
             "enum": [
               "proof",
               "tests",
-              "fixer"
+              "fixer",
+              "reviewer"
             ]
           },
           "call": {
@@ -142,7 +143,8 @@
               "style",
               "build",
               "tests",
-              "test-reach"
+              "test-reach",
+              "standards"
             ]
           },
           "result": {
@@ -241,7 +243,7 @@
       }
     },
     "costUsd": {
-      "description": "The ticket's whole cost: the proof's and every fixer call's.",
+      "description": "The ticket's whole cost: the proof's and every fixer and reviewer call's.",
       "type": "number",
       "minimum": 0
     },
@@ -285,6 +287,89 @@
           },
           "done": {
             "type": "boolean"
+          }
+        }
+      }
+    },
+    "standards": {
+      "description": "D442 (1), D446: each standards review, after every code check passed in a round (a feature's per slice). Whether an added line breaks a rule is the reviewer agent's judgment (stangent-skill-reviewer); code kept a finding only when its rule is quoted word for word from one committed rule file and its `at` is a line the change adds holding the quoted code (D442 (2)). A kept finding fails the `standards` check. Empty when no review ran (no committed rule files: the check is `skipped`).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "round",
+          "result",
+          "ruleFiles",
+          "findings",
+          "dropped"
+        ],
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "slice": {
+            "description": "A feature's slice; null for a bug.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "result": {
+            "enum": [
+              "passed",
+              "failed",
+              "not-checked"
+            ]
+          },
+          "ruleFiles": {
+            "description": "The committed rule files the change was checked against, relative to the repo.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "findings": {
+            "description": "The findings code kept: the rule's words, its file, path:line of the added line, that line's quoted code, and why (the reviewer's).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule",
+                "ruleFile",
+                "at",
+                "code",
+                "why"
+              ],
+              "properties": {
+                "rule": {
+                  "type": "string"
+                },
+                "ruleFile": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "dropped": {
+            "description": "Findings code dropped, each with why (D111).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

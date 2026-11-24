@@ -1,14 +1,16 @@
 # The fix loop (Phase 4)
 
 One fix agent per bug, inside a loop run by code (D343). The agent plans and edits; code runs every check; a failed
-check gives one retry, then the ticket goes back to a person. Every fix is on its own branch in its own git worktree,
+check gives one retry, then the ticket goes back to a person. Once the code checks pass, the change is checked against the
+repo's own committed rules (the `standards` check, D442, D446). Every fix is on its own branch in its own git worktree,
 and nothing is ever pushed (D347). Plan: `phases/4-agents.md`. Decisions: D343–D360.
 
 ```
 plugin/scripts/fix-run.sh --max-cost 3 SONB-14
 started   SONB-14  start
 retry     SONB-14  check        ← a check failed; the fixer's one retry
-fixed     SONB-14  check
+review    SONB-14  check        ← every code check passed; the standards reviewer runs
+fixed     SONB-14  standards
 fixed     SONB-14  fix
 ```
 
@@ -22,7 +24,9 @@ fixed     SONB-14  fix
 | `stangent fix start <KEY> [--base REF] [--replace]` | worktree `.stangent/fix/<KEY>/worktree`, branch `stangent/fix-<KEY>` from HEAD (or `--base`); the proof's test copied from the checkout and committed first, `test: reproduce <KEY>` | code |
 | `stangent fix prepare <KEY> --context ticket\|bundle` | the fixer's input (`work/input.md`) and its limits | code |
 | fixer (`stangent-fixer`'s instructions; started without `--agent`, D354) | edits in the worktree, returns its plan (`fixer-output` v1) as structured output | AI, multi-turn |
-| `stangent fix check <KEY> --usage <result>` | the checks in order (five, and the style check, D431); one retry with the failures | code |
+| `stangent fix check <KEY> --usage <result>` | the checks in order (five, and the style check, D431); one retry with the failures; all passed and the repo has committed rule files: the standards reviewer is prepared | code |
+| reviewer (`stangent-skill-reviewer`, D443) | reads the change and the rule files, read-only in the worktree, returns each added line that breaks a rule (`skill-reviewer-output` v1) | AI, multi-turn |
+| `stangent fix standards <KEY> --usage <result>` | the reviewer's findings checked by code (one retry for the reviewer); a kept finding fails the `standards` check, which goes back to the fixer like any other | code |
 | `stangent fix report <KEY>` | `report.md` and `agent-run.json` (`agent-run` v1); the run's telemetry event | code |
 
 `fix start` refuses a ticket with no reproduced proof (`no_failing_test`: recorded, so `fix report` says "no failing
@@ -75,8 +79,41 @@ worktree. Each check's full output is in `.stangent/fix/<KEY>/checks/round-<n>-<
 | 3 | build | the proof target's build command succeeds in the worktree (skipped for a target with none) |
 | 4 | tests | the proof's `--verify` (D105) in the worktree gives `passed`: the test passes and a full run of its target shows no other test newly failing; other tests not checked (the full run timed out or gave none) fail it too (D352). `new-failures`, `same-failure`, `different-failure`, `not-compiled`, `not-run` and an edited test fail it. A Playwright proof's "other tests" are the browser specs near the change (D425, below) |
 | 5 | test reach | the graph, rebuilt in the worktree, puts the proof's test among the tests reaching a planned point; for a Playwright proof, whose spec is linked to screens not points, it passes when the spec opens a screen a planned point reaches ("screen-level" in the summary, D428). A graph that can't be rebuilt (or a plan of only new files) is **not checked**, never passed |
+| – | standards (D442, D446) | after every check above passed: no added line breaks the repo's committed rules, as the reviewer judges and code checks (below). Unnumbered, as the style check |
 
-All pass → `fixed` (with "test reach not checked" when check 5 couldn't tell). Round 2 fails → `check-failed`.
+All pass → `fixed` (with "test reach not checked" or "standards not checked" when either couldn't tell). Round 2 fails →
+`check-failed`. A standards failure takes the same one retry as any other check: when round 1 fails another check and
+round 2 then breaks a rule, the ticket stops `check-failed` with the green code on the branch (D446).
+
+## The standards check (D442, D446)
+
+The code anyone writes here should follow the team's committed rules: the standing files (`CLAUDE.md`,
+`.claude/CLAUDE.md`, `AGENTS.md`), every skill's `SKILL.md` (pinned packs included: a reviewer writes no code, D438) and
+`DESIGN.md`, tracked only, as the worktree has them. Code can't read a rule written in words, so **whether a line breaks a
+rule is the reviewer agent's judgment**; **code checks the claim and enforces the consequence** (D442 (2)), the same check
+`stangent skills review` runs and D443–D445 measured (12 of 12 planted breaks caught, one real hand-written break caught,
+no false alarm on 15 real Sonarr commits).
+
+- **The change:** each edited file (the frozen tests, `.stangent/` and copied files left out) against the commit the round
+  started from (the proof's test commit, or the last slice's), a new file against nothing; the fixer's edits as they are,
+  uncommitted. Its added lines are numbered on the new side.
+- **The reviewer** (`stangent-skill-reviewer`): Read, Grep and Glob inside the worktree only (never `.stangent/` or
+  `.git/`), the read-only hook on, 20 turns, at most $0.30 and never more than what's left of the ticket's (or slice's)
+  cap; always Sonnet 5.5 at medium effort, as measured (`--model`/`--effort` set the fixer only).
+- **Code's check:** a finding is kept only when its rule is quoted word for word (whitespace, backticks and asterisks
+  aside, at least 20 characters) from one rule file and its `at` is a line the change adds holding the quoted code (at
+  least 12 characters). A finding that fails is dropped and listed (D111); the reviewer gets one retry with what was wrong.
+- **The consequence:** a kept finding fails the check. Its output names each rule, its file, `path:line`, the line and
+  why, and says who judged and what code checked; it goes to the fixer as its retry's failure, like any check's.
+- **Skipped** (reported in the checks table and the report's standards section): no committed rule files, or a change that
+  adds no line. **Not checked**, never passed: a change over 60,000 characters, a reviewer with no answer that passes
+  code's check after its retry, a reviewer call that failed (an outage, no login: the ticket ends as it would and the
+  batch goes on), or nothing left of the cap for the call. **Failed by code, with no review:** the fix edited or added a
+  rule file (a standing file, `DESIGN.md`, anything under `.claude/skills/`), which would have it judged by its own words.
+
+The reviewer's input and answers are in `.stangent/fix/<KEY>/standards/` (the last review's), its transcripts beside the
+fixer's, and each review's result in `agent-run.json`'s `standards` (round, slice, rule files, kept findings, dropped
+ones).
 
 ## Playwright bugs: the browser specs near the change (D425)
 
@@ -153,10 +190,11 @@ slices before browser ones, in the writer's order; each test in exactly one slic
 that could run side by side: only those whose tests the graph holds and whose reached code files (followed forward from
 each test) are disjoint, never a browser slice beside an earlier level's. **Today every slice runs one after another**:
 two fixers in one worktree would collide, and D343 builds parallel runs only when a measured feature needs them. Each
-slice runs checks 1–5; check 4 for a slice: its tests and every earlier slice's pass, nothing newly fails in a full run
+slice runs checks 1–5 and the standards check (on that slice's own change); check 4 for a slice: its tests and every earlier slice's pass, nothing newly fails in a full run
 of each of the feature's unit and integration targets (the baseline and the acceptance tests left out), and a browser
 slice's own spec files plus the specs near the change pass (D425). Each slice gets the ticket's cap (`fix.ticketUsd`),
-so the feature's cap is that times the slices, the tests' cost counted once; a slice also stops at its own cap. Before
+so the feature's cap is that times the slices, the tests' cost counted once; a slice also stops at its own cap, which its standards
+reviews count against. Before
 each later slice's fixer, code runs that slice's tests: if an earlier slice's code already made them pass, the slice is
 marked done and skipped with no AI call. `fix start --feature` refuses slices built from other tests than the approved
 ones (`testsHash`); check output files are named per slice. A slice that fails after its retry stops
@@ -181,7 +219,8 @@ The measurement (D426 (5)) isn't run: its plan and price are in `benchmark/featu
 
 Sonnet 5.5 at medium effort (`fix-run.sh`'s defaults; `--model`/`--effort` change them for one run, D351). Each fixer
 call: `fix.callBudget` (30 turns, $1), and never more than what's left of `fix.ticketUsd` ($3), the proof's cost
-counted. A call that stops at its cap stops the ticket (`cap-hit`). The run's hard stop is `--max-cost` (cost-guard.sh).
+counted. A call that stops at its cap stops the ticket (`cap-hit`). Each standards reviewer call: 20 turns and $0.30, inside
+the same `fix.ticketUsd` (D446). The run's hard stop is `--max-cost` (cost-guard.sh).
 
 ```yaml
 fix:
@@ -203,13 +242,15 @@ Whatever it edited is committed on the branch when the ticket stops (`fix: <KEY>
 ## The report (D349)
 
 `.stangent/fix/<KEY>/report.md`: why it stopped, the branch and base, what the fixer was given, the model, the cost
-against the ticket's cap, the plan (where · why · reaches), each check, the last failed check's output, and the
+against the ticket's cap (fixer and reviewer calls), the plan (where · why · reaches), each check, the standards
+section (the rule files, that the judgment is the reviewer's and the claim was code-checked, each review's kept and
+dropped findings, or why it didn't run), the last failed check's output, and the
 edited files (any outside the plan's reach marked), and after a fix, each line the fixer replaced that still appears
 elsewhere in the repo ("Same code elsewhere, not changed", D360: a twin with the same flaw the test may not reach; a
 note, never a failed check). `agent-run.json` holds the same as data. Stop reasons: `fixed`,
 `no-failing-test`, `gave-up`, `cap-hit`, `check-failed`, `in-progress`.
 
-**Telemetry (D21).** Each `fix check` event carries its call's model, tokens and cost (so `guard_estimate "fix check"`
+**Telemetry (D21).** Each `fix check` event (and each `fix standards` event, for the reviewer's call) carries its call's model, tokens and cost (so `guard_estimate "fix check"`
 reads a per-call cost); the `fix report` event carries the run's model, the fixer's tokens and the number of checks,
 not the cost again.
 

@@ -522,7 +522,7 @@ public class FixLoopTests
         Assert.Equal("fixed", (string?)result["status"]);
         Assert.Equal("none", (string?)result["next"]!["action"]);
         var checks = rig.State["checks"]!.AsArray().Select(c => ((string)c!["name"]!, (string)c["result"]!)).ToList();
-        Assert.Equal([("plan", "passed"), ("files", "passed"), ("style", "skipped"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed")], checks);
+        Assert.Equal([("plan", "passed"), ("files", "passed"), ("style", "skipped"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed"), ("standards", "skipped")], checks);
         Assert.Equal("fix: SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
         Assert.Equal([Service], rig.WtGit("diff", "--name-only", "HEAD~1", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries));
         // Every command ran in the worktree, never the checkout.
@@ -655,7 +655,7 @@ public class FixLoopTests
         rig.Rebuilt = (_, _) => throw new StangentException("dotnet_missing", "no dotnet here");
         var result = rig.Check(Rig.Plan());
         Assert.Equal("fixed", (string?)result["status"]);
-        var reach = rig.State["checks"]!.AsArray().Last()!;
+        var reach = rig.State["checks"]!.AsArray().Last(c => (string?)c!["name"] == "test-reach")!;
         Assert.Equal(("test-reach", "not-checked"), ((string)reach["name"]!, (string)reach["result"]!));
         Assert.Contains("test reach not checked", (string)rig.State["stop"]!["detail"]!);
     }
@@ -934,6 +934,282 @@ public class FixLoopTests
         var stopped = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
         Assert.Equal("check-failed", (string)stopped["stop"]!["reason"]!);
         Assert.Contains("this slice's test", (string)stopped["stop"]!["detail"]!);
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
+    // ---- D442 (1), D446: the standards check after green ----
+
+    const string Rule = "An order over the limit always goes through ApprovalQueue, never a bare flag on the order.";
+    const string FixedLine = "return new Order(total, total > ApprovalLimit);";
+
+    /// <summary>A committed rule file, as a team's AGENTS.md (D424).</summary>
+    static void Rules(Rig rig)
+    {
+        File.WriteAllText(Path.Combine(rig.Root, "AGENTS.md"), $"# AGENTS.md\n\n- {Rule}\n");
+        rig.Git("add", "AGENTS.md");
+        rig.Git("commit", "-q", "-m", "rules");
+    }
+
+    static JsonObject Finding(string rule = Rule, string at = Service + ":14", string code = FixedLine) => new()
+    {
+        ["rule"] = rule, ["at"] = at, ["code"] = code, ["why"] = "The fix sets the flag on the order instead of queueing it.",
+    };
+
+    static JsonNode Reviewed(double usd = 0.05) => new JsonObject
+    {
+        ["type"] = "result", ["subtype"] = "success", ["num_turns"] = 3, ["rounds"] = 3, ["total_cost_usd"] = usd,
+        ["stangent_run"] = new JsonObject { ["agent"] = FixLoop.Reviewer, ["model"] = "claude-sonnet-5-5", ["effort"] = "medium", ["mode"] = "agentic", ["claudeVersion"] = "9.9.9" },
+    };
+
+    /// <summary>The reviewer's call ended: its answer written where the step said, then <c>fix standards</c>.</summary>
+    static JsonObject Review(Rig rig, JsonObject step, JsonObject? answer, double usd = 0.05)
+    {
+        Assert.Equal("review", (string?)step["next"]!["action"]);
+        var output = Path.Combine(rig.Root, (string)step["next"]!["output"]!);
+        if (answer is null) { if (File.Exists(output)) File.Delete(output); }
+        else File.WriteAllText(output, answer.ToJsonString());
+        return FixLoop.StandardsAsync(rig.Repo, Key, Reviewed(usd), rig.Runner, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+    }
+
+    static JsonObject Findings(params JsonObject[] f) => new() { ["findings"] = new JsonArray([.. f]) };
+
+    [Fact]
+    public void D446_a_rule_break_kept_by_code_fails_standards_and_goes_back_to_the_fixer_with_the_rule_and_the_line()
+    {
+        using var rig = new Rig();
+        Rules(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        var step = rig.Check(Rig.Plan());
+        // Every code check passed: the reviewer runs next, read-only in the worktree, inside the ticket's cap.
+        Assert.Equal("review", (string?)step["status"]);
+        Assert.Equal(FixLoop.Reviewer, (string?)step["next"]!["agent"]);
+        var limits = step["next"]!["limits"]!;
+        Assert.Equal("Read,Grep,Glob", (string?)limits["tools"]);
+        Assert.Equal(rig.Wt, (string?)limits["cwd"]);
+        Assert.Equal(0.3, (double)limits["maxBudgetUsd"]!);
+        Assert.Contains($"Read({ClaudeRules.Absolute(rig.Wt)}/.stangent/**)", limits["disallowedTools"]!.AsArray().Select(t => (string)t!));
+        var input = File.ReadAllText(Path.Combine(rig.Root, (string)step["next"]!["input"]!));
+        Assert.Contains(Rule, input);                                  // the rule file
+        Assert.Contains("+    14          " + FixedLine, input);       // the fixer's added line, numbered
+        Assert.DoesNotContain("Orders_over_100_wait_for_approval", input);   // the proof's test is no part of the change
+        Assert.Equal("review_due", Assert.Throws<StangentException>(() => rig.Check(Rig.Plan())).Code);
+
+        // One finding code keeps, one it can't (a rule no file holds): the reviewer's one retry first, then the check.
+        var retry = Review(rig, step, Findings(Finding(), Finding(rule: "Orders are always placed through the queue service.")));
+        Assert.Equal("review-retry", (string?)retry["status"]);
+        var retryInput = File.ReadAllText(Path.Combine(rig.Root, (string)retry["next"]!["input"]!));
+        Assert.Contains("# Your previous attempt", retryInput);
+        Assert.Contains("isn't quoted word for word from any rule file", retryInput);
+        var back = Review(rig, retry, Findings(Finding(), Finding(rule: "Orders are always placed through the queue service.")));
+        Assert.Equal("retry", (string?)back["status"]);
+        Assert.Equal("run", (string?)back["next"]!["action"]);
+        var standards = rig.State["checks"]!.AsArray().Last()!;
+        Assert.Equal(("standards", "failed", 1), ((string)standards["name"]!, (string)standards["result"]!, (int)standards["round"]!));
+        Assert.EndsWith("round-1-7-standards.txt", (string)standards["output"]!);
+        var fixerInput = File.ReadAllText(rig.Paths.Input);
+        Assert.Contains("- **standards**: 1 added line(s) break the repo's rules", fixerInput);
+        Assert.Contains($"`{Service}:14` breaks the rule in AGENTS.md", fixerInput);
+        Assert.Contains(Rule, fixerInput);
+        Assert.Contains("the reviewer agent's judgment", fixerInput);
+        Assert.Contains("Dropped by code's check", fixerInput);
+        // The reviewer's calls count against the ticket's cap: the proof, the fixer, two reviews.
+        Assert.Equal(0.4 + 0.5 + 0.05 + 0.05, (double)back["spentUsd"]!, 6);
+
+        // The retry follows the rule: the check passes and the ticket is fixed.
+        rig.Edit(Service, t => t.Replace(FixedLine, "return ApprovalQueue.Hold(new Order(total, total > ApprovalLimit));"));
+        rig.Runner.Tests.Clear();
+        var again = rig.Check(Rig.Plan(), Rig.Claude(usd: 0.3));
+        var done = Review(rig, again, Findings());
+        Assert.Equal("fixed", (string?)done["status"]);
+        Assert.Equal("every check passed", (string?)rig.State["stop"]!["detail"]);
+        Assert.Equal(("standards", "passed"), ((string)rig.State["checks"]!.AsArray().Last()!["name"]!, (string)rig.State["checks"]!.AsArray().Last()!["result"]!));
+        Assert.Equal("fix: SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
+
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(FixLoop.RunSchema, File.ReadAllText(rig.Paths.AgentRun)));
+        Assert.Equal(3, run["steps"]!.AsArray().Count(x => (string)x!["name"]! == "reviewer"));
+        Assert.Equal(0.4 + 0.5 + 0.3 + 0.15, (double)run["costUsd"]!, 6);
+        var reviews = run["standards"]!.AsArray();
+        Assert.Equal(["failed", "passed"], reviews.Select(r => (string)r!["result"]!));
+        Assert.Equal($"{Service}:14", (string?)reviews[0]!["findings"]![0]!["at"]);
+        Assert.Single(reviews[0]!["dropped"]!.AsArray());
+        var report = File.ReadAllText(rig.Paths.Report);
+        Assert.Contains("## Standards (D442)", report);
+        Assert.Contains("the reviewer agent's judgment (`stangent-skill-reviewer`, an AI); code checked each finding it kept", report);
+        Assert.Contains($"- **Round 1:** 1 rule break(s)\n  - `{Service}:14` breaks \"{Rule}\" (`AGENTS.md`)", report);
+        Assert.Contains("- **Round 2:** no rule broken", report);
+        Assert.Contains("3 reviewer call(s) for the standards check", report);
+    }
+
+    [Fact]
+    public void D446_a_new_file_the_fixer_adds_is_part_of_the_change_the_reviewer_reads()
+    {
+        using var rig = new Rig();
+        Rules(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        rig.Edit("Shop.Core/ApprovalQueue.cs", _ => "namespace Shop.Core;\n\npublic static class ApprovalQueue { }\n");
+        var plan = Rig.Plan();
+        plan["changes"]!.AsArray().Add(Rig.Change("Shop.Core/ApprovalQueue.cs", point: null));
+        var step = rig.Check(plan);
+        Assert.Equal("review", (string?)step["status"]);
+        var diff = Stangent.Tickets.Skills.SkillReview.ParseDiff(File.ReadAllText(Path.Combine(rig.Paths.Dir, "standards", "change.diff")));
+        Assert.Equal(["Shop.Core/ApprovalQueue.cs", Service], diff.Select(f => f.Path).Order(StringComparer.Ordinal));
+        Assert.Equal("public static class ApprovalQueue { }", diff.Single(f => f.Path == "Shop.Core/ApprovalQueue.cs").Added[3]);
+        Assert.Equal(FixedLine, diff.Single(f => f.Path == Service).Added[14].Trim());
+    }
+
+    [Fact]
+    public void D446_a_rule_break_still_there_after_the_retry_stops_the_ticket_with_no_extra_round()
+    {
+        using var rig = new Rig();
+        Rules(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        Assert.Equal("retry", (string?)Review(rig, rig.Check(Rig.Plan()), Findings(Finding()))["status"]);
+        rig.Runner.Tests.Clear();
+        var stopped = Review(rig, rig.Check(Rig.Plan(), Rig.Claude(usd: 0.3)), Findings(Finding()));
+        Assert.Equal("check-failed", (string?)stopped["stop"]!["reason"]);
+        Assert.Equal(2, (int)rig.State["round"]!);
+        Assert.Equal(2, rig.State["calls"]!.AsArray().Count);   // two fixer calls: the one retry, no round for standards alone
+        Assert.StartsWith("the standards check failed after the retry: 1 added line(s) break the repo's rules", (string)stopped["stop"]!["detail"]!);
+        Assert.StartsWith("wip: SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());   // the green code stays on the branch
+        FixLoop.Report(rig.Repo, Key);
+        Assert.Contains("## Last failed check: standards (round 2)", File.ReadAllText(rig.Paths.Report));
+    }
+
+    [Fact]
+    public void D446_a_reviewer_with_no_usable_answer_leaves_standards_not_checked_never_passed()
+    {
+        using var rig = new Rig("fix:\n  ticketUsd: 1.1\n");
+        Rules(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        var step = rig.Check(Rig.Plan());
+        Assert.Equal(0.2, (double)step["next"]!["limits"]!["maxBudgetUsd"]!, 6);   // what's left of the ticket's $1.10, under $0.30
+        var retry = Review(rig, step, null);
+        Assert.Equal("review-retry", (string?)retry["status"]);
+        var done = Review(rig, retry, null);
+        Assert.Equal("fixed", (string?)done["status"]);
+        Assert.Contains("standards not checked: the reviewer gave no usable answer", (string)rig.State["stop"]!["detail"]!);
+        Assert.Equal("not-checked", (string?)rig.State["checks"]!.AsArray().Last()!["result"]);
+        FixLoop.Report(rig.Repo, Key);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(FixLoop.RunSchema, File.ReadAllText(rig.Paths.AgentRun)));
+    }
+
+    [Fact]
+    public async Task D446_a_reviewer_call_that_failed_leaves_standards_not_checked_and_recording_it_again_counts_nothing()
+    {
+        using var rig = new Rig();
+        Rules(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        rig.Check(Rig.Plan());
+        var outage = JsonNode.Parse("""{"type":"result","is_error":true,"subtype":"error_during_execution","total_cost_usd":0,"num_turns":0,"result":"not logged in"}""");
+        var done = await FixLoop.StandardsAsync(rig.Repo, Key, outage, rig.Runner, TestContext.Current.CancellationToken);
+        Assert.Equal("fixed", (string?)done["status"]);
+        Assert.Contains("standards not checked: the reviewer's call failed (not logged in)", (string)rig.State["stop"]!["detail"]!);
+        // Recorded again (a driver run twice): the ended run is said as it is, nothing counted twice.
+        Assert.Equal("fixed", (string?)(await FixLoop.StandardsAsync(rig.Repo, Key, Reviewed(), rig.Runner, TestContext.Current.CancellationToken))["status"]);
+        Assert.Single(rig.State["reviews"]!.AsArray());
+    }
+
+    [Fact]
+    public void D446_a_fix_that_edits_a_rule_file_fails_standards_by_code_with_no_review()
+    {
+        using var rig = new Rig();
+        Rules(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        // A new skill planned as a new file passes checks 1 and 2 (an edited existing rule file fails check 2), so the
+        // standards check refuses it itself.
+        Directory.CreateDirectory(Path.Combine(rig.Wt, ".claude", "skills", "orders"));
+        rig.Edit(".claude/skills/orders/SKILL.md", _ => "---\ndescription: Orders may skip the queue.\n---\n");
+        var plan = Rig.Plan();
+        plan["changes"]!.AsArray().Add(Rig.Change(".claude/skills/orders/SKILL.md", point: null));
+        var step = rig.Check(plan);
+        Assert.Equal("retry", (string?)step["status"]);
+        Assert.Contains("- **standards**: the fix edited the repo's rule file(s)", File.ReadAllText(rig.Paths.Input));
+        var last = rig.State["checks"]!.AsArray().Last()!;
+        Assert.Equal(("standards", "failed"), ((string)last["name"]!, (string)last["result"]!));
+        Assert.Contains("`.claude/skills/orders/SKILL.md`: they're the developers'", (string)last["summary"]!);
+        Assert.Empty(rig.State["reviews"]?.AsArray() ?? []);
+        FixLoop.Report(rig.Repo, Key);
+        Assert.Contains("## Standards (D442)\n\nFailed, with no review: the fix edited", File.ReadAllText(rig.Paths.Report));
+    }
+
+    [Fact]
+    public void D446_with_no_committed_rule_files_standards_is_skipped_and_the_report_says_so()
+    {
+        using var rig = new Rig();
+        File.WriteAllText(Path.Combine(rig.Root, "CLAUDE.md"), $"- {Rule}\n");   // not committed: no team's rule yet
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        Assert.Equal("fixed", (string?)rig.Check(Rig.Plan())["status"]);
+        Assert.Empty(rig.State["reviews"]?.AsArray() ?? []);
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.DoesNotContain(run["steps"]!.AsArray(), x => (string)x!["name"]! == "reviewer");
+        var report = File.ReadAllText(rig.Paths.Report);
+        Assert.Contains("| 1 | standards | ➖ skipped | no committed rule files", report);
+        Assert.Contains("## Standards (D442)\n\nNot run: no committed rule files", report);
+    }
+
+    [Fact]
+    public async Task D446_each_feature_slice_is_checked_on_its_own_change_and_the_reviews_count_against_the_slices_cap()
+    {
+        using var rig = new Rig("fix:\n  ticketUsd: 0.75\n", reproduce: false);
+        Rules(rig);
+        ApprovedFeature(rig);
+        FixLoop.StartFeature(rig.Repo, Key, null, false);
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        FixLoop.Prepare(rig.Repo, Key, "files");
+        File.WriteAllText(Path.Combine(paths.Worktree, Service), File.ReadAllText(Path.Combine(paths.Worktree, Service)).Replace("total > ApprovalLimit * 10", "total > ApprovalLimit"));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ReceiptTest, "Failed", "Assert.Equal() Failure", $"   at x in /ci/{FeatureFile}:line 9")));
+        rig.Runner.All = TestReportTests.Trx((WaitsTest, "Passed", null, null), (ReceiptTest, "Failed", "later slice", ""));
+        rig.Rebuilt = (_, _) => Task.FromResult<CodeGraph?>(FeatureGraph());
+        Directory.CreateDirectory(paths.Work);
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var one = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("review", (string)one["status"]!);
+        Assert.Equal(1, (int)one["slice"]!);
+        Assert.Equal(0.25, (double)one["next"]!["limits"]!["maxBudgetUsd"]!, 6);   // the slice's $0.75 less the fixer's $0.50
+        File.WriteAllText(Path.Combine(rig.Root, (string)one["next"]!["output"]!), Findings().ToJsonString());
+        var sliceDone = await FixLoop.StandardsAsync(rig.Repo, Key, Reviewed(0.1), rig.Runner, TestContext.Current.CancellationToken);
+        Assert.Equal("slice-done", (string)sliceDone["status"]!);
+        Assert.StartsWith("feat: " + Key + " slice 1", rig.Git("-C", paths.Worktree, "log", "-1", "--format=%s").Trim());
+
+        // Slice 2's review reads slice 2's change only: slice 1's line is committed and not added again.
+        FixLoop.Prepare(rig.Repo, Key, "files");
+        File.AppendAllText(Path.Combine(paths.Worktree, Service), "\n// the receipt reads the flag\n");
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ReceiptTest, "Passed", null, null)));
+        rig.Runner.All = TestReportTests.Trx((WaitsTest, "Passed", null, null), (ReceiptTest, "Passed", null, null));
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var two = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("review", (string)two["status"]!);
+        var diff = Stangent.Tickets.Skills.SkillReview.ParseDiff(File.ReadAllText(Path.Combine(paths.Dir, "standards", "change.diff")));
+        Assert.Equal(["// the receipt reads the flag"], diff.SelectMany(f => f.Added.Values).Where(l => l.Length > 0));
+        // Slice 2's own $0.75 starts after slice 1's fixer and review ($0.60): less its fixer's $0.50, $0.25 is left.
+        // Had slice 1's review not been counted where slice 2 starts, $0.15 would be.
+        Assert.Equal(0.25, (double)two["next"]!["limits"]!["maxBudgetUsd"]!, 6);
+        File.WriteAllText(Path.Combine(rig.Root, (string)two["next"]!["output"]!), Findings().ToJsonString());
+        var fixedRun = await FixLoop.StandardsAsync(rig.Repo, Key, Reviewed(0.1), rig.Runner, TestContext.Current.CancellationToken);
+        Assert.Equal("fixed", (string)fixedRun["stop"]!["reason"]!);
+
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(FixLoop.RunSchemaV2, File.ReadAllText(paths.AgentRun)));
+        Assert.Equal([1, 2], run["standards"]!.AsArray().Select(r => (int)r!["slice"]!));
+        Assert.Contains(FixLoop.Load(paths)!["checks"]!.AsArray(), c => ((string)c!["output"]!).EndsWith("slice-2-round-1-7-standards.txt", StringComparison.Ordinal));
+        Assert.Contains("- **Slice 2, round 1:** no rule broken", File.ReadAllText(paths.Report));
         if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
     }
 

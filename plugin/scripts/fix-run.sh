@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs Phase 4's fix loop for bugs through headless Claude Code (D343–D350):
 #   stangent fix start → fix prepare → stangent-fixer (multi-turn, in the ticket's worktree, under limits) → fix check
-#   (→ one retry) → fix report
+#   → once every code check passed and the repo has committed rule files, stangent-skill-reviewer (read-only, in the same
+#   worktree) → fix standards (D442, D446) → (one retry for the fixer on any failed check) → fix report
 # The logic lives in `stangent fix`; this only runs the agent each step names and hands its result back. Each ticket
 # needs a reproduced bug proof first (`ticket-run.sh --prove`); without one `fix start` refuses and the report says
 # "no failing test" (D346). Every fix is on its own branch, stangent/fix-<KEY>, in .stangent/fix/<KEY>/worktree:
@@ -15,8 +16,10 @@
 # stangent/feature-<KEY>, the tests committed first, then one fixer per slice in order, each through checks 1–5; a slice
 # that passes is committed and the next prepared; one that fails after its retry stops the feature.
 # --model, --effort (D348, D351): Sonnet 5.5 at medium effort unless given; they win over stangent.yaml, as on every driver.
+# They set the fixer only: the standards check's reviewer always runs as D445 measured it, Sonnet 5.5 at medium effort.
 # Caps (D348): each fixer call 30 turns and $1 and never more than what's left of the ticket's $3, the proof's cost
-# included (stangent.yaml `fix:`); --max-cost is the run's hard stop (cost-guard.sh). A call starts only if all its cap is left.
+# included (stangent.yaml `fix:`); each reviewer call 20 turns and $0.30, inside the same $3 (D446); --max-cost is the run's
+# hard stop (cost-guard.sh). A call starts only if all its cap is left.
 # Exit: 0 ok, 1 something refused or failed (the rest went on), 2 no cap chosen, 5 stopped on the cap or a limit, 125 the batch stopped on anything else.
 # env:   STANGENT (default: stangent), PLUGIN_DIR (default: this plugin), CLAUDE (default: claude), STANGENT_MAX_COST, STANGENT_STOP_AT_USAGE
 # out:   one line per ticket and step: <status>\t<key>\t<step>; the last per ticket is <why it stopped>\t<key>\tfix
@@ -62,8 +65,11 @@ case "$CONTEXT" in files|ticket|bundle) ;; *) usage ;; esac
 # D348: the fixer runs on Sonnet 5.5 at medium effort; a flag changes it for one run (D351).
 MODEL="${MODEL:-claude-sonnet-5-5}"
 EFFORT="${EFFORT:-medium}"
+# The reviewer as D443–D445 measured it, whatever the fixer runs on.
+REVIEW_MODEL=claude-sonnet-5-5
+REVIEW_EFFORT=medium
 
-export STANGENT="${STANGENT:-stangent}" CLAUDE="${CLAUDE:-claude}" MODEL EFFORT CONTEXT BASE REPLACE FEATURE
+export STANGENT="${STANGENT:-stangent}" CLAUDE="${CLAUDE:-claude}" MODEL EFFORT CONTEXT BASE REPLACE FEATURE REVIEW_MODEL REVIEW_EFFORT
 export PLUGIN_DIR="${PLUGIN_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 # The fixer: the plugin's agent, started in the ticket's worktree with its input on stdin (it may not read stangent's
@@ -102,6 +108,36 @@ fixer_call() {
   fi
 }
 
+# The standards check's reviewer (D442, D446): read-only (Read, Grep, Glob, and the read-only hook) in the ticket's worktree,
+# where the fixer's edits are, with its input on stdin; its findings come back as structured output.
+reviewer_call() {
+  local step="$1" usage="$2" key="$3" limits cwd input schema out transcript allowed=() denied=()
+  limits="$(jq -c '.result.next.limits' <<<"$step")"
+  cwd="$(jq -r '.cwd' <<<"$limits")"
+  out="$(jq -r '.result.next.output' <<<"$step")"
+  schema="$($STANGENT spec schema "$(jq -r '.result.next.schema' <<<"$step")")"
+  input="$(cat "$(jq -r '.result.next.input' <<<"$step")")"
+  while IFS= read -r t; do allowed+=("$t"); done < <(jq -r '.allowedTools[]' <<<"$limits")
+  while IFS= read -r t; do denied+=("$t"); done < <(jq -r '.disallowedTools[]?' <<<"$limits")
+  local kind=fix
+  [ -z "${FEATURE:-}" ] || kind=feature
+  mkdir -p ".stangent/$kind/$key/transcripts"
+  transcript="$PWD/.stangent/$kind/$key/transcripts/reviewer-$(date +%Y%m%d-%H%M%S).jsonl"
+  rm -f "$out"
+  printf '%s' "$input" | (cd "$cwd" && $CLAUDE -p --model "$REVIEW_MODEL" --effort "$REVIEW_EFFORT" --tools "$(jq -r '.tools' <<<"$limits")" --allowedTools "${allowed[@]}" \
+    ${denied[@]+--disallowedTools "${denied[@]}"} --permission-mode "$(jq -r '.permissionMode' <<<"$limits")" \
+    --setting-sources "" --settings "$REVIEW_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
+    --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
+    --json-schema "$schema" --output-format stream-json --verbose \
+    --append-system-prompt "You are one of stangent's AI steps: the stangent-skill-reviewer. Your prompt holds your instructions, the repo's rule files, the change with its added lines numbered, and your output schema, and on a retry your previous attempt and what to fix. The repo, with the change in it, is your current folder. Return the JSON as your structured output.") \
+    >"$transcript" 2>"$usage.err" || true
+  cp "$transcript" "$usage.raw" 2>/dev/null || true
+  result_with_rounds "$transcript" "$usage"
+  if jq -e '.type == "result" and (.is_error | not)' "$usage" >/dev/null 2>&1; then
+    jq -c '.structured_output // empty' "$usage" >"$out" || true
+  fi
+}
+
 # stangent crashed: no envelope, so no next step to read. Without this the loop below would call Claude on nothing, forever.
 stop_if_no_envelope() {
   jq -e 'type == "object" and has("ok")' <<<"$1" >/dev/null 2>&1 && return 0
@@ -128,12 +164,41 @@ run_fix() {
   stop_if_no_envelope "$step" "$key" prepare ""
   usage="$(mktemp)"
   action="$(jq -r '.result.next.action // "none"' <<<"$step")"
-  while [ "$action" = run ] || [ "$action" = prepare ]; do
+  while [ "$action" = run ] || [ "$action" = prepare ] || [ "$action" = review ]; do
     # A feature's slice passed (D426): the next slice is prepared, then its fixer runs.
     if [ "$action" = prepare ]; then
       step="$($STANGENT fix prepare "$key" --context "$CONTEXT" || true)"
       stop_if_no_envelope "$step" "$key" prepare "$usage"
       printf '%s\t%s\tslice %s\n' "$(jq -r '.result.status // .error.code' <<<"$step")" "$key" "$(jq -r '.result.slice // ""' <<<"$step")"
+      action="$(jq -r '.result.next.action // "none"' <<<"$step")"
+      continue
+    fi
+    # Every code check passed (D442, D446): the reviewer checks the change against the repo's rules, then code checks it.
+    if [ "$action" = review ]; then
+      if ! guard_before_call "$(jq -r '.result.next.limits.maxBudgetUsd' <<<"$step")"; then
+        guard_stopped_line "$key" | sed 's/$/\tstandards/'
+        rm -f "$usage" "$usage.raw" "$usage.err"
+        exit 255
+      fi
+      reviewer_call "$step" "$usage" "$key"
+      if ! guard_after_call "$usage.raw" "$usage" "$usage.err"; then
+        guard_stopped_line "$key" | sed 's/$/\tstandards/'
+        rm -f "$usage" "$usage.raw" "$usage.err"
+        exit 255
+      fi
+      # Claude Code itself failed: the fix is green, so `fix standards` records the review as not checked (never passed)
+      # and the ticket ends as it would; the batch goes on (a real outage stops it at the next fixer call).
+      if ! jq -e '.type == "result" and ((.is_error | not) or ((.subtype // "") | test("max_turns|budget")))' "$usage" >/dev/null 2>&1; then
+        why="$(jq -r '.result // .error // empty' "$usage" 2>/dev/null | head -c 200 | tr '\n' ' ' || true)"
+        printf 'error\t%s\tstandards\t%s\n' "$key" "${why:-claude exited without a result}" >&2
+        if ! jq -e '.type == "result"' "$usage" >/dev/null 2>&1; then
+          jq -cn --arg why "${why:-claude exited without a result}" '{type: "result", is_error: true, subtype: "error_during_execution", total_cost_usd: 0, num_turns: 0, result: $why}' >"$usage"
+        fi
+      fi
+      AI_MODEL="$REVIEW_MODEL" AI_EFFORT="$REVIEW_EFFORT" stamp_usage "$usage" stangent-skill-reviewer agentic
+      step="$($STANGENT fix standards "$key" --usage "$usage" || true)"
+      stop_if_no_envelope "$step" "$key" standards "$usage"
+      printf '%s\t%s\tstandards\n' "$(jq -r '.result.status // .error.code' <<<"$step")" "$key"
       action="$(jq -r '.result.next.action // "none"' <<<"$step")"
       continue
     fi
@@ -174,10 +239,13 @@ run_fix() {
   printf '%s\t%s\tfix\n' "$reason" "$key"
   [ "$reason" = fixed ] || guard_mark_refused '{"ok":false}' "$key $reason"
 }
-export -f run_fix fixer_call stop_if_no_envelope
+export -f run_fix fixer_call reviewer_call stop_if_no_envelope
 export -f guard_before_call guard_after_call guard_stop guard_stopped_line guard_lock guard_unlock guard_mark_refused
 
 guard_init "$MAXCOST" "$STOPUSAGE" "$JOBS" "$TYPED"
+# The reviewer's settings, made here where the hook's path is known: no auto memory, every write refused.
+REVIEW_SETTINGS="$(guard_read_only_settings '{"autoMemoryEnabled":false}')"
+export REVIEW_SETTINGS
 # At least one fixer call a ticket; a retry adds one.
 guard_estimate "fix check" "${#KEYS[@]}"
 [ -z "$ESTIMATE" ] || exit 0

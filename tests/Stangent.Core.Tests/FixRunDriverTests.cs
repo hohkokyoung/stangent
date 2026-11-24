@@ -81,6 +81,83 @@ public sealed class FixRunDriverTests : IDisposable
         Assert.Contains(rig.StangentCalls(), c => c == "stangent fix report K-1");
     }
 
+    string Review(string status) => new System.Text.Json.Nodes.JsonObject
+    {
+        ["ok"] = true,
+        ["result"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["key"] = "K-1", ["status"] = status,
+            ["next"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["action"] = "review", ["agent"] = "stangent-skill-reviewer", ["schema"] = "skill-reviewer-output.v1.json",
+                ["input"] = ".stangent/fix/K-1/standards/input.md", ["output"] = ".stangent/fix/K-1/standards/output.json",
+                ["limits"] = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["cwd"] = wt, ["tools"] = "Read,Grep,Glob",
+                    ["allowedTools"] = new System.Text.Json.Nodes.JsonArray($"Read(/{wt}/**)"),
+                    ["disallowedTools"] = new System.Text.Json.Nodes.JsonArray($"Read(/{wt}/.stangent/**)"),
+                    ["permissionMode"] = "dontAsk", ["maxTurns"] = 20, ["maxBudgetUsd"] = 0.3,
+                },
+            },
+        },
+    }.ToJsonString();
+
+    [Fact]
+    public void D446_after_green_the_reviewer_runs_read_only_as_measured_and_a_rule_break_sends_the_fixer_back()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        rig.Put(".stangent/fix/K-1/standards/input.md", "REVIEW-INPUT");
+        Steps($$"""
+            "fix check K-1 --usage "*) n=$(cat "$FAKE_DIR/n" 2>/dev/null || echo 0); echo $((n + 1)) >"$FAKE_DIR/n"
+              echo '{{Review("review")}}' ;;
+            "fix standards K-1 --usage "*) m=$(cat "$FAKE_DIR/m" 2>/dev/null || echo 0); echo $((m + 1)) >"$FAKE_DIR/m"
+              cp "$5" "$FAKE_DIR/review-usage-$m"
+              if [ "$m" = 0 ]; then echo '{{Step("retry", "run", 0.4)}}'; else echo '{{Step("fixed", "none")}}'; fi ;;
+            """);
+        var result = rig.Run(Script, "--model", "m2", "--effort", "high", "K-1");
+
+        Assert.Equal(0, result.Exit);
+        Assert.Contains("review\tK-1\tcheck", result.Out);
+        Assert.Contains("retry\tK-1\tstandards", result.Out);   // a kept rule break: the fixer's one retry
+        Assert.Contains("fixed\tK-1\tstandards", result.Out);
+        Assert.EndsWith("fixed\tK-1\tfix\n", result.Out);
+        var calls = rig.ClaudeCalls();
+        Assert.Equal(4, calls.Count);   // fixer, reviewer, fixer, reviewer
+        var reviewer = calls[1];
+        Assert.Contains("--model claude-sonnet-5-5 --effort medium", reviewer);   // as D445 measured it, not the fixer's flags
+        Assert.Contains("--model m2 --effort high", calls[0]);
+        Assert.Contains("--tools Read,Grep,Glob", reviewer);
+        Assert.Contains("--max-turns 20 --max-budget-usd 0.3", reviewer);
+        Assert.Contains($"--disallowedTools Read(/{wt}/.stangent/**)", reviewer);
+        Assert.Contains("read-only-hook.sh", reviewer);
+        Assert.Contains("stangent-skill-reviewer", reviewer);
+        Assert.Contains("--max-budget-usd 0.4", calls[2]);
+        Assert.Contains("REVIEW-INPUT", rig.ClaudeStdin);
+        Assert.Contains("\"agent\":\"stangent-skill-reviewer\"", File.ReadAllText(Path.Combine(rig.Dir, "review-usage-0")));
+        Assert.Contains("\"model\":\"claude-sonnet-5-5\"", File.ReadAllText(Path.Combine(rig.Dir, "review-usage-0")));
+        Assert.Contains("\"done\":true", File.ReadAllText(Path.Combine(rig.Work, ".stangent/fix/K-1/standards/output.json")));
+        Assert.NotEmpty(Directory.GetFiles(Path.Combine(rig.Work, ".stangent/fix/K-1/transcripts"), "reviewer-*.jsonl"));   // named by the second
+    }
+
+    [Fact]
+    public void D446_a_reviewer_call_that_fails_is_recorded_not_checked_and_the_batch_goes_on()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        rig.Put(".stangent/fix/K-1/standards/input.md", "REVIEW-INPUT");
+        // The fixer's call succeeds; from then on Claude Code fails (an outage).
+        Steps($$"""
+            "fix check K-1 --usage "*) echo '{"type":"result","is_error":true,"subtype":"error_during_execution","result":"not logged in"}' >"$FAKE_DIR/claude-answer"
+              echo '{{Review("review")}}' ;;
+            "fix standards K-1 --usage "*) cp "$5" "$FAKE_DIR/review-usage"; echo '{{Step("fixed", "none")}}' ;;
+            """);
+        var result = rig.Run(Script, "K-1");
+        Assert.Equal(0, result.Exit);
+        Assert.Contains("error\tK-1\tstandards\tnot logged in", result.Err);
+        Assert.Contains("fixed\tK-1\tstandards", result.Out);
+        Assert.EndsWith("fixed\tK-1\tfix\n", result.Out);
+        Assert.Contains("\"is_error\":true", File.ReadAllText(Path.Combine(rig.Dir, "review-usage")));
+    }
+
     [Fact]
     public void A_failed_check_gets_one_retry_and_the_context_and_model_can_be_chosen()
     {

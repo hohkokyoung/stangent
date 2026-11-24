@@ -11,7 +11,7 @@ namespace Stangent.Tickets.Fix;
 /// <summary>
 /// D426 (3): a feature through the same loop, test-first, slice by slice. <c>fix start --feature</c> commits the approved
 /// acceptance tests on <c>stangent/feature-&lt;KEY&gt;</c>; each slice is then prepared, built by the fixer and checked
-/// by checks 1–5 like a bug: its own tests must pass, every earlier slice's still pass, nothing else newly fails in a full
+/// by checks 1–5 and the standards check (D442, D446) like a bug: its own tests must pass, every earlier slice's still pass, nothing else newly fails in a full
 /// run of each of the feature's test targets, and a browser slice's nearby specs pass (D425). A slice that passes is
 /// committed and the next is prepared; one that fails after its retry stops the feature.
 /// </summary>
@@ -277,19 +277,19 @@ public static partial class FixLoop
 
     /// <summary>What's left of the current slice's own cap (each slice gets <c>fix.ticketUsd</c>, D427 (15)).</summary>
     static double SliceLeft(JsonObject state) =>
-        (double)state["sliceCapUsd"]! - (state["calls"]!.AsArray().Sum(c => (double)c!["costUsd"]!) - (double)state["sliceSpentFrom"]!);
+        (double)state["sliceCapUsd"]! - (CallsUsd(state) - (double)state["sliceSpentFrom"]!);
 
     /// <summary>
     /// Every check passed on a slice: it's committed, and the next one is prepared, or null for the last (the feature is
     /// then fixed as a bug would be). A later slice whose tests already pass (an earlier slice's code covered it) is run by
     /// code, marked done and skipped, with no fixer call: there's nothing for it to edit.
     /// </summary>
-    static async Task<JsonObject?> NextSlice(StangentRepo repo, FixPaths paths, JsonObject state, CheckResult reached, ICommandRunner runner, CancellationToken ct)
+    static async Task<JsonObject?> NextSlice(StangentRepo repo, FixPaths paths, JsonObject state, string passed, ICommandRunner runner, CancellationToken ct)
     {
         var n = (int)state["slice"]!;
         state["done"]!.AsArray().Add(n);
         var slices = state["slices"]!.AsArray().OfType<JsonObject>().Select(s => (int)s["n"]!).Order().ToList();
-        var detail = reached.Result == "passed" ? $"slice {n}: every check passed" : $"slice {n}: every check passed; test reach not checked: {reached.Summary}";
+        var detail = $"slice {n}: {passed}";
         if (Edited(paths, state).Count > 0) CommitEdits(paths, state, $"feat: {paths.Key} slice {n}", detail);
         var skipped = new List<int>();
         int next;
@@ -310,7 +310,7 @@ public static partial class FixLoop
         }
         state["round"] = 0;
         state["testCommit"] = Git.Must(paths.Worktree, "rev-parse", "HEAD").Trim();
-        state["sliceSpentFrom"] = state["calls"]!.AsArray().Sum(c => (double)c!["costUsd"]!);
+        state["sliceSpentFrom"] = CallsUsd(state);
         var first = TestJson(state, SliceTests(state, next)[0]);
         state["testFile"] = (string)first["testFile"]!;
         state["testName"] = (string)first["testName"]!;

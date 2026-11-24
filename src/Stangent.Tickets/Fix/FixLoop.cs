@@ -14,7 +14,8 @@ namespace Stangent.Tickets.Fix;
 /// The minimal fix loop (Phase 4, D343–D350): one fix agent per ticket, every check run by code.
 /// <c>fix start</c> makes the branch and worktree with the bug proof's test committed first; <c>fix prepare</c> writes the
 /// fixer's input and limits; <c>fix check</c> runs the five checks in order (plan, files, build, tests, test reach) and
-/// gives one retry; <c>fix report</c> writes <c>report.md</c> and <c>agent-run.json</c>. Nothing here pushes (D347).
+/// gives one retry; after them the <c>standards</c> check's reviewer runs and <c>fix standards</c> checks its findings (D442,
+/// D446); <c>fix report</c> writes <c>report.md</c> and <c>agent-run.json</c>. Nothing here pushes (D347).
 /// </summary>
 public static partial class FixLoop
 {
@@ -24,7 +25,7 @@ public static partial class FixLoop
     public const string RunSchema = "agent-run.v1.json";
     public const string RunSchemaV2 = "agent-run.v2.json";
     public static readonly string[] Contexts = ["files", "ticket", "bundle"];
-    public static readonly string[] CheckNames = ["plan", "files", "style", "build", "tests", "test-reach"];
+    public static readonly string[] CheckNames = ["plan", "files", "style", "build", "tests", "test-reach", "standards"];
     /// <summary>How much of a check's output goes back to the fixer on its retry.</summary>
     const int RetryChars = 4000;
 
@@ -253,8 +254,7 @@ public static partial class FixLoop
         return Step(repo, paths, state, "prepared");
     }
 
-    static double Spent(JsonObject state) =>
-        (double)state["proofCostUsd"]! + state["calls"]!.AsArray().Sum(c => (double)c!["costUsd"]!);
+    static double Spent(JsonObject state) => (double)state["proofCostUsd"]! + CallsUsd(state);
 
     static double Left(JsonObject state) => Math.Round(IsFeature(state)
         ? Math.Min((double)state["capUsd"]! - Spent(state), SliceLeft(state))
@@ -460,6 +460,8 @@ public static partial class FixLoop
         if ((string?)state["stop"]?["reason"] != "in-progress") return Step(repo, paths, state, (string)state["stop"]!["reason"]!);
         if ((int?)state["round"] is not (1 or 2))
             throw new StangentException("not_prepared", $"Run `stangent fix prepare {key}` first.", ExitCodes.Usage);
+        if (state["standards"] is JsonObject)
+            throw new StangentException("review_due", $"{key}'s standards reviewer runs next: record its call with `stangent fix standards {key} --usage <result>`.", ExitCodes.Usage);
         // The caps are enforced from the call's own result (D81, D104), so it's required.
         if (claudeResult is not JsonObject result)
             throw new StangentException("usage", "fix check needs --usage <Claude Code's JSON result, with the driver's rounds>: the ticket's turn and dollar caps are enforced from it (D348).", ExitCodes.Usage);
@@ -504,22 +506,35 @@ public static partial class FixLoop
         if (!checks[^1].Failed) checks.Add(await CheckReach(paths, state, points, rebuild, ct));
 
         Directory.CreateDirectory(paths.Checks);
-        for (var i = 0; i < checks.Count; i++)
-        {
-            var c = checks[i];
-            var file = Path.Combine(paths.Checks, $"{(IsFeature(state) ? $"slice-{state["slice"]}-" : "")}round-{round}-{i + 1}-{c.Name}.txt");
-            File.WriteAllText(file, c.Output);
-            state["checks"]!.AsArray().Add(new JsonObject { ["round"] = round, ["name"] = c.Name, ["result"] = c.Result, ["summary"] = c.Summary, ["output"] = paths.Relative(file) });
-        }
+        for (var i = 0; i < checks.Count; i++) RecordCheck(paths, state, round, i + 1, checks[i]);
 
         var failed = checks.FirstOrDefault(c => c.Failed);
-        if (failed is null && IsFeature(state) && await NextSlice(repo, paths, state, checks[^1], runner, ct) is { } next) return next;
+        CheckResult? standards = null;
         if (failed is null)
         {
-            var reached = checks[^1];
+            // D442 (1): the code checks passed, so the change is checked against the repo's rules; the reviewer runs next.
+            standards = BeginStandards(repo, paths, state, round, checks.Count + 1);
+            if (standards is null)
+            {
+                Save(paths, state);
+                return ReviewStep(repo, paths, state, "review");
+            }
+            RecordCheck(paths, state, round, checks.Count + 1, standards);
+            if (standards.Failed) failed = standards;   // failed by code alone (a rule file edited)
+        }
+        return await Finish(repo, paths, state, round, failed, checks[^1], standards, output, runner, ct);
+    }
+
+    /// <summary>The round's checks are done: the next slice, fixed, the one retry with the failure, or the end.
+    /// <paramref name="reached"/> is test reach's result when every check passed.</summary>
+    static async Task<JsonObject> Finish(StangentRepo repo, FixPaths paths, JsonObject state, int round, CheckResult? failed, CheckResult reached,
+        CheckResult? standards, string output, ICommandRunner runner, CancellationToken ct)
+    {
+        if (failed is null && IsFeature(state) && await NextSlice(repo, paths, state, Passed(reached, standards), runner, ct) is { } next) return next;
+        if (failed is null)
+        {
             var skippedNote = IsFeature(state) && state["skipped"] is JsonArray { Count: > 0 } sk ? $"; slice(s) {string.Join(", ", sk.Select(x => (int)x!))} already passed with no edit" : "";
-            return Stop(repo, paths, state, "fixed", (reached.Result == "passed"
-                ? "every check passed" : $"every check passed; test reach not checked: {reached.Summary}") + skippedNote);
+            return Stop(repo, paths, state, "fixed", Passed(reached, standards) + skippedNote);
         }
         if (round == 2)
             return Stop(repo, paths, state, "check-failed", $"the {failed.Name} check failed after the retry: {failed.Summary}");
@@ -783,6 +798,13 @@ public static partial class FixLoop
                 ["name"] = "fixer", ["call"] = (int)c["call"]!, ["turns"] = (int)c["turns"]!, ["costUsd"] = (double)c["costUsd"]!,
                 ["inputTokens"] = (long)c["inputTokens"]!, ["outputTokens"] = (long)c["outputTokens"]!, ["ended"] = (string?)c["ended"],
             });
+        // D442 (1): the standards check's reviewer calls, counted toward the cap like the fixer's.
+        foreach (var c in (state["reviews"] as JsonArray ?? []).OfType<JsonObject>())
+            steps.Add(new JsonObject
+            {
+                ["name"] = "reviewer", ["call"] = (int)c["call"]!, ["turns"] = (int)c["turns"]!, ["costUsd"] = (double)c["costUsd"]!,
+                ["inputTokens"] = (long)c["inputTokens"]!, ["outputTokens"] = (long)c["outputTokens"]!, ["ended"] = (string?)c["ended"],
+            });
         var run = new JsonObject
         {
             ["schemaVersion"] = 1, ["key"] = paths.Key, ["branch"] = paths.Branch, ["base"] = (string?)state["base"] ?? "HEAD",
@@ -791,6 +813,7 @@ public static partial class FixLoop
             ["effort"] = calls.Select(c => (string?)c["effort"]).LastOrDefault(m => m is not null),
             ["steps"] = steps,
             ["checks"] = new JsonArray([.. state["checks"]!.AsArray().Select(c => c!.DeepClone())]),
+            ["standards"] = (state["standardsRuns"] as JsonArray)?.DeepClone() ?? new JsonArray(),
             ["stop"] = state["stop"]!.DeepClone(),
             ["plan"] = (string?)state["plan"],
             ["outsideReach"] = (state["outsideReach"] as JsonArray)?.DeepClone() ?? new JsonArray(),
@@ -854,7 +877,8 @@ public static partial class FixLoop
             sb.Append($"- **Left out of the fixer's input:** pinned skill packs {string.Join(", ", pinned.Select(s => $"`{s.Folder}`"))}, for the developer's own session (D435)\n");
         if ((string?)run["model"] is { } model) sb.Append($"- **Model:** {model}{((string?)run["effort"] is { } e ? $", {e} effort" : "")}\n");
         var proof = run["steps"]!.AsArray().OfType<JsonObject>().Where(s => (string)s["name"]! == "proof").Sum(s => (double)s["costUsd"]!);
-        sb.Append($"- **Cost:** ${(double)run["costUsd"]!:0.00} of the ticket's ${(double)run["capUsd"]!:0.##} (the proof ${proof:0.00}); {run["steps"]!.AsArray().Count(s => (string)s!["name"]! == "fixer")} fixer call(s)\n\n");
+        var reviewerCalls = run["steps"]!.AsArray().Count(s => (string)s!["name"]! == "reviewer");
+        sb.Append($"- **Cost:** ${(double)run["costUsd"]!:0.00} of the ticket's ${(double)run["capUsd"]!:0.##} (the proof ${proof:0.00}); {run["steps"]!.AsArray().Count(s => (string)s!["name"]! == "fixer")} fixer call(s){(reviewerCalls > 0 ? $", {reviewerCalls} reviewer call(s) for the standards check" : "")}\n\n");
 
         if (PageRun.LoadJson(paths.Plan) is JsonObject plan)
         {
@@ -886,6 +910,7 @@ public static partial class FixLoop
                 && File.Exists(Path.Combine(repo.Root, file)))
                 sb.Append($"## Last failed check: {last["name"]} (round {last["round"]})\n\n````text\n{Tail(File.ReadAllText(Path.Combine(repo.Root, file)).TrimEnd('\n'), 6000)}\n````\n\n");
         }
+        Standards(sb, run);
         var outside = run["outsideReach"]!.AsArray().Select(x => (string)x!).ToList();
         if (edited > 0)
         {
@@ -910,6 +935,42 @@ public static partial class FixLoop
             _ => "Next: the ticket goes back to a person, with the branch as it is (D343).\n",
         });
         return sb.ToString();
+    }
+
+    /// <summary>The report's standards section (D442 (2)): who judged, what code checked, and each review's findings.</summary>
+    static void Standards(StringBuilder sb, JsonObject run)
+    {
+        var reviews = (run["standards"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var last = run["checks"]!.AsArray().OfType<JsonObject>().LastOrDefault(c => (string?)c["name"] == "standards");
+        if (reviews.Count == 0 && last is null) return;
+        sb.Append("## Standards (D442)\n\n");
+        if (reviews.Count == 0)
+        {
+            // No reviewer ran: skipped, not checked, or failed by code alone (a rule file edited).
+            sb.Append((string)last!["result"]! switch { "skipped" => "Not run", "not-checked" => "Not checked", _ => "Failed, with no review" })
+              .Append($": {last["summary"]}.\n\n");
+            return;
+        }
+        var files = reviews.SelectMany(r => r["ruleFiles"]!.AsArray().Select(f => (string)f!)).Distinct(StringComparer.Ordinal).ToList();
+        sb.Append($"The change was checked against the repo's {files.Count} committed rule file(s): {string.Join(", ", files.Select(f => $"`{f}`"))}. ")
+          .Append("Whether a line breaks a rule is the reviewer agent's judgment (`stangent-skill-reviewer`, an AI); code checked each finding it kept: ")
+          .Append("the rule quoted word for word from a rule file, the line one the change adds and holding the quoted code. A kept finding fails the check and goes back to the fixer.\n\n");
+        foreach (var r in reviews)
+        {
+            var findings = r["findings"]!.AsArray().OfType<JsonObject>().ToList();
+            var where = (int?)r["slice"] is { } slice ? $"Slice {slice}, round {r["round"]}" : $"Round {r["round"]}";
+            sb.Append((string)r["result"]! switch
+            {
+                "failed" => $"- **{where}:** {findings.Count} rule break(s)\n",
+                "passed" => $"- **{where}:** no rule broken\n",
+                _ => $"- **{where}:** not checked (the reviewer gave no answer that passed code's check)\n",
+            });
+            foreach (var f in findings)
+                sb.Append($"  - `{f["at"]}` breaks \"{f["rule"]}\" (`{f["ruleFile"]}`): {f["why"]}\n");
+            foreach (var d in r["dropped"]!.AsArray())
+                sb.Append($"  - dropped by code's check: {d}\n");
+        }
+        sb.Append('\n');
     }
 
     static string StopWords(string reason) => reason switch
