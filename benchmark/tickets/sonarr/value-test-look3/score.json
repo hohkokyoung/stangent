@@ -1,0 +1,169 @@
+{
+  "A": {
+    "clean": 1,
+    "costUsd": 0.17,
+    "green": 3,
+    "runs": 3,
+    "symptom": 2,
+    "tokens": 164311,
+    "touchesAFixFile": 3,
+    "unjudged": 0
+  },
+  "B": {
+    "clean": 2,
+    "costUsd": 0.23,
+    "green": 3,
+    "runs": 3,
+    "symptom": 1,
+    "tokens": 265319,
+    "touchesAFixFile": 3,
+    "unjudged": 0
+  },
+  "bar": {
+    "result": "passed",
+    "rule": "B >= 2 of the 3 bugs clean and green, judged blind beside A's fixes; tokens reported, not gated (D465, set before the run)",
+    "why": "B 2 of 3 clean and green (A 1), tokens 161% of A's"
+  },
+  "bothSides": 3,
+  "bugs": {
+    "SONB-15": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.044,
+        "devFiles": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+          "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "skillsRead": [],
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 39639
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0534,
+        "devFiles": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+          "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+          "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 1.0,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 2,
+        "skillsRead": [],
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 60993
+      }
+    },
+    "SONB-23": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0477,
+        "devFiles": [
+          "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "skillsRead": [],
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 53398
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0913,
+        "devFiles": [
+          "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs",
+          "src/NzbDrone.Core/Download/Clients/Transmission/TransmissionProxy.cs",
+          "src/NzbDrone.Core/Download/Clients/uTorrent/UTorrentProxy.cs"
+        ],
+        "filesPrecision": 0.25,
+        "filesRecall": 0.5,
+        "green": true,
+        "judgment": "clean",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "skillsRead": [],
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 116959
+      }
+    },
+    "SONB-24": {
+      "A": {
+        "calls": 1,
+        "costUsd": 0.0737,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/Discord/Discord.cs",
+          "src/NzbDrone.Core/Notifications/NotificationService.cs",
+          "src/NzbDrone.Core/Notifications/Slack/Slack.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/NotificationService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.333,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 1,
+        "skillsRead": [],
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 71274
+      },
+      "B": {
+        "calls": 1,
+        "costUsd": 0.0873,
+        "devFiles": [
+          "src/NzbDrone.Core/Notifications/Discord/Discord.cs",
+          "src/NzbDrone.Core/Notifications/NotificationService.cs",
+          "src/NzbDrone.Core/Notifications/Slack/Slack.cs"
+        ],
+        "edited": [
+          "src/NzbDrone.Core/Notifications/Discord/Discord.cs",
+          "src/NzbDrone.Core/Notifications/NotificationService.cs"
+        ],
+        "filesPrecision": 1.0,
+        "filesRecall": 0.667,
+        "green": true,
+        "judgment": "symptom",
+        "outsideReach": [],
+        "sharedFiles": 2,
+        "skillsRead": [],
+        "stop": "fixed",
+        "testReach": "passed",
+        "tokens": 87367
+      }
+    }
+  }
+}

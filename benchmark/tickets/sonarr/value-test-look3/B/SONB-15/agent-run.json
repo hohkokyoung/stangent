@@ -1,0 +1,218 @@
+{
+  "base": "ed6f9e230515f64e0fabfdca42673fc31a0d0d70",
+  "baseCommit": "ed6f9e230515f64e0fabfdca42673fc31a0d0d70",
+  "branch": "stangent/fix-SONB-15",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-15/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-15/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-15/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-15/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-15/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-15/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point ResolutionSpecificationValidator.ctor"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-15/checks/round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "5 place(s) looked at: 1 fixed, 4 not the same flaw; its edits to `src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs` passed every check again"
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-15/checks/round-1-8-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-15/checks/round-1-9-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-15/checks/round-1-10-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-15/checks/round-1-11-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-15/checks/round-1-12-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-15/checks/round-1-13-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point ResolutionSpecificationValidator.ctor"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-15/checks/round-1-14-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "c0535b81d757ac2e140d4f5bd19dce86cbff87f8",
+    "1a0968edead0fe1feb4825246abd02342910a93d"
+  ],
+  "context": "files",
+  "costUsd": 0.293766,
+  "edited": [
+    "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+    "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-15",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "public int Value { get; set; }",
+          "name": "ResolutionSpecification.Value",
+          "why": "Property is only the data holder; the flaw was in the validator."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "public int Value { get; set; }",
+          "name": "SourceSpecification.Value",
+          "why": "Property is only the data holder; the flaw was in the validator (V6)."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "return (input.EpisodeInfo?.Quality?.Quality?.Resolution ?? (int)Resolution.Unknown) == Value;",
+          "name": "ResolutionSpecification.IsSatisfiedByWithoutNegate",
+          "why": "Matching compares against Resolution.Unknown fallback; no emptiness check, so Unknown matches fine."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "return (input.EpisodeInfo?.Quality?.Quality?.Source ?? (int)QualitySource.Unknown) == (QualitySource)Value;",
+          "name": "SourceSpecification.IsSatisfiedByWithoutNegate",
+          "why": "Matching uses an Unknown fallback and compares directly; no emptiness check."
+        },
+        {
+          "answer": "fixed",
+          "id": "V6",
+          "line": null,
+          "name": "SourceSpecificationValidator.ctor",
+          "why": "Replaced NotEmpty() with an Enum.IsDefined check so QualitySource.Unknown (0) is accepted."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-15/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "RuleFor(c => c.Value).NotEmpty();",
+      "places": [
+        "src/NzbDrone.Core/AutoTagging/Specifications/GenreSpecification.cs:15",
+        "src/NzbDrone.Core/AutoTagging/Specifications/NetworkSpecification.cs:15",
+        "src/NzbDrone.Core/AutoTagging/Specifications/OriginalCountrySpecification.cs:15",
+        "src/NzbDrone.Core/CustomFormats/Specifications/IndexerFlagSpecification.cs:13"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.15206,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0534134,
+      "ended": "success",
+      "inputTokens": 60091,
+      "name": "fixer",
+      "outputTokens": 902,
+      "turns": 4
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0449266,
+      "ended": "success",
+      "inputTokens": 39637,
+      "name": "look",
+      "outputTokens": 1051,
+      "turns": 3
+    },
+    {
+      "call": 2,
+      "costUsd": 0.0433664,
+      "ended": "success",
+      "inputTokens": 27923,
+      "name": "look",
+      "outputTokens": 807,
+      "turns": 2
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-15/worktree"
+}

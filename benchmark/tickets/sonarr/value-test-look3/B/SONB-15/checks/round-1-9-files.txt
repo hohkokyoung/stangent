@@ -1,0 +1,2 @@
+planned  src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs
+planned  src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs

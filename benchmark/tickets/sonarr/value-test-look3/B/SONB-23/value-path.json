@@ -1,0 +1,439 @@
+{
+  "from": [
+    {
+      "data": [
+        "Sonarr.Common|P:NzbDrone.Common.Http.HttpRequestBuilder.BaseUrl",
+        "Sonarr.Core|P:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings.Password"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+    },
+    {
+      "data": [
+        "Sonarr.Common|P:NzbDrone.Common.Http.HttpRequestBuilder.BaseUrl",
+        "Sonarr.Core|P:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings.Password"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs"
+    }
+  ],
+  "manyImplementations": 0,
+  "maxPlaces": 15,
+  "maxSteps": 5,
+  "more": 126,
+  "noArguments": 9,
+  "notWalked": [],
+  "outside": 3,
+  "pastSteps": 1,
+  "places": [
+    {
+      "endLine": 16,
+      "file": "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 16,
+      "name": "HttpRequestBuilder.BaseUrl",
+      "node": "Sonarr.Common|P:NzbDrone.Common.Http.HttpRequestBuilder.BaseUrl",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 50,
+      "file": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentSettings.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 49,
+      "name": "QBittorrentSettings.Password",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings.Password",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 47,
+      "file": "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V3",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 35,
+      "name": "HttpRequestBuilder.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpRequestBuilder.#ctor(System.String)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 95,
+      "file": "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V4",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 78,
+      "name": "HttpRequestBuilder.CreateUri",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpRequestBuilder.CreateUri",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 339,
+      "file": "src/NzbDrone.Core/Download/Clients/Deluge/DelugeProxy.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V5",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/Deluge/DelugeProxy.cs:317`)"
+      ],
+      "line": 306,
+      "name": "DelugeProxy.AuthenticateClient",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.Deluge.DelugeProxy.AuthenticateClient(NzbDrone.Common.Http.JsonRpcRequestBuilder,NzbDrone.Core.Download.Clients.Deluge.DelugeSettings,System.Boolean)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 216,
+      "file": "src/NzbDrone.Core/Download/Clients/NzbVortex/NzbVortexProxy.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V6",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/NzbVortex/NzbVortexProxy.cs:188`)",
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/NzbVortex/NzbVortexProxy.cs:202`)"
+      ],
+      "line": 177,
+      "name": "NzbVortexProxy.AuthenticateClient",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.NzbVortex.NzbVortexProxy.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.NzbVortex.NzbVortexSettings,System.Boolean)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 391,
+      "file": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V7",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs:359`)"
+      ],
+      "line": 335,
+      "name": "QBittorrentProxyV1.AuthenticateClient",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentProxyV1.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings,System.Boolean)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 465,
+      "file": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V8",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs:433`)"
+      ],
+      "line": 404,
+      "name": "QBittorrentProxyV2.AuthenticateClient",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentProxyV2.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings,System.Boolean)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 305,
+      "file": "src/NzbDrone.Core/Download/Clients/Transmission/TransmissionProxy.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V9",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/Transmission/TransmissionProxy.cs:276`)"
+      ],
+      "line": 263,
+      "name": "TransmissionProxy.AuthenticateClient",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.Transmission.TransmissionProxy.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.Transmission.TransmissionSettings,System.Boolean)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 293,
+      "file": "src/NzbDrone.Core/Download/Clients/uTorrent/UTorrentProxy.cs",
+      "from": "V1",
+      "how": "reads `HttpRequestBuilder.BaseUrl`",
+      "id": "V10",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/uTorrent/UTorrentProxy.cs:262`)"
+      ],
+      "line": 245,
+      "name": "UTorrentProxy.AuthenticateClient",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.UTorrent.UTorrentProxy.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.UTorrent.UTorrentSettings,System.Boolean)",
+      "step": 1,
+      "via": "HttpRequestBuilder.BaseUrl"
+    },
+    {
+      "endLine": 289,
+      "file": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs",
+      "from": "V2",
+      "how": "reads `QBittorrentSettings.Password`",
+      "id": "V11",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 281,
+      "name": "QBittorrentProxyV1.BuildRequest",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentProxyV1.BuildRequest(NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings)",
+      "step": 1,
+      "via": "QBittorrentSettings.Password"
+    },
+    {
+      "endLine": 358,
+      "file": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs",
+      "from": "V2",
+      "how": "reads `QBittorrentSettings.Password`",
+      "id": "V12",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 350,
+      "name": "QBittorrentProxyV2.BuildRequest",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentProxyV2.BuildRequest(NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings)",
+      "step": 1,
+      "via": "QBittorrentSettings.Password"
+    },
+    {
+      "endLine": 21,
+      "file": "src/NzbDrone.Common/Http/HttpUri.cs",
+      "from": "V3",
+      "how": "`HttpRequestBuilder.ctor` calls it with the value",
+      "id": "V13",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 16,
+      "name": "HttpUri.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpUri.#ctor(System.String)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 21,
+      "file": "src/NzbDrone.Common/Cloud/SonarrCloudRequestBuilder.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V14",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 13,
+      "name": "SonarrCloudRequestBuilder.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Cloud.SonarrCloudRequestBuilder.#ctor",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 37,
+      "file": "src/NzbDrone.Core/DataAugmentation/Xem/XemProxy.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V15",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 29,
+      "name": "XemProxy.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Xem.XemProxy.#ctor(NzbDrone.Common.Http.IHttpClient,NLog.Logger)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 110,
+      "file": "src/NzbDrone.Core/ImportLists/AniList/AniListImportBase.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V16",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/AniList/AniListImportBase.cs:90`)"
+      ],
+      "line": 73,
+      "name": "AniListImportBase.CheckToken",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.AniList.AniListImportBase`1.CheckToken",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 80,
+      "file": "src/NzbDrone.Core/ImportLists/Custom/CustomImportProxy.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V17",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Custom/CustomImportProxy.cs:76`)"
+      ],
+      "line": 67,
+      "name": "CustomImportProxy.Execute",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Custom.CustomImportProxy.Execute``1(NzbDrone.Core.ImportLists.Custom.CustomSettings)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 122,
+      "file": "src/NzbDrone.Core/ImportLists/Simkl/SimklImportBase.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V18",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Simkl/SimklImportBase.cs:109`)"
+      ],
+      "line": 100,
+      "name": "SimklImportBase.GetLastActivity",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Simkl.SimklImportBase`1.GetLastActivity",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 151,
+      "file": "src/NzbDrone.Core/ImportLists/Simkl/SimklImportBase.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V19",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Simkl/SimklImportBase.cs:138`)"
+      ],
+      "line": 124,
+      "name": "SimklImportBase.GetUserId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Simkl.SimklImportBase`1.GetUserId(System.String)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 184,
+      "file": "src/NzbDrone.Core/ImportLists/Simkl/SimklImportBase.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V20",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Simkl/SimklImportBase.cs:165`)"
+      ],
+      "line": 153,
+      "name": "SimklImportBase.RefreshToken",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Simkl.SimklImportBase`1.RefreshToken",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 117,
+      "file": "src/NzbDrone.Core/ImportLists/Sonarr/SonarrV3Proxy.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V21",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Sonarr/SonarrV3Proxy.cs:107`)"
+      ],
+      "line": 93,
+      "name": "SonarrV3Proxy.Execute",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Sonarr.SonarrV3Proxy.Execute``1(System.String,NzbDrone.Core.ImportLists.Sonarr.SonarrSettings)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 116,
+      "file": "src/NzbDrone.Core/ImportLists/Trakt/TraktImportBase.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V22",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Trakt/TraktImportBase.cs:103`)"
+      ],
+      "line": 88,
+      "name": "TraktImportBase.GetUserName",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Trakt.TraktImportBase`1.GetUserName(System.String)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 149,
+      "file": "src/NzbDrone.Core/ImportLists/Trakt/TraktImportBase.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V23",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/ImportLists/Trakt/TraktImportBase.cs:130`)"
+      ],
+      "line": 118,
+      "name": "TraktImportBase.RefreshToken",
+      "node": "Sonarr.Core|M:NzbDrone.Core.ImportLists.Trakt.TraktImportBase`1.RefreshToken",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 88,
+      "file": "src/NzbDrone.Core/Notifications/Apprise/AppriseProxy.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V24",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Notifications/Apprise/AppriseProxy.cs:81`)"
+      ],
+      "line": 33,
+      "name": "AppriseProxy.SendNotification",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Apprise.AppriseProxy.SendNotification(System.String,System.String,System.String,NzbDrone.Core.Notifications.Apprise.AppriseSettings)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    },
+    {
+      "endLine": 44,
+      "file": "src/NzbDrone.Core/Notifications/Discord/DiscordProxy.cs",
+      "from": "V3",
+      "how": "calls `HttpRequestBuilder.ctor`, and gets what it returns",
+      "id": "V25",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Notifications/Discord/DiscordProxy.cs:37`)"
+      ],
+      "line": 25,
+      "name": "DiscordProxy.SendPayload",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Discord.DiscordProxy.SendPayload(NzbDrone.Core.Notifications.Discord.Payloads.DiscordPayload,NzbDrone.Core.Notifications.Discord.DiscordSettings)",
+      "step": 2,
+      "via": "HttpRequestBuilder.ctor"
+    }
+  ],
+  "state": "built"
+}

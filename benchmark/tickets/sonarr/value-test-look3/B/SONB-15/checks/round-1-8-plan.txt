@@ -1,0 +1,3 @@
+note: the graph was built at 95c42a9, the base is ed6f9e2
+src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs · Sonarr.Core|M:NzbDrone.Core.CustomFormats.ResolutionSpecificationValidator.#ctor
+src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs · Sonarr.Core|M:NzbDrone.Core.CustomFormats.SourceSpecificationValidator.#ctor

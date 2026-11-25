@@ -1,0 +1,26 @@
+diff --git a/src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs b/src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs
+index 1eb90b9532..99cc029ae4 100644
+--- a/src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs
++++ b/src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs
+@@ -9,7 +9,7 @@ public class ResolutionSpecificationValidator : AbstractValidator<ResolutionSpec
+     {
+         public ResolutionSpecificationValidator()
+         {
+-            RuleFor(c => c.Value).NotEmpty();
++            RuleFor(c => c.Value).Must(value => System.Enum.IsDefined(typeof(Resolution), value));
+         }
+     }
+ 
+diff --git a/src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs b/src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs
+index 06c78e1ff3..195860ea62 100644
+--- a/src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs
++++ b/src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs
+@@ -9,7 +9,7 @@ public class SourceSpecificationValidator : AbstractValidator<SourceSpecificatio
+     {
+         public SourceSpecificationValidator()
+         {
+-            RuleFor(c => c.Value).NotEmpty();
++            RuleFor(c => c.Value).Must(value => System.Enum.IsDefined(typeof(QualitySource), value));
+         }
+     }
+ 

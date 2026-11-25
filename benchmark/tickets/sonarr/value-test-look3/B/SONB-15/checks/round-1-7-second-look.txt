@@ -1,0 +1,7 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `ResolutionSpecification.Value`: not-same: Property is only the data holder; the flaw was in the validator. (`public int Value { get; set; }`)
+- V2 `SourceSpecification.Value`: not-same: Property is only the data holder; the flaw was in the validator (V6). (`public int Value { get; set; }`)
+- V3 `ResolutionSpecification.IsSatisfiedByWithoutNegate`: not-same: Matching compares against Resolution.Unknown fallback; no emptiness check, so Unknown matches fine. (`return (input.EpisodeInfo?.Quality?.Quality?.Resolution ?? (int)Resolution.Unknown) == Value;`)
+- V5 `SourceSpecification.IsSatisfiedByWithoutNegate`: not-same: Matching uses an Unknown fallback and compares directly; no emptiness check. (`return (input.EpisodeInfo?.Quality?.Quality?.Source ?? (int)QualitySource.Unknown) == (QualitySource)Value;`)
+- V6 `SourceSpecificationValidator.ctor`: fixed: Replaced NotEmpty() with an Enum.IsDefined check so QualitySource.Unknown (0) is accepted.

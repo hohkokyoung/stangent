@@ -1,0 +1,10 @@
+{
+  "why": {
+    "A SONB-15": "symptom: Fixes only Resolution; SourceSpecification keeps the same NotEmpty flaw rejecting the zero/Unknown value, which the developer also fixed.",
+    "A SONB-23": "clean: Including the username in the QBittorrent V2 auth key addresses the cache-key cause of reusing the cookie after credentials change.",
+    "A SONB-24": "symptom: Only skips building the message in Handle when episodes are empty, leaving GetMessage and the Discord/Slack GetTitle helpers still failing on empty episode lists.",
+    "B SONB-15": "clean: Replaces NotEmpty with an enum-defined check in both Resolution and Source validators, matching the developer's fix.",
+    "B SONB-23": "clean: Adds the username to the auth cache key in every client that keyed on password only, fixing the stale-cookie reuse at its cause.",
+    "B SONB-24": "symptom: Fixes Discord and the caller but leaves Slack GetTitle crashing on empty episodes (and null series), which the developer also fixed."
+  }
+}

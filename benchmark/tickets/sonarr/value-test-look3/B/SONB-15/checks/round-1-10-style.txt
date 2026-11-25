@@ -1,0 +1,2 @@
+clean      src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs  dotnet-format
+clean      src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs  dotnet-format

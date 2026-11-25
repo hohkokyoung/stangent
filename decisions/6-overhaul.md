@@ -1193,3 +1193,24 @@ ticket as the fixer's own input does (a bug's parts, the summary, the descriptio
 turns green (a bug's proof test; a feature slice's tests); its instructions say a change's `why` is `test` with a name
 listed there or `ticket` with words copied word for word, and that the key alone is refused. No contract changes.
 **Cost:** free; the three bugs re-run (~$0.75, within the owner's $3).
+
+## D466 · D465 measured: the bar passed, 2 of 3 clean; the second look keeps SONB-15's second fix
+
+**Date:** 2026-11-25. **Who:** measured (owner: "ok", within the $3). **Build:** `c19ec83`. **Cost:** $0.94 in 9 AI calls,
+plus a blind Sonnet judge (~80K tokens). Bugs in `benchmark/tickets/sonarr/value-test-look3/` (`value_test.sh --test
+value-look3`); S3 not run again (D464: its writer chose another design; no developer at approval to steer it).
+
+**Result (bar, set before the run: B ≥ 2 of 3 clean and green): passed, B 2 of 3, A 1 of 3** (A: D435's own runs of the
+same bugs, judged blind beside B's). Tokens 161% of A's ($0.23 against $0.17 for the three).
+- **SONB-15: clean for the first time in six runs** (D345 ×2, D435 ×2, D460, D462–D464): the second look fixed
+  `SourceSpecification`'s validator the way the first fix did `ResolutionSpecification`'s, as the developers did, and the
+  edit passed every check again.
+- **SONB-23: clean,** as in D460–D464; the look fixed two more clients (Transmission, uTorrent) with the same flaw.
+- **SONB-24: still partial.** The look fixed Discord's `GetTitle`, one of the developers' two second places; Slack's,
+  the other, wasn't on the value path's first 25 places, and the look said nothing about it.
+
+**What it shows:** for bugs whose second place is on the value path, the second look after green finds and fixes it,
+once its changes can cite a reason code accepts. D459–D465 stay as built. Not shown: features (S3 stopped before its
+build in D462 and D464, at the writer), bugs beyond these three, and whether the extra tokens pay on bugs with no second
+place. **Next, the owner's call:** a wider run (the other nine D345 bugs, to check the look doesn't harm clean fixes;
+~$1.50), S3 with a developer at approval, or stop here.

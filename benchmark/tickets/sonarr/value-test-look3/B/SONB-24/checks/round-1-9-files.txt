@@ -1,0 +1,2 @@
+planned  src/NzbDrone.Core/Notifications/Discord/Discord.cs
+planned  src/NzbDrone.Core/Notifications/NotificationService.cs

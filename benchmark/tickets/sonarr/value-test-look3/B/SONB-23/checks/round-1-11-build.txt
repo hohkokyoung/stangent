@@ -1,0 +1,22 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Sonarr.Common -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_output/net8.0/Sonarr.Common.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  Sonarr.Core -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_output/net8.0/Sonarr.Core.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  Sonarr.SignalR -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_output/net8.0/Sonarr.SignalR.dll
+  Sonarr.Test.Common -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_tests/net8.0/Sonarr.Test.Common.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  Sonarr.Http -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_output/net8.0/Sonarr.Http.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  Sonarr.Api.V3 -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_output/net8.0/Sonarr.Api.V3.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  Sonarr.Api.Test -> /Users/hohkokyoung/stangent-bench/sonarr-skills/.stangent/fix/SONB-23/worktree/_tests/net8.0/Sonarr.Api.Test.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.03

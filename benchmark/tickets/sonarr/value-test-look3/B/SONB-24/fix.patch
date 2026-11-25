@@ -1,0 +1,29 @@
+diff --git a/src/NzbDrone.Core/Notifications/Discord/Discord.cs b/src/NzbDrone.Core/Notifications/Discord/Discord.cs
+index 237ed56bcf..5f21255d1c 100644
+--- a/src/NzbDrone.Core/Notifications/Discord/Discord.cs
++++ b/src/NzbDrone.Core/Notifications/Discord/Discord.cs
+@@ -715,6 +715,11 @@ private string GetTitle(Series series, List<Episode> episodes)
+                 return null;
+             }
+ 
++            if (!episodes.Any())
++            {
++                return series.Title;
++            }
++
+             if (series.SeriesType == SeriesTypes.Daily)
+             {
+                 var episode = episodes.First();
+diff --git a/src/NzbDrone.Core/Notifications/NotificationService.cs b/src/NzbDrone.Core/Notifications/NotificationService.cs
+index 94741adc8d..f7de7a2943 100644
+--- a/src/NzbDrone.Core/Notifications/NotificationService.cs
++++ b/src/NzbDrone.Core/Notifications/NotificationService.cs
+@@ -342,7 +342,7 @@ public void Handle(ManualInteractionRequiredEvent message)
+             var series = message.Episode?.Series;
+             var mess = "";
+ 
+-            if (series != null)
++            if (series != null && message.Episode.Episodes.Any())
+             {
+                 mess = GetMessage(series, message.Episode.Episodes, message.Episode.ParsedEpisodeInfo.Quality);
+             }

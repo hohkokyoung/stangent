@@ -1,0 +1,2 @@
+clean      src/NzbDrone.Core/Notifications/Discord/Discord.cs  dotnet-format
+clean      src/NzbDrone.Core/Notifications/NotificationService.cs  dotnet-format
