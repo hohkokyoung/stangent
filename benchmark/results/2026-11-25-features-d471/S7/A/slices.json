@@ -1,0 +1,60 @@
+{
+  "key": "FEAT-7",
+  "places": [
+    {
+      "id": "V1",
+      "name": "PathExtensions.WindowsPathWithDriveRegex",
+      "reach": "reaches",
+      "test": 1
+    },
+    {
+      "id": "V2",
+      "name": "OsInfo.IsNotWindows",
+      "reach": "reaches",
+      "test": 2
+    },
+    {
+      "id": "V12",
+      "name": "OsPath.IsValid",
+      "reach": "reaches",
+      "test": 6
+    },
+    {
+      "id": "V13",
+      "name": "PathExtensions.IsPathValid",
+      "reach": "reaches",
+      "test": 3
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "files": [
+        "src/NzbDrone.Common/Disk/OsPath.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/IOsVersionAdapter.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsVersionModel.cs",
+        "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+        "src/NzbDrone.Core/Validation/Paths/PathValidator.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "testsHash": "e643e0b836ad5c66f009ff69a0070a37fcbc093bdc688b89b56a05f47eedd4f8",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

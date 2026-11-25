@@ -1373,3 +1373,28 @@ module. The code was changed, not the test: `TicketDrafts.SaveCodeDraft` builds 
 built, and a questions draft that replaces a posted one now moves its state to unposted, as an AI draft made again does.
 
 **Cost:** none paid. The re-run of the thin-ticket features (S7, K1, S3, S2) is about $2–3, asked first.
+
+## D473 · D471 measured on the four thin tickets: only S2 asked; the Jira path worked end to end and lost later at the writer's checks
+
+**Date:** 2026-11-25. **Who:** measured (owner: "Yes, run them"). **Build:** `edac88c` (product `afbdcc0`, harness
+`edac88c`). **Run** (`benchmark/results/2026-11-25-features-d471/`, arm A, `--only S7,K1,S3,S2`, the four checkouts put
+back to sealed first, the D470 run's leftovers in `~/stangent-bench/features-prev-2026-11-25-d471/`, branches
+`bench-pre-d471/…`): $2.49 of a $4 cap, 28 AI calls; the simulated answerer $0.06.
+
+**Right by the developers' hidden tests: K1** (as in D456). **S7** green on tests that don't match the key (the key calls
+names the ticket never gives, D449 (5)). **S2 and S3** never reached the fixer: both lost at the test writer's code checks
+on its retry (S3: a test that already passes on today's code, the bracketed IPv6 case; S2: after the approver stand-in
+asked for two more tests, the rewrite failed D454's two-tests-per-criterion count). Unbiased 1 of the 4; with simulated
+answers also 1 (S2, the one biased feature, wasn't right).
+
+**What D471 did:** only **S2's** writer asked (2 questions). The path ran as built: the questions comment was written by
+code and "posted" into the run's copy of the ticket, the answerer replied with two `Answer N:` lines (after one retry), the
+pull read them as `answered`, the writer wrote its tests from them with no hint, and `answeredIn` stayed through the
+approver's change round. The answer named the developers' design (a new `MediaInfoModel.Title`, filled from ffprobe's
+title tag), as D471 (3) allows: biased, and counted apart. **S7, a one-line commit title, didn't ask**: its writer wrote
+six tests from its own guess, so the Jira path never ran where the ticket is thinnest.
+
+**What it shows:** the answer-from-Jira path works mechanically; on this run it changed no result, because (a) the writer
+asks on only one of the four thin tickets, and (b) two features are lost at the writer's own checks before the fixer, for
+reasons D471 doesn't touch. **Not shown:** whether answers from Jira make a thin ticket right; the one feature that used them
+was lost after them. Across runs the count stays 7 of 10 (D469), this run adding none.

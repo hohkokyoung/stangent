@@ -1,0 +1,7 @@
+14:47:55	S2: not approved: no arm runs
+14:50:37	S3: the test writer's tests were refused by code: no arm runs
+14:55:07	S7 (FEAT-7) arm A
+14:57:22	S7 A: fixed
+15:01:10	K1 (FEAT-9) arm A
+15:03:02	K1 A: fixed
+exit 0

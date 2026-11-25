@@ -1,0 +1,10 @@
+{
+  "simulated": true,
+  "biased": "the answerer saw the developers' commit (message and code change, never their tests): biased toward the key (D471)",
+  "answers": 2,
+  "pulled": "answered",
+  "commit": "599ad86657bbb8125c4354000cfc94331041f984",
+  "costUsd": 0.055305999999999994,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium"
+}

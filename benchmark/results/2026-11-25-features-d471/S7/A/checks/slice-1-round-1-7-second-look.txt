@@ -1,0 +1,1 @@
+places[16] (V18): `not-same` needs `line`, one line of `RootFolderService.AllWithUnmappedFolders`'s code (`src/NzbDrone.Core/RootFolders/RootFolderService.cs` lines 66–90) copied word for word, that shows it doesn't have the flaw

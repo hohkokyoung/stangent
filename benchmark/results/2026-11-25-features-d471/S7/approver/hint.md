@@ -1,0 +1,5 @@
+The developer asked for these changes to the acceptance tests:
+- Test 3 (`NzbDrone.Api.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_posix_and_windows_paths_together_on_any_os`): Drop the '/mnt/tv' case, since POSIX paths already pass and the case can't fail today. Keep only a case that shows a Windows path and a POSIX path are both accepted on the same OS. That is already covered by tests 1 and 2, so either merge this test into them or remove it.
+- No test shows this yet: A test that invalid paths are still rejected on any OS, e.g. relative paths, empty strings, or paths with invalid characters. 'Improve validation' shouldn't mean 'accept everything'.
+- No test shows this yet: A test that RemotePathMapping validation (the API's LocalPath/RemotePath validators) accepts a Windows path on a non-Windows host. That is where the cross-OS use case happens, and the 'not needed' answers for V5 and V6 rely on unit coverage that doesn't check the validators themselves.
+- No test shows this yet: A test at the RootFolderService.AllWithUnmappedFolders level is probably not needed, since that deals with local paths.

@@ -1,0 +1,16 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V2 `Parser.ParseVolume`: not-same: ParseVolume just iterates MangaVolumeRegex, which now contains the Chinese patterns; no change needed in the loop. (`foreach (var regex in MangaVolumeRegex)`)
+- V3 `Parser.FormatValue`: not-same: FormatValue works on digit strings captured by the regex; language-agnostic. (`private static string FormatValue(string value, bool hasPart)`)
+- V4 `DefaultParser.Parse`: not-same: Parse only delegates to ParseVolume/ParseChapter, which already handle Chinese. (`Volumes = type == LibraryType.Manga ? Parser.ParseVolume(fileName) : Parser.ParseComicVolume(fileName),`)
+- V5 `DefaultParser.ParseFromFallbackFolders`: not-same: Fallback folder parsing delegates to the same fixed ParseVolume/ParseChapter. (`var parsedVolume = type is LibraryType.Manga ? Parser.ParseVolume(folder) : Parser.ParseComicVolume(folder);`)
+- V6 `ParseScannedFiles.ProcessFile`: not-same: ProcessFile only calls ParseVolume for the epub check; regex handling is in the Parser. (`if (Parser.Parser.IsEpub(path) && Parser.Parser.ParseVolume(info.Series) != Parser.Parser.DefaultVolume) // Shouldn't this be info.Volume != DefaultVolume?`)
+- V7 `Parser.AddChapterPart`: not-same: AddChapterPart only appends .5 to a value; no pattern matching. (`private static string AddChapterPart(string value)`)
+- V8 `Parser.RemoveLeadingZeroes`: not-same: RemoveLeadingZeroes operates on the numeric string, unrelated to the language. (`public static string RemoveLeadingZeroes(string title)`)
+- V9 `Parser.CleanTitle`: not-same: CleanTitle cleans the series string already extracted; not affected by the volume/chapter patterns. (`public static string CleanTitle(string title, bool isComic = false)`)
+- V10 `Parser.HasSpecialMarker`: not-same: Special marker detection is unrelated to Chinese volume/chapter markers. (`public static bool HasSpecialMarker(string filePath)`)
+- V11 `Parser.IsCoverImage`: not-same: Cover image check is filename-based and unrelated. (`public static bool IsCoverImage(string filename)`)
+- V12 `Parser.IsEpub`: not-same: Extension check only, unrelated. (`public static bool IsEpub(string filePath)`)
+- V13 `Parser.IsImage`: not-same: Extension check only, unrelated. (`public static bool IsImage(string filePath)`)
+- V14 `Parser.IsPdf`: not-same: Extension check only, unrelated. (`public static bool IsPdf(string filePath)`)
+- V15 `Parser.ParseChapter`: not-same: ParseChapter iterates MangaChapterRegex, to which I already added the Chinese chapter pattern. (`foreach (var regex in MangaChapterRegex)`)

@@ -1,0 +1,403 @@
+{
+  "answeredIn": {
+    "authors": [
+      "Developer stand-in (benchmark, D471: knows the developers' commit, biased toward the key)"
+    ],
+    "comments": [
+      "bench-a1"
+    ],
+    "from": "jira"
+  },
+  "approvedBy": null,
+  "approvedOn": null,
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "04bf69e8c4e98d67c1170d4660b29b070f59fcaa",
+  "inputs": "ab51ccbf0c221eda3ce9cec12530dd9acef616fb45f05bc7f38c0b0db9156fde",
+  "key": "FEAT-2",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/Model/LocalEpisode.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 28,
+      "name": "LocalEpisode.MediaInfo",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Parser.Model.LocalEpisode.MediaInfo",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "leaves": [],
+      "line": 61,
+      "name": "QualityParser.AnimeBlurayRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.AnimeBlurayRegex",
+      "notNeeded": "Anime regex internals of QualityParser; the ticket only needs the shared parser's result."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "leaves": [],
+      "line": 62,
+      "name": "QualityParser.AnimeWebDlRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.AnimeWebDlRegex",
+      "notNeeded": "Anime regex internals of QualityParser; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V4",
+      "leaves": [],
+      "line": 56,
+      "name": "QualityParser.CodecRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.CodecRegex",
+      "notNeeded": "Codec regex internals; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V5",
+      "leaves": [],
+      "line": 64,
+      "name": "QualityParser.HighDefPdtvRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.HighDefPdtvRegex",
+      "notNeeded": "HDTV regex internals; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V6",
+      "leaves": [],
+      "line": 15,
+      "name": "QualityParser.Logger",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.Logger",
+      "notNeeded": "Logger field only."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V7",
+      "leaves": [],
+      "line": 35,
+      "name": "QualityParser.MPEG2Regex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.MPEG2Regex",
+      "notNeeded": "MPEG2 regex internals; not changed."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V8",
+      "leaves": [],
+      "line": 32,
+      "name": "QualityParser.RawHDRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.RawHDRegex",
+      "notNeeded": "RawHD regex internals; not changed."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V9",
+      "leaves": [],
+      "line": 66,
+      "name": "QualityParser.RemuxRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.RemuxRegex",
+      "notNeeded": "Remux regex internals; not changed."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V10",
+      "leaves": [],
+      "line": 17,
+      "name": "QualityParser.SourceRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.QualityParser.SourceRegex",
+      "notNeeded": "Existing parser regex reused as-is by the feature; not changed, and not reached by the tests on today's code, which fail before calling the parser."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/Quality.cs",
+      "how": "the data the starting point holds",
+      "id": "V11",
+      "leaves": [],
+      "line": 84,
+      "name": "Quality.Bluray1080p",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.Quality.Bluray1080p",
+      "notNeeded": "Quality definition constant; the feature only yields a source."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/Quality.cs",
+      "how": "the data the starting point holds",
+      "id": "V12",
+      "leaves": [],
+      "line": 118,
+      "name": "Quality.Bluray1080pRemux",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.Quality.Bluray1080pRemux",
+      "notNeeded": "Quality definition constant; unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/Quality.cs",
+      "how": "the data the starting point holds",
+      "id": "V13",
+      "leaves": [],
+      "line": 117,
+      "name": "Quality.Bluray2160p",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.Quality.Bluray2160p",
+      "notNeeded": "Quality definition constant; unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/Quality.cs",
+      "how": "the data the starting point holds",
+      "id": "V14",
+      "leaves": [],
+      "line": 119,
+      "name": "Quality.Bluray2160pRemux",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.Quality.Bluray2160pRemux",
+      "notNeeded": "Quality definition constant; unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/Quality.cs",
+      "how": "the data the starting point holds",
+      "id": "V15",
+      "leaves": [],
+      "line": 95,
+      "name": "Quality.Bluray480p",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.Quality.Bluray480p",
+      "notNeeded": "Quality definition constant; unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Add`)",
+      "id": "V16",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 42,
+      "name": "MediaFileService.Add",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Add(NzbDrone.Core.MediaFiles.EpisodeFile)",
+      "notNeeded": "Persists the episode file; the title is JSON-ignored and not stored."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Delete`)",
+      "id": "V17",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 59,
+      "name": "MediaFileService.Delete",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Delete(NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Core.MediaFiles.DeleteMediaFileReason)",
+      "notNeeded": "Deletes the episode file; unrelated to the title tag."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V18",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 125,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "Download history handler; unrelated to source detection."
+    },
+    {
+      "file": "src/NzbDrone.Core/History/HistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V19",
+      "leaves": [
+        "saves to the table `History`"
+      ],
+      "line": 188,
+      "name": "HistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.History.HistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "History handler; unrelated to source detection."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`ManualImportService.GetMediaFiles` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V20",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 57,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Int32)",
+      "notNeeded": "Series lookup; unrelated."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`ManualImportService.ReprocessItem` calls it with the value (through `IEpisodeService.GetEpisodes`)",
+      "id": "V21",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 63,
+      "name": "EpisodeService.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.GetEpisodes(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Episode lookup; unrelated."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/Discord/DiscordProxy.cs",
+      "how": "`Discord.OnDownload` calls it with the value (through `IDiscordProxy.SendPayload`)",
+      "id": "V22",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Notifications/Discord/DiscordProxy.cs:37`)"
+      ],
+      "line": 25,
+      "name": "DiscordProxy.SendPayload",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Discord.DiscordProxy.SendPayload(NzbDrone.Core.Notifications.Discord.Payloads.DiscordPayload,NzbDrone.Core.Notifications.Discord.DiscordSettings)",
+      "notNeeded": "Discord notification sending; unrelated."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileRepository.cs",
+      "how": "`MediaFileService.GetFilesWithRelativePath` calls it with the value (through `IMediaFileRepository.GetFilesWithRelativePath`)",
+      "id": "V23",
+      "leaves": [
+        "reads the table `EpisodeFiles` (the value may be in the query)"
+      ],
+      "line": 39,
+      "name": "MediaFileRepository.GetFilesWithRelativePath",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileRepository.GetFilesWithRelativePath(System.Int32,System.String)",
+      "notNeeded": "File path query; unrelated."
+    },
+    {
+      "file": "src/NzbDrone.Core/Profiles/Qualities/QualityProfileService.cs",
+      "how": "`QualityProfileService.AddDefaultProfile` calls it with the value",
+      "id": "V24",
+      "leaves": [
+        "saves to the table `QualityProfiles`"
+      ],
+      "line": 50,
+      "name": "QualityProfileService.Add",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Profiles.Qualities.QualityProfileService.Add(NzbDrone.Core.Profiles.Qualities.QualityProfile)",
+      "notNeeded": "Quality profile add; unrelated."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryRepository.cs",
+      "how": "`DownloadHistoryService.GetLatestGrab` calls it with the value (through `IDownloadHistoryRepository.FindByDownloadId`)",
+      "id": "V25",
+      "leaves": [
+        "reads the table `DownloadHistory` (the value may be in the query)"
+      ],
+      "line": 21,
+      "name": "DownloadHistoryRepository.FindByDownloadId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryRepository.FindByDownloadId(System.String)",
+      "notNeeded": "Download history query; unrelated."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "written",
+  "tests": [
+    {
+      "assertion": {
+        "line": 38,
+        "text": "result.Source.Should().Be(QualitySource.Web);"
+      },
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "hash": "f2e3fb7b738f727572be12475442c14806f2385718a181dd611f0752dc0ac477",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoTitleFixture.cs",
+          "line": 38,
+          "message": "Expected result.Source to be Web, but found Unknown.",
+          "ms": 4146,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Source to be Web, but found Unknown.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoTitleFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoTitleFixture.should_detect_web_source_from_title_tag_and_keep_resolution_from_dimensions",
+      "why": "One class (AugmentQualityFromMediaInfo) decides the source from the title tag, so a unit test shows it."
+    },
+    {
+      "assertion": {
+        "line": 49,
+        "text": "result.Source.Should().Be(QualitySource.Bluray);"
+      },
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "hash": "f2e3fb7b738f727572be12475442c14806f2385718a181dd611f0752dc0ac477",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoTitleFixture.cs",
+          "line": 49,
+          "message": "Expected result.Source to be Bluray, but found Unknown.",
+          "ms": 3343,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Source to be Bluray, but found Unknown.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoTitleFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoTitleFixture.should_detect_bluray_source_from_title_tag_with_surrounding_whitespace",
+      "why": "Same rule on a different source and a padded title, decided by the same class."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 102989,
+    "cacheWriteTokens": 32226,
+    "calls": 2,
+    "costUsd": 0.218376,
+    "inputTokens": 12,
+    "model": "claude-sonnet-5-5",
+    "ms": 40542,
+    "outputTokens": 6885,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

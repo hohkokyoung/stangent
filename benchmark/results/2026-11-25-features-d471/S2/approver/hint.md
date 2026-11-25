@@ -1,0 +1,3 @@
+The developer asked for these changes to the acceptance tests:
+- No test shows this yet: A test that a title with no recognizable source (or a null or blank title) keeps today's result: source Unknown, default confidence, and resolution from the dimensions. The ticket says resolution-only detection must still work when nothing marks the source.
+- No test shows this yet: A test that the video file reader (ffprobe output parsing) fills MediaInfoModel.Title from the file's format title tag (the 'Movie name' tag). Without it the feature does nothing for real files, because the tests only set Title by hand.

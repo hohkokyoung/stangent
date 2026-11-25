@@ -1,0 +1,555 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj": []
+  },
+  "commit": "dcdb129ff69165fcbf889d2663940d2fdb52c67b",
+  "inputs": "2a642975a1795dd37a79593852996dc019d3cd1d5189f0b8ef2ad04324236ef9",
+  "key": "FEAT-7",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 148,
+      "name": "PathExtensions.WindowsPathWithDriveRegex",
+      "node": "Sonarr.Common|F:NzbDrone.Common.Extensions.PathExtensions.WindowsPathWithDriveRegex",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "leaves": [],
+      "line": 14,
+      "name": "OsInfo.IsNotWindows",
+      "node": "Sonarr.Common|P:NzbDrone.Common.EnvironmentInfo.OsInfo.IsNotWindows",
+      "test": 2
+    },
+    {
+      "file": "src/Sonarr.Api.V3/RemotePathMappings/RemotePathMappingController.cs",
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "leaves": [],
+      "line": 15,
+      "name": "RemotePathMappingController._remotePathMappingService",
+      "node": "Sonarr.Api.V3|F:Sonarr.Api.V3.RemotePathMappings.RemotePathMappingController._remotePathMappingService",
+      "notNeeded": "Only holds the service injected into the controller; the validation rules are covered by the validator tests."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/RemotePathMappings/RemotePathMappingResource.cs",
+      "how": "the data the starting point holds",
+      "id": "V4",
+      "leaves": [],
+      "line": 10,
+      "name": "RemotePathMappingResource.Host",
+      "node": "Sonarr.Api.V3|P:Sonarr.Api.V3.RemotePathMappings.RemotePathMappingResource.Host",
+      "notNeeded": "Host is only checked for not empty, which does not change."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/RemotePathMappings/RemotePathMappingResource.cs",
+      "how": "the data the starting point holds",
+      "id": "V5",
+      "leaves": [],
+      "line": 12,
+      "name": "RemotePathMappingResource.LocalPath",
+      "node": "Sonarr.Api.V3|P:Sonarr.Api.V3.RemotePathMappings.RemotePathMappingResource.LocalPath",
+      "notNeeded": "The property only carries the value to the IsValidPath validator; the validator rule itself is tested directly by the path_validator tests."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/RemotePathMappings/RemotePathMappingResource.cs",
+      "how": "the data the starting point holds",
+      "id": "V6",
+      "leaves": [],
+      "line": 11,
+      "name": "RemotePathMappingResource.RemotePath",
+      "node": "Sonarr.Api.V3|P:Sonarr.Api.V3.RemotePathMappings.RemotePathMappingResource.RemotePath",
+      "notNeeded": "RemotePath only has a NotEmpty rule, so it already accepts Windows paths on any OS."
+    },
+    {
+      "file": "src/Sonarr.Http/REST/RestController.cs",
+      "how": "the data the starting point holds",
+      "id": "V7",
+      "leaves": [],
+      "line": 28,
+      "name": "RestController.SharedValidator",
+      "node": "Sonarr.Http|P:Sonarr.Http.REST.RestController`1.SharedValidator",
+      "notNeeded": "Only the container for the shared validator; the rules on it are covered by the validator tests."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnsureThat/Param.cs",
+      "how": "the data the starting point holds",
+      "id": "V8",
+      "leaves": [],
+      "line": 7,
+      "name": "Param.Name",
+      "node": "Sonarr.Common|F:NzbDrone.Common.EnsureThat.Param.Name",
+      "notNeeded": "Name of the EnsureThat parameter, not involved in path validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnsureThat/Param.cs",
+      "how": "the data the starting point holds",
+      "id": "V9",
+      "leaves": [],
+      "line": 17,
+      "name": "Param.Value",
+      "node": "Sonarr.Common|F:NzbDrone.Common.EnsureThat.Param`1.Value",
+      "notNeeded": "Value holder of the EnsureThat parameter, not involved in the rule change."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnsureThat/Resources/ExceptionMessages.Designer.cs",
+      "how": "the data the starting point holds",
+      "id": "V10",
+      "leaves": [],
+      "line": 183,
+      "name": "ExceptionMessages.EnsureExtensions_IsNotNullOrWhiteSpace",
+      "node": "Sonarr.Common|P:NzbDrone.Common.EnsureThat.Resources.ExceptionMessages.EnsureExtensions_IsNotNullOrWhiteSpace",
+      "notNeeded": "Exception message text, which the ticket does not change."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+      "how": "the data the starting point holds",
+      "id": "V11",
+      "leaves": [],
+      "line": 17,
+      "name": "OsInfo.IsWindows",
+      "node": "Sonarr.Common|P:NzbDrone.Common.EnvironmentInfo.OsInfo.IsWindows",
+      "notNeeded": "OS flag read by IsPathValid; the tests run on the real host OS and cover the rule."
+    },
+    {
+      "file": "src/NzbDrone.Common/Disk/OsPath.cs",
+      "how": "the data the starting point holds",
+      "id": "V12",
+      "leaves": [],
+      "line": 165,
+      "name": "OsPath.IsValid",
+      "node": "Sonarr.Common|P:NzbDrone.Common.Disk.OsPath.IsValid",
+      "test": 6
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "how": "reads `PathExtensions.WindowsPathWithDriveRegex`",
+      "id": "V13",
+      "leaves": [],
+      "line": 150,
+      "name": "PathExtensions.IsPathValid",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.IsPathValid(System.String)",
+      "test": 3
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderFactory.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V14",
+      "leaves": [],
+      "line": 215,
+      "name": "AppFolderFactory.RemovePidFile",
+      "node": "Sonarr.Common|M:NzbDrone.Common.EnvironmentInfo.AppFolderFactory.RemovePidFile",
+      "notNeeded": "Only checks the OS to remove the pid file, not a path to validate."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V15",
+      "leaves": [],
+      "line": 23,
+      "name": "AppFolderInfo.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.EnvironmentInfo.AppFolderInfo.#ctor(NzbDrone.Common.EnvironmentInfo.IStartupContext)",
+      "notNeeded": "Only checks the OS to choose app data folders, unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Update/InstallUpdateService.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V16",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Update/InstallUpdateService.cs:120`)"
+      ],
+      "line": 82,
+      "name": "InstallUpdateService.InstallUpdate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Update.InstallUpdateService.InstallUpdate(NzbDrone.Core.Update.UpdatePackage)",
+      "notNeeded": "Only checks the OS to choose the update install, unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Host/AccessControl/FirewallAdapter.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V17",
+      "leaves": [
+        "❓ reflection: Activator.CreateInstance (`src/NzbDrone.Host/AccessControl/FirewallAdapter.cs:99`)"
+      ],
+      "line": 89,
+      "name": "FirewallAdapter.IsFirewallEnabled",
+      "node": "Sonarr.Host|M:NzbDrone.Host.AccessControl.FirewallAdapter.IsFirewallEnabled",
+      "notNeeded": "Only checks the OS for firewall handling, unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/RootFolders/RootFolderService.cs",
+      "how": "calls `PathExtensions.IsPathValid`, and gets what it returns",
+      "id": "V18",
+      "leaves": [
+        "reads the table `RootFolders` (the value may be in the query)"
+      ],
+      "line": 66,
+      "name": "RootFolderService.AllWithUnmappedFolders",
+      "node": "Sonarr.Core|M:NzbDrone.Core.RootFolders.RootFolderService.AllWithUnmappedFolders",
+      "notNeeded": "Works on local root folders, which the developer said is not needed."
+    },
+    {
+      "file": "src/NzbDrone.Core/RemotePathMappings/RemotePathMappingService.cs",
+      "how": "`RemotePathMappingController.CreateMapping` calls it with the value (through `IRemotePathMappingService.Add`)",
+      "id": "V19",
+      "leaves": [
+        "saves to the table `RemotePathMappings`"
+      ],
+      "line": 51,
+      "name": "RemotePathMappingService.Add",
+      "node": "Sonarr.Core|M:NzbDrone.Core.RemotePathMappings.RemotePathMappingService.Add(NzbDrone.Core.RemotePathMappings.RemotePathMapping)",
+      "notNeeded": "Only saves the mapping after validation; the validation is covered by the validator tests."
+    },
+    {
+      "file": "src/NzbDrone.Core/RemotePathMappings/RemotePathMappingService.cs",
+      "how": "`RemotePathMappingController.DeleteMapping` calls it with the value (through `IRemotePathMappingService.Remove`)",
+      "id": "V20",
+      "leaves": [
+        "saves to the table `RemotePathMappings`"
+      ],
+      "line": 67,
+      "name": "RemotePathMappingService.Remove",
+      "node": "Sonarr.Core|M:NzbDrone.Core.RemotePathMappings.RemotePathMappingService.Remove(System.Int32)",
+      "notNeeded": "Removes by id, so no path is validated."
+    },
+    {
+      "file": "src/NzbDrone.Core/RemotePathMappings/RemotePathMappingService.cs",
+      "how": "`RemotePathMappingController.GetResourceById` calls it with the value (through `IRemotePathMappingService.Get`)",
+      "id": "V21",
+      "leaves": [
+        "reads the table `RemotePathMappings` (the value may be in the query)"
+      ],
+      "line": 74,
+      "name": "RemotePathMappingService.Get",
+      "node": "Sonarr.Core|M:NzbDrone.Core.RemotePathMappings.RemotePathMappingService.Get(System.Int32)",
+      "notNeeded": "Reads by id, so no path is validated."
+    },
+    {
+      "file": "src/NzbDrone.Core/RemotePathMappings/RemotePathMappingService.cs",
+      "how": "`RemotePathMappingController.UpdateMapping` calls it with the value (through `IRemotePathMappingService.Update`)",
+      "id": "V22",
+      "leaves": [
+        "saves to the table `RemotePathMappings`"
+      ],
+      "line": 79,
+      "name": "RemotePathMappingService.Update",
+      "node": "Sonarr.Core|M:NzbDrone.Core.RemotePathMappings.RemotePathMappingService.Update(NzbDrone.Core.RemotePathMappings.RemotePathMapping)",
+      "notNeeded": "Only saves the mapping after validation; the validation is covered by the validator tests."
+    },
+    {
+      "file": "src/NzbDrone.Core/Messaging/Commands/CommandQueueManager.cs",
+      "how": "calls `EnsureObjectExtensions.IsNotNull`, and gets what it returns",
+      "id": "V23",
+      "leaves": [
+        "saves to the table `Commands`"
+      ],
+      "line": 100,
+      "name": "CommandQueueManager.Push",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Messaging.Commands.CommandQueueManager.Push``1(``0,NzbDrone.Core.Messaging.Commands.CommandPriority,NzbDrone.Core.Messaging.Commands.CommandTrigger)",
+      "notNeeded": "Command queue push, unrelated to path validation."
+    },
+    {
+      "file": "src/Sonarr.Http/ClientSchema/SchemaBuilder.cs",
+      "how": "calls `EnsureObjectExtensions.IsNotNull`, and gets what it returns",
+      "id": "V24",
+      "leaves": [
+        "❓ reflection: Activator.CreateInstance (`src/Sonarr.Http/ClientSchema/SchemaBuilder.cs:50`)"
+      ],
+      "line": 44,
+      "name": "SchemaBuilder.ReadFromSchema",
+      "node": "Sonarr.Http|M:Sonarr.Http.ClientSchema.SchemaBuilder.ReadFromSchema(System.Collections.Generic.List{Sonarr.Http.ClientSchema.Field},System.Type,System.Object)",
+      "notNeeded": "Schema reading, unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/Composition/Extensions.cs",
+      "how": "calls `AssemblyLoader.Load`, and gets what it returns",
+      "id": "V25",
+      "leaves": [
+        "❓ reflection: Assembly.GetTypes (`src/NzbDrone.Common/Composition/Extensions.cs:35`)"
+      ],
+      "line": 23,
+      "name": "ServiceCollectionExtensions.AutoAddServices",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Composition.Extensions.ServiceCollectionExtensions.AutoAddServices(DryIoc.IContainer,System.Collections.Generic.List{System.String})",
+      "notNeeded": "Service registration, unrelated to path validation."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 18,
+        "text": "path.IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "ff0ec662d8a85d7f9bab74d20d96a3f1d57fecf2d301f7bf277edca56e8acc31",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+          "line": 18,
+          "message": "Expected path.IsPathValid() to be true, but found False.",
+          "ms": 4117,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected path.IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/Sonarr.Api.V3/Sonarr.Api.V3.csproj"
+        ],
+        "dir": "src/NzbDrone.Api.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Api.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_drive_paths_on_any_os",
+      "why": "IsPathValid is a rule decided by one function."
+    },
+    {
+      "assertion": {
+        "line": 25,
+        "text": "path.IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "ff0ec662d8a85d7f9bab74d20d96a3f1d57fecf2d301f7bf277edca56e8acc31",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+          "line": 25,
+          "message": "Expected path.IsPathValid() to be true, but found False.",
+          "ms": 3399,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected path.IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/Sonarr.Api.V3/Sonarr.Api.V3.csproj"
+        ],
+        "dir": "src/NzbDrone.Api.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Api.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_unc_paths_on_any_os",
+      "why": "UNC form of the same rule, decided by one function."
+    },
+    {
+      "assertion": {
+        "line": 35,
+        "text": "@\"C:\\tv\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "ff0ec662d8a85d7f9bab74d20d96a3f1d57fecf2d301f7bf277edca56e8acc31",
+      "level": "unit",
+      "n": 3,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+          "line": 35,
+          "message": "Expected @\"C:\\tv\".IsPathValid() to be true, but found False.",
+          "ms": 3527,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\tv\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/Sonarr.Api.V3/Sonarr.Api.V3.csproj"
+        ],
+        "dir": "src/NzbDrone.Api.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Api.Test.CrossOsPathValidationFixture.is_path_valid_should_still_reject_invalid_paths_while_accepting_windows_paths",
+      "why": "Rule check that relative, empty and malformed paths stay rejected next to Windows acceptance."
+    },
+    {
+      "assertion": {
+        "line": 46,
+        "text": "validator.Validate(new PathHolder { Path = path }).IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "ff0ec662d8a85d7f9bab74d20d96a3f1d57fecf2d301f7bf277edca56e8acc31",
+      "level": "unit",
+      "n": 4,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+          "line": 46,
+          "message": "Expected validator.Validate(new PathHolder { Path = path }).IsValid to be true, but found False.",
+          "ms": 4037,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected validator.Validate(new PathHolder { Path = path }).IsValid to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/Sonarr.Api.V3/Sonarr.Api.V3.csproj"
+        ],
+        "dir": "src/NzbDrone.Api.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Api.Test.CrossOsPathValidationFixture.path_validator_should_accept_windows_paths_on_any_os",
+      "why": "The API's IsValidPath validator is one class that can be checked directly."
+    },
+    {
+      "assertion": {
+        "line": 56,
+        "text": "validator.Validate(new PathHolder { Path = @\"C:\\tv\" }).IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "ff0ec662d8a85d7f9bab74d20d96a3f1d57fecf2d301f7bf277edca56e8acc31",
+      "level": "unit",
+      "n": 5,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+          "line": 56,
+          "message": "Expected validator.Validate(new PathHolder { Path = @\"C:\\tv\" }).IsValid to be true, but found False.",
+          "ms": 3897,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected validator.Validate(new PathHolder { Path = @\"C:\\tv\" }).IsValid to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/Sonarr.Api.V3/Sonarr.Api.V3.csproj"
+        ],
+        "dir": "src/NzbDrone.Api.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Api.Test.CrossOsPathValidationFixture.path_validator_should_still_reject_invalid_paths_while_accepting_windows_paths",
+      "why": "Validator keeps rejecting invalid paths while accepting Windows ones."
+    },
+    {
+      "assertion": {
+        "line": 64,
+        "text": "new OsPath(path).IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "ff0ec662d8a85d7f9bab74d20d96a3f1d57fecf2d301f7bf277edca56e8acc31",
+      "level": "unit",
+      "n": 6,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+          "line": 64,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 3504,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/Sonarr.Api.V3/Sonarr.Api.V3.csproj"
+        ],
+        "dir": "src/NzbDrone.Api.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Api.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Api.Test.CrossOsPathValidationFixture.ospath_is_valid_should_accept_windows_paths_on_any_os",
+      "why": "OsPath.IsValid is a one-class rule that delegates to IsPathValid."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 123373,
+    "cacheWriteTokens": 31458,
+    "calls": 2,
+    "costUsd": 0.241745,
+    "inputTokens": 14,
+    "model": "claude-sonnet-5-5",
+    "ms": 54654,
+    "outputTokens": 9121,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

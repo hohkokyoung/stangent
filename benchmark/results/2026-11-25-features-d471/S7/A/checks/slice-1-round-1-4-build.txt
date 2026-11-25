@@ -1,0 +1,21 @@
+  Determining projects to restore...
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Common/Sonarr.Common.csproj (in 780 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Core/Sonarr.Core.csproj (in 905 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.SignalR/Sonarr.SignalR.csproj (in 909 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj (in 936 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj (in 994 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/Sonarr.Api.V3/Sonarr.Api.V3.csproj (in 1.19 sec).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/Sonarr.Http/Sonarr.Http.csproj (in 1.21 sec).
+  Sonarr.Common -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Common.dll
+  Sonarr.Core -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Core.dll
+  Sonarr.Test.Common -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_tests/net6.0/Sonarr.Test.Common.dll
+  Sonarr.SignalR -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.SignalR.dll
+  Sonarr.Http -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Http.dll
+  Sonarr.Api.V3 -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Api.V3.dll
+  Sonarr.Api.Test -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_tests/net6.0/Sonarr.Api.Test.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.21

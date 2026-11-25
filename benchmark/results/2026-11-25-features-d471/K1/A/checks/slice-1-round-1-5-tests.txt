@@ -1,0 +1,5 @@
+passed  API.Tests.Parser.ChineseDefaultParserTests.ParseChapter_DiHua (this slice's test)
+passed  API.Tests.Parser.ChineseDefaultParserTests.Parse_ChineseVolume (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_DiVolumeWithJuan (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_JuanPrefix (this slice's test)
+full run of dotnet:API.Tests/API.Tests.csproj: nothing new failing
