@@ -1,0 +1,301 @@
+{
+  "base": "6da13dc4721fbeba81b3bc44377a7f8159947d47",
+  "baseCommit": "6da13dc4721fbeba81b3bc44377a7f8159947d47",
+  "branch": "stangent/fix-SONB-24",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-24/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-24/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-24/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-24/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-24/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-24/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point NotificationService.Handle"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-24/checks/round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "24 place(s) looked at: 0 fixed, 24 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-24/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "6f95f1f81747d163450de5a498043140cd637cd9",
+    "e5eeb872c1abdadaae3d180605a312dac7f8cc88"
+  ],
+  "context": "files",
+  "costUsd": 0.32143,
+  "edited": [
+    "src/NzbDrone.Core/Notifications/NotificationService.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-24",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "public RemoteEpisode Episode { get; private set; }",
+          "name": "ManualInteractionRequiredEvent.Episode",
+          "why": "Plain property holder; the empty-episodes guard belongs at the consumer."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "public RemoteEpisode Episode { get; set; }",
+          "name": "ManualInteractionRequiredMessage.Episode",
+          "why": "Plain property; no logic that reads Episodes."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "public QualityModel Quality { get; set; }",
+          "name": "ManualInteractionRequiredMessage.Quality",
+          "why": "Plain property; no logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "public QualityModel Quality { get; set; }",
+          "name": "ParsedEpisodeInfo.Quality",
+          "why": "Plain property; no logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "public List<Episode> Episodes { get; set; }",
+          "name": "RemoteEpisode.Episodes",
+          "why": "Plain list property; no logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }",
+          "name": "RemoteEpisode.ParsedEpisodeInfo",
+          "why": "Plain property; no logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "Episode = trackedDownload.RemoteEpisode;",
+          "name": "ManualInteractionRequiredEvent.ctor",
+          "why": "Constructor only assigns the remote episode; builds no message."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "var episodes = message.Episode.Episodes;",
+          "name": "Discord.OnManualInteractionRequired",
+          "why": "Only runs after NotificationService built a message; it iterates episodes with no indexing, and empty lists are handled by the title builder, not the GetMessage flaw."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),",
+          "name": "WebhookBase.BuildManualInteractionRequiredPayload",
+          "why": "ConvertAll over an empty list is safe; no first-episode access."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "public async Task<object> DownloadRelease([FromBody] ReleaseResource release)",
+          "name": "ReleaseController.DownloadRelease",
+          "why": "Release download endpoint, not the manual-interaction message builder."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "var releaseInfo = model.RemoteEpisode.Release;",
+          "name": "ReleaseResourceMapper.ToResource",
+          "why": "Maps a decision to a resource; unrelated to the message builder."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "public void Block(RemoteEpisode remoteEpisode, string message, string source)",
+          "name": "BlocklistService.Block",
+          "why": "Builds a blocklist entry; does not build a message from the episodes list."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);",
+          "name": "CustomFormatCalculationService.ParseCustomFormat",
+          "why": "Parses the title from the blocklist; no episode list."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "var parsed = Parser.Parser.ParseTitle(history.SourceTitle);",
+          "name": "CustomFormatCalculationService.ParseCustomFormat",
+          "why": "Parses the title from history; no episode list."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "foreach (var episode in message.Episode.Episodes)",
+          "name": "HistoryService.Handle",
+          "why": "Iterates the episodes with foreach, which is safe when empty."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "foreach (var seriesDecisions in decisions.GroupBy(v => v.Item1.RemoteEpisode.Series.Id))",
+          "name": "PendingReleaseService.AddMany",
+          "why": "Groups decisions by series; no message built from the episodes list."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "var url = remoteEpisode.Release.DownloadUrl;",
+          "name": "Pneumatic.Download",
+          "why": "Uses the release URL, not the episodes list."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "private void Insert(DownloadDecision decision, PendingReleaseReason reason)",
+          "name": "PendingReleaseService.Insert",
+          "why": "Inserts a pending release; no message building."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "foreach (var episodeId in message.EpisodeIds)",
+          "name": "HistoryService.Handle",
+          "why": "Iterates episode ids, which is safe when empty."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "var historyToAdd = new List<EpisodeHistory>();",
+          "name": "HistoryService.Handle",
+          "why": "Builds a list of history entries; no message built from the episodes."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "public void SendPayload(DiscordPayload payload, DiscordSettings settings)",
+          "name": "DiscordProxy.SendPayload",
+          "why": "Sends an already-built payload over HTTP; does not read the episodes."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "return _episodeRepository.Get(id);",
+          "name": "EpisodeService.GetEpisode",
+          "why": "Plain repository lookup by id."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "return _episodeRepository.Get(ids).ToList();",
+          "name": "EpisodeService.GetEpisodes",
+          "why": "Plain repository lookup by ids."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "return _seriesRepository.Get(seriesId);",
+          "name": "SeriesService.GetSeries",
+          "why": "Plain repository lookup by id."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-24/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "if (series != null)",
+      "places": [
+        "src/NzbDrone.Core/Notifications/Gotify/Gotify.cs:144",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:184",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:437",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:458",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:475",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:492"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.164571,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.07779259999999999,
+      "ended": "success",
+      "inputTokens": 63873,
+      "name": "fixer",
+      "outputTokens": 727,
+      "turns": 3
+    },
+    {
+      "call": 1,
+      "costUsd": 0.079066,
+      "ended": "success",
+      "inputTokens": 44890,
+      "name": "look",
+      "outputTokens": 3134,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-24/worktree"
+}

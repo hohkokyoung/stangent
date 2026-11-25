@@ -1,0 +1,3 @@
+The developer asked for these changes to the acceptance tests:
+- Test 4 (`NzbDrone.Core.Test.NotificationTests.MediaBrowserSettingsFixture.should_bracket_unbracketed_ipv6_in_address`): Don't pin the exact Address string. Drop this test, or assert only that the Address for an IPv6 host is a usable URL, for example that it parses as a URI with the host and port. Don't require a specific bracketed format with the :8096 port.
+- No test shows this yet: A bracketed loopback form such as [::1] is untested, but this is minor. Nothing shows that other host types (hostnames, IPv4) still validate, or that clearly invalid hosts are still rejected.

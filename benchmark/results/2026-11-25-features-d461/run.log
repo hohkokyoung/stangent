@@ -1,0 +1,20 @@
+06:29:56	S3 (FEAT-3): prepared
+estimate: at least 0 AI calls, about $0 (4 earlier `ticket check` calls in this repo, average $0.0519)
+usage: allowed_warning, five_hour window 91% used, resets 2026-11-25T07:20:00Z
+recorded	FEAT-3	points
+built	FEAT-3	bundle
+spent: 1 AI calls, $0.06 of $1
+estimate: at least 1 AI calls, about $0.07 (8 earlier `feature tests-check` calls in this repo, average $0.0744)
+stopped	FEAT-3	cap_reached	tests
+06:30:20	stopped (255) at S3 tests: see run.log
+estimate: at least 1 AI calls, about $0.07 (8 earlier `feature tests-check` calls in this repo, average $0.0744)
+usage: allowed_warning, five_hour window 93% used, resets 2026-11-25T07:20:00Z
+usage: allowed_warning, five_hour window 93% used, resets 2026-11-25T07:20:00Z
+recorded	FEAT-3	tests
+spent: 3 AI calls, $0.30 of $1.6
+estimate: at least 1 AI calls, about $0.08 (10 earlier `feature tests-check` calls in this repo, average $0.0834)
+usage: allowed_warning, five_hour window 94% used, resets 2026-11-25T07:20:00Z
+spent: 5 AI calls, $0.43 of $1.6
+approved	FEAT-3	3 kept, 1 changed, 1 missing, written again once
+spent: 5 AI calls, $0.43 of $1.6
+06:33:41	S3: feature slices failed

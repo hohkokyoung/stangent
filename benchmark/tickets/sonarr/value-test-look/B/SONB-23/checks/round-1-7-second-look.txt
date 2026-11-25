@@ -1,0 +1,1 @@
+places[1] (V2): `not-same` needs `line`, one line of `QBittorrentSettings.Password`'s code (`src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentSettings.cs` lines 49–50) copied word for word, that shows it doesn't have the flaw

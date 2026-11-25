@@ -11,7 +11,8 @@
 #   run    paid: each bug once, under --max-cost
 #   score  free: fix_score.py --test value (and --judge-prep / --judge-apply, as the skills gate)
 #
-# usage: value_test.sh <bench clone> <tickets dir> <parent graphs dir> <phase>... [--max-cost USD|none] [--only KEY,...] [--judge-prep] [--judge-apply <marks.json>]
+# usage: value_test.sh <bench clone> <tickets dir> <parent graphs dir> <phase>... [--test value|value-look] [--max-cost USD|none] [--only KEY,...] [--judge-prep] [--judge-apply <marks.json>]
+# --test value-look (D461): the same run on a build with the second look after green, in value-test-look/; the same bar.
 # env:   SKILLS_CLONE (default ~/stangent-bench/<tickets dir name>-skills), STANGENT, PLUGIN_DIR, BENCH_DOTNET
 # out:   <tickets dir>/value-test/B/<KEY>/ agent-run.json, report.md, task-plan.json, checks/, fix.patch, value-path.json,
 #        input.md (the fixer's input); value-test/A/<KEY>/ copied from skills-test/A/<KEY>/; run.log
@@ -20,11 +21,12 @@ set -euo pipefail
 usage() { sed -n 's/^# usage: //p' "$0" >&2; exit 2; }
 [ $# -ge 4 ] || usage
 CLONE="$(cd "$1" && pwd)"; TICKETS="$(cd "$2" && pwd)"; GRAPHS="$(cd "$3" && pwd)"; shift 3
-PHASES=(); ONLY="SONB-15,SONB-23,SONB-24"; SCORE_ARGS=()
+PHASES=(); ONLY="SONB-15,SONB-23,SONB-24"; SCORE_ARGS=(); TEST=value
 while [ $# -gt 0 ]; do
   case "$1" in
     --max-cost) [ $# -ge 2 ] || usage; export STANGENT_MAX_COST="$2"; shift 2 ;;
     --only) [ $# -ge 2 ] || usage; ONLY="$2"; shift 2 ;;
+    --test) [ $# -ge 2 ] || usage; TEST="$2"; shift 2 ;;
     --judge-prep) SCORE_ARGS+=(--judge-prep); shift ;;
     --judge-apply) [ $# -ge 2 ] || usage; SCORE_ARGS+=(--judge-apply "$2"); shift 2 ;;
     -*) usage ;;
@@ -33,7 +35,8 @@ while [ $# -gt 0 ]; do
 done
 [ ${#PHASES[@]} -gt 0 ] || usage
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
-export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$TICKETS/value-test/.ledger}"
+case "$TEST" in value) DIR=value-test ;; value-look) DIR=value-test-look ;; *) usage ;; esac
+export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$TICKETS/$DIR/.ledger}"
 mkdir -p "$STANGENT_COST_DIR"
 export STANGENT="${STANGENT:?set STANGENT to the build under test, e.g. dotnet ~/stangent-bench/stangent-bin-features-d847d3f/stangent.dll}"
 export PLUGIN_DIR="${PLUGIN_DIR:-$HERE/plugin}"
@@ -41,7 +44,7 @@ BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
 SC="${SKILLS_CLONE:-$HOME/stangent-bench/$(basename "$TICKETS")-skills}"
 SDK="$HERE/benchmark/configs/$(basename "$TICKETS").global.json"
-OUT="$TICKETS/value-test"
+OUT="$TICKETS/$DIR"
 mkdir -p "$OUT"
 PINNED="$(jq -r .pinned "$TICKETS/selection.json")"
 st() { $STANGENT "$@"; }
@@ -78,6 +81,8 @@ restore() {
 
 phase_run() {
   [ -n "${STANGENT_MAX_COST:-}" ] || { log "run: this phase is paid: pass --max-cost <dollars> (or none)"; exit 2; }
+  # As run.sh: the ledger outlives a stop, so the cap covers every resume; the stop itself and calls held by a killed run don't.
+  rm -f "$STANGENT_COST_DIR/stopped"; rm -rf "$STANGENT_COST_DIR/held"
   cd "$SC" 2>/dev/null || { log "run: no skills clone $SC (skills_test.sh setup)"; exit 2; }
   trap restore EXIT
   local graph=".stangent/graph.sqlite" n key parent file
@@ -105,6 +110,7 @@ phase_run() {
     cp .stangent/fix/"$key"/task-plan.json "$dest/" 2>/dev/null || true
     cp .stangent/fix/"$key"/work/input.md "$dest/input.md" 2>/dev/null || true
     cp -R .stangent/fix/"$key"/checks "$dest/" 2>/dev/null || true
+    cp .stangent/fix/"$key"/look/input.md "$dest/look-input.md" 2>/dev/null || true
     git diff "$base" "stangent/fix-$key" -- . ":(exclude)$file" >"$dest/fix.patch" 2>/dev/null || true
     log "B $key: $(jq -r '.stop.reason' "$dest/agent-run.json" 2>/dev/null || echo 'no record')"
   done
@@ -113,7 +119,7 @@ phase_run() {
 for phase in "${PHASES[@]}"; do
   case "$phase" in
     run) phase_run ;;
-    score) python3 -I "$HERE/benchmark/tickets/fix_score.py" "$SC" "$TICKETS" --test value ${SCORE_ARGS[@]+"${SCORE_ARGS[@]}"} ;;
+    score) python3 -I "$HERE/benchmark/tickets/fix_score.py" "$SC" "$TICKETS" --test "$TEST" ${SCORE_ARGS[@]+"${SCORE_ARGS[@]}"} ;;
     *) usage ;;
   esac
 done

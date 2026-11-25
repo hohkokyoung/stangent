@@ -1,0 +1,300 @@
+{
+  "base": "eeae25c4c7e28c62c59bc7ef4ffcb4390fa4870c",
+  "baseCommit": "eeae25c4c7e28c62c59bc7ef4ffcb4390fa4870c",
+  "branch": "stangent/fix-SONB-23",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-23/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-23/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-23/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-23/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-23/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-23/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point QBittorrentProxyV2.AuthenticateClient"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-23/checks/round-1-7-second-look.txt",
+      "result": "not-checked",
+      "round": 1,
+      "summary": "the look's answers failed code's check after its retry: places[1] (V2): `not-same` needs `line`, one line of `QBittorrentSettings.Pas…; its edits were put back"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-23/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "1940ad7534c30e12d81352afafcf0ec4098f36af",
+    "e56f243b7db786c3b3384efc4ede5ed858585f24"
+  ],
+  "context": "files",
+  "costUsd": 0.498833,
+  "edited": [
+    "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs",
+    "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-23",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "public HttpUri BaseUrl { get; private set; }",
+          "name": "HttpRequestBuilder.BaseUrl",
+          "why": "A plain URL property; not a cache key itself."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": null,
+          "name": "QBittorrentSettings.Password",
+          "why": "A settings property; just a value, the key is built by callers."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "BaseUrl = new HttpUri(baseUrl);",
+          "name": "HttpRequestBuilder.ctor",
+          "why": "Constructor only builds the base URL; no auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "var url = BaseUrl.CombinePath(ResourceUrl).AddQueryParams(QueryParams.Concat(SuffixQueryParams));",
+          "name": "HttpRequestBuilder.CreateUri",
+          "why": "Builds a URI from BaseUrl; no auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "var authKey = string.Format(\"{0}:{1}\", requestBuilder.BaseUrl, settings.Password);",
+          "name": "DelugeProxy.AuthenticateClient",
+          "why": "Deluge has no username setting, only a password, so the key can't conflate users."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "var authKey = string.Format(\"{0}:{1}\", requestBuilder.BaseUrl, settings.ApiKey);",
+          "name": "NzbVortexProxy.AuthenticateClient",
+          "why": "NzbVortex authenticates by ApiKey, no username."
+        },
+        {
+          "answer": "fixed",
+          "id": "V9",
+          "line": null,
+          "name": "TransmissionProxy.AuthenticateClient",
+          "why": "Transmission auth cache key now includes Username."
+        },
+        {
+          "answer": "fixed",
+          "id": "V10",
+          "line": null,
+          "name": "UTorrentProxy.AuthenticateClient",
+          "why": "uTorrent auth cache key now includes Username."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "NetworkCredential = new BasicNetworkCredential(settings.Username, settings.Password)",
+          "name": "QBittorrentProxyV1.BuildRequest",
+          "why": "Only builds the request with credentials; no cache key."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "NetworkCredential = new BasicNetworkCredential(settings.Username, settings.Password)",
+          "name": "QBittorrentProxyV2.BuildRequest",
+          "why": "Only builds the request with credentials; no cache key."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "_uri = uri ?? string.Empty;",
+          "name": "HttpUri.ctor",
+          "why": "URI parsing only; no auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "Services = new HttpRequestBuilder(\"https://services.sonarr.tv/v1/\")",
+          "name": "SonarrCloudRequestBuilder.ctor",
+          "why": "Cloud request builder with fixed URLs; no auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "_xemRequestBuilder = new HttpRequestBuilder(ROOT_URL)",
+          "name": "XemProxy.ctor",
+          "why": "Xem proxy with fixed root URL; no auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "var request = new HttpRequestBuilder(RenewUri)",
+          "name": "AniListImportBase.CheckToken",
+          "why": "Token refresh; no auth cache keyed by password."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "var request = new HttpRequestBuilder(baseUrl).Accept(HttpAccept.Json).AllowRedirect().Build();",
+          "name": "CustomImportProxy.Execute",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "var request = new HttpRequestBuilder(string.Format(\"{0}/sync/activities\", Settings.BaseUrl)).Build();",
+          "name": "SimklImportBase.GetLastActivity",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "var request = new HttpRequestBuilder(string.Format(\"{0}/users/settings\", Settings.BaseUrl))",
+          "name": "SimklImportBase.GetUserId",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "var request = new HttpRequestBuilder(RenewUri)",
+          "name": "SimklImportBase.RefreshToken",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "var request = new HttpRequestBuilder(baseUrl).Resource(resource)",
+          "name": "SonarrV3Proxy.Execute",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "var request = new HttpRequestBuilder(string.Format(\"{0}/users/settings\", Settings.BaseUrl))",
+          "name": "TraktImportBase.GetUserName",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "var request = new HttpRequestBuilder(RenewUri)",
+          "name": "TraktImportBase.RefreshToken",
+          "why": "No auth cache."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "requestBuilder.NetworkCredential = new BasicNetworkCredential(settings.AuthUsername, settings.AuthPassword);",
+          "name": "AppriseProxy.SendNotification",
+          "why": "No auth cache; credentials set per request."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "var request = new HttpRequestBuilder(settings.WebHookUrl)",
+          "name": "DiscordProxy.SendPayload",
+          "why": "No auth cache."
+        }
+      ],
+      "result": "not-checked",
+      "reverted": true,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-23/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "var authKey = string.Format(\"{0}:{1}\", requestBuilder.BaseUrl, settings.Password);",
+      "places": [
+        "src/NzbDrone.Core/Download/Clients/Deluge/DelugeProxy.cs:308",
+        "src/NzbDrone.Core/Download/Clients/uTorrent/UTorrentProxy.cs:247"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.178842,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0843668,
+      "ended": "success",
+      "inputTokens": 94578,
+      "name": "fixer",
+      "outputTokens": 1522,
+      "turns": 5
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0890416,
+      "ended": "success",
+      "inputTokens": 69381,
+      "name": "look",
+      "outputTokens": 2748,
+      "turns": 4
+    },
+    {
+      "call": 2,
+      "costUsd": 0.14658279999999999,
+      "ended": "success",
+      "inputTokens": 92000,
+      "name": "look",
+      "outputTokens": 4488,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-23/worktree"
+}

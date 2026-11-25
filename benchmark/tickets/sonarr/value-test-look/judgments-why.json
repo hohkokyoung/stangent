@@ -1,0 +1,10 @@
+{
+  "why": {
+    "A SONB-15": "symptom: Fixes only ResolutionSpecification; SourceSpecification keeps the same NotEmpty flaw that the developer also fixed.",
+    "A SONB-23": "clean: Adds the username to the V2 auth cache key, the same core cause the developer fixed in V2, though it skips the cookie-store change.",
+    "A SONB-24": "symptom: Guards one call site in Handle (skipping the message) while GetMessage, Discord and Slack titles still break on empty episodes.",
+    "B SONB-15": "symptom: Fixes only ResolutionSpecification; SourceSpecification keeps the same NotEmpty flaw that the developer also fixed.",
+    "B SONB-23": "clean: Adds the username to the auth cache key in both V1 and V2, which is the cause of the stale cookie reuse after credentials change.",
+    "B SONB-24": "symptom: Guards one call site in Handle (skipping the message) while GetMessage, Discord and Slack titles still break on empty episodes."
+  }
+}

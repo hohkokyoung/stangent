@@ -57,6 +57,11 @@ TESTS = {
               "rule": "B >= 2 of the 3 bugs clean and green, judged blind beside A's fixes; tokens reported, not gated (D460, set before the run)",
               "fail": "the list alone doesn't make the fixer fix the second place on these bugs", "greenFloor": False, "blind": True,
               "minClean": 2},
+    "value-look": {"dir": "value-test-look", "title": "D461: does the second look after green make the fixer fix the second place?",
+                   "labels": ("A · D435's run, before D458", "B · with the value path and the second look"),
+                   "rule": "B >= 2 of the 3 bugs clean and green, judged blind beside A's fixes; tokens reported, not gated (D461, set before the run)",
+                   "fail": "the second look doesn't make the fixer fix the second place on these bugs", "greenFloor": False, "blind": True,
+                   "minClean": 2},
 }
 TEST = TESTS["fix"]
 

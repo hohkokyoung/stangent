@@ -1105,3 +1105,34 @@ or standards check is (D111), so every fix's list of checks gains a `second-look
 existing tests changed for it, on purpose (this decision changed what they check):** `A_good_fix_passes_every_check…`
 now expects `("second-look", "skipped")` before standards, and the two D446 tests the standards output at check 8, not 7;
 nothing else in them changed. **Cost:** free to build; measured on S3 and SONB-15, 23, 24 again (~$0.60), asked first.
+
+## D462 · D461 measured: the second look found SONB-15's second place, then lost it to a citation error; bar failed
+
+**Date:** 2026-11-25. **Who:** measured (owner: "Commit, then measure"; cap raised $2 → $3, owner: "Yes, raise to $3",
+after a usage-limit stop cut SONB-24's first try short). **Build:** `2c53688`
+(`~/stangent-bench/stangent-bin-features-2c53688`). **Cost:** $1.32 in 16 AI calls (S3 $0.43, the bugs $0.89), plus a
+blind Sonnet judge (~79K tokens). Same harnesses as D460; the bugs in `benchmark/tickets/sonarr/value-test-look/`
+(`value_test.sh --test value-look`), S3 in `benchmark/results/2026-11-25-features-d461/` (the checkout put back to sealed
+first, D460's leftovers in `~/stangent-bench/features-prev-2026-11-25-d460/S3/`, its branches `bench-d460/…`).
+
+**The bugs (bar, set before the run: B ≥ 2 of 3 clean and green): failed, B 1 of 3 = A 1 of 3**, tokens 135% of A's.
+- **SONB-15: the look found the second place.** It answered `SourceSpecificationValidator` (V6) `fixed` and changed it,
+  as the developers did, but its plan entry cited "SONB-15" as the ticket's words; the plan check refused that, and the
+  look's edits were put back as D461 says, so the first fix (one validator) is what was judged: symptom.
+- **SONB-23:** the look answered a settings property `not-same` without a code line, twice; its edits (two more
+  clients' `AuthenticateClient`, beyond the developers' fix) were put back. Clean on both sides, as D460's judge had it.
+- **SONB-24:** the look answered all 24 places `not-same`, Discord's builder (V9) because "it only runs after
+  NotificationService built a message", that is, behind the fix's own guard; the judge marks the guard a symptom fix,
+  since `GetMessage` and Discord's and Slack's titles still break on an empty list.
+
+**S3:** this time the writer answered V13 `HttpUri.ctor` with a test of its own (test 5, "should build usable address
+for ipv6 host"), but the test builds the URL with .NET's `System.Uri`, never Sonarr's `HttpUri`. `feature slices`
+refused it (D458 (3)'s reach check: a unit test named for four places it doesn't reach, `place_not_reached`), correctly.
+The benchmark has no developer to send it back with a hint, so S3 ended before the build: not scored.
+
+**What it shows:** the look does what the writer and the plain fixer didn't: on SONB-15 it opened the sibling and made
+the developers' second change. Two losses are code's own and fixable for free: (1) a look's edits that fail a re-check
+are put back at once, even for a form error in the plan; they could go to the look's one retry with the failure
+first; (2) the reach check runs after approval, where nothing can loop back; at `tests-check` (an incremental graph
+build of the test project) the writer's own retry could fix an over-claimed test. SONB-24's miss is judgement, which
+code can't check. **Next, the owner's call** (`questions.md`).
