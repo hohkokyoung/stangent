@@ -29,7 +29,7 @@ static class FixCommands
         fix.Subcommands.Add(prepare);
 
         var usageOption = new Option<string?>("--usage") { Description = "Claude Code's JSON result for the fixer call just run, with the driver's rounds." };
-        var check = new Command("check", "Run the checks in order (plan, files, style, build, tests, test reach), then start the standards check's reviewer when the repo has rule files; give one retry, and say what runs next.") { key, usageOption };
+        var check = new Command("check", "Run the checks in order (plan, files, style, build, tests, test reach), then start the second look (D461) and the standards check's reviewer when the repo has rule files; give one retry, and say what runs next.") { key, usageOption };
         check.SetAction(pr => Cli.Run(pr, "fix check", ctx =>
         {
             var file = pr.GetValue(usageOption);
@@ -40,6 +40,19 @@ static class FixCommands
             return result;
         }));
         fix.Subcommands.Add(check);
+
+        var lookUsage = new Option<string?>("--usage") { Description = "Claude Code's JSON result for the second look's call just run, with the driver's rounds." };
+        var look = new Command("look", "The second look after green (D461): record the fixer's look, check its answer for each place on the value path by code (a fixed place's lines changed, a not-same line quoted from the place; one retry), check its edits again, put them back if a check fails.") { key, lookUsage };
+        look.SetAction(pr => Cli.Run(pr, "fix look", ctx =>
+        {
+            var file = pr.GetValue(lookUsage);
+            SpecCommands.ReadUsage(ctx, file);
+            var result = TicketCommands.Async(() => FixLoop.LookAsync(ctx.Repo, pr.GetValue(key)!, file is null ? null : Cli.ReadJson(file), new ShellRunner(), Rebuild));
+            if ((string?)result["status"] == "retry")
+                throw new CheckFailed("check_failed", $"{pr.GetValue(key)}: a check failed; the fixer gets one retry with the failures.", result);
+            return result;
+        }));
+        fix.Subcommands.Add(look);
 
         var reviewUsage = new Option<string?>("--usage") { Description = "Claude Code's JSON result for the reviewer call just run, with the driver's rounds." };
         var standards = new Command("standards", "The standards check (D442, D446): record the reviewer's call, check its findings by code (each rule quoted word for word from a committed rule file, each line one the change adds; one retry), and fail the check on a kept finding, which goes back to the fixer.") { key, reviewUsage };

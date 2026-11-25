@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs Phase 4's fix loop for bugs through headless Claude Code (D343–D350):
 #   stangent fix start → fix prepare → stangent-fixer (multi-turn, in the ticket's worktree, under limits) → fix check
-#   → once every code check passed and the repo has committed rule files, stangent-skill-reviewer (read-only, in the same
-#   worktree) → fix standards (D442, D446) → (one retry for the fixer on any failed check) → fix report
+#   → once every code check passed, the fixer's second look at the value path (its own short call) → fix look (D461)
+#   → when the repo has committed rule files, stangent-skill-reviewer (read-only, in the same worktree) → fix standards
+#   (D442, D446) → (one retry for the fixer on any failed check) → fix report
 # The logic lives in `stangent fix`; this only runs the agent each step names and hands its result back. Each ticket
 # needs a reproduced bug proof first (`ticket-run.sh --prove`); without one `fix start` refuses and the report says
 # "no failing test" (D346). Every fix is on its own branch, stangent/fix-<KEY>, in .stangent/fix/<KEY>/worktree:
@@ -164,12 +165,37 @@ run_fix() {
   stop_if_no_envelope "$step" "$key" prepare ""
   usage="$(mktemp)"
   action="$(jq -r '.result.next.action // "none"' <<<"$step")"
-  while [ "$action" = run ] || [ "$action" = prepare ] || [ "$action" = review ]; do
+  while [ "$action" = run ] || [ "$action" = prepare ] || [ "$action" = review ] || [ "$action" = look ]; do
     # A feature's slice passed (D426): the next slice is prepared, then its fixer runs.
     if [ "$action" = prepare ]; then
       step="$($STANGENT fix prepare "$key" --context "$CONTEXT" || true)"
       stop_if_no_envelope "$step" "$key" prepare "$usage"
       printf '%s\t%s\tslice %s\n' "$(jq -r '.result.status // .error.code' <<<"$step")" "$key" "$(jq -r '.result.slice // ""' <<<"$step")"
+      action="$(jq -r '.result.next.action // "none"' <<<"$step")"
+      continue
+    fi
+    # Every code check passed (D461): the fixer's second look at the value path's places its change didn't touch, its own
+    # short call, then code checks the answers and any new edits (put back if a check fails; the green fix stands).
+    if [ "$action" = look ]; then
+      if ! guard_before_call "$(jq -r '.result.next.limits.maxBudgetUsd' <<<"$step")"; then
+        guard_stopped_line "$key" | sed 's/$/\tlook/'
+        rm -f "$usage" "$usage.raw" "$usage.err"
+        exit 255
+      fi
+      fixer_call "$step" "$usage" "$key"
+      if ! guard_after_call "$usage.raw" "$usage" "$usage.err"; then
+        guard_stopped_line "$key" | sed 's/$/\tlook/'
+        rm -f "$usage" "$usage.raw" "$usage.err"
+        exit 255
+      fi
+      # Claude Code itself failed: the fix is green, so `fix look` records the look as not checked and the run goes on.
+      if ! jq -e '.type == "result"' "$usage" >/dev/null 2>&1; then
+        jq -cn '{type: "result", is_error: true, subtype: "error_during_execution", total_cost_usd: 0, num_turns: 0, result: "claude exited without a result"}' >"$usage"
+      fi
+      stamp_usage "$usage" stangent-fixer agentic
+      step="$($STANGENT fix look "$key" --usage "$usage" || true)"
+      stop_if_no_envelope "$step" "$key" look "$usage"
+      printf '%s\t%s\tlook\n' "$(jq -r '.result.status // .error.code' <<<"$step")" "$key"
       action="$(jq -r '.result.next.action // "none"' <<<"$step")"
       continue
     fi

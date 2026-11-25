@@ -25,7 +25,7 @@ public static partial class FixLoop
     public const string RunSchema = "agent-run.v1.json";
     public const string RunSchemaV2 = "agent-run.v2.json";
     public static readonly string[] Contexts = ["files", "ticket", "bundle"];
-    public static readonly string[] CheckNames = ["plan", "files", "style", "build", "tests", "test-reach", "standards"];
+    public static readonly string[] CheckNames = ["plan", "files", "style", "build", "tests", "test-reach", "second-look", "standards"];
     /// <summary>How much of a check's output goes back to the fixer on its retry.</summary>
     const int RetryChars = 4000;
 
@@ -501,6 +501,8 @@ public static partial class FixLoop
             throw new StangentException("not_prepared", $"Run `stangent fix prepare {key}` first.", ExitCodes.Usage);
         if (state["standards"] is JsonObject)
             throw new StangentException("review_due", $"{key}'s standards reviewer runs next: record its call with `stangent fix standards {key} --usage <result>`.", ExitCodes.Usage);
+        if (state["look"] is JsonObject)
+            throw new StangentException("look_due", $"{key}'s second look runs next: record its call with `stangent fix look {key} --usage <result>` (D461).", ExitCodes.Usage);
         // The caps are enforced from the call's own result (D81, D104), so it's required.
         if (claudeResult is not JsonObject result)
             throw new StangentException("usage", "fix check needs --usage <Claude Code's JSON result, with the driver's rounds>: the ticket's turn and dollar caps are enforced from it (D348).", ExitCodes.Usage);
@@ -544,6 +546,30 @@ public static partial class FixLoop
             return Stop(repo, paths, state, "gave-up", gaveUp);
         }
 
+        var checks = await RunChecks(repo, paths, state, output, plan, runner, rebuild, ct);
+        Directory.CreateDirectory(paths.Checks);
+        for (var i = 0; i < checks.Count; i++) RecordCheck(paths, state, round, i + 1, checks[i]);
+
+        var failed = checks.FirstOrDefault(c => c.Failed);
+        if (failed is null)
+        {
+            // D461: every code check passed, so the fixer takes a second look at the value path's other places first.
+            var look = BeginLook(repo, paths, state, round, checks.Count + 1);
+            if (look is null)
+            {
+                Save(paths, state);
+                return LookStep(repo, paths, state, "look");
+            }
+            RecordCheck(paths, state, round, checks.Count + 1, look);
+            return await AfterChecks(repo, paths, state, round, checks.Count + 2, checks[^1], output, runner, ct);
+        }
+        return await Finish(repo, paths, state, round, failed, checks[^1], null, output, runner, ct);
+    }
+
+    /// <summary>The code checks in order, stopping at the first that fails: plan, files, style, build, tests, test reach.</summary>
+    static async Task<List<CheckResult>> RunChecks(StangentRepo repo, FixPaths paths, JsonObject state, string output, JsonObject? plan,
+        ICommandRunner runner, GraphRebuild rebuild, CancellationToken ct)
+    {
         var checks = new List<CheckResult>();
         var reach = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var points = new List<(string File, string? Id)>();
@@ -555,25 +581,22 @@ public static partial class FixLoop
         if (!checks[^1].Failed) checks.Add(await CheckBuild(paths, state, runner, ct));
         if (!checks[^1].Failed) checks.Add(await CheckTests(repo, paths, state, points, runner, ct));
         if (!checks[^1].Failed) checks.Add(await CheckReach(paths, state, points, rebuild, ct));
+        return checks;
+    }
 
-        Directory.CreateDirectory(paths.Checks);
-        for (var i = 0; i < checks.Count; i++) RecordCheck(paths, state, round, i + 1, checks[i]);
-
-        var failed = checks.FirstOrDefault(c => c.Failed);
-        CheckResult? standards = null;
-        if (failed is null)
+    /// <summary>The code checks (and the second look) passed: the standards check, then the end of the round.</summary>
+    static async Task<JsonObject> AfterChecks(StangentRepo repo, FixPaths paths, JsonObject state, int round, int index, CheckResult reached,
+        string output, ICommandRunner runner, CancellationToken ct)
+    {
+        // D442 (1): the change is checked against the repo's rules; the reviewer runs next.
+        var standards = BeginStandards(repo, paths, state, round, index);
+        if (standards is null)
         {
-            // D442 (1): the code checks passed, so the change is checked against the repo's rules; the reviewer runs next.
-            standards = BeginStandards(repo, paths, state, round, checks.Count + 1);
-            if (standards is null)
-            {
-                Save(paths, state);
-                return ReviewStep(repo, paths, state, "review");
-            }
-            RecordCheck(paths, state, round, checks.Count + 1, standards);
-            if (standards.Failed) failed = standards;   // failed by code alone (a rule file edited)
+            Save(paths, state);
+            return ReviewStep(repo, paths, state, "review");
         }
-        return await Finish(repo, paths, state, round, failed, checks[^1], standards, output, runner, ct);
+        RecordCheck(paths, state, round, index, standards);
+        return await Finish(repo, paths, state, round, standards.Failed ? standards : null, reached, standards, output, runner, ct);
     }
 
     /// <summary>The round's checks are done: the next slice, fixed, the one retry with the failure, or the end.
@@ -860,6 +883,13 @@ public static partial class FixLoop
                 ["name"] = "fixer", ["call"] = (int)c["call"]!, ["turns"] = (int)c["turns"]!, ["costUsd"] = (double)c["costUsd"]!,
                 ["inputTokens"] = (long)c["inputTokens"]!, ["outputTokens"] = (long)c["outputTokens"]!, ["ended"] = (string?)c["ended"],
             });
+        // D461: the second look's calls (the fixer's own), counted toward the cap like its other calls.
+        foreach (var c in (state["looks"] as JsonArray ?? []).OfType<JsonObject>())
+            steps.Add(new JsonObject
+            {
+                ["name"] = "look", ["call"] = (int)c["call"]!, ["turns"] = (int)c["turns"]!, ["costUsd"] = (double)c["costUsd"]!,
+                ["inputTokens"] = (long)c["inputTokens"]!, ["outputTokens"] = (long)c["outputTokens"]!, ["ended"] = (string?)c["ended"],
+            });
         // D442 (1): the standards check's reviewer calls, counted toward the cap like the fixer's.
         foreach (var c in (state["reviews"] as JsonArray ?? []).OfType<JsonObject>())
             steps.Add(new JsonObject
@@ -876,6 +906,7 @@ public static partial class FixLoop
             ["steps"] = steps,
             ["checks"] = new JsonArray([.. state["checks"]!.AsArray().Select(c => c!.DeepClone())]),
             ["standards"] = (state["standardsRuns"] as JsonArray)?.DeepClone() ?? new JsonArray(),
+            ["looks"] = (state["lookRuns"] as JsonArray)?.DeepClone() ?? new JsonArray(),
             ["stop"] = state["stop"]!.DeepClone(),
             ["plan"] = (string?)state["plan"],
             ["outsideReach"] = (state["outsideReach"] as JsonArray)?.DeepClone() ?? new JsonArray(),

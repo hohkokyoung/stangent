@@ -545,7 +545,8 @@ public class FixLoopTests
         Assert.Equal("fixed", (string?)result["status"]);
         Assert.Equal("none", (string?)result["next"]!["action"]);
         var checks = rig.State["checks"]!.AsArray().Select(c => ((string)c!["name"]!, (string)c["result"]!)).ToList();
-        Assert.Equal([("plan", "passed"), ("files", "passed"), ("style", "skipped"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed"), ("standards", "skipped")], checks);
+        // D461 added the second look before standards (the owner's decision): no value path here, so it's skipped.
+        Assert.Equal([("plan", "passed"), ("files", "passed"), ("style", "skipped"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed"), ("second-look", "skipped"), ("standards", "skipped")], checks);
         Assert.Equal("fix: SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
         Assert.Equal([Service], rig.WtGit("diff", "--name-only", "HEAD~1", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries));
         // Every command ran in the worktree, never the checkout.
@@ -1358,7 +1359,7 @@ public class FixLoopTests
         Assert.Equal("run", (string?)back["next"]!["action"]);
         var standards = rig.State["checks"]!.AsArray().Last()!;
         Assert.Equal(("standards", "failed", 1), ((string)standards["name"]!, (string)standards["result"]!, (int)standards["round"]!));
-        Assert.EndsWith("round-1-7-standards.txt", (string)standards["output"]!);
+        Assert.EndsWith("round-1-8-standards.txt", (string)standards["output"]!);   // D461: the second look is check 7 now
         var fixerInput = File.ReadAllText(rig.Paths.Input);
         Assert.Contains("- **standards**: 1 added line(s) break the repo's rules", fixerInput);
         Assert.Contains($"`{Service}:14` breaks the rule in AGENTS.md", fixerInput);
@@ -1559,9 +1560,131 @@ public class FixLoopTests
         var run = FixLoop.Report(rig.Repo, Key);
         Assert.Empty(SchemaRegistry.Embedded.Validate(FixLoop.RunSchemaV2, File.ReadAllText(paths.AgentRun)));
         Assert.Equal([1, 2], run["standards"]!.AsArray().Select(r => (int)r!["slice"]!));
-        Assert.Contains(FixLoop.Load(paths)!["checks"]!.AsArray(), c => ((string)c!["output"]!).EndsWith("slice-2-round-1-7-standards.txt", StringComparison.Ordinal));
+        Assert.Contains(FixLoop.Load(paths)!["checks"]!.AsArray(), c => ((string)c!["output"]!).EndsWith("slice-2-round-1-8-standards.txt", StringComparison.Ordinal));   // D461: the second look is check 7 now
         Assert.Contains("- **Slice 2, round 1:** no rule broken", File.ReadAllText(paths.Report));
         if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
+    // ---- D461: the second look after green ----
+
+    const string Limit = "Shop.Core|F:Shop.Core.OrderService.ApprovalLimit";
+    const string ReceiptFor = "Shop.Core|M:Shop.Core.Receipts.For(Shop.Core.Order)";
+
+    /// <summary>The bundle's value path on the fixture: the limit (line 7), <c>Place</c> (10–15, the fix's own lines) and the
+    /// receipt that reads the order (20); the fix touches only <c>Place</c>, so the look asks about the other two.</summary>
+    static void ValuePathIn(Rig rig)
+    {
+        var limit = new Node(Limit, NodeKind.Field, "OrderService.ApprovalLimit", "project:Shop.Core/Shop.Core.csproj", Service, 7, 7);
+        var place = new Node(Place, NodeKind.Method, "OrderService.Place", "project:Shop.Core/Shop.Core.csproj", Service, 10, 15);
+        var receipt = new Node(ReceiptFor, NodeKind.Method, "Receipts.For", "project:Shop.Core/Shop.Core.csproj", Service, 20, 20);
+        var answer = new ValuePath.Answer([
+            new ValuePath.Place("V1", limit, 0, "the data the starting point holds", null, null, []),
+            new ValuePath.Place("V2", place, 1, "reads `OrderService.ApprovalLimit`", "V1", limit.Name, []),
+            new ValuePath.Place("V3", receipt, 2, "`OrderService.Place` calls it with the value", "V2", place.Name, []),
+        ], 0, 0, 0, 0, 0, ValuePath.MaxSteps, ValuePath.MaxPlaces);
+        var file = Path.Combine(rig.Root, ".stangent", "tickets", Key, "bundle.json");
+        var bundle = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        bundle["valuePath"] = ValuePath.ToJson(answer, [], []);
+        File.WriteAllText(file, bundle.ToJsonString());
+    }
+
+    static JsonObject LookAnswer(params JsonObject[] places) => new() { ["places"] = new JsonArray([.. places]), ["changes"] = new JsonArray() };
+    static JsonObject NotSame(string id, string line) => new() { ["place"] = id, ["answer"] = "not-same", ["why"] = "it doesn't compare the total with the limit", ["line"] = line };
+
+    static async Task<JsonObject> Look(Rig rig, JsonObject answer, double usd = 0.05)
+    {
+        File.WriteAllText(Path.Combine(rig.Paths.Dir, "look", "output.json"), answer.ToJsonString());
+        return await FixLoop.LookAsync(rig.Repo, Key, Rig.Claude(rounds: 4, usd: usd), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task D461_after_green_the_fixer_looks_at_each_place_its_change_didnt_touch_and_code_checks_each_answer()
+    {
+        using var rig = new Rig();
+        ValuePathIn(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        var step = rig.Check(Rig.Plan());
+        Assert.Equal(("look", "look"), ((string)step["status"]!, (string)step["next"]!["action"]!));
+        Assert.Equal(FixLoop.LookSchema, (string)step["next"]!["schema"]!);
+        Assert.Equal(FixLoop.LookTurns, (int)step["next"]!["limits"]!["maxTurns"]!);
+        var input = File.ReadAllText(Path.Combine(rig.Root, (string)step["next"]!["input"]!));
+        Assert.Contains("take **a second\nlook** (D461)", input);
+        Assert.Contains("| V1 `OrderService.ApprovalLimit` | `Shop.Core/OrderService.cs` lines 7–7 |", input);
+        Assert.Contains("| V3 `Receipts.For` |", input);
+        Assert.DoesNotContain("| V2 `OrderService.Place`", input);   // the fix's own lines: not asked
+        Assert.Contains("total > ApprovalLimit", input);                 // the fixer's change, as a diff
+
+        // V3 left out, and V1's line made up: refused, one retry with what's wrong.
+        var retry = await Look(rig, LookAnswer(NotSame("V1", "public const decimal ApprovalLimit = 1000;")));
+        Assert.Equal(("look-retry", "look"), ((string)retry["status"]!, (string)retry["next"]!["action"]!));
+        var again = File.ReadAllText(Path.Combine(rig.Root, (string)retry["next"]!["input"]!));
+        Assert.Contains("isn't in `OrderService.ApprovalLimit`'s lines", again);
+        Assert.Contains("the place V3 `Receipts.For` isn't answered", again);
+
+        // Both answered from the places' own code: passed, then standards (none here), and the fix is done.
+        var done = await Look(rig, LookAnswer(NotSame("V1", "public const decimal ApprovalLimit = 100;"),
+            NotSame("V3", "public string For(Order order) => order.NeedsApproval ? \"waiting for approval\" : $\"paid {order.Total}\";")));
+        Assert.Equal("fixed", (string)done["stop"]!["reason"]!);
+        var checks = rig.State["checks"]!.AsArray().Select(c => ((string)c!["name"]!, (string)c["result"]!)).ToList();
+        Assert.Equal([("plan", "passed"), ("files", "passed"), ("style", "skipped"), ("build", "passed"), ("tests", "passed"), ("test-reach", "passed"), ("second-look", "passed"), ("standards", "skipped")], checks);
+        var run = FixLoop.Report(rig.Repo, Key);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(FixLoop.RunSchema, File.ReadAllText(rig.Paths.AgentRun)));
+        Assert.Equal(["not-same", "not-same"], run["looks"]![0]!["places"]!.AsArray().Select(p => (string)p!["answer"]!));
+        Assert.Equal(2, run["steps"]!.AsArray().Count(x => (string)x!["name"]! == "look"));   // both calls count toward the cap
+    }
+
+    [Fact]
+    public async Task D461_a_place_answered_fixed_must_have_changed_and_edits_that_fail_a_check_are_put_back()
+    {
+        using var rig = new Rig();
+        ValuePathIn(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        Assert.Equal("look", (string)rig.Check(Rig.Plan())["status"]!);
+        JsonObject Fixed(string id) => new() { ["place"] = id, ["answer"] = "fixed", ["why"] = "the same limit check, fixed the same way" };
+        JsonObject LimitLine() => NotSame("V1", "public const decimal ApprovalLimit = 100;");
+
+        // `fixed` with nothing changed there: refused.
+        var retry = await Look(rig, LookAnswer(LimitLine(), Fixed("V3")));
+        Assert.Equal("look-retry", (string)retry["status"]!);
+        Assert.Contains("answered `fixed`, but `Receipts.For`'s lines (`Shop.Core/OrderService.cs` lines 20–20) are as they were", File.ReadAllText(Path.Combine(rig.Root, (string)retry["next"]!["input"]!)));
+
+        // Changed now, but the build breaks: the look's edit is put back and the first fix stands.
+        var fixedByFix = File.ReadAllText(Path.Combine(rig.Wt, Service));
+        rig.Edit(Service, s => s.Replace("\"waiting for approval\"", "\"waiting for someone's approval\""));
+        var answer = LookAnswer(LimitLine(), Fixed("V3"));
+        answer["changes"] = new JsonArray(Rig.Change(Service, "Receipts.For"));
+        rig.Runner.BuildFails = "Shop.Core/OrderService.cs(20,5): error CS1002: ; expected";
+        var done = await Look(rig, answer);
+        Assert.Equal("fixed", (string)done["stop"]!["reason"]!);
+        Assert.Equal(fixedByFix, File.ReadAllText(Path.Combine(rig.Wt, Service)));
+        var look = rig.State["checks"]!.AsArray().OfType<JsonObject>().Single(c => (string)c["name"]! == "second-look");
+        Assert.Equal("not-checked", (string)look["result"]!);
+        Assert.Contains("failed the build check", (string)look["summary"]!);
+        Assert.Contains("put back, the first fix stands", (string)look["summary"]!);
+        Assert.True((bool)rig.State["lookRuns"]![0]!["reverted"]!);
+        Assert.Equal("fix: SHOP-1", rig.WtGit("log", "-1", "--format=%s").Trim());
+        Assert.DoesNotContain("someone's", rig.WtGit("show", "HEAD:" + Service));
+    }
+
+    [Fact]
+    public void D461_the_look_skips_what_it_cant_ask_and_a_quoted_line_must_be_real_code()
+    {
+        var places = new List<JsonObject>
+        {
+            new() { ["id"] = "V1", ["name"] = "A.B", ["file"] = "a.cs", ["line"] = 3, ["endLine"] = 5, ["how"] = "x", ["leaves"] = new JsonArray() },
+            new() { ["id"] = "V2", ["name"] = "Setting", ["file"] = null, ["line"] = 0, ["how"] = "x", ["leaves"] = new JsonArray() },
+        };
+        IReadOnlyList<string> Lines(JsonObject _) => ["    if (x == null) return;", "    Send(x);", "}"];
+        JsonObject A(string id, string answer, string? line = null) => new() { ["place"] = id, ["answer"] = answer, ["why"] = "a reason that is long enough", ["line"] = line };
+        Assert.Contains("places[0] (V1): the line \"}\" is too short", FixLoop.LookProblems(LookAnswer(A("V1", "not-same", "}"), A("V2", "not-same")), places, _ => false, Lines)[0]);
+        Assert.Empty(FixLoop.LookProblems(LookAnswer(A("V1", "not-same", "if (x  ==  null) return;"), A("V2", "not-same")), places, _ => false, Lines));   // spacing aside; a setting needs no line
+        Assert.Contains(FixLoop.LookProblems(LookAnswer(A("V1", "not-same"), A("V1", "fixed"), A("V9", "fixed")), places, _ => true, Lines),
+            e => e.Contains("answered twice", StringComparison.Ordinal));
+        Assert.Equal(["no answer: give `places`, one entry for every place in your input"], FixLoop.LookProblems(null, places, _ => false, Lines));
     }
 
     sealed class Runner : ICommandRunner

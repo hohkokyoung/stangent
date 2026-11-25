@@ -1039,3 +1039,69 @@ folder; no key, no log opened): `stangent graph value MediaBrowserSettings.Host`
    check, and D458 (3) put it where the graph already holds the tests.
 
 **Not shown yet:** whether the writer and fixer act on the list (the measurement, paid, asked first). **Cost:** free.
+
+## D460 · D458 measured: the list reached both agents and held the second place every time; neither acted on it
+
+**Date:** 2026-11-25. **Who:** measured (owner: "do both", the commit and the run); the bugs' bar is my call, set before
+the run (D459's harness, `benchmark/tickets/value_test.sh`, `fix_score.py --test value`). **Build:** `d847d3f`
+(`~/stangent-bench/stangent-bin-features-d847d3f`). **Cost:** $0.53 in 7 AI calls (S3 $0.33, the bugs $0.20), plus a
+blind Sonnet judge (~78K tokens).
+
+**S3 (Sonarr IPv6), arm A** (`benchmark/results/2026-11-25-features-d458/`; the checkout put back to sealed first,
+D457's leftovers in `~/stangent-bench/features-prev-2026-11-26/S3/`, its branches renamed `bench-d457/…`): green on 4
+unit tests of the validator, **still wrong by the developers' hidden tests.** The value path listed 16 places, among them
+V13 `HttpUri.ctor`, where the developers' second fix was, and V16, the outside HTTP call. Code made the writer answer all
+16: it showed V1, V2 and V5 with tests and answered the other 13 `notNeeded`, V13 as "URI construction is not named by
+the ticket, which is about validation". The approver stand-in saw that list (`feature show` holds it) and kept every test.
+
+**The three bugs whose fixes missed a second place** (SONB-15, 23, 24; `benchmark/tickets/sonarr/value-test/`), from
+D435's own "without" bases, `--context files`, each bundle rebuilt at its parent so the fixer got the list; judged blind
+beside D435's side A fixes of the same bugs. **Bar (set before the run): B ≥ 2 of 3 clean and green. Failed: B 1 of 3,
+A 1 of 3**, tokens 113% of A's. The second place was on every list, and every fixer left it: SONB-15's
+`SourceSpecification` (V2, and one of the finder's own files) untouched; SONB-24's Discord builder (V9) untouched;
+SONB-23 changed both qBittorrent proxies (A changed one), judged clean on both sides, though `HttpRequestBuilder` (V1)
+was left as before. The judge marked D435's A run of SONB-23 clean this time (D435's judge: symptom): on three bugs one
+mark is judge noise, so the result reads as "no change", not "worse".
+
+**What it shows:** the graph's part works (the trail is found, listed and kept in the input; code makes every place
+answered); the loss is the agents' judgement. Given the second place by name, the writer waves it off because the ticket
+doesn't name it, and the fixer stops once its test is green. A rule code can check can't tell a good "not needed" from a
+lazy one (D18), and no human sits at the benchmark's approval, where `/stangent:feature` asks the developer to catch
+exactly this. D458 (1)–(3) stay as built (no switch, D381): the list costs little (the bugs' input 13% more tokens) and
+is what a developer reads at approval. D458 (4), real value tracking, isn't needed by this result: the places were
+already right. **Next, the owner's call** (`questions.md`): a second look after green (below), or stop here.
+
+## D461 · A second look after green: the fixer answers each place on the value path, knowing the flaw it just fixed
+
+**Date:** 2026-11-25. **Who:** the owner ("Build second look", on the recommendation after D460); the build's calls are
+mine, stated for the owner to overrule (standing "keep going on my calls"). **Why:** D460: the list held the second
+place every time; the writer waved it off before anything was built, and the fixer stopped once its test passed. After
+green the fixer knows exactly what the flaw was, so it can tell whether a place has the same one.
+
+**What:** once every code check of a round passes (before the standards check), code gives the fixer one more short
+call, its own: its change as a diff, and every place on the bundle's value path that the change didn't touch. For each
+place it answers `fixed` (it changed that place now) or `not-same` (why, and a line it quotes from that place's code).
+Code checks: every place answered once; `fixed` only where the place's lines now differ from the base; `not-same`'s line
+found word for word inside that place's lines at the base, so the answer comes from reading the place. One retry for the
+look. If the look edited code, every code check runs again; if one fails, the look's edits are put back and the green
+fix stands, recorded. A look that still answers badly after its retry is recorded as not checked; it never turns a
+green fix red. Then the standards check, as before.
+
+**My calls:** (1) **Every untouched place, not a "same kind" subset:** on D460's four cases the narrower rules (same
+method name in a sibling class; places the value reaches from a changed place; the same starting data) each missed one
+(S3's `HttpUri` is none of the first two; SONB-15's `SourceSpecification` is another starting datum), and the list is at
+most 25 places. (2) **Untouched by lines, not by file:** a place counts as touched when the change's diff overlaps its
+lines at the base, so a sibling method in the same file is still asked. (3) **The quoted line** is what code can check of
+a "not the same flaw" answer (D18): it can't judge the reason, but it can make the fixer open the place. (4) **Its own
+step (`fix look`), not the fixer's first call:** the fresh, focused call after green is the point; about 15 turns and
+$0.50 at most, inside the ticket's cap. (5) **Features too**, once per slice: S3's place was skipped by the writer, and
+the fixer's look is the next chance. (6) `agent-run` v1 and v2 gain the `second-look` check name, the `look` step and a
+`looks` list, in place (phase 4 in progress, D20, as D446 did). (8) After the fresh check (Sonnet, ~130K tokens): **the look's $0.50 covers both its attempts**; the `not-same` line must
+equal a **whole line** of the place (spacing aside), not a piece of one (`return` passed before); **edits from a look that
+ends without checked answers** (its call failed or hit its cap, or its answers failed again after the retry) **are put
+back too**, since nothing checked them; a file the fix deleted stays deleted when the look's edits are put back (a bug
+the check found). (7) **A skipped look is recorded**, as a skipped style
+or standards check is (D111), so every fix's list of checks gains a `second-look` line before `standards`. **Three
+existing tests changed for it, on purpose (this decision changed what they check):** `A_good_fix_passes_every_check…`
+now expects `("second-look", "skipped")` before standards, and the two D446 tests the standards output at check 8, not 7;
+nothing else in them changed. **Cost:** free to build; measured on S3 and SONB-15, 23, 24 again (~$0.60), asked first.

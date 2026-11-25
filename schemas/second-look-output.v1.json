@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:second-look-output:v1",
+  "title": "What the fixer returns on its second look (Phase 4, D461)",
+  "description": "After every code check passed, the fixer is shown its own change and every place on the ticket's value path its change didn't touch (D458). For each place it answers `fixed` (it changed that place now, with the same fix) or `not-same` (the place doesn't have the flaw it fixed: why, and a line it quotes from that place's code). Code checks every place answered once, a `fixed` place's lines now changed, a `not-same` line found word for word inside that place's lines at the base; any file the look edits is listed in `changes`, and every code check runs again. Edits that fail a check are put back; the green fix stands.",
+  "type": "object",
+  "required": ["places"],
+  "additionalProperties": false,
+  "properties": {
+    "places": {
+      "type": "array", "maxItems": 40,
+      "items": {
+        "type": "object", "required": ["place", "answer", "why"], "additionalProperties": false,
+        "properties": {
+          "place": { "description": "The place's id, as your input lists it (V1, V2, …).", "type": "string", "pattern": "^V[0-9]+$" },
+          "answer": { "description": "fixed: you changed this place now, because it had the same flaw; not-same: it doesn't have the flaw.", "enum": ["fixed", "not-same"] },
+          "why": { "description": "One line: what you changed there, or why it doesn't have the flaw.", "type": "string", "minLength": 10, "maxLength": 400 },
+          "line": { "description": "not-same, for a place with a file: one line of that place's code, copied word for word, that shows it doesn't have the flaw.", "type": "string", "minLength": 3, "maxLength": 400 }
+        }
+      }
+    },
+    "changes": {
+      "description": "Every file you edited on this look, as in your fix's plan (the same fields); empty when you changed nothing.",
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "required": ["file", "why"], "additionalProperties": false,
+        "properties": {
+          "file": { "description": "The file changed, relative to the repo root (the worktree), forward slashes.", "type": "string", "minLength": 1 },
+          "point": { "description": "The method, property or type changed, as the code graph names it at the base commit: a graph id, or a name like OrderService.Place declared in that file.", "type": "string", "minLength": 1 },
+          "why": {
+            "description": "Exactly one cited reason (D344): the ticket's words quoted, an FSD section from the bundle with a quote from it, or a failing test's full name.",
+            "type": "object", "required": ["kind"], "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["ticket", "fsd", "test"] },
+              "quote": { "type": "string", "minLength": 3, "maxLength": 600 },
+              "section": { "type": "string", "minLength": 1 },
+              "test": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 2000 }
+  }
+}

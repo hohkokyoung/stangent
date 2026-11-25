@@ -24,7 +24,9 @@ fixed     SONB-14  fix
 | `stangent fix start <KEY> [--base REF] [--replace]` | worktree `.stangent/fix/<KEY>/worktree`, branch `stangent/fix-<KEY>` from HEAD (or `--base`); the proof's test copied from the checkout and committed first, `test: reproduce <KEY>` | code |
 | `stangent fix prepare <KEY> --context ticket\|bundle` | the fixer's input (`work/input.md`) and its limits | code |
 | fixer (`stangent-fixer`'s instructions; started without `--agent`, D354) | edits in the worktree, returns its plan (`fixer-output` v1) as structured output | AI, multi-turn |
-| `stangent fix check <KEY> --usage <result>` | the checks in order (five, and the style check, D431); one retry with the failures; all passed and the repo has committed rule files: the standards reviewer is prepared | code |
+| `stangent fix check <KEY> --usage <result>` | the checks in order (five, and the style check, D431); one retry with the failures; all passed: the second look is prepared (D461), then, when the repo has committed rule files, the standards reviewer | code |
+| fixer, second look (D461) | one short call after green: its own diff and every value-path place its change didn't touch; answers each `fixed` or `not-same` (`second-look-output` v1) | AI, multi-turn |
+| `stangent fix look <KEY> --usage <result>` | the answers checked by code (one retry); any new edits checked again by every code check, put back if one fails | code |
 | reviewer (`stangent-skill-reviewer`, D443) | reads the change and the rule files, read-only in the worktree, returns each added line that breaks a rule (`skill-reviewer-output` v1) | AI, multi-turn |
 | `stangent fix standards <KEY> --usage <result>` | the reviewer's findings checked by code (one retry for the reviewer); a kept finding fails the `standards` check, which goes back to the fixer like any other | code |
 | `stangent fix report <KEY>` | `report.md` and `agent-run.json` (`agent-run` v1); the run's telemetry event | code |
@@ -100,6 +102,24 @@ worktree. Each check's full output is in `.stangent/fix/<KEY>/checks/round-<n>-<
 All pass → `fixed` (with "test reach not checked" or "standards not checked" when either couldn't tell). Round 2 fails →
 `check-failed`. A standards failure takes the same one retry as any other check: when round 1 fails another check and
 round 2 then breaks a rule, the ticket stops `check-failed` with the green code on the branch (D446).
+
+## The second look (D461)
+
+D460 found the value path (D458) held the bug's second place every time, and the fixer still stopped once its test
+passed. So after every code check of a round passes, before the standards check, the fixer gets **one more short call of
+its own** (15 turns, $0.50 at most, inside the ticket's cap): its change as a diff, and **every place on the bundle's value
+path its change didn't touch** (touched means the diff overlaps the place's lines at the base, so a sibling method in the
+same file is still asked). Knowing the flaw it just fixed, it answers each place: `fixed` (it changed that place now) or
+`not-same` (why, and one line of that place's code, copied). Code checks: every place answered once; `fixed` only where
+the place's lines now differ from the base; the `not-same` line equal word for word (spacing aside, at least 6
+characters) to a whole line among that place's lines at the base, so the answer comes from reading the place. One retry
+for the look, inside the same $0.50; a look that ends without checked answers has its edits put back.
+Edits it made join the plan (`changes`) and **every code check runs again**; if one fails, the look's edits are put back
+and the first fix stands (`second-look` not checked, `reverted`). A look that still answers badly is recorded as not
+checked: it never turns a green fix red. Skipped with `--context ticket` (no value path), a bundle with no value path, a
+change that touched every place, or nothing left of the cap; once per run, a feature's per slice. `agent-run` records
+each look (`looks`) and its calls (steps named `look`). Example, SONB-15: the fix loosens `ResolutionSpecification`'s
+validator; the look asks about `SourceSpecification`, which has the same `NotEmpty` rule.
 
 ## The standards check (D442, D446)
 

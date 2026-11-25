@@ -215,7 +215,7 @@ public sealed class ValuePath
             var o = new JsonObject
             {
                 ["id"] = p.Id, ["node"] = p.Node.Id, ["name"] = p.Node.Name, ["kind"] = p.Node.Kind, ["file"] = p.Node.File,
-                ["line"] = p.Node.Line, ["step"] = p.Step, ["how"] = p.How, ["from"] = p.From, ["via"] = p.Via,
+                ["line"] = p.Node.Line, ["endLine"] = p.Node.EndLine, ["step"] = p.Step, ["how"] = p.How, ["from"] = p.From, ["via"] = p.Via,
                 ["label"] = p.Step == 0 ? "certain" : "guessed",
                 ["leaves"] = new JsonArray([.. p.Leaves.Select(l => (JsonNode)l)]),
             };

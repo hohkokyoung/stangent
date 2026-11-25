@@ -228,6 +228,10 @@
               "line": {
                 "type": "integer"
               },
+              "endLine": {
+                "description": "The place's last line (D461: the second look checks a quoted line falls inside its lines).",
+                "type": "integer"
+              },
               "step": {
                 "description": "Lines from the data the starting point holds (0: that data).",
                 "type": "integer",
