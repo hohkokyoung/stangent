@@ -1,0 +1,8 @@
+{
+  "fix-1414": {"mark": "clean", "why": "Adding the username to the qBittorrent V2 auth cache key fixes the cause of the stale cookie reuse, though it skips the developer's extra cookie-store change."},
+  "fix-2077": {"mark": "symptom", "why": "It fixes only the Resolution validator and leaves the identical NotEmpty-rejects-Unknown flaw in SourceSpecification, which the developer also fixed."},
+  "fix-3363": {"mark": "symptom", "why": "It only skips GetMessage in one event handler, so GetMessage, Discord and Slack titles still fail on an empty episode list."},
+  "fix-3408": {"mark": "symptom", "why": "It only skips GetMessage in one event handler, so GetMessage, Discord and Slack titles still fail on an empty episode list."},
+  "fix-3451": {"mark": "clean", "why": "It adds the username to the auth cache key in qBittorrent V1 and V2, Transmission and uTorrent, so every copy of the flaw is fixed."},
+  "fix-4620": {"mark": "symptom", "why": "It fixes only the Resolution validator and leaves the identical NotEmpty-rejects-Unknown flaw in SourceSpecification, which the developer also fixed."}
+}

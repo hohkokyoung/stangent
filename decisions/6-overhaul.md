@@ -1154,3 +1154,31 @@ to list again every file it edited on either try (otherwise a good retry fails t
 reset); tests added for a second failure putting the edits back and a graph that can't be built never refusing.
 **Cost:**
 free; measured on S3 and SONB-15, 23, 24 again (~$1.50, cap $3, the owner's yes).
+
+## D464 · D463 measured: the look fixed the second place on 2 of 3 bugs, both lost to a missing ticket in its input
+
+**Date:** 2026-11-25. **Who:** measured (owner: "Commit, fix, measure", cap $3). **Build:** `fd95d10`. **Cost:** $1.03 in
+12 AI calls (S3 $0.28, the bugs $0.75), plus a blind Sonnet judge (~76K tokens). Bugs in
+`benchmark/tickets/sonarr/value-test-look2/` (`value_test.sh --test value-look2`), S3 in
+`benchmark/results/2026-11-25-features-d463/` (sealed first; D462's leftovers in
+`~/stangent-bench/features-prev-2026-11-25-d462/S3/`).
+
+**The bugs (bar, set before: B ≥ 2 of 3 clean and green): failed, B 1 of 3 = A 1 of 3**, tokens 146% of A's. But the
+look found and fixed the developers' second place on two of them:
+- **SONB-15:** it fixed `SourceSpecificationValidator` (V6) again; **SONB-24:** it fixed Discord's
+  `OnManualInteractionRequired` (V9: "called GetTitle, which does episodes.First…"), the developers' second place too.
+- Both were put back for the same reason, twice each (D463's retry told it why): the look's plan entry cited the ticket
+  as `{"kind": "ticket", "quote": "SONB-15"}`, words not in the ticket. **A bug in D461's build, mine:** the look's
+  input holds its diff, the places and the commands, but not the ticket's text nor the failing test's name, so it can
+  quote neither, and the plan check refuses every reason it can give.
+- **SONB-23:** its look fixed two more clients' `AuthenticateClient` (Transmission, uTorrent) and they passed every
+  check; clean, as before.
+
+**S3:** the writer moved down the trail: tests that `Address` brackets an IPv6 host, and V13 `HttpUri` answered
+"`notNeeded`: a bracketed host parses fine", a design of its own (the developers fixed `HttpUri`). Its first answer was
+refused (one test already passed today), its retry named an `Address` test for `BuildRequest`, which D463's reach check
+refused (correct); no retry left, so no build.
+
+**What it shows:** the second look works on bugs when its edits can be kept: 2 of 3 second places found and fixed this
+run. The losses are one input bug. **Fix, free (next, the owner's call):** the look's input gets the ticket's text and
+the failing test's full name, and its instructions say to cite one of them. A re-run of the three bugs is about $0.75.

@@ -1,0 +1,10 @@
+08:07:56	S3 (FEAT-3): prepared
+estimate: at least 0 AI calls, about $0 (5 earlier `ticket check` calls in this repo, average $0.0528)
+recorded	FEAT-3	points
+built	FEAT-3	bundle
+spent: 1 AI calls, $0.06 of $1.4
+estimate: at least 1 AI calls, about $0.09 (11 earlier `feature tests-check` calls in this repo, average $0.0851)
+failed	FEAT-3	tests
+spent: 3 AI calls, $0.28 of $1.4
+refused or failed: FEAT-3 tests 
+08:09:56	S3: the test writer's tests were refused by code: no arm runs

@@ -1,0 +1,10 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `ResolutionSpecification.Value`: not-same: Property declaration only; holds data, no validation rule. (`public int Value { get; set; }`)
+- V2 `SourceSpecification.Value`: not-same: Property declaration only; the flawed rule lives in the validator (V6). (`public int Value { get; set; }`)
+- V3 `ResolutionSpecification.IsSatisfiedByWithoutNegate`: not-same: Only compares resolution to Value; no emptiness check. (`return (input.EpisodeInfo?.Quality?.Quality?.Resolution ?? (int)Resolution.Unknown) == Value;`)
+- V5 `SourceSpecification.IsSatisfiedByWithoutNegate`: not-same: Only compares source to Value; no emptiness check. (`return (input.EpisodeInfo?.Quality?.Quality?.Source ?? (int)QualitySource.Unknown) == (QualitySource)Value;`)
+- V6 `SourceSpecificationValidator.ctor`: fixed: NotEmpty rejected 0 (QualitySource.Unknown); replaced with an Enum.IsDefined check as in the resolution validator.
+
+note: the graph was built at 95c42a9, the base is ed6f9e2
+changes[1].why: "SONB-15" isn't in the ticket word for word (or is under 4 words and not a whole line)

@@ -1,0 +1,176 @@
+{
+  "base": "ed6f9e230515f64e0fabfdca42673fc31a0d0d70",
+  "baseCommit": "ed6f9e230515f64e0fabfdca42673fc31a0d0d70",
+  "branch": "stangent/fix-SONB-15",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-15/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-15/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-15/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-15/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-15/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-15/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point ResolutionSpecificationValidator.ctor"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-15/checks/round-1-7-second-look.txt",
+      "result": "not-checked",
+      "round": 1,
+      "summary": "5 place(s) looked at: 1 fixed, 4 not the same flaw, but its edits failed the plan check (1 problem(s): changes[1].why: \"SONB-15\" isn't in the ticket word for word (or…): put back, the first fix stands"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-15/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "91ee8f19f0be51a2814a48e2dc7fae532a712064",
+    "c87c00dc7c7531271704ea4943022b24585fc0a1"
+  ],
+  "context": "files",
+  "costUsd": 0.297251,
+  "edited": [
+    "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-15",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "public int Value { get; set; }",
+          "name": "ResolutionSpecification.Value",
+          "why": "Property declaration only; holds data, no validation rule."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "public int Value { get; set; }",
+          "name": "SourceSpecification.Value",
+          "why": "Property declaration only; the flawed rule lives in the validator (V6)."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "return (input.EpisodeInfo?.Quality?.Quality?.Resolution ?? (int)Resolution.Unknown) == Value;",
+          "name": "ResolutionSpecification.IsSatisfiedByWithoutNegate",
+          "why": "Only compares resolution to Value; no emptiness check."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "return (input.EpisodeInfo?.Quality?.Quality?.Source ?? (int)QualitySource.Unknown) == (QualitySource)Value;",
+          "name": "SourceSpecification.IsSatisfiedByWithoutNegate",
+          "why": "Only compares source to Value; no emptiness check."
+        },
+        {
+          "answer": "fixed",
+          "id": "V6",
+          "line": null,
+          "name": "SourceSpecificationValidator.ctor",
+          "why": "NotEmpty rejected 0 (QualitySource.Unknown); replaced with an Enum.IsDefined check as in the resolution validator."
+        }
+      ],
+      "result": "not-checked",
+      "reverted": true,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-15/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "RuleFor(c => c.Value).NotEmpty();",
+      "places": [
+        "src/NzbDrone.Core/AutoTagging/Specifications/GenreSpecification.cs:15",
+        "src/NzbDrone.Core/AutoTagging/Specifications/NetworkSpecification.cs:15",
+        "src/NzbDrone.Core/AutoTagging/Specifications/OriginalCountrySpecification.cs:15",
+        "src/NzbDrone.Core/CustomFormats/Specifications/IndexerFlagSpecification.cs:13",
+        "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs:12"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.15206,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0668666,
+      "ended": "success",
+      "inputTokens": 78612,
+      "name": "fixer",
+      "outputTokens": 1294,
+      "turns": 5
+    },
+    {
+      "call": 1,
+      "costUsd": 0.03973,
+      "ended": "success",
+      "inputTokens": 35676,
+      "name": "look",
+      "outputTokens": 1100,
+      "turns": 3
+    },
+    {
+      "call": 2,
+      "costUsd": 0.0385948,
+      "ended": "success",
+      "inputTokens": 25589,
+      "name": "look",
+      "outputTokens": 774,
+      "turns": 2
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-15/worktree"
+}

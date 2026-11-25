@@ -1,0 +1,3 @@
+note: the graph was built at aac4760, the base is eeae25c
+src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs · Sonarr.Core|M:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentProxyV2.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings,System.Boolean)
+src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs · Sonarr.Core|M:NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentProxyV1.AuthenticateClient(NzbDrone.Common.Http.HttpRequestBuilder,NzbDrone.Core.Download.Clients.QBittorrent.QBittorrentSettings,System.Boolean)

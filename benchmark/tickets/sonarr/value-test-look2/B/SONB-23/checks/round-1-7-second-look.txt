@@ -1,0 +1,25 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `HttpRequestBuilder.BaseUrl`: not-same: Just a property holding the base URL; no auth cache key. (`public HttpUri BaseUrl { get; private set; }`)
+- V2 `QBittorrentSettings.Password`: not-same: Settings property; the flaw was in the cache key, not here. (`public string Password { get; set; }`)
+- V3 `HttpRequestBuilder.ctor`: not-same: Constructor only stores the base URL; no auth cache. (`BaseUrl = new HttpUri(baseUrl);`)
+- V4 `HttpRequestBuilder.CreateUri`: not-same: Builds a URI from the base URL; no auth cache involved. (`var url = BaseUrl.CombinePath(ResourceUrl).AddQueryParams(QueryParams.Concat(SuffixQueryParams));`)
+- V5 `DelugeProxy.AuthenticateClient`: not-same: Deluge has no Username setting (password-only auth), so the key already identifies the credential. (`var authKey = string.Format("{0}:{1}", requestBuilder.BaseUrl, settings.Password);`)
+- V6 `NzbVortexProxy.AuthenticateClient`: not-same: NzbVortex authenticates with an ApiKey, not username/password; the key includes the credential. (`var authKey = string.Format("{0}:{1}", requestBuilder.BaseUrl, settings.ApiKey);`)
+- V9 `TransmissionProxy.AuthenticateClient`: fixed: Transmission auth cache key omitted Username; added settings.Username to the key.
+- V10 `UTorrentProxy.AuthenticateClient`: fixed: uTorrent auth cache key omitted Username; added settings.Username to the key.
+- V11 `QBittorrentProxyV1.BuildRequest`: not-same: BuildRequest passes both Username and Password to credentials; no cache key. (`NetworkCredential = new BasicNetworkCredential(settings.Username, settings.Password)`)
+- V12 `QBittorrentProxyV2.BuildRequest`: not-same: BuildRequest passes both Username and Password to credentials; no cache key. (`NetworkCredential = new BasicNetworkCredential(settings.Username, settings.Password)`)
+- V13 `HttpUri.ctor`: not-same: URI parsing only; no auth cache. (`_uri = uri ?? string.Empty;`)
+- V14 `SonarrCloudRequestBuilder.ctor`: not-same: Builds fixed cloud URLs; no credentials or cache. (`Services = new HttpRequestBuilder("https://services.sonarr.tv/v1/")`)
+- V15 `XemProxy.ctor`: not-same: Builds a fixed Xem URL; no credentials or cache. (`_xemRequestBuilder = new HttpRequestBuilder(ROOT_URL)`)
+- V16 `AniListImportBase.CheckToken`: not-same: Token refresh request, no auth cookie/session cache keyed on password. (`var request = new HttpRequestBuilder(RenewUri)`)
+- V17 `CustomImportProxy.Execute`: not-same: Plain request with no credential cache. (`var request = new HttpRequestBuilder(baseUrl).Accept(HttpAccept.Json).AllowRedirect().Build();`)
+- V18 `SimklImportBase.GetLastActivity`: not-same: Uses bearer token per request; no cache key. (`request.Headers.Add("Authorization", "Bearer " + Settings.AccessToken);`)
+- V19 `SimklImportBase.GetUserId`: not-same: Uses bearer token per request; no cache key. (`var request = new HttpRequestBuilder(string.Format("{0}/users/settings", Settings.BaseUrl))`)
+- V20 `SimklImportBase.RefreshToken`: not-same: Token refresh request; no auth cache key. (`var request = new HttpRequestBuilder(RenewUri)`)
+- V21 `SonarrV3Proxy.Execute`: not-same: Sends API key header per request; no cache. (`var request = new HttpRequestBuilder(baseUrl).Resource(resource)`)
+- V22 `TraktImportBase.GetUserName`: not-same: Uses bearer token per request; no cache key. (`var request = new HttpRequestBuilder(string.Format("{0}/users/settings", Settings.BaseUrl))`)
+- V23 `TraktImportBase.RefreshToken`: not-same: Token refresh request; no auth cache key. (`var request = new HttpRequestBuilder(RenewUri)`)
+- V24 `AppriseProxy.SendNotification`: not-same: Sets credentials per request from both username and password; no cache. (`requestBuilder.NetworkCredential = new BasicNetworkCredential(settings.AuthUsername, settings.AuthPassword);`)
+- V25 `DiscordProxy.SendPayload`: not-same: Webhook URL request with no credential cache. (`var request = new HttpRequestBuilder(settings.WebHookUrl)`)

@@ -1,0 +1,29 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `ManualInteractionRequiredEvent.Episode`: not-same: Plain property holder; no logic that can fail on an empty episodes list. (`public RemoteEpisode Episode { get; private set; }`)
+- V2 `ManualInteractionRequiredMessage.Episode`: not-same: Plain property holder; no logic. (`public RemoteEpisode Episode { get; set; }`)
+- V3 `ManualInteractionRequiredMessage.Quality`: not-same: Plain property holder; no logic. (`public QualityModel Quality { get; set; }`)
+- V4 `ParsedEpisodeInfo.Quality`: not-same: Plain property holder; no logic. (`public QualityModel Quality { get; set; }`)
+- V5 `RemoteEpisode.Episodes`: not-same: Plain property holder; no logic. (`public List<Episode> Episodes { get; set; }`)
+- V6 `RemoteEpisode.ParsedEpisodeInfo`: not-same: Plain property holder; no logic. (`public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }`)
+- V7 `ManualInteractionRequiredEvent.ctor`: not-same: Constructor only assigns fields. (`Episode = trackedDownload.RemoteEpisode;`)
+- V9 `Discord.OnManualInteractionRequired`: fixed: Discord.OnManualInteractionRequired called GetTitle, which does episodes.First(); now skips the title when the episode list is empty.
+- V10 `WebhookBase.BuildManualInteractionRequiredPayload`: not-same: Webhook only converts the episodes list with ConvertAll, which is safe on an empty list. (`Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),`)
+- V11 `ReleaseController.DownloadRelease`: not-same: Release download path, not the manual-interaction notification path; no First() on episodes in the notification. (`var remoteEpisode = _remoteEpisodeCache.Find(GetCacheKey(release));`)
+- V12 `ReleaseResourceMapper.ToResource`: not-same: Maps release to API resource; unrelated to the notification message. (`var parsedEpisodeInfo = model.RemoteEpisode.ParsedEpisodeInfo;`)
+- V13 `BlocklistService.Block`: not-same: Blocklist maps episodes with Select, safe on empty list. (`EpisodeIds = remoteEpisode.Episodes.Select(e => e.Id).ToList(),`)
+- V14 `CustomFormatCalculationService.ParseCustomFormat`: not-same: Parses a blocklist title; does not use episodes list. (`var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);`)
+- V15 `CustomFormatCalculationService.ParseCustomFormat`: not-same: Parses a history title; does not use episodes list. (`var parsed = Parser.Parser.ParseTitle(history.SourceTitle);`)
+- V16 `HistoryService.Handle`: not-same: Grab history handler iterates episodes with foreach, safe on empty list. (`foreach (var episode in message.Episode.Episodes)`)
+- V17 `PendingReleaseService.AddMany`: not-same: Pending release path, groups by series; unrelated to notification. (`foreach (var seriesDecisions in decisions.GroupBy(v => v.Item1.RemoteEpisode.Series.Id))`)
+- V18 `Pneumatic.Download`: not-same: Pneumatic download reads release and parsed info, not the episodes list. (`var url = remoteEpisode.Release.DownloadUrl;`)
+- V19 `PendingReleaseService.Insert`: not-same: Pending insert just copies parsed info into a row. (`ParsedEpisodeInfo = decision.RemoteEpisode.ParsedEpisodeInfo,`)
+- V20 `HistoryService.Handle`: not-same: Failed-history handler iterates episode ids with foreach, safe on empty. (`foreach (var episodeId in message.EpisodeIds)`)
+- V21 `HistoryService.Handle`: not-same: Ignored-history handler iterates episode ids with foreach, safe on empty. (`var historyToAdd = new List<EpisodeHistory>();`)
+- V22 `DiscordProxy.SendPayload`: not-same: Only posts the payload; does not read episodes. (`var request = new HttpRequestBuilder(settings.WebHookUrl)`)
+- V23 `EpisodeService.GetEpisode`: not-same: Simple DB lookup by id. (`return _episodeRepository.Get(id);`)
+- V24 `EpisodeService.GetEpisodes`: not-same: Simple DB lookup by ids. (`return _episodeRepository.Get(ids).ToList();`)
+- V25 `SeriesService.GetSeries`: not-same: Simple DB lookup by id. (`return _seriesRepository.Get(seriesId);`)
+
+note: the graph was built at b04b9f9, the base is 6da13dc
+changes[1].why: "ManualInteractionRequired notification with empty Episodes list" isn't in the ticket word for word (or is under 4 words and not a whole line)
