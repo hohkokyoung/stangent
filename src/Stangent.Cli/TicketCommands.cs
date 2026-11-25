@@ -30,6 +30,18 @@ static class TicketCommands
                 rulings = new JsonObject { ["state"] = "failed", ["summary"] = $"`Ruling:` replies weren't read: {e.Message}" };
             }
             if ((string?)rulings["state"] != "off") summary["rulings"] = rulings;
+            // D471: answers to the test writer's posted questions, read from the comments after them; never a failed pull.
+            JsonObject answers;
+            try { answers = Stangent.Tickets.Feature.FeatureAnswers.Read(ctx.Repo, (string)t["key"]!, t); }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                answers = new JsonObject { ["state"] = "failed", ["summary"] = $"Answers to the test writer's questions weren't read: {e.Message}" };
+            }
+            if ((string?)answers["state"] != "none")
+            {
+                answers.Remove("hint");
+                summary["answers"] = answers;
+            }
             return (JsonNode)summary;
         })));
         ticket.Subcommands.Add(pull);

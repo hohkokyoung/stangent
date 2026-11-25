@@ -9,7 +9,7 @@
   "properties": {
     "schemaVersion": { "const": 1 },
     "key": { "type": "string" },
-    "kind": { "enum": ["questions", "resolution"] },
+    "kind": { "description": "feature (D471): the test writer's questions, written by code from acceptance-tests.json, no AI call.", "enum": ["questions", "resolution", "feature"] },
     "tone": { "enum": ["internal", "client"] },
     "text": { "description": "What gets posted: the draft's text with its claim markers removed.", "type": "string" },
     "claims": {

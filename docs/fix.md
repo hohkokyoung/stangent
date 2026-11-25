@@ -242,7 +242,10 @@ when handling paths from different OSes", no description), the writer answers `q
 tracked file changed). The record is `questions`, with no tests; `feature show` lists them, `feature approve` refuses,
 and `feature tests` waits until the developer's answers come as `--hint` (`/stangent:feature` asks them one at a time,
 "yes to all" takes the guesses); the writer then gets its questions and the answers, and writes the tests. `cannot`
-stays for what no test here can show.
+stays for what no test here can show. **Or in Jira (D471):** code also writes the questions as a comment draft; a person
+posts it (`stangent ticket post <KEY> feature`), the developer or PM answers in the ticket's comments (`Answer 1: …`, or
+any reply), `ticket pull` reads them (`answers`), and `feature tests <KEY>` with no hint writes the tests from them, so the
+confirmation lives in the ticket; the record's `answeredIn` names the comments (`docs/tickets.md`, under Pull).
 
 **Approval (D426 (1), D18).** In the developer's own Claude Code session, `/stangent:feature` shows each test (what it
 shows, its level and why, where, how it fails today) and asks keep or change; changes go back to the writer as

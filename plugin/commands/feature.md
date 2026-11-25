@@ -25,6 +25,10 @@ or edit the tests or the code yourself, never approve for the developer, never p
    (the ticket was too thin to test), ask the developer each one in plain words with the writer's proposed answer, and
    offer "yes to all". Run step 1 again with their answers as the hint, numbered as the questions are
    (`--hint "1. yes. 2. no, only absolute paths. 3. yes"`). Never answer for them.
+   Or, when the answer belongs to the PM or someone else on the ticket (D471): code has already written the questions as
+   a comment draft (`.stangent/tickets/<KEY>/drafts/feature-*.md`); show it, and on the developer's yes run
+   `stangent ticket post <KEY> feature`. Their replies in the ticket's comments (`Answer 1: …`, or any reply) come back
+   on `stangent ticket pull <KEY>` (its `answers`); once it says `answered`, run step 1 again with no hint.
 2. **The approval, in this chat.** Show `stangent feature show <KEY> --format md` one test at a time: the criterion it
    shows, its level and why, the file and assertion, and how it fails today. Ask: keep it, or what should change?
    Point out a level that looks higher than needed (a browser test for a rule), a criterion with no test, and a

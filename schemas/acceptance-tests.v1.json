@@ -185,6 +185,17 @@
     "usage": {
       "type": "object"
     },
+    "answeredIn": {
+      "description": "D471: the tests were written from answers in the ticket's Jira comments (which comments, by whom); kept when the tests are written again with a change.",
+      "type": "object",
+      "required": ["from", "comments", "authors"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "const": "jira" },
+        "comments": { "type": "array", "items": { "type": "string" } },
+        "authors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "inputs": {
       "description": "The test writer's input hash: the same input makes no new AI call (D18).",
       "type": "string"

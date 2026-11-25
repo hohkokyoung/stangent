@@ -204,21 +204,38 @@ public static partial class TicketDrafts
         var parts = Parts(output!);
         var dropped = parts.Where(p => !Keeps(p)).Select(p => p.Text).ToList();
         var notChecked = parts.Where(p => Keeps(p) && p.Claims.Count == 0 && p.Text != "---").Select(p => p.Text).ToList();
-        var record = new JsonObject
-        {
-            ["schemaVersion"] = 1, ["key"] = paths.Key, ["kind"] = kind, ["tone"] = tone,
-            ["text"] = Join(parts, Keeps) + (state["truth"] is JsonObject truth ? "\n\n" + TruthQuestion(truth, tone) : ""),
-            ["claims"] = output!["claims"]!.DeepClone(), ["pr"] = state["pr"]?.DeepClone(),
-            ["inputs"] = (string)state["inputs"]!, ["run"] = run, ["posted"] = null,
-        };
+        var record = NewRecord(paths.Key, kind, tone, Join(parts, Keeps) + (state["truth"] is JsonObject truth ? "\n\n" + TruthQuestion(truth, tone) : ""),
+            output!["claims"]!.DeepClone(), state["pr"]?.DeepClone(), (string)state["inputs"]!, run);
         if (dropped.Count > 0) record["dropped"] = new JsonArray([.. dropped.Select(d => (JsonNode)d)]);
         if (notChecked.Count > 0) record["unchecked"] = new JsonArray([.. notChecked.Select(d => (JsonNode)d)]);
-        // Made again: the new draft hasn't been posted, whatever the last one was.
-        if (PageRun.LoadJson(JsonPath(paths, kind, tone)) is JsonObject earlier && earlier["posted"] is not null)
-            StateChanges.Move(repo.Root, StateKinds.DraftPosted, DraftId(paths, record), "posted", "unposted", StateActor.Code("stangent ticket"), "the draft was made again");
-        Save(paths, record);
+        SaveNew(repo, paths, record);
         AiStep.Finish(paths, step, state, "done", "recorded");
         return new RunStep("recorded", "none");
+    }
+
+    /// <summary>A new draft, not posted.</summary>
+    static JsonObject NewRecord(string key, string kind, string tone, string text, JsonNode claims, JsonNode? pr, string inputs, JsonObject run) => new()
+    {
+        ["schemaVersion"] = 1, ["key"] = key, ["kind"] = kind, ["tone"] = tone, ["text"] = text,
+        ["claims"] = claims, ["pr"] = pr, ["inputs"] = inputs, ["run"] = run, ["posted"] = null,
+    };
+
+    /// <summary>Saves a new draft; made again, it hasn't been posted, whatever the last one was.</summary>
+    static void SaveNew(StangentRepo repo, TicketPaths paths, JsonObject record)
+    {
+        if (PageRun.LoadJson(JsonPath(paths, (string)record["kind"]!, (string)record["tone"]!)) is JsonObject earlier && earlier["posted"] is not null)
+            StateChanges.Move(repo.Root, StateKinds.DraftPosted, DraftId(paths, record), "posted", "unposted", StateActor.Code("stangent ticket"), "the draft was made again");
+        Save(paths, record);
+    }
+
+    /// <summary>D471: a draft code writes with no AI call (the feature's questions): no claims, the parts a person reads
+    /// before posting under <c>unchecked</c>.</summary>
+    public static JsonObject SaveCodeDraft(StangentRepo repo, TicketPaths paths, string kind, string tone, string text, string inputs, IEnumerable<string> toRead)
+    {
+        var record = NewRecord(paths.Key, kind, tone, text, new JsonArray(), null, inputs, new JsonObject { ["calls"] = 0 });
+        record["unchecked"] = new JsonArray([.. toRead.Select(u => (JsonNode)u)]);
+        SaveNew(repo, paths, record);
+        return record;
     }
 
     /// <summary>The PM's question when a proof stopped on the truth map (D364), written by code: what the rule says or why
@@ -584,6 +601,8 @@ public static partial class TicketDrafts
             var pr = (string?)record["pr"]?["range"] is { } range ? $" --pr {range}{((string?)record["pr"]?["url"] is { } url ? $" --pr-url {url}" : "")}" : "";
             // The range as given may be relative: repeated as it is, it would now mean other commits.
             var fixedRange = (string?)record["pr"]?["range"] is not { } given || Regex.IsMatch(given, "^[0-9a-f]{7,40}\\.\\.[0-9a-f]{7,40}$");
+            if ((string?)record["kind"] == Feature.FeatureAnswers.Kind)
+                throw new StangentException("draft_stale", $"{why} Use --stale to post it as it is.", ExitCodes.Usage);
             throw new StangentException("draft_stale", $"{why} Make it again with `stangent ticket draft {paths.Key} --kind {record["kind"]} --tone {record["tone"]}{pr}`{(fixedRange ? "" : ", with the PR's own commits in place of that range")}, or use --stale to post it as it is.", ExitCodes.Usage);
         }
         var posted = await tracker.PostCommentAsync(paths.Key, (string)record["text"]!, ct);
@@ -597,6 +616,8 @@ public static partial class TicketDrafts
     /// bundle, the proof, the PR's range, the writer's instructions), or that can't be worked out any more.</summary>
     static string? NotCurrent(StangentRepo repo, TicketPaths paths, JsonObject record)
     {
+        // D471: code wrote it from the test writer's questions; current while those are still the open ones.
+        if ((string?)record["kind"] == Feature.FeatureAnswers.Kind) return Feature.FeatureAnswers.NotCurrent(paths, record);
         try
         {
             var (_, input) = Inputs(repo, TicketContext.Load(repo), paths.Key, (string)record["kind"]!, (string)record["tone"]!, (string?)record["pr"]?["range"], (string?)record["pr"]?["url"]);

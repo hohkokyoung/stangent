@@ -689,4 +689,154 @@ public class FeatureTests
         p.WaitForExit();
         Assert.True(p.ExitCode == 0, $"git {string.Join(' ', args)}: {err}");
     }
+
+    // ---- D471: the questions go to the ticket, the answers come back from its comments ----
+
+    sealed class PostingTracker(string id) : IIssueTracker
+    {
+        public List<string> Posted { get; } = [];
+        public string Source => "jira";
+        public bool Replaying => false;
+        public Task<Ticket> GetAsync(string key, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default)
+        {
+            Posted.Add(markdown);
+            return Task.FromResult(new PostedComment(key, id));
+        }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    static JsonObject Asks() => new()
+    {
+        ["outcome"] = "questions",
+        ["questions"] = new JsonArray(
+            new JsonObject { ["question"] = "Should an order of exactly 100 wait for approval too?", ["proposed"] = "no, only over 100", ["quote"] = "Orders over 100 wait for approval until someone approves them." },
+            new JsonObject { ["question"] = "Who may approve a waiting order?", ["proposed"] = "any shop owner", ["quote"] = "Hold big orders" }),
+    };
+
+    /// <summary>The ticket's comments as Jira has them now (ids 20000, 20001, … in order, each with its author), pulled again.</summary>
+    static JsonObject Comments(Rig rig, params (string Author, string Text)[] comments)
+    {
+        TicketFixtures.Make(Path.Combine(rig.Root, "replay"), Key, "Story", "Hold big orders", Description + "\nCall `OrderService.Place` with 150.\n",
+            comments.Select(c => c.Text), fields: f =>
+            {
+                var list = f["comment"]!["comments"]!.AsArray();
+                for (var i = 0; i < comments.Length; i++) list[i]!["author"] = new JsonObject { ["displayName"] = comments[i].Author };
+            });
+        var tracker = Trackers.Open(rig.App.Repo, new MemorySecretStore(), TextWriter.Null, null);
+        return TicketPull.RunAsync(rig.App.Repo, tracker, Key).GetAwaiter().GetResult();
+    }
+
+    /// <summary>The questions recorded and their draft posted as comment 20001 (20000 is an earlier comment).</summary>
+    static async Task<string> Posted(Rig rig)
+    {
+        rig.Prepare();
+        Assert.Equal("recorded", (await rig.Check(Asks())).Status);
+        var tracker = new PostingTracker("20001");
+        await TicketDrafts.PostAsync(rig.App.Repo, tracker, Key, FeatureAnswers.Kind, "Pat Developer", again: false, TimeProvider.System, TestContext.Current.CancellationToken);
+        return Assert.Single(tracker.Posted);
+    }
+
+    [Fact]
+    public async Task D471_the_writers_questions_go_to_the_ticket_and_the_answers_in_its_comments_write_the_tests()
+    {
+        using var rig = new Rig();
+        rig.Prepare();
+        var asked = await rig.Check(Asks());
+        Assert.Equal("recorded", asked.Status);
+        Assert.Contains($"stangent ticket post {Key} feature", asked.Warning);
+
+        // Code wrote the comment: the questions, their proposals and the ticket's words, then how to answer. No AI call.
+        var paths = new TicketPaths(rig.Root, Key);
+        var draft = (JsonObject)PageRun.LoadJson(TicketDrafts.JsonPath(paths, FeatureAnswers.Kind, "internal"))!;
+        Assert.Empty(SchemaRegistry.Embedded.Validate(TicketDrafts.Schema, draft.ToJsonString()));
+        Assert.Equal(0, (int)draft["run"]!["calls"]!);
+        var text = (string)draft["text"]!;
+        Assert.Contains("1. Should an order of exactly 100 wait for approval too?\n   - Proposed: no, only over 100\n   - About: “Orders over 100 wait for approval until someone approves them.”", text);
+        Assert.EndsWith(FeatureAnswers.HowToAnswer, text);
+        Assert.Contains("stangent ticket post SHOP-2 feature", AcceptanceTests.Markdown(rig.Record!));
+
+        // Not posted yet: the tests wait, and say how to post.
+        var waits = rig.Prepare();
+        Assert.Equal("current", waits.Status);
+        Assert.Contains("aren't on the ticket yet", waits.Warning);
+
+        // Posted as it is, under the person's login; the replies after it answer, the comment before it doesn't.
+        var tracker = new PostingTracker("20001");
+        await TicketDrafts.PostAsync(rig.App.Repo, tracker, Key, FeatureAnswers.Kind, "Pat Developer", again: false, TimeProvider.System, TestContext.Current.CancellationToken);
+        Assert.Equal(text, Assert.Single(tracker.Posted));
+        var pulled = Comments(rig, ("Pat Reporter", "Answer 1: something said before the questions"), ("Pat Developer", text), ("Pat PM", "Thanks!\nAnswer 1: yes\n**Answer 2:** only a manager"));
+        var read = FeatureAnswers.Read(rig.App.Repo, Key, pulled);
+        Assert.Equal("answered", (string?)read["state"]);
+        Assert.Equal("20001", (string?)read["asked"]![0]!["comment"]);
+
+        // The writer gets its questions and the answers with who gave them where; the tests record they came from Jira.
+        Assert.Equal(AcceptanceTests.Writer, rig.Prepare().Agent);
+        var input = File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "input.md"));
+        Assert.Contains("1. Should an order of exactly 100 wait for approval too? (you proposed: no, only over 100)", input);
+        Assert.Contains("1. Yes, your proposed answer: no, only over 100 (Pat PM, comment 20002)\n2. only a manager (Pat PM, comment 20002)", input);
+        Assert.DoesNotContain("something said before", input.Split("# What the developer answered")[1]);
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        Assert.Equal("recorded", (await rig.Check(Output(UnitTest(), ItTest()))).Status);
+        var record = rig.Record!;
+        Assert.Equal("written", (string?)record["status"]);
+        Assert.Equal("20002", (string?)record["answeredIn"]!["comments"]![0]);
+        Assert.Equal("Pat PM", (string?)record["answeredIn"]!["authors"]![0]);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(AcceptanceTests.Schema, record.ToJsonString()));
+        Assert.Contains("Written from the answers in the ticket's Jira comments 20002, by Pat PM (D471).", AcceptanceTests.Markdown(record));
+        // Stangent's own comment is not the ticket's words: nothing may quote it.
+        Assert.DoesNotContain("Reply in a comment", TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable);
+        Assert.Contains("only a manager", TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable);
+        // The draft no longer asks open questions: posting it again is refused as stale.
+        Assert.Equal("draft_stale", (await Assert.ThrowsAsync<StangentException>(() => TicketDrafts.PostAsync(rig.App.Repo, tracker, Key, FeatureAnswers.Kind, "Pat Developer",
+            again: true, TimeProvider.System, TestContext.Current.CancellationToken))).Code);
+    }
+
+    [Fact]
+    public async Task D471_replies_count_at_their_latest_text_people_who_differ_are_listed_and_a_reply_in_own_words_answers()
+    {
+        using var rig = new Rig();
+        var text = await Posted(rig);
+        JsonObject Read(params (string, string)[] replies) =>
+            FeatureAnswers.Read(rig.App.Repo, Key, Comments(rig, [("Pat Reporter", "an earlier comment"), ("Pat Developer", text), .. replies]));
+
+        Assert.Equal("waiting", (string?)Read()["state"]);
+        Assert.Equal("waiting", (string?)Read(("Pat Developer", text))["state"]);   // the questions posted again by hand answer nothing
+
+        // One answered: the other is still open, and the tests wait.
+        var open = Read(("Pat PM", "Answer 1: yes"));
+        Assert.Equal("open", (string?)open["state"]);
+        Assert.Equal(2, (int)open["open"]![0]!);
+        Assert.Equal("current", rig.Prepare().Status);
+
+        // Two people's latest answers to question 1 differ: listed, nothing taken.
+        var differ = Read(("Pat PM", "Answer 1: yes\nAnswer 2: a manager"), ("Sam Lead", "Answer 1: no, exactly 100 waits too"));
+        Assert.Equal("listed", (string?)differ["state"]);
+        Assert.Equal(1, (int)differ["differ"]![0]!["n"]!);
+        Assert.Null(differ["hint"]);
+
+        // A person's latest answer replaces their earlier one (an edit is the comment's new text, read the same way).
+        var latest = Read(("Sam Lead", "Answer 1: no, exactly 100 waits too"), ("Sam Lead", "Answer 1: yes, only over 100\nAnswer 2: any shop owner"));
+        Assert.Equal("answered", (string?)latest["state"]);
+        Assert.Equal("yes, only over 100", (string?)latest["answers"]![0]!["answer"]);
+
+        // Yes to all takes every proposal; a number with no question is listed.
+        var all = Read(("Pat PM", "- Answers: yes to all\nAnswer 5: blue\nAnswer 99999999999: no"));
+        Assert.Equal("answered", (string?)all["state"]);
+        Assert.Equal("any shop owner", (string?)all["answers"]![1]!["answer"]);
+        Assert.True((bool)all["answers"]![1]!["tookProposal"]!);
+        Assert.Contains("there is no question 5", (string?)all["notRead"]![0]!["why"]);
+        Assert.Contains("there is no question 99999999999", (string?)all["notRead"]![1]!["why"]);   // too big a number is listed, not a crash
+
+        // Any reply counts: with no `Answer N:` line it goes to the writer whole, as the person's own words.
+        var words = Read(("Pat PM", "Exactly 100 is fine.\nOnly managers approve."));
+        Assert.Equal("answered", (string?)words["state"]);
+        Assert.Contains("Pat PM (comment 20002):\n\n> Exactly 100 is fine.\n> Only managers approve.", (string?)words["hint"]);
+        Assert.Contains("No `Answer N:` line for question(s) 1, 2", (string?)words["hint"]);
+    }
 }

@@ -81,6 +81,20 @@ be removed with `fsd rule <doc> <n> drop`. Anything that stops the reading is re
 States: `not-asked`, `waiting`, `listed`, `drafted`, `already`, `failed`. Then: read the diff, commit, `stangent fsd rulings-check <doc>`, and prove the
 ticket again (`ticket bundle`, `ticket prove`, or `ticket-run.sh --prove`).
 
+**Answers to the test writer's questions** (D471; code only): when a feature's test writer asked instead of writing tests
+(D453), code wrote its checked questions as a comment draft, `drafts/feature-<tone>.json` (`ticket-update` v1, kind
+`feature`, no AI call), which a person posts with `stangent ticket post <KEY> feature`. Pull's output then gains
+`answers`: every comment after the posted one, stangent's own posts and a copy of the questions left out, read at its
+current text, so an edited reply counts as edited. A line `Answer N:` (bold, italic, a `-` or `1.` bullet allowed) answers
+question N, `Answer N: yes` takes its proposal, `Answers: yes to all` takes every one; a number with no question is
+listed (`notRead`). A reply with no such line goes to the writer whole, in the person's own words. Each person's latest
+answer to a question counts; people whose latest answers differ are listed (`differ`) and nothing is taken. States:
+`not-posted`, `waiting`, `open` (some questions still unanswered and no reply in own words), `listed`, `answered`,
+`failed` (never a failed pull). Once `answered`, `stangent feature tests <KEY>` with no hint writes the tests from them
+(the writer gets each answer with who gave it in which comment), and the record keeps `answeredIn` (the comments, the
+authors), shown by `feature show`. A posted draft whose questions are no longer open is refused as `draft_stale`. Stangent's
+own posted comments are never quotable by a criterion or a question.
+
 ## Starting points (D101; D70 as the fallback)
 
 - **The file finder** (always, D381; only `ai.enabled: false` stops it): `stangent-file-finder`, a headless coding agent, gets the
@@ -255,6 +269,12 @@ out" and "Kept with no claim"). `stangent ticket post <KEY> <kind>[-<tone>]` pos
 under your own login and records who and when; never twice without `--again`, and not if what the draft was made from has
 changed or can't be worked out (`draft_stale`, which gives the command to make it again) without `--stale` (D108). A resolution
 compares with its PR's range, so pass fixed commits: a relative range moves with a later commit.
+
+**The feature's questions** (D471): the one draft code writes alone. When the test writer asks (D453), `feature tests-check`
+writes `drafts/feature-<tone>.json` and `.md` from the checked questions (each with its proposal and the ticket's words,
+then how to answer: `Answer 1: yes`, `Answer 1: <your answer>`, `Answers: yes to all`, or any reply). `stangent ticket post
+<KEY> feature` posts it like any draft; it counts as current while those questions are still the open ones. The replies come
+back on pull (`answers`, under Pull).
 
 ## Settings (`stangent.yaml`)
 

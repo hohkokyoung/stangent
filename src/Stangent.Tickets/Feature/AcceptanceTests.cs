@@ -71,8 +71,15 @@ public static partial class AcceptanceTests
         var record = Load(paths);
         if ((string?)record?["status"] == "approved" && hint is null)
             return new RunStep("current", "none", Warning: $"{key}'s acceptance tests are approved and frozen; pass --hint to write them again (approval is then needed again).");
+        // D471: with no hint of the developer's own, the answers come from the ticket's comments in Jira, once all are in.
+        JsonObject? fromJira = null;
         if ((string?)record?["status"] == "questions" && hint is null)
-            return new RunStep("current", "none", Warning: $"{key}'s ticket was too thin to test: the test writer's questions wait for the developer's answers (`stangent feature show {key}`); pass them as --hint (D453).");
+        {
+            fromJira = FeatureAnswers.Read(repo, key, pulled);
+            if ((string?)fromJira["state"] != "answered")
+                return new RunStep("current", "none", Warning: $"{key}'s ticket was too thin to test: the test writer's questions wait for answers (`stangent feature show {key}`). In Jira: {(string)fromJira["summary"]!} Or pass them as --hint (D453, D471).");
+            hint = (string)fromJira["hint"]!;
+        }
         var targets = Targets(repo, ctx, bundle);
         if (targets.Count == 0)
             throw new StangentException("no_test_target", "No test project covers the code at the ticket's starting points, and tickets.app isn't set for Playwright (D76): no acceptance test can be written.", ExitCodes.Usage);
@@ -86,6 +93,15 @@ public static partial class AcceptanceTests
         return AiStep.Start(paths, Step, input, hash, new JsonObject
         {
             ["hint"] = hint,
+            // D471: where the answers came from, kept with the tests they write.
+            ["answeredIn"] = fromJira is null ? record?["answeredIn"]?.DeepClone() : new JsonObject
+            {
+                ["from"] = "jira",
+                ["comments"] = new JsonArray([.. fromJira["answers"]!.AsArray().Select(a => (string)a!["comment"]!)
+                    .Concat(fromJira["replies"]!.AsArray().Select(r => (string)r!["comment"]!)).Distinct(StringComparer.Ordinal).Select(c => (JsonNode)c)]),
+                ["authors"] = new JsonArray([.. fromJira["answers"]!.AsArray().Select(a => (string)a!["author"]!)
+                    .Concat(fromJira["replies"]!.AsArray().Select(r => (string)r!["author"]!)).Distinct(StringComparer.Ordinal).Select(c => (JsonNode)c)]),
+            },
             ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject { ["level"] = t.Level, ["spec"] = t.Target.ToJson() })]),
             ["before"] = ExistingTests.Snapshot(repo.Root),   // D447 (a)
             // D453: the questions these answers are to, and earlier rounds, carried into a later round of questions.
@@ -201,7 +217,8 @@ public static partial class AcceptanceTests
         if (output is not null && (string)output["outcome"]! == "questions") return Questions(repo, paths, state, output, pulled);
         var tests = output?["tests"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         if (output is not null && tests.Count == 0) errors.Add("outcome is tests-written, but no test is listed");
-        if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(pulled).Quotable, tests, targets));
+        // D471: stangent's own posted comments (the questions) are not the ticket's words to quote.
+        if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable, tests, targets));
         // D458 (3): every place the value may go is answered, by a test of the writer's or a line on why it doesn't matter.
         if (output is not null) errors.AddRange(PlaceAnswers(state["places"] as JsonArray, output["places"] as JsonArray, tests));
         // D447 (a): its own new tests only; never an existing test or file.
@@ -270,6 +287,7 @@ public static partial class AcceptanceTests
             ["baseline"] = baseline, ["usage"] = state["usage"]!.DeepClone(), ["inputs"] = (string)state["inputs"]!,
         };
         if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests) is { Count: > 0 } answered) record["places"] = answered;
+        if (state["answeredIn"] is JsonObject answeredIn) record["answeredIn"] = answeredIn.DeepClone();
         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>().Where(t => t["oneCase"] is null)) t.Remove("oneCase");
         Save(repo, paths, record, "written", StateActor.Code("stangent feature check"), "the tests passed code's checks");
         AiStep.Finish(paths, Step, state, "done", "tests checked");
@@ -486,7 +504,7 @@ public static partial class AcceptanceTests
         var errors = new List<string>();
         if (asked.Count == 0) errors.Add("outcome is questions, but no question is listed");
         if (output["tests"] is JsonArray { Count: > 0 }) errors.Add("outcome is questions, but tests are listed too: ask and write nothing, or write the tests");
-        var quotable = TicketText.From(pulled).Quotable;
+        var quotable = TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable;
         for (var i = 0; i < asked.Count; i++)
             if (!Quotes.InText((string)asked[i]["quote"]!, quotable))
                 errors.Add($"questions[{i}]: its quote \"{asked[i]["quote"]}\" isn't in the ticket word for word (or is under 4 words and not a whole line)");
@@ -513,8 +531,12 @@ public static partial class AcceptanceTests
             earlier.Add(new JsonObject { ["questions"] = before.DeepClone(), ["answers"] = answers });
         if (earlier.Count > 0) record["earlier"] = earlier;
         Save(repo, paths, record, "questions", StateActor.Code("stangent feature check"), "the ticket is too thin to test: the writer asks the developer");
+        // D471: the questions as a comment for the ticket, written by code; a person posts it (D74).
+        var draft = FeatureAnswers.WriteDraft(repo, paths, record["questions"]!.AsArray());
         AiStep.Finish(paths, Step, state, "done", "questions for the developer");
-        return new RunStep("recorded", "none", Warning: $"the test writer asks {asked.Count} question(s) before writing tests: answer them, then `feature tests {paths.Key} --hint \"<answers>\"` (D453)");
+        return new RunStep("recorded", "none", Warning: $"the test writer asks {asked.Count} question(s) before writing tests: post them to the ticket "
+            + $"(`stangent ticket post {paths.Key} {FeatureAnswers.Kind}`, the draft in {paths.Relative(TicketDrafts.JsonPath(paths, FeatureAnswers.Kind, (string)draft["tone"]!))[..^5]}.md) and pull once they're answered, "
+            + $"or answer them yourself with `feature tests {paths.Key} --hint \"<answers>\"` (D453, D471)");
     }
 
     /// <summary>The record's <c>status</c> moves through the state module (D114) to <paramref name="to"/>, then it's written.</summary>
@@ -556,11 +578,13 @@ public static partial class AcceptanceTests
         var sb = new StringBuilder($"# Acceptance tests for {record["key"]} ({record["status"]})\n\n");
         if (record["questions"] is JsonArray { Count: > 0 } questions)
         {
-            sb.Append("The ticket is too thin to test, so the test writer asks before writing any (D453). Answer each, or say \"yes to all\" to take its proposed answers.\n\n");
+            sb.Append($"The ticket is too thin to test, so the test writer asks before writing any (D453). Post them to the ticket (`stangent ticket post {record["key"]} {FeatureAnswers.Kind}`) for the developer or PM to answer there, then pull (D471); or answer each here, or say \"yes to all\" to take its proposed answers.\n\n");
             foreach (var q in questions.OfType<JsonObject>())
                 sb.Append($"{q["n"]}. {q["question"]}\n   - **Proposed:** {q["proposed"]}\n   - **About:** \"{q["quote"]}\"\n");
             return sb.ToString();
         }
+        if (record["answeredIn"] is JsonObject jira)
+            sb.Append($"Written from the answers in the ticket's Jira comments {string.Join(", ", jira["comments"]!.AsArray().Select(c => (string)c!))}, by {string.Join(", ", jira["authors"]!.AsArray().Select(c => (string)c!))} (D471).\n\n");
         if (record["missing"] is JsonArray { Count: > 0 } missing) sb.Append($"No {string.Join(" or ", missing.Select(m => (string)m!))} level here for this code.\n\n");
         if (record["places"] is JsonArray { Count: > 0 } places)
         {

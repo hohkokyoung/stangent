@@ -1290,3 +1290,86 @@ none on S3 in D460).
 
 **What it shows:** D458–D468 together win back the two features the test writer alone kept losing. **Not shown:** that
 it holds in one run of all ten.
+
+## D471 · A broad ticket gets its answers from Jira: the test writer's questions go to the ticket, the replies come back on pull
+
+**Date:** 2026-11-25. **Who:** the owner. (D470 is recorded in the session that started this build, on another branch:
+the tickets are thin, and the developers' fixes decided things the tickets never say.) **The owner's words:** "then i guess
+we should ask for clarification, we can simulate that, then devs/PM reply in the jira ticket comments and we take from
+jira and we got the full confirmation, it's bias but at least it's makes more sense because sometimes a broad ticket just
+cant be helped". **What:** the test writer's questions (D453) go to the ticket as a Jira comment; the developer or PM
+answers in the ticket's comments; the next pull takes the answers, and the tests are written from them, so the
+confirmation lives in the ticket. In the benchmark the replies are simulated by an answerer who knows what the real
+developers did: biased toward the hidden key, and said so in every result.
+
+**Settled the same day, one question at a time:**
+
+1. **Who writes and posts the comment** (owner: my recommendation). Code writes it from the writer's checked questions
+   (each already quotes the ticket word for word and carries a proposed answer), so no AI drafter and no cost; a person
+   posts it with `stangent ticket post` as D74 says. In the benchmark only, the harness posts it into its own copy of the
+   replayed ticket, never real Jira.
+2. **What counts as a reply** (owner: "sometimes the ppl can edit it so i guess any reply afrter it? but having a answer
+   N: lines is still good"). Every comment after the posted questions comment counts, read at its current text on each
+   pull, so an edit is picked up; stangent's own posts are left out. A line starting `Answer N:` is the answer to
+   question N (`Answer 1: yes` takes the proposal; `Answers: yes to all` takes every one). A reply with no such line is
+   given to the writer whole, as the person's own words. Each person's latest answer to a question counts; people whose
+   latest answers differ are listed, nothing is taken.
+3. **What the benchmark's answerer sees** (owner: my recommendation). The ticket, the questions with their proposals,
+   and the developers' real commit: its message and its code change with test files left out. Never the sealed test
+   diff, the key's test names or the logs. Plain words, at most about 400 characters an answer; code refuses a code block
+   or a whole line copied from the change; names from the change are allowed (a real developer would give them). One fresh
+   Sonnet 5.5 call, no tools, $0.30 cap, one retry (about $0.10–0.20 per thin ticket).
+4. **How the bias shows in the score** (owner: "Yes, separate count"). A feature whose tests were written from simulated
+   answers is marked so; every result gives two counts, right without them (the unbiased count, which the frozen bars
+   use as before) and right with them, labelled biased (example: "6 of 10 unbiased; 8 of 10 with simulated answers (S7,
+   K1: biased toward the key)"). The biased count feeds no bar.
+
+**Cost:** free to build; a paid re-run of the thin-ticket features (S7, K1, S3, S2) is about $2–3, asked first.
+
+## D472 · D471 built: the calls the build made
+
+**Date:** 2026-11-25. **Who:** my calls while building D471, stated for the owner to overrule. **Built free, with fakes
+(no Jira, no model); not committed.**
+
+1. **The comment.** When the test writer asks (D453), `feature tests-check` also writes `drafts/feature-<tone>.json` and
+   `.md` (tone from `tickets.tone`): the questions, each with its proposal and the ticket's words, then how to answer.
+   The kind is `feature`, not `feature-questions`, because `ticket post` reads a name holding a `-` as kind-tone.
+   `ticket-update` v1's kind gains `feature` in place (phase 4 in progress, D20); `claims` is empty and `run.calls` 0
+   (no AI), the questions listed under `unchecked`. Its `inputs` is the questions' hash: it is current while they are the
+   open ones; a later round replaces a draft never posted, and a posted one is kept beside it under its hash.
+2. **The replies** are read by `ticket pull` (`answers`, beside `rulings`) and again by `feature tests` with no hint, from
+   `ticket.json`: no state file of their own. **A reply with no `Answer N:` line answers every question still open**
+   (D471 (2)'s "any reply after it"), so a reply such as "will check tomorrow" starts a writer run (paid, capped as
+   always); the writer may ask again, and earlier rounds stay with the record (D455). A comment that is a copy of the
+   questions answers nothing. Stangent's posted comments are never quotable: a criterion may quote the PM's answer word for
+   word, not the writer's own question.
+3. **`acceptance-tests` v1 gains `answeredIn`** (the comments and authors), in place; kept when the tests are written again
+   with a change, and shown by `feature show`.
+4. **The benchmark.** `answerer.sh` replaces "yes to all" in `approver.sh`. Replay can't post (D77), so the harness writes
+   the questions and the reply as comments into a copy of the fixture under the ticket's `answerer/replay/` (git-ignored),
+   sets the draft's `posted` itself, points `stangent.yaml`'s `replay` at the copy for the one pull, and puts it back; the
+   committed fixture is never written. The commit comes from the manifest's `commit` and the full-history clone, with
+   `setup.sh`'s own test pathspec left out, so the answerer sees nothing the key holds; the change is cut at 60,000
+   characters. Code's copy check counts a changed line of 25 characters or more. The approver stand-in now also reads the
+   ticket's comments (the answers among them), as a developer reads the ticket; the other fixtures have no comments.
+5. **The score.** `right` and both bars count only features answered without the simulation; `rightWithSimulated` and
+   `rightSimulated` sit beside them, a column of their own in the table and a line naming the biased features.
+6. **Tests changed as the owner decided (D447):** the approver's D453 test, since D471 replaces the stand-in's "yes to all"
+   with the answerer. **New:** 2 in `FeatureTests` (the comment written, posted, answered and the tests written from it;
+   replies at their latest text, people who differ, yes to all, replies in own words), 3 in `FeatureAnswererDriverTests`
+   (the answerer sees the commit and never its tests and the pull reads its reply from a copy; a copied line refused
+   twice; the score's biased count).
+
+**Fresh check (D158), 2026-11-25** (a Sonnet agent with a fresh context, about 130K tokens, read-only): two defects,
+both fixed the same day. (a) The answerer's input, the commit's real code change, was left in the checkout
+(`.stangent/tickets/<KEY>/answerer/`), where the test writer and the fixers work: the feature's own fix within a read's
+reach. The change, the input and the transcripts now go to `ANSWERER_PRIVATE` (default `~/stangent-bench/features-answerer/
+<KEY>/`, refused inside the checkout or this repo); the checkout keeps only the answers, the reply and the summary. (b) An
+`Answer N:` with a number too big for an int threw, failing `feature tests`: it is listed in `notRead` now. Also fixed: a
+run killed during the pull left `stangent.yaml` pointing at the copy (put back first on the next run); an answer refused
+twice is not paid for again; an answer that is JSON but not the schema's shape is refused, not a crash.
+**Full test run:** 2137 of 2138 passed first; `StateChangesTests` caught the new draft writing `posted` outside the state
+module. The code was changed, not the test: `TicketDrafts.SaveCodeDraft` builds it through the same one place an AI draft is
+built, and a questions draft that replaces a posted one now moves its state to unposted, as an AI draft made again does.
+
+**Cost:** none paid. The re-run of the thin-ticket features (S7, K1, S3, S2) is about $2–3, asked first.
