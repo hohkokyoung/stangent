@@ -1,0 +1,93 @@
+02:34:20	building stangent into /Users/hohkokyoung/stangent-bench/stangent-bin-features from e8bdf2a
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.19
+02:34:30	S3 (FEAT-3): prepared
+02:34:31	S5 (FEAT-5): prepared
+02:34:31	S6 (FEAT-6): prepared
+02:34:31	S7 (FEAT-7): prepared
+02:34:31	S10 (FEAT-11): prepared
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.0453)
+recorded	FEAT-3	points
+built	FEAT-3	bundle
+spent: 1 AI calls, $0.06 of $4
+estimate: at least 1 AI calls, about $0.06 (6 earlier `feature tests-check` calls in this repo, average $0.0594)
+recorded	FEAT-3	tests
+spent: 2 AI calls, $0.17 of $4
+approved	FEAT-3	2 kept, 0 changed, 0 missing
+spent: 3 AI calls, $0.19 of $4
+02:35:59	S3 (FEAT-3) arm A
+estimate: at least 1 AI calls, about $0.04 (3 earlier `fix check` calls in this repo, average $0.0431)
+started	FEAT-3	start
+fixed	FEAT-3	check
+fixed	FEAT-3	fix
+spent: 4 AI calls, $0.26 of $4
+02:36:59	S3 A: fixed
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.056)
+recorded	FEAT-5	points
+built	FEAT-5	bundle
+spent: 5 AI calls, $0.35 of $4
+estimate: at least 1 AI calls, about $0.07 (3 earlier `feature tests-check` calls in this repo, average $0.0743)
+recorded	FEAT-5	tests
+spent: 6 AI calls, $0.44 of $4
+approved	FEAT-5	2 kept, 0 changed, 0 missing
+spent: 7 AI calls, $0.46 of $4
+02:39:03	S5 (FEAT-5) arm A
+estimate: at least 1 AI calls, about $0.13 (2 earlier `fix check` calls in this repo, average $0.1315)
+started	FEAT-5	start
+retry	FEAT-5	check
+fixed	FEAT-5	check
+fixed	FEAT-5	fix
+spent: 9 AI calls, $0.60 of $4
+02:41:00	S5 A: fixed
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.0354)
+recorded	FEAT-6	points
+built	FEAT-6	bundle
+spent: 10 AI calls, $0.63 of $4
+estimate: at least 1 AI calls, about $0.07 (3 earlier `feature tests-check` calls in this repo, average $0.074)
+recorded	FEAT-6	tests
+spent: 11 AI calls, $0.72 of $4
+estimate: at least 1 AI calls, about $0.08 (4 earlier `feature tests-check` calls in this repo, average $0.0766)
+spent: 13 AI calls, $0.80 of $4
+approved	FEAT-6	1 kept, 1 changed, 1 missing, written again once
+spent: 13 AI calls, $0.80 of $4
+02:44:11	S6 (FEAT-6) arm A
+estimate: at least 1 AI calls, about $0.08 (4 earlier `fix check` calls in this repo, average $0.0767)
+started	FEAT-6	start
+fixed	FEAT-6	check
+fixed	FEAT-6	fix
+spent: 14 AI calls, $0.90 of $4
+02:46:17	S6 A: fixed
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.0428)
+recorded	FEAT-7	points
+built	FEAT-7	bundle
+spent: 15 AI calls, $0.94 of $4
+estimate: at least 1 AI calls, about $0.07 (3 earlier `feature tests-check` calls in this repo, average $0.0654)
+recorded	FEAT-7	tests
+note: FEAT-7: the test writer asks 3 question(s) before writing tests: answer them, then `feature tests FEAT-7 --hint "<answers>"` (D453)
+spent: 16 AI calls, $0.98 of $4
+estimate: at least 1 AI calls, about $0.06 (4 earlier `feature tests-check` calls in this repo, average $0.0585)
+spent: 17 AI calls, $1.10 of $4
+estimate: at least 1 AI calls, about $0.07 (5 earlier `feature tests-check` calls in this repo, average $0.071)
+spent: 20 AI calls, $1.34 of $4
+approved	FEAT-7	4 kept, 0 changed, 3 missing, written again once
+spent: 20 AI calls, $1.34 of $4
+02:52:53	S7 (FEAT-7) arm A
+estimate: at least 1 AI calls, cost unknown (no earlier `fix check` call with a cost in this repo's telemetry)
+started	FEAT-7	start
+fixed	FEAT-7	check
+fixed	FEAT-7	fix
+spent: 21 AI calls, $1.44 of $4
+02:55:32	S7 A: fixed
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.0403)
+recorded	FEAT-11	points
+built	FEAT-11	bundle
+spent: 22 AI calls, $1.47 of $4
+estimate: at least 1 AI calls, about $0.12 (5 earlier `feature tests-check` calls in this repo, average $0.1232)
+failed	FEAT-11	tests
+spent: 24 AI calls, $1.73 of $4
+refused or failed: FEAT-11 tests 
+02:59:00	S10: the test writer's tests were refused by code: no arm runs

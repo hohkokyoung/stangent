@@ -1,0 +1,122 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "600dca01b77746acfbb43a87167435acec04ba13",
+  "inputs": "c697ec54aaed06e7e87eedc88822c61964c0df793e182769c80986fa2c3c9ae6",
+  "key": "FEAT-6",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 17,
+        "text": "result.FullSeason.Should().BeTrue();"
+      },
+      "criterion": "The solution I'd like is for sonarr to consider releases of format `S$1E$2-$3 of $4`, where `$3` is equal to `$4`, to be full season.",
+      "hash": "963f0bf8a485a9a5cdb141ec04fa5845cd8ea6b89f59a9ba883236b4b2c9c2ff",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/EpisodeRangeOfTotalParserFixture.cs",
+          "line": 17,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 6429,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S6/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/EpisodeRangeOfTotalParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.EpisodeRangeOfTotalParserFixture.should_treat_s1e1_8_of_8_as_full_season",
+      "why": "A single parser rule decides this, so a unit test on Parser.ParseTitle is the lowest level."
+    },
+    {
+      "assertion": {
+        "line": 37,
+        "text": "result.FullSeason.Should().BeTrue();"
+      },
+      "criterion": "The solution I'd like is for sonarr to consider releases of format `S$1E$2-$3 of $4`, where `$3` is equal to `$4`, to be full season.",
+      "hash": "963f0bf8a485a9a5cdb141ec04fa5845cd8ea6b89f59a9ba883236b4b2c9c2ff",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/EpisodeRangeOfTotalParserFixture.cs",
+          "line": 37,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 6154,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S6/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/EpisodeRangeOfTotalParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.EpisodeRangeOfTotalParserFixture.should_treat_s2e1_12_of_12_as_full_season",
+      "why": "Same parser rule with different season and episode counts."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 52267,
+    "cacheWriteTokens": 9594,
+    "calls": 1,
+    "costUsd": 0.071705,
+    "inputTokens": 8,
+    "model": "claude-sonnet-5-5",
+    "ms": 16912,
+    "outputTokens": 2286,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

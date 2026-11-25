@@ -1,0 +1,10 @@
+passed  NzbDrone.Common.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_drive_path_on_any_os (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_unc_path_on_any_os (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathValidationFixture.os_path_is_valid_should_accept_windows_drive_path_on_any_os (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathValidationFixture.os_path_is_valid_should_accept_windows_unc_path_on_any_os (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_accept_posix_and_windows_paths_on_any_os (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathRejectionFixture.os_path_is_valid_should_accept_posix_and_windows_paths_on_any_os (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_still_reject_relative_and_empty_paths (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_still_reject_malformed_windows_paths (this slice's test)
+passed  NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_keep_native_paths_valid_and_cross_os_paths_valid (this slice's test)
+full run of dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj: nothing new failing

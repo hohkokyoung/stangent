@@ -1,0 +1,1 @@
+{"tests":[{"n":1,"verdict":"keep","why":"Checks that bare IPv6 addresses (loopback, link-local, documentation range) validate as a host, which is what the ticket asks for."},{"n":2,"verdict":"keep","why":"Checks that bracketed IPv6 addresses validate as a host, which the ticket explicitly says must work as well."}],"missing":[]}

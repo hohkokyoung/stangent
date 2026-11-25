@@ -1,0 +1,122 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "275a16b583c040aade43ce5b7023a84624c61d49",
+  "inputs": "3cc43b7ca1e9844347cb124348f143d219b53e9ae21eed98c440794aeea768f7",
+  "key": "FEAT-3",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 34,
+        "text": "IsValid(host).Should().BeTrue();"
+      },
+      "criterion": "supplying an Ipv6 address in the host field fails to validate, Sonarr compalins that it is not valid. This is with or without the brackets.",
+      "hash": "ca704407b81aa79c2e27bb33c817ed63c2aceb35267298c513459262404f6449",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/ValidHostFixture.cs",
+          "line": 34,
+          "message": "Expected IsValid(host) to be true, but found False.",
+          "ms": 2461,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected IsValid(host) to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/ValidHostFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.ValidHostFixture.should_accept_ipv6_host_without_brackets",
+      "why": "ValidHost is a validation rule decided by one extension; a unit test shows it."
+    },
+    {
+      "assertion": {
+        "line": 41,
+        "text": "IsValid(host).Should().BeTrue();"
+      },
+      "criterion": "supplying an Ipv6 address in the host field fails to validate, Sonarr compalins that it is not valid. This is with or without the brackets.",
+      "hash": "ca704407b81aa79c2e27bb33c817ed63c2aceb35267298c513459262404f6449",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/ValidHostFixture.cs",
+          "line": 41,
+          "message": "Expected IsValid(host) to be true, but found False.",
+          "ms": 2205,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected IsValid(host) to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/ValidHostFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.ValidHostFixture.should_accept_ipv6_host_with_brackets",
+      "why": "Bracketed form is the second case of the same validation rule."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 63159,
+    "cacheWriteTokens": 18045,
+    "calls": 1,
+    "costUsd": 0.107602,
+    "inputTokens": 10,
+    "model": "claude-sonnet-5-5",
+    "ms": 17398,
+    "outputTokens": 2277,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

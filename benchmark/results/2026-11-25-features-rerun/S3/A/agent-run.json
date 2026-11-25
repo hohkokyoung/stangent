@@ -1,0 +1,108 @@
+{
+  "base": "HEAD",
+  "baseCommit": "275a16b583c040aade43ce5b7023a84624c61d49",
+  "branch": "stangent/feature-FEAT-3",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/.stangent/feature/FEAT-3/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "a test of this slice reaches the planned point RuleBuilderExtensions.ValidHost"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-3/checks/slice-1-round-1-7-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "0d784ea0f3772516e5216d91106ace81181c0f12",
+    "cf3d4daa7660b21bfcb39880b920b5e8965c27eb"
+  ],
+  "context": "files",
+  "costUsd": 0.18019,
+  "edited": [
+    "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-3",
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-3/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "supplying an Ipv6 address in the host field fails to validate, Sonarr compalins that it is not valid. This is with or without the brackets.",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.107602,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.072588,
+      "ended": "success",
+      "inputTokens": 43571,
+      "name": "fixer",
+      "outputTokens": 559,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-3/worktree"
+}

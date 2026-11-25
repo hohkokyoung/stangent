@@ -1,0 +1,122 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "7710ab8e27a656b324d80ad5ea3f6b51b113ae09",
+  "inputs": "0f6d1638a852bf8df40cf8ac2dce93e62342d5f4ad3478d8979b489e93fc577e",
+  "key": "FEAT-5",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 20,
+        "text": "result.SeriesTitle.Should().Be(\"Star Wars Tripulación Perdida\");"
+      },
+      "criterion": "Just identify the Series without the year:",
+      "hash": "74bca353fc618400139add33e8f535348027bb75fcc7632a4aac313f37f734c2",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+          "line": 20,
+          "message": "Expected string to be \"Star Wars Tripulación Perdida\" with a length of 29, but \"Star Wars Tripulación Perdida (2024/\" has a length of 36, differs near \" (2\" (index 29).",
+          "ms": 6779,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Star Wars Tripulación Perdida\" with a length of 29, but \"Star Wars Tripulación Perdida (2024/\" has a length of 36, differs near \" (2\" (index 29).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.SlashSeparatedYearParserFixture.should_parse_series_title_without_unclosed_year_from_slash_separated_release",
+      "why": "The parser rule is decided by Parser.ParseTitle in one class."
+    },
+    {
+      "assertion": {
+        "line": 32,
+        "text": "result.SeriesTitle.Should().Be(\"Series Title\");"
+      },
+      "criterion": "Just identify the Series without the year:",
+      "hash": "74bca353fc618400139add33e8f535348027bb75fcc7632a4aac313f37f734c2",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+          "line": 32,
+          "message": "Expected string to be \"Series Title\" with a length of 12, but \"Series Title (2024/\" has a length of 19, differs near \" (2\" (index 12).",
+          "ms": 5486,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Series Title\" with a length of 12, but \"Series Title (2024/\" has a length of 19, differs near \" (2\" (index 12).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.SlashSeparatedYearParserFixture.should_parse_series_title_without_unclosed_year_from_shorter_slash_separated_release",
+      "why": "Same parser rule on a shorter slash-separated release, still decided by Parser.ParseTitle."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 58091,
+    "cacheWriteTokens": 13327,
+    "calls": 1,
+    "costUsd": 0.087002,
+    "inputTokens": 8,
+    "model": "claude-sonnet-5-5",
+    "ms": 16048,
+    "outputTokens": 2206,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

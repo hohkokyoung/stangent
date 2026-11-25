@@ -1,0 +1,1 @@
+Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseMatchCollection(System.Text.RegularExpressions.MatchCollection,System.String): 1801 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ParserTests.SlashSeparatedYearParserFixture.should_parse_series_title_without_unclosed_year_from_shorter_slash_separated_release)
