@@ -1,0 +1,61 @@
+{
+  "key": "FEAT-3",
+  "places": [
+    {
+      "id": "V1",
+      "name": "MediaBrowserSettings.Host",
+      "reach": "reaches",
+      "test": 1
+    },
+    {
+      "id": "V2",
+      "name": "MediaBrowserSettingsValidator.ctor",
+      "reach": "reaches",
+      "test": 3
+    },
+    {
+      "id": "V3",
+      "name": "MediaBrowserSettings.Address",
+      "reach": "reaches",
+      "test": 5
+    },
+    {
+      "id": "V5",
+      "name": "RuleBuilderExtensions.ValidHost",
+      "reach": "reaches",
+      "test": 2
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "supplying an Ipv6 address in the host field fails to validate, Sonarr compalins that it is not valid; This is with or without the brackets.",
+      "files": [
+        "src/NzbDrone.Common/Extensions/IEnumerableExtensions.cs",
+        "src/NzbDrone.Core/Annotations/FieldDefinitionAttribute.cs",
+        "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationFailure.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationResult.cs",
+        "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "testsHash": "56dac9244ac7f183a69a192408204a58347884c3930b52db9046eddc21e65eaa",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

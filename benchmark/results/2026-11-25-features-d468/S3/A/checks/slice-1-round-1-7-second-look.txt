@@ -1,0 +1,16 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `MediaBrowserSettings.Host`: not-same: Plain string property holding the raw host; no validation or formatting happens here. (`public string Host { get; set; }`)
+- V2 `MediaBrowserSettingsValidator.ctor`: not-same: It only applies ValidHost(), which I already fixed to accept IPv6. (`RuleFor(c => c.Host).ValidHost();`)
+- V4 `MediaBrowserSettings.IsValid`: not-same: IsValid only checks that Host is non-blank and Port is positive, so IPv6 is not rejected. (`public bool IsValid => !string.IsNullOrWhiteSpace(Host) && Port > 0;`)
+- V6 `MediaBrowserProxy.BuildRequest`: not-same: BuildRequest uses settings.Address, which now brackets IPv6 hosts, so the URL it builds is correct. (`var url = $@"{scheme}://{settings.Address}/mediabrowser";`)
+- V7 `MediaBrowserService.Test`: not-same: Test only logs settings.Address, which is now bracketed correctly, and doesn't build a URL. (`_logger.Debug("Testing connection to MediaBrowser: {0}", settings.Address);`)
+- V8 `HttpRequestBuilder.ctor`: not-same: The constructor just passes the URL to HttpUri; the parsing regex there now accepts bracketed IPv6. (`BaseUrl = new HttpUri(baseUrl);`)
+- V9 `HttpRequestBuilder.Resource`: not-same: Resource only sets the relative path and never touches the host. (`public virtual HttpRequestBuilder Resource(string resourceUrl)`)
+- V10 `MediaBrowserProxy.Notify`: not-same: Notify builds a JSON body and passes the request through. It does no host handling. (`var request = BuildRequest(path, settings);`)
+- V11 `MediaBrowserProxy.Update`: not-same: Update builds a JSON body and passes the request through. It does no host handling. (`var request = BuildRequest(path, settings);`)
+- V12 `MediaBrowserService.Notify`: not-same: Notify just delegates to the proxy and never sees the host. (`_proxy.Notify(settings, title, message);`)
+- V13 `HttpUri.ctor`: not-same: The constructor only stores the string and calls Parse(); the host regex lives in a static field outside the ctor and already accepts bracketed IPv6 in the worktree. (`_uri = uri ?? string.Empty;`)
+- V14 `HttpRequest.SetContent`: not-same: SetContent only handles the request body, never the host. (`public void SetContent(string data)`)
+- V15 `Json.ToJson`: not-same: ToJson serializes the notification body, which doesn't include the host. (`public static string ToJson(this object obj)`)
+- V16 `MediaBrowserProxy.ProcessRequest`: not-same: ProcessRequest posts a request that is already built and does no host handling. (`var response = _httpClient.Post(request);`)

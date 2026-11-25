@@ -1,0 +1,1 @@
+Sonarr.Core|T:NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel: 2115 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityFixture.should_return_webdl_when_file_name_has_hdtv_but_media_info_title_indicates_webdl(System.String,System.Int32,System.Int32,System.Int32,System.Int32))

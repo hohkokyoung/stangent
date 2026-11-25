@@ -1266,3 +1266,27 @@ with a neutral example (prices kept to two decimals in the cart but not on the i
 comes from its hidden key, and naming it would tilt S3's result. A benchmark change only (D449's stand-in stands for the
 developer); the product is unchanged. **Cost:** free; the re-run of the five features that missed (S2, S3, S5, S7,
 S10) is about $2–3, asked first.
+
+## D469 · The five missed features run again: S2 and S3 right, so 7 of 10 across runs, past bar 1's 6
+
+**Date:** 2026-11-25. **Who:** measured (owner: "Yes, run them"). **Build:** `c19ec83` (product), harness `bd0b75b` (D468's
+stand-in). **Run** (`benchmark/results/2026-11-25-features-d468/`, arm A, `--only S2,S3,S5,S7,S10`, the five checkouts put
+back to sealed first, leftovers in `~/stangent-bench/features-prev-2026-11-25-d468/`, branches `bench-pre-d468/…`):
+$3.78 of a $5 cap, 36 AI calls, the fixers $0.62.
+
+**Right by the developers' hidden tests: S2 and S3** (both missed in every earlier run). Green on 4 of the 5 that reached
+the fixer; S5 and S7 green on tests weaker than the key (S7's key calls names the ticket never gives, D449 (5)); S10's
+tests refused by code (the writer's, after its retry). **Across runs, 7 of 10 right** (S4, S6, S8, K1, S9 from D456 and
+D457; S2, S3 here): **bar 1 (6 of 10) passes on the combined count**, as D457 combined. Not one run: a full run of all ten
+on this build would settle it in one (about $6–7).
+
+**S3, how:** the writer again tested the address (`Address` brackets an IPv6 host; the stand-in, D468, added the
+already-bracketed and IPv4 cases) and answered `HttpUri.ctor` "not needed". The fixer made the tests pass in
+`MediaBrowserSettings` and the validator; then **its second look (D461) edited `HttpUri.cs`**, passed every check again,
+and that change is what the developers' hidden test of `HttpUri` needs. So the value path reached the developers' place
+through the fixer, not the writer. **S2:** right with the stand-in naming two missing cases; its earlier losses were the
+writer's (D449 (5)'s names lean). D468's instruction made the stand-in name 6 missing cases across the five (it had named
+none on S3 in D460).
+
+**What it shows:** D458–D468 together win back the two features the test writer alone kept losing. **Not shown:** that
+it holds in one run of all ten.

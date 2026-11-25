@@ -1,0 +1,516 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "dcdb129ff69165fcbf889d2663940d2fdb52c67b",
+  "inputs": "c73a99347f8ae3e4a8ab7492063ade2a38f542c824dadcf4379026dcffbf2431",
+  "key": "FEAT-7",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 148,
+      "name": "PathExtensions.WindowsPathWithDriveRegex",
+      "node": "Sonarr.Common|F:NzbDrone.Common.Extensions.PathExtensions.WindowsPathWithDriveRegex",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "leaves": [],
+      "line": 14,
+      "name": "OsInfo.IsNotWindows",
+      "node": "Sonarr.Common|P:NzbDrone.Common.EnvironmentInfo.OsInfo.IsNotWindows",
+      "test": 2
+    },
+    {
+      "file": "src/NzbDrone.Common/Disk/OsPath.cs",
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "leaves": [],
+      "line": 165,
+      "name": "OsPath.IsValid",
+      "node": "Sonarr.Common|P:NzbDrone.Common.Disk.OsPath.IsValid",
+      "test": 4
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "how": "reads `PathExtensions.WindowsPathWithDriveRegex`",
+      "id": "V4",
+      "leaves": [],
+      "line": 150,
+      "name": "PathExtensions.IsPathValid",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.IsPathValid(System.String)",
+      "test": 3
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderFactory.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V5",
+      "leaves": [],
+      "line": 215,
+      "name": "AppFolderFactory.RemovePidFile",
+      "node": "Sonarr.Common|M:NzbDrone.Common.EnvironmentInfo.AppFolderFactory.RemovePidFile",
+      "notNeeded": "Pid file removal only branches on the OS, unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V6",
+      "leaves": [],
+      "line": 23,
+      "name": "AppFolderInfo.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.EnvironmentInfo.AppFolderInfo.#ctor(NzbDrone.Common.EnvironmentInfo.IStartupContext)",
+      "notNeeded": "App folder setup only branches on the OS, unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V7",
+      "leaves": [],
+      "line": 194,
+      "name": "PathExtensions.GetActualCasing",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.GetActualCasing(System.String)",
+      "notNeeded": "Casing lookup on the local file system, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V8",
+      "leaves": [],
+      "line": 25,
+      "name": "NzbDroneLogger.Register",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Instrumentation.NzbDroneLogger.Register(NzbDrone.Common.EnvironmentInfo.IStartupContext,System.Boolean,System.Boolean)",
+      "notNeeded": "Logger registration only branches on the OS."
+    },
+    {
+      "file": "src/NzbDrone.Common/EnvironmentInfo/RuntimeInfo.cs",
+      "how": "is worked out from `OsInfo.IsNotWindows`",
+      "id": "V9",
+      "leaves": [],
+      "line": 62,
+      "name": "RuntimeInfo.IsAdmin",
+      "node": "Sonarr.Common|P:NzbDrone.Common.EnvironmentInfo.RuntimeInfo.IsAdmin",
+      "notNeeded": "Admin check is OS-specific and unrelated to path validity."
+    },
+    {
+      "file": "src/NzbDrone.Core/Datastore/Migration/163_mediainfo_to_ffmpeg.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V10",
+      "leaves": [],
+      "line": 744,
+      "name": "mediainfo_to_ffmpeg.MigrateLanguages",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Datastore.Migration.mediainfo_to_ffmpeg.MigrateLanguages(System.String)",
+      "notNeeded": "Migration reads the OS flag, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/Clients/Sabnzbd/Sabnzbd.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V11",
+      "leaves": [],
+      "line": 519,
+      "name": "Sabnzbd.ValidatePath",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.Sabnzbd.Sabnzbd.ValidatePath(NzbDrone.Core.Download.DownloadClientItem)",
+      "notNeeded": "Download client path checks are not mentioned by the ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/CompletedDownloadService.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V12",
+      "leaves": [],
+      "line": 254,
+      "name": "CompletedDownloadService.ValidatePath",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.CompletedDownloadService.ValidatePath(NzbDrone.Core.Download.TrackedDownloads.TrackedDownload)",
+      "notNeeded": "Download client path checks are not mentioned by the ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Specifications/NotUnpackingSpecification.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V13",
+      "leaves": [],
+      "line": 26,
+      "name": "NotUnpackingSpecification.IsSatisfiedBy",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Specifications.NotUnpackingSpecification.IsSatisfiedBy(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.Download.DownloadClientItem)",
+      "notNeeded": "Unpack check reads the OS flag, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileAttributeService.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V14",
+      "leaves": [],
+      "line": 61,
+      "name": "MediaFileAttributeService.SetFolderPermissions",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileAttributeService.SetFolderPermissions(System.String)",
+      "notNeeded": "Permissions setting reads the OS flag, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/UpdateEpisodeFileService.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V15",
+      "leaves": [],
+      "line": 82,
+      "name": "UpdateEpisodeFileService.ChangeFileDateToLocalAirDate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.UpdateEpisodeFileService.ChangeFileDateToLocalAirDate(System.String,System.String,System.String)",
+      "notNeeded": "File date change reads the OS flag, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Core/Update/InstallUpdateService.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V16",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Update/InstallUpdateService.cs:120`)"
+      ],
+      "line": 82,
+      "name": "InstallUpdateService.InstallUpdate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Update.InstallUpdateService.InstallUpdate(NzbDrone.Core.Update.UpdatePackage)",
+      "notNeeded": "Update install reads the OS flag, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Host/AccessControl/FirewallAdapter.cs",
+      "how": "reads `OsInfo.IsNotWindows`",
+      "id": "V17",
+      "leaves": [
+        "❓ reflection: Activator.CreateInstance (`src/NzbDrone.Host/AccessControl/FirewallAdapter.cs:99`)"
+      ],
+      "line": 89,
+      "name": "FirewallAdapter.IsFirewallEnabled",
+      "node": "Sonarr.Host|M:NzbDrone.Host.AccessControl.FirewallAdapter.IsFirewallEnabled",
+      "notNeeded": "Firewall check reads the OS flag, not path validity."
+    },
+    {
+      "file": "src/NzbDrone.Core/RootFolders/RootFolderService.cs",
+      "how": "calls `PathExtensions.IsPathValid`, and gets what it returns",
+      "id": "V18",
+      "leaves": [
+        "reads the table `RootFolders` (the value may be in the query)"
+      ],
+      "line": 66,
+      "name": "RootFolderService.AllWithUnmappedFolders",
+      "node": "Sonarr.Core|M:NzbDrone.Core.RootFolders.RootFolderService.AllWithUnmappedFolders",
+      "notNeeded": "Only uses IsPathValid's result to skip invalid root folders, which the IsPathValid tests cover."
+    },
+    {
+      "file": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs",
+      "how": "`RefreshSeriesService.RefreshSeriesInfo` calls it with the value (through `IProvideSeriesInfo.GetSeriesInfo`)",
+      "id": "V19",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:52`)"
+      ],
+      "line": 42,
+      "name": "SkyHookProxy.GetSeriesInfo",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MetadataSource.SkyHook.SkyHookProxy.GetSeriesInfo(System.Int32)",
+      "notNeeded": "Series metadata fetch is beyond the validation change."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`RefreshSeriesService.RefreshSeriesInfo` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V20",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 57,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Int32)",
+      "notNeeded": "Series lookup is beyond the validation change."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`RefreshSeriesService.RefreshSeriesInfo` calls it with the value (through `ISeriesService.UpdateSeries`)",
+      "id": "V21",
+      "leaves": [
+        "saves to the table `Series`"
+      ],
+      "line": 182,
+      "name": "SeriesService.UpdateSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.UpdateSeries(NzbDrone.Core.Tv.Series,System.Boolean,System.Boolean)",
+      "notNeeded": "Series saving is beyond the validation change."
+    },
+    {
+      "file": "src/NzbDrone.Common/Composition/Extensions.cs",
+      "how": "`UpdateApp.Main` calls it with the value",
+      "id": "V22",
+      "leaves": [
+        "❓ reflection: Assembly.GetTypes (`src/NzbDrone.Common/Composition/Extensions.cs:35`)"
+      ],
+      "line": 23,
+      "name": "ServiceCollectionExtensions.AutoAddServices",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Composition.Extensions.ServiceCollectionExtensions.AutoAddServices(DryIoc.IContainer,System.Collections.Generic.List{System.String})",
+      "notNeeded": "Service registration is unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Messaging/Commands/CommandQueueManager.cs",
+      "how": "`InstallUpdateService.Execute` calls it with the value (through `IManageCommandQueue.Push`)",
+      "id": "V23",
+      "leaves": [
+        "saves to the table `Commands`"
+      ],
+      "line": 100,
+      "name": "CommandQueueManager.Push",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Messaging.Commands.CommandQueueManager.Push``1(``0,NzbDrone.Core.Messaging.Commands.CommandPriority,NzbDrone.Core.Messaging.Commands.CommandTrigger)",
+      "notNeeded": "Command queue is unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`RefreshEpisodeService.RefreshEpisodeInfo` calls it with the value (through `IEpisodeService.DeleteMany`)",
+      "id": "V24",
+      "leaves": [
+        "saves to the table `Episodes`"
+      ],
+      "line": 213,
+      "name": "EpisodeService.DeleteMany",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.DeleteMany(System.Collections.Generic.List{NzbDrone.Core.Tv.Episode})",
+      "notNeeded": "Episode deletion is unrelated to path validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`RefreshEpisodeService.RefreshEpisodeInfo` calls it with the value (through `IEpisodeService.InsertMany`)",
+      "id": "V25",
+      "leaves": [
+        "saves to the table `Episodes`"
+      ],
+      "line": 203,
+      "name": "EpisodeService.InsertMany",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.InsertMany(System.Collections.Generic.List{NzbDrone.Core.Tv.Episode})",
+      "notNeeded": "Episode insertion is unrelated to path validation."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 31,
+        "text": "path.IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "b60194b138800582d286496c154b8c89120476c45a99add55a75b257ffd8e077",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+          "line": 31,
+          "message": "Expected path.IsPathValid() to be true, but found False.",
+          "ms": 2225,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected path.IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_drive_paths_on_any_os",
+      "why": "IsPathValid is a single-class rule."
+    },
+    {
+      "assertion": {
+        "line": 38,
+        "text": "path.IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "b60194b138800582d286496c154b8c89120476c45a99add55a75b257ffd8e077",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+          "line": 38,
+          "message": "Expected path.IsPathValid() to be true, but found False.",
+          "ms": 2048,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected path.IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_unc_paths_on_any_os",
+      "why": "UNC form of the same rule, one class decides."
+    },
+    {
+      "assertion": {
+        "line": 46,
+        "text": "@\"C:\\TV\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "b60194b138800582d286496c154b8c89120476c45a99add55a75b257ffd8e077",
+      "level": "unit",
+      "n": 3,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+          "line": 46,
+          "message": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+          "ms": 2034,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_posix_and_windows_paths_together_on_any_os",
+      "why": "Native POSIX path stays valid alongside a Windows path, via IsPathValid and OsPath.IsValid."
+    },
+    {
+      "assertion": {
+        "line": 53,
+        "text": "new OsPath(@\"C:\\TV\").IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "b60194b138800582d286496c154b8c89120476c45a99add55a75b257ffd8e077",
+      "level": "unit",
+      "n": 4,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+          "line": 53,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 1821,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.os_path_is_valid_should_accept_windows_path_on_any_os",
+      "why": "OsPath.IsValid is one class's rule."
+    },
+    {
+      "assertion": {
+        "line": 62,
+        "text": "validator.Validate(new PathModel { Path = @\"C:\\TV\" }).IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "b60194b138800582d286496c154b8c89120476c45a99add55a75b257ffd8e077",
+      "level": "unit",
+      "n": 5,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+          "line": 62,
+          "message": "Expected validator.Validate(new PathModel { Path = @\"C:\\TV\" }).IsValid to be true, but found False.",
+          "ms": 1850,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected validator.Validate(new PathModel { Path = @\"C:\\TV\" }).IsValid to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj",
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.path_validator_should_accept_windows_path_on_any_os",
+      "why": "PathValidator rule through a FluentValidation model."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 125223,
+    "cacheWriteTokens": 34556,
+    "calls": 2,
+    "costUsd": 0.255036,
+    "inputTokens": 14,
+    "model": "claude-sonnet-5-5",
+    "ms": 54949,
+    "outputTokens": 9174,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

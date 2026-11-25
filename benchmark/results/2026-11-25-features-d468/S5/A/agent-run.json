@@ -1,0 +1,309 @@
+{
+  "base": "HEAD",
+  "baseCommit": "7710ab8e27a656b324d80ad5ea3f6b51b113ae09",
+  "branch": "stangent/feature-FEAT-5",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/.stangent/feature/FEAT-5/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "a test of this slice reaches the planned point Parser.ParseMatchCollection"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "25 place(s) looked at: 0 fixed, 25 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-5/checks/slice-1-round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "44f9eab1a01c1d038bbaca10301df2eea20c6075",
+    "a3acc4b821eb812042a5c3e5698c26130fe8fad5"
+  ],
+  "context": "files",
+  "costUsd": 0.370825,
+  "edited": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-5",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "private static readonly Regex[] ReportTitleRegex = new[]",
+          "name": "Parser.ReportTitleRegex",
+          "why": "The regex list captures the title as-is; the fix is a post-capture cleanup in ParseMatchCollection, so the regexes need no change."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "private readonly Logger _logger;",
+          "name": "ParsingService._logger",
+          "why": "A logger field; it holds no title data and does no parsing."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "public string SeriesTitle { get; set; }",
+          "name": "ParsedEpisodeInfo.SeriesTitle",
+          "why": "A plain property; the fixed parser now sets it without the unclosed year."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "public static ParsedEpisodeInfo ParseTitle(string title)",
+          "name": "Parser.ParseTitle",
+          "why": "ParseTitle only dispatches to ParseMatchCollection, which now strips the unclosed year."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "_logger = logger;",
+          "name": "ParsingService.ctor",
+          "why": "The constructor only assigns dependencies."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "private FindSeriesResult FindSeries(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria)",
+          "name": "ParsingService.FindSeries",
+          "why": "It consumes the parsed series title, which is now clean, and does no title parsing."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "private List<Episode> GetAnimeEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)",
+          "name": "ParsingService.GetAnimeEpisodes",
+          "why": "It maps episodes for an already-found series and doesn't handle the series title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V8",
+          "line": "private Series GetSeriesByAllTitles(ParsedEpisodeInfo parsedEpisodeInfo)",
+          "name": "ParsingService.GetSeriesByAllTitles",
+          "why": "It looks up by title using the already-parsed value and doesn't parse titles itself."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "private List<Episode> GetStandardEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)",
+          "name": "ParsingService.GetStandardEpisodes",
+          "why": "It maps episodes for a found series and doesn't handle the series title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Series series)",
+          "name": "ParsingService.ParseSpecialEpisodeTitle",
+          "why": "It handles special-episode titles for a series that is already known."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, SearchCriteriaBase searchCriteria = null)",
+          "name": "ParsingService.ParseSpecialEpisodeTitle",
+          "why": "It handles special-episode titles using ids and doesn't read the parsed series title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "var parsedEpisodeInfo = model.RemoteEpisode.ParsedEpisodeInfo;",
+          "name": "ReleaseResourceMapper.ToResource",
+          "why": "It only copies the parsed info into an API resource; it needs no change."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);",
+          "name": "CustomFormatCalculationService.ParseCustomFormat",
+          "why": "It calls Parser.ParseTitle, so it gets the fixed title and has no parsing of its own."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "var parsed = Parser.Parser.ParseTitle(history.SourceTitle);",
+          "name": "CustomFormatCalculationService.ParseCustomFormat",
+          "why": "It calls Parser.ParseTitle, so it gets the fixed title and has no parsing of its own."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "var releaseTitle = string.Empty;",
+          "name": "CustomFormatCalculationService.ParseCustomFormat",
+          "why": "It builds the title from the episode file and has no title-parsing flaw of its own."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "return _episodeRepository.Get(ids).ToList();",
+          "name": "EpisodeService.GetEpisodes",
+          "why": "It looks up episodes by id, with no title involved."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "return _seriesRepository.Get(seriesId);",
+          "name": "SeriesService.GetSeries",
+          "why": "It looks up a series by id, with no title involved."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "var downloadItem = message.TrackedDownload.DownloadItem;",
+          "name": "DownloadHistoryService.Handle",
+          "why": "It records download history from the download item and does no title parsing."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "return Query(s => s.ImdbId == imdbId).SingleOrDefault();",
+          "name": "SeriesRepository.FindByImdbId",
+          "why": "It queries by IMDb id, not by title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "var series = Query(s => s.CleanTitle == cleanTitle)",
+          "name": "SeriesRepository.FindByTitle",
+          "why": "It is an exact clean-title lookup that expects an already-clean title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "var series = Query(s => s.CleanTitle == cleanTitle && s.Year == year).ToList();",
+          "name": "SeriesRepository.FindByTitle",
+          "why": "It is an exact clean-title and year lookup that expects an already-clean title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "return Query(s => s.TvRageId == tvRageId).SingleOrDefault();",
+          "name": "SeriesRepository.FindByTvRageId",
+          "why": "It queries by TvRage id, not by title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "return Query(s => s.TvdbId == tvdbId).SingleOrDefault();",
+          "name": "SeriesRepository.FindByTvdbId",
+          "why": "It queries by TVDB id, not by title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "return Query(s => s.SeriesId == seriesId && s.AbsoluteEpisodeNumber == absoluteEpisodeNumber)",
+          "name": "EpisodeRepository.Find",
+          "why": "It queries by series id and absolute episode number, not by title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "return Query(s => s.SeriesId == seriesId && s.SeasonNumber == season && s.EpisodeNumber == episodeNumber)",
+          "name": "EpisodeRepository.Find",
+          "why": "It queries by series id, season and episode number, not by title."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": 1
+    }
+  ],
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-5/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Just identify the Series without the year:",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.119799,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.11767620000000001,
+      "ended": "success",
+      "inputTokens": 160620,
+      "name": "fixer",
+      "outputTokens": 1764,
+      "turns": 7
+    },
+    {
+      "call": 1,
+      "costUsd": 0.13335,
+      "ended": "success",
+      "inputTokens": 72764,
+      "name": "look",
+      "outputTokens": 5834,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-5/worktree"
+}

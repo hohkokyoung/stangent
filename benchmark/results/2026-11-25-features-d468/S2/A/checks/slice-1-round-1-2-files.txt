@@ -1,0 +1,3 @@
+planned  src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs
+planned  src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs
+planned  src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs

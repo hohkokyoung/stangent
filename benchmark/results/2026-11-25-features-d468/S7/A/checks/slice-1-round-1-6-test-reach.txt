@@ -1,0 +1,1 @@
+Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.IsPathValid(System.String): 1707 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_posix_and_windows_paths_together_on_any_os)

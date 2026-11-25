@@ -1,0 +1,4 @@
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoFixture.should_return_source_from_media_info_title (this slice's test)
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityFixture.should_return_webdl_when_file_name_has_hdtv_but_media_info_title_indicates_webdl (this slice's test)
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityFixture.should_use_media_info_title_source_when_file_name_has_no_source_or_quality (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

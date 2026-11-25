@@ -1,0 +1,436 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "04bf69e8c4e98d67c1170d4660b29b070f59fcaa-dirty",
+  "inputs": "7dff3998803326557ebf22e4f7398e5748a887ff3123ca9ce9c5c425e2c47c42",
+  "key": "FEAT-2",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/Model/LocalEpisode.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 28,
+      "name": "LocalEpisode.MediaInfo",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Parser.Model.LocalEpisode.MediaInfo",
+      "test": 3
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs",
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "leaves": [],
+      "line": 14,
+      "name": "MediaInfoModel.ContainerFormat",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel.ContainerFormat",
+      "notNeeded": "ContainerFormat is the container name (Matroska), not the 'Movie name' tag; the title is a separate field."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQuality.cs",
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "leaves": [],
+      "line": 13,
+      "name": "AggregateQuality._augmentQualities",
+      "node": "Sonarr.Core|F:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQuality._augmentQualities",
+      "test": 2
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQuality.cs",
+      "how": "the data the starting point holds",
+      "id": "V4",
+      "leaves": [],
+      "line": 14,
+      "name": "AggregateQuality._logger",
+      "node": "Sonarr.Core|F:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQuality._logger",
+      "notNeeded": "The logger only writes trace output and doesn't affect the detected quality."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+      "how": "the data the starting point holds",
+      "id": "V5",
+      "leaves": [],
+      "line": 10,
+      "name": "AugmentQualityResult.Resolution",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityResult.Resolution",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+      "how": "the data the starting point holds",
+      "id": "V6",
+      "leaves": [],
+      "line": 11,
+      "name": "AugmentQualityResult.ResolutionConfidence",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityResult.ResolutionConfidence",
+      "notNeeded": "Resolution confidence is not changed by this ticket; only the source is added."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+      "how": "the data the starting point holds",
+      "id": "V7",
+      "leaves": [],
+      "line": 12,
+      "name": "AugmentQualityResult.Revision",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityResult.Revision",
+      "notNeeded": "Revision is not read from the metadata title by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+      "how": "the data the starting point holds",
+      "id": "V8",
+      "leaves": [],
+      "line": 13,
+      "name": "AugmentQualityResult.RevisionConfidence",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityResult.RevisionConfidence",
+      "notNeeded": "Revision confidence is not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+      "how": "the data the starting point holds",
+      "id": "V9",
+      "leaves": [],
+      "line": 8,
+      "name": "AugmentQualityResult.Source",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityResult.Source",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityResult.cs",
+      "how": "the data the starting point holds",
+      "id": "V10",
+      "leaves": [],
+      "line": 9,
+      "name": "AugmentQualityResult.SourceConfidence",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityResult.SourceConfidence",
+      "test": 2
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/IAugmentQuality.cs",
+      "how": "the data the starting point holds",
+      "id": "V11",
+      "leaves": [],
+      "line": 9,
+      "name": "IAugmentQuality.Name",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.IAugmentQuality.Name",
+      "notNeeded": "Name is only a label used in trace logging."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Model/LocalEpisode.cs",
+      "how": "the data the starting point holds",
+      "id": "V12",
+      "leaves": [],
+      "line": 26,
+      "name": "LocalEpisode.Quality",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Parser.Model.LocalEpisode.Quality",
+      "test": 3
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/QualityModel.cs",
+      "how": "the data the starting point holds",
+      "id": "V13",
+      "leaves": [],
+      "line": 16,
+      "name": "QualityModel.ResolutionDetectionSource",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.QualityModel.ResolutionDetectionSource",
+      "notNeeded": "Resolution detection source is not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/QualityModel.cs",
+      "how": "the data the starting point holds",
+      "id": "V14",
+      "leaves": [],
+      "line": 19,
+      "name": "QualityModel.RevisionDetectionSource",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.QualityModel.RevisionDetectionSource",
+      "notNeeded": "Revision detection source is not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Qualities/QualityModel.cs",
+      "how": "the data the starting point holds",
+      "id": "V15",
+      "leaves": [],
+      "line": 13,
+      "name": "QualityModel.SourceDetectionSource",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Qualities.QualityModel.SourceDetectionSource",
+      "notNeeded": "The ticket does not say how the metadata source is labelled, so no test pins it."
+    },
+    {
+      "file": "src/NzbDrone.Core/History/HistoryService.cs",
+      "how": "reads `LocalEpisode.Quality`",
+      "id": "V16",
+      "leaves": [
+        "saves to the table `History`"
+      ],
+      "line": 188,
+      "name": "HistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.History.HistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "History only stores the quality that aggregation already chose."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Add`)",
+      "id": "V17",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 42,
+      "name": "MediaFileService.Add",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Add(NzbDrone.Core.MediaFiles.EpisodeFile)",
+      "notNeeded": "Saving the file stores the aggregated quality unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Delete`)",
+      "id": "V18",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 59,
+      "name": "MediaFileService.Delete",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Delete(NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Core.MediaFiles.DeleteMediaFileReason)",
+      "notNeeded": "Delete does not use the detected quality."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V19",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 125,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "Download history stores the aggregated quality unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`ManualImportService.Execute` calls it with the value (through `IEpisodeService.GetEpisodes`)",
+      "id": "V20",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 63,
+      "name": "EpisodeService.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.GetEpisodes(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Episode lookup does not depend on the quality."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`ManualImportService.Execute` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V21",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 57,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Int32)",
+      "notNeeded": "Series lookup does not depend on the quality."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ManualImportService.Execute` publishes",
+      "id": "V22",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 166,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.Download.DownloadCompletedEvent)",
+      "notNeeded": "Download history stores the aggregated quality unchanged."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileRepository.cs",
+      "how": "`MediaFileService.GetFilesWithRelativePath` calls it with the value (through `IMediaFileRepository.GetFilesWithRelativePath`)",
+      "id": "V23",
+      "leaves": [
+        "reads the table `EpisodeFiles` (the value may be in the query)"
+      ],
+      "line": 39,
+      "name": "MediaFileRepository.GetFilesWithRelativePath",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileRepository.GetFilesWithRelativePath(System.Int32,System.String)",
+      "notNeeded": "Lookup by relative path does not depend on the quality."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/Discord/DiscordProxy.cs",
+      "how": "`Discord.OnDownload` calls it with the value (through `IDiscordProxy.SendPayload`)",
+      "id": "V24",
+      "leaves": [
+        "❓ outside HTTP ANY through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Notifications/Discord/DiscordProxy.cs:37`)"
+      ],
+      "line": 25,
+      "name": "DiscordProxy.SendPayload",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Discord.DiscordProxy.SendPayload(NzbDrone.Core.Notifications.Discord.Payloads.DiscordPayload,NzbDrone.Core.Notifications.Discord.DiscordSettings)",
+      "notNeeded": "The Discord notification only displays the quality it is given."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTitle` calls it with the value (through `ISeriesRepository.FindByTitle`)",
+      "id": "V25",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 35,
+      "name": "SeriesRepository.FindByTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTitle(System.String)",
+      "notNeeded": "Series title lookup does not depend on the quality."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 95,
+        "text": "result.Source.Should().Be(expectedSource);"
+      },
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "hash": "0e8684de731a53dda97b7ea16296190eaf7c46aab94999cb20820f2bac1d8f4e",
+      "level": "unit",
+      "n": 1,
+      "oneCase": "Two test cases (WEB-DL and BluRay titles) already cover this; the rule is the same for each source.",
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoFixture.cs",
+          "line": 95,
+          "message": "Expected result.Source to be Web, but found Unknown.",
+          "ms": 2350,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Source to be Web, but found Unknown.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoFixture.should_return_source_from_media_info_title",
+      "why": "One augmenter decides the source from the metadata title, so a unit test shows it."
+    },
+    {
+      "assertion": {
+        "line": 204,
+        "text": "result.Quality.Quality.Should().Be(resolution == 720 ? Quality.WEBDL720p : Quality.WEBDL1080p);"
+      },
+      "criterion": "but from the metadata it could detect that it is WEB-DL",
+      "hash": "8f01780f00334b406c59ec9735fae74e2dd3e5fd6c91738a17dcc1f214602405",
+      "level": "unit",
+      "n": 2,
+      "oneCase": "Two cases (720p and 1080p) cover the example and a neighbouring resolution.",
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityFixture.cs",
+          "line": 204,
+          "message": "Expected result.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+          "ms": 2063,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityFixture.should_return_webdl_when_file_name_has_hdtv_but_media_info_title_indicates_webdl",
+      "why": "Aggregate quality picks the winning source, which one class decides."
+    },
+    {
+      "assertion": {
+        "line": 229,
+        "text": "result.Quality.Quality.Should().Be(resolution == 720 ? Quality.WEBDL720p : Quality.Bluray1080p);"
+      },
+      "criterion": "In cases where media source quality is not explicitly specified by the title or filename",
+      "hash": "8f01780f00334b406c59ec9735fae74e2dd3e5fd6c91738a17dcc1f214602405",
+      "level": "unit",
+      "n": 3,
+      "oneCase": "Two cases (WEB-DL 720p and BluRay 1080p) already cover this; the rule is the same for each.",
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityFixture.cs",
+          "line": 229,
+          "message": "Expected result.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+          "ms": 1974,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityFixture.should_use_media_info_title_source_when_file_name_has_no_source_or_quality",
+      "why": "Aggregate quality decides which source wins when only the metadata title carries one."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 181737,
+    "cacheWriteTokens": 38729,
+    "calls": 2,
+    "costUsd": 0.29893,
+    "inputTokens": 18,
+    "model": "claude-sonnet-5-5",
+    "ms": 69580,
+    "outputTokens": 10763,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

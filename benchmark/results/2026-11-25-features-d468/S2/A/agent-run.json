@@ -1,0 +1,331 @@
+{
+  "base": "HEAD",
+  "baseCommit": "04bf69e8c4e98d67c1170d4660b29b070f59fcaa",
+  "branch": "stangent/feature-FEAT-2",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "3 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "3 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "3 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/.stangent/feature/FEAT-2/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "a test of this slice reaches the planned point NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "25 place(s) looked at: 0 fixed, 25 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-2/checks/slice-1-round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "a3aa39f3c1188c6a5040fadf56ee439be1484fa0",
+    "eefd88a060ac0082a2d3c837f5dac580a0469e71"
+  ],
+  "context": "files",
+  "costUsd": 0.742006,
+  "edited": [
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs",
+    "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs",
+    "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-2",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "public MediaInfoModel MediaInfo { get; set; }",
+          "name": "LocalEpisode.MediaInfo",
+          "why": "Plain property holding the model; no parsing logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "public string ContainerFormat { get; set; }",
+          "name": "MediaInfoModel.ContainerFormat",
+          "why": "Plain data property; the new Title sits beside it and is populated by the reader."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "private readonly List<IAugmentQuality> _augmentQualities;",
+          "name": "AggregateQuality._augmentQualities",
+          "why": "Just holds the augmenters; contains no source detection."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "private readonly Logger _logger;",
+          "name": "AggregateQuality._logger",
+          "why": "Logger field only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "public int Resolution { get; set; }",
+          "name": "AugmentQualityResult.Resolution",
+          "why": "Data holder; resolution is now supplied by the augmenter."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "public Confidence ResolutionConfidence { get; set; }",
+          "name": "AugmentQualityResult.ResolutionConfidence",
+          "why": "Data holder only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "public Revision Revision { get; set; }",
+          "name": "AugmentQualityResult.Revision",
+          "why": "Data holder only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V8",
+          "line": "public Confidence RevisionConfidence { get; set; }",
+          "name": "AugmentQualityResult.RevisionConfidence",
+          "why": "Data holder only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "public QualitySource Source { get; set; }",
+          "name": "AugmentQualityResult.Source",
+          "why": "Data holder; the full constructor already carries a source with resolution."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "public Confidence SourceConfidence { get; set; }",
+          "name": "AugmentQualityResult.SourceConfidence",
+          "why": "Data holder only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "string Name { get; }",
+          "name": "IAugmentQuality.Name",
+          "why": "Interface member declaration only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "public QualityModel Quality { get; set; }",
+          "name": "LocalEpisode.Quality",
+          "why": "Plain property receiving the aggregated quality."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "public QualityDetectionSource ResolutionDetectionSource { get; set; }",
+          "name": "QualityModel.ResolutionDetectionSource",
+          "why": "Detection-source flag only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "public QualityDetectionSource RevisionDetectionSource { get; set; }",
+          "name": "QualityModel.RevisionDetectionSource",
+          "why": "Detection-source flag only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "public QualityDetectionSource SourceDetectionSource { get; set; }",
+          "name": "QualityModel.SourceDetectionSource",
+          "why": "Detection-source flag only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "Quality = message.EpisodeInfo.Quality,",
+          "name": "HistoryService.Handle",
+          "why": "Persists the already-aggregated quality; no detection."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "var addedFile = _mediaFileRepository.Insert(episodeFile);",
+          "name": "MediaFileService.Add",
+          "why": "Only inserts the file."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "_mediaFileRepository.Delete(episodeFile);",
+          "name": "MediaFileService.Delete",
+          "why": "Only deletes the file; no quality detection."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "history.Data.Add(\"SourcePath\", message.EpisodeInfo.Path);",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Records download history; never reads quality or media info."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "return _episodeRepository.Get(ids).ToList();",
+          "name": "EpisodeService.GetEpisodes",
+          "why": "Id lookup only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "return _seriesRepository.Get(seriesId);",
+          "name": "SeriesService.GetSeries",
+          "why": "Id lookup only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "EventType = DownloadHistoryEventType.DownloadImported,",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Download-completed history; no quality involved."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "return Query(c => c.SeriesId == seriesId && c.RelativePath == relativePath)",
+          "name": "MediaFileRepository.GetFilesWithRelativePath",
+          "why": "Path query only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "_httpClient.Execute(request);",
+          "name": "DiscordProxy.SendPayload",
+          "why": "Posts a payload to a webhook; no quality parsing."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "var series = Query(s => s.CleanTitle == cleanTitle)",
+          "name": "SeriesRepository.FindByTitle",
+          "why": "Series title lookup only."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": 1
+    }
+  ],
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-2/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "if (width >= 1800 || height >= 1000)",
+      "places": [
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs:38"
+      ]
+    },
+    {
+      "line": "if (width >= 1200 || height >= 700)",
+      "places": [
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs:43"
+      ]
+    },
+    {
+      "line": "if (width > 0 && height > 0)",
+      "places": [
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs:48"
+      ]
+    }
+  ],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?; but from the metadata it could detect that it is WEB-DL; In cases where media source quality is not explicitly specified by the title or filename",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.29893,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.29448579999999996,
+      "ended": "success",
+      "inputTokens": 344784,
+      "name": "fixer",
+      "outputTokens": 5732,
+      "turns": 9
+    },
+    {
+      "call": 1,
+      "costUsd": 0.1485904,
+      "ended": "success",
+      "inputTokens": 58473,
+      "name": "look",
+      "outputTokens": 4312,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-2/worktree"
+}

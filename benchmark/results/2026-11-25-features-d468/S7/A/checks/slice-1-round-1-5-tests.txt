@@ -1,0 +1,6 @@
+passed  NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_drive_paths_on_any_os (this slice's test)
+passed  NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_unc_paths_on_any_os (this slice's test)
+passed  NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.is_path_valid_should_accept_posix_and_windows_paths_together_on_any_os (this slice's test)
+passed  NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.os_path_is_valid_should_accept_windows_path_on_any_os (this slice's test)
+passed  NzbDrone.Core.Test.ValidationTests.CrossOsPathValidationFixture.path_validator_should_accept_windows_path_on_any_os (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

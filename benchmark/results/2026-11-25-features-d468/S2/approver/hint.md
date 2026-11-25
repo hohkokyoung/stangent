@@ -1,0 +1,4 @@
+The developer asked for these changes to the acceptance tests:
+- Test 1 (`NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoFixture.should_return_source_from_media_info_title`): Remove the `result.SourceConfidence.Should().Be(Confidence.MediaInfo)` assertion. Keep the Source and Resolution checks. The aggregate-level test already covers whether the metadata source wins over the file name.
+- No test shows this yet: A test where the file name has no source or quality marker at all and only the metadata title carries one (the ticket's headline case, 'not explicitly specified by the title or filename'). It should check that the metadata source is used.
+- No test shows this yet: A test that a metadata title with no recognisable source, or a missing title, leaves detection as it is today. For example, an unmarked 720p file still becomes HDTV-720p.

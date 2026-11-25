@@ -1,0 +1,7 @@
+clean      src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs  dotnet-format
+clean      src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs  dotnet-format
+was there  src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:110  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:116  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:117  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:117  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+no new     src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs  dotnet-format (4 old)

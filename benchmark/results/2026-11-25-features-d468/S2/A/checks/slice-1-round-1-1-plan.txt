@@ -1,0 +1,3 @@
+src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs · Sonarr.Core|T:NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel
+src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs · Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaInfo.VideoFileInfoReader.GetMediaInfo(System.String)
+src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfo.cs · Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfo.AugmentQuality(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.Download.DownloadClientItem)

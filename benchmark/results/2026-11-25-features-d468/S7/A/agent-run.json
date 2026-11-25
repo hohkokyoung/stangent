@@ -1,0 +1,330 @@
+{
+  "base": "HEAD",
+  "baseCommit": "dcdb129ff69165fcbf889d2663940d2fdb52c67b",
+  "branch": "stangent/feature-FEAT-7",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "a test of this slice reaches the planned point PathExtensions.IsPathValid"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "24 place(s) looked at: 0 fixed, 24 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-7/checks/slice-1-round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "9e8bd45418ff37882402a533f779120c6e363150",
+    "cbc33066ad8545d827743dc2e61eb54d42181a98"
+  ],
+  "context": "files",
+  "costUsd": 0.579701,
+  "edited": [
+    "src/NzbDrone.Common/Extensions/PathExtensions.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-7",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "private static readonly Regex WindowsPathWithDriveRegex = new Regex(@\"^[a-zA-Z]:\\\\\", RegexOptions.Compiled);",
+          "name": "PathExtensions.WindowsPathWithDriveRegex",
+          "why": "The drive-letter regex is OS-independent and is reused as is by the fix."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "public static bool IsNotWindows => !IsWindows;",
+          "name": "OsInfo.IsNotWindows",
+          "why": "It is only the platform flag; the flaw was IsPathValid branching on it, which is now removed."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "public bool IsValid => _path.IsPathValid();",
+          "name": "OsPath.IsValid",
+          "why": "OsPath.IsValid delegates to IsPathValid, which is now fixed."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "_diskProvider.DeleteFile(Path.Combine(_appFolderInfo.AppDataFolder, \"sonarr.pid\"));",
+          "name": "AppFolderFactory.RemovePidFile",
+          "why": "Deletes the local PID file on non-Windows; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "_dataSpecialFolder = Environment.SpecialFolder.ApplicationData;",
+          "name": "AppFolderInfo.ctor",
+          "why": "Picks the local special folder; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "if (OsInfo.IsNotWindows || path.StartsWith(\"\\\\\"))",
+          "name": "PathExtensions.GetActualCasing",
+          "why": "Resolves casing on the local filesystem only; not path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V8",
+          "line": "if (inConsole && (OsInfo.IsNotWindows || RuntimeInfo.IsUserInteractive))",
+          "name": "NzbDroneLogger.Register",
+          "why": "Logging setup choice; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "var principal = new WindowsPrincipal(WindowsIdentity.GetCurrent());",
+          "name": "RuntimeInfo.IsAdmin",
+          "why": "Admin check for the local OS; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "var tokens = mediaInfoLanguages.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();",
+          "name": "mediainfo_to_ffmpeg.MigrateLanguages",
+          "why": "Migrates language strings; no path handling."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "(OsInfo.IsNotWindows && !downloadItemOutputPath.IsUnixPath))",
+          "name": "Sabnzbd.ValidatePath",
+          "why": "Intentionally requires the path to match the local OS (a local-path check, not general validity)."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "(OsInfo.IsNotWindows && !downloadItemOutputPath.IsUnixPath))",
+          "name": "CompletedDownloadService.ValidatePath",
+          "why": "Intentionally requires the path to match the local OS and points to Remote Path Mapping."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "_logger.Debug(\"{0} is still being unpacked\", localEpisode.Path);",
+          "name": "NotUnpackingSpecification.IsSatisfiedBy",
+          "why": "Local unpacking heuristic by OS; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "SetMonoPermissions(path);",
+          "name": "MediaFileAttributeService.SetFolderPermissions",
+          "why": "Sets local permissions on non-Windows; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "if (OsInfo.IsNotWindows && airDate < EpochTime)",
+          "name": "UpdateEpisodeFileService.ChangeFileDateToLocalAirDate",
+          "why": "Local file date handling; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "if (OsInfo.IsWindows || _configFileProvider.UpdateMechanism != UpdateMechanism.Script)",
+          "name": "InstallUpdateService.InstallUpdate",
+          "why": "Chooses update mechanism by OS; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "var netFwMgrType = Type.GetTypeFromProgID(\"HNetCfg.FwMgr\", false);",
+          "name": "FirewallAdapter.IsFirewallEnabled",
+          "why": "Windows firewall check; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "if (folder.Path.IsPathValid())",
+          "name": "RootFolderService.AllWithUnmappedFolders",
+          "why": "Calls IsPathValid, which now has the fix, so no edit is needed."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "var httpResponse = _httpClient.Get<ShowResource>(httpRequest);",
+          "name": "SkyHookProxy.GetSeriesInfo",
+          "why": "Fetches series info by tvdb id over HTTP; no path involved."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "return _seriesRepository.Get(seriesId);",
+          "name": "SeriesService.GetSeries",
+          "why": "Plain repository lookup by id."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "var updatedSeries = _seriesRepository.Update(series);",
+          "name": "SeriesService.UpdateSeries",
+          "why": "Persists series; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "var assemblies = AssemblyLoader.Load(assemblyNames);",
+          "name": "ServiceCollectionExtensions.AutoAddServices",
+          "why": "Registers DI services; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "_repo.Insert(commandModel);",
+          "name": "CommandQueueManager.Push",
+          "why": "Queues commands; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "_episodeRepository.DeleteMany(episodes);",
+          "name": "EpisodeService.DeleteMany",
+          "why": "Deletes episodes via repository; no path validation."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "_episodeRepository.InsertMany(episodes);",
+          "name": "EpisodeService.InsertMany",
+          "why": "Inserts episodes via repository; no path validation."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": 1
+    }
+  ],
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-7/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "if (OsInfo.IsNotWindows)",
+      "places": [
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderFactory.cs:217",
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs:25",
+        "src/NzbDrone.Common/EnvironmentInfo/RuntimeInfo.cs:66",
+        "src/NzbDrone.Core/MediaFiles/EpisodeImport/Specifications/NotUnpackingSpecification.cs:41",
+        "src/NzbDrone.Core/MediaFiles/MediaFileAttributeService.cs:63",
+        "src/NzbDrone.Core/Validation/Paths/MappedNetworkDriveValidator.cs:30",
+        "src/NzbDrone.Host/AccessControl/FirewallAdapter.cs:91",
+        "src/NzbDrone.Host/Startup.cs:224",
+        "src/NzbDrone.Test.Common/AutoMoq/AutoMoqer.cs:171",
+        "src/NzbDrone.Test.Common/StringExtensions.cs:10"
+      ]
+    }
+  ],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.255036,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.10571919999999999,
+      "ended": "success",
+      "inputTokens": 120156,
+      "name": "fixer",
+      "outputTokens": 1156,
+      "turns": 5
+    },
+    {
+      "call": 1,
+      "costUsd": 0.053207000000000004,
+      "ended": "success",
+      "inputTokens": 29227,
+      "name": "look",
+      "outputTokens": 1529,
+      "turns": 2
+    },
+    {
+      "call": 2,
+      "costUsd": 0.1657386,
+      "ended": "success",
+      "inputTokens": 88505,
+      "name": "look",
+      "outputTokens": 6076,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-7/worktree"
+}

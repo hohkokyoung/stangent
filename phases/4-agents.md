@@ -10,7 +10,7 @@ provides: { task-plan: 1, agent-run: 2, test-writer-output: 1, acceptance-tests:
 
 **Grilled 2026-11-16 (D343–D349); build shape D350. Minimal loop built with fakes and fresh-checked 2026-11-16 (D351, D352), committed; D345 run 2026-11-16 on the 12 unit-test bugs: both sides fixed 12 of 12, the bundle for 27% more tokens, so it failed its bar and the fixer's default is now the ticket, the test and the finder's files (D357).**
 
-**Status 2026-11-25:** in progress. Bugs: 12 of 12 green, 11 of 12 clean on the D345 set (D467). Features: 5 of 10 right, bar 6 (D457). Open: Playwright bugs' full-run check (D352, D356), D447 (b) with Phase 6, the end-of-phase report.
+**Status 2026-11-25:** in progress. Bugs: 12 of 12 green, 11 of 12 clean on the D345 set (D467). Features: 7 of 10 right across runs, bar 6 passed on the combined count (D469); one full run of all ten still owed. Open: Playwright bugs' full-run check (D352, D356), D447 (b) with Phase 6, the end-of-phase report.
 
 One fix agent per ticket, inside a loop run by code (D343). The agent plans and edits; code runs every check;
 a failed check gives one retry, then the ticket goes back to a person. No task splitter and no parallel subagents

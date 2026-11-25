@@ -1,0 +1,8 @@
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_accept_ipv6_host_without_brackets (this slice's test)
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_accept_ipv6_loopback_host (this slice's test)
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_accept_ipv6_host_with_brackets (this slice's test)
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_accept_bracketed_ipv6_loopback_host (this slice's test)
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_bracket_unbracketed_ipv6_host_in_address (this slice's test)
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_not_double_brackets_of_bracketed_ipv6_host_in_address (this slice's test)
+passed  NzbDrone.Core.Test.NotificationTests.MediaBrowserIpv6HostFixture.should_keep_ipv4_and_hostname_valid_with_unchanged_address (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing
