@@ -35,7 +35,7 @@ public class FeatureTests
         public BugProofTests.FakeRunner Runner { get; } = new();
         public string Root => App.Root;
 
-        public Rig(string extra = "")
+        public Rig(string extra = "", string summary = "Hold big orders", string? description = null)
         {
             App = new SpecApp($"version: 1\ntickets:\n  site: acme.atlassian.net\n  replay: replay\n  aiPoints: false\n{extra}");
             App.Write("Core/Shop.Core.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -49,7 +49,7 @@ public class FeatureTests
                   <ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" /><PackageReference Include="xunit" /></ItemGroup>
                 </Project>
                 """);
-            TicketFixtures.Make(Path.Combine(Root, "replay"), Key, "Story", "Hold big orders", Description + "\nCall `OrderService.Place` with 150.\n");
+            TicketFixtures.Make(Path.Combine(Root, "replay"), Key, "Story", summary, description ?? Description + "\nCall `OrderService.Place` with 150.\n");
             var tracker = Trackers.Open(App.Repo, new MemorySecretStore(), TextWriter.Null, null);
             TicketPull.RunAsync(App.Repo, tracker, Key).GetAwaiter().GetResult();
             var ctx = TicketContext.Load(App.Repo);
@@ -838,5 +838,51 @@ public class FeatureTests
         Assert.Equal("answered", (string?)words["state"]);
         Assert.Contains("Pat PM (comment 20002):\n\n> Exactly 100 is fine.\n> Only managers approve.", (string?)words["hint"]);
         Assert.Contains("No `Answer N:` line for question(s) 1, 2", (string?)words["hint"]);
+    }
+
+    [Fact]
+    public async Task D474_a_ticket_with_no_criteria_and_under_15_words_must_ask_before_any_test_is_written()
+    {
+        // Under 15 words with no criteria list: thin. A criteria list, or 15 words, is not.
+        static JsonObject Pulled(string summary, string description) => new()
+        {
+            ["key"] = Key, ["ticket"] = new JsonObject { ["summary"] = summary }, ["description"] = description, ["comments"] = new JsonArray(), ["attachments"] = new JsonArray(),
+        };
+        var paths = new TicketPaths(Path.GetTempPath(), "THIN-1");
+        Assert.Equal(3, AcceptanceTests.Thin(paths, Pulled("Improve path validation", "")));
+        Assert.Null(AcceptanceTests.Thin(paths, Pulled("Hold orders", "Acceptance criteria:\n- Orders over 100 wait.")));
+        Assert.Null(AcceptanceTests.Thin(paths, Pulled("Improve path validation", "when handling paths from different operating systems such as Windows or Linux hosts")));
+
+        using var rig = new Rig(summary: "Hold orders over 100", description: "");
+        Assert.Equal(AcceptanceTests.Writer, rig.Prepare().Agent);
+        var input = File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "input.md"));
+        Assert.Contains("# This ticket is too thin to write tests from (D474)\n\nIt has no acceptance criteria and 4 word(s), under 15.", input);
+
+        // Tests written from a guess go back to the retry, before anything runs.
+        var guessed = await rig.Check(Output(UnitTest()));
+        Assert.Equal("retry", guessed.Status);
+        Assert.StartsWith("this ticket has no acceptance criteria and only 4 word(s) (under 15, D474)", guessed.Errors![0]);
+        Assert.Empty(rig.Runner.Commands);
+
+        // Questions are what it takes; with the developer's answers the writer may write tests.
+        var asked = await rig.Check(new JsonObject
+        {
+            ["outcome"] = "questions",
+            ["questions"] = new JsonArray(new JsonObject { ["question"] = "Do they wait for approval?", ["proposed"] = "yes, until a shop owner approves", ["quote"] = "Hold orders over 100" }),
+        });
+        Assert.Equal("recorded", asked.Status);
+        Assert.Equal(AcceptanceTests.Writer, rig.Prepare("1. yes.").Agent);
+        input = File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "input.md"));
+        Assert.DoesNotContain("# This ticket is too thin to write tests from (D474)", input);
+        Assert.Null(AiStep.State(new TicketPaths(rig.Root, Key), AcceptanceTests.Step)["thin"]);
+
+        // Tests written from answers in Jira: the answers are in the ticket, so a run with no hint isn't sent back to asking.
+        var file = AcceptanceTests.File(new TicketPaths(rig.Root, Key));
+        var record = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        record["status"] = "written";
+        record["answeredIn"] = new JsonObject { ["from"] = "jira", ["comments"] = new JsonArray("20001"), ["authors"] = new JsonArray("Pat PM") };
+        File.WriteAllText(file, record.ToJsonString());
+        Assert.Equal(AcceptanceTests.Writer, rig.Prepare().Agent);
+        Assert.Null(AiStep.State(new TicketPaths(rig.Root, Key), AcceptanceTests.Step)["thin"]);
     }
 }

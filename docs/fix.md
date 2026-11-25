@@ -246,6 +246,9 @@ stays for what no test here can show. **Or in Jira (D471):** code also writes th
 posts it (`stangent ticket post <KEY> feature`), the developer or PM answers in the ticket's comments (`Answer 1: …`, or
 any reply), `ticket pull` reads them (`answers`), and `feature tests <KEY>` with no hint writes the tests from them, so the
 confirmation lives in the ticket; the record's `answeredIn` names the comments (`docs/tickets.md`, under Pull).
+**Too thin to guess (D474):** with no hint and no answers, a ticket with no "Acceptance criteria" list and under 15 words
+(summary, description and comments, stangent's own posts left out) must ask: the writer is told so, and code refuses its
+tests before any run, to the retry.
 
 **Approval (D426 (1), D18).** In the developer's own Claude Code session, `/stangent:feature` shows each test (what it
 shows, its level and why, where, how it fails today) and asks keep or change; changes go back to the writer as

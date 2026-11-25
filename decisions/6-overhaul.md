@@ -1398,3 +1398,24 @@ six tests from its own guess, so the Jira path never ran where the ticket is thi
 asks on only one of the four thin tickets, and (b) two features are lost at the writer's own checks before the fixer, for
 reasons D471 doesn't touch. **Not shown:** whether answers from Jira make a thin ticket right; the one feature that used them
 was lost after them. Across runs the count stays 7 of 10 (D469), this run adding none.
+
+## D474 · A ticket with no acceptance criteria and under 15 words must ask before any test is written
+
+**Date:** 2026-11-25. **Who:** the owner ("Yes, build it" to the recommendation after D473; "Under 15 words", my
+recommended line, from the ten tickets' sizes). **Why:** D473: only S2's writer asked; S7, a nine-word commit title, was
+written from a guess, so D471's path never ran where the ticket is thinnest. **What:** with nothing of the developer's (no
+`--hint`, no answers from Jira), a ticket with no "Acceptance criteria" list and fewer than 15 words in its summary,
+description and comments (stangent's own posts left out) is thin: the writer's input says so, and code refuses a
+`tests-written` answer before anything runs, to the writer's one retry ("answer `questions` instead"). `questions` and
+`cannot` are taken as before; once answered (in Jira, D471, or by `--hint`), the tests are written as always.
+**Built free with fakes, 2026-11-25, not committed** (my calls): `AcceptanceTests.Thin` counts whitespace-separated words;
+a criteria list exempts any length; the state records `thin` with its count, so the check uses what the writer was told.
+**In the benchmark:** of the ten, S8 (7 words) and S7 (9) are thin; K1 (21) is not. S8 is right today without asking,
+so from now on it goes through the simulated answerer and counts as biased (D471 (4)): the unbiased count can fall by one
+for this rule alone. **Tests:** 1 new in `FeatureTests` (the count, a list exempting it, the input, the refusal before any
+run, questions taken, the hint lifting it); `Rig` gains optional summary and description (no existing test changes).
+**Fresh check (D158), 2026-11-25** (a Sonnet agent with a fresh context, about 74K tokens, read-only): one defect,
+fixed: tests already written from answers in Jira, run again with no hint, were sent back to asking (the answers sit in the
+comments, not the record); a record with `answeredIn` is no longer thin. Left: no test of a posted questions comment kept
+out of the count (the code uses D471's `WithoutOwn`, which has its own test).
+**Cost:** free to build; a paid run of S7 and S8 is about $1–1.5, asked first.

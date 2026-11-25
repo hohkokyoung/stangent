@@ -52,7 +52,9 @@ test and takes both from the run (D451). A test shows one criterion. Then `place
 question about what should happen, your `proposed` answer (so the developer can just say yes), and the `quote` of the
 ticket's words it's about, word for word (the title counts as a whole line). Example: "Should `C:\TV` count as a valid
 folder when Sonarr runs on Linux?", proposed "yes, as a Windows path", quote the ticket's title. Write no file. The
-developer's answers come back to you, and then you write the tests.
+developer's answers come back to you, and then you write the tests. When your input says the ticket is too thin to write tests from
+(no acceptance criteria and under 15 words, D474), `questions` is the answer: code refuses tests there until the developer
+or PM has answered.
 
 If no test can be written here at all (a colour, something outside the repo), give `cannot` with why and write nothing.
 

@@ -27,6 +27,22 @@ public static partial class AcceptanceTests
     public static readonly string[] Levels = [Unit, Integration, Browser];
 
     public static string File(TicketPaths paths) => Path.Combine(paths.Dir, "acceptance-tests.json");
+
+    /// <summary>D474: a ticket with no acceptance criteria and fewer words than this must ask before tests are written.</summary>
+    public const int ThinWords = 15;
+
+    /// <summary>
+    /// D474: the ticket's word count when it is too thin to write tests from without asking: no "Acceptance criteria" list
+    /// and fewer than <see cref="ThinWords"/> words in its summary, description and comments (stangent's own posts left
+    /// out). Null when it may be written from as it is.
+    /// </summary>
+    public static int? Thin(TicketPaths paths, JsonObject pulled)
+    {
+        var text = TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable;
+        if (ListedCriteria(text).Count > 0) return null;
+        var words = Regex.Matches(text, @"\S+").Count;
+        return words < ThinWords ? words : null;
+    }
     public static JsonObject? Load(TicketPaths paths) => PageRun.LoadJson(File(paths)) as JsonObject;
 
     /// <summary>The approved, frozen tests; refused when they're missing or not approved yet.</summary>
@@ -86,13 +102,17 @@ public static partial class AcceptanceTests
         if (targets.Any(t => t.Target.Kind == TestTarget.Playwright)) { AppSession.WriteConfig(repo); AppSession.WriteScript(repo, paths, []); }
         var asked = (string?)record?["status"] == "questions" ? record!["questions"] as JsonArray : null;
         var earlier = asked is null ? null : record!["earlier"] as JsonArray;
-        var input = Input(repo, pulled, bundle, targets, hint, asked, earlier);
+        // D474: with nothing of the developer's (no hint, no answers), a ticket this thin must ask, never guess. Tests already
+        // written from answers in Jira have them in the ticket's comments: not asked again.
+        var thin = hint is null && record?["answeredIn"] is null ? Thin(paths, pulled) : null;
+        var input = Input(repo, pulled, bundle, targets, hint, asked, earlier, thin);
         var hash = CanonicalJson.Hash(input);
         if ((string?)record?["status"] == "written" && (string?)record["inputs"] == hash) return new RunStep("current", "none");
         AiPolicy.EnsureAllowed(repo.Config, "feature tests");
         return AiStep.Start(paths, Step, input, hash, new JsonObject
         {
             ["hint"] = hint,
+            ["thin"] = thin,
             // D471: where the answers came from, kept with the tests they write.
             ["answeredIn"] = fromJira is null ? record?["answeredIn"]?.DeepClone() : new JsonObject
             {
@@ -115,7 +135,7 @@ public static partial class AcceptanceTests
         });
     }
 
-    static string Input(StangentRepo repo, JsonObject pulled, JsonObject bundle, List<(string Level, TestTarget Target)> targets, string? hint, JsonArray? asked = null, JsonArray? earlier = null)
+    static string Input(StangentRepo repo, JsonObject pulled, JsonObject bundle, List<(string Level, TestTarget Target)> targets, string? hint, JsonArray? asked = null, JsonArray? earlier = null, int? thin = null)
     {
         var paths = new TicketPaths(repo.Root, (string)pulled["key"]!);
         var sb = AiStep.Header(Step);
@@ -150,6 +170,10 @@ public static partial class AcceptanceTests
             foreach (var q in asked.OfType<JsonObject>()) sb.Append($"{q["n"]}. {q["question"]} (you proposed: {q["proposed"]})\n");
         }
         if (hint is not null) sb.Append($"\n# What the developer {(asked is { Count: > 0 } ? "answered" : "asked for")}\n\n{hint}\n");
+        if (thin is { } words)
+            sb.Append($"\n# This ticket is too thin to write tests from (D474)\n\nIt has no acceptance criteria and {words} word(s), under {ThinWords}. Don't write tests: "
+                + "answer `questions` (at most 3, each with your proposed answer and the ticket's words it's about), and write nothing. Code refuses tests on this ticket until "
+                + "the developer or PM has answered. Give `cannot` only if no test here could show it.\n");
         return sb.ToString();
     }
 
@@ -217,6 +241,9 @@ public static partial class AcceptanceTests
         if (output is not null && (string)output["outcome"]! == "questions") return Questions(repo, paths, state, output, pulled);
         var tests = output?["tests"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         if (output is not null && tests.Count == 0) errors.Add("outcome is tests-written, but no test is listed");
+        // D474: a ticket this thin gets questions first; its tests wait for the answers.
+        if (output is not null && (int?)state["thin"] is { } thin)
+            errors.Insert(0, $"this ticket has no acceptance criteria and only {thin} word(s) (under {ThinWords}, D474): don't write tests from a guess. Answer `questions` instead: at most 3, each with your proposed answer and the ticket's words it's about, and leave the test files as they were");
         // D471: stangent's own posted comments (the questions) are not the ticket's words to quote.
         if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable, tests, targets));
         // D458 (3): every place the value may go is answered, by a test of the writer's or a line on why it doesn't matter.
