@@ -12,6 +12,9 @@ didn't touch. Go through **each one**:
    the line is inside that place's lines.
 
 Answer every place once; code refuses a place left out, a `fixed` place whose lines are unchanged, and a quoted line that
-isn't in that place. List every file you edit now in `changes`, with the same fields as your fix's plan. Then build and
-run the tests with the commands given: code runs every check again on your new edits, and if one fails they're put
-back and your first fix stands. Don't change anything else, and never edit the failing test.
+isn't in that place. List every file you edit now in `changes`, with the same fields as your fix's plan: its `why` is
+either `test` with the full name of a test listed below, or `ticket` with words copied **word for word** from the ticket
+below (at least 4 words, or a whole line). The ticket's key alone (`SONB-15`) is not a quote, and code refuses it.
+Then build and run the tests with the commands given: code runs every check again on your new edits; if one fails you
+get one retry with the failure, and if it fails again your edits are put back and your first fix stands. Don't change
+anything else, and never edit the failing test.

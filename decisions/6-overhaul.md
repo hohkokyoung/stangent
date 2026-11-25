@@ -1182,3 +1182,14 @@ refused (correct); no retry left, so no build.
 **What it shows:** the second look works on bugs when its edits can be kept: 2 of 3 second places found and fixed this
 run. The losses are one input bug. **Fix, free (next, the owner's call):** the look's input gets the ticket's text and
 the failing test's full name, and its instructions say to cite one of them. A re-run of the three bugs is about $0.75.
+
+## D465 · The second look gets the ticket's text and the tests' names, so its changes can cite a reason code accepts
+
+**Date:** 2026-11-25. **Who:** the owner ("ok", to fix D464's bug and re-run the three bugs); the fix is mine. **Why:**
+D464: the look fixed the developers' second place on SONB-15 and SONB-24, and both were put back because its input held
+neither the ticket's text nor the failing test's name, so every reason it gave a change ("SONB-15") failed the plan
+check (D344: a quote from the ticket word for word, or a failing test's name). **What:** the look's input now holds the
+ticket as the fixer's own input does (a bug's parts, the summary, the description, the comments) and the tests the fix
+turns green (a bug's proof test; a feature slice's tests); its instructions say a change's `why` is `test` with a name
+listed there or `ticket` with words copied word for word, and that the key alone is refused. No contract changes.
+**Cost:** free; the three bugs re-run (~$0.75, within the owner's $3).

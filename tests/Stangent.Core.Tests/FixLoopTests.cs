@@ -1615,6 +1615,9 @@ public class FixLoopTests
         Assert.Contains("| V3 `Receipts.For` |", input);
         Assert.DoesNotContain("| V2 `OrderService.Place`", input);   // the fix's own lines: not asked
         Assert.Contains("total > ApprovalLimit", input);                 // the fixer's change, as a diff
+        Assert.Contains("# The ticket: SHOP-1", input);                   // D465: what a change's reason may quote
+        Assert.Contains(Expected, input);
+        Assert.Contains($"# The failing test your fix turns green\n\n- `{TestName}` in `{TestFile}`", input);
 
         // V3 left out, and V1's line made up: refused, one retry with what's wrong.
         var retry = await Look(rig, LookAnswer(NotSame("V1", "public const decimal ApprovalLimit = 1000;")));
