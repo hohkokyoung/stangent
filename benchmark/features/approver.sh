@@ -4,8 +4,10 @@
 # as written), never the key, and answers keep or change per test, plus anything the ticket asks for that no test shows.
 # Code checks the answer (every test answered once; a change says what). Then:
 #   all kept       stangent feature approve
-#   questions      (D453, the ticket too thin to test) the test writer again with its own proposed answers as the hint
-#                  ("yes to all": the stand-in knows nothing beyond the ticket), then the walk below
+#   questions      (D453, the ticket too thin to test) answerer.sh (D471): the questions "posted" into this run's copy
+#                  of the ticket, a simulated developer who knows the real commit replies there, the pull reads it back;
+#                  then the test writer again with no hint (the answers come from the ticket), then the walk below.
+#                  Biased toward the key: the answerer's summary says so and score.py counts these features apart
 #   any change     the test writer again with the changes as its hint (feature-run.sh --tests --hint, its own cap and
 #                  retry), then stangent feature approve with no second look: one round of changes at most
 # Benchmark only: the product's approval is a developer's (D18, D426 (1)); this answer counts toward no bar of its own.
@@ -56,17 +58,24 @@ guard_init "$MAXCOST" "" 1 "$TYPED"
 # The test writer's second run, if any, shares this cap and ledger.
 [ -z "$COST_CAP" ] || export STANGENT_MAX_COST="$COST_CAP"
 
-# D453: questions instead of tests (the ticket too thin to test). The stand-in knows nothing beyond the ticket, so it
-# takes the writer's own proposed answers, "yes to all", and the tests are written once with them; then the walk below.
+# D453, D471: questions instead of tests (the ticket too thin to test). The product posts them to the ticket and a person
+# answers there; here answerer.sh posts them into this run's copy of the ticket and a simulated developer who knows the
+# developers' commit replies (biased toward the key); the pull reads the replies back, and the tests are written once
+# from them, with no hint. Then the walk below.
 if [ "$(jq -r .status "$REC")" = questions ]; then
-  # Once only: the writer answered with questions again after its own guesses were taken, and a rerun would pay again.
-  if [ -f "$OUT/answers.md" ]; then line refused "the test writer asked again after its own proposed answers were taken"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0; fi
-  hint="$(jq -r '"Yes to all your proposed answers:\n" + ([.questions[] | "\(.n). \(.proposed)"] | join("\n"))' "$REC")"
-  printf '%s\n' "$hint" >"$OUT/answers.md"
-  status="$("$PLUGIN_DIR/scripts/feature-run.sh" --tests --hint "$hint" "$KEY" | tail -n 1 | cut -f1)" || true
+  # Once only: the writer answered with questions again after the simulated answers, and a rerun would pay again.
+  if [ -f "$OUT/answers.md" ]; then line refused "the test writer asked again after the simulated answers"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0; fi
+  answered="$("$HERE/answerer.sh" "$KEY" | tail -n 1)" || true
+  if [ -f "$STANGENT_COST_DIR/stopped" ]; then guard_stopped_line "$KEY" | sed 's/$/\tanswers/'; guard_finish 0; fi
+  if [ "$(cut -f1 <<<"$answered")" != answered ]; then
+    line refused "the simulated answers: $(cut -f3- <<<"$answered")"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0
+  fi
+  { printf 'Simulated answers (D471: the answerer knew the developers'"'"' commit, biased toward the key), posted as a reply on the ticket:\n\n'
+    cat "$TDIR/answerer/reply.md"; } >"$OUT/answers.md"
+  status="$("$PLUGIN_DIR/scripts/feature-run.sh" --tests "$KEY" | tail -n 1 | cut -f1)" || true
   if [ -f "$STANGENT_COST_DIR/stopped" ]; then guard_stopped_line "$KEY" | sed 's/$/\tanswers/'; guard_finish 0; fi
   if [ "$status" != recorded ] || [ "$(jq -r .status "$REC")" != written ]; then
-    line refused "the tests written from the writer's own proposed answers: $status ($(jq -r .status "$REC"))"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0
+    line refused "the tests written from the simulated answers: $status ($(jq -r .status "$REC"))"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0
   fi
 fi
 
@@ -75,6 +84,11 @@ input() {
   cat "$HERE/prompts/approver.md"
   printf '\n# The ticket: %s\n\n## Summary\n\n````text\n%s\n````\n\n## Description\n\n````text\n%s\n````\n\n' "$KEY" \
     "$(jq -r '.ticket.summary // ""' "$TDIR/ticket.json")" "$(jq -r '.description // ""' "$TDIR/ticket.json")"
+  # D471: the ticket's comments, the questions and their answers among them, as a developer reads the ticket.
+  if [ "$(jq '.comments // [] | length' "$TDIR/ticket.json")" -gt 0 ]; then
+    printf '## Comments\n\n'
+    jq -r '.comments[] | "### \(.author // "someone") (comment \(.id))\n\n````text\n\(.text // "")\n````\n"' "$TDIR/ticket.json"
+  fi
   printf '# The acceptance tests\n\n'
   $STANGENT feature show "$KEY" --format md
   printf '\n# Their code, as the test writer wrote it\n\n````diff\n'

@@ -20,6 +20,10 @@ The bars, frozen 2026-11-20 before anything ran:
    both arms ran). Otherwise the slicer's default becomes one slice per feature (D343).
 3. Reported, no bar: wrong tests per arm; the levels the writer chose; tests the stand-in changed.
 
+D471: a feature whose tests were written from simulated answers (answerer.sh: the answerer saw the developers' commit)
+is biased toward the key. It is marked "answers: simulated (biased)", left out of "right by the key" and the bars, and
+counted apart as "right with simulated answers (biased)", which feeds no bar.
+
 Writes <out>/score.json and <out>/score.md, and prints the markdown. Counts only: no test name leaves the key run.
 Standard library only.
 """
@@ -95,6 +99,7 @@ def score(out, keyrun=True):
         d = os.path.join(out, fid)
         tests = load(os.path.join(d, "tests.json"), {}) or {}
         approver = load(os.path.join(d, "approver", "summary.json"), {}) or {}
+        answerer = load(os.path.join(d, "answerer", "summary.json"), {}) or {}
         row = {"id": fid, "key": m["key"], "app": m["app"],
                "keyFailsOnParentBy": (verdicts[fid].get("keyOnParent") or {}).get("result"),
                "tests": len(tests.get("tests") or []), "testsStatus": tests.get("status", "none"),
@@ -102,7 +107,10 @@ def score(out, keyrun=True):
                # Arm B's one slice lets the fixer run only its first test's target itself (check 4 runs them all).
                "targets": len(set(t.get("target") for t in tests.get("tests") or [])),
                "slices": len((load(os.path.join(d, "slices.json"), {}) or {}).get("slices") or []),
-               "standIn": {k: approver.get(k) for k in ("kept", "changed", "missing", "rewritten", "costUsd")} if approver else None}
+               "standIn": {k: approver.get(k) for k in ("kept", "changed", "missing", "rewritten", "costUsd")} if approver else None,
+               # D471: the tests came from simulated answers, biased toward the key.
+               "answers": "simulated" if answerer.get("simulated") else None,
+               "answererCostUsd": answerer.get("costUsd") if answerer else None}
         for arm in ARMS:
             record = load(os.path.join(d, arm, "agent-run.json"))
             if record is None:
@@ -125,10 +133,15 @@ def bars(rows):
     n = len(rows)
     pending = [r["id"] for r in rows if any(r[a] is not None and r[a]["right"] is None for a in ARMS)]
     total = {}
+    def biased(r):
+        return r.get("answers") == "simulated"
     for arm in ARMS:
         ran = [r for r in rows if r[arm] is not None]
         total[arm] = {"ran": len(ran), "green": sum(1 for r in ran if r[arm]["green"]),
-                      "right": sum(1 for r in ran if r[arm]["right"]),
+                      # D471: the unbiased count, which the bars use; the simulated answers' features apart, labelled biased.
+                      "right": sum(1 for r in ran if r[arm]["right"] and not biased(r)),
+                      "rightWithSimulated": sum(1 for r in ran if r[arm]["right"]),
+                      "rightSimulated": [r["id"] for r in ran if r[arm]["right"] and biased(r)],
                       "wrongTests": sum(1 for r in ran if r[arm]["wrongTests"]),
                       # Plan.md's "right" is the key alone; a stopped arm whose branch passes it is counted, and shown here.
                       "rightNotGreen": sum(1 for r in ran if r[arm]["right"] and not r[arm]["green"]),
@@ -137,12 +150,14 @@ def bars(rows):
     tok = {arm: sum(r[arm]["tokens"] for r in both) for arm in ARMS}
     a_all = total["A"]["right"]
     # Bar 2 compares like with like: the features both arms ran, for both the count and the tokens.
-    a, b = (sum(1 for r in both if r[arm]["right"]) for arm in ARMS)
+    a, b = (sum(1 for r in both if r[arm]["right"] and not biased(r)) for arm in ARMS)
     if pending:
         bar1 = bar2 = ("pending", "the key hasn't run on %s" % ", ".join(pending))
     else:
         bar1 = (("passed" if a_all >= BAR_RIGHT else "failed"),
-                "arm A right by the key on %d of %d features (bar: at least %d of %d)" % (a_all, n, BAR_RIGHT, BAR_OF))
+                "arm A right by the key on %d of %d features (bar: at least %d of %d)%s" % (a_all, n, BAR_RIGHT, BAR_OF,
+                    "; with simulated answers %d of %d (biased toward the key, no bar)" % (total["A"]["rightWithSimulated"], n)
+                    if any(biased(r) for r in rows) else ""))
         if not both:
             bar2 = ("pending", "no feature ran both arms")
         elif a > b:
@@ -154,6 +169,7 @@ def bars(rows):
                     "becomes one slice per feature (D343)" % (a, b, tok["A"], tok["B"], len(both)))
     return {"features": n, "arms": total, "tokensBothRan": tok, "featuresBothRan": len(both),
             "bar1": {"verdict": bar1[0], "why": bar1[1]}, "bar2": {"verdict": bar2[0], "why": bar2[1]},
+            "simulated": [r["id"] for r in rows if biased(r)],
             "standInChanged": sum((r["standIn"] or {}).get("changed") or 0 for r in rows),
             "standInMissing": sum((r["standIn"] or {}).get("missing") or 0 for r in rows)}
 
@@ -169,15 +185,22 @@ def markdown(rows, result):
              "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         s = r["standIn"] or {}
-        lines.append("| %s %s | %d %s (%s) | %s | %d | %s | %s | %s | %s | %s |" % (
-            r["id"], r["key"], r["tests"], r["testsStatus"], ", ".join(l for l in r["levels"] if l) or "-",
+        lines.append("| %s %s%s | %d %s (%s) | %s | %d | %s | %s | %s | %s | %s |" % (
+            r["id"], r["key"], " (answers: simulated, biased)" if r.get("answers") == "simulated" else "", r["tests"], r["testsStatus"], ", ".join(l for l in r["levels"] if l) or "-",
             "%s kept, %s changed, %s missing" % (s.get("kept"), s.get("changed"), s.get("missing")) if s else "-",
             r["slices"], cell(r["A"]), cell(r["B"]),
             r["A"]["tokens"] if r["A"] else "-", r["B"]["tokens"] if r["B"] else "-", r["keyFailsOnParentBy"]))
     t = result["arms"]
-    lines += ["", "| arm | ran | green | right by the key | wrong tests | fixer cost |", "|---|---|---|---|---|---|"]
+    lines += ["", "| arm | ran | green | right by the key | wrong tests | fixer cost | right with simulated answers (biased, D471) |",
+              "|---|---|---|---|---|---|---|"]
     for arm in ARMS:
-        lines.append("| %s | %d | %d | %d | %d | $%.2f |" % (arm, t[arm]["ran"], t[arm]["green"], t[arm]["right"], t[arm]["wrongTests"], t[arm]["costUsd"]))
+        lines.append("| %s | %d | %d | %d | %d | $%.2f | %d%s |" % (arm, t[arm]["ran"], t[arm]["green"], t[arm]["right"], t[arm]["wrongTests"], t[arm]["costUsd"],
+                     t[arm]["rightWithSimulated"], " (%s: biased toward the key)" % ", ".join(t[arm]["rightSimulated"]) if t[arm]["rightSimulated"] else ""))
+    if result["simulated"]:
+        lines += ["", "**Answers simulated (D471):** %s. Their tests were written from answers by a stand-in who saw the developers' "
+                  "commit, so a right result there is biased toward the key: \"right by the key\" and the bars leave them out. "
+                  "Right by the key, arm A: %d of %d unbiased; %d of %d with simulated answers." % (
+                      ", ".join(result["simulated"]), t["A"]["right"], result["features"], t["A"]["rightWithSimulated"], result["features"])]
     lines += ["", "- **Bar 1 (D426 works):** %s: %s." % (result["bar1"]["verdict"], result["bar1"]["why"]),
               "- **Bar 2 (slicing stays):** %s: %s." % (result["bar2"]["verdict"], result["bar2"]["why"]),
               "- **Reported:** the stand-in changed %d tests and named %d missing; wrong tests A %d, B %d; right by the key "

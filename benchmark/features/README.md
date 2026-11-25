@@ -10,6 +10,7 @@ Do Stangent's acceptance tests capture a real feature, and does slicing pay? The
 | `setup.sh` | free: seals each candidate, saves its key and ticket, runs the pre-checks (`precheck.json`) |
 | `keyrun.py` | runs a key on a throwaway copy and prints counts only (used by `setup.sh` and `score.py`) |
 | `approver.sh`, `prompts/approver.*` | the approver stand-in: a fresh Sonnet call, keep or change per test, one round of changes |
+| `answerer.sh`, `prompts/answerer.*` | D471: when the writer asks questions, a fresh Sonnet call answers as the developer would, from the developers' commit (message and code change, never its tests), in the run's own copy of the ticket; the pull reads it back. **Biased toward the key:** `score.py` counts these features apart |
 | `run.sh` | the run: `prepare` (free), `run` (paid), `score` (free) |
 | `score.py` | green, right by the key, wrong tests, tokens and cost per arm, the frozen bars |
 | `configs/` | the `stangent.yaml` each sealed checkout gets (untracked there) |

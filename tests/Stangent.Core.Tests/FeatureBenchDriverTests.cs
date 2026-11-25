@@ -40,13 +40,13 @@ public abstract class FeatureBenchRig : IDisposable
         root = Path.Combine(rig.Dir, "root");
         logs = Path.Combine(rig.Dir, "logs");
         var src = Path.Combine(DriverRig.RepoRoot, "benchmark/features");
-        foreach (var f in new[] { "setup.sh", "keyrun.py", "run.sh", "approver.sh", "score.py", "prompts/approver.md", "prompts/approver.schema.json", "configs/sonarr.yaml" })
+        foreach (var f in new[] { "setup.sh", "keyrun.py", "run.sh", "approver.sh", "answerer.sh", "score.py", "prompts/approver.md", "prompts/approver.schema.json", "prompts/answerer.md", "prompts/answerer.schema.json", "configs/sonarr.yaml" })
         {
             var to = Path.Combine(features, f);
             Directory.CreateDirectory(Path.GetDirectoryName(to)!);
             File.Copy(Path.Combine(src, f), to);
         }
-        foreach (var s in new[] { "setup.sh", "run.sh", "approver.sh" }) Chmod(Path.Combine(features, s));
+        foreach (var s in new[] { "setup.sh", "run.sh", "approver.sh", "answerer.sh" }) Chmod(Path.Combine(features, s));
         rig.Put(Path.Combine(bench, "sdk.json"), "{\"sdk\":{\"version\":\"10.0.100\"}}\n");
         Exe("dotnet", Dotnet);
         rig.Env["FEATURES_ROOT"] = root;
@@ -278,15 +278,25 @@ public sealed class FeatureApproverDriverTests : FeatureBenchRig
         Assert.Single(rig.ClaudeCalls());
     }
 
+    // D471 changed this on purpose (the owner's decision): the stand-in no longer takes the writer's own proposals ("yes to
+    // all"); a simulated developer who knows the real commit answers on the ticket, and the tests are written from the pull.
     [Fact]
-    public void D453_questions_take_the_writers_own_proposed_answers_once_then_the_tests_are_walked_and_approved()
+    public void D453_D471_questions_go_to_the_simulated_answerer_once_then_the_tests_are_written_from_the_ticket_and_walked()
     {
         if (Skip) return;
         var record = Path.Combine(checkout, ".stangent/tickets/K-1/acceptance-tests.json");
         var written = File.ReadAllText(record);
         rig.Put(Path.Combine(rig.Dir, "written.json"), written);
         rig.Put(record, """{"status":"questions","tests":[],"questions":[{"n":1,"question":"Should C:\\TV be valid on Linux?","proposed":"yes, as a Windows path","quote":"Add the thing"}]}""");
-        // The test writer, given the answers, writes the tests.
+        // The answerer replies on the ticket copy; the test writer, run again with no hint, writes the tests from the pull.
+        rig.Put(Path.Combine(features, "answerer.sh"), """
+            #!/bin/bash
+            printf 'answerer %s\n' "$*" >>"$FAKE_LOG"
+            mkdir -p .stangent/tickets/K-1/answerer
+            printf 'Answer 1: no, only paths of the OS it runs on\n' >.stangent/tickets/K-1/answerer/reply.md
+            printf 'answered\t%s\t1 answer(s), simulated (biased toward the key)\n' "$1"
+            """);
+        Chmod(Path.Combine(features, "answerer.sh"));
         rig.Put(Path.Combine(plugin, "scripts/feature-run.sh"), $$"""
             #!/bin/bash
             printf 'feature-run %s\n' "$*" >>"$FAKE_LOG"
@@ -299,10 +309,17 @@ public sealed class FeatureApproverDriverTests : FeatureBenchRig
 
         Assert.Equal(0, result.Exit);
         Assert.Equal("approved\tK-1\t2 kept, 0 changed, 0 missing\n", result.Out);
-        var answers = Assert.Single(rig.Calls(), c => c.StartsWith("feature-run", StringComparison.Ordinal));
-        Assert.Contains("--tests --hint Yes to all your proposed answers:", answers);
-        Assert.Contains("1. yes, as a Windows path", File.ReadAllText(Path.Combine(checkout, ".stangent/tickets/K-1/approver/answers.md")));
-        Assert.Single(rig.ClaudeCalls());   // the stand-in's one call is on the tests, not the questions
+        Assert.Contains("answerer K-1", rig.Calls());
+        Assert.Equal("feature-run --tests K-1", Assert.Single(rig.Calls(), c => c.StartsWith("feature-run", StringComparison.Ordinal)));   // no hint
+        var answers = File.ReadAllText(Path.Combine(checkout, ".stangent/tickets/K-1/approver/answers.md"));
+        Assert.Contains("biased toward the key", answers);
+        Assert.Contains("Answer 1: no, only paths of the OS it runs on", answers);
+        Assert.Single(rig.ClaudeCalls());   // the stand-in's one call is on the tests (the answerer's is its own script's)
+
+        // Asked again after the simulated answers: refused, nothing paid again.
+        rig.Put(record, """{"status":"questions","tests":[],"questions":[{"n":1,"question":"q","proposed":"p","quote":"Add the thing"}]}""");
+        Assert.Contains("asked again after the simulated answers", Run().Out);
+        Assert.Single(rig.Calls(), c => c.StartsWith("answerer", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -562,5 +579,152 @@ public sealed class FeatureScoreDriverTests : FeatureBenchRig
         Assert.Contains("| A | 1 | 1 | 1 | 0 |", result.Out);
         Assert.False(Directory.Exists(Path.Combine(logs, "C1/score-A")));      // the clone holding the built key is gone
         Assert.Equal("master", rig.Git(checkout, "rev-parse", "--abbrev-ref", "HEAD"));
+    }
+}
+
+/// <summary>benchmark/features/answerer.sh (D471): the questions "posted" into the run's own copy of the ticket, the
+/// simulated developer's one call (the commit's message and code change, never its tests), code's check of its answer,
+/// the reply read back by a pull of that copy; and score.py counting its features apart, labelled biased.</summary>
+public sealed class FeatureAnswererDriverTests : FeatureBenchRig
+{
+    readonly string checkout;
+    readonly string replay;
+    const string NewLine = "return path.IsValidFor(OperatingSystem.Current);";
+
+    public FeatureAnswererDriverTests()
+    {
+        // The developers' commit in the full-history clone: a code change and a test change.
+        var clone = rig.NewRepo("sonarr", ("src/NzbDrone.Core/Paths.cs", "return true;\n"), ("src/NzbDrone.Core.Test/PathsFixture.cs", "class PathsFixture {}\n"));
+        File.WriteAllText(Path.Combine(clone, "src/NzbDrone.Core/Paths.cs"), NewLine + "\n");
+        File.WriteAllText(Path.Combine(clone, "src/NzbDrone.Core.Test/PathsFixture.cs"), "class PathsFixture { void KEY_SECRET_Windows_path_on_linux() {} }\n");
+        rig.Git(clone, "add", "-A");
+        rig.Git(clone, "commit", "-q", "-m", "New: Better path validation", "-m", "Paths from another OS are refused.");
+        var commit = rig.Git(clone, "rev-parse", "HEAD");
+        rig.Env["SONARR_CLONE"] = clone;
+        rig.Env["ANSWERER_PRIVATE"] = Path.Combine(rig.Dir, "private");
+        rig.Put(Path.Combine(features, "sealed/manifest.json"), "{\"S7\":{\"key\":\"K-1\",\"app\":\"sonarr\",\"commit\":\"" + commit + "\"}}");
+
+        // The committed replay fixture, with no comments.
+        replay = Path.Combine(rig.Dir, "fixtures");
+        rig.Put(Path.Combine(replay, "K-1/raw/getJiraIssue.json"), new JsonObject
+        {
+            ["content"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "text",
+                ["text"] = """{"data":{"key":"K-1","fields":{"summary":"Improve path validation","description":"","comment":{"comments":[],"total":0,"maxResults":0,"startAt":0}}}}""",
+            }),
+        }.ToJsonString());
+
+        checkout = rig.NewRepo("checkout", ("README.md", "x\n"));
+        File.WriteAllText(Path.Combine(checkout, "stangent.yaml"), $"version: 1\ntickets:\n  site: features-replay.invalid\n  replay: '{replay}'\n");
+        rig.Put(Path.Combine(checkout, ".stangent/tickets/K-1/ticket.json"), """{"ticket":{"summary":"Improve path validation"},"description":""}""");
+        rig.Put(Path.Combine(checkout, ".stangent/tickets/K-1/acceptance-tests.json"),
+            """{"status":"questions","tests":[],"questions":[{"n":1,"question":"Should C:\\TV count as valid on Linux?","proposed":"yes","quote":"Improve path validation"}]}""");
+        rig.Put(Path.Combine(checkout, ".stangent/tickets/K-1/drafts/feature-internal.json"),
+            """{"kind":"feature","tone":"internal","text":"1. Should C:\\TV count as valid on Linux?\n   - Proposed: yes","posted":null}""");
+        var plugin = Path.Combine(rig.Dir, "plugin");
+        Directory.CreateDirectory(Path.Combine(plugin, "scripts"));
+        File.Copy(Path.Combine(DriverRig.RepoRoot, "plugin/scripts/cost-guard.sh"), Path.Combine(plugin, "scripts/cost-guard.sh"));
+        rig.Env["PLUGIN_DIR"] = plugin;
+        rig.Env["STANGENT_MAX_COST"] = "5";
+        // The pull: what stangent.yaml points at and how many comments the copy holds, at that moment.
+        rig.Stangent("""
+            "ticket pull K-1") grep '^  replay:' stangent.yaml >>"$FAKE_LOG"
+              jq -r '.content[0].text | fromjson | .data.fields.comment.comments | map(.id + " " + .author.displayName) | join("; ")' .stangent/tickets/K-1/answerer/replay/K-1/raw/getJiraIssue.json >>"$FAKE_LOG"
+              echo '{"ok":true,"result":{"answers":{"state":"answered"}}}' ;;
+            """);
+    }
+
+    static string Answer(string answers) => $$$"""{"type":"result","is_error":false,"total_cost_usd":0.05,"structured_output":{"answers":{{{answers}}}}}""";
+
+    DriverResult Run() => rig.RunIn(checkout, Path.Combine(features, "answerer.sh"), "K-1");
+
+    [Fact]
+    public void The_answerer_sees_the_commit_never_its_tests_replies_on_a_copy_of_the_ticket_and_the_pull_reads_it()
+    {
+        if (Skip) return;
+        rig.ClaudeAnswers(Answer("""[{"n":1,"answer":"No: a Windows path like C:\\TV is not valid when Sonarr runs on Linux."}]"""));
+        var yaml = File.ReadAllText(Path.Combine(checkout, "stangent.yaml"));
+        var result = Run();
+
+        Assert.True(result.Exit == 0, result.Err);
+        Assert.Equal("answered\tK-1\t1 answer(s), simulated (biased toward the key)\n", result.Out);
+        var call = Assert.Single(rig.ClaudeCalls());
+        Assert.Contains("--tools  --setting-sources", call);
+        Assert.Contains("--model claude-sonnet-5-5", call);
+        var stdin = rig.ClaudeStdin;
+        Assert.Contains("1. Should C:\\TV count as valid on Linux?", stdin);
+        Assert.Contains("New: Better path validation", stdin);
+        Assert.Contains("+" + NewLine, stdin);
+        Assert.DoesNotContain("KEY_SECRET", stdin);                       // the key's test change is never shown
+        Assert.DoesNotContain("PathsFixture", stdin);
+        // The commit's change is the feature's own fix: it and the input holding it stay out of the checkout the fixers use.
+        Assert.Contains(NewLine, File.ReadAllText(Path.Combine(rig.Dir, "private/K-1/change.diff")));
+        Assert.DoesNotContain(Directory.EnumerateFiles(Path.Combine(checkout, ".stangent"), "*", SearchOption.AllDirectories),
+            f => File.ReadAllText(f).Contains(NewLine, StringComparison.Ordinal));
+
+        var dir = Path.Combine(checkout, ".stangent/tickets/K-1/answerer");
+        Assert.Equal("Answer 1: No: a Windows path like C:\\TV is not valid when Sonarr runs on Linux.\n", File.ReadAllText(Path.Combine(dir, "reply.md")));
+        // The pull read the run's copy: the questions comment, then the reply after it; stangent.yaml is put back after.
+        Assert.Contains(rig.Calls(), c => c.StartsWith("  replay: '", StringComparison.Ordinal) && c.Contains(".stangent/tickets/K-1/answerer/replay", StringComparison.Ordinal));
+        Assert.Contains(rig.Calls(), c => c.StartsWith("bench-q1 approver stand-in", StringComparison.Ordinal) && c.Contains("; bench-a1 Developer stand-in (benchmark, D471: knows the developers' commit, biased toward the key)", StringComparison.Ordinal));
+        Assert.Equal(yaml, File.ReadAllText(Path.Combine(checkout, "stangent.yaml")));
+        var fixture = JsonNode.Parse((string)Json(Path.Combine(replay, "K-1/raw/getJiraIssue.json"))["content"]![0]!["text"]!)!;
+        Assert.Empty(fixture["data"]!["fields"]!["comment"]!["comments"]!.AsArray());   // the committed fixture is untouched
+        var draft = Json(Path.Combine(checkout, ".stangent/tickets/K-1/drafts/feature-internal.json"));
+        Assert.Equal("bench-q1", (string?)draft["posted"]!["commentId"]);
+        var summary = Json(Path.Combine(dir, "summary.json"));
+        Assert.True((bool)summary["simulated"]!);
+        Assert.Contains("biased toward the key", (string?)summary["biased"]);
+        Assert.Equal("answered", (string?)summary["pulled"]);
+    }
+
+    [Fact]
+    public void An_answer_copying_a_line_of_the_change_goes_to_the_retry_and_twice_is_refused()
+    {
+        if (Skip) return;
+        rig.ClaudeAnswers(Answer("[{\"n\":1,\"answer\":\"Do this: " + NewLine + "\"}]"));
+        var result = Run();
+
+        Assert.Equal(1, result.Exit);
+        Assert.StartsWith("refused\tK-1\tthe answerer's answer, twice: answer 1: it copies a line of the change", result.Out);
+        Assert.Equal(2, rig.ClaudeCalls().Count);
+        Assert.Contains("# Code refused your previous answer", File.ReadAllText(Path.Combine(rig.Dir, "private/K-1/input-2.md")));
+        Assert.DoesNotContain(rig.Calls(), c => c.StartsWith("stangent ticket pull", StringComparison.Ordinal));
+
+        // Once only: run again, nothing is paid for again.
+        Assert.Contains("was refused before", Run().Out);
+        Assert.Equal(2, rig.ClaudeCalls().Count);
+    }
+
+    [Fact]
+    public void Score_counts_a_feature_answered_by_the_simulation_apart_labelled_biased_and_out_of_the_bars()
+    {
+        if (Skip) return;
+        rig.Put(Path.Combine(features, "precheck.json"), """{"C1":{"kept":true},"C2":{"kept":true}}""");
+        rig.Put(Path.Combine(features, "sealed/manifest.json"), """{"C1":{"key":"FEAT-1","app":"sonarr"},"C2":{"key":"FEAT-2","app":"sonarr"}}""");
+        var output = Path.Combine(rig.Dir, "out");
+        foreach (var id in new[] { "C1", "C2" })
+        {
+            rig.Put(Path.Combine(output, $"{id}/A/agent-run.json"), """{"stop":{"reason":"fixed"},"steps":[{"name":"fixer","inputTokens":10,"outputTokens":0,"costUsd":0.05}],"slices":[{"done":true}]}""");
+            rig.Put(Path.Combine(output, $"{id}/A/key-run.json"), """{"result":"passed","ran":1,"passed":1,"failed":0}""");
+            rig.Put(Path.Combine(output, $"{id}/tests.json"), """{"status":"approved","tests":[{"level":"unit"}]}""");
+        }
+        rig.Put(Path.Combine(output, "C2/answerer/summary.json"), """{"simulated":true,"costUsd":0.05}""");
+        var script = rig.WriteScript("score.sh", $"exec /usr/bin/python3 -I '{Path.Combine(features, "score.py")}' \"$@\"");
+        var result = rig.Run(script, output, "--no-keyrun");
+
+        Assert.True(result.Exit == 0, result.Err);
+        var score = Json(Path.Combine(output, "score.json"));
+        var arm = score["result"]!["arms"]!["A"]!;
+        Assert.Equal(1, (int)arm["right"]!);                          // the unbiased count, which the bars use
+        Assert.Equal(2, (int)arm["rightWithSimulated"]!);
+        Assert.Equal("C2", (string?)arm["rightSimulated"]![0]);
+        Assert.Equal("simulated", (string?)score["features"]![1]!["answers"]);
+        Assert.Contains("arm A right by the key on 1 of 2 features (bar: at least 6 of 10); with simulated answers 2 of 2 (biased toward the key, no bar)",
+            (string?)score["result"]!["bar1"]!["why"]);
+        Assert.Contains("| C2 FEAT-2 (answers: simulated, biased) |", result.Out);
+        Assert.Contains("| A | 2 | 2 | 1 | 0 | $0.10 | 2 (C2: biased toward the key) |", result.Out);
+        Assert.Contains("Right by the key, arm A: 1 of 2 unbiased; 2 of 2 with simulated answers.", result.Out);
     }
 }

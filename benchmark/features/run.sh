@@ -5,7 +5,7 @@
 #            ticket pulled from its replay fixture.
 #   run      paid: ticket-run.sh (the starting points, the file finder, the bundle) → feature-run.sh --tests (the test
 #            writer, $1 and 30 turns, one retry) → approver.sh (the stand-in, one round of changes at most, then
-#            `feature approve`) → `feature slices` → arm A → arm B, from the same approved tests:
+#            `feature approve`; questions go to answerer.sh first, D471, whose features score.py counts apart) → `feature slices` → arm A → arm B, from the same approved tests:
 #              A  fix-run.sh --feature as built: the slices, each slice $3, each call $1 and 30 turns, one retry
 #              B  every approved test in one slice, each call $2 and 60 turns, one retry, the slice's cap $4. A switch
 #                 of this benchmark only (D381: the product has none): this script writes the one-slice slices.json
@@ -17,7 +17,7 @@
 # usage: run.sh <out> <phase>... [--max-cost USD|none] [--only ID,...] [--arms A,B]
 # env:   STANGENT (default: the build prepare makes, ~/stangent-bench/stangent-bin-features), PLUGIN_DIR, CLAUDE,
 #        FEATURES_ROOT (default ~/stangent-bench/features), BENCH_DOTNET
-# out:   <out>/<id>/ tests.json, approver/, slices.json, A/ and B/ (agent-run.json, report.md, checks/), run.log
+# out:   <out>/<id>/ tests.json, approver/, answerer/ (D471, when the writer asked), slices.json, A/ and B/ (agent-run.json, report.md, checks/), run.log
 set -euo pipefail
 
 usage() { sed -n 's/^# usage: //p' "$0" >&2; exit 2; }
@@ -189,6 +189,9 @@ phase_run() {
       rc=0; "$HERE/approver.sh" "$key" </dev/null >>"$OUT/run.log" 2>&1 || rc=$?
       stop_on "$rc" "$id approver"
       rm -rf "$dir/approver"; cp -R ".stangent/tickets/$key/approver" "$dir/approver" 2>/dev/null || true
+      # D471: the simulated answers, when the writer asked; score.py counts these features apart (biased toward the key).
+      rm -rf "$dir/answerer"; cp -R ".stangent/tickets/$key/answerer" "$dir/answerer" 2>/dev/null || true
+      rm -rf "$dir/answerer/replay"
       cp ".stangent/tickets/$key/acceptance-tests.json" "$dir/tests.json"
       [ "$rc" -eq 0 ] || { log "$id: not approved: no arm runs"; continue; }
     fi

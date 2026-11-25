@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answers"],
+  "properties": {
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["n", "answer"],
+        "properties": {
+          "n": { "type": "integer" },
+          "answer": { "type": "string" }
+        }
+      }
+    }
+  }
+}
