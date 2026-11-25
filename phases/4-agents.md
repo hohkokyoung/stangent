@@ -10,6 +10,8 @@ provides: { task-plan: 1, agent-run: 2, test-writer-output: 1, acceptance-tests:
 
 **Grilled 2026-11-16 (D343–D349); build shape D350. Minimal loop built with fakes and fresh-checked 2026-11-16 (D351, D352), committed; D345 run 2026-11-16 on the 12 unit-test bugs: both sides fixed 12 of 12, the bundle for 27% more tokens, so it failed its bar and the fixer's default is now the ticket, the test and the finder's files (D357).**
 
+**Status 2026-11-25:** in progress. Bugs: 12 of 12 green, 11 of 12 clean on the D345 set (D467). Features: 5 of 10 right, bar 6 (D457). Open: Playwright bugs' full-run check (D352, D356), D447 (b) with Phase 6, the end-of-phase report.
+
 One fix agent per ticket, inside a loop run by code (D343). The agent plans and edits; code runs every check;
 a failed check gives one retry, then the ticket goes back to a person. No task splitter and no parallel subagents
 until a measured ticket needs them (D49: the graph's split failed its safety bar). The first thing the loop is used
@@ -82,3 +84,18 @@ the 17 saved tests still fail at each parent and pass at each fix (free). About 
 - 2026-11-16: **D345's free recheck run:** 17 of 22 reproduced bugs still qualify (the same 17 as D105; SONB-1, 2, 11, 14, 30 drop out). Its first real `fix start` found a bug the fakes hid: an untracked `stangent.yaml` or page output made the base dirty. Fixed (D353): only changed tracked files are dirt; untracked ones are named in a warning. Then the paid run's first calls (stopped after SONB-12, ~$0.20) found three more wiring faults (D354): `--agent` dropped StructuredOutput, the read-only hook refused the fixer's edits, and a proof test under an ignored folder couldn't be committed. All fixed; the run resumes with them. `89e0b16` worked on a real call (SONB-12 side A: `fixed`, the developer's one-line fix). One more (D355): a repo that git-ignores `stangent.yaml` made the stop's commit fail; fixed. A fifth (D356): the Playwright bugs' app scripts weren't in the worktree; `localFiles` now takes folders. Those 5 bugs still can't pass check 4 (no full run, D352), so D345 is scored on the 12 unit-test bugs; a full-run equivalent for e2e targets is owed.
 - 2026-11-16: **D345 run** (recheck session, stangent `89e0b16`, $2.20 recorded): A (ticket) 12 of 12 for 674K tokens, B (bundle) 12 of 12 for 854K (+27%); the bar fails whatever the clean-or-symptom judging finds (D357). `fix prepare --context files` (ticket, test, the finder's files) is the default. On all 6 bugs where the developer changed several files, both sides changed one. **Next:** the fresh clean-or-symptom judging of the 24 green fixes (asked first), and a harder bug set before any context can be shown to help.
 - 2026-11-16: **D345 judged** (D359, a fresh blind Sonnet agent): 9 of 12 clean on both sides; the same 3 bugs (SONB-15, 23, 24) went green with part of the bug left. Bar `failed`, as D357 said. Then **D360 built:** a fixed run's report lists the lines the fixer replaced that still appear elsewhere (would have named SONB-15's twin); `agent-run` v1's `context` now allows `files`.
+- 2026-11-17 to 11-24: **built on the loop** (each in `decisions.md`): check 4's browser specs near the change (D425);
+  features test-first (D426, built D427: `stangent feature …`, `fix start --feature`); the project's own instructions
+  and skills to the fixer, pinned packs out (D430, D437); the style check (D431); the standards check after green
+  (D442, D446); a test is never changed to make code pass (D447, D448: `testWrong`, test writers can't touch existing
+  tests).
+- 2026-11-24 to 11-25: **features measured** (D449 harness; D450: 3 of 10 right; fixes D451–D455, D456: 4 of 10; D457:
+  5 of 10, bar 6). What's left is tests that miss what the developers meant (S3: the value goes past the field the
+  ticket names).
+- 2026-11-25: **where a value goes, and a second look after green** (D458–D467, branch `claude/focused-faraday-db9174`):
+  the graph lists where the ticket's value goes (`stangent graph value`, the bundle's "Where the value goes"); the test
+  writer answers every place; after green the fixer looks at each place its change didn't touch, every answer checked
+  by code. On the 12 D345 bugs, judged blind: **11 of 12 clean** (was 10: SONB-15 fixed in both places; SONB-24 still
+  misses Slack), nothing made worse on the nine already clean (D467). Features: S3 still stops at the writer's own
+  design. **Next:** the two branches merged (D457 first), then the benchmark's stand-in approver given
+  `/stangent:feature`'s instruction on waved-off places, and the features that missed run again (paid, asked first).
