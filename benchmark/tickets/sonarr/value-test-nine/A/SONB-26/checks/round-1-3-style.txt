@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Core/MediaFiles/UpdateEpisodeFileService.cs  dotnet-format

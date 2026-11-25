@@ -1,0 +1,6 @@
+was there  src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs:41  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 15 characters.
+was there  src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs:42  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 15 characters.
+was there  src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs:43  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 15 characters.
+was there  src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs:44  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 15 characters.
+was there  src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs:45  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 15 characters.
+no new     src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs  dotnet-format (5 old)

@@ -1,0 +1,298 @@
+{
+  "base": "930acd395dcf5abbe2c80ce213442faa3c01f941",
+  "baseCommit": "930acd395dcf5abbe2c80ce213442faa3c01f941",
+  "branch": "stangent/fix-SONB-27",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-27/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-27/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-27/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-27/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-27/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-27/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point ManualImportService.Execute"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-27/checks/round-1-7-second-look.txt",
+      "result": "not-checked",
+      "round": 1,
+      "summary": "the look's answers failed code's check after its retry: places[2] (V3): the line \"var allEpisodesImported = importResults.Where(c => …"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-27/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "13d9aad795ef6a4c9b25bb8617b35322bdad9f33",
+    "578d2a699959243d027023fef463fc0ded8aaa84"
+  ],
+  "context": "files",
+  "costUsd": 0.591692,
+  "edited": [
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-27",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "return ImportResultType.Imported;",
+          "name": "ImportResult.Result",
+          "why": "Computed result property; no tracked/untracked comparison."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "public ImportResult ImportResult { get; set; }",
+          "name": "ManuallyImportedFile.ImportResult",
+          "why": "Plain data holder pairing a tracked download with its result."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "var allEpisodesImported = importResults.Where(c => c.Result == ImportResultType.Imported)",
+          "name": "CompletedDownloadService.Import",
+          "why": "Filters by Result directly; no inverted tracked-vs-untracked comparison."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "var atLeastOneEpisodeImported = importResults.Any(c => c.Result == ImportResultType.Imported);",
+          "name": "CompletedDownloadService.VerifyImport",
+          "why": "Only checks whether any episode imported; no inverted comparison."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "if (importResult.Result != ImportResultType.Rejected || trackedDownload.RemoteEpisode?.Release == null)",
+          "name": "RejectedImportService.Process",
+          "why": "Handles rejected results for a tracked download only; publishes no untracked event."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "if (importResults == null || importResults.All(v => v.Result != ImportResultType.Imported))",
+          "name": "DownloadedEpisodesCommandService.Execute",
+          "why": "Simple All check on Result; no tracked comparison."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "importResults.Any(i => i.Result == ImportResultType.Imported) &&",
+          "name": "DownloadedEpisodesImportService.ProcessFolder",
+          "why": "Simple Any check; no tracked comparison."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "return !source.Any();",
+          "name": "EnumerableExtensions.Empty",
+          "why": "Generic helper that only negates Any."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "trackedDownload.ImportItem = _provideImportItemService.ProvideImportItem(trackedDownload.DownloadItem, trackedDownload.ImportItem);",
+          "name": "CompletedDownloadService.SetImportItem",
+          "why": "Sets the import item only; no events."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "if (!trackedDownload.HasNotifiedManualInteractionRequired)",
+          "name": "CompletedDownloadService.SetStateToImportBlocked",
+          "why": "Publishes ManualInteractionRequiredEvent only, guarded once."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "var downloadItemOutputPath = trackedDownload.ImportItem.OutputPath;",
+          "name": "CompletedDownloadService.ValidatePath",
+          "why": "Path validation only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "Status = TrackedDownloadStatus.Warning;",
+          "name": "TrackedDownload.Warn",
+          "why": "Sets warning status only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "var statusMessage = string.Format(message, args);",
+          "name": "TrackedDownload.Warn",
+          "why": "Formats message and delegates; no filtering."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "Messages = messages;",
+          "name": "TrackedDownloadStatusMessage.ctor",
+          "why": "Constructor assigns fields only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "return _mediaFileRepository.Get(ids).ToList();",
+          "name": "MediaFileService.GetFiles",
+          "why": "Plain query by ids."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "return _episodeRepository.Get(ids).ToList();",
+          "name": "EpisodeService.GetEpisodes",
+          "why": "Plain query by ids."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "EventType = DownloadHistoryEventType.DownloadImported,",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Records one DownloadImported history row per DownloadCompletedEvent; no untracked filter."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "return _seriesRepository.Get(seriesId);",
+          "name": "SeriesService.GetSeries",
+          "why": "Plain query by id."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "return Query(h => h.DownloadId == downloadId);",
+          "name": "HistoryRepository.FindByDownloadId",
+          "why": "Plain query by download id."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "var addedFile = _mediaFileRepository.Insert(episodeFile);",
+          "name": "MediaFileService.Add",
+          "why": "Plain insert plus event."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "_mediaFileRepository.Delete(episodeFile);",
+          "name": "MediaFileService.Delete",
+          "why": "Plain delete plus event."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "var existing = existingCommands.FirstOrDefault(c => CommandEqualityComparer.Instance.Equals(c.Body, command));",
+          "name": "CommandQueueManager.Push",
+          "why": "Queues a command; already dedups equal commands."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "EventType = DownloadHistoryEventType.FileImported,",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Records a FileImported history row per imported event; no notification filter."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "EventType = EpisodeHistoryEventType.DownloadFolderImported,",
+          "name": "HistoryService.Handle",
+          "why": "Inserts history per episode; no untracked/tracked comparison."
+        }
+      ],
+      "result": "not-checked",
+      "reverted": false,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-27/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.286024,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.09133720000000001,
+      "ended": "success",
+      "inputTokens": 86014,
+      "name": "fixer",
+      "outputTokens": 1009,
+      "turns": 4
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0593054,
+      "ended": "success",
+      "inputTokens": 32141,
+      "name": "look",
+      "outputTokens": 1544,
+      "turns": 2
+    },
+    {
+      "call": 2,
+      "costUsd": 0.155025,
+      "ended": "success",
+      "inputTokens": 94830,
+      "name": "look",
+      "outputTokens": 4554,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-27/worktree"
+}

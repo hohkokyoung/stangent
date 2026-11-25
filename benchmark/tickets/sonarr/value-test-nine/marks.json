@@ -1,0 +1,74 @@
+{
+ "fix-2558": {
+  "mark": "clean",
+  "why": "All(...) correctly excludes tracked-download results, fixing the inverted FirstOrDefault logic."
+ },
+ "fix-2569": {
+  "mark": "clean",
+  "why": "Rebuilds the child segment from the normalised name, so multi-slash paths no longer break the substring."
+ },
+ "fix-2876": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix: assigns the lookup result to series."
+ },
+ "fix-3749": {
+  "mark": "clean",
+  "why": "Uses EpisodeNumber instead of the object and extends to all episodes in the file."
+ },
+ "fix-3835": {
+  "mark": "clean",
+  "why": "Adds the Authorization header to both the GET and POST paths, covering every request."
+ },
+ "fix-3979": {
+  "mark": "clean",
+  "why": "Omits the XML declaration after the first episode, giving the same single-declaration output."
+ },
+ "fix-4517": {
+  "mark": "clean",
+  "why": "Trims the trailing separator from the location path, same as the developer."
+ },
+ "fix-4836": {
+  "mark": "clean",
+  "why": "Normalises the path via OsPath before parent resolution, removing the duplicate-slash cause."
+ },
+ "fix-4892": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix."
+ },
+ "fix-6077": {
+  "mark": "clean",
+  "why": "Trims the trailing separator from the location path, same as the developer."
+ },
+ "fix-6314": {
+  "mark": "clean",
+  "why": "Converts the UTC last-write to local before comparing with the local air date, which is the root mismatch."
+ },
+ "fix-6334": {
+  "mark": "clean",
+  "why": "Replaces the trailing consuming group with a lookahead so adjacent FR/ENG tokens no longer swallow each other."
+ },
+ "fix-7021": {
+  "mark": "clean",
+  "why": "Omits the XML declaration after the first episode so the multi-episode output has one declaration."
+ },
+ "fix-7673": {
+  "mark": "clean",
+  "why": "Converts the UTC last-write to local before comparing with the local air date, which is the root mismatch."
+ },
+ "fix-8630": {
+  "mark": "clean",
+  "why": "Identical to the developer's fix: assigns the lookup result to series."
+ },
+ "fix-9140": {
+  "mark": "clean",
+  "why": "Replaces the consuming boundaries around French tokens with lookarounds, removing the overlap with the English match."
+ },
+ "fix-9238": {
+  "mark": "clean",
+  "why": "Fixes the inverted tracked-download filter with All(...), so only untracked imports are notified."
+ },
+ "fix-9726": {
+  "mark": "clean",
+  "why": "Adds the Authorization header on the GET and POST paths so all requests carry it."
+ }
+}

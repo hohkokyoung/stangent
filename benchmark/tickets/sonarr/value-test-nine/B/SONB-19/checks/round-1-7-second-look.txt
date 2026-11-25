@@ -1,0 +1,16 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `PlexSectionLocation.Path`: not-same: Data holder only; the raw Plex location path is stored as-is and the trailing separator is handled where the path is joined. (`public string Path { get; set; }`)
+- V3 `PlexServerService.UpdateSections`: not-same: It only compares paths (PathEquals cleans trailing separators) and delegates joining to UpdateSectionPath, which is fixed. (`UpdateSectionPath(seriesRelativePath, section, location, settings);`)
+- V4 `PlexServerProxy.Update`: not-same: Just passes the already-built path as a query param; it does no joining. (`public void Update(int sectionId, string path, PlexServerSettings settings)`)
+- V5 `OsPath.ctor`: not-same: OsPath parses and normalizes paths and does no string joining with the location path. (`_path = FixSlashes(path, _kind);`)
+- V6 `PathExtensions.GetRelativePath`: not-same: It already trims separators from the relative result. (`return childPath.Substring(parentPath.Length).Trim('\\', '/');`)
+- V7 `PathExtensions.PathEquals`: not-same: Comparison falls back to CleanFilePath, which normalizes trailing separators; it builds no path. (`return string.Equals(firstPath.CleanFilePath(), secondPath.CleanFilePath(), comparison.Value);`)
+- V8 `StringExtensions.IsNotNullOrWhiteSpace`: not-same: Generic null/whitespace check; never builds paths. (`return !string.IsNullOrWhiteSpace(text);`)
+- V9 `RootFolderService.GetBestRootFolderPath`: not-same: Only picks the root folder path and does no concatenation with the Plex location path. (`return _cache.Get(path, () => GetBestRootFolderPathInternal(path), TimeSpan.FromDays(1));`)
+- V10 `PlexServerService.UpdateLibrary`: not-same: Orchestrates and calls UpdateSections; builds no path itself. (`UpdateSections(series, sections, settings);`)
+- V11 `HttpRequestBuilder.AddQueryParam`: not-same: Generic query param adder; URL-encodes the path as given. (`QueryParams.Add(key, value.ToString());`)
+- V12 `PlexServerProxy.BuildRequest`: not-same: Builds the request from the resource only; does not join section paths. (`requestBuilder.ResourceUrl = resource;`)
+- V13 `PlexServerProxy.CheckForError`: not-same: Only inspects the response for errors. (`_logger.Trace("Checking for error");`)
+- V14 `PlexServerProxy.ProcessRequest`: not-same: Sends the request and parses the response; it does not alter the path. (`response = _httpClient.Execute(httpRequest);`)
+- V15 `NotParentException.ctor`: not-same: Exception constructor, builds no paths. (`public NotParentException(string message, params object[] args)`)

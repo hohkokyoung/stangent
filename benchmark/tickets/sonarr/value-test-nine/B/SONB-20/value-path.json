@@ -1,0 +1,486 @@
+{
+  "from": [
+    {
+      "data": [
+        "Sonarr.Core|F:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadata._episodeService",
+        "Sonarr.Core|F:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadata._mediaFileService",
+        "Sonarr.Core|P:NzbDrone.Core.Datastore.ModelBase.Id",
+        "Sonarr.Core|P:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadataSettings.EpisodeMappings",
+        "Sonarr.Core|P:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadataSettings.SeriesPlexMatchFile",
+        "Sonarr.Core|P:NzbDrone.Core.Extras.Metadata.MetadataBase`1.Settings",
+        "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeFile.RelativePath",
+        "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeFile.SeasonNumber",
+        "Sonarr.Core|P:NzbDrone.Core.Tv.Episode.EpisodeFileId",
+        "Sonarr.Core|P:NzbDrone.Core.Tv.Episode.EpisodeNumber",
+        "Sonarr.Core|P:NzbDrone.Core.Tv.Series.ImdbId",
+        "Sonarr.Core|P:NzbDrone.Core.Tv.Series.Title",
+        "Sonarr.Core|P:NzbDrone.Core.Tv.Series.TvdbId",
+        "Sonarr.Core|P:NzbDrone.Core.Tv.Series.Year"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+    }
+  ],
+  "manyImplementations": 40,
+  "maxPlaces": 15,
+  "maxSteps": 5,
+  "more": 2091,
+  "noArguments": 175,
+  "notWalked": [],
+  "outside": 172,
+  "pastSteps": 34,
+  "places": [
+    {
+      "endLine": 14,
+      "file": "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "kind": "field",
+      "label": "certain",
+      "leaves": [],
+      "line": 14,
+      "name": "PlexMetadata._episodeService",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadata._episodeService",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 15,
+      "file": "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "kind": "field",
+      "label": "certain",
+      "leaves": [],
+      "line": 15,
+      "name": "PlexMetadata._mediaFileService",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadata._mediaFileService",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 8,
+      "file": "src/NzbDrone.Core/Datastore/ModelBase.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `AutoTagging.Id`",
+        "is stored in the column `Blocklist.Id`",
+        "is stored in the column `Commands.Id`",
+        "is stored in the column `Config.Id`",
+        "is stored in the column `CustomFilters.Id`",
+        "is stored in the column `CustomFormats.Id`",
+        "is stored in the column `DelayProfiles.Id`",
+        "is stored in the column `DownloadClientStatus.Id`",
+        "is stored in the column `DownloadClients.Id`",
+        "is stored in the column `DownloadHistory.Id`",
+        "is stored in the column `EpisodeFiles.Id`",
+        "is stored in the column `Episodes.Id`",
+        "is stored in the column `ExtraFiles.Id`",
+        "is stored in the column `History.Id`",
+        "is stored in the column `ImportListExclusions.Id`",
+        "is stored in the column `ImportListItems.Id`",
+        "is stored in the column `ImportListStatus.Id`",
+        "is stored in the column `ImportLists.Id`",
+        "is stored in the column `IndexerStatus.Id`",
+        "is stored in the column `Indexers.Id`",
+        "is stored in the column `Logs.Id`",
+        "is stored in the column `Metadata.Id`",
+        "is stored in the column `MetadataFiles.Id`",
+        "is stored in the column `NamingConfig.Id`",
+        "is stored in the column `NotificationStatus.Id`",
+        "is stored in the column `Notifications.Id`",
+        "is stored in the column `PendingReleases.Id`",
+        "is stored in the column `QualityDefinitions.Id`",
+        "is stored in the column `QualityProfiles.Id`",
+        "is stored in the column `ReleaseProfiles.Id`",
+        "is stored in the column `RemotePathMappings.Id`",
+        "is stored in the column `RootFolders.Id`",
+        "is stored in the column `SceneMappings.Id`",
+        "is stored in the column `ScheduledTasks.Id`",
+        "is stored in the column `Series.Id`",
+        "is stored in the column `SubtitleFiles.Id`",
+        "is stored in the column `Tags.Id`",
+        "is stored in the column `UpdateHistory.Id`",
+        "is stored in the column `Users.Id`"
+      ],
+      "line": 8,
+      "name": "ModelBase.Id",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Datastore.ModelBase.Id",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 25,
+      "file": "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadataSettings.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V4",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 24,
+      "name": "PlexMetadataSettings.EpisodeMappings",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadataSettings.EpisodeMappings",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 22,
+      "file": "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadataSettings.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V5",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 21,
+      "name": "PlexMetadataSettings.SeriesPlexMatchFile",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadataSettings.SeriesPlexMatchFile",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 52,
+      "file": "src/NzbDrone.Core/Extras/Metadata/MetadataBase.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V6",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 52,
+      "name": "MetadataBase.Settings",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Extras.Metadata.MetadataBase`1.Settings",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 17,
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeFile.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V7",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `EpisodeFiles.RelativePath`"
+      ],
+      "line": 17,
+      "name": "EpisodeFile.RelativePath",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeFile.RelativePath",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 16,
+      "file": "src/NzbDrone.Core/MediaFiles/EpisodeFile.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V8",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `EpisodeFiles.SeasonNumber`"
+      ],
+      "line": 16,
+      "name": "EpisodeFile.SeasonNumber",
+      "node": "Sonarr.Core|P:NzbDrone.Core.MediaFiles.EpisodeFile.SeasonNumber",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 20,
+      "file": "src/NzbDrone.Core/Tv/Episode.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V9",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `Episodes.EpisodeFileId`"
+      ],
+      "line": 20,
+      "name": "Episode.EpisodeFileId",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Tv.Episode.EpisodeFileId",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 22,
+      "file": "src/NzbDrone.Core/Tv/Episode.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V10",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `Episodes.EpisodeNumber`"
+      ],
+      "line": 22,
+      "name": "Episode.EpisodeNumber",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Tv.Episode.EpisodeNumber",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 27,
+      "file": "src/NzbDrone.Core/Tv/Series.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V11",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `Series.ImdbId`"
+      ],
+      "line": 27,
+      "name": "Series.ImdbId",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Tv.Series.ImdbId",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 31,
+      "file": "src/NzbDrone.Core/Tv/Series.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V12",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `Series.Title`"
+      ],
+      "line": 31,
+      "name": "Series.Title",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Tv.Series.Title",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 24,
+      "file": "src/NzbDrone.Core/Tv/Series.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V13",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `Series.TvdbId`"
+      ],
+      "line": 24,
+      "name": "Series.TvdbId",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Tv.Series.TvdbId",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 49,
+      "file": "src/NzbDrone.Core/Tv/Series.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V14",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [
+        "is stored in the column `Series.Year`"
+      ],
+      "line": 49,
+      "name": "Series.Year",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Tv.Series.Year",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 21,
+      "file": "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs",
+      "from": "V1",
+      "how": "reads `PlexMetadata._episodeService`",
+      "id": "V15",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 17,
+      "name": "PlexMetadata.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Extras.Metadata.Consumers.Plex.PlexMetadata.#ctor(NzbDrone.Core.Tv.IEpisodeService,NzbDrone.Core.MediaFiles.IMediaFileService)",
+      "step": 1,
+      "via": "PlexMetadata._episodeService"
+    },
+    {
+      "endLine": 79,
+      "file": "src/Sonarr.Api.V3/Commands/CommandController.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V16",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ queues work through IManageCommandQueue.Push whose type is known only at runtime: command (`src/Sonarr.Api.V3/Commands/CommandController.cs:75`)"
+      ],
+      "line": 51,
+      "name": "CommandController.StartCommand",
+      "node": "Sonarr.Api.V3|M:Sonarr.Api.V3.Commands.CommandController.StartCommand(Sonarr.Api.V3.Commands.CommandResource)",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 80,
+      "file": "src/Sonarr.Api.V5/Commands/CommandController.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V17",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ queues work through IManageCommandQueue.Push whose type is known only at runtime: command (`src/Sonarr.Api.V5/Commands/CommandController.cs:76`)"
+      ],
+      "line": 47,
+      "name": "CommandController.StartCommand",
+      "node": "Sonarr.Api.V5|M:Sonarr.Api.V5.Commands.CommandController.StartCommand(Sonarr.Api.V5.Commands.CommandResource)",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 44,
+      "file": "src/NzbDrone.Core/AutoTagging/AutoTaggingService.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V18",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "reads the table `AutoTagging` (the value may be in the query)"
+      ],
+      "line": 41,
+      "name": "AutoTaggingService.AllDictionary",
+      "node": "Sonarr.Core|M:NzbDrone.Core.AutoTagging.AutoTaggingService.AllDictionary",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 99,
+      "file": "src/NzbDrone.Core/Blocklisting/BlocklistService.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V19",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "saves to the table `Blocklist`"
+      ],
+      "line": 75,
+      "name": "BlocklistService.Block",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Blocklisting.BlocklistService.Block(NzbDrone.Core.Parser.Model.RemoteEpisode,System.String,System.String)",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 38,
+      "file": "src/NzbDrone.Core/CustomFormats/CustomFormatService.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V20",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "reads the table `CustomFormats` (the value may be in the query)"
+      ],
+      "line": 35,
+      "name": "CustomFormatService.AllDictionary",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.CustomFormatService.AllDictionary",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 92,
+      "file": "src/NzbDrone.Core/Datastore/BasicRepository.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V21",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "❓ reflection: Type.GetProperty (`src/NzbDrone.Core/Datastore/BasicRepository.cs:84`)"
+      ],
+      "line": 76,
+      "name": "BasicRepository.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Datastore.BasicRepository`1.#ctor(NzbDrone.Core.Datastore.IDatabase,NzbDrone.Core.Messaging.Events.IEventAggregator)",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 122,
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V22",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 95,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.Download.EpisodeGrabbedEvent)",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 39,
+      "file": "src/NzbDrone.Core/Download/Pending/PendingReleaseRepository.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V23",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "reads the table `PendingReleases` (the value may be in the query)"
+      ],
+      "line": 32,
+      "name": "PendingReleaseRepository.WithoutFallback",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Pending.PendingReleaseRepository.WithoutFallback",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 170,
+      "file": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V24",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "saves to the table `PendingReleases`"
+      ],
+      "line": 102,
+      "name": "PendingReleaseService.AddMany",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Pending.PendingReleaseService.AddMany(System.Collections.Generic.List{System.Tuple{NzbDrone.Core.DecisionEngine.DownloadDecision,NzbDrone.Core.Download.Pending.PendingReleaseReason}})",
+      "step": 1,
+      "via": "ModelBase.Id"
+    },
+    {
+      "endLine": 548,
+      "file": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs",
+      "from": "V3",
+      "how": "reads `ModelBase.Id`",
+      "id": "V25",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "saves to the table `PendingReleases`"
+      ],
+      "line": 530,
+      "name": "PendingReleaseService.Insert",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Pending.PendingReleaseService.Insert(NzbDrone.Core.DecisionEngine.DownloadDecision,NzbDrone.Core.Download.Pending.PendingReleaseReason)",
+      "step": 1,
+      "via": "ModelBase.Id"
+    }
+  ],
+  "state": "built"
+}

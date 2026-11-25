@@ -15,6 +15,8 @@
 # --test value-look (D461): the same run on a build with the second look after green, in value-test-look/; the same bar.
 # --test value-look2 (D463): again, with the look's retry covering its re-check, in value-test-look2/; the same bar.
 # --test value-look3 (D465): again, the look given the ticket's text and the tests' names, in value-test-look3/; the same bar.
+# --test value-nine (D467): the same build on the other nine D345 bugs (--only them), in value-test-nine/; its bar: never
+#        less green or less clean than A.
 # env:   SKILLS_CLONE (default ~/stangent-bench/<tickets dir name>-skills), STANGENT, PLUGIN_DIR, BENCH_DOTNET
 # out:   <tickets dir>/value-test/B/<KEY>/ agent-run.json, report.md, task-plan.json, checks/, fix.patch, value-path.json,
 #        input.md (the fixer's input); value-test/A/<KEY>/ copied from skills-test/A/<KEY>/; run.log
@@ -37,7 +39,7 @@ while [ $# -gt 0 ]; do
 done
 [ ${#PHASES[@]} -gt 0 ] || usage
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
-case "$TEST" in value) DIR=value-test ;; value-look) DIR=value-test-look ;; value-look2) DIR=value-test-look2 ;; value-look3) DIR=value-test-look3 ;; *) usage ;; esac
+case "$TEST" in value) DIR=value-test ;; value-look) DIR=value-test-look ;; value-look2) DIR=value-test-look2 ;; value-look3) DIR=value-test-look3 ;; value-nine) DIR=value-test-nine ;; *) usage ;; esac
 export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$TICKETS/$DIR/.ledger}"
 mkdir -p "$STANGENT_COST_DIR"
 export STANGENT="${STANGENT:?set STANGENT to the build under test, e.g. dotnet ~/stangent-bench/stangent-bin-features-d847d3f/stangent.dll}"

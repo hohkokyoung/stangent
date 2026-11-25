@@ -1,0 +1,2 @@
+note: the graph was built at 4bdb040, the base is 930acd3
+src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs · Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.Execute(NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand)

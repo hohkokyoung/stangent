@@ -1214,3 +1214,18 @@ once its changes can cite a reason code accepts. D459–D465 stay as built. Not 
 build in D462 and D464, at the writer), bugs beyond these three, and whether the extra tokens pay on bugs with no second
 place. **Next, the owner's call:** a wider run (the other nine D345 bugs, to check the look doesn't harm clean fixes;
 ~$1.50), S3 with a developer at approval, or stop here.
+
+## D467 · The second look on the nine already-clean D345 bugs: nothing worse; across all twelve, 11 clean (was 10)
+
+**Date:** 2026-11-25. **Who:** measured (owner: "Commit, run the nine"); the bar is mine, set before the run (B never
+less green than A, and at least as many clean, judged blind beside D435's side A). **Build:** `c19ec83`. **Cost:** $1.61
+in 19 AI calls, plus a blind Sonnet judge (~105K tokens). In `benchmark/tickets/sonarr/value-test-nine/`
+(`value_test.sh --test value-nine`).
+
+**Result: passed.** B 9 of 9 green and clean, A 9 of 9; tokens 128% of A's ($0.72 against $0.61). The look made no edit
+on any of the nine: six answered every place `not-same` (14 to 25 places each), three had no value path (SONB-13, 25,
+26: skipped), and SONB-27's answers failed code's check twice (a quoted line not in its place), recorded not checked, the
+fix untouched. **With D466, on all twelve D345 bugs: 11 clean (SONB-24 the one partial), where D435 had 10**, for about a
+third more tokens on the fixer's calls. **What it shows:** the second look finds the second place where there is one
+(SONB-15) and leaves good fixes alone where there isn't. **Not shown:** features (S3 stops at the writer's own design);
+other repos; SONB-24's Slack, which the value path's first 25 places don't reach.

@@ -72,6 +72,10 @@ TESTS = {
                     "rule": "B >= 2 of the 3 bugs clean and green, judged blind beside A's fixes; tokens reported, not gated (D465, set before the run)",
                     "fail": "with the ticket in its input, the second look still doesn't keep the second place's fix on these bugs", "greenFloor": False, "blind": True,
                     "minClean": 2},
+    "value-nine": {"dir": "value-test-nine", "title": "D466 follow-up: does the second look leave the nine already-clean D345 fixes clean?",
+                   "labels": ("A · D435's run, before D458", "B · value path, second look with the ticket"),
+                   "rule": "B never less green than A, and at least as many clean and green, judged blind beside A's fixes; tokens reported, not gated (D467, set before the run)",
+                   "fail": "the second look turns some clean fixes worse", "greenFloor": True, "blind": True, "noWorse": True},
 }
 TEST = TESTS["fix"]
 
@@ -129,6 +133,12 @@ def side_total(rows):
 
 
 def bar(a, b):
+    if TEST.get("noWorse"):
+        if b["unjudged"] or a["unjudged"]:
+            return "pending", f"{a['unjudged'] + b['unjudged']} green fix(es) not yet judged clean or symptom"
+        ratio = b["tokens"] / a["tokens"] if a["tokens"] else 0
+        verdict = "passed" if b["green"] >= a["green"] and b["clean"] >= a["clean"] else "failed"
+        return verdict, f"B {b['clean']} clean and {b['green']} green of {b['runs']} (A {a['clean']} and {a['green']}), tokens {ratio:.0%} of A's" + ("" if verdict == "passed" else f": {TEST['fail']}")
     if "minClean" in TEST:
         if b["unjudged"]:
             return "pending", f"{b['unjudged']} green fix(es) not yet judged clean or symptom"

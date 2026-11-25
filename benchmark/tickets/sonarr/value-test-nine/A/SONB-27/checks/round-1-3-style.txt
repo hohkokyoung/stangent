@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs  dotnet-format

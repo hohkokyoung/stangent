@@ -1,0 +1,296 @@
+{
+  "base": "fd4a2960b2413769dca537a99644324991d2d830",
+  "baseCommit": "fd4a2960b2413769dca537a99644324991d2d830",
+  "branch": "stangent/fix-SONB-22",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-22/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-22/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-22/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-22/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-22/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-22/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point XbmcMetadata.EpisodeMetadata"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-22/checks/round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "25 place(s) looked at: 0 fixed, 25 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-22/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "6ec056aaa5ab28f03d96c41bb62dd08321e7b58d",
+    "527167467f932005486c2286fd823aad429ccdc0"
+  ],
+  "context": "files",
+  "costUsd": 0.472375,
+  "edited": [
+    "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-22",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "private readonly Logger _logger;",
+          "name": "XbmcMetadata._logger",
+          "why": "A logger field; it writes no XML declaration."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "LazyLoad();",
+          "name": "LazyLoaded.Value",
+          "why": "A lazy-load accessor; it never writes XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "public int Id { get; set; }",
+          "name": "ModelBase.Id",
+          "why": "An id property; it has no part in XML declarations."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "public bool EpisodeImageThumb { get; set; }",
+          "name": "XbmcMetadataSettings.EpisodeImageThumb",
+          "why": "A bool setting; it doesn't affect the declaration."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "public bool EpisodeMetadata { get; set; }",
+          "name": "XbmcMetadataSettings.EpisodeMetadata",
+          "why": "A bool setting; it doesn't affect the declaration."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "protected TSettings Settings => (TSettings)Definition.Settings;",
+          "name": "MetadataBase.Settings",
+          "why": "A settings accessor; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "public MediaCoverTypes CoverType { get; set; }",
+          "name": "MediaCover.CoverType",
+          "why": "A plain data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V8",
+          "line": "public string RemoteUrl { get; set; }",
+          "name": "MediaCover.RemoteUrl",
+          "why": "A plain data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "public LazyLoaded<List<Episode>> Episodes { get; set; }",
+          "name": "EpisodeFile.Episodes",
+          "why": "A data property; the XML writing happens in XbmcMetadata, which I fixed."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "public MediaInfoModel MediaInfo { get; set; }",
+          "name": "EpisodeFile.MediaInfo",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "public string RelativePath { get; set; }",
+          "name": "EpisodeFile.RelativePath",
+          "why": "A path property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "public long AudioBitrate { get; set; }",
+          "name": "MediaInfoModel.AudioBitrate",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "public int AudioChannels { get; set; }",
+          "name": "MediaInfoModel.AudioChannels",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "public List<string> AudioLanguages { get; set; }",
+          "name": "MediaInfoModel.AudioLanguages",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "public int Height { get; set; }",
+          "name": "MediaInfoModel.Height",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "public string AirDate { get; set; }",
+          "name": "Episode.AirDate",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "public int? AiredAfterSeasonNumber { get; set; }",
+          "name": "Episode.AiredAfterSeasonNumber",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "public int? AiredBeforeEpisodeNumber { get; set; }",
+          "name": "Episode.AiredBeforeEpisodeNumber",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "public int? AiredBeforeSeasonNumber { get; set; }",
+          "name": "Episode.AiredBeforeSeasonNumber",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "public int EpisodeNumber { get; set; }",
+          "name": "Episode.EpisodeNumber",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "public string Overview { get; set; }",
+          "name": "Episode.Overview",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "public int SeasonNumber { get; set; }",
+          "name": "Episode.SeasonNumber",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "public string Title { get; set; }",
+          "name": "Episode.Title",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "public int TvdbId { get; set; }",
+          "name": "Episode.TvdbId",
+          "why": "A data property; it doesn't write XML."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "public string Path { get; set; }",
+          "name": "Series.Path",
+          "why": "A path property; it doesn't write XML."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-22/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.228396,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.11119740000000002,
+      "ended": "success",
+      "inputTokens": 125628,
+      "name": "fixer",
+      "outputTokens": 1328,
+      "turns": 5
+    },
+    {
+      "call": 1,
+      "costUsd": 0.1327812,
+      "ended": "success",
+      "inputTokens": 101145,
+      "name": "look",
+      "outputTokens": 2901,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-22/worktree"
+}

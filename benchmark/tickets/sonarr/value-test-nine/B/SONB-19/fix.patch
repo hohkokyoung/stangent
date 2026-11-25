@@ -1,0 +1,15 @@
+diff --git a/src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs b/src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs
+index ceff608658..86d496ebd2 100644
+--- a/src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs
++++ b/src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs
+@@ -141,8 +141,8 @@ private void UpdateSectionPath(string seriesRelativePath, PlexSection section, P
+             var separator = location.Path.Contains('\\') ? "\\" : "/";
+             var locationRelativePath = seriesRelativePath.Replace("\\", separator).Replace("/", separator);
+ 
+-            // Plex location paths trim trailing extraneous separator characters, so it doesn't need to be trimmed
+-            var pathToUpdate = $"{location.Path}{separator}{locationRelativePath}";
++            // Plex location paths usually trim trailing separators, but a drive root (e.g. S:\) keeps its separator
++            var pathToUpdate = $"{location.Path.TrimEnd('\\', '/')}{separator}{locationRelativePath}";
+ 
+             _logger.Debug("Updating section location, {0}", location.Path);
+             _plexServerProxy.Update(section.Id, pathToUpdate, settings);

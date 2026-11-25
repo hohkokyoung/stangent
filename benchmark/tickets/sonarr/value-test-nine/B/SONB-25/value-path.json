@@ -1,0 +1,13 @@
+{
+  "from": [],
+  "manyImplementations": 0,
+  "maxPlaces": 15,
+  "maxSteps": 5,
+  "more": 0,
+  "noArguments": 0,
+  "notWalked": [],
+  "outside": 0,
+  "pastSteps": 0,
+  "places": [],
+  "state": "none"
+}

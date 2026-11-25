@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Core/Parser/LanguageParser.cs  dotnet-format

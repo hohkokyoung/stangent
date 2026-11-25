@@ -1,0 +1,74 @@
+{
+  "fix-2558": {
+    "key": "SONB-27",
+    "side": "B"
+  },
+  "fix-2569": {
+    "key": "SONB-21",
+    "side": "A"
+  },
+  "fix-2876": {
+    "key": "SONB-12",
+    "side": "B"
+  },
+  "fix-3749": {
+    "key": "SONB-20",
+    "side": "B"
+  },
+  "fix-3835": {
+    "key": "SONB-13",
+    "side": "A"
+  },
+  "fix-3979": {
+    "key": "SONB-22",
+    "side": "B"
+  },
+  "fix-4517": {
+    "key": "SONB-19",
+    "side": "A"
+  },
+  "fix-4836": {
+    "key": "SONB-21",
+    "side": "B"
+  },
+  "fix-4892": {
+    "key": "SONB-20",
+    "side": "A"
+  },
+  "fix-6077": {
+    "key": "SONB-19",
+    "side": "B"
+  },
+  "fix-6314": {
+    "key": "SONB-26",
+    "side": "B"
+  },
+  "fix-6334": {
+    "key": "SONB-25",
+    "side": "B"
+  },
+  "fix-7021": {
+    "key": "SONB-22",
+    "side": "A"
+  },
+  "fix-7673": {
+    "key": "SONB-26",
+    "side": "A"
+  },
+  "fix-8630": {
+    "key": "SONB-12",
+    "side": "A"
+  },
+  "fix-9140": {
+    "key": "SONB-25",
+    "side": "A"
+  },
+  "fix-9238": {
+    "key": "SONB-27",
+    "side": "A"
+  },
+  "fix-9726": {
+    "key": "SONB-13",
+    "side": "B"
+  }
+}

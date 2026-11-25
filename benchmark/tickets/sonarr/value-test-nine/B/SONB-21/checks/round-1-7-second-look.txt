@@ -1,0 +1,17 @@
+The fixer's second look (D461): each place the value may go that the fix didn't touch, with its answer. Whether a place has the same flaw is the fixer's judgment; code checked each answer (a `fixed` place's lines changed, a `not-same` line quoted from the place's own code).
+
+- V1 `AppFolderInfo.AppDataFolder`: not-same: Plain property holding the configured path; the flaw was in transfer path resolution. (`public string AppDataFolder { get; }`)
+- V2 `PathExtensions.APP_CONFIG_FILE`: not-same: Constant file name, no path slashes involved. (`private const string APP_CONFIG_FILE = "config.xml";`)
+- V3 `BackupService._appFolderInfo`: not-same: Field declaration only. (`private readonly IAppFolderInfo _appFolderInfo;`)
+- V4 `AppFolderInfo.ctor`: not-same: Just stores the raw argument; normalisation happens where paths are resolved in the transfer service. (`AppDataFolder = argsAppDataFolder;`)
+- V5 `PathExtensions.GetConfigPath`: not-same: Path.Combine of data dir and file name; consumers normalise at disk operation. (`return Path.Combine(GetAppDataPath(appFolderInfo), APP_CONFIG_FILE);`)
+- V6 `PathExtensions.GetUpdateBackupConfigFile`: not-same: Builds a path under the temp sandbox, not the user-supplied data dir. (`return Path.Combine(GetUpdateBackUpAppDataFolder(appFolderInfo), APP_CONFIG_FILE);`)
+- V7 `BackupService.ctor`: not-same: Constructor only stores dependencies. (`_appFolderInfo = appFolderInfo;`)
+- V8 `BackupService.BackupConfigFile`: not-same: Passes the config path to TransferFile, where the fix now normalises the path. (`_diskTransferService.TransferFile(configFile, tempConfigFile, TransferMode.Copy);`)
+- V9 `BackupService.GetBackupFolder`: not-same: Only combines paths and returns; no parent-path resolution. (`return Path.Combine(_appFolderInfo.GetAppDataPath(), backupFolder);`)
+- V10 `BackupService.Restore`: not-same: Restore goes through disk services, not the flawed parent resolution itself. (`public void Restore(string backupFileName)`)
+- V11 `NzbDroneLogger.Register`: not-same: Logger registration does no parent-path derivation. (`public static void Register(IStartupContext startupContext, bool updateApp, bool inConsole)`)
+- V12 `Bootstrap.GetConfiguration`: not-same: Reads configuration; no parent-path resolution. (`private static IConfiguration GetConfiguration(StartupContext context)`)
+- V13 `PathExtensions.GetAppDataPath`: not-same: Returns the folder unchanged. (`return appFolderInfo.AppDataFolder;`)
+- V14 `AppFolderFactory.MigrateAppDataFolder`: not-same: Uses the disk provider and MirrorFolder, not ResolveRealParentPath; the path is only used for existence checks and mirroring. (`if (_diskProvider.FolderExists(userAppDataFolder) && !_diskProvider.FileExists(_appFolderInfo.GetConfigPath()))`)
+- V15 `UserService.Handle`: not-same: Only checks existence and reads the config file; no parent-path resolution. (`var configFile = _appFolderInfo.GetConfigPath();`)

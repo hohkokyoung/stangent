@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Common/Disk/DiskTransferService.cs b/src/NzbDrone.Common/Disk/DiskTransferService.cs
+index f89c31b212..d6a70f3ec5 100644
+--- a/src/NzbDrone.Common/Disk/DiskTransferService.cs
++++ b/src/NzbDrone.Common/Disk/DiskTransferService.cs
+@@ -28,6 +28,8 @@ public DiskTransferService(IDiskProvider diskProvider, Logger logger)
+ 
+         private string ResolveRealParentPath(string path)
+         {
++            path = new OsPath(path).FullPath;
++
+             var parentPath = path.GetParentPath();
+             if (!_diskProvider.FolderExists(parentPath))
+             {

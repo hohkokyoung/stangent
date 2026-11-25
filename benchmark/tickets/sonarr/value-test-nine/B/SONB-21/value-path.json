@@ -1,0 +1,263 @@
+{
+  "from": [
+    {
+      "data": [
+        "Sonarr.Common|P:NzbDrone.Common.EnvironmentInfo.AppFolderInfo.AppDataFolder"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs"
+    },
+    {
+      "data": [
+        "Sonarr.Common|F:NzbDrone.Common.Extensions.PathExtensions.APP_CONFIG_FILE"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Common/Extensions/PathExtensions.cs"
+    },
+    {
+      "data": [
+        "Sonarr.Core|F:NzbDrone.Core.Backup.BackupService._appFolderInfo"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Core/Backup/BackupService.cs"
+    }
+  ],
+  "manyImplementations": 0,
+  "maxPlaces": 15,
+  "maxSteps": 5,
+  "more": 103,
+  "noArguments": 15,
+  "notWalked": [],
+  "outside": 1,
+  "pastSteps": 3,
+  "places": [
+    {
+      "endLine": 47,
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 47,
+      "name": "AppFolderInfo.AppDataFolder",
+      "node": "Sonarr.Common|P:NzbDrone.Common.EnvironmentInfo.AppFolderInfo.AppDataFolder",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 14,
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "kind": "field",
+      "label": "certain",
+      "leaves": [],
+      "line": 14,
+      "name": "PathExtensions.APP_CONFIG_FILE",
+      "node": "Sonarr.Common|F:NzbDrone.Common.Extensions.PathExtensions.APP_CONFIG_FILE",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 35,
+      "file": "src/NzbDrone.Core/Backup/BackupService.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "kind": "field",
+      "label": "certain",
+      "leaves": [],
+      "line": 35,
+      "name": "BackupService._appFolderInfo",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Backup.BackupService._appFolderInfo",
+      "step": 0,
+      "via": null
+    },
+    {
+      "endLine": 45,
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+      "from": "V1",
+      "how": "reads `AppFolderInfo.AppDataFolder`",
+      "id": "V4",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 23,
+      "name": "AppFolderInfo.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.EnvironmentInfo.AppFolderInfo.#ctor(NzbDrone.Common.EnvironmentInfo.IStartupContext)",
+      "step": 1,
+      "via": "AppFolderInfo.AppDataFolder"
+    },
+    {
+      "endLine": 331,
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "from": "V2",
+      "how": "reads `PathExtensions.APP_CONFIG_FILE`",
+      "id": "V5",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 328,
+      "name": "PathExtensions.GetConfigPath",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.GetConfigPath(NzbDrone.Common.EnvironmentInfo.IAppFolderInfo)",
+      "step": 1,
+      "via": "PathExtensions.APP_CONFIG_FILE"
+    },
+    {
+      "endLine": 361,
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "from": "V2",
+      "how": "reads `PathExtensions.APP_CONFIG_FILE`",
+      "id": "V6",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 358,
+      "name": "PathExtensions.GetUpdateBackupConfigFile",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.GetUpdateBackupConfigFile(NzbDrone.Common.EnvironmentInfo.IAppFolderInfo)",
+      "step": 1,
+      "via": "PathExtensions.APP_CONFIG_FILE"
+    },
+    {
+      "endLine": 63,
+      "file": "src/NzbDrone.Core/Backup/BackupService.cs",
+      "from": "V3",
+      "how": "reads `BackupService._appFolderInfo`",
+      "id": "V7",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 44,
+      "name": "BackupService.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Backup.BackupService.#ctor(NzbDrone.Core.Datastore.IMainDatabase,NzbDrone.Core.Backup.IMakeDatabaseBackup,NzbDrone.Common.Disk.IDiskTransferService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Common.EnvironmentInfo.IAppFolderInfo,NzbDrone.Common.IArchiveService,NzbDrone.Core.Configuration.IConfigService,NLog.Logger)",
+      "step": 1,
+      "via": "BackupService._appFolderInfo"
+    },
+    {
+      "endLine": 215,
+      "file": "src/NzbDrone.Core/Backup/BackupService.cs",
+      "from": "V3",
+      "how": "reads `BackupService._appFolderInfo`",
+      "id": "V8",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 207,
+      "name": "BackupService.BackupConfigFile",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Backup.BackupService.BackupConfigFile",
+      "step": 1,
+      "via": "BackupService._appFolderInfo"
+    },
+    {
+      "endLine": 182,
+      "file": "src/NzbDrone.Core/Backup/BackupService.cs",
+      "from": "V3",
+      "how": "reads `BackupService._appFolderInfo`",
+      "id": "V9",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 172,
+      "name": "BackupService.GetBackupFolder",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Backup.BackupService.GetBackupFolder",
+      "step": 1,
+      "via": "BackupService._appFolderInfo"
+    },
+    {
+      "endLine": 170,
+      "file": "src/NzbDrone.Core/Backup/BackupService.cs",
+      "from": "V3",
+      "how": "reads `BackupService._appFolderInfo`",
+      "id": "V10",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 127,
+      "name": "BackupService.Restore",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Backup.BackupService.Restore(System.String)",
+      "step": 1,
+      "via": "BackupService._appFolderInfo"
+    },
+    {
+      "endLine": 67,
+      "file": "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+      "from": "V4",
+      "how": "calls `AppFolderInfo.ctor`, and gets what it returns",
+      "id": "V11",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 28,
+      "name": "NzbDroneLogger.Register",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Instrumentation.NzbDroneLogger.Register(NzbDrone.Common.EnvironmentInfo.IStartupContext,System.Boolean,System.Boolean)",
+      "step": 2,
+      "via": "AppFolderInfo.ctor"
+    },
+    {
+      "endLine": 268,
+      "file": "src/NzbDrone.Host/Bootstrap.cs",
+      "from": "V4",
+      "how": "calls `AppFolderInfo.ctor`, and gets what it returns",
+      "id": "V12",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 249,
+      "name": "Bootstrap.GetConfiguration",
+      "node": "Sonarr.Host|M:NzbDrone.Host.Bootstrap.GetConfiguration(NzbDrone.Common.EnvironmentInfo.StartupContext)",
+      "step": 2,
+      "via": "AppFolderInfo.ctor"
+    },
+    {
+      "endLine": 316,
+      "file": "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+      "from": "V5",
+      "how": "`PathExtensions.GetConfigPath` calls it with the value",
+      "id": "V13",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 313,
+      "name": "PathExtensions.GetAppDataPath",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.GetAppDataPath(NzbDrone.Common.EnvironmentInfo.IAppFolderInfo)",
+      "step": 2,
+      "via": "PathExtensions.GetConfigPath"
+    },
+    {
+      "endLine": 150,
+      "file": "src/NzbDrone.Common/EnvironmentInfo/AppFolderFactory.cs",
+      "from": "V5",
+      "how": "calls `PathExtensions.GetConfigPath`, and gets what it returns",
+      "id": "V14",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 74,
+      "name": "AppFolderFactory.MigrateAppDataFolder",
+      "node": "Sonarr.Common|M:NzbDrone.Common.EnvironmentInfo.AppFolderFactory.MigrateAppDataFolder",
+      "step": 2,
+      "via": "PathExtensions.GetConfigPath"
+    },
+    {
+      "endLine": 188,
+      "file": "src/NzbDrone.Core/Authentication/UserService.cs",
+      "from": "V5",
+      "how": "calls `PathExtensions.GetConfigPath`, and gets what it returns",
+      "id": "V15",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [
+        "reads the table `Users` (the value may be in the query)"
+      ],
+      "line": 160,
+      "name": "UserService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Authentication.UserService.Handle(NzbDrone.Core.Lifecycle.ApplicationStartedEvent)",
+      "step": 2,
+      "via": "PathExtensions.GetConfigPath"
+    }
+  ],
+  "state": "built"
+}

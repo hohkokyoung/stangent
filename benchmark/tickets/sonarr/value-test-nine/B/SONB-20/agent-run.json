@@ -1,0 +1,296 @@
+{
+  "base": "756b606ad55da9ea0dcb2c87d8162a37337ac0af",
+  "baseCommit": "756b606ad55da9ea0dcb2c87d8162a37337ac0af",
+  "branch": "stangent/fix-SONB-20",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-20/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-20/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-20/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-20/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-20/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-20/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point PlexMetadata.SeriesMetadata"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-20/checks/round-1-7-second-look.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "25 place(s) looked at: 0 fixed, 25 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-20/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "413b6003ff74dbfaf0a398595fffafb0bc48bad7",
+    "ccc571b6d558a4c9b7965ba9cdd62e88b7fed507"
+  ],
+  "context": "files",
+  "costUsd": 0.384464,
+  "edited": [
+    "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-20",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "private readonly IEpisodeService _episodeService;",
+          "name": "PlexMetadata._episodeService",
+          "why": "Field only holds the episode service; the special-numbering flaw was in the format string, not here."
+        },
+        {
+          "answer": "not-same",
+          "id": "V2",
+          "line": "private readonly IMediaFileService _mediaFileService;",
+          "name": "PlexMetadata._mediaFileService",
+          "why": "Field only holds the media file service; it doesn't build the Episode token."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "public int Id { get; set; }",
+          "name": "ModelBase.Id",
+          "why": "Id is a plain key property; it is only a database key and is not used in plexmatch output after the fix."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "public bool EpisodeMappings { get; set; }",
+          "name": "PlexMetadataSettings.EpisodeMappings",
+          "why": "A boolean setting toggle; it does not format episode numbers."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "public bool SeriesPlexMatchFile { get; set; }",
+          "name": "PlexMetadataSettings.SeriesPlexMatchFile",
+          "why": "A boolean setting toggle for writing the file; no numbering logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "protected TSettings Settings => (TSettings)Definition.Settings;",
+          "name": "MetadataBase.Settings",
+          "why": "Just exposes the typed settings; no episode formatting."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "public string RelativePath { get; set; }",
+          "name": "EpisodeFile.RelativePath",
+          "why": "Plain path property written verbatim after the episode token; unaffected."
+        },
+        {
+          "answer": "not-same",
+          "id": "V8",
+          "line": "public int SeasonNumber { get; set; }",
+          "name": "EpisodeFile.SeasonNumber",
+          "why": "Plain property; it is only used to detect season 0 and was correct."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "public int EpisodeFileId { get; set; }",
+          "name": "Episode.EpisodeFileId",
+          "why": "Plain link property; it is still used correctly to select episodes of a file."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "public int EpisodeNumber { get; set; }",
+          "name": "Episode.EpisodeNumber",
+          "why": "Plain property holding the episode number, which the fix now uses for specials."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "public string ImdbId { get; set; }",
+          "name": "Series.ImdbId",
+          "why": "Plain property written as ImdbId; unrelated to special episode tokens."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "public string Title { get; set; }",
+          "name": "Series.Title",
+          "why": "Plain property written as Title; unrelated to the episode token."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "public int TvdbId { get; set; }",
+          "name": "Series.TvdbId",
+          "why": "Plain property written as TvdbId; unrelated."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "public int Year { get; set; }",
+          "name": "Series.Year",
+          "why": "Plain property written as Year; unrelated."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "_episodeService = episodeService;",
+          "name": "PlexMetadata.ctor",
+          "why": "Constructor only assigns the injected services; no formatting."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "return Created(trackedCommand.Id);",
+          "name": "CommandController.StartCommand",
+          "why": "Uses the tracked command Id only as the REST response id; unrelated to plexmatch."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "return Created(trackedCommand.Id);",
+          "name": "CommandController.StartCommand",
+          "why": "Uses the tracked command Id only as the REST response id; unrelated to plexmatch."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "return _cache.Get(\"all\", () => _repository.All().ToDictionary(m => m.Id));",
+          "name": "AutoTaggingService.AllDictionary",
+          "why": "Keys a cache dictionary by Id; not an episode-number token."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "EpisodeIds = remoteEpisode.Episodes.Select(e => e.Id).ToList(),",
+          "name": "BlocklistService.Block",
+          "why": "Stores real episode Ids as a blocklist relation; it is not formatted for Plex."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "return _cache.Get(\"all\", () => _formatRepository.All().ToDictionary(m => m.Id));",
+          "name": "CustomFormatService.AllDictionary",
+          "why": "Keys a cache dictionary by Id; not an episode-number token."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "_keyProperty = type.GetProperty(nameof(ModelBase.Id));",
+          "name": "BasicRepository.ctor",
+          "why": "Reflects the key property for SQL generation; unrelated to Plex output."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "SeriesId = message.Episode.Series.Id,",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Copies the series Id into a download history record; not displayed as an episode token."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": ".InnerJoin<PendingRelease, Series>((p, s) => p.SeriesId == s.Id)",
+          "name": "PendingReleaseRepository.WithoutFallback",
+          "why": "A SQL join on Series.Id; no episode formatting."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "var episodeIds = decision.RemoteEpisode.Episodes.Select(e => e.Id);",
+          "name": "PendingReleaseService.AddMany",
+          "why": "Uses Ids to group and look up pending releases; no Plex output."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "SeriesId = decision.RemoteEpisode.Series.Id,",
+          "name": "PendingReleaseService.Insert",
+          "why": "Stores the series Id on a pending release; no Plex output."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 1,
+      "slice": null
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-20/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.173292,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0633914,
+      "ended": "success",
+      "inputTokens": 56044,
+      "name": "fixer",
+      "outputTokens": 615,
+      "turns": 3
+    },
+    {
+      "call": 1,
+      "costUsd": 0.1477808,
+      "ended": "success",
+      "inputTokens": 137753,
+      "name": "look",
+      "outputTokens": 5076,
+      "turns": 7
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-20/worktree"
+}
