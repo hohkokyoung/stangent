@@ -1,0 +1,113 @@
+{
+  "from": [
+    {
+      "data": [
+        "Sonarr.Core|P:NzbDrone.Core.CustomFormats.ResolutionSpecification.Value"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs"
+    },
+    {
+      "data": [
+        "Sonarr.Core|P:NzbDrone.Core.CustomFormats.SourceSpecification.Value"
+      ],
+      "kind": "file",
+      "point": "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs"
+    }
+  ],
+  "manyImplementations": 0,
+  "maxPlaces": 15,
+  "maxSteps": 5,
+  "more": 0,
+  "noArguments": 0,
+  "notWalked": [],
+  "outside": 0,
+  "pastSteps": 0,
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 23,
+      "name": "ResolutionSpecification.Value",
+      "node": "Sonarr.Core|P:NzbDrone.Core.CustomFormats.ResolutionSpecification.Value",
+      "step": 0,
+      "via": null
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs",
+      "from": null,
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "kind": "property",
+      "label": "certain",
+      "leaves": [],
+      "line": 23,
+      "name": "SourceSpecification.Value",
+      "node": "Sonarr.Core|P:NzbDrone.Core.CustomFormats.SourceSpecification.Value",
+      "step": 0,
+      "via": null
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+      "from": "V1",
+      "how": "reads `ResolutionSpecification.Value`",
+      "id": "V3",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 26,
+      "name": "ResolutionSpecification.IsSatisfiedByWithoutNegate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.ResolutionSpecification.IsSatisfiedByWithoutNegate(NzbDrone.Core.CustomFormats.CustomFormatInput)",
+      "step": 1,
+      "via": "ResolutionSpecification.Value"
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/ResolutionSpecification.cs",
+      "from": "V1",
+      "how": "reads `ResolutionSpecification.Value`",
+      "id": "V4",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 10,
+      "name": "ResolutionSpecificationValidator.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.ResolutionSpecificationValidator.#ctor",
+      "step": 1,
+      "via": "ResolutionSpecification.Value"
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs",
+      "from": "V2",
+      "how": "reads `SourceSpecification.Value`",
+      "id": "V5",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 26,
+      "name": "SourceSpecification.IsSatisfiedByWithoutNegate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.SourceSpecification.IsSatisfiedByWithoutNegate(NzbDrone.Core.CustomFormats.CustomFormatInput)",
+      "step": 1,
+      "via": "SourceSpecification.Value"
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/SourceSpecification.cs",
+      "from": "V2",
+      "how": "reads `SourceSpecification.Value`",
+      "id": "V6",
+      "kind": "method",
+      "label": "guessed",
+      "leaves": [],
+      "line": 10,
+      "name": "SourceSpecificationValidator.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.SourceSpecificationValidator.#ctor",
+      "step": 1,
+      "via": "SourceSpecification.Value"
+    }
+  ],
+  "state": "built"
+}

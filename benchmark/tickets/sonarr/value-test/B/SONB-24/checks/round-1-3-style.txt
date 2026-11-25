@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Core/Notifications/NotificationService.cs  dotnet-format

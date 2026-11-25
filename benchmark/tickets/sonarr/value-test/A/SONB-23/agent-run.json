@@ -1,0 +1,96 @@
+{
+  "base": "eeae25c4c7e28c62c59bc7ef4ffcb4390fa4870c",
+  "baseCommit": "eeae25c4c7e28c62c59bc7ef4ffcb4390fa4870c",
+  "branch": "stangent/fix-SONB-23",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-23/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-23/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-23/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-23/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-23/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-23/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point QBittorrentProxyV2.ProcessRequest"
+    }
+  ],
+  "commits": [
+    "1592e2beeeab6149106e573c18bb980ec5554483",
+    "11a1d5f935ead4ed3ead2f35a2767bf0a5e44322"
+  ],
+  "context": "files",
+  "costUsd": 0.226529,
+  "edited": [
+    "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-23",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-23/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "var authKey = string.Format(\"{0}:{1}\", requestBuilder.BaseUrl, settings.Password);",
+      "places": [
+        "src/NzbDrone.Core/Download/Clients/Deluge/DelugeProxy.cs:308",
+        "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs:342",
+        "src/NzbDrone.Core/Download/Clients/uTorrent/UTorrentProxy.cs:247"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "costUsd": 0.178842,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.047687400000000005,
+      "ended": "success",
+      "inputTokens": 52434,
+      "name": "fixer",
+      "outputTokens": 964,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-23/worktree"
+}

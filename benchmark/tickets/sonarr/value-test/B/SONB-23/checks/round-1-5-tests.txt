@@ -1,0 +1,18 @@
+{
+  "commit": "12d1b2ab184abef6756092f9fee31833fe753e8a-dirty",
+  "newFailures": [],
+  "othersChecked": true,
+  "passed": true,
+  "reason": "the test passes here and nothing new fails",
+  "result": "passed",
+  "runs": [
+    {
+      "file": null,
+      "line": null,
+      "message": "",
+      "ms": 5614,
+      "result": "passed"
+    }
+  ],
+  "testChanged": null
+}

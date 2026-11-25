@@ -1,0 +1,107 @@
+{
+  "base": "6da13dc4721fbeba81b3bc44377a7f8159947d47",
+  "baseCommit": "6da13dc4721fbeba81b3bc44377a7f8159947d47",
+  "branch": "stangent/fix-SONB-24",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-24/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-24/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-24/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-24/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-24/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-24/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point NotificationService.Handle"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-24/checks/round-1-7-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "afd401a20cb7980e30b7bb0d3a2fe46cb8e94d39",
+    "a9c0efea000dc8199c0c4f8645de0995458d8035"
+  ],
+  "context": "files",
+  "costUsd": 0.244015,
+  "edited": [
+    "src/NzbDrone.Core/Notifications/NotificationService.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-24",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-24/task-plan.json",
+  "sameCodeElsewhere": [
+    {
+      "line": "if (series != null)",
+      "places": [
+        "src/NzbDrone.Core/Notifications/Gotify/Gotify.cs:144",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:184",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:437",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:458",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:475",
+        "src/NzbDrone.Core/Parser/ParsingService.cs:492"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.164571,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.079444,
+      "ended": "success",
+      "inputTokens": 62903,
+      "name": "fixer",
+      "outputTokens": 956,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-24/worktree"
+}

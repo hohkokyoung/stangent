@@ -1,0 +1,52 @@
+{
+  "key": "FEAT-3",
+  "places": [
+    {
+      "id": "V1",
+      "name": "MediaBrowserSettings.Host",
+      "reach": "reaches",
+      "test": 1
+    },
+    {
+      "id": "V2",
+      "name": "MediaBrowserSettingsValidator.ctor",
+      "reach": "reaches",
+      "test": 2
+    },
+    {
+      "id": "V5",
+      "name": "RuleBuilderExtensions.ValidHost",
+      "reach": "reaches",
+      "test": 3
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "This is with or without the brackets.; IPv6 IP host validation. Claims IPv6 address is \"invalid\"",
+      "files": [
+        "src/NzbDrone.Common/Extensions/IEnumerableExtensions.cs",
+        "src/NzbDrone.Core/Annotations/FieldDefinitionAttribute.cs",
+        "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationFailure.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationResult.cs",
+        "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "testsHash": "eb6f2dc0765a8decb116e5ceda76597988be7f416fd0dfda37decbd7e396ef0a",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

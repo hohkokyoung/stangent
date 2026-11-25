@@ -1,0 +1,26 @@
+{
+  "fix-2569": {
+    "key": "SONB-24",
+    "side": "B"
+  },
+  "fix-3860": {
+    "key": "SONB-15",
+    "side": "B"
+  },
+  "fix-4125": {
+    "key": "SONB-23",
+    "side": "B"
+  },
+  "fix-5507": {
+    "key": "SONB-23",
+    "side": "A"
+  },
+  "fix-7400": {
+    "key": "SONB-15",
+    "side": "A"
+  },
+  "fix-7667": {
+    "key": "SONB-24",
+    "side": "A"
+  }
+}

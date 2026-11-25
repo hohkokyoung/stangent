@@ -1,0 +1,364 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "275a16b583c040aade43ce5b7023a84624c61d49",
+  "inputs": "09bd89a2fa9cd7826c28de2af602c18ed7510203c45ff3d7e7c4cae11dfc9146",
+  "key": "FEAT-3",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 27,
+      "name": "MediaBrowserSettings.Host",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Notifications.Emby.MediaBrowserSettings.Host",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs",
+      "how": "reads `MediaBrowserSettings.Host`",
+      "id": "V2",
+      "leaves": [],
+      "line": 11,
+      "name": "MediaBrowserSettingsValidator.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserSettingsValidator.#ctor",
+      "test": 2
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs",
+      "how": "is worked out from `MediaBrowserSettings.Host`",
+      "id": "V3",
+      "leaves": [],
+      "line": 45,
+      "name": "MediaBrowserSettings.Address",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Notifications.Emby.MediaBrowserSettings.Address",
+      "notNeeded": "Ticket only asks that validation stops rejecting IPv6; how Address is formatted is not stated."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs",
+      "how": "is worked out from `MediaBrowserSettings.Host`",
+      "id": "V4",
+      "leaves": [],
+      "line": 48,
+      "name": "MediaBrowserSettings.IsValid",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Notifications.Emby.MediaBrowserSettings.IsValid",
+      "notNeeded": "IsValid only checks Host is non-blank and Port > 0, which IPv6 doesn't change."
+    },
+    {
+      "file": "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs",
+      "how": "`MediaBrowserSettingsValidator.ctor` calls it with the value",
+      "id": "V5",
+      "leaves": [],
+      "line": 25,
+      "name": "RuleBuilderExtensions.ValidHost",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Validation.RuleBuilderExtensions.ValidHost``1(FluentValidation.IRuleBuilder{``0,System.String})",
+      "test": 3
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs",
+      "how": "reads `MediaBrowserSettings.Address`",
+      "id": "V6",
+      "leaves": [],
+      "line": 67,
+      "name": "MediaBrowserProxy.BuildRequest",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserProxy.BuildRequest(System.String,NzbDrone.Core.Notifications.Emby.MediaBrowserSettings)",
+      "notNeeded": "Request building is not named by the ticket; it only complains about validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserService.cs",
+      "how": "reads `MediaBrowserSettings.Address`",
+      "id": "V7",
+      "leaves": [],
+      "line": 38,
+      "name": "MediaBrowserService.Test",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserService.Test(NzbDrone.Core.Notifications.Emby.MediaBrowserSettings)",
+      "notNeeded": "Test call only reads Address; the ticket concerns validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+      "how": "`MediaBrowserProxy.BuildRequest` calls it with the value",
+      "id": "V8",
+      "leaves": [],
+      "line": 34,
+      "name": "HttpRequestBuilder.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpRequestBuilder.#ctor(System.String)",
+      "notNeeded": "Request builder is downstream of validation and not in the ticket's criteria."
+    },
+    {
+      "file": "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+      "how": "`MediaBrowserProxy.BuildRequest` calls it with the value (a helper called from 82 places: not walked on)",
+      "id": "V9",
+      "leaves": [],
+      "line": 239,
+      "name": "HttpRequestBuilder.Resource",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpRequestBuilder.Resource(System.String)",
+      "notNeeded": "Generic resource path helper, unrelated to host validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs",
+      "how": "calls `MediaBrowserProxy.BuildRequest`, and gets what it returns",
+      "id": "V10",
+      "leaves": [],
+      "line": 18,
+      "name": "MediaBrowserProxy.Notify",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserProxy.Notify(NzbDrone.Core.Notifications.Emby.MediaBrowserSettings,System.String,System.String)",
+      "notNeeded": "Notify sends content after validation; not part of the reported bug."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs",
+      "how": "calls `MediaBrowserProxy.BuildRequest`, and gets what it returns",
+      "id": "V11",
+      "leaves": [],
+      "line": 34,
+      "name": "MediaBrowserProxy.Update",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserProxy.Update(NzbDrone.Core.Notifications.Emby.MediaBrowserSettings,System.String,System.String)",
+      "notNeeded": "Update sends content after validation; not part of the reported bug."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserService.cs",
+      "how": "`MediaBrowserService.Test` calls it with the value",
+      "id": "V12",
+      "leaves": [],
+      "line": 28,
+      "name": "MediaBrowserService.Notify",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserService.Notify(NzbDrone.Core.Notifications.Emby.MediaBrowserSettings,System.String,System.String)",
+      "notNeeded": "Service Notify is downstream of validation; not in the criteria."
+    },
+    {
+      "file": "src/NzbDrone.Common/Http/HttpUri.cs",
+      "how": "`HttpRequestBuilder.ctor` calls it with the value",
+      "id": "V13",
+      "leaves": [],
+      "line": 16,
+      "name": "HttpUri.ctor",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpUri.#ctor(System.String)",
+      "notNeeded": "URI construction is not named by the ticket, which is about validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/Http/HttpRequest.cs",
+      "how": "`MediaBrowserProxy.Notify` calls it with the value",
+      "id": "V14",
+      "leaves": [],
+      "line": 86,
+      "name": "HttpRequest.SetContent",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Http.HttpRequest.SetContent(System.String)",
+      "notNeeded": "Sets request body content, unrelated to host validation."
+    },
+    {
+      "file": "src/NzbDrone.Common/Serializer/Newtonsoft.Json/Json.cs",
+      "how": "`MediaBrowserProxy.Notify` calls it with the value (a helper called from 87 places: not walked on)",
+      "id": "V15",
+      "leaves": [],
+      "line": 119,
+      "name": "Json.ToJson",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Serializer.Json.ToJson(System.Object)",
+      "notNeeded": "JSON serialisation of payload, unrelated to host validation."
+    },
+    {
+      "file": "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs",
+      "how": "`MediaBrowserProxy.Notify` calls it with the value",
+      "id": "V16",
+      "leaves": [
+        "❓ outside HTTP POST through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs:59`)"
+      ],
+      "line": 55,
+      "name": "MediaBrowserProxy.ProcessRequest",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Notifications.Emby.MediaBrowserProxy.ProcessRequest(NzbDrone.Common.Http.HttpRequest,NzbDrone.Core.Notifications.Emby.MediaBrowserSettings)",
+      "notNeeded": "Sends the HTTP request; ticket only reports validation failing."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 25,
+        "text": "HostIsValid(\"2001:db8::1\").Should().BeTrue();"
+      },
+      "criterion": "This is with or without the brackets.",
+      "hash": "5c00378ef63252aa92d93d80cb99698d7b000e0acf530ca75fc2df620be8c664",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+          "line": 25,
+          "message": "Expected HostIsValid(\"2001:db8::1\") to be true, but found False.",
+          "ms": 2267,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected HostIsValid(\"2001:db8::1\") to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.ValidHostIpv6Fixture.should_accept_ipv6_host_without_brackets",
+      "why": "Host validation is a rule decided by ValidHost, reachable through MediaBrowserSettings.Validate."
+    },
+    {
+      "assertion": {
+        "line": 31,
+        "text": "HostIsValid(\"[2001:db8::1]\").Should().BeTrue();"
+      },
+      "criterion": "This is with or without the brackets.",
+      "hash": "5c00378ef63252aa92d93d80cb99698d7b000e0acf530ca75fc2df620be8c664",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+          "line": 31,
+          "message": "Expected HostIsValid(\"[2001:db8::1]\") to be true, but found False.",
+          "ms": 1941,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected HostIsValid(\"[2001:db8::1]\") to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.ValidHostIpv6Fixture.should_accept_ipv6_host_with_brackets",
+      "why": "Same validation rule, bracketed form."
+    },
+    {
+      "assertion": {
+        "line": 37,
+        "text": "HostIsValid(\"::1\").Should().BeTrue();"
+      },
+      "criterion": "IPv6 IP host validation. Claims IPv6 address is \"invalid\"",
+      "hash": "5c00378ef63252aa92d93d80cb99698d7b000e0acf530ca75fc2df620be8c664",
+      "level": "unit",
+      "n": 3,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+          "line": 37,
+          "message": "Expected HostIsValid(\"::1\") to be true, but found False.",
+          "ms": 1965,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected HostIsValid(\"::1\") to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.ValidHostIpv6Fixture.should_accept_ipv6_loopback_without_brackets",
+      "why": "Validation rule on a different IPv6 address, unbracketed."
+    },
+    {
+      "assertion": {
+        "line": 43,
+        "text": "HostIsValid(\"[::1]\").Should().BeTrue();"
+      },
+      "criterion": "IPv6 IP host validation. Claims IPv6 address is \"invalid\"",
+      "hash": "5c00378ef63252aa92d93d80cb99698d7b000e0acf530ca75fc2df620be8c664",
+      "level": "unit",
+      "n": 4,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+          "line": 43,
+          "message": "Expected HostIsValid(\"[::1]\") to be true, but found False.",
+          "ms": 1965,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected HostIsValid(\"[::1]\") to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S3/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ValidationTests/ValidHostIpv6Fixture.cs",
+      "testName": "NzbDrone.Core.Test.ValidationTests.ValidHostIpv6Fixture.should_accept_ipv6_loopback_with_brackets",
+      "why": "Validation rule on a different IPv6 address, bracketed."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 74475,
+    "cacheWriteTokens": 21246,
+    "calls": 1,
+    "costUsd": 0.131359,
+    "inputTokens": 10,
+    "model": "claude-sonnet-5-5",
+    "ms": 23554,
+    "outputTokens": 3146,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

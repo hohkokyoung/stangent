@@ -7,7 +7,7 @@ newly fails, D105), test reach, the files edited against the developer's fix (an
 cost. The frozen bar (D345): B passes with at least 2 more of the bugs clean and green and tokens within 10% of A, or
 the same count for at least 10% fewer tokens. Until every green fix is judged, the bar is `pending`.
 
-usage: python3 -I fix_score.py <clone> <tickets dir> [--test fix|skills|skills-fe] [--judge-prep] [--judge-apply <marks.json>]
+usage: python3 -I fix_score.py <clone> <tickets dir> [--test fix|skills|skills-fe|skills-learned|value] [--judge-prep] [--judge-apply <marks.json>]
 --judge-prep writes fix-test/judge/<side>-<KEY>.md for every green fix not yet judged: the ticket's summary, the
 developer's diff and the agent's, for the fresh agent to mark `clean` or `symptom` in judgments.json
 ({"A": {"SONB-14": "clean"}, "B": {...}}). It changes nothing else.
@@ -21,6 +21,8 @@ fewer, never less green.
 --test skills-learned (D439, skills_test.sh --set learned): side B holds only skills learned from the code, in
 skills-test-learned/; the same bar, and a B fix counts toward B's gain over A only if that run read a learned skill (its
 skills-read.json lists a .claude/skills/ file), so run-to-run luck can't pass it.
+--test value (D458, value_test.sh): the three bugs whose fixes missed a second place, B with the value path against D435's A
+runs copied in, in value-test/; blind as the skills gate; the bar: B >= 2 of 3 clean and green (D460).
 out: <test dir>/score.json and <test dir>/score.md
 """
 import json
@@ -50,6 +52,11 @@ TESTS = {
                        "rule": "B >= A + 2 clean and green with tokens within 10%, or the same count for >= 10% fewer tokens, B never less green than A, and a B fix counts toward the gain only if that run read a learned skill (D439)",
                        "fail": "learned skills don't go to the fixer for backend bugs; they stay for PR review (D438, D439)",
                        "greenFloor": True, "blind": True, "needRead": True},
+    "value": {"dir": "value-test", "title": "D458: does \"Where the value goes\" make the fixer fix the second place?",
+              "labels": ("A · D435's run, before D458", "B · with the value path"),
+              "rule": "B >= 2 of the 3 bugs clean and green, judged blind beside A's fixes; tokens reported, not gated (D460, set before the run)",
+              "fail": "the list alone doesn't make the fixer fix the second place on these bugs", "greenFloor": False, "blind": True,
+              "minClean": 2},
 }
 TEST = TESTS["fix"]
 
@@ -107,6 +114,12 @@ def side_total(rows):
 
 
 def bar(a, b):
+    if "minClean" in TEST:
+        if b["unjudged"]:
+            return "pending", f"{b['unjudged']} green fix(es) not yet judged clean or symptom"
+        ratio = b["tokens"] / a["tokens"] if a["tokens"] else 0
+        verdict = "passed" if b["clean"] >= TEST["minClean"] else "failed"
+        return verdict, f"B {b['clean']} of {b['runs']} clean and green (A {a['clean']}), tokens {ratio:.0%} of A's" + ("" if verdict == "passed" else f": {TEST['fail']}")
     if TEST["greenFloor"] and b["green"] < a["green"]:
         return "failed", f"B {b['green']} green vs A {a['green']}: B may never be less green; {TEST['fail']}"
     if a["unjudged"] or b["unjudged"]:

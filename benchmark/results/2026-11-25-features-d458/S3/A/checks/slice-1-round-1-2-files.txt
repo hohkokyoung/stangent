@@ -1,0 +1,2 @@
+planned  src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs
+planned  src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs

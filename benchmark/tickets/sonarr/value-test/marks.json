@@ -1,0 +1,8 @@
+{
+"fix-2569":{"mark":"symptom","why":"Only skips GetMessage in NotificationService, leaving the empty-episodes crash in Discord/Slack GetTitle (and GetMessage itself) that the developer also fixed."},
+"fix-3860":{"mark":"symptom","why":"Loosens only the Resolution validator to >=0 and leaves the identical NotEmpty-rejects-Unknown flaw in SourceSpecification that the developer also fixed."},
+"fix-4125":{"mark":"clean","why":"Adds Username to the auth cookie cache key in both V1 and V2 proxies, fixing the stale-cookie-on-credential-change cause."},
+"fix-5507":{"mark":"clean","why":"Adding Username to the V2 auth cache key fixes the cause of cookie reuse after credentials change, though it skips the developer's extra cookie-store hardening."},
+"fix-7400":{"mark":"symptom","why":"Fixes only ResolutionSpecification with IsDefined and leaves the same NotEmpty flaw for Unknown in SourceSpecification."},
+"fix-7667":{"mark":"symptom","why":"Only guards the call in Handle, leaving the empty-episodes crash in GetMessage and Discord/Slack GetTitle in place."}
+}

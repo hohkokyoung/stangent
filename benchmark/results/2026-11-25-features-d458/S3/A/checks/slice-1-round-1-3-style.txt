@@ -1,0 +1,2 @@
+clean      src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs  dotnet-format
+clean      src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs  dotnet-format

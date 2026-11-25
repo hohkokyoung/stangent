@@ -1,0 +1,2 @@
+clean      src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV1.cs  dotnet-format
+clean      src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs  dotnet-format

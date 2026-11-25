@@ -1,0 +1,1 @@
+Sonarr.Core|M:NzbDrone.Core.Validation.RuleBuilderExtensions.ValidHost``1(FluentValidation.IRuleBuilder{``0,System.String}): 1449 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ValidationTests.ValidHostIpv6Fixture.should_accept_ipv6_host_with_brackets)

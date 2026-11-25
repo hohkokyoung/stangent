@@ -1,0 +1,2 @@
+src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs · Sonarr.Core|M:NzbDrone.Core.Validation.RuleBuilderExtensions.ValidHost``1(FluentValidation.IRuleBuilder{``0,System.String})
+src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserSettings.cs · Sonarr.Core|P:NzbDrone.Core.Notifications.Emby.MediaBrowserSettings.Address
