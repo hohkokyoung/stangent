@@ -11,5 +11,12 @@ For each test, answer **keep** or **change**:
   in one or two sentences a test writer can act on, **in the `change` field** (`why` says why).
 
 Under `missing`, list anything the ticket clearly asks for that no test shows (leave it empty when nothing is missing).
+
+**Where the value goes (D458).** The tests come with a list of the places the code graph says the ticket's value
+reaches, and the test writer's answer for each: the test that shows it, or why it's "not needed". Read the "not needed"
+answers. A place the feature must also change for the ticket to work, waved off as not needed, is missing: list it under
+`missing`, saying what should be shown there (example: the ticket says prices keep two decimals; a test shows the cart
+total keeps them, but the place that writes the total onto the invoice is "not needed": list "a test that the invoice
+total keeps two decimals"). A place that truly doesn't touch what the ticket asks for stays as it is.
 Judge from the ticket and the tests only: you have no tools, and nothing else is shown to you. Don't ask questions;
 answer every test by its number, once. Return your answer as your structured output.

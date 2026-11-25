@@ -1254,3 +1254,15 @@ fix untouched. **With D466, on all twelve D345 bugs: 11 clean (SONB-24 the one p
 third more tokens on the fixer's calls. **What it shows:** the second look finds the second place where there is one
 (SONB-15) and leaves good fixes alone where there isn't. **Not shown:** features (S3 stops at the writer's own design);
 other repos; SONB-24's Slack, which the value path's first 25 places don't reach.
+
+## D468 · The benchmark's stand-in approver gets `/stangent:feature`'s instruction on waved-off places
+
+**Date:** 2026-11-25. **Who:** my call, on the owner's "ok sure" to the plan (merge, then the stand-in, then a paid
+re-run asked first). **Why:** D460–D464: on S3 the writer waved off `HttpUri` as "not needed" and the stand-in kept it;
+the stand-in already sees the places and the answers (`feature show --format md`), but its prompt never asked it to read
+them, while `/stangent:feature` asks the developer exactly that (D458 (3)). **What:** `benchmark/features/prompts/
+approver.md` adds that paragraph: a place the feature must also change, waved off as not needed, goes under `missing`,
+with a neutral example (prices kept to two decimals in the cart but not on the invoice), not S3's own case: that one
+comes from its hidden key, and naming it would tilt S3's result. A benchmark change only (D449's stand-in stands for the
+developer); the product is unchanged. **Cost:** free; the re-run of the five features that missed (S2, S3, S5, S7,
+S10) is about $2–3, asked first.
