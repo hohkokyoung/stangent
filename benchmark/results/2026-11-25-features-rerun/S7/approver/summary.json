@@ -1,0 +1,9 @@
+{
+  "kept": 4,
+  "changed": 0,
+  "missing": 3,
+  "rewritten": true,
+  "costUsd": 0.016093,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium"
+}

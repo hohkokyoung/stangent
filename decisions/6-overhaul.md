@@ -962,6 +962,31 @@ AI calls, the fixers $0.80. Each sealed checkout was first put back to its seale
 **Not shown yet:** whether D454 makes S3's and S5's tests pin the feature (neither reached the fixer). A re-run of the
 five lost features (S3, S5, S6, S7, S10) on the fixes is about $2, asked first. **Cost:** $3.41.
 
+## D457 · The five lost features run again on D456's fixes: S6 right again, so 5 of 10 in all; the rest lost to tests that don't pin the feature
+
+**Date:** 2026-11-26. **Who:** measured (owner: "sure"). **Run** (`benchmark/results/2026-11-25-features-rerun/`, on
+`e8bdf2a`, arm A, `--only S3,S5,S6,S7,S10`, the five checkouts put back to sealed first, leftovers in
+`~/stangent-bench/features-prev-2026-11-25/`): $1.73 of a $4 cap, 24 AI calls.
+
+**D456's fixes held:** all four that reached the fixer went green (S3's quoted test-case names ran; S5, S6 and S7 got
+past the stand-in). **Right by the hidden tests: S6 only.** With D456's run, **5 of 10** features are right (S4, S6, S8,
+K1, S9); bar 1 (6) still fails, by one. Not one run: S6 is from this run, the other four from D456's.
+
+- **S3, green on tests that miss the feature:** both tests check that the host field accepts an IPv6 address, with and
+  without brackets; the developers' key tests building a URL with an IPv6 host (`HttpUriFixture`,
+  `benchmark/features/plan.md`), a layer the issue never names. D454's variation was the right kind, on the wrong
+  layer.
+- **S5, the same:** two tests of one shape (a single episode, the year left unclosed before a slash); the developers'
+  key covers season and single-episode forms with brackets (+4 cases). D454's variation was too close to the example.
+- **S7, green on 9 tests, the key doesn't compile:** its hidden tests call names the one-line ticket never gives
+  (D449 (5)'s lean); D453's questions got it built, but no question could have named them.
+- **S10, refused by code:** one of its new variations already passes on today's code, so it shows nothing missing
+  (D426 (1)); the rule is right.
+
+**What it says:** the early losses are gone; what's left is the hardest part, tests that capture what the developers
+meant from an issue that says less. Code can count tests (D454) but can't tell a variation that pins the feature from
+one that doesn't. **Cost:** $1.73 (today's two runs $5.14).
+
 ## D458 · Where a value goes: the graph follows the ticket's data forward, and the agents answer every place
 
 **Date:** 2026-11-25. **Who:** the owner ("i want a long term proper fix", then "okay" to layers 1–3 now; precise value

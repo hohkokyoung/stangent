@@ -1,0 +1,2 @@
+was there  src/NzbDrone.Core/Parser/Parser.cs:592  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+no new     src/NzbDrone.Core/Parser/Parser.cs  dotnet-format (1 old)

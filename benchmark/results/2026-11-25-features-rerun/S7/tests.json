@@ -1,0 +1,399 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj": [
+      "Should_be_able_to_start_process",
+      "event_handlers_should_be_unique"
+    ]
+  },
+  "commit": "dcdb129ff69165fcbf889d2663940d2fdb52c67b",
+  "inputs": "05d943525057ed8df5aa8e369837221a35112e68b78bfd379ec82724d9d0b5e6",
+  "key": "FEAT-7",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj",
+      "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 15,
+        "text": "@\"C:\\TV\\Show\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "5ad8fa6ae9232bc98e14028444feabad303502d03c0804c25b35d458277f85ee",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+          "line": 15,
+          "message": "Expected @\"C:\\TV\\Show\".IsPathValid() to be true, but found False.",
+          "ms": 9817,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\TV\\Show\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_drive_path_on_any_os",
+      "why": "IsPathValid is a single-function rule, so a unit test shows it."
+    },
+    {
+      "assertion": {
+        "line": 21,
+        "text": "@\"\\\\server\\share\\TV\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "5ad8fa6ae9232bc98e14028444feabad303502d03c0804c25b35d458277f85ee",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+          "line": 21,
+          "message": "Expected @\"\\\\server\\share\\TV\".IsPathValid() to be true, but found False.",
+          "ms": 9383,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"\\\\server\\share\\TV\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathValidationFixture.is_path_valid_should_accept_windows_unc_path_on_any_os",
+      "why": "Same rule on a neighbouring input (UNC form), decided by one function."
+    },
+    {
+      "assertion": {
+        "line": 27,
+        "text": "new OsPath(@\"C:\\TV\\Show\").IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "5ad8fa6ae9232bc98e14028444feabad303502d03c0804c25b35d458277f85ee",
+      "level": "unit",
+      "n": 3,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+          "line": 27,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 9599,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathValidationFixture.os_path_is_valid_should_accept_windows_drive_path_on_any_os",
+      "why": "OsPath.IsValid delegates to the same rule; one class decides it."
+    },
+    {
+      "assertion": {
+        "line": 33,
+        "text": "new OsPath(@\"\\\\server\\share\\TV\").IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "5ad8fa6ae9232bc98e14028444feabad303502d03c0804c25b35d458277f85ee",
+      "level": "unit",
+      "n": 4,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+          "line": 33,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 9451,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathValidationFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathValidationFixture.os_path_is_valid_should_accept_windows_unc_path_on_any_os",
+      "why": "OsPath.IsValid with a UNC path; a pure class rule."
+    },
+    {
+      "assertion": {
+        "line": 17,
+        "text": "@\"C:\\TV\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "dc941ce6bba12e6afc16f3a4e163658ce6274044ef47c09114c0a8c6f1f8a351",
+      "level": "unit",
+      "n": 5,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+          "line": 17,
+          "message": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+          "ms": 9197,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_accept_posix_and_windows_paths_on_any_os",
+      "why": "Accepting POSIX paths such as /mnt/tv next to Windows ones is a validation rule in one function."
+    },
+    {
+      "assertion": {
+        "line": 24,
+        "text": "new OsPath(@\"D:\\Media\\TV\").IsValid.Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "dc941ce6bba12e6afc16f3a4e163658ce6274044ef47c09114c0a8c6f1f8a351",
+      "level": "unit",
+      "n": 6,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+          "line": 24,
+          "message": "Expected boolean to be true, but found False.",
+          "ms": 9461,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected boolean to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathRejectionFixture.os_path_is_valid_should_accept_posix_and_windows_paths_on_any_os",
+      "why": "The same acceptance through OsPath.IsValid, one class."
+    },
+    {
+      "assertion": {
+        "line": 30,
+        "text": "@\"C:\\TV\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "dc941ce6bba12e6afc16f3a4e163658ce6274044ef47c09114c0a8c6f1f8a351",
+      "level": "unit",
+      "n": 7,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+          "line": 30,
+          "message": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+          "ms": 7260,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_still_reject_relative_and_empty_paths",
+      "why": "Rejection of relative and empty paths is a rule of one function."
+    },
+    {
+      "assertion": {
+        "line": 43,
+        "text": "@\"C:\\TV\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "dc941ce6bba12e6afc16f3a4e163658ce6274044ef47c09114c0a8c6f1f8a351",
+      "level": "unit",
+      "n": 8,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+          "line": 43,
+          "message": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+          "ms": 6573,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_still_reject_malformed_windows_paths",
+      "why": "Rejection of malformed drive paths such as 'C:' is a rule of one function."
+    },
+    {
+      "assertion": {
+        "line": 64,
+        "text": "@\"C:\\TV\".IsPathValid().Should().BeTrue();"
+      },
+      "criterion": "Improve path validation when handling paths from different OSes",
+      "hash": "dc941ce6bba12e6afc16f3a4e163658ce6274044ef47c09114c0a8c6f1f8a351",
+      "level": "unit",
+      "n": 9,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+          "line": 64,
+          "message": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+          "ms": 6527,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected @\"C:\\TV\".IsPathValid() to be true, but found False.",
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S7/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Common/Sonarr.Common.csproj"
+        ],
+        "dir": "src/NzbDrone.Common.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Common.Test/CrossOsPathRejectionFixture.cs",
+      "testName": "NzbDrone.Common.Test.CrossOsPathRejectionFixture.is_path_valid_should_keep_native_paths_valid_and_cross_os_paths_valid",
+      "why": "Regression that native-OS paths stay valid while foreign ones are accepted, in one function."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 165112,
+    "cacheWriteTokens": 27643,
+    "calls": 2,
+    "costUsd": 0.223704,
+    "inputTokens": 20,
+    "model": "claude-sonnet-5-5",
+    "ms": 52861,
+    "outputTokens": 8007,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}
