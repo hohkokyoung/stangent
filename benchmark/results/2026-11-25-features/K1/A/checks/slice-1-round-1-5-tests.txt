@@ -1,0 +1,5 @@
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_ChineseVolumeMarkers (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseChapter_ChineseChapterMarker (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseSeries_ChineseVolumeMarkers (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseSeries_ChineseCeVolumeMarker (this slice's test)
+full run of dotnet:API.Tests/API.Tests.csproj: nothing new failing

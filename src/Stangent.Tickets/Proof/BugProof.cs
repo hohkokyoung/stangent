@@ -971,6 +971,14 @@ public static partial class BugProof
     public static bool SameTest(string reported, string testName)
     {
         static string Bare(string n) => n.Contains('(') ? n[..n.IndexOf('(')] : n;
+        // D456: a test case named with its parameters (`Ns.C.Accepts("::1")`) is that case only: the report's full name,
+        // or its method with the same parameters (TRX often names a case without its class).
+        if (testName.IndexOf('(') is var open and > 0 && testName.EndsWith(')'))
+        {
+            var lastWithArgs = Bare(testName).Split('.')[^1] + testName[open..];
+            return reported == testName || reported == lastWithArgs || reported.EndsWith("." + lastWithArgs, StringComparison.Ordinal)
+                || reported.EndsWith(" " + testName, StringComparison.Ordinal);
+        }
         var r = Bare(reported);
         var last = testName.Split('.')[^1];
         return r == testName || r == last || reported.EndsWith(" " + testName, StringComparison.Ordinal)

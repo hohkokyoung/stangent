@@ -306,6 +306,18 @@ public sealed class FeatureApproverDriverTests : FeatureBenchRig
     }
 
     [Fact]
+    public void D456_a_change_written_under_why_with_no_change_text_is_taken_from_why()
+    {
+        if (Skip) return;
+        rig.ClaudeAnswers(Answer("""[{"n":1,"verdict":"keep","why":"w"},{"n":2,"verdict":"change","why":"Assert the exact title, not the missing bracket."}]"""));
+        var result = Run();
+
+        Assert.Equal(0, result.Exit);
+        Assert.Single(rig.ClaudeCalls());   // no retry spent on where the words went
+        Assert.Contains("Test 2 (`FooTests.Other`): Assert the exact title, not the missing bracket.", File.ReadAllText(Path.Combine(checkout, ".stangent/tickets/K-1/approver/hint.md")));
+    }
+
+    [Fact]
     public void A_change_writes_the_tests_again_once_with_it_as_the_hint_then_approves_without_a_second_look()
     {
         if (Skip) return;

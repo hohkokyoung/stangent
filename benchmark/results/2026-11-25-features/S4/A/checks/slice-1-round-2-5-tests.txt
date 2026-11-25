@@ -1,0 +1,3 @@
+passed  NzbDrone.Core.Test.ParserTests.LanguageParserOriginalFixture.should_parse_original_language_in_title (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.LanguageParserOriginalFixture.should_parse_original_and_explicit_language_in_title (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

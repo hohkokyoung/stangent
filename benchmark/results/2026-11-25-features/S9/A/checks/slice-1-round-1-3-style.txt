@@ -1,0 +1,1 @@
+clean      src/NzbDrone.Core/Parser/QualityParser.cs  dotnet-format

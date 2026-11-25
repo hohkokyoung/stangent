@@ -1,0 +1,278 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-24",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "04bf69e8c4e98d67c1170d4660b29b070f59fcaa",
+  "inputs": "68603702c037883b7178e210b95849101e284a4e50c313b4a0a1f1f9dec22ee9",
+  "key": "FEAT-2",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 68,
+        "text": "result.Quality.Quality.Should().Be(Quality.WEBDL720p);"
+      },
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "hash": "b7b4f129c7e0922200141fed4f9c37c23ab26e5f535798e99dfcb21e2bb18f48",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+          "line": 68,
+          "message": "Expected result.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+          "ms": 1954,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_use_metadata_source_when_filename_does_not_specify_source",
+      "why": "Aggregation of the real MediaInfo augmenter with a filename that states no source is a unit-level rule."
+    },
+    {
+      "assertion": {
+        "line": 38,
+        "text": "result.Source.Should().Be(QualitySource.Web);"
+      },
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "hash": "24645fd5fd9eb26cb7e2adcafc48be22e49d914acd321403c44336938b00180a",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoSourceFixture.cs",
+          "line": 38,
+          "message": "Expected result.Source to be Web, but found Unknown.",
+          "ms": 1902,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Source to be Web, but found Unknown.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoSourceFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoSourceFixture.should_detect_web_dl_source_from_metadata_title",
+      "why": "The augmenter alone decides the source it reads from the metadata title (the ticket's WEB-DL example)."
+    },
+    {
+      "assertion": {
+        "line": 47,
+        "text": "result.Source.Should().Be(QualitySource.Bluray);"
+      },
+      "criterion": "Can Sonarr use the same logic it would use to detect source quality from a filename or title, but also search the metadata?",
+      "hash": "24645fd5fd9eb26cb7e2adcafc48be22e49d914acd321403c44336938b00180a",
+      "level": "unit",
+      "n": 3,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoSourceFixture.cs",
+          "line": 47,
+          "message": "Expected result.Source to be Bluray, but found Unknown.",
+          "ms": 1896,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected result.Source to be Bluray, but found Unknown.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/Augmenters/Quality/AugmentQualityFromMediaInfoSourceFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoSourceFixture.should_detect_bluray_source_from_metadata_title",
+      "why": "The same rule on a neighbouring source (BluRay) in the metadata title."
+    },
+    {
+      "assertion": {
+        "line": 78,
+        "text": "Subject.Aggregate(episode, null).Quality.Quality.Should().Be(Quality.WEBDL720p);"
+      },
+      "criterion": "In cases where media source quality is not explicitly specified by the title or filename, Sonarr currently seems to detect resolution on import and assign the lowest source quality (HDTV/SDTV).",
+      "hash": "b7b4f129c7e0922200141fed4f9c37c23ab26e5f535798e99dfcb21e2bb18f48",
+      "level": "unit",
+      "n": 4,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+          "line": 78,
+          "message": "Expected Subject.Aggregate(episode, null).Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+          "ms": 1917,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected Subject.Aggregate(episode, null).Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_not_override_source_stated_in_filename_with_metadata_source",
+      "why": "Metadata only fills the gap, so a source the filename states must win. The aggregator and augmenter decide this together."
+    },
+    {
+      "assertion": {
+        "line": 96,
+        "text": "withSource.Quality.Quality.Should().Be(Quality.WEBDL720p);"
+      },
+      "criterion": "In cases where media source quality is not explicitly specified by the title or filename, Sonarr currently seems to detect resolution on import and assign the lowest source quality (HDTV/SDTV).",
+      "hash": "b7b4f129c7e0922200141fed4f9c37c23ab26e5f535798e99dfcb21e2bb18f48",
+      "level": "unit",
+      "n": 5,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+          "line": 96,
+          "message": "Expected withSource.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+          "ms": 1934,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected withSource.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_keep_hdtv_when_metadata_title_has_no_source_indication",
+      "why": "Metadata whose title names no source must leave HDTV by resolution."
+    },
+    {
+      "assertion": {
+        "line": 108,
+        "text": "withSource.Quality.Quality.Should().Be(Quality.WEBDL720p);"
+      },
+      "criterion": "In cases where media source quality is not explicitly specified by the title or filename, Sonarr currently seems to detect resolution on import and assign the lowest source quality (HDTV/SDTV).",
+      "hash": "b7b4f129c7e0922200141fed4f9c37c23ab26e5f535798e99dfcb21e2bb18f48",
+      "level": "unit",
+      "n": 6,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+          "line": 108,
+          "message": "Expected withSource.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+          "ms": 2051,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected withSource.Quality.Quality to be WEBDL-720p, but found HDTV-720p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateQualityMetadataSourceFixture.cs",
+      "testName": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_keep_hdtv_when_metadata_has_no_title_tag",
+      "why": "Metadata with no title tag at all must leave HDTV by resolution."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 215361,
+    "cacheWriteTokens": 33134,
+    "calls": 2,
+    "costUsd": 0.277426,
+    "inputTokens": 24,
+    "model": "claude-sonnet-5-5",
+    "ms": 78064,
+    "outputTokens": 10177,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

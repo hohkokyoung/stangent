@@ -1,0 +1,312 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-24",
+  "baseline": {
+    "dotnet:API.Tests/API.Tests.csproj": [
+      "API.Tests.Helpers.CacheHelperTests.CoverImageExists_FileExists",
+      "API.Tests.Helpers.CacheHelperTests.ShouldUpdateCoverImage_CoverImageSetAndReplaced_Modified",
+      "API.Tests.Parser.DefaultParserTests.Parse_ParseInfo_Comic",
+      "API.Tests.Parser.DefaultParserTests.Parse_ParseInfo_Manga",
+      "API.Tests.Parser.ParserTests.NormalizePathTest(inputPath: \"/manga/1/1\\\\1.jpg\", expected: \"/manga/1/1/1.jpg\")",
+      "API.Tests.Parser.ParserTests.NormalizePathTest(inputPath: \"/manga/1\\\\1\\\\1\", expected: \"/manga/1/1/1\")",
+      "API.Tests.Parser.ParserTests.NormalizePathTest(inputPath: \"C:/manga/1\\\\1\\\\1.jpg\", expected: \"C:/manga/1/1/1.jpg\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_Default_Test(inputFile: \"macos_native.zip\", expectedOutputFile: \"macos_native.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_Default_Test(inputFile: \"sorting.zip\", expectedOutputFile: \"sorting.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_Default_Test(inputFile: \"v10 - duplicate covers.cbz\", expectedOutputFile: \"v10 - duplicate covers.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_Default_Test(inputFile: \"v10 - nested folder.cbz\", expectedOutputFile: \"v10 - nested folder.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_Default_Test(inputFile: \"v10 - with folder.cbz\", expectedOutputFile: \"v10 - with folder.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_Default_Test(inputFile: \"v10.cbz\", expectedOutputFile: \"v10.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_SharpCompress_Test(inputFile: \"macos_native.zip\", expectedOutputFile: \"macos_native.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_SharpCompress_Test(inputFile: \"sorting.zip\", expectedOutputFile: \"sorting.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_SharpCompress_Test(inputFile: \"v10 - duplicate covers.cbz\", expectedOutputFile: \"v10 - duplicate covers.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_SharpCompress_Test(inputFile: \"v10 - nested folder.cbz\", expectedOutputFile: \"v10 - nested folder.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_SharpCompress_Test(inputFile: \"v10 - with folder.cbz\", expectedOutputFile: \"v10 - with folder.expected.png\")",
+      "API.Tests.Services.ArchiveServiceTests.GetCoverImage_SharpCompress_Test(inputFile: \"v10.cbz\", expectedOutputFile: \"v10.expected.png\")",
+      "API.Tests.Services.BackupServiceTests.GetLogFiles_ExpectAllFiles_WithRollingFiles",
+      "API.Tests.Services.BookmarkServiceTests.BookmarkPage_ShouldCopyTheFileAndUpdateDB",
+      "API.Tests.Services.BookmarkServiceTests.BookmarkPage_ShouldDeleteFileOnUnbookmark",
+      "API.Tests.Services.BookmarkServiceTests.DeleteBookmarkFiles_ShouldDeleteOnlyPassedFiles",
+      "API.Tests.Services.BookmarkServiceTests.GetBookmarkFilesById_ShouldMatchActualFiles",
+      "API.Tests.Services.CacheServiceTests.CleanupChapters_AllFilesShouldBeDeleted",
+      "API.Tests.Services.CacheServiceTests.Ensure_DirectoryAlreadyExists_DontExtractAnything",
+      "API.Tests.Services.CacheServiceTests.GetCachedPagePath_GetFileFromFirstFile",
+      "API.Tests.Services.CacheServiceTests.GetCachedPagePath_GetFileFromSecondFile",
+      "API.Tests.Services.CacheServiceTests.GetCachedPagePath_GetLastPageFromSingleFile",
+      "API.Tests.Services.CacheServiceTests.GetCachedPagePath_ReturnNullIfNoFiles",
+      "API.Tests.Services.CleanupServiceTests.CleanupBackups_LeaveLestExpired",
+      "API.Tests.Services.CleanupServiceTests.CleanupBackups_LeaveOneFile_SinceAllAreExpired",
+      "API.Tests.Services.CleanupServiceTests.DeleteChapterCoverImages_ShouldNotDeleteLinkedFiles",
+      "API.Tests.Services.CleanupServiceTests.DeleteReadingListCoverImages_ShouldNotDeleteLinkedFiles",
+      "API.Tests.Services.CleanupServiceTests.DeleteSeriesCoverImages_ShouldNotDeleteLinkedFiles",
+      "API.Tests.Services.CleanupServiceTests.DeleteTagCoverImages_ShouldNotDeleteLinkedFiles",
+      "API.Tests.Services.DirectoryServiceTests.GetFiles_All_MixedPathSeparators",
+      "API.Tests.Services.DirectoryServiceTests.GetFoldersTillRoot_Test(rootPath: \"C:/\", fullpath: \"C://Btooom!/Vol.1 Chapter 2/1.cbz\", expectedArray: \"Vol.1 Chapter 2,Btooom!\")",
+      "API.Tests.Services.DirectoryServiceTests.GetFoldersTillRoot_Test(rootPath: \"C:/Manga\", fullpath: \"C:\\\\Manga\\\\Love Hina\\\\Specials\\\\Omake\\\\\", expectedArray: \"Omake,Specials,Love Hina\")",
+      "API.Tests.Services.DirectoryServiceTests.GetFoldersTillRoot_Test(rootPath: \"C:\\\\/mount/gdrive/Library/Test Library/Comics/\", fullpath: \"C:\\\\/mount/gdrive/Library/Test Library/Comics\\\\god\"..., expectedArray: \"vol 1,godzilla rivals vs hedorah\")",
+      "API.Tests.Services.DirectoryServiceTests.GetFoldersTillRoot_Test(rootPath: \"C:\\\\\\\\\", fullpath: \"C://Btooom!/Vol.1 Chapter 2/1.cbz\", expectedArray: \"Vol.1 Chapter 2,Btooom!\")",
+      "API.Tests.Services.DirectoryServiceTests.GetFoldersTillRoot_Test(rootPath: \"E:\\\\test\", fullpath: \"E:\\\\test\\\\Sweet X Trouble\\\\Sweet X Trouble - Chapt\"..., expectedArray: \"Sweet X Trouble\")",
+      "API.Tests.Services.DirectoryServiceTests.GetFoldersTillRoot_Test(rootPath: \"M:\\\\\", fullpath: \"M:\\\\Toukyou Akazukin\\\\Vol. 01 Ch. 005.cbz\", expectedArray: \"Toukyou Akazukin\")",
+      "API.Tests.Services.DirectoryServiceTests.IsDriveMounted_DriveIsMounted",
+      "API.Tests.Services.DirectoryServiceTests.IsDriveMounted_DriveIsNotMounted",
+      "API.Tests.Services.ParseScannedFilesTests.ScanLibrariesForSeries_ShouldFindFiles",
+      "API.Tests.Services.ReaderServiceTests.CapPageToChapterTest",
+      "API.Tests.Services.ReaderServiceTests.FormatBookmarkFolderPathTest(baseDir: \"/manga/\", userId: 1, seriesId: 1, chapterId: 1, expected: \"/manga/1/1/1\")",
+      "API.Tests.Services.ReaderServiceTests.FormatBookmarkFolderPathTest(baseDir: \"C:/manga/\", userId: 1, seriesId: 1, chapterId: 10001, expected: \"C:/manga/1/1/10001\")",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstChapter_WhenAllRead",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstChapter_WhenAllReadAndAllChapters",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstChapter_WhenNonRead_LooseLeafChaptersAndVolumes",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstNonSpecial",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstNonSpecial2",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstSpecial",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstSpecial_WhenAllReadAndAllChapters",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstVolumeChapter_WhenPreExistingProgress",
+      "API.Tests.Services.ReaderServiceTests.GetContinuePoint_ShouldReturnFirstVolume_NoProgress",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldFindNoNextChapterFromLastChapter_NoSpecials",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldFindNoNextChapterFromSpecial",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldFindNoNextChapterFromSpecial_WithVolumeAndLooseLeafChapters",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldFindNoNextChapterFromVolume",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldGetNextVolume",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldMoveFromLooseLeafChapterToSpecial",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldMoveFromSpecialToSpecial",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldMoveFromVolumeToSpecial_NoLooseLeafChapters",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldRollIntoChaptersFromVolume",
+      "API.Tests.Services.ReaderServiceTests.GetNextChapterIdAsync_ShouldRollIntoNextVolume",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromChapter",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolume",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapter",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapterAndHasNormalChapters",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapterAndHasNormalChapters2",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldGetPrevVolume",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldMoveFromChapterToVolume",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldMoveFromSpecialToSpecial",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldMoveFromSpecialToVolume",
+      "API.Tests.Services.ReaderServiceTests.GetPrevChapterIdAsync_ShouldRollIntoPrevVolume",
+      "API.Tests.Services.ReaderServiceTests.MarkChapterAsUnreadTest",
+      "API.Tests.Services.ReaderServiceTests.MarkChaptersAsReadTest",
+      "API.Tests.Services.ReaderServiceTests.MarkChaptersUntilAsRead_ShouldMarkAllChaptersAsRead",
+      "API.Tests.Services.ReaderServiceTests.MarkChaptersUntilAsRead_ShouldMarkAsReadAnythingUntil",
+      "API.Tests.Services.ReaderServiceTests.MarkChaptersUntilAsRead_ShouldMarkAsRead_OnlyVolumesWithChapter0",
+      "API.Tests.Services.ReaderServiceTests.MarkChaptersUntilAsRead_ShouldMarkUptTillChapterNumberAsRead",
+      "API.Tests.Services.ReaderServiceTests.MarkSeriesAsReadTest",
+      "API.Tests.Services.ReaderServiceTests.MarkSeriesAsUnreadTest",
+      "API.Tests.Services.ReaderServiceTests.SaveReadingProgress_ShouldCreateNewEntity",
+      "API.Tests.Services.ReaderServiceTests.SaveReadingProgress_ShouldUpdateExisting",
+      "API.Tests.Services.SeriesServiceTests.GetFirstChapterForMetadata_Book_Test",
+      "API.Tests.Services.SeriesServiceTests.GetFirstChapterForMetadata_NonBook_ShouldReturnVolume1",
+      "API.Tests.Services.SeriesServiceTests.GetFirstChapterForMetadata_NonBook_ShouldReturnVolume1_WhenFirstChapterIsFloat",
+      "API.Tests.Services.SeriesServiceTests.SeriesDetail_ShouldReturnChaptersOnly_WhenBookLibrary",
+      "API.Tests.Services.SeriesServiceTests.SeriesDetail_ShouldReturnSpecials",
+      "API.Tests.Services.SeriesServiceTests.SeriesDetail_ShouldReturnVolumesAndChapters",
+      "API.Tests.Services.SeriesServiceTests.SeriesDetail_ShouldReturnVolumesAndChapters_ButRemove0Chapter",
+      "API.Tests.Services.SeriesServiceTests.SeriesDetail_ShouldSortVolumesByName",
+      "API.Tests.Services.SeriesServiceTests.SeriesDetail_WhenBookLibrary_ShouldReturnVolumesAndSpecial",
+      "API.Tests.Services.SeriesServiceTests.UpdateRating_ShouldClampRatingAt5",
+      "API.Tests.Services.SeriesServiceTests.UpdateRating_ShouldReturnFalseWhenSeriesDoesntExist",
+      "API.Tests.Services.SeriesServiceTests.UpdateRating_ShouldSetRating",
+      "API.Tests.Services.SeriesServiceTests.UpdateRating_ShouldUpdateExistingRating",
+      "API.Tests.Services.SeriesServiceTests.UpdateSeriesMetadata_ShouldAddNewPerson_ExistingPeople",
+      "API.Tests.Services.SeriesServiceTests.UpdateSeriesMetadata_ShouldAddNewPerson_NoExistingPeople",
+      "API.Tests.Services.SeriesServiceTests.UpdateSeriesMetadata_ShouldCreateEmptyMetadata_IfDoesntExist",
+      "API.Tests.Services.SeriesServiceTests.UpdateSeriesMetadata_ShouldCreateNewTags_IfNoneExist",
+      "API.Tests.Services.SeriesServiceTests.UpdateSeriesMetadata_ShouldLockIfTold",
+      "API.Tests.Services.SeriesServiceTests.UpdateSeriesMetadata_ShouldRemoveExistingTags",
+      "API.Tests.Services.SiteThemeServiceTests.GetContent_ShouldReturnContent",
+      "API.Tests.Services.SiteThemeServiceTests.Scan_ShouldDeleteWhenFileDoesntExistOnSecondScan",
+      "API.Tests.Services.SiteThemeServiceTests.Scan_ShouldFindCustomFile",
+      "API.Tests.Services.SiteThemeServiceTests.Scan_ShouldOnlyInsertOnceOnSecondScan",
+      "API.Tests.Services.SiteThemeServiceTests.UpdateDefault_ShouldHaveOneDefault",
+      "API.Tests.Services.SiteThemeServiceTests.UpdateDefault_ShouldThrowOnInvalidId"
+    ]
+  },
+  "commit": "d18e1b1e779fb92008c56ba2849d9aa79959dce7",
+  "inputs": "cfc2ae67bdc3b912c2de4fb5556a702eba4ffe5e1cb46bf72ed94ef6ab64926b",
+  "key": "FEAT-9",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:API.Tests/API.Tests.csproj"
+    ],
+    "unit": []
+  },
+  "missing": [
+    "unit",
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 14,
+        "text": "Assert.Equal(expected, API.Parser.Parser.ParseVolume(filename));"
+      },
+      "criterion": "We use \"第01卷\" or \"卷1\" for volume and \"第2话\" for chapter or episode.",
+      "hash": "f23cd5740294b57ffc63e2638dea65fd6a1d685db2046e4565fe374e5b274fcc",
+      "level": "integration",
+      "n": 1,
+      "runs": [
+        {
+          "file": "API.Tests/Parser/ChineseParserTests.cs",
+          "line": 14,
+          "message": "Assert.Equal() Failure\n          ↓ (pos 0)\nExpected: 12\nActual:   0\n          ↑ (pos 0)",
+          "ms": 1543,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Assert.Equal() Failure ↓ (pos 0) Expected: 12 Actual: 0 ↑ (pos 0)",
+      "target": "dotnet:API.Tests/API.Tests.csproj",
+      "targetSpec": {
+        "args": "-p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/K1/ -p:EnableWindowsTargeting=true -p:NuGetAudit=false",
+        "covers": [
+          "API/API.csproj"
+        ],
+        "dir": "API.Tests",
+        "filter": null,
+        "id": "dotnet:API.Tests/API.Tests.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "API.Tests/API.Tests.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "API.Tests/Parser/ChineseParserTests.cs",
+      "testName": "API.Tests.Parser.ChineseParserTests.ParseVolume_ChineseVolumeMarkers",
+      "why": "Parser is a plain static class with no unit level in this repo; the test target is the only one."
+    },
+    {
+      "assertion": {
+        "line": 38,
+        "text": "Assert.Equal(expected, API.Parser.Parser.ParseChapter(filename));"
+      },
+      "criterion": "We use \"第01卷\" or \"卷1\" for volume and \"第2话\" for chapter or episode.",
+      "hash": "f23cd5740294b57ffc63e2638dea65fd6a1d685db2046e4565fe374e5b274fcc",
+      "level": "integration",
+      "n": 2,
+      "runs": [
+        {
+          "file": "API.Tests/Parser/ChineseParserTests.cs",
+          "line": 38,
+          "message": "Assert.Equal() Failure\n          ↓ (pos 0)\nExpected: 2\nActual:   0\n          ↑ (pos 0)",
+          "ms": 1537,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Assert.Equal() Failure ↓ (pos 0) Expected: 2 Actual: 0 ↑ (pos 0)",
+      "target": "dotnet:API.Tests/API.Tests.csproj",
+      "targetSpec": {
+        "args": "-p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/K1/ -p:EnableWindowsTargeting=true -p:NuGetAudit=false",
+        "covers": [
+          "API/API.csproj"
+        ],
+        "dir": "API.Tests",
+        "filter": null,
+        "id": "dotnet:API.Tests/API.Tests.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "API.Tests/API.Tests.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "API.Tests/Parser/ChineseParserTests.cs",
+      "testName": "API.Tests.Parser.ChineseParserTests.ParseChapter_ChineseChapterMarker",
+      "why": "Chapter marker 第N话 is shown through the existing parser in the repo's only test target."
+    },
+    {
+      "assertion": {
+        "line": 22,
+        "text": "Assert.Equal(expected, API.Parser.Parser.ParseSeries(filename));"
+      },
+      "criterion": "`(?<Series>.*)第(?<Volume>\\d+)[卷册]`,`(?<Series>.*)卷(?<Volume>\\d+)`",
+      "hash": "f23cd5740294b57ffc63e2638dea65fd6a1d685db2046e4565fe374e5b274fcc",
+      "level": "integration",
+      "n": 3,
+      "runs": [
+        {
+          "file": "API.Tests/Parser/ChineseParserTests.cs",
+          "line": 22,
+          "message": "Assert.Equal() Failure\n          ↓ (pos 0)\nExpected: 海贼王\nActual:   \n          ↑ (pos 0)",
+          "ms": 1555,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Assert.Equal() Failure ↓ (pos 0) Expected: 海贼王 Actual: ↑ (pos 0)",
+      "target": "dotnet:API.Tests/API.Tests.csproj",
+      "targetSpec": {
+        "args": "-p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/K1/ -p:EnableWindowsTargeting=true -p:NuGetAudit=false",
+        "covers": [
+          "API/API.csproj"
+        ],
+        "dir": "API.Tests",
+        "filter": null,
+        "id": "dotnet:API.Tests/API.Tests.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "API.Tests/API.Tests.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "API.Tests/Parser/ChineseParserTests.cs",
+      "testName": "API.Tests.Parser.ChineseParserTests.ParseSeries_ChineseVolumeMarkers",
+      "why": "Series capture for 第N卷 and 卷N is shown via the existing parser in the only test target."
+    },
+    {
+      "assertion": {
+        "line": 30,
+        "text": "Assert.Equal(expected, API.Parser.Parser.ParseSeries(filename));"
+      },
+      "criterion": "`(?<Series>.*)第(?<Volume>\\d+)[卷册]`,`(?<Series>.*)卷(?<Volume>\\d+)`",
+      "hash": "f23cd5740294b57ffc63e2638dea65fd6a1d685db2046e4565fe374e5b274fcc",
+      "level": "integration",
+      "n": 4,
+      "runs": [
+        {
+          "file": "API.Tests/Parser/ChineseParserTests.cs",
+          "line": 30,
+          "message": "Assert.Equal() Failure\n          ↓ (pos 0)\nExpected: 海贼王\nActual:   \n          ↑ (pos 0)",
+          "ms": 1564,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Assert.Equal() Failure ↓ (pos 0) Expected: 海贼王 Actual: ↑ (pos 0)",
+      "target": "dotnet:API.Tests/API.Tests.csproj",
+      "targetSpec": {
+        "args": "-p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/K1/ -p:EnableWindowsTargeting=true -p:NuGetAudit=false",
+        "covers": [
+          "API/API.csproj"
+        ],
+        "dir": "API.Tests",
+        "filter": null,
+        "id": "dotnet:API.Tests/API.Tests.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "API.Tests/API.Tests.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "API.Tests/Parser/ChineseParserTests.cs",
+      "testName": "API.Tests.Parser.ChineseParserTests.ParseSeries_ChineseCeVolumeMarker",
+      "why": "Covers the 册 alternative of the suggested regex for series."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 84209,
+    "cacheWriteTokens": 17084,
+    "calls": 2,
+    "costUsd": 0.123256,
+    "inputTokens": 14,
+    "model": "claude-sonnet-5-5",
+    "ms": 28645,
+    "outputTokens": 3805,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

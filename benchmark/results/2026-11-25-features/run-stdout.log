@@ -1,0 +1,15 @@
+18:09:10	S2 (FEAT-2) arm A
+18:10:46	S2 A: check-failed
+18:11:49	S3: the test writer's tests were refused by code: no arm runs
+18:13:56	S4 (FEAT-4) arm A
+18:15:30	S4 A: fixed
+18:16:49	S5: not approved: no arm runs
+18:18:11	S6: not approved: no arm runs
+18:20:23	S7: not approved: no arm runs
+18:24:24	S8 (FEAT-8) arm A
+18:26:16	S8 A: fixed
+18:29:31	K1 (FEAT-9) arm A
+18:31:51	K1 A: fixed
+18:34:13	S9 (FEAT-10) arm A
+18:36:00	S9 A: fixed
+18:37:26	S10: the test writer's tests were refused by code: no arm runs

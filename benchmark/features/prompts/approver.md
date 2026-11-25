@@ -8,7 +8,7 @@ For each test, answer **keep** or **change**:
   the ticket describes it.
 - **change** when it checks something the ticket doesn't ask for, asks for less or more than the ticket, or pins a
   detail the ticket leaves open (an exact message, a name or format nobody asked for). Say plainly what should change,
-  in one or two sentences a test writer can act on.
+  in one or two sentences a test writer can act on, **in the `change` field** (`why` says why).
 
 Under `missing`, list anything the ticket clearly asks for that no test shows (leave it empty when nothing is missing).
 Judge from the ticket and the tests only: you have no tools, and nothing else is shown to you. Don't ask questions;

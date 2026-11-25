@@ -929,3 +929,35 @@ tests quoting different parts of one listed criterion each need `oneCase` (over-
 give).
 
 **Cost:** none paid. Whether S7, S3 and S5 come back needs D450's run again (paid, about $4, asked first).
+
+## D456 · D450 run again on D451–D455: 4 of 10 right (was 3); five lost before the fixer, for three causes, all fixed free
+
+**Date:** 2026-11-25. **Who:** measured (owner: "do both", the commit and the run); the fixes are my calls, stated for
+the owner to overrule. **Run** (`benchmark/results/2026-11-25-features/`, D449's harness on `3ea447b`, arm A only:
+since D452 the product's own arm is one slice per feature, so arm B differed only in its caps): $3.41 of an $8 cap, 52
+AI calls, the fixers $0.80. Each sealed checkout was first put back to its sealed state; D450's leftovers moved to
+`~/stangent-bench/features-prev-2026-11-24/`, its branches renamed `bench-d450/…`, nothing deleted.
+
+**Results, by code:** right by the developers' hidden tests on **4 of 10** (S4, S8, K1, S9; D450: S6, S8, S9), green on
+4 of the 5 that reached the fixer, **no green feature with wrong tests** (D450: 3). Bar 1 (6 of 10) still fails.
+
+- **Won back by D451:** S4 and K1, both lost in D450 to copied words or a wrong line, now right.
+- **D453 worked on S7:** the writer asked instead of answering `cannot`, the stand-in took its guesses, 3 tests were
+  written and checked; then lost at the stand-in (below).
+- **Lost at the benchmark's stand-in (harness, not product): S5, S6, S7.** It asked for a change and put the words
+  under `why`, leaving `change` empty, twice, so its own check refused it ("a change must say what should change"). S6
+  was right in D450. Fixed: the stand-in's prompt names the field, and an empty `change` is taken from `why`; one driver
+  test.
+- **Lost to a product bug: S3.** D454 asked for a variation; the writer wrote NUnit cases named with their parameters
+  (`should_accept_ipv6_address_without_brackets("2001:db8::1")`), and `dotnet test --filter` broke on the quotes
+  (MSBuild: "Invalid property"), so no test could run. Fixed for every .NET target: a parameter list holding `"`, `;`,
+  `,` or `%` is dropped from the filter (`Case(1)` keeps its own, as before), and a name with parameters matches only its
+  own case in the report; one test in `BugProofTests`. Not S3-only: any parameterized NUnit or xUnit case broke the same
+  way, bug proofs included.
+- **Lost to the writer: S10.** Its retry added D454's variations but listed one test under two criteria, which the
+  existing rule refuses (a test shows one criterion). The instructions now say a variation is a test of its own.
+- **S2:** green not reached: the fixer couldn't turn one test green, claimed it wrong (D448) with its edits still in the
+  worktree, and code refused the claim as built. Its key needs names the ticket never gives (D449 (5)'s lean).
+
+**Not shown yet:** whether D454 makes S3's and S5's tests pin the feature (neither reached the fixer). A re-run of the
+five lost features (S3, S5, S6, S7, S10) on the fixes is about $2, asked first. **Cost:** $3.41.

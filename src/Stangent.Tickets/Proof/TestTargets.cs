@@ -28,7 +28,7 @@ public sealed record TestTarget(string Id, string Kind, string Runner, string Di
         "dotnet" => vstest
             ? $"dotnet test {Quote(Project!)}{Extra}{(name is not null ? $" --filter {Quote("FullyQualifiedName~" + FilterEscape(name))}" : Filter is { Length: > 0 } f ? $" --filter {Quote(f)}" : "")} --logger {Quote("trx;LogFileName=" + report)}"
             // MTP: the build command already ran with the args (and dotnet test --project would rebuild without them).
-            : $"dotnet test --project {Quote(Project!)} --no-build{(name is null ? "" : $" --filter-method {Quote(name)}")} -- --report-trx --report-trx-filename {Quote(Path.GetFileName(report))} --results-directory {Quote(Path.GetDirectoryName(report)!)}",
+            : $"dotnet test --project {Quote(Project!)} --no-build{(name is null ? "" : $" --filter-method {Quote(FilterName(name))}")} -- --report-trx --report-trx-filename {Quote(Path.GetFileName(report))} --results-directory {Quote(Path.GetDirectoryName(report)!)}",
         "vitest" => $"npx vitest run{(file is null ? "" : " " + Quote(file))}{(name is null ? "" : $" -t {Quote(Anchored(name))}")} --reporter=json --outputFile={Quote(report)}",
         "jest" => $"npx jest{(file is null ? "" : " " + Quote(file))}{(name is null ? "" : $" -t {Quote(Anchored(name))}")} --json --outputFile={Quote(report)}",
         "playwright" => $"npx playwright test --config {AppSession.ConfigFile} --project={AppSession.Project}{(file is null ? "" : " " + Quote(file))}{(name is null ? "" : $" -g {Quote(RegexEscape(name))}")} --retries=0 --reporter=json",
@@ -81,7 +81,16 @@ public sealed record TestTarget(string Id, string Kind, string Runner, string Di
         Patterns.Select(p => $"Edit({ClaudeRules.Absolute(AtRoot ? root : Path.Combine(root, Dir))}/**/{p})");
 
     /// <summary>VSTest's --filter treats <c>\ ( ) &amp; | = ! ~</c> as syntax; a backslash makes them literal.</summary>
-    static string FilterEscape(string name) => System.Text.RegularExpressions.Regex.Replace(name, @"[\\()&|=!~]", m => "\\" + m.Value);
+    static string FilterEscape(string name) => System.Text.RegularExpressions.Regex.Replace(FilterName(name), @"[\\()&|=!~]", m => "\\" + m.Value);
+
+    /// <summary>D456: a test case's parameter list with a character MSBuild can't take in a property (<c>"</c>, <c>;</c>,
+    /// <c>,</c>, <c>%</c>: <c>should_accept("2001:db8::1")</c>) is dropped from the filter, so the method's cases all run and
+    /// the report is matched to this one by name (<see cref="BugProof.SameTest"/>); <c>Case(1)</c> keeps its parameters.</summary>
+    internal static string FilterName(string name)
+    {
+        var open = name.IndexOf('(');
+        return open > 0 && name.EndsWith(')') && name[open..].IndexOfAny(['"', ';', ',', '%']) >= 0 ? name[..open] : name;
+    }
 
     /// <summary>Jest's -t, Vitest's -t and Playwright's -g are regular expressions: a title is matched literally.</summary>
     static string RegexEscape(string name) => System.Text.RegularExpressions.Regex.Replace(name, @"[\\^$.*+?()\[\]{}|/]", m => "\\" + m.Value);

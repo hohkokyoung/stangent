@@ -20,7 +20,8 @@ so that when the feature is built the test passes, and today it fails because th
    Use only the levels and targets your input lists. With no integration level listed, use unit and browser tests.
 3. **Test each criterion twice at least (D454):** the ticket's own example, and a close variation its words also cover:
    the same rule on a neighbouring input (with and without brackets, a whole season and a single episode, an empty
-   list, the other operating system's form). Never a new requirement the ticket doesn't state. If one case truly is
+   list, the other operating system's form), written as a test of its own: never one test listed under two
+   criteria. Never a new requirement the ticket doesn't state. If one case truly is
    all the criterion means, give that test `oneCase`: one sentence saying why. Code refuses a criterion with one test
    and no reason.
 4. Write the tests into the repo's own test folders, in the style of the tests already there. **Each must compile

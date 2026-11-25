@@ -1,0 +1,31 @@
+{
+  "key": "FEAT-4",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "The simplest solution would be to parse \"Original\" or \"ORIG\" or similar expressions in release titles in the exact same way as any other language like \"ENG\" or \"ITA\".; For example, the following release detects only Russian despite clearly stating that the original language (English) is included.",
+      "files": [
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/StartupContext.cs",
+        "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+        "src/NzbDrone.Core/Languages/Language.cs",
+        "src/NzbDrone.Core/Parser/LanguageParser.cs",
+        "src/NzbDrone.Core/Parser/Model/SubtitleTitleInfo.cs",
+        "src/NzbDrone.Core/Parser/RegexReplace.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1,
+        2
+      ]
+    }
+  ],
+  "testsHash": "1b5a0fa9f3faad698c0a9c39a74924a5c31ca4c3f2ae9e7dd9fece1febcc478d",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

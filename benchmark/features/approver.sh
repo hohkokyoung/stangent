@@ -105,7 +105,9 @@ call() {   # <input file> <try n>
     <"$1" >"$raw" 2>"$OUT/stderr-$2.txt" || true
   jq -c 'if type == "array" then (map(select(.type == "result")) | last) else . end' "$raw" >"$usage" 2>/dev/null || : >"$usage"
   if ! guard_after_call "$raw" "$usage" "$OUT/stderr-$2.txt"; then guard_stopped_line "$KEY" | sed 's/$/\tapprover/'; guard_finish 0; fi
-  jq -c '.structured_output // empty' "$usage" >"$OUT/answer-$2.json" 2>/dev/null || : >"$OUT/answer-$2.json"
+  # D456: a change written under `why` with `change` left empty (D450's re-run: S5, S6, S7, twice each) is taken from `why`.
+  jq -c '.structured_output // empty | if type == "object" then .tests |= ((. // []) | map(if .verdict == "change" and ((.change // "") | gsub("\\s"; "") | length) == 0 then .change = .why else . end)) else . end' \
+    "$usage" >"$OUT/answer-$2.json" 2>/dev/null || : >"$OUT/answer-$2.json"
 }
 
 if [ ! -s "$OUT/answer.json" ]; then

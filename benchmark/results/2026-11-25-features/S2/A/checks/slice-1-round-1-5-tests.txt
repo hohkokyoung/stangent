@@ -1,0 +1,7 @@
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_use_metadata_source_when_filename_does_not_specify_source (this slice's test)
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoSourceFixture.should_detect_web_dl_source_from_metadata_title (this slice's test)
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoSourceFixture.should_detect_bluray_source_from_metadata_title (this slice's test)
+failed-other  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_not_override_source_stated_in_filename_with_metadata_source (this slice's test)
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_keep_hdtv_when_metadata_title_has_no_source_indication (this slice's test)
+passed  NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_keep_hdtv_when_metadata_has_no_title_tag (this slice's test)
+problem: this slice's test `NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityMetadataSourceFixture.should_not_override_source_stated_in_filename_with_metadata_source` failed-other: failed on an assertion at line 83, not the named one at line 78: Expected res…

@@ -1,0 +1,1 @@
+Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.ParseLanguages(System.String): 1925 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.ParserTests.LanguageParserOriginalFixture.should_parse_original_and_explicit_language_in_title(System.String))

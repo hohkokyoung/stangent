@@ -1427,6 +1427,22 @@ public class BugProofTests
     }
 
     [Fact]
+    public void D456_a_test_case_named_with_quoted_parameters_runs_by_its_method_and_is_matched_to_its_own_case()
+    {
+        // D450's re-run: S3's NUnit cases `should_accept("2001:db8::1")` broke dotnet test's --filter (MSBuild refused the quotes).
+        var dotnet = new TestTarget("d", TestTarget.Unit, "dotnet", "T", "T/T.csproj", ["*.cs"], []);
+        var command = dotnet.TestCommand(null, "N.C.should_accept(\"2001:db8::1\")", "r.trx");
+        Assert.Contains("--filter 'FullyQualifiedName~N.C.should_accept'", command);
+        Assert.DoesNotContain("2001", command);
+        Assert.Contains("--filter-method 'N.C.should_accept'", dotnet.TestCommand(null, "N.C.should_accept(\"::1\")", "r.trx", vstest: false));
+        // Matched to its own case only, by full name or by its method with the same parameters (as TRX names NUnit cases).
+        Assert.True(BugProof.SameTest("should_accept(\"2001:db8::1\")", "N.C.should_accept(\"2001:db8::1\")"));
+        Assert.True(BugProof.SameTest("N.C.should_accept(\"2001:db8::1\")", "N.C.should_accept(\"2001:db8::1\")"));
+        Assert.False(BugProof.SameTest("should_accept(\"::1\")", "N.C.should_accept(\"2001:db8::1\")"));
+        Assert.False(BugProof.SameTest("should_accept", "N.C.should_accept(\"2001:db8::1\")"));
+    }
+
+    [Fact]
     public void Test_names_are_matched_literally_and_exactly()
     {
         var t = new TestTarget("x", TestTarget.Unit, "vitest", ".", null, ["*.test.ts"], []);

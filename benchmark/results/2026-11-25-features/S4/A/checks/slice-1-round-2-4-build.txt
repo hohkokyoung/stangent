@@ -1,0 +1,21 @@
+…rs/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj::TargetFramework=net6.0]
+  Sonarr.Test.Common -> /Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/_tests/net6.0/Sonarr.Test.Common.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+  Sonarr.Core.Test -> /Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/_tests/net6.0/Sonarr.Core.Test.dll
+  The Sentry CLI is not fully configured with authentication, organization, and project.
+
+Build succeeded.
+
+/Users/hohkokyoung/.nuget/packages/microsoft.build.tasks.git/1.1.1/build/Microsoft.Build.Tasks.Git.targets(25,5): warning : Repository '/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree' has no remote. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Common/Sonarr.Common.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.sourcelink.github/1.1.1/build/Microsoft.SourceLink.GitHub.targets(37,5): warning : Unable to determine repository url, the source code won't be available via source link. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Common/Sonarr.Common.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.sourcelink.common/1.1.1/build/Microsoft.SourceLink.Common.targets(53,5): warning : Source control information is not available - the generated source link is empty. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Common/Sonarr.Common.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.build.tasks.git/1.1.1/build/Microsoft.Build.Tasks.Git.targets(25,5): warning : Repository '/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree' has no remote. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Core/Sonarr.Core.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.sourcelink.github/1.1.1/build/Microsoft.SourceLink.GitHub.targets(37,5): warning : Unable to determine repository url, the source code won't be available via source link. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Core/Sonarr.Core.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.sourcelink.common/1.1.1/build/Microsoft.SourceLink.Common.targets(53,5): warning : Source control information is not available - the generated source link is empty. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Core/Sonarr.Core.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.build.tasks.git/1.1.1/build/Microsoft.Build.Tasks.Git.targets(25,5): warning : Repository '/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree' has no remote. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.sourcelink.github/1.1.1/build/Microsoft.SourceLink.GitHub.targets(37,5): warning : Unable to determine repository url, the source code won't be available via source link. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/.nuget/packages/microsoft.sourcelink.common/1.1.1/build/Microsoft.SourceLink.Common.targets(53,5): warning : Source control information is not available - the generated source link is empty. [/Users/hohkokyoung/stangent-bench/features/S4/.stangent/feature/FEAT-4/worktree/src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj::TargetFramework=net6.0]
+    9 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.31

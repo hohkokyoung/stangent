@@ -1,0 +1,3 @@
+API/Parser/Parser.cs · API|F:API.Parser.Parser.MangaVolumeRegex
+API/Parser/Parser.cs · API|F:API.Parser.Parser.MangaSeriesRegex
+API/Parser/Parser.cs · API|F:API.Parser.Parser.MangaChapterRegex

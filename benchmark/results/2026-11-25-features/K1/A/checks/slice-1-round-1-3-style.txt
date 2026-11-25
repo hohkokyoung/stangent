@@ -1,0 +1,6 @@
+was there  API/Parser/Parser.cs:961  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  API/Parser/Parser.cs:969  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  API/Parser/Parser.cs:979  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  API/Parser/Parser.cs:987  dotnet-format WHITESPACE: Fix whitespace formatting. Delete 1 characters.
+was there  API/Parser/Parser.cs:1039  dotnet-format WHITESPACE: Fix whitespace formatting. Insert '\s'.
+no new     API/Parser/Parser.cs  dotnet-format (5 old)

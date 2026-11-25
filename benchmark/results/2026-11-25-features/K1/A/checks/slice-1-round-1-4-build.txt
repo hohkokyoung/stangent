@@ -1,0 +1,16 @@
+  Determining projects to restore...
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/API/API.csproj]
+  All projects are up-to-date for restore.
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/API/API.csproj]
+  Kavita.Common -> /Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/Kavita.Common/bin/Debug/net6.0/Kavita.Common.dll
+  API -> /Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/API/bin/Debug/net6.0/API.dll
+  API.Tests -> /Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/API.Tests/bin/Debug/net6.0/API.Tests.dll
+
+Build succeeded.
+
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/API/API.csproj]
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/K1/.stangent/feature/FEAT-9/worktree/API/API.csproj]
+    2 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.70

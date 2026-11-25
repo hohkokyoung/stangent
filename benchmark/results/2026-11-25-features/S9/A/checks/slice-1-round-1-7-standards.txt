@@ -1,0 +1,2 @@
+Checked 1 added line(s) in 1 file(s) against the repo's committed rule files: AGENTS.md.
+Whether a line breaks a rule is the reviewer agent's judgment (stangent-skill-reviewer); code checked each finding kept here: its rule quoted word for word from a rule file, its line one the change adds and holding the quoted code (D442 (2)).

@@ -1,0 +1,28 @@
+{
+  "key": "FEAT-9",
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "We use \"第01卷\" or \"卷1\" for volume and \"第2话\" for chapter or episode.; `(?<Series>.*)第(?<Volume>\\d+)[卷册]`,`(?<Series>.*)卷(?<Volume>\\d+)`",
+      "files": [
+        "API/Entities/Enums/MangaFormat.cs",
+        "API/Parser/Parser.cs"
+      ],
+      "level": "integration",
+      "n": 1,
+      "target": "dotnet:API.Tests/API.Tests.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "testsHash": "8ed7c64ba4b5807d9108af0e8e532e5f926ab84c5b62d8a1d0f82c198cb6bde2",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}
