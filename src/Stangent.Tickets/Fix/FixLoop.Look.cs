@@ -119,7 +119,7 @@ public static partial class FixLoop
         foreach (var c in targets.SelectMany(TestCommands).Distinct(StringComparer.Ordinal)) sb.Append($"| run tests | `{c} …` |\n");
         sb.Append($"\n# Your limits\n\n- At most {LookTurns} turns and ${LookBudget(state):0.##} for this look.\n");
         sb.Append($"- Edit only files in your current folder; never the {(IsFeature(state) ? "acceptance tests" : "failing test")}, `.stangent/`, `.git/` or `stangent.yaml`. Don't commit.\n");
-        if (retry is not null) sb.Append("\n# Your previous answer (retry)\n\nAny edits are still in your folder. Code refused the answer:\n\n").Append(retry).Append('\n');
+        if (retry is not null) sb.Append("\n# Your previous answer (retry)\n\nAny edits are still in your folder: list every file you've edited on this look, on either try, in `changes` again. Code refused the answer:\n\n").Append(retry).Append('\n');
         Directory.CreateDirectory(LookDir(paths));
         File.WriteAllText(LookInput(paths), sb.ToString());
     }
@@ -272,6 +272,16 @@ public static partial class FixLoop
                 extra = await RunChecks(repo, paths, state, merged, plan, runner, rebuild, ct);
                 var broke = extra.FirstOrDefault(c => c.Failed);
                 if (broke is null) check = new("second-look", "passed", $"{summary}; its edits to {string.Join(", ", changed.Select(c => $"`{c}`"))} passed every check again", LookOutputText(places, answers));
+                else if ((int)look["attempt"]! == 1 && LookLeft(state) >= 0.01)
+                {
+                    // D463 (1): the look's one retry, with the check its edits failed; the edits stay, the fix's records go back.
+                    RestoreRecords(paths, state, look);
+                    look["attempt"] = 2;
+                    WriteLookInput(paths, state, $"- **{broke.Name}**: your edits failed it: {broke.Summary}\n\n````text\n{Tail(broke.Output, RetryChars)}\n````\n\nYour answer was:\n\n```json\n{Tail(raw, RetryChars)}\n```\n");
+                    if (File.Exists(LookOutput(paths))) File.Delete(LookOutput(paths));
+                    Save(paths, state);
+                    return LookStep(repo, paths, state, "look-retry");
+                }
                 else
                 {
                     reverted = PutBack(paths, state, look);
@@ -351,10 +361,16 @@ public static partial class FixLoop
             else if (Git.Run(paths.Worktree, "cat-file", "-e", $"HEAD:{prefix}{f}").Ok) Git.Must(paths.Worktree, "checkout", "HEAD", "--", prefix + f);
             else if (File.Exists(current)) File.Delete(current);
         }
+        RestoreRecords(paths, state, look);
+        return changed.Count > 0;
+    }
+
+    /// <summary>The fix's plan, task plan and edited list as the first fix left them (the worktree untouched).</summary>
+    static void RestoreRecords(FixPaths paths, JsonObject state, JsonObject look)
+    {
         File.WriteAllText(paths.Output, (string)look["output"]!);
         if ((string?)look["taskPlan"] is { } taskPlan) File.WriteAllText(paths.Plan, taskPlan);
         if (look["stateEdited"] is JsonArray edited) state["edited"] = edited.DeepClone();
         if (look["statePlan"] is JsonNode plan) state["plan"] = plan.DeepClone();
-        return changed.Count > 0;
     }
 }

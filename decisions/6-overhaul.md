@@ -1136,3 +1136,21 @@ are put back at once, even for a form error in the plan; they could go to the lo
 first; (2) the reach check runs after approval, where nothing can loop back; at `tests-check` (an incremental graph
 build of the test project) the writer's own retry could fix an over-claimed test. SONB-24's miss is judgement, which
 code can't check. **Next, the owner's call** (`questions.md`).
+
+## D463 · D462's two fixes: a failed re-check goes to the look's retry; the reach check runs at `tests-check`
+
+**Date:** 2026-11-25. **Who:** the owner ("Commit, fix, measure", on D462's recommendation); the build's calls are mine.
+**(1) The look's retry covers its re-check:** when the second look's edits fail a code check (SONB-15's plan cited
+"SONB-15" as the ticket's words), the look gets its one retry with that check's failure, its edits still in place,
+the plan and the fix's records as the first fix left them; only a second failure puts the edits back. One retry in all,
+shared with a bad answer, inside the look's $0.50. **(2) The reach check before approval:** `feature tests-check`, once
+every test has run as it should, rebuilds the graph with the new tests (incrementally, as `feature slices` does) and
+refuses a unit test named for a value-path place it doesn't reach, with the same rule as D458 (3) (integration and
+browser tests recorded, never refused); the refusal goes to the writer's one retry, where it can test the place itself
+or answer `notNeeded`. `feature slices` keeps the check as a backstop. A graph that can't be built leaves the test
+`unknown`, never refused. No existing test changed: D461's put-back test already used the look's retry on a bad answer, so its build failure
+comes on the second try and is put back as before. **Fresh check** (Sonnet, ~102K tokens): the retry now tells the look
+to list again every file it edited on either try (otherwise a good retry fails the files check, the plan having been
+reset); tests added for a second failure putting the edits back and a graph that can't be built never refusing.
+**Cost:**
+free; measured on S3 and SONB-15, 23, 24 again (~$1.50, cap $3, the owner's yes).

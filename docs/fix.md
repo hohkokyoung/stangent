@@ -114,8 +114,9 @@ same file is still asked). Knowing the flaw it just fixed, it answers each place
 the place's lines now differ from the base; the `not-same` line equal word for word (spacing aside, at least 6
 characters) to a whole line among that place's lines at the base, so the answer comes from reading the place. One retry
 for the look, inside the same $0.50; a look that ends without checked answers has its edits put back.
-Edits it made join the plan (`changes`) and **every code check runs again**; if one fails, the look's edits are put back
-and the first fix stands (`second-look` not checked, `reverted`). A look that still answers badly is recorded as not
+Edits it made join the plan (`changes`) and **every code check runs again**; if one fails, the look gets its one retry
+with that failure, its edits still in place (D463 (1): SONB-15's right second fix was lost to a citation error in its
+plan); failing again, the look's edits are put back and the first fix stands (`second-look` not checked, `reverted`). A look that still answers badly is recorded as not
 checked: it never turns a green fix red. Skipped with `--context ticket` (no value path), a bundle with no value path, a
 change that touched every place, or nothing left of the cap; once per run, a feature's per slice. `agent-run` records
 each look (`looks`) and its calls (steps named `look`). Example, SONB-15: the fix loosens `ResolutionSpecification`'s
@@ -227,8 +228,10 @@ isn't "nothing failing". The writer doesn't run browser tests itself: only the c
 that place doesn't matter. Code refuses, before any test runs, a place left out, an unknown or twice-answered place,
 both or neither, or a test it doesn't list. The record keeps each place with its answer; `feature show` and
 `/stangent:feature` show them at approval, where a place the feature must change waved off as not needed is a change
-request. At `feature slices` the graph holds the tests: a **unit** test named for a place must reach it by the graph's
-lines (refused otherwise, `place_not_reached`); an integration or browser test reaches the code over HTTP or the screen,
+request. **Before approval** (D463 (2)), `feature tests-check` rebuilds the graph with the new tests, as `feature slices` does,
+and a **unit** test named for a place must reach it by the graph's lines, or the writer gets its retry with the place
+(D462's S3: a test named for `HttpUri.ctor` that only parsed the address with `System.Uri`); `feature slices` checks it
+again (`place_not_reached`); an integration or browser test reaches the code over HTTP or the screen,
 which a test's lines don't follow, so "not shown" is recorded, not refused; a test the graph doesn't hold is `unknown`
 (`slices.json`'s `places`). The fixer gets the places with their answers and reach. Example, D457's S3: the validator's
 test answers V1 `Host`, but V13 `HttpUri.ctor`, where the URL is built from the host, needs a test of its own or a reason.

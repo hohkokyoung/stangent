@@ -122,7 +122,7 @@ public static class FeatureSlices
     /// through the screen, which the lines from a test don't follow, so its "not shown" is recorded, not refused; a test
     /// the graph doesn't hold is unknown.
     /// </summary>
-    static (JsonArray Places, List<string> Refused) PlaceReach(CodeGraph? graph, JsonObject record)
+    internal static (JsonArray Places, List<string> Refused) PlaceReach(CodeGraph? graph, JsonObject record)
     {
         var result = new JsonArray();
         var refused = new List<string>();

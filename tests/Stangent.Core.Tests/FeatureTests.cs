@@ -547,6 +547,69 @@ public class FeatureTests
     }
 
     [Fact]
+    public async Task D463_tests_check_refuses_a_unit_test_named_for_a_place_it_doesnt_reach()
+    {
+        using var rig = new Rig();
+        ValueRig(rig);
+        var places = TicketBundle.Places(TicketBundle.LoadOrFail(rig.Root, Key));
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        // The graph with the new tests: the unit test calls the validator only, never the request builder or HttpUri.
+        const string unitTest = "Tests|M:Shop.Tests.HoldTests.Orders_over_100_wait";
+        var g = new CodeGraph { Commit = "c" };
+        var f = ValuePathTests.S3Fragment();
+        f.Nodes.Add(new Node(unitTest, NodeKind.Method, "HoldTests.Orders_over_100_wait", "Tests", UnitFile, 5, 9, IsTest: true));
+        f.Edges.Add(new Edge(unitTest, ValuePathTests.Validator, EdgeKind.Calls, Label.Certain));
+        g.Fragments["p"] = f;
+        JsonObject Output(bool claimHttpUri)
+        {
+            var o = FeatureTests.Output(UnitTest(), ItTest());
+            o["places"] = new JsonArray([.. places.Select(p => (JsonNode)((string)p["node"]! switch
+            {
+                ValuePathTests.Validator => new JsonObject { ["place"] = (string)p["id"]!, ["test"] = UnitName },
+                ValuePathTests.HttpUri when claimHttpUri => new JsonObject { ["place"] = (string)p["id"]!, ["test"] = UnitName },
+                _ => new JsonObject { ["place"] = (string)p["id"]!, ["notNeeded"] = "only passes the host along unchanged" },
+            }))]);
+            return o;
+        }
+        void Queue()
+        {
+            rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+            rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+            rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        }
+        async Task<RunStep> Check(JsonObject output)
+        {
+            File.WriteAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "output.json"), output.ToJsonString());
+            var claude = JsonNode.Parse("""{"type":"result","subtype":"success","num_turns":4,"rounds":4,"total_cost_usd":0.3}""");
+            return await AcceptanceTests.CheckAsync(rig.App.Repo, Key, claude, rig.Runner, TestContext.Current.CancellationToken, _ => Task.FromResult<CodeGraph?>(g));
+        }
+
+        // The unit test is named for HttpUri, which it never reaches: refused before approval, back to the writer.
+        Queue();
+        var retry = await Check(Output(claimHttpUri: true));
+        Assert.Equal("retry", retry.Status);
+        var id = (string)places.Single(p => (string)p["node"]! == ValuePathTests.HttpUri)["id"]!;
+        Assert.Contains(retry.Errors!, e => e.StartsWith($"the place {id} `HttpUri.ctor` by test 1 `{UnitName}`: the graph, rebuilt with your tests, shows that unit test never reaching it", StringComparison.Ordinal));
+        Assert.DoesNotContain(retry.Errors!, e => e.Contains("MediaSettingsValidator.ctor", StringComparison.Ordinal));   // it does reach the validator
+
+        // A graph that can't be built leaves the test unknown: never a refusal.
+        Queue();
+        File.WriteAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "output.json"), Output(claimHttpUri: true).ToJsonString());
+        var unknown = await AcceptanceTests.CheckAsync(rig.App.Repo, Key, JsonNode.Parse("""{"type":"result","subtype":"success","num_turns":4,"rounds":4,"total_cost_usd":0.3}"""),
+            rig.Runner, TestContext.Current.CancellationToken, _ => throw new InvalidOperationException("the build failed"));
+        Assert.True(unknown.Status == "recorded", string.Join("\n", unknown.Errors ?? []));
+        // And on a fresh writer run, named only for what it reaches: recorded.
+        rig.Prepare("again");
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        Queue();
+        var done = await Check(Output(claimHttpUri: false));
+        Assert.True(done.Status == "recorded", string.Join("\n", done.Errors ?? []));
+    }
+
+    [Fact]
     public void D458_a_place_answered_wrong_is_refused()
     {
         JsonObject P(string id, string name) => new() { ["id"] = id, ["node"] = "n" + id, ["name"] = name, ["how"] = "reads it", ["leaves"] = new JsonArray() };

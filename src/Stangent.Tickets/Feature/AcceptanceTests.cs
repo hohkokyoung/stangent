@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Stangent.Core;
 using Stangent.Core.State;
+using Stangent.Graph;
 using Stangent.Spec.Pages;
 using Stangent.Tickets.Proof;
 
@@ -180,7 +181,10 @@ public static partial class AcceptanceTests
     /// words. That line and the message's words are recorded from the run (D451). One retry with the errors; then the
     /// step is recorded as failed.
     /// </summary>
-    public static async Task<RunStep> CheckAsync(StangentRepo repo, string key, JsonNode? claudeResult, ICommandRunner runner, CancellationToken ct = default)
+    /// <param name="graphWithTests">D463 (2): the graph rebuilt with the new tests, for the reach check before approval;
+    /// null skips it (it runs again at <c>feature slices</c>).</param>
+    public static async Task<RunStep> CheckAsync(StangentRepo repo, string key, JsonNode? claudeResult, ICommandRunner runner, CancellationToken ct = default,
+        Func<CancellationToken, Task<CodeGraph?>>? graphWithTests = null)
     {
         var paths = new TicketPaths(repo.Root, key);
         var state = AiStep.State(paths, Step);
@@ -234,6 +238,10 @@ public static partial class AcceptanceTests
                 errors.AddRange(problems);
                 found.Add((assertion, shows));
             }
+            // D463 (2): a unit test named for a value-path place must reach it in the graph rebuilt with the tests, as
+            // `feature slices` checks it (D458 (3)), but here, where the writer's retry can still fix it.
+            if (errors.Count == 0 && graphWithTests is not null)
+                errors.AddRange(await ReachProblems(state, output!, tests, graphWithTests, ct));
         }
 
         if (errors.Count > 0)
@@ -359,6 +367,25 @@ public static partial class AcceptanceTests
             result.Add(o);
         }
         return result;
+    }
+
+    /// <summary>D463 (2): the places a unit test is named for but doesn't reach in the graph that holds the tests.</summary>
+    static async Task<List<string>> ReachProblems(JsonObject state, JsonObject output, List<JsonObject> tests, Func<CancellationToken, Task<CodeGraph?>> graphWithTests, CancellationToken ct)
+    {
+        var places = Answered(state["places"] as JsonArray, output["places"] as JsonArray, tests);
+        if (!places.OfType<JsonObject>().Any(p => (int?)p["test"] is int n && n >= 1 && (string?)tests[n - 1]["level"] == Unit)) return [];
+        CodeGraph? graph = null;
+        try { graph = await graphWithTests(ct); } catch (Exception e) when (e is not OperationCanceledException) { }
+        var record = new JsonObject
+        {
+            ["tests"] = new JsonArray([.. tests.Select((t, i) => (JsonNode)new JsonObject
+            {
+                ["n"] = i + 1, ["level"] = (string)t["level"]!, ["testFile"] = TestTarget.Normalize((string)t["testFile"]!), ["testName"] = (string)t["testName"]!,
+            })]),
+            ["places"] = places,
+        };
+        var (_, refused) = FeatureSlices.PlaceReach(graph, record);
+        return [.. refused.Select(r => $"the place {r}: the graph, rebuilt with your tests, shows that unit test never reaching it (it follows a unit test's calls into the code); test the place itself, or answer `notNeeded` with why it doesn't matter to this ticket (D458, D463)")];
     }
 
     /// <summary>Each place's answer in words, by place id, for the developer and the fixer (D458 (3)).</summary>

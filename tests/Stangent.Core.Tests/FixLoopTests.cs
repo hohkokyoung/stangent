@@ -1671,6 +1671,73 @@ public class FixLoopTests
     }
 
     [Fact]
+    public async Task D463_edits_that_fail_a_recheck_go_to_the_looks_retry_first_and_a_good_retry_keeps_them()
+    {
+        using var rig = new Rig();
+        ValuePathIn(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        Assert.Equal("look", (string)rig.Check(Rig.Plan())["status"]!);
+        var fixedPlan = File.ReadAllText(rig.Paths.Output);
+        JsonObject Answer()
+        {
+            var a = LookAnswer(NotSame("V1", "public const decimal ApprovalLimit = 100;"),
+                new JsonObject { ["place"] = "V3", ["answer"] = "fixed", ["why"] = "the receipt reads the same flag, worded the same way" });
+            a["changes"] = new JsonArray(Rig.Change(Service, "Receipts.For"));
+            return a;
+        }
+        rig.Edit(Service, s => s.Replace("\"waiting for approval\"", "\"waiting for someone's approval\""));
+
+        // First try: its edit breaks the build. Not put back yet: the look's one retry, with the failure.
+        rig.Runner.BuildFails = "Shop.Core/OrderService.cs(20,5): error CS1002: ; expected";
+        var retry = await Look(rig, Answer());
+        Assert.Equal("look-retry", (string)retry["status"]!);
+        Assert.Contains("- **build**: your edits failed it", File.ReadAllText(Path.Combine(rig.Root, (string)retry["next"]!["input"]!)));
+        Assert.Contains("someone's", File.ReadAllText(Path.Combine(rig.Wt, Service)));   // the edit stays for the retry
+        Assert.Equal(fixedPlan, File.ReadAllText(rig.Paths.Output));                        // the fix's plan as it was
+        Assert.Contains("list every file you've edited on this look, on either try, in `changes` again", File.ReadAllText(Path.Combine(rig.Root, (string)retry["next"]!["input"]!)));
+        Assert.Equal(2, (int)rig.State["look"]!["attempt"]!);
+
+        // The retry builds: the edit is kept, every check passed again, and it's committed with the fix.
+        rig.Runner.BuildFails = null;
+        rig.Runner.Tests.Enqueue(Rig.Pass());
+        var done = await Look(rig, Answer());
+        Assert.Equal("fixed", (string)done["stop"]!["reason"]!);
+        var look = rig.State["checks"]!.AsArray().OfType<JsonObject>().Single(c => (string)c["name"]! == "second-look");
+        Assert.Equal("passed", (string)look["result"]!);
+        Assert.Contains("passed every check again", (string)look["summary"]!);
+        Assert.Contains("someone's", rig.WtGit("show", "HEAD:" + Service));
+        Assert.False((bool)rig.State["lookRuns"]![0]!["reverted"]!);
+    }
+
+    [Fact]
+    public async Task D463_a_recheck_that_fails_again_on_the_retry_puts_the_edits_back()
+    {
+        using var rig = new Rig();
+        ValuePathIn(rig);
+        rig.Start();
+        rig.Prepare();
+        rig.Fix();
+        Assert.Equal("look", (string)rig.Check(Rig.Plan())["status"]!);
+        var fixedByFix = File.ReadAllText(Path.Combine(rig.Wt, Service));
+        JsonObject Answer()
+        {
+            var a = LookAnswer(NotSame("V1", "public const decimal ApprovalLimit = 100;"),
+                new JsonObject { ["place"] = "V3", ["answer"] = "fixed", ["why"] = "the receipt reads the same flag, worded the same way" });
+            a["changes"] = new JsonArray(Rig.Change(Service, "Receipts.For"));
+            return a;
+        }
+        rig.Edit(Service, s => s.Replace("\"waiting for approval\"", "\"waiting for someone's approval\""));
+        rig.Runner.BuildFails = "Shop.Core/OrderService.cs(20,5): error CS1002: ; expected";
+        Assert.Equal("look-retry", (string)(await Look(rig, Answer()))["status"]!);
+        var done = await Look(rig, Answer());   // still breaks the build
+        Assert.Equal("fixed", (string)done["stop"]!["reason"]!);
+        Assert.Equal(fixedByFix, File.ReadAllText(Path.Combine(rig.Wt, Service)));
+        Assert.True((bool)rig.State["lookRuns"]![0]!["reverted"]!);
+    }
+
+    [Fact]
     public void D461_the_look_skips_what_it_cant_ask_and_a_quoted_line_must_be_real_code()
     {
         var places = new List<JsonObject>

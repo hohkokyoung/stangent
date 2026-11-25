@@ -37,7 +37,8 @@ static class FeatureCommands
             var file = pr.GetValue(usageOption);
             var usage = SpecCommands.ReadUsage(ctx, file);
             var k = pr.GetValue(key)!;
-            var step = TicketCommands.Async(() => AcceptanceTests.CheckAsync(ctx.Repo, k, file is null ? null : Cli.ReadJson(file), new ShellRunner()));
+            var step = TicketCommands.Async(() => AcceptanceTests.CheckAsync(ctx.Repo, k, file is null ? null : Cli.ReadJson(file), new ShellRunner(),
+                CancellationToken.None, ct => GraphWithTests(ctx.Repo, ct)));
             // A retry runs under what's left of the cap: the limits go with the step before Finish turns a retry into an error.
             var json = step.ToJson(k);
             if (step.Agent is not null) json["next"]!["limits"] = AcceptanceTests.DriverLimits(ctx.Repo, k);
@@ -62,13 +63,17 @@ static class FeatureCommands
         slices.SetAction(pr => Cli.Run(pr, "feature slices", ctx => TicketCommands.Async(async () =>
         {
             // The graph with the new tests in it, so the waves can tell which slices touch disjoint code.
-            CodeGraph? graph;
-            try { graph = (await GraphBuilder.BuildAsync(ctx.Repo, new BuildOptions(Restore: false, Full: false, Log: TextWriter.Null), CancellationToken.None)).Graph; }
-            catch (Exception e) when (e is not OperationCanceledException) { graph = GraphStore.Load(GraphStore.PathFor(ctx.Repo)); }
-            return (JsonNode)FeatureSlices.Build(ctx.Repo, pr.GetValue(key)!, graph);
+            return (JsonNode)FeatureSlices.Build(ctx.Repo, pr.GetValue(key)!, await GraphWithTests(ctx.Repo, CancellationToken.None));
         })));
         feature.Subcommands.Add(slices);
 
         FeatureFsdCommands.Add(feature, key);
+    }
+
+    /// <summary>The graph rebuilt with the new tests in it (incrementally), or the stored one when the build fails.</summary>
+    static async Task<CodeGraph?> GraphWithTests(StangentRepo repo, CancellationToken ct)
+    {
+        try { return (await GraphBuilder.BuildAsync(repo, new BuildOptions(Restore: false, Full: false, Log: TextWriter.Null), ct)).Graph; }
+        catch (Exception e) when (e is not OperationCanceledException) { return GraphStore.Load(GraphStore.PathFor(repo)); }
     }
 }
