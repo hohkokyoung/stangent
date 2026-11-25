@@ -44,6 +44,18 @@
         }
       }
     },
+    "places": {
+      "description": "D458 (3), tests-written only: one answer for every place under \"Where the value goes\" in your input (V1, V2, …): the test of yours that shows what the ticket's change does there, or in one line why that place doesn't matter to this ticket. Code refuses a place left out, answered twice, or naming a test you don't list.",
+      "type": "array", "maxItems": 40,
+      "items": {
+        "type": "object", "required": ["place"], "additionalProperties": false,
+        "properties": {
+          "place": { "description": "The place's id, as the input lists it.", "type": "string", "pattern": "^V[0-9]+$" },
+          "test": { "description": "The testName of one of your tests that shows the change at this place.", "type": "string", "minLength": 1 },
+          "notNeeded": { "description": "Instead of a test: one line on why this place doesn't matter to this ticket, e.g. \"only checks the host isn't empty, which IPv6 doesn't change\".", "type": "string", "minLength": 10, "maxLength": 300 }
+        }
+      }
+    },
     "notes": { "type": "string", "maxLength": 2000 }
   }
 }

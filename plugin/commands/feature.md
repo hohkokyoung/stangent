@@ -28,10 +28,16 @@ or edit the tests or the code yourself, never approve for the developer, never p
 2. **The approval, in this chat.** Show `stangent feature show <KEY> --format md` one test at a time: the criterion it
    shows, its level and why, the file and assertion, and how it fails today. Ask: keep it, or what should change?
    Point out a level that looks higher than needed (a browser test for a rule), a criterion with no test, and a
-   criterion's one test with its reason (D454: each criterion gets its example and a close variation, or a reason). When every
+   criterion's one test with its reason (D454: each criterion gets its example and a close variation, or a reason).
+   **Then where the value goes (D458):** show the "Where the value goes" list, each place the graph says the ticket's
+   value may reach with the writer's answer (the test that shows it, or why it doesn't matter). Ask whether any place the
+   feature must change is waved off as not needed (example: the host's validator has a test, but the code that builds
+   the URL from the host is "not needed"). Such a place is a change request: back to step 1. When every
    test is kept, ask once more, plainly, "approve these N tests? They're frozen from here", and only on their yes run
    `stangent feature approve <KEY>`. Any change requested: back to step 1 with their words as the hint.
-3. **The slices.** Run `stangent feature slices <KEY>` and show the slices in order (level, criterion, tests).
+3. **The slices.** Run `stangent feature slices <KEY>` and show the slices in order (level, criterion, tests). If it
+   refuses with `place_not_reached` (a unit test named for a place doesn't reach it in the graph, D458), show which, and
+   go back to step 1 with the developer's words.
 4. **The build.** Say the cost first: each slice gets the ticket's cap (30 turns and $1 a call, one retry, $3 a slice,
    the standards reviewer's calls of at most $0.30 included when the repo has committed rule files),
    then run:

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Stangent.Graph;
+using Stangent.Graph.Impact;
 using Stangent.Spec.Pages;
 using Stangent.Tickets;
 using Stangent.Tickets.Fix;
@@ -446,6 +447,28 @@ public class FixLoopTests
         Assert.Contains($"- `{Service}`", input);
         Assert.DoesNotContain("# The ticket bundle", input);
         Assert.DoesNotContain("the finder thinks Place", input);   // no reasons, only the list
+    }
+
+    [Fact]
+    public void D458_by_default_the_fixer_gets_where_the_value_goes_and_with_the_ticket_alone_it_doesnt()
+    {
+        var path = new ValuePath(ValuePathTests.S3Graph());
+        var valuePath = ValuePath.ToJson(path.Walk([path.Find(ValuePathTests.Host)!]), [], []);
+        foreach (var (context, expected) in new[] { ("files", true), ("ticket", false), ("bundle", true) })
+        {
+            using var rig = new Rig();
+            var file = Path.Combine(rig.Root, ".stangent", "tickets", Key, "bundle.json");
+            var bundle = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+            bundle["valuePath"] = valuePath.DeepClone();
+            File.WriteAllText(file, bundle.ToJsonString());
+            rig.Start();
+            rig.Prepare(context);
+            var input = File.ReadAllText(rig.Paths.Input);
+            Assert.Equal(expected, input.Contains("Where the value goes (D458)", StringComparison.Ordinal));
+            Assert.Equal(expected, input.Contains("`HttpUri.ctor`", StringComparison.Ordinal));
+            if (context == "files") Assert.Contains("\n# Where the value goes (D458)", input);   // a top-level part of the input
+            Assert.Contains("**Follow the value (D458).** When your input has \"Where the value goes\"", input);
+        }
     }
 
     [Fact]

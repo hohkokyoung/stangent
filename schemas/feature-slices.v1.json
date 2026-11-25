@@ -85,6 +85,39 @@
     "testsHash": {
       "description": "A hash of the approved tests the slices were built from (number, file, name, file hash): `fix start --feature` refuses slices of other tests.",
       "type": "string"
+    },
+    "places": {
+      "description": "D458 (3), in place: each place of the value path an approved test answers, with whether the graph rebuilt with the tests shows that test reaching it. reaches: the walk from the test (calls, uses, routes …) gets there; not-shown: it doesn't (refused for a unit test, whose calls the graph follows; recorded for an integration or browser test, which reaches the code over HTTP or the screen); unknown: the test isn't in the graph.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "test",
+          "reach"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "test": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reach": {
+            "enum": [
+              "reaches",
+              "not-shown",
+              "unknown"
+            ]
+          }
+        }
+      }
     }
   }
 }

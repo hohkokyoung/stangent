@@ -77,6 +77,8 @@ public static class TicketBundle
                 .OfType<Node>().Where(n => n.File is not null && n.Line > 0 && n.EndLine >= n.Line).Select(n => new TruthList.Span(n.File!, n.Line, n.EndLine)))
             .Distinct().ToList();
         var truth = TruthList.Build(repo, truthFiles, truthSpans);
+        // D458 (1): where the data the starting points hold goes, by the graph's lines. Small and never cut.
+        var valuePath = ValuePathOf(repo, ctx, list);
 
         // Whether the finder's answer is stale is judged now, against the code the bundle is built on (D101).
         var codeNow = points["ai"]?["commit"] is null ? "" : TicketPoints.CodeState(repo.Root);
@@ -132,6 +134,7 @@ public static class TicketBundle
                 ["sections"] = Sections(repo, ctx, included.Select(d => d.Id).ToHashSet(StringComparer.Ordinal)),
                 ["truth"] = truth.DeepClone(),
                 ["impact"] = shownImpact.DeepClone(),
+                ["valuePath"] = valuePath.DeepClone(),
                 // A cut page point keeps its citations (it is a starting point); a cut page that only explains a file
                 // takes its citations with it: the file it explains is a pointer of its own.
                 ["pointers"] = Pointers(ctx, included.Concat(written.Where(d => cut.Contains(d.Id) && pagePoints.Contains(d.Id))).ToList(), list, shownImpact),
@@ -198,6 +201,55 @@ public static class TicketBundle
         Quotes.WriteAtomic(paths.BundleMarkdown, Markdown(result));
         return result;
     }
+
+    /// <summary>
+    /// D458 (1): the data the starting points hold, and where it goes (<see cref="ValuePath"/>). A found file's quoted line:
+    /// the smallest point holding it; data when it's a property, field or setting, else the data it reads that the line names
+    /// (<c>RuleFor(c => c.Host)</c> names <c>Host</c>, not the <c>ApiKey</c> the same method also reads), or all it reads when
+    /// the line names none. A file added by hand: every property, field and setting declared in it. A symbol point: itself
+    /// when it's data, the data a method reads, a type's own. Page points aren't walked: a page cites too much code to say
+    /// which value the ticket is about; they're named under <c>notWalked</c>.
+    /// </summary>
+    public static JsonObject ValuePathOf(StangentRepo repo, TicketContext ctx, IReadOnlyList<StartingPoint> points)
+    {
+        var path = new ValuePath(ctx.Graph);
+        var data = new List<Node>();
+        var from = new JsonArray();
+        var notWalked = new List<string>();
+        void Add(StartingPoint p, IEnumerable<Node> held)
+        {
+            var list = held.Where(n => !n.IsTest).DistinctBy(n => n.Id).OrderBy(n => n.Id, StringComparer.Ordinal).ToList();
+            if (list.Count == 0) return;
+            data.AddRange(list);
+            from.Add(new JsonObject { ["point"] = p.Id, ["kind"] = p.Kind, ["data"] = new JsonArray([.. list.Select(n => (JsonNode)n.Id)]) });
+        }
+        foreach (var p in points)
+        {
+            if (p.Kind == StartingPoint.File && p.Line is { } line)
+            {
+                var held = TruthList.SpansOfLine(repo.Root, p.Id, line, ctx.Analyzer.InFile)
+                    .SelectMany(s => ctx.Analyzer.InFile(p.Id).Where(n => n.Line == s.Line && n.EndLine == s.EndLine && n.Kind is not NodeKind.Type and not NodeKind.File and not NodeKind.Project))
+                    .SelectMany(IEnumerable<Node> (n) =>
+                    {
+                        if (ValuePath.DataKinds.Contains(n.Kind)) return [n];
+                        var used = path.DataOf(n);
+                        var named = used.Where(d => ValuePath.Names(line, d)).ToList();
+                        return named.Count > 0 ? named : used;
+                    });
+                Add(p, held);
+            }
+            else if (p.Kind == StartingPoint.File)
+                Add(p, ctx.Analyzer.InFile(p.Id).Where(n => ValuePath.DataKinds.Contains(n.Kind)));
+            else if (p.Kind == StartingPoint.Symbol && ctx.Analyzer.Find(p.Id) is { } node)
+                Add(p, path.DataOf(node));
+            else if (p.Kind == StartingPoint.Page)
+                notWalked.Add($"the page point `{p.Title}` (a page cites too much code to tell which value the ticket is about)");
+        }
+        return ValuePath.ToJson(path.Walk([.. data.DistinctBy(n => n.Id)]), from.OfType<JsonObject>().Select(f => (JsonObject)f.DeepClone()), notWalked);
+    }
+
+    /// <summary>The places of a bundle's value path, by id, or none (a bundle from before D458 has no <c>valuePath</c>).</summary>
+    public static List<JsonObject> Places(JsonObject bundle) => [.. (bundle["valuePath"]?["places"] as JsonArray ?? []).OfType<JsonObject>()];
 
     /// <summary>The size the cap is measured on: the bundle as compact JSON, with its own size field at zero.</summary>
     static int Size(JsonObject bundle)
@@ -377,7 +429,8 @@ public static class TicketBundle
 
     /// <param name="forProof">For the reproducer's input (D107): leaves out the finder's reasons. They are a guess at the
     /// cause from reading the code, nothing has run yet, and the test should check what the ticket reports, not that guess.</param>
-    public static string Markdown(JsonObject b, bool forProof = false)
+    /// <param name="valueAnswers">D458 (3): the acceptance tests' answer for each place of the value path, by place id, for a feature's fixer.</param>
+    public static string Markdown(JsonObject b, bool forProof = false, IReadOnlyDictionary<string, string>? valueAnswers = null)
     {
         var t = b["ticket"]!;
         var md = new StringBuilder($"# {b["key"]}: {t["summary"]}\n\n");
@@ -453,6 +506,8 @@ public static class TicketBundle
 
         md.Append("## Impact\n\n");
         md.Append(b["impact"]!["groups"]!.AsArray().Count == 0 ? "No symbols to start from.\n\n" : ImpactAnalyzer.Markdown(b["impact"]!.AsObject()) + "\n");
+
+        ValuePath.Markdown(md, b["valuePath"] as JsonObject, valueAnswers);
 
         var files = t["attachments"]!.AsArray();
         if (files.Count > 0)

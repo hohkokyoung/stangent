@@ -225,6 +225,26 @@ var show = new Command("show", "A point and the lines in and out of it.") { idAr
 show.SetAction(pr => Cli.Run(pr, "graph show", ctx => Cli.Show(ctx, pr.GetValue(idArg)!)));
 graph.Subcommands.Add(show);
 
+var valueArg = new Argument<string>("symbol") { Description = "A property, field or setting (or a method or type: the data it reads or holds), as a graph id or a name like MediaBrowserSettings.Host." };
+var valueMaxOption = new Option<int>("--max-places") { Description = "List at most this many places (the bundle lists 15).", DefaultValueFactory = _ => 200 };
+var value = new Command("value", "Where a value goes (D458): what reads it, what those readers call with it, up to 5 steps, stopping where it leaves the app; every place 🟡.") { valueArg, valueMaxOption, formatOption };
+value.SetAction(pr => Cli.Run(pr, "graph value", ctx =>
+{
+    var g = Cli.LoadGraph(ctx);
+    var symbol = pr.GetValue(valueArg)!;
+    var matches = new ImpactAnalyzer(g).Resolve(symbol);
+    if (matches.Count == 0) throw new StangentException("not_found", $"Nothing in the graph matches '{symbol}'.", ExitCodes.NotFound);
+    var path = new ValuePath(g);
+    var data = matches.SelectMany(path.DataOf).DistinctBy(n => n.Id).ToList();
+    var answer = path.Walk(data, maxPlaces: Math.Max(1, pr.GetValue(valueMaxOption)));
+    ctx.Span.Attributes["stangent.artifact.count"] = answer.Places.Count;
+    var json = ValuePath.ToJson(answer, matches.Select(m => new JsonObject { ["node"] = m.Id, ["name"] = m.Name, ["data"] = new JsonArray([.. path.DataOf(m).Select(d => (JsonNode)d.Id)]) }),
+        data.Count == 0 ? [$"`{symbol}` holds no property, field or setting the graph can follow"] : []);
+    json["symbol"] = symbol;
+    return json;
+}, pr.GetValue(formatOption) == "md" ? r => { var sb = new System.Text.StringBuilder($"# Where `{r!["symbol"]}` goes\n\n"); ValuePath.Markdown(sb, r!.AsObject()); return sb.ToString(); } : null));
+graph.Subcommands.Add(value);
+
 var whereArg = new Argument<string>("symbol") { Description = "A graph id, or a name like OrderProcessingService.PlaceOrderAsync." };
 var where = new Command("where", "A symbol's file and lines at the commit the graph was built from, ready to cite.") { whereArg };
 where.SetAction(pr => Cli.Run(pr, "graph where", ctx =>

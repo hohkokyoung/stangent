@@ -961,3 +961,81 @@ AI calls, the fixers $0.80. Each sealed checkout was first put back to its seale
 
 **Not shown yet:** whether D454 makes S3's and S5's tests pin the feature (neither reached the fixer). A re-run of the
 five lost features (S3, S5, S6, S7, S10) on the fixes is about $2, asked first. **Cost:** $3.41.
+
+## D458 · Where a value goes: the graph follows the ticket's data forward, and the agents answer every place
+
+**Date:** 2026-11-25. **Who:** the owner ("i want a long term proper fix", then "okay" to layers 1–3 now; precise value
+tracking only on a measured need). **Why:** D457's S3 (Sonarr, IPv6): the ticket said the host field refuses an IPv6
+address; Stangent fixed only that validator, while the developers also fixed building the URL from the host
+(`HttpUri`). The graph held the trail (`Host` → read by `Address` → read by `MediaBrowserProxy`, which builds the request
+through `HttpUri`), and the bundle even showed "❓ `MediaBrowserProxy.cs:59`: outside HTTP POST through IHttpClient: URL
+built at runtime", but the writer opened two files and the fixer never got the impact list. The same "missed the second
+place" as D359's and D435's bug fixes, so it should help bugs too.
+
+1. **The value path, by code:** from the data the ticket's starting points hold (a property, field or setting, such as
+   `MediaBrowserSettings.Host`), forward: what reads it, what those readers call with it, a few steps on, up to a cap;
+   stopping where it leaves the app (an outside HTTP call, a table write or read, a line the graph couldn't follow), each
+   listed as "leaves the app here". Built from the graph's existing lines (`uses`, `calls`), each place 🟡 ("may carry
+   the value"), since the graph records calls, not which argument carries what.
+2. **In the agents' input:** the bundle gains a "Where the value goes" section; the feature test writer gets it, and the
+   fixer gets it by default, `--context files` included.
+3. **Every place answered:** the test writer says for each place either which of its tests shows it, or in one line why
+   that place doesn't matter; code refuses an unanswered place, and where the graph holds the tests (`feature slices`
+   rebuilds it), checks the named test reaches the place. The developer sees the list and the answers at approval
+   (`feature show`, `/stangent:feature`).
+4. **Later, only on a measured need (D343):** real value tracking (which argument carries the value) in the C#,
+   TypeScript and Python extractors, as a `code-graph` version. Layers 1–3 stay; only the list sharpens. Not now.
+
+**Contracts:** `ticket-bundle` v3 widened in place (as D414's `onDemand` was), `test-writer-output` v1 extended in place
+(phase 4 in progress, D20); readers of the bundle marked `needs review` in `roadmap.md`. **Cost:** built free (D459);
+the measurement (S3 again, and the D345 bugs whose fixes missed a second place) is paid, asked first.
+
+## D459 · D458 (1)–(3) built: the calls the build made
+
+**Date:** 2026-11-25. **Who:** my calls while building D458, free, with fakes, not committed; each stated for the owner
+to overrule. Checked first, read-only, on S3's own graph (the sealed checkout's `graph.sqlite` copied to a scratch
+folder; no key, no log opened): `stangent graph value MediaBrowserSettings.Host` lists 16 places, among them
+`HttpUri.ctor` (V13, from `Host` → `Address` → `BuildRequest` → `HttpRequestBuilder.ctor`) and
+`MediaBrowserProxy.ProcessRequest` (V16, "❓ outside HTTP POST through IHttpClient"), the two places S3's run missed.
+
+1. **The walk** (`ValuePath`, `src/Stangent.Graph/Impact/ValuePath.cs`). From data: its readers by `uses` (a reader that
+   is itself data, such as `Address => $"{Host}:{Port}"`, is followed as data), `reads-config`, `binds`, a screen's
+   `maps-field`. From a method: its `calls` to callees taking an argument (a C# id with no parameter list, such as
+   `HttpRequestBuilder.Build`, can't take the value as one, so it's counted and left out; TypeScript and Python ids list
+   no parameters, so they're always followed), through `dispatches-to` to at most 3 implementations (more: listed, not
+   followed), `queues`, and the handlers of an event it publishes. **One hop up:** a method that read the data itself
+   also gives its callers ("gets what it returns"): without it S3's outside call is never reached, since `BuildRequest`
+   returns the request and its caller `Notify` sends it. Never test code. Library calls are counted, not walked.
+2. **Caps:** 5 steps, 15 places, nearest first. **Where the value leaves the app is always listed** (up to 10 more past
+   the cap): on S3 the outside call was place 17 of 18 before the next rule, and it's the place a second change most often
+   hides. **A helper called from more than 50 places** (`StringExtensions.IsNotNullOrWhiteSpace`, 180 callers;
+   `Json.ToJson`, 89) is listed but not walked on; `HttpRequestBuilder.ctor` (46) and `HttpUri.ctor` (19) still are.
+   Leaves the app: any ❓ blind spot on the method, `calls-http`, `writes`, `reads`, `sends`, or a column a property is
+   mapped to. The walk stops at such a method (D458 (1)'s words); **a property stored in a column is listed as leaving and
+   its readers are still followed**, since the app goes on reading it (the fresh check found the first build stopped there,
+   which would have hidden every reader of a saved entity field). The rest past the cap is counted, and `stangent graph value
+   <symbol>` (new, read-only, 200 places by default) lists it all, so nothing is dropped silently (D111).
+3. **The starting data:** a found file's quoted line → the smallest point holding it; data when it's a property, field or
+   setting, else the data it reads **that the line names** (`RuleFor(c => c.Host).ValidHost();` gives `Host`, not the
+   `ApiKey` the same constructor reads), or all it reads when the line names none. A file added by hand: every
+   property, field and setting declared in it. A symbol point: itself, a method's data, a type's own. **Page points
+   aren't walked** (a page cites too much code to say which value the ticket is about), named under `notWalked`.
+4. **The bundle:** `valuePath` (ticket-bundle v3, optional so older bundles still read; missing reads as none), never cut
+   by the size cap (at most 25 places); `bundle.md` prints it after the impact answer. The bug reproducer's input gets it
+   too, as part of the bundle's Markdown; it's code-made, not the finder's guess, so `forProof` doesn't hide it.
+5. **The fixer:** `--context files` (the default) and `bundle` get the section; **`ticket` doesn't**, since it's the bare
+   side D345 measured against. On a feature each place carries the approved test's answer and the slices' reach.
+6. **The answers** (`test-writer-output` v1, `places`): each place by its id, with `test` (the testName of one of the
+   writer's tests) or `notNeeded` (one line, 10–300 characters). Code refuses, before any test runs: a place left out,
+   an unknown id, a place answered twice, both or neither, a test the writer doesn't list, a `notNeeded` under 10 characters once trimmed. The places the writer was
+   shown are kept with the step, so a bundle rebuilt in between doesn't change what's checked. The record
+   (`acceptance-tests` v1, `places`, in place) keeps each with its answer, the test by number; `feature show` prints them.
+7. **The reach check at `feature slices`** (D458 (3)): the graph rebuilt with the tests, a walk forward from the named
+   test. **Refused only for a unit test** that doesn't reach its place (`place_not_reached`, back to `feature tests
+   --hint`): the graph follows a unit test's calls into the code. An integration or browser test reaches the code over
+   HTTP or through the screen, which a test's lines don't follow, so its "not shown" is recorded, never refused (a
+   refusal there would block nearly every integration test). A test the graph doesn't hold is `unknown`. Recorded in
+   `slices.json` (`feature-slices` v1, `places`, in place). Not at `tests-check`: that would need a graph rebuild in the
+   check, and D458 (3) put it where the graph already holds the tests.
+
+**Not shown yet:** whether the writer and fixer act on the list (the measurement, paid, asked first). **Cost:** free.

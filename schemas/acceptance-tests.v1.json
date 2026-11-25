@@ -79,6 +79,26 @@
         "properties": { "questions": { "type": "array" }, "answers": { "type": "string" } }
       }
     },
+    "places": {
+      "description": "D458 (3), in place: every place of the bundle's value path (where the value the ticket starts from goes) with the writer's answer, checked by code: the number of the test that shows it, or one line on why it doesn't matter. The developer reads them before approving.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "node", "name", "how", "leaves"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^V[0-9]+$" },
+          "node": { "type": "string" },
+          "name": { "type": "string" },
+          "file": { "type": ["string", "null"] },
+          "line": { "type": "integer" },
+          "how": { "type": "string" },
+          "leaves": { "type": "array", "items": { "type": "string" } },
+          "test": { "description": "The n of the test that shows the change here.", "type": "integer", "minimum": 1 },
+          "notNeeded": { "description": "Why this place doesn't matter to the ticket, in the writer's words.", "type": "string" }
+        }
+      }
+    },
     "tests": {
       "description": "At least one when written or approved (code refuses an empty list); none when questions (D453).",
       "type": "array",

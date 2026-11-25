@@ -89,6 +89,12 @@ public static partial class AcceptanceTests
             ["before"] = ExistingTests.Snapshot(repo.Root),   // D447 (a)
             // D453: the questions these answers are to, and earlier rounds, carried into a later round of questions.
             ["asked"] = asked?.DeepClone(), ["earlier"] = earlier?.DeepClone(),
+            // D458 (3): the value path's places the writer was shown, each to be answered.
+            ["places"] = new JsonArray([.. TicketBundle.Places(bundle).Select(p => (JsonNode)new JsonObject
+            {
+                ["id"] = (string)p["id"]!, ["node"] = (string)p["node"]!, ["name"] = (string)p["name"]!, ["file"] = (string?)p["file"],
+                ["line"] = (int?)p["line"] ?? 0, ["how"] = (string)p["how"]!, ["leaves"] = p["leaves"]!.DeepClone(),
+            })]),
         });
     }
 
@@ -192,6 +198,8 @@ public static partial class AcceptanceTests
         var tests = output?["tests"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         if (output is not null && tests.Count == 0) errors.Add("outcome is tests-written, but no test is listed");
         if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(pulled).Quotable, tests, targets));
+        // D458 (3): every place the value may go is answered, by a test of the writer's or a line on why it doesn't matter.
+        if (output is not null) errors.AddRange(PlaceAnswers(state["places"] as JsonArray, output["places"] as JsonArray, tests));
         // D447 (a): its own new tests only; never an existing test or file.
         if (output is not null) errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, [.. tests.Select(t => TestTarget.Normalize((string)t["testFile"]!))]));
 
@@ -253,6 +261,7 @@ public static partial class AcceptanceTests
             })]),
             ["baseline"] = baseline, ["usage"] = state["usage"]!.DeepClone(), ["inputs"] = (string)state["inputs"]!,
         };
+        if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests) is { Count: > 0 } answered) record["places"] = answered;
         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>().Where(t => t["oneCase"] is null)) t.Remove("oneCase");
         Save(repo, paths, record, "written", StateActor.Code("stangent feature check"), "the tests passed code's checks");
         AiStep.Finish(paths, Step, state, "done", "tests checked");
@@ -297,6 +306,70 @@ public static partial class AcceptanceTests
             if (!tests.Any(t => Same(c, (string)t["criterion"]!)))
                 errors.Add($"the ticket's acceptance criterion \"{(c.Length > 120 ? c[..117] + "…" : c)}\" has no test");
         return errors;
+    }
+
+    /// <summary>
+    /// D458 (3): each place of the value path the writer was shown is answered once, by the name of one of its tests (the test
+    /// that shows what the ticket's change does there) or by one line on why that place doesn't matter. A place left out, an
+    /// unknown place, a place answered twice, a test that isn't the writer's, or both or neither is refused.
+    /// </summary>
+    internal static List<string> PlaceAnswers(JsonArray? places, JsonArray? answers, List<JsonObject> tests)
+    {
+        var errors = new List<string>();
+        var list = places?.OfType<JsonObject>().ToList() ?? [];
+        var ids = list.Select(p => (string)p["id"]!).ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var given = answers?.OfType<JsonObject>().ToList() ?? [];
+        for (var i = 0; i < given.Count; i++)
+        {
+            var a = given[i];
+            var id = (string)a["place"]!;
+            var at = $"places[{i}] ({id})";
+            if (!ids.Contains(id)) { errors.Add($"{at}: there's no place {id} under \"Where the value goes\" in your input"); continue; }
+            if (!seen.Add(id)) { errors.Add($"{at}: answered twice; answer each place once"); continue; }
+            var test = (string?)a["test"];
+            var why = ((string?)a["notNeeded"])?.Trim();
+            if (test is null == why is null)
+                errors.Add($"{at}: give either `test` (the test of yours that shows it) or `notNeeded` (one line on why it doesn't matter), not {(test is null ? "neither" : "both")}");
+            else if (test is not null && tests.Count(t => (string)t["testName"]! == test) is var n and not 1)
+                errors.Add(n == 0 ? $"{at}: `{test}` isn't one of the tests you list" : $"{at}: `{test}` names {n} of your tests (in different files); give each its own name");
+            else if (why is not null && why.Contains('\n'))
+                errors.Add($"{at}: `notNeeded` is one line");
+            else if (why is not null && why.Length < 10)
+                errors.Add($"{at}: `notNeeded` says in a line why the place doesn't matter (at least 10 characters)");
+        }
+        foreach (var p in list.Where(p => !seen.Contains((string)p["id"]!)))
+            errors.Add($"the place {p["id"]} `{p["name"]}` ({p["how"]}{(p["leaves"] is JsonArray { Count: > 0 } l ? $"; leaves the app: {l[0]}" : "")}) isn't answered: name the test of yours that shows what the ticket's change does there, or say in `notNeeded`, in one line, why that place doesn't matter to this ticket (D458)");
+        return errors;
+    }
+
+    /// <summary>The record's <c>places</c> (D458 (3)): each place with its answer, the test by its number.</summary>
+    static JsonArray Answered(JsonArray? places, JsonArray? answers, List<JsonObject> tests)
+    {
+        var byId = (answers?.OfType<JsonObject>() ?? []).GroupBy(a => (string)a["place"]!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var result = new JsonArray();
+        foreach (var p in places?.OfType<JsonObject>() ?? [])
+        {
+            var o = (JsonObject)p.DeepClone();
+            if (byId.TryGetValue((string)p["id"]!, out var a))
+            {
+                if ((string?)a["test"] is { } name) o["test"] = tests.FindIndex(t => (string)t["testName"]! == name) + 1;
+                else o["notNeeded"] = ((string?)a["notNeeded"])?.Trim();
+            }
+            result.Add(o);
+        }
+        return result;
+    }
+
+    /// <summary>Each place's answer in words, by place id, for the developer and the fixer (D458 (3)).</summary>
+    public static Dictionary<string, string> PlaceWords(JsonObject record)
+    {
+        var tests = record["tests"]!.AsArray().OfType<JsonObject>().ToDictionary(t => (int)t["n"]!);
+        var words = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var p in (record["places"] as JsonArray ?? []).OfType<JsonObject>())
+            words[(string)p["id"]!] = (int?)p["test"] is { } n && tests.TryGetValue(n, out var t) ? $"test {n} `{t["testName"]}`"
+                : (string?)p["notNeeded"] is { } why ? $"not needed: {why}" : "_not answered_";
+        return words;
     }
 
     /// <summary>Lines of an integration test file that mock or fake (D426 (2)): Moq, Sonarr's AutoMoq <c>Mocker</c>, NSubstitute,
@@ -462,6 +535,16 @@ public static partial class AcceptanceTests
             return sb.ToString();
         }
         if (record["missing"] is JsonArray { Count: > 0 } missing) sb.Append($"No {string.Join(" or ", missing.Select(m => (string)m!))} level here for this code.\n\n");
+        if (record["places"] is JsonArray { Count: > 0 } places)
+        {
+            // D458 (3): where the value the ticket starts from may go, and how the tests answer each place.
+            sb.Append("## Where the value goes (D458)\n\nThe places the graph says the value may reach (🟡: it records calls, not which argument carries what), each answered by the test writer. Check that the places this feature must change have a test.\n\n");
+            var words = PlaceWords(record);
+            foreach (var p in places.OfType<JsonObject>())
+                sb.Append($"- **{p["id"]}** `{p["name"]}`{(p["file"] is null ? "" : $" (`{p["file"]}:{p["line"]}`)")}: {p["how"]}"
+                    + $"{(p["leaves"] is JsonArray { Count: > 0 } l ? $"; leaves the app here: {string.Join("; ", l.Select(x => (string)x!))}" : "")}. **Answer:** {words[(string)p["id"]!]}\n");
+            sb.Append('\n');
+        }
         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>())
         {
             sb.Append($"## {t["n"]}. {t["level"]}: `{t["testName"]}`\n\n");

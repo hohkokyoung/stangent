@@ -73,6 +73,7 @@ plugin/scripts/spec-run.sh --jobs 4 --max-cost 5 --all    # --estimate shows the
 plugin/scripts/ticket-run.sh --max-cost 5 --prove --questions <KEY>... # Phase 3: pull → points → bundle → proof → drafts, headless
 plugin/scripts/fsd-review-run.sh --max-cost 8 <doc>       # layer 5 (D341): two reviewer runs → review-check → review-merge, headless
 stangent flows build && stangent flows check              # rebuild layer 3: flows from the graph (D170–D184)
+stangent graph value MediaBrowserSettings.Host --format md   # D458: where a value goes, forward to where it leaves the app; each place 🟡
 stangent fsd import <file>                                # phase fs: the first import writes specs/fsd/<doc>/chapters/; committing them approves it
 stangent fsd check <doc>                                  # before every FSD commit: ids on new headings, refusals, what the commit approves (D380)
 stangent fsd migrate <doc>                                # once, for a document imported before phase fs

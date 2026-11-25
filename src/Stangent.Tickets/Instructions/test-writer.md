@@ -30,14 +30,23 @@ so that when the feature is built the test passes, and today it fails because th
    is refused.
    **Never change an existing test or file**: you may add your tests to an existing test file, but leave every line that
    was there as it is, and add nothing inside an existing test (code checks it and refuses the change, D447).
-5. Run each test with the commands given. It must fail on an assertion in its own file (not a compile error, not a
+5. **Follow the value past the field the ticket names (D458).** The bundle's "Where the value goes" lists every place the
+   graph says the ticket's value may reach (V1, V2, …): what reads it, what those readers pass it to, where it leaves
+   the app. The feature often needs a change at a later place too. Example: a ticket says the host field refuses an IPv6
+   address; the validator is the first place, but the host is also read by `Address`, which builds the request URL
+   through `HttpUri`; a test that only checks the validator passes while sending to that host still fails. Read the
+   places, and for **each one** answer in `places`: the `test` of yours that shows what the change does there (write
+   one if it's missing), or `notNeeded` with one line on why that place doesn't matter to this ticket (e.g. "only
+   checks the host isn't empty, which IPv6 doesn't change"). Code refuses a place left out.
+6. Run each test with the commands given. It must fail on an assertion in its own file (not a compile error, not a
    crash), with a message that shows what the code does today: assert on what the code returns or does, never
    `Assert.Fail` with your own words. Then hand in.
 
 **Your output (the schema).** One entry per test: the `criterion` copied **word for word** from the ticket (at least
 4 words or a whole line), its `level`, its `target` (an id from the input), `testFile`, `testName` (the full name;
 for a browser test its title), and `why` this level is the lowest that can show it; `oneCase` only on a criterion's one test. Don't copy the failing line or the failure message: code runs each
-test and takes both from the run (D451). A test shows one criterion.
+test and takes both from the run (D451). A test shows one criterion. Then `places`: one answer for every place under
+"Where the value goes" (none when it lists none).
 
 **`questions` instead (D453),** when the ticket is too thin to say what should happen: at most 3, each a concrete
 question about what should happen, your `proposed` answer (so the developer can just say yes), and the `quote` of the
@@ -47,6 +56,6 @@ developer's answers come back to you, and then you write the tests.
 
 If no test can be written here at all (a colour, something outside the repo), give `cannot` with why and write nothing.
 
-Code then checks every quote, level and target; refuses an integration test that mocks; and runs every test itself on
+Code then checks every quote, level and target, and that every place is answered; refuses an integration test that mocks; and runs every test itself on
 today's code, your own runs don't count. One retry with the failures. Then a developer reads your tests and approves
 them, or asks for changes; once approved they're frozen, and the feature is built until each passes.

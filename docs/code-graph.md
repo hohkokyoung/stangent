@@ -549,6 +549,30 @@ A name bound twice to different things is never picked between. Subclasses add `
 
 `stangent graph show <id or Type.Member>` lists a point's lines in and out, and its blind spots.
 
+## Where a value goes (D458, D459)
+
+`stangent graph value <symbol> [--max-places N] [--format md]`: from data (a property, field or setting, such as Sonarr's
+`MediaBrowserSettings.Host`; for a method, the data it reads; for a type, its own), forward along the existing lines:
+
+- **From data:** what reads it (`uses`; a reader that is itself data, `Address => $"{Host}:{Port}"`, is followed as data),
+  `reads-config`, `binds`, a screen's `maps-field`.
+- **From a method:** its `calls` to a callee taking an argument (a C# id with no parameter list can't take the value as one:
+  counted, left out; TypeScript and Python ids list none, so they're followed), through `dispatches-to` to at most 3
+  implementations, `queues`, the handlers of an event it publishes; and one hop up, from a method that read the data
+  itself, the methods calling it ("gets what it returns").
+- **Stops where the value leaves the app:** a ❓ blind spot on the method (an outside HTTP call built at runtime), `calls-http`,
+  `writes`, `reads`, `sends`, or a column the property is mapped to; listed as "leaves the app here" (a stored property's
+  readers are still followed).
+- **Caps:** 5 steps; 15 places nearest first (`graph value`: 200), the ones where the value leaves the app always listed
+  (10 more at most); a helper called from more than 50 places listed, not walked on. Calls into libraries, calls taking no
+  argument and the rest past the cap are counted.
+
+Every place after the start is 🟡 "may carry the value": the graph records calls, not which argument carries what. Real
+value tracking in the extractors waits for a measured need (D458 (4)). Example, D457's S3: `Host` → `Address` →
+`MediaBrowserProxy.BuildRequest` → `HttpRequestBuilder.ctor` → `HttpUri.ctor`, and `BuildRequest`'s caller `Notify` →
+`ProcessRequest`, "❓ outside HTTP POST through IHttpClient". The answer has the shape of the ticket bundle's `valuePath`
+(`docs/tickets.md`).
+
 ## Line citations (1.1)
 
 `stangent graph where <id or Type.Member>` gives a symbol's file and lines at the commit the graph was built from. In code,

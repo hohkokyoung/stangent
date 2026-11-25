@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "urn:stangent:schema:ticket-bundle:v3",
-  "title": "A ticket's context bundle (contract ticket-bundle v3, Phase 3; v3: truth, truth map layer 4)",
+  "title": "A ticket's context bundle (contract ticket-bundle v3, Phase 3; v3: truth, truth map layer 4; valuePath, D458, in place)",
   "description": "Built by code from the pulled ticket, its starting points, the reference pages, the FSD links and the code graph (D69-D72). Read by the developer's Claude Code, and later by Phase 4's planner. No source code: pointers say which files and symbols to open. Same inputs give the same bytes.",
   "type": "object",
   "required": [
@@ -153,6 +153,156 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "valuePath": {
+      "description": "D458 (1), widened in place: where the data the starting points hold goes, by the graph's lines (uses, reads-config, binds, maps-field, then calls to callees taking arguments, dispatches-to to at most 3 implementations, queues, event handlers, and one hop up to the callers of a method that read the data). Up to maxSteps steps and maxPlaces places; a place where the value leaves the app (a blind spot, calls-http, writes, reads, sends, a mapped column) is always listed (at most 10 more) and the walk stops there; a helper called from more than 50 places is listed, not walked on. Every place after the start is guessed: the graph records calls, not which argument carries what. Also what `stangent graph value` prints.",
+      "type": "object",
+      "required": [
+        "state",
+        "from",
+        "places",
+        "more",
+        "pastSteps",
+        "outside",
+        "noArguments",
+        "manyImplementations",
+        "maxSteps",
+        "maxPlaces",
+        "notWalked"
+      ],
+      "properties": {
+        "state": {
+          "description": "built: at least one place; none: no starting point holds data the graph can follow (as the truth list's state).",
+          "enum": [
+            "built",
+            "none"
+          ]
+        },
+        "from": {
+          "description": "Each starting point that holds data, with the data's graph ids.",
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "node",
+              "name",
+              "kind",
+              "step",
+              "how",
+              "from",
+              "via",
+              "label",
+              "leaves"
+            ],
+            "properties": {
+              "id": {
+                "description": "V1, V2, … in the walk's order, nearest first; the test writer answers each by this id (D458 (3)).",
+                "type": "string",
+                "pattern": "^V[0-9]+$"
+              },
+              "node": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "line": {
+                "type": "integer"
+              },
+              "step": {
+                "description": "Lines from the data the starting point holds (0: that data).",
+                "type": "integer",
+                "minimum": 0
+              },
+              "how": {
+                "description": "How the value gets here, in words.",
+                "type": "string"
+              },
+              "from": {
+                "description": "The listed place it was reached from; null for a start, or when that place is past the cap.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "via": {
+                "description": "The point it was reached from, listed or not; null for a start.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "description": "certain for the starting data, guessed (may carry the value) for every other place.",
+                "enum": [
+                  "certain",
+                  "guessed"
+                ]
+              },
+              "leaves": {
+                "description": "Why the value leaves the app here (the walk stops at a place with any).",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "more": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pastSteps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outside": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "noArguments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manyImplementations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxSteps": {
+          "type": "integer"
+        },
+        "maxPlaces": {
+          "type": "integer"
+        },
+        "notWalked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "symbol": {
+          "description": "`graph value` only: the symbol asked about.",
+          "type": "string"
         }
       }
     }
@@ -613,6 +763,10 @@
         "fsdSections",
         "maxDepth"
       ]
+    },
+    "valuePath": {
+      "description": "D458 (1): where the value goes. Missing in a bundle built before D458, read as none.",
+      "$ref": "#/definitions/valuePath"
     },
     "pointers": {
       "description": "Files and symbols behind the pages and the impact answer: what the developer's Claude Code opens.",

@@ -473,6 +473,147 @@ public class FeatureTests
         Assert.Contains("The only test of this criterion, because:** a receipt shows the hold or it doesn't", AcceptanceTests.Markdown(rig.Record!));
     }
 
+    // ---- D458: where the value goes ----
+
+    /// <summary>The rig with D457's S3 shape in its graph, the validator's line as a found file, and the bundle built again.</summary>
+    static void ValueRig(Rig rig)
+    {
+        var path = GraphStore.PathFor(rig.App.Repo);
+        var g = GraphStore.Load(path)!;
+        g.Fragments["s3"] = ValuePathTests.S3Fragment("s3");
+        GraphStore.Save(g, path);
+        rig.App.Write(ValuePathTests.SettingsFile, ValuePathTests.SettingsCode);
+        var points = Path.Combine(rig.Root, ".stangent", "tickets", Key, "points.json");
+        var json = JsonNode.Parse(File.ReadAllText(points))!.AsObject();
+        json["points"] = new JsonArray(new JsonObject
+        {
+            ["kind"] = "file", ["id"] = ValuePathTests.SettingsFile, ["title"] = "MediaSettings.cs", ["signal"] = "ai", ["evidence"] = "Hold big orders",
+            ["where"] = "ticket", ["by"] = "ai", ["line"] = "RuleFor(c => c.Host).ValidHost();",
+        });
+        File.WriteAllText(points, json.ToJsonString());
+        TicketBundle.Build(rig.App.Repo, TicketContext.Load(rig.App.Repo), Key);
+    }
+
+    [Fact]
+    public async Task D458_the_test_writer_gets_where_the_value_goes_and_must_answer_every_place()
+    {
+        using var rig = new Rig();
+        ValueRig(rig);
+        var bundle = TicketBundle.LoadOrFail(rig.Root, Key);
+        var places = TicketBundle.Places(bundle);
+        string Id(string node) => (string)places.Single(p => (string)p["node"]! == node)["id"]!;
+        // The line names Host, not the ApiKey the same method also reads.
+        Assert.Equal([ValuePathTests.Host], bundle["valuePath"]!["from"]![0]!["data"]!.AsArray().Select(x => (string)x!));
+        Assert.DoesNotContain(places, p => (string)p["node"]! == ValuePathTests.ApiKey);
+        Assert.Contains("## Where the value goes (D458)", File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "bundle.md")));
+
+        rig.Prepare();
+        var input = File.ReadAllText(Path.Combine(rig.Root, ".stangent", "tickets", Key, "tests", "input.md"));
+        Assert.Contains("## Where the value goes (D458)", input);
+        Assert.Contains("`HttpUri.ctor`", input);
+        Assert.Contains("❓ outside HTTP POST through IHttpClient", input);
+        Assert.Contains("Follow the value past the field the ticket names (D458)", input);
+
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        // Places left out: refused before any test runs.
+        var retry = await rig.Check(Output(UnitTest(), ItTest()));
+        Assert.Equal("retry", retry.Status);
+        Assert.Contains(retry.Errors!, e => e.StartsWith($"the place {Id(ValuePathTests.HttpUri)} `HttpUri.ctor`", StringComparison.Ordinal) && e.Contains("isn't answered", StringComparison.Ordinal));
+        Assert.Contains(retry.Errors!, e => e.StartsWith($"the place {Id(ValuePathTests.ProcessRequest)} ", StringComparison.Ordinal) && e.Contains("leaves the app: ❓ outside HTTP POST", StringComparison.Ordinal));
+        Assert.Empty(rig.Runner.Commands);
+
+        // Every place answered: by a test, or a line on why it doesn't matter.
+        var output = Output(UnitTest(), ItTest());
+        output["places"] = new JsonArray([.. places.Select(p => (JsonNode)((string)p["node"]! switch
+        {
+            ValuePathTests.HttpUri => new JsonObject { ["place"] = (string)p["id"]!, ["test"] = UnitName },
+            ValuePathTests.ProcessRequest => new JsonObject { ["place"] = (string)p["id"]!, ["test"] = ItName },
+            _ => new JsonObject { ["place"] = (string)p["id"]!, ["notNeeded"] = "only passes the host along unchanged" },
+        }))]);
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        var done = await rig.Check(output);
+        Assert.True(done.Status == "recorded", string.Join("\n", done.Errors ?? []));
+        var record = rig.Record!;
+        Assert.Equal(places.Count, record["places"]!.AsArray().Count);
+        Assert.Equal(1, (int)record["places"]!.AsArray().Single(p => (string)p!["node"]! == ValuePathTests.HttpUri)!["test"]!);
+        var md = AcceptanceTests.Markdown(record);
+        Assert.Contains("## Where the value goes (D458)", md);
+        Assert.Contains($"**{Id(ValuePathTests.HttpUri)}** `HttpUri.ctor` (`Common/HttpUri.cs:16`)", md);
+        Assert.Contains($"**Answer:** test 1 `{UnitName}`", md);
+        Assert.Contains("**Answer:** not needed: only passes the host along unchanged", md);
+    }
+
+    [Fact]
+    public void D458_a_place_answered_wrong_is_refused()
+    {
+        JsonObject P(string id, string name) => new() { ["id"] = id, ["node"] = "n" + id, ["name"] = name, ["how"] = "reads it", ["leaves"] = new JsonArray() };
+        JsonObject A(string id, string? test = null, string? why = null)
+        {
+            var a = new JsonObject { ["place"] = id };
+            if (test is not null) a["test"] = test;
+            if (why is not null) a["notNeeded"] = why;
+            return a;
+        }
+        var places = new JsonArray(P("V1", "MediaSettings.Host"), P("V2", "HttpUri.ctor"));
+        List<JsonObject> tests = [UnitTest()];
+        var errors = AcceptanceTests.PlaceAnswers(places, new JsonArray(A("V1", test: "Shop.Tests.Nope"), A("V2", test: UnitName, why: "both are given here"),
+            A("V2", why: "answered a second time"), A("V9", why: "a place that isn't there")), tests);
+        Assert.Contains("places[0] (V1): `Shop.Tests.Nope` isn't one of the tests you list", errors);
+        Assert.Contains(errors, e => e.StartsWith("places[1] (V2): give either `test`", StringComparison.Ordinal) && e.EndsWith("not both", StringComparison.Ordinal));
+        Assert.Contains("places[2] (V2): answered twice; answer each place once", errors);
+        Assert.Contains(errors, e => e.StartsWith("places[3] (V9): there's no place V9", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.StartsWith("places[1] (V2): give either", StringComparison.Ordinal));
+        Assert.Empty(AcceptanceTests.PlaceAnswers(places, new JsonArray(A("V1", why: "the field the ticket names"), A("V2", test: UnitName)), tests));
+        Assert.Empty(AcceptanceTests.PlaceAnswers(null, null, tests));   // a bundle from before D458: nothing to answer
+        Assert.Contains(AcceptanceTests.PlaceAnswers(places, new JsonArray(A("V1", why: "          "), A("V2", test: UnitName)), tests),
+            e => e.StartsWith("places[0] (V1): `notNeeded` says in a line why", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void D458_a_unit_test_named_for_a_place_must_reach_it_in_the_graph_that_holds_the_tests()
+    {
+        using var rig = new Rig();
+        JsonObject T(int n, string level, string file, string name) => new()
+        {
+            ["n"] = n, ["criterion"] = "Orders over 100 wait.", ["level"] = level, ["target"] = "dotnet:X", ["targetSpec"] = new JsonObject(), ["testFile"] = file, ["testName"] = name,
+            ["assertion"] = new JsonObject { ["line"] = 1, ["text"] = "x" }, ["shows"] = "x", ["why"] = "x", ["runs"] = new JsonArray(), ["hash"] = "h",
+        };
+        JsonObject P(string id, string node, string name, int? test) => new()
+        {
+            ["id"] = id, ["node"] = node, ["name"] = name, ["how"] = "x", ["leaves"] = new JsonArray(), ["test"] = test, ["notNeeded"] = test is null ? "not this ticket's" : null,
+        };
+        var record = new JsonObject
+        {
+            ["schemaVersion"] = 1, ["key"] = Key, ["status"] = "approved", ["commit"] = "c", ["approvedBy"] = "Pat", ["approvedOn"] = "2026-11-25",
+            ["tests"] = new JsonArray(T(1, "unit", UnitFile, UnitName), T(2, "integration", ItFile, ItName)),
+            ["places"] = new JsonArray(P("V1", ValuePathTests.HttpUri, "HttpUri.ctor", 1), P("V2", ValuePathTests.ProcessRequest, "MediaProxy.ProcessRequest", 2),
+                P("V3", ValuePathTests.Host, "MediaSettings.Host", null)),
+            ["baseline"] = new JsonObject(),
+        };
+        File.WriteAllText(AcceptanceTests.File(new TicketPaths(rig.Root, Key)), record.ToJsonString());
+
+        var g = new CodeGraph { Commit = "c" };
+        var f = ValuePathTests.S3Fragment();
+        const string unit = "Tests|M:Shop.Tests.HoldTests.Orders_over_100_wait", it = "IT|M:Shop.Integration.Tests.HoldApiTests.A_waiting_order_says_so";
+        f.Nodes.Add(new Node(unit, NodeKind.Method, "HoldTests.Orders_over_100_wait", "Tests", UnitFile, 5, 9, IsTest: true));
+        f.Nodes.Add(new Node(it, NodeKind.Method, "HoldApiTests.A_waiting_order_says_so", "IT", ItFile, 5, 9, IsTest: true));
+        f.Edges.Add(new Edge(unit, ValuePathTests.Validator, EdgeKind.Calls, Label.Certain));   // the validator only: never gets to HttpUri
+        g.Fragments["p"] = f;
+
+        var refused = Assert.Throws<StangentException>(() => FeatureSlices.Build(rig.App.Repo, Key, g));
+        Assert.Equal("place_not_reached", refused.Code);
+        Assert.Contains($"V1 `HttpUri.ctor` by test 1 `{UnitName}`", refused.Message);
+        Assert.DoesNotContain("V2", refused.Message);   // an integration test reaches the code over HTTP: not refused
+
+        f.Edges.Add(new Edge(unit, ValuePathTests.Builder, EdgeKind.Calls, Label.Certain));
+        var reach = FeatureSlices.Build(rig.App.Repo, Key, g)["places"]!.AsArray().ToDictionary(p => (string)p!["id"]!, p => (string)p!["reach"]!);
+        Assert.Equal(new Dictionary<string, string> { ["V1"] = "reaches", ["V2"] = "not-shown" }, reach);
+        Assert.All(FeatureSlices.Build(rig.App.Repo, Key, null)["places"]!.AsArray(), p => Assert.Equal("unknown", (string)p!["reach"]!));
+    }
+
     static void Git(string root, params string[] args)
     {
         var psi = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };

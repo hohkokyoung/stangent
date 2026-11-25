@@ -129,6 +129,15 @@ are flagged (`/stangent:spec-generate`), never generated here. `finder` records 
 whether HEAD has moved on since (judged when the bundle is built). Same inputs and the same commit checked out → the
 same bytes.
 
+**Where the value goes** (`valuePath`, v3 widened in place, D458, D459): from the data the starting points hold,
+forward through the graph to where it leaves the app, as `stangent graph value` walks it (`docs/code-graph.md`), places
+`V1`, `V2`, … each 🟡. The data: a found file's quoted line gives the smallest point holding it, data itself or the data
+it reads that the line names (`RuleFor(c => c.Host).ValidHost();` → `Host`, not the `ApiKey` beside it; all it reads when
+the line names none); a file added by hand, every property, field and setting in it; a symbol point, itself, a method's
+data or a type's own. Page points aren't walked (`notWalked`). Never cut by the cap (at most 25 places); `bundle.md`
+prints it after the impact answer. A bundle built before D458 has none and reads as none. The feature test writer
+answers every place, and the fixer gets it by default (`docs/fix.md`).
+
 **The truth map's entries** (`truth`, v3; truth map layer 4, D361, D372; always on since D381):
 from every `specs/fsd/<doc>/truth-map.json`, each entry one of whose evidence lines is in a ticket file (a file point,
 a symbol point's file, a file a page point's statements cite; not the impact answer's), as `T1`, `T2`, … with its

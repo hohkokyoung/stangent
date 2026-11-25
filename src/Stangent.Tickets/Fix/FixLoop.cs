@@ -273,8 +273,10 @@ public static partial class FixLoop
                 sb.Append($"- **{part}:** {((string?)bug[part] is { } v ? v.Replace("\n", "\n  ") : "_not given_")}\n");
         sb.Append('\n');
         foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+        // D458 (2): where the ticket's value goes, by default too; on a feature, with the acceptance tests' answer for each place.
+        var answers = IsFeature(state) ? ValueAnswers(repo.Root, key) : null;
         if ((string?)state["context"] == "bundle")
-            sb.Append("# The ticket bundle\n\n").Append(TicketBundle.Markdown(TicketBundle.LoadOrFail(repo.Root, key))).Append('\n');
+            sb.Append("# The ticket bundle\n\n").Append(TicketBundle.Markdown(TicketBundle.LoadOrFail(repo.Root, key), valueAnswers: answers)).Append('\n');
         else if ((string?)state["context"] == "files")
         {
             // D345 failed for the whole bundle (B fixed the same 12 for 27% more tokens): the finder's files only, D357.
@@ -287,6 +289,13 @@ public static partial class FixLoop
                 sb.Append("The file finder's guess from the ticket, not checked; the cause may be elsewhere.\n\n");
                 foreach (var file in files) sb.Append($"- `{file}`\n");
                 sb.Append('\n');
+            }
+            var bundle = TicketBundle.LoadOrFail(repo.Root, key);
+            if (TicketBundle.Places(bundle).Count > 0)
+            {
+                var md = new StringBuilder();
+                ValuePath.Markdown(md, (JsonObject)bundle["valuePath"]!, answers);
+                sb.Append(md.ToString()[1..]);   // "# Where the value goes": a top-level part of the input, as the others
             }
         }
 
@@ -313,6 +322,24 @@ public static partial class FixLoop
         if (retry is not null) sb.Append("\n# Your previous attempt (retry)\n\nYour edits are still in the worktree. The checks that failed:\n\n").Append(retry).Append('\n');
         Directory.CreateDirectory(paths.Work);
         File.WriteAllText(paths.Input, sb.ToString());
+    }
+
+    /// <summary>D458 (3): a feature's answer for each place of the value path, in words, with whether the graph shows the
+    /// test reaching it (from the slices); null without approved tests that answer places.</summary>
+    static Dictionary<string, string>? ValueAnswers(string root, string key)
+    {
+        var tpaths = new TicketPaths(root, key);
+        if (Feature.AcceptanceTests.Load(tpaths) is not { } record || record["places"] is not JsonArray { Count: > 0 }) return null;
+        var words = Feature.AcceptanceTests.PlaceWords(record);
+        foreach (var p in (Feature.FeatureSlices.Load(tpaths)?["places"] as JsonArray ?? []).OfType<JsonObject>())
+            if (words.ContainsKey((string)p["id"]!))
+                words[(string)p["id"]!] += (string?)p["reach"] switch
+                {
+                    "reaches" => " (the graph shows the test reaching it)",
+                    "not-shown" => " (the graph doesn't show the test reaching it)",
+                    _ => "",
+                };
+        return words;
     }
 
     static string Fence(string file) => Path.GetExtension(file) switch { ".cs" => "csharp", ".ts" => "ts", ".tsx" => "tsx", ".js" => "js", ".py" => "python", _ => "" };

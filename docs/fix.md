@@ -37,8 +37,9 @@ repo's path in its build arguments moved to the worktree, so `--verify` builds t
 the rebuild in check 5 is incremental).
 
 **`--context` (D345, D357).** `files`, the default: the ticket (summary, description, comments, the bug's fields), the
-code (the worktree), the failing test with its failure, and the file finder's starting files as a list. `ticket`: the
-same without the files. `bundle`: the whole ticket bundle as `docs/tickets.md` describes it (starting points, pages,
+code (the worktree), the failing test with its failure, the file finder's starting files as a list, and **where the
+ticket's value goes** (the bundle's `valuePath`, D458: the places the graph says the value may reach; a second change
+often sits at one). `ticket`: the same without the files or the value path. `bundle`: the whole ticket bundle as `docs/tickets.md` describes it (starting points, pages,
 FSD sections, impact, attachments). Only `bundle` allows an FSD reason. D345 measured `ticket` against `bundle`: both
 fixed all 12 unit-test bugs, the bundle for 27% more tokens, so it failed its bar and `files` became the default.
 
@@ -200,6 +201,17 @@ The developer reads both as the test's "Where" and "Fails today with". A compile
 against what exists today"); a pass shows nothing missing. A full run of each unit and integration target records what
 already fails (the baseline, the new tests left out); a full run that gives no results fails the check, since unknown
 isn't "nothing failing". The writer doesn't run browser tests itself: only the check does.
+
+**Where the value goes (D458, D459).** The writer gets the bundle's "Where the value goes" (`docs/tickets.md`) and answers
+**every place** in `places`: the test of its own that shows what the change does there, or `notNeeded`, one line on why
+that place doesn't matter. Code refuses, before any test runs, a place left out, an unknown or twice-answered place,
+both or neither, or a test it doesn't list. The record keeps each place with its answer; `feature show` and
+`/stangent:feature` show them at approval, where a place the feature must change waved off as not needed is a change
+request. At `feature slices` the graph holds the tests: a **unit** test named for a place must reach it by the graph's
+lines (refused otherwise, `place_not_reached`); an integration or browser test reaches the code over HTTP or the screen,
+which a test's lines don't follow, so "not shown" is recorded, not refused; a test the graph doesn't hold is `unknown`
+(`slices.json`'s `places`). The fixer gets the places with their answers and reach. Example, D457's S3: the validator's
+test answers V1 `Host`, but V13 `HttpUri.ctor`, where the URL is built from the host, needs a test of its own or a reason.
 
 **A ticket too thin to test (D453).** When the ticket can't say what should happen (D450's S7: "Improve path validation
 when handling paths from different OSes", no description), the writer answers `questions` instead of guessing: at most
