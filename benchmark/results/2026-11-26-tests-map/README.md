@@ -49,3 +49,21 @@ the type, so the error escapes and an assert-free test fails anyway: the switch 
 Product `c599813`. Baseline 96 pairs: 47 `checks`, 5 `runs-only`, 39 `cant-switch-off`, 5 `fails-today`. False **4 of 46 (8.7%)**,
 over the 5% bar; planted **30 of 31** caught, the same miss (`RssParser.cs:200`: switching its condition instead also lets the
 feed item fail later, so an assert-free test still fails). File: `bar2-sonarr-d500-fix.json`.
+
+## Rethink of bar 2 (D502): the miss was the harness's
+
+Five free runs of single classes in a scratch worktree of the Sonarr clone (no product change):
+
+| Run | Change | Result |
+|---|---|---|
+| A | planted `TorrentRssIndexerFixture` + `37284cb`'s wrap at `RssParser.cs:200` | 1 of 11 fails: `ExpectedErrors(1)` at the test's line 308, "1 Error(s) were expected but 2 were logged" |
+| B | planted + `c599813`'s condition switch | the same test, the same assert (a FormatException logged instead) |
+| C | `HDBitsParser.cs:36` wrapped, `HDBitsFixture` as is | `should_warn_on_wrong_passkey` fails on `ExpectedWarns(1)`: the wrap moved the error from a warning to an error log |
+| D1 | planted, with `ExpectedErrors(1)` also neutralised (`IgnoreErrors(); IgnoreWarns();`), no switch | 11 of 11 pass |
+| D2 | as D1, with the wrap | 11 of 11 pass: caught |
+
+The planting's assert words missed Sonarr's log-count asserts (`ExceptionVerification.Expected*`), so the "weak" copy still
+checked the exit; the product's `checks` was right. Sonarr's test base also fails any passing test that logged an unexpected
+error or warning, which no planting of the class reaches. D501's 4 false rows each fall through to a sibling exit throwing
+the same type, so `runs-only` is right for that exit; `assertNamesError` can't tell exits apart. D500's 2 are the app's
+catch-all (`NzbValidationService.cs:62`) re-wrapping any error as the asserted type: a real limit of the switch.

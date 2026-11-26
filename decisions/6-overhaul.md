@@ -1938,3 +1938,60 @@ assert-free test fails), and fewer `checks` (47 against 70) as caught-in-app thr
 switched. D138's one fix attempt is spent. The switch-off check is the only checker layer 7's new tests have (D492 (2)), so
 under D138 it stays with its output unconfirmed until a person reads it, rather than being removed. Asked of the owner:
 whether to keep the measured better version (`37284cb`: false 3.2%, planted 29 of 30) and show its verdicts as unconfirmed.
+
+
+## D502 · Bar 2's one miss was the harness's: the planted copy kept a log-count assert aimed at that exit; the false count mixes the switch's limit with a key that can't tell exits apart; owner asked
+
+**Date:** 2026-11-26. **Who:** measured on the owner's ask ("rethink why it went wrong, especially the planted weak tests"):
+five free local runs of single test classes in a scratch worktree of the Sonarr clone (logs in the session's shared notes);
+the recommendation mine, not decided. **Found:**
+1. **The miss (`RssParser.cs:200`, `TorrentRssIndexerFixture`) was a right `checks`.** The planting comments out lines with
+   assert words (`Assert.`, `.Should(`, `.Verify(`, `Expect(`), not Sonarr's `ExceptionVerification.ExpectedErrors(1)` (an
+   `Assert.Fail` underneath; Sonarr has 55 `ExpectedErrors`, 73 `ExpectedWarns`, 3 `ExpectedFatals`). Planted and switched,
+   one test of 11 failed, `should_record_indexer_failure_if_unsupported_feed`: "1 Error(s) were expected but 2 were logged" at
+   its own line 308, the same under `37284cb`'s wrap and `c599813`'s condition switch. An assertion failure, not a crash.
+   With that line neutralised too (`IgnoreErrors(); IgnoreWarns();`), the copy passes as is and passes switched: caught.
+2. **D500's diagnosis was wrong.** The wrapper doesn't escape: `RssParser.cs:72` only rethrows `UnsupportedFeedException`; the
+   wrapper falls to `catch (Exception)` below it and is logged per item, and the extra error log is what the assert saw.
+   D500's fix answered a problem that wasn't there; its rule (a `catch` of the type anywhere in the app, not on the exit's
+   path) unwrapped 23 pairs that were fine, D498's own `EpisodeService.cs:264` among them: hence D501's fewer `checks`.
+3. **"Asserts removed" isn't "can't fail" in Sonarr:** besides the log-count calls, its test base (`LoggingTest`'s teardown,
+   Debug builds) fails any passing test that logged an unexpected error or warning, which planting can't reach. A weak test
+   needs every oracle the repo uses switched off, and those are per repo. Another `checks` run (`HDBitsParser.cs:36`,
+   `HDBitsFixture`, `assertNamesError` false) fails on `ExpectedWarns(1)`: the wrap moved the error from the app's
+   `catch (IndexerException)` (a warning) to `catch (Exception)` (an error), a real check of the exit's outcome by log level.
+4. **The false-alarm key (`assertNamesError`: the error's type on an assert line in the class) can't tell exits apart.**
+   D501's 4 are conditions switched off that fall through to a sibling exit throwing the same type (`DownloadService.cs:77` →
+   118 "All clients failed"; `ConfigFileProvider.cs:484` → 489, an empty string passes `All(char.IsControl)`;
+   `DiskTransferService.cs:270` → 276, the same message; `EnsureStringExtensions.cs:18` → a later ArgumentException, read not
+   run): with the guard gone the test still passes, so `runs-only` is right for that exit. D500's 2 (`NzbValidationService.cs:44`,
+   53): the app's `catch (Exception)` at line 62 re-wraps any error as `InvalidNzbException`, the type the tests assert, so
+   the wrap is absorbed: a real limit of the switch.
+5. **Assertion vs crash:** every failure read was an assertion failure; requiring one wouldn't change the miss. Not
+   recommended now; the product keeps only the run's summary line, so the 70 `checks` can't be read without reruns.
+6. **Class grain caused none of it:** in the miss the one failing test is the one aimed at the exit; false rows passed whole.
+**Recommended, asked of the owner:** go back to `37284cb`'s switch (revert `c599813` except the warnings pragma); fix the
+harness, not the product: planting also neutralises the repo's log-count asserts (Sonarr: each `ExceptionVerification.Expected*(n)`
+→ `IgnoreErrors(); IgnoreWarns();`), committed before the run; rerun only the planted half on the saved `37284cb` baseline
+(free, under an hour). The false key stays as frozen, its limit stated. It changes a harness after a scored run, so it is
+the owner's call under D138 and not a second fix attempt; if a counted planted test is still missed, the verdicts stay
+unconfirmed as D501 says.
+
+
+## D503 · Owner: back to `37284cb`'s switch, the planting fixed, the planted half rerun (D502's recommendation)
+
+**Date:** 2026-11-26. **Who:** owner ("Yes, do it"), on D502's recommendation; the details in (2) my calls within it.
+1. **Product:** `c599813`'s rule (a throw whose error the app catches isn't wrapped) reverted; its warnings pragma kept. No
+   verdict in the saved `37284cb` baseline was `doesnt-compile`, so that baseline stands for this product.
+2. **Harness, fixed and committed before the run:** the planting replaces Sonarr's `ExceptionVerification.Expected*(n)` with
+   `IgnoreErrors(); IgnoreWarns();`, and adds to each class of a weakened file a `[TearDown]` calling the same, which NUnit
+   runs before the base class's, so the base's "no unexpected logs" check (the same log-count check, at zero) can't fail a
+   planted copy; from the fresh check (a Sonnet agent), direct `AssertNoUnexpectedLogs()` and `WaitForErrors(…)` calls are
+   ignored too and strict mocks made loose (`UpdateServiceFixture`, `DiskTransferServiceFixture` are sampled); left:
+   `ExpectedFatals` has no ignore helper (5 uses, none sampled). Verbatim strings (`@"C:\dir\"`) no longer end the statement
+   scan early (two sampled classes kept live asserts). Checked by code on the 40 sampled classes: no live assert or
+   log-count call, one teardown per class (57 log asserts replaced); all 26 planted files build; unswitched, every planted class passes but one test of Mono's
+   `DiskProviderFixture` (a commented assert line also made the hard link the test needs), which stays uncounted.
+3. **The run:** only the planted half, on the saved `37284cb` baseline, seed 5 (the same 40 pairs); the false part stands
+   (2 of 63). Every counted planted copy caught → layer 2 accepted with its limit stated (an app catch-all re-wrapping every
+   error as the asserted type absorbs the switch); a miss → its verdicts stay unconfirmed (D501), no further fix.

@@ -198,31 +198,6 @@ public static partial class SwitchOff
         CheckVerdict Verdict(Target t, string cls, string verdict, string? why) =>
             new(t.ExitFile, t.ExitLine, cls, verdict, why, AssertNames(root, classFiles.GetValueOrDefault(cls) ?? [], t.What), Hash(root, t.ExitFile), Fingerprint(Hash(root, t.ExitFile), cls));
 
-        // D500: error types the app's own code catches (by simple name), with each thrown type's base types, so a throw whose
-        // error is caught in the app isn't wrapped: the wrapper would escape that catch and change more than the exit.
-        var caught = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var file in nodes.Values.Where(n => !n.IsTest && n.File is { } f && f.EndsWith(".cs", StringComparison.Ordinal)).Select(n => n.File!).Distinct(StringComparer.Ordinal))
-        {
-            var path = Path.Combine(root, file);
-            if (!File.Exists(path)) continue;
-            foreach (Match m in CatchRx().Matches(File.ReadAllText(path))) caught.Add(m.Groups[1].Value.Split('.')[^1]);
-        }
-        var typesByName = nodes.Values.Where(n => n.Kind == NodeKind.Type).ToLookup(n => n.Id[(n.Id.LastIndexOf('.') + 1)..].Split('`')[0], StringComparer.Ordinal);
-        var bases = graph.AllEdges.Where(e => e.Kind == EdgeKind.Inherits).ToLookup(e => e.Source, e => e.Target, StringComparer.Ordinal);
-        bool CaughtInApp(string what)
-        {
-            if (ThrowsRx().Match(what) is not { Success: true } m) return false;
-            var names = new HashSet<string>(StringComparer.Ordinal) { m.Groups[1].Value };
-            var queue = new Queue<string>(typesByName[m.Groups[1].Value].Select(n => n.Id));
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            while (queue.TryDequeue(out var id))
-                foreach (var b in bases[id])
-                    if (seen.Add(b)) { names.Add(b[(b.LastIndexOf('.') + 1)..].Split('`')[0]); queue.Enqueue(b); }
-            names.Remove("Exception");
-            names.Remove("SystemException");
-            return names.Overlaps(caught);
-        }
-
         var verdicts = new ConcurrentBag<CheckVerdict>();
         var todo = new List<(Target Target, List<string> Classes, string File, string Text)>();
         foreach (var t in ordered)
@@ -236,11 +211,8 @@ public static partial class SwitchOff
                 fresh.Add(cls);
             }
             if (fresh.Count == 0) continue;
-            var wrap = t.Kind == "throw" && !CaughtInApp(t.What);
-            var kind = wrap ? "throw" : t.Kind == "throw" ? "throw-caught" : t.Kind;
-            var edited = wrap ? t.ExitFile : t.Condition.File;
-            var (switched, why) = File.Exists(Path.Combine(root, edited)) ? Switched(File.ReadAllText(Path.Combine(root, edited)), kind, t.ExitLine, t.Condition, t.What) : (null, "its file is gone");
-            if (switched is null && kind == "throw-caught") why = "its error is caught elsewhere in the app, so it isn't wrapped, and " + why;
+            var edited = t.Kind == "throw" ? t.ExitFile : t.Condition.File;
+            var (switched, why) = File.Exists(Path.Combine(root, edited)) ? Switched(File.ReadAllText(Path.Combine(root, edited)), t.Kind, t.ExitLine, t.Condition, t.What) : (null, "its file is gone");
             if (switched is null) { foreach (var cls in fresh) verdicts.Add(Verdict(t, cls, CheckVerdict.CantSwitchOff, why)); continue; }
             todo.Add((t, fresh, edited, switched));
         }
@@ -449,9 +421,6 @@ public static partial class SwitchOff
     // A pattern or out variable the condition declares: `x is Foo f`, `x is not Foo f`, `out var v`, `out Foo v`.
     [GeneratedRegex(@"\bis\s+(?:not\s+)?[\w.<>\[\]?]+\s+@?[A-Za-z_]\w*\b(?!\s*[.(])|\bout\s+(?:var|[\w.<>\[\]?]+)\s+@?[A-Za-z_]\w*")]
     private static partial Regex DeclaresRx();
-
-    [GeneratedRegex(@"\bcatch\s*\(\s*([\w.]+)")]
-    private static partial Regex CatchRx();
 
     [GeneratedRegex(@"throws (\w+)")]
     private static partial Regex ThrowsRx();

@@ -58,10 +58,10 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
   unreachable-code warning), only when it guards the exit alone (D499). Not switched, `cant-switch-off` with why: a bare
   rethrow, an `else`/`unless` exit, a `catch`/`case` condition, a condition declaring a variable, one guarding more than the
   exit or not written once on its line (D489 (2)'s AI step takes those later).
-- **A throw whose error the app itself catches** (its type, or a base type other than Exception and SystemException, named
-  in a `catch` in non-test code) isn't wrapped: the wrapper would escape that catch (D500, Sonarr `RssParser.cs:72`); it
-  falls back to the condition switch when its `if` guards it alone. Every switched file starts with `#pragma warning
-  disable`, so a repo's style rules built as errors (Sonarr's SA1119) never make a switch "not compile".
+- Every switched file starts with `#pragma warning disable`, so a repo's style rules built as errors (Sonarr's SA1119)
+  never make a switch "not compile". A throw whose error the app catches is still wrapped (D500's exception was reverted,
+  D503): an app catch-all that turns every error into the type the test asserts absorbs the switch (Sonarr
+  `NzbValidationService.cs:62`), a known limit.
 - **As is first:** each class runs unswitched in its slot; `checks` means it passed as is and failed switched (D499).
 - **Where:** one `git worktree` per slot under `.stangent/switch-off/run-<pid>-<ticks>/` at HEAD, plus the checkout's changed tracked files
   (a pinned `global.json`) and untracked code and build files; each project must build there unchanged first, or its pairs

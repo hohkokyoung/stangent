@@ -7,7 +7,7 @@
 2. False rate: of the baseline pairs whose test file has an assert naming the exit's error (`assertNamesError`), those that
    came out `runs-only` are false; at most 5% may be.
 3. Planted weak tests: for each baseline `checks` pair (seeded sample, at most --max-planted), every assert statement in the
-   class's test files is commented out in the checkout (an uncommitted change, which `tests check` copies into its scratch
+   class's test files is commented out (D503: in Sonarr also its log-count asserts, and its teardown's log check neutralised) in the checkout (an uncommitted change, which `tests check` copies into its scratch
    worktree), `tests check --only <exit file>` runs, and the file is put back. Caught when the pair is no longer `checks`
    (a planted copy that doesn't build, or whose class fails before any switch, is reported and not counted). Every planted
    weak test must be caught.
@@ -26,7 +26,12 @@ def statement_end(text, i):
     depth = 0
     while i < len(text):
         ch = text[i]
-        if ch in "\"'":
+        if ch == '"' and i > 0 and text[i - 1] == "@" or ch == '"' and text[max(0, i - 2):i] in ("@$", "$@"):
+            # A verbatim string (`@"C:\dir\"`): no backslash escapes, `""` is a quote.
+            i += 1
+            while i < len(text) and not (text[i] == '"' and text[i + 1:i + 2] != '"'):
+                i += 2 if text[i] == '"' else 1
+        elif ch in "\"'":
             q = ch; i += 1
             while i < len(text) and text[i] != q:
                 if text[i] == "\\": i += 1
@@ -39,12 +44,25 @@ def statement_end(text, i):
         i += 1
     return -1
 
-def weaken(text):
+# D503: Sonarr's log-count asserts (`ExceptionVerification.ExpectedErrors(1)`, an Assert.Fail underneath) become "ignore the
+# logs", and its test base's teardown check (no unexpected error or warning logged) is neutralised by a teardown added to each
+# class, which NUnit runs before the base class's. Only where the repo has that helper (`log_helper`).
+# Also its direct `AssertNoUnexpectedLogs()` and `WaitForErrors(n, ms)` calls; a strict mock (throws on any call not set up) is
+# made loose. Left: `ExpectedFatals` has no ignore helper, so a planted copy logging a fatal still fails (none in seed 5's sample).
+LOG_ASSERT = re.compile(r"^(\s*)ExceptionVerification\.(?:Expected(?:Errors|Warns|Fatals)\([^;]*\)|AssertNoUnexpectedLogs\(\)|WaitForErrors\([^;]*\));\s*$")
+IGNORE_LOGS = "global::NzbDrone.Test.Common.ExceptionVerification.IgnoreErrors(); global::NzbDrone.Test.Common.ExceptionVerification.IgnoreWarns();"
+CLASS_OPEN = re.compile(r"^(?![^\n]*\bstatic\b)[^\n/\"]*\bclass\s+\w+[^;{]*\{", re.M)
+TEARDOWN = " [global::NUnit.Framework.TearDown] public void StangentWeakenedTearDown() { " + IGNORE_LOGS + " }"
+
+def weaken(text, log_helper=False):
     """Comment out every statement that starts on a line with an assert word; returns (text, statements weakened)."""
     lines = text.split("\n"); out = []; i = 0; n = 0
     while i < len(lines):
         line = lines[i]
         stripped = line.lstrip()
+        m = LOG_ASSERT.match(line) if log_helper else None
+        if m:
+            out.append(m.group(1) + IGNORE_LOGS + " // stangent-weakened: " + stripped); n += 1; i += 1; continue
         if ASSERT.search(line) and ".Setup(" not in line and not stripped.startswith("//") and not stripped.startswith("[") and not stripped.startswith("using "):
             # The statement may start on lines above (`Subject.Parse(x)` then `.Should()…`): back to the last line ending one.
             first = i
@@ -65,6 +83,7 @@ def weaken(text):
     # variables or awaits unused (Sonarr: IDE0005), which would stop the planted copy building at all.
     body = "\n".join(out)
     if not n: return body, 0
+    if log_helper: body = CLASS_OPEN.sub(lambda c: c.group(0) + TEARDOWN, body).replace("MockBehavior.Strict", "MockBehavior.Loose")
     bom = "\ufeff" if body.startswith("\ufeff") else ""
     return bom + "#pragma warning disable\n" + body[len(bom):], n
 
@@ -103,6 +122,7 @@ def main():
                     if c.rsplit(".", 1)[-1].split("`")[0] == base: own |= ps | with_bases(c, seen)
         return own
     checked = os.path.join(clone, "specs/tests/checked.json")
+    log_helper = os.path.exists(os.path.join(clone, "src/NzbDrone.Test.Common/ExceptionVerification.cs"))
 
     base_file = os.path.join(o.out, "checked-baseline.json")
     if not os.path.exists(base_file):
@@ -125,7 +145,7 @@ def main():
         for t in targets:
             path = os.path.join(clone, t)
             saved[path] = open(path).read()
-            text, n = weaken(saved[path]); weakened += n
+            text, n = weaken(saved[path], log_helper); weakened += n
             open(path, "w").write(text)
         try:
             code, tail = check(o.stangent, clone, f)

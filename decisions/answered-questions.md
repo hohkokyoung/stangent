@@ -65,3 +65,7 @@
 ## Where Phase 5's test view lives (answered 2026-11-26 by D488: its own pages)
 
 - Phase 5's whole-app test view (D485): inside the spec view (`specs/fsd/`, behaviours linked to no section under "Not in the spec") or a page of its own? An app with no FSD has no spec view. Leading answer: inside, and a no-FSD app gets the same pages without the spec columns. (Phase 5) *Answered 2026-11-26 → D488: its own pages, `specs/tests/`, linked both ways.*
+
+## Bar 2 after the rethink (answered 2026-11-26 by D503: yes)
+
+- D502's recommendation: back to `37284cb`'s switch with the warnings pragma, the planting fixed for Sonarr's log-count asserts, the planted half rerun on the saved baseline; a miss leaves the verdicts unconfirmed (D501).
