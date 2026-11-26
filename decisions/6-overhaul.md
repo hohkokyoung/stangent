@@ -1928,3 +1928,13 @@ fails: D498's wrap changed control flow, not only the exit. **Fix attempt:** a `
 of it other than Exception and SystemException (the graph's inheritance lines), is caught by a `catch` in the app's own code
 (non-test files) isn't wrapped: it falls back to D497's condition switch when its `if` guards it alone, else
 `cant-switch-off` ("its error is caught elsewhere in the app"). Bar 2 is rerun whole on the fix, same seed.
+
+
+## D501 · Bar 2 on D500's fix attempt: worse (false 4 of 46, 8.7%; planted 30 of 31); the cut rule applies, owner asked
+
+**Date:** 2026-11-26. **Who:** measured. **Run:** product `c599813`, the same seed: false 4 of 46 (8.7%, over the 5% bar),
+planted 30 of 31 with the same miss (`RssParser.cs:200`: its condition switched instead, the item still fails later, so an
+assert-free test fails), and fewer `checks` (47 against 70) as caught-in-app throws fell to conditions that often can't be
+switched. D138's one fix attempt is spent. The switch-off check is the only checker layer 7's new tests have (D492 (2)), so
+under D138 it stays with its output unconfirmed until a person reads it, rather than being removed. Asked of the owner:
+whether to keep the measured better version (`37284cb`: false 3.2%, planted 29 of 30) and show its verdicts as unconfirmed.

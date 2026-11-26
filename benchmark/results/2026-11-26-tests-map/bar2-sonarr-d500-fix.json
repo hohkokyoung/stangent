@@ -1,0 +1,421 @@
+{
+ "clone": "/Users/hohkokyoung/stangent-bench/sonarr",
+ "seed": 5,
+ "baseline": {
+  "cant-switch-off": 39,
+  "checks": 47,
+  "fails-today": 5,
+  "runs-only": 5
+ },
+ "false": {
+  "assertNamed": 46,
+  "runsOnly": 4,
+  "value": 0.08695652173913043
+ },
+ "planted": {
+  "tried": 40,
+  "counted": 31,
+  "caught": 30
+ },
+ "pass": false,
+ "falseRows": [
+  {
+   "file": "src/NzbDrone.Common/Disk/DiskTransferService.cs",
+   "line": 270,
+   "class": "NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture",
+   "verdict": "runs-only",
+   "assertNamesError": true,
+   "exitFileHash": "d335c5a238ff7ccc3922d8a27267a5e8c3a229036608b562086a615989592abd",
+   "fingerprint": "d335c5a238ff7ccc3922d8a27267a5e8c3a229036608b562086a615989592abd:165411fb0d7dc5c6e14dedd4720193eca735e8aa042d6c6c9c03d633d5cfd54b,b5aae3dde2d04c441e5a8e7a354f11c37d9c3a8335b18d9a3ff16d8ab15f9c80,447023388a49c6471455f42de6007986dd9aaf355cd97ccef68c976503ae49b1,821139703078dd772d5a4b0fbf6befc9607fe7117683f40fee9b91cc37a64112,097b2f0e0cb5c860c07bbce2a1051a5bcac3ebb57bde3852417fa423f13a4ae1,d335c5a238ff7ccc3922d8a27267a5e8c3a229036608b562086a615989592abd,c367af9809550a07de12c1f698aadec7e79c350ee1bab7d1bf63f8bdd79c321f,bfb2e92ed277400c2262984b3381fe8b2d733aee8564f56588de7ac480e137ab,c336d6101d5bd81eea392e7781a45cdb6fe185c3e088315fdaaba4634f9fb917,c41733a6a930d6ed180249601d79dc5aa8064e1abb65946d5e6cbfedd52bd96d,3e68eb9ffab059e649455f43865ce2c5862150db53c6bc30e27c8fceff57a2d5,7656813b3fa6c604bdd306c2c3b49032e306461d2d9d27d496e80db20c1b2b8b,afef033147691c9e9c5eb77beed2d5ea73bc5f1265dacb0a18c9d7f298177c2e,e0bb61340f0a8cd457b2a181e08847de6e97be317a3b6d3ed54603229c31412b,50488bf95bd4df6219c0a9fa5246a78184a9f6bad130513375292cf8242069c7,c2c98ded29e44c9fc3299283e6c497134deb01ad3e4f4925e64d0259a898cfa1,6e0174d2705075e491f606c74f080eacc50703930d5f80a640664e6b46e51ff4,9015df8fe9fd6a464ad8f3ff56e358109481d9ffd6a2aeac6cabd066f7cbc4b4,87892aa404ad87a2cadced1cf43b960bcbc42e56db770cbb98a4e5aca034a035,9fb14885328cae711cadfc88d8a18aedefc47f13fcf07b1d4d69773daccc8510,8beb19821dcdd1638eecf8a37411724f5c7ff701922636f272179db734804541,0a83f1882ee674fc7516ecdab65c748619cb2b5966bb37b01280cba974767e80,68e4bfc263c2177b149802973aeb2b0e7b3d6b150f19b6d07e92f77553586c07"
+  },
+  {
+   "file": "src/NzbDrone.Common/EnsureThat/EnsureStringExtensions.cs",
+   "line": 18,
+   "class": "NzbDrone.Common.Test.PathExtensionFixture",
+   "verdict": "runs-only",
+   "assertNamesError": true,
+   "exitFileHash": "c41733a6a930d6ed180249601d79dc5aa8064e1abb65946d5e6cbfedd52bd96d",
+   "fingerprint": "c41733a6a930d6ed180249601d79dc5aa8064e1abb65946d5e6cbfedd52bd96d:80a25704d22be6d6b7b186bd81eb3d13d89ff32f9228b71b0e0d4d4d6779cf9f,489d3d5adc79e7c2e84b273b6f24829479f2b4f646ea7a14ec92bc2ec45ff9ca,bfb2e92ed277400c2262984b3381fe8b2d733aee8564f56588de7ac480e137ab,c336d6101d5bd81eea392e7781a45cdb6fe185c3e088315fdaaba4634f9fb917,c41733a6a930d6ed180249601d79dc5aa8064e1abb65946d5e6cbfedd52bd96d,97099638d91740215031cea719f1a858618d3b6944f949ed709810180486f535,3e68eb9ffab059e649455f43865ce2c5862150db53c6bc30e27c8fceff57a2d5,7656813b3fa6c604bdd306c2c3b49032e306461d2d9d27d496e80db20c1b2b8b,1286a30404016021142331f9d223e6c066ce28ba1b74411438b8364efaa21478,afef033147691c9e9c5eb77beed2d5ea73bc5f1265dacb0a18c9d7f298177c2e,e0bb61340f0a8cd457b2a181e08847de6e97be317a3b6d3ed54603229c31412b,50488bf95bd4df6219c0a9fa5246a78184a9f6bad130513375292cf8242069c7,c2c98ded29e44c9fc3299283e6c497134deb01ad3e4f4925e64d0259a898cfa1,6e0174d2705075e491f606c74f080eacc50703930d5f80a640664e6b46e51ff4,9015df8fe9fd6a464ad8f3ff56e358109481d9ffd6a2aeac6cabd066f7cbc4b4,87892aa404ad87a2cadced1cf43b960bcbc42e56db770cbb98a4e5aca034a035,9fb14885328cae711cadfc88d8a18aedefc47f13fcf07b1d4d69773daccc8510,8beb19821dcdd1638eecf8a37411724f5c7ff701922636f272179db734804541,0a83f1882ee674fc7516ecdab65c748619cb2b5966bb37b01280cba974767e80"
+  },
+  {
+   "file": "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs",
+   "line": 484,
+   "class": "NzbDrone.Common.Test.ConfigFileProviderTest",
+   "verdict": "runs-only",
+   "assertNamesError": true,
+   "exitFileHash": "d4d799aaacbecdbd41dea60ea44f848c17ea63e848711c9305659618ccf91625",
+   "fingerprint": "d4d799aaacbecdbd41dea60ea44f848c17ea63e848711c9305659618ccf91625:952ec4f2665373710374e0d17d936916c0ab3bfdb8f0565a556c4246b2d32fdd,b5aae3dde2d04c441e5a8e7a354f11c37d9c3a8335b18d9a3ff16d8ab15f9c80,447023388a49c6471455f42de6007986dd9aaf355cd97ccef68c976503ae49b1,821139703078dd772d5a4b0fbf6befc9607fe7117683f40fee9b91cc37a64112,c336d6101d5bd81eea392e7781a45cdb6fe185c3e088315fdaaba4634f9fb917,2c9a235532ec8e3932b3d990db99fca386809ba0f98fa2bb501c8c9e62c01cd5,c41733a6a930d6ed180249601d79dc5aa8064e1abb65946d5e6cbfedd52bd96d,3e68eb9ffab059e649455f43865ce2c5862150db53c6bc30e27c8fceff57a2d5,7656813b3fa6c604bdd306c2c3b49032e306461d2d9d27d496e80db20c1b2b8b,afef033147691c9e9c5eb77beed2d5ea73bc5f1265dacb0a18c9d7f298177c2e,e0bb61340f0a8cd457b2a181e08847de6e97be317a3b6d3ed54603229c31412b,50488bf95bd4df6219c0a9fa5246a78184a9f6bad130513375292cf8242069c7,afb5a80de9203550872c4a24fa0032418c16f44c5441f97ddf877ba71add9023,c2c98ded29e44c9fc3299283e6c497134deb01ad3e4f4925e64d0259a898cfa1,6e0174d2705075e491f606c74f080eacc50703930d5f80a640664e6b46e51ff4,9015df8fe9fd6a464ad8f3ff56e358109481d9ffd6a2aeac6cabd066f7cbc4b4,87892aa404ad87a2cadced1cf43b960bcbc42e56db770cbb98a4e5aca034a035,9fb14885328cae711cadfc88d8a18aedefc47f13fcf07b1d4d69773daccc8510,8beb19821dcdd1638eecf8a37411724f5c7ff701922636f272179db734804541,0a83f1882ee674fc7516ecdab65c748619cb2b5966bb37b01280cba974767e80,a14e5c56071972799f7c77452ab60bc50d825c47fd648deb38932954e03bb06c,cc2c3331b180946a5c79c19b6aabfb8c6e8c4f3758df7d1967adf201c5eed6ef,9462c342f5db2263bf6ac5ca53b3f50c92c8fab069d6fb739bad70dfe9da95b9,49ce3f2db77a95382da6ae179d2612d62a792c1a7364e543b6db3e68f5ee431c,6d2eeb8a5e1451b3404dd7acd66032a5063cb083f8b6d1603291469497f6e14f,68e4bfc263c2177b149802973aeb2b0e7b3d6b150f19b6d07e92f77553586c07,d4d799aaacbecdbd41dea60ea44f848c17ea63e848711c9305659618ccf91625,fbb8db2987c976a0769a1b5e9861cbc5a74973c1f62c1c9599f992d8d3879596"
+  },
+  {
+   "file": "src/NzbDrone.Core/Download/DownloadService.cs",
+   "line": 77,
+   "class": "NzbDrone.Core.Test.Download.DownloadServiceFixture",
+   "verdict": "runs-only",
+   "assertNamesError": true,
+   "exitFileHash": "5844e01e8ca6e46be33b644193dfb95c8bc7a5dfc1c3b27561494f4bb5b9d348",
+   "fingerprint": "5844e01e8ca6e46be33b644193dfb95c8bc7a5dfc1c3b27561494f4bb5b9d348:b5aae3dde2d04c441e5a8e7a354f11c37d9c3a8335b18d9a3ff16d8ab15f9c80,447023388a49c6471455f42de6007986dd9aaf355cd97ccef68c976503ae49b1,821139703078dd772d5a4b0fbf6befc9607fe7117683f40fee9b91cc37a64112,c336d6101d5bd81eea392e7781a45cdb6fe185c3e088315fdaaba4634f9fb917,43aa569ba223f25bc8e56066166a713e2e1c05903ce5de33e32a9dcadd96dd1e,2c9a235532ec8e3932b3d990db99fca386809ba0f98fa2bb501c8c9e62c01cd5,3e68eb9ffab059e649455f43865ce2c5862150db53c6bc30e27c8fceff57a2d5,7656813b3fa6c604bdd306c2c3b49032e306461d2d9d27d496e80db20c1b2b8b,afef033147691c9e9c5eb77beed2d5ea73bc5f1265dacb0a18c9d7f298177c2e,e0bb61340f0a8cd457b2a181e08847de6e97be317a3b6d3ed54603229c31412b,db471d894abb7795ae11680c67657156d1634367df4659213be77d417479807c,50488bf95bd4df6219c0a9fa5246a78184a9f6bad130513375292cf8242069c7,afb5a80de9203550872c4a24fa0032418c16f44c5441f97ddf877ba71add9023,c2c98ded29e44c9fc3299283e6c497134deb01ad3e4f4925e64d0259a898cfa1,9015df8fe9fd6a464ad8f3ff56e358109481d9ffd6a2aeac6cabd066f7cbc4b4,87892aa404ad87a2cadced1cf43b960bcbc42e56db770cbb98a4e5aca034a035,239c4885797a2f44481d01d0ea6ea70eb11d3955e46fd6da9915b5e878341184,6c3b70bf6ac65991c8bb537ee242582fc420996a21425c6bd31bddb87aa89eb8,76b42140300601d0d851774da0d938bb2fc329240de59c7e7dce6fc055561f50,98cd131f6fc02853ecd7cab7e277d2fa53b5439a8386e76d3c7c4c2fce41f1b1,7690663c6585b567dace7ee3e4d583218229b82e683b0d3446ca3e0879e213a0,d0c0055a4f54010cfb272066b3ddfdf5721a82932cd68f13fac0e6308a5e9e89,9fb14885328cae711cadfc88d8a18aedefc47f13fcf07b1d4d69773daccc8510,b1173a4c99a4b614b4e261f80bac3f646b80fd2e167fa5fc99c67b6ffd0ea068,8beb19821dcdd1638eecf8a37411724f5c7ff701922636f272179db734804541,8df6fad764daef1cb11c453b86927f99da24c78c343152c9cc4abcd129f7e7cb,7944b3a96c8911f8200ecc518a57788247f78f3b188fe7472c3b36401ca7a8ce,ecbb634ac60adc3b5f4fb0f6c3159997c67985ff75d1885cfb4eb0646e58ca78,c962b0eda064c7474c1d11f0300ce01b28c83eff6c0938264543595c0eb5f78a,7409126498b6e42d67991bda26ffcf95c8845466cc9abb100b6a00d5f30e6f5b,5844e01e8ca6e46be33b644193dfb95c8bc7a5dfc1c3b27561494f4bb5b9d348,11abad9030d3f280c1fcb87225d3d89dd4fa3f487a756867a96ca5b865277d69,c9cd42db787fa75b54b78c03e92a9353db9f1721aff0fdfc9cbe3547ce5852ab,ea96517ee8538cfbe13a6d0045f2f962abb1d43fc53a596f8598683da13606c1,a4d2a861e457e6334d2402fc5a682682bf25739d4f47d9a386a3f315a007d7ef,1cbd8065697fc3bb595291540fe6ae03416c1af3e728c7ab8bccbd107538b672,0559e0f19f01ac01e4ac7780c9c2664fea951b90cb4a6fef5d7c301653ead06d,03b18542ebe95e0da7ef6a6a5ecf647c57e3ac96421960dc33b0605cd84be3f7,8ee20b2e04bbb898621a4e7d6786d0fcecf557341b7937ab62c1f0c9896cf621,2c730bfcca20a6e5b3024a899c4c405c0a108931fea237fa24579e53d3c5bfd8,44be0c41e93648b0790f20d7da66be26d0204ac5755a04c9a25efff89fe9720b,c38d5bd17e03f46dbfabce2a7aaf7cb291cfac24170639eea1a353ae28e1a375,d40d1a04b9b9b1c10af26567976b9971ac01d1dc40ea1d4661565d80bce8394a,0552c3fb8c663203009b2c95a8fdffaabca07d10deacfbb69ecc7033884678c1"
+  }
+ ],
+ "plantedRows": [
+  {
+   "exit": "src/NzbDrone.Core/RemotePathMappings/RemotePathMappingService.cs:124",
+   "class": "NzbDrone.Core.Test.RemotePathMappingsTests.RemotePathMappingServiceFixture",
+   "weakened": 6,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Blackhole/TorrentBlackhole.cs:118",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.TorrentBlackholeFixture",
+   "weakened": 38,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:198",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientFixture",
+   "weakened": 45,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/RootFolders/RootFolderService.cs:109",
+   "class": "NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture",
+   "weakened": 9,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssSettingsDetector.cs:273",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssSettingsDetectorFixture",
+   "weakened": 23,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskTransferService.cs:277",
+   "class": "NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture",
+   "weakened": 64,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     4, Passed:    36, Skipped:     4, Total:    44, Duration: 412 ms - Sonarr.Common.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/TorrentClientBase.cs:123",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests.QBittorrentFixture",
+   "weakened": 74,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Blackhole/TorrentBlackhole.cs:48",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.TorrentBlackholeFixture",
+   "weakened": 38,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Common/EnsureThat/EnsureObjectExtensions.cs:14",
+   "class": "NzbDrone.Core.Test.FluentTest",
+   "weakened": 17,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Datastore/BasicRepository.cs:145",
+   "class": "NzbDrone.Core.Test.Datastore.BasicRepositoryFixture",
+   "weakened": 44,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs:479",
+   "class": "NzbDrone.Common.Test.ConfigFileProviderTest",
+   "weakened": 19,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:198",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/RssParser.cs:200",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssIndexerFixture",
+   "weakened": 124,
+   "verdict": "checks",
+   "why": "",
+   "counted": true,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Update/InstallUpdateService.cs:207",
+   "class": "NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture",
+   "weakened": 30,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     7, Passed:    13, Skipped:     0, Total:    20, Duration: 184 ms - Sonarr.Core.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:211",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientFixture",
+   "weakened": 45,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Backup/BackupService.cs:267",
+   "class": "NzbDrone.Core.Test.BackupTests.BackupServiceFixture",
+   "weakened": 21,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/NzbVortex/NzbVortex.cs:43",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.NzbVortexTests.NzbVortexFixture",
+   "weakened": 21,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs:70",
+   "class": "NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService.DeleteEpisodeFileFixture",
+   "weakened": 11,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 151 ms - Sonarr.Core.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskProviderBase.cs:271",
+   "class": "NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture",
+   "weakened": 87,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     1, Passed:    31, Skipped:     3, Total:    35, Duration: 715 ms - Sonarr.Mono.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Localization/LocalizationService.cs:69",
+   "class": "NzbDrone.Core.Test.Localization.LocalizationServiceFixture",
+   "weakened": 7,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/RssParser.cs:200",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssSettingsDetectorFixture",
+   "weakened": 23,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Datastore/BasicRepository.cs:248",
+   "class": "NzbDrone.Core.Test.Datastore.ObjectDatabaseFixture",
+   "weakened": 18,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:124",
+   "class": "NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingServiceFixture",
+   "weakened": 43,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Backup/BackupService.cs:259",
+   "class": "NzbDrone.Core.Test.BackupTests.BackupServiceFixture",
+   "weakened": 21,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Datastore/BasicRepository.cs:227",
+   "class": "NzbDrone.Core.Test.Datastore.BasicRepositoryFixture",
+   "weakened": 44,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:233",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskTransferService.cs:314",
+   "class": "NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture",
+   "weakened": 64,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     4, Passed:    36, Skipped:     4, Total:    44, Duration: 367 ms - Sonarr.Common.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Common/Http/HttpRequestBuilder.cs:338",
+   "class": "NzbDrone.Common.Test.Http.HttpRequestBuilderFixture",
+   "weakened": 5,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Datastore/BasicRepository.cs:265",
+   "class": "NzbDrone.Core.Test.Datastore.BasicRepositoryFixture",
+   "weakened": 44,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:48",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests.NzbgetFixture",
+   "weakened": 36,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Blackhole/UsenetBlackhole.cs:88",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.UsenetBlackholeFixture",
+   "weakened": 19,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/NzbValidationService.cs:53",
+   "class": "NzbDrone.Core.Test.Download.NzbValidationServiceFixture",
+   "weakened": 4,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:211",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/RootFolders/RootFolderService.cs:114",
+   "class": "NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture",
+   "weakened": 9,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs:92",
+   "class": "NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService.DeleteEpisodeFileFixture",
+   "weakened": 11,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 151 ms - Sonarr.Core.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Tv/AddSeriesService.cs:163",
+   "class": "NzbDrone.Core.Test.TvTests.AddSeriesFixture",
+   "weakened": 6,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5, Duration: 128 ms - Sonarr.Core.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Pneumatic/Pneumatic.cs:45",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.PneumaticProviderFixture",
+   "weakened": 5,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/MediaFiles/MediaFileDeletionService.cs:76",
+   "class": "NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService.DeleteEpisodeFileFixture",
+   "weakened": 11,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 148 ms - Sonarr.Core.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Update/InstallUpdateService.cs:202",
+   "class": "NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture",
+   "weakened": 30,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     7, Passed:    13, Skipped:     0, Total:    20, Duration: 167 ms - Sonarr.Core.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs:80",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests.QBittorrentFixture",
+   "weakened": 74,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  }
+ ]
+}

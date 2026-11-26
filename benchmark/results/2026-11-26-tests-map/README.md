@@ -43,3 +43,9 @@ Baseline (`tests check`, every exit a class runs): 96 pairs, 70 `checks`, 3 `run
 The miss: `RssParser.cs:200` throws UnsupportedFeedException, which `RssParser.cs:72` catches per item; D498's wrap changes
 the type, so the error escapes and an assert-free test fails anyway: the switch changed more than the exit. Files:
 `bar2-sonarr.json`, `bar2-sonarr-checked-baseline.json`, `bar2-sonarr-planting-2.json` (the run before the last planting fix).
+
+## Bar 2 again, on D500's fix attempt — failed, worse (D501)
+
+Product `c599813`. Baseline 96 pairs: 47 `checks`, 5 `runs-only`, 39 `cant-switch-off`, 5 `fails-today`. False **4 of 46 (8.7%)**,
+over the 5% bar; planted **30 of 31** caught, the same miss (`RssParser.cs:200`: switching its condition instead also lets the
+feed item fail later, so an assert-free test still fails). File: `bar2-sonarr-d500-fix.json`.
