@@ -54,7 +54,7 @@ public static partial class FlowBuilder
             }
         QueuedWork(flows);
         skipped.Sort((a, b) => string.CompareOrdinal($"{a.Kind}\u0000{a.At}\u0000{a.Point}", $"{b.Kind}\u0000{b.At}\u0000{b.Point}"));
-        TestedBy.Fill(graph, flows, root);
+        TestedBy.Fill(flows, root, TestCoverage.Load(root));
         return new FlowSet(graph.Commit, settings, [.. flows.OrderBy(f => f.Id, StringComparer.Ordinal)], skipped);
     }
 

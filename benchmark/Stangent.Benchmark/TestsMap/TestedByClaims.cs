@@ -7,7 +7,7 @@ namespace Stangent.Benchmark.TestsMap;
 /// <summary>
 /// Phase 5 bar 1 (D493 (1)): every claim layer 1 makes, uncapped, for the harness to check against coverage runs. Builds the
 /// flows from the clone's graph with the product's own code (<see cref="FlowBuilder"/>, which fills <see cref="TestedBy"/>),
-/// and writes each early exit's file and line with every test the graph says reaches it, plus every test case the graph holds
+/// and writes each early exit's file and line with every test class whose coverage run executed it (D495), the classes, plus every test case the graph holds
 /// (id, project, file, line), for the recall sample.
 /// </summary>
 public static class TestedByClaims
@@ -29,6 +29,7 @@ public static class TestedByClaims
                 exits.Add(new JsonObject
                 {
                     ["flow"] = f.Id, ["kind"] = e.Kind, ["what"] = e.What, ["point"] = e.Point, ["file"] = e.At.File, ["line"] = e.At.Line,
+                    ["measured"] = sc.NotMeasured is null, ["why"] = sc.NotMeasured,
                     ["tests"] = new JsonArray([.. sc.TestedBy.Select(t => (JsonNode)t)]),
                 });
             }
@@ -38,7 +39,8 @@ public static class TestedByClaims
             .Select(n => (JsonNode)new JsonObject { ["id"] = n.Id, ["name"] = n.Name, ["project"] = n.Project, ["file"] = n.File, ["line"] = n.Line })]);
         return new JsonObject
         {
-            ["commit"] = graph.Commit, ["flows"] = set.Flows.Count, ["maxDepth"] = TestedBy.MaxDepth,
+            ["commit"] = graph.Commit, ["flows"] = set.Flows.Count, ["grain"] = "test-class",
+            ["classes"] = new JsonArray([.. (TestCoverage.Load(clone)?.Classes ?? []).Select(c => (JsonNode)new JsonObject { ["id"] = c.Id, ["project"] = "project:" + c.Project })]),
             ["exits"] = exits, ["tests"] = tests,
         };
     }

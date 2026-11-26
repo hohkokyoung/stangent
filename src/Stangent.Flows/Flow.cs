@@ -69,8 +69,10 @@ public sealed record StartInfo(string What, At At, string Point, IReadOnlyList<s
 
 public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, int? Exit)
 {
-    /// <summary>D485 (1): the tests that reach this scenario in the graph ("runs", not "checks"), sorted; filled by <see cref="Flows.TestedBy"/>.</summary>
+    /// <summary>D485 (1), D495: the test classes whose coverage run ran this scenario ("runs", not "checks"), sorted; filled by <see cref="Flows.TestedBy"/>.</summary>
     public List<string> TestedBy { get; } = [];
+    /// <summary>D495: why <see cref="TestedBy"/> can't be read (no coverage run, the code changed since, not instrumented); null when measured.</summary>
+    public string? NotMeasured { get; set; }
 }
 
 /// <summary>One flow (D179): everything shown, all by code.</summary>

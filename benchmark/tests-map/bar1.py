@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Phase 5 bar 1 (D493 (1)): layer 1's "tested by" against real coverage runs, no AI.
 
-  bar1.py <clone> <claims.json> <out-dir> [--pairs 150] [--tests 40] [--seed 5]
+  bar1.py <clone> <claims.json> <out-dir> [--pairs 150] [--tests 40] [--seed 5] [--grain method|class] [--extra-filter F]
+
+--grain class (D495 (4), the fix attempt): claims are test classes from `stangent tests coverage`. Precision: each sampled
+(exit, class) pair, the class re-run alone with coverage, runs the exit's line. Recall: each sampled test case run alone;
+every measured exit whose line it ran lists the test's class. Only exits the claims mark measured count.
 
 claims.json comes from `dotnet run --project benchmark/Stangent.Benchmark -- --tested-by-claims <clone> --out <file>`.
 
@@ -17,8 +21,17 @@ import xml.etree.ElementTree as ET
 SKIP = re.compile(r"Windows|Mono|Integration|Automation", re.I)
 
 def fqn(test_id):
+    if "|M:" not in test_id: return test_id + "."  # a class: every test in it
     m = test_id.split("|M:", 1)[1]
     return m.split("(", 1)[0]
+
+def class_of(test_id):
+    name = fqn(test_id)
+    return name.rsplit(".", 1)[0]
+
+EXTRA = ""
+SETTINGS = ["--", "DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByFile=**/Migrations/*.cs",
+            "DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude=[*.Tests]*,[*.Test]*,[*.Test.Common]*"]
 
 def proj_path(clone, project):
     return os.path.join(clone, project.split("project:", 1)[1])
@@ -41,8 +54,9 @@ def run_one(clone, test, work, i, known):
     # "Contains": NUnit's adapter runs out of memory on an escaped "(" in a filter; a test whose name is a prefix of another's
     # runs that one too (rare), which can only add lines.
     filt = f"FullyQualifiedName~{name}"
+    if EXTRA: filt = f"({filt})&({EXTRA})"
     cmd = ["dotnet", "test", proj, "--no-build", "--filter", filt, "--collect", "XPlat Code Coverage", "--results-directory", res_dir,
-           "--logger", "console;verbosity=minimal"]
+           "--logger", "console;verbosity=minimal"] + SETTINGS
     t0 = time.time()
     p = subprocess.run(cmd, cwd=clone, capture_output=True, text=True, timeout=600)
     out = p.stdout + p.stderr
@@ -70,16 +84,25 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("clone"); a.add_argument("claims"); a.add_argument("out")
     a.add_argument("--pairs", type=int, default=150); a.add_argument("--tests", type=int, default=40); a.add_argument("--seed", type=int, default=5)
+    a.add_argument("--grain", default="method", choices=["method", "class"]); a.add_argument("--extra-filter", default="")
     o = a.parse_args()
+    global EXTRA; EXTRA = o.extra_filter
     clone = os.path.realpath(o.clone)
     d = json.load(open(o.claims))
-    tests = {t["id"]: t for t in d["tests"] if not SKIP.search(t["project"] or "")}
-    exits = d["exits"]
+    cases = {t["id"]: t for t in d["tests"] if not SKIP.search(t["project"] or "")}
+    if o.grain == "class":
+        claimers = {c["id"]: c for c in d["classes"] if not SKIP.search(c["project"] or "")}
+        exits = [e for e in d["exits"] if e.get("measured")]
+    else:
+        claimers = cases
+        exits = d["exits"]
+    tests = {**cases, **claimers}
+    def claimed(e, t): return (class_of(t) if o.grain == "class" else t) in e["tests"]
     known = sorted({e["file"] for e in exits})
-    pairs = [(i, t) for i, e in enumerate(exits) for t in e["tests"] if t in tests]
+    pairs = [(i, t) for i, e in enumerate(exits) for t in e["tests"] if t in claimers]
     rng = random.Random(o.seed)
     pair_sample = rng.sample(pairs, min(o.pairs, len(pairs)))
-    test_sample = rng.sample(sorted(tests), min(o.tests, len(tests)))
+    test_sample = rng.sample(sorted(cases), min(o.tests, len(cases)))
     os.makedirs(o.out, exist_ok=True)
     work = os.path.join(o.out, "work"); os.makedirs(work, exist_ok=True)
 
@@ -118,12 +141,12 @@ def main():
         if r["ran"] == 0: tskipped += 1; continue
         for e in exits:
             if executed(r, e):
-                if t in e["tests"]: found += 1
+                if claimed(e, t): found += 1
                 else: missed += 1; missed_rows.append({"test": t, "exit": f"{e['file']}:{e['line']}", "what": e["what"]})
     prec = right / (right + wrong) if right + wrong else None
     rec = found / (found + missed) if found + missed else None
     result = {
-        "clone": clone, "commit": d["commit"], "seed": o.seed, "pairsClaimed": len(pairs), "testsInScope": len(tests),
+        "clone": clone, "commit": d["commit"], "seed": o.seed, "grain": o.grain, "exitsMeasured": len(exits), "pairsClaimed": len(pairs), "testsInScope": len(tests),
         "precision": {"right": right, "wrong": wrong, "notRun": skipped, "unmeasurable": unmeasurable, "value": prec},
         "failedTests": sum(1 for r in runs.values() if r.get("failed")),
         "recall": {"found": found, "missed": missed, "testsNotRun": tskipped, "value": rec},

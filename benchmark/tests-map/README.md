@@ -23,3 +23,12 @@ Frozen 2026-11-26, before any run. Free, no AI.
    added since.
 
 Results: `benchmark/results/<date>-tests-map/`.
+
+## Bar 1 again, on D495's fix attempt (coverage per test class)
+
+Frozen 2026-11-26, before the run. `stangent tests coverage` writes `.stangent/coverage.json` in the clone (its wall time
+reported); claims as above, now test classes (`grain: test-class`, `measured` per exit). Then
+`bar1.py <clone> claims.json <out> --grain class --pairs 150 --tests 40 --seed 5 [--extra-filter <tickets.testFilter>]`:
+precision on (exit, class) pairs, the class re-run alone; recall on test cases run alone, each measured exit whose line ran
+must list the test's class. Only exits marked measured count. Every run uses the coverage run's instrumentation settings
+(migrations and test assemblies left out). Pass: precision ≥ 0.95 and recall ≥ 0.80 on Sonarr and Kavita.

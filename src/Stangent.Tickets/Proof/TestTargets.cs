@@ -219,7 +219,7 @@ public static partial class TestTargets
     /// build relative to $(SolutionDir)), NuGet audit off (old commits pin packages with advisories published since)
     /// and Windows-only projects loadable anywhere, each unless <c>tickets.dotnetArgs</c> sets it, then those args.
     /// </summary>
-    static string DotnetArgs(StangentRepo repo)
+    internal static string DotnetArgs(StangentRepo repo)
     {
         var own = repo.Config.Tickets.DotnetArgs.Replace("{root}", repo.Root.TrimEnd('/'));
         var props = new List<string>();

@@ -253,28 +253,63 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
-    public void Each_scenario_lists_the_tests_that_reach_it_and_a_shared_stop_claims_none()
+    public void Each_scenario_is_run_by_the_test_classes_whose_coverage_ran_its_line_or_says_why_it_isnt_measured()
     {
-        // D485 (1): "tested by" is the tests the graph's lines lead back from, through the flow's own code.
+        // D495 (replaces layer 1's graph walk, which bar 1 found wrong for 146 of 146 exits): testedBy comes from coverage.
         var set = FlowBuilder.Build(shop.Graph, shop.Root);
-        var test = Assert.Single(shop.Graph.AllNodes.DistinctBy(n => n.Id), n => n.IsTest && n.Name.Contains("Placing_an_order_keeps_the_customer", StringComparison.Ordinal));
-        var reached = set.Flows.Where(f => f.Scenarios.Any(sc => sc.TestedBy.Contains(test.Id))).ToList();
-        Assert.NotEmpty(reached);
-        // Each flow it reaches runs PlaceOrder in its own code (a step that isn't a stop), not only through a hub.
-        Assert.All(reached, f => Assert.Contains(TestedBy.MainPoints(f), p => p.Contains("PlaceOrder", StringComparison.Ordinal)));
-        // A flow none of whose code a test reaches says so, and the written files carry the count.
-        var none = set.Flows.First(f => f.Scenarios.All(sc => sc.TestedBy.Count == 0));
-        Assert.Contains("· no test reaches it", FlowFiles.Markdown(none, set), StringComparison.Ordinal);
-        var json = FlowFiles.Json(reached[0], set);
-        var main = json["scenarios"]!.AsArray()[0]!;
-        Assert.True((int)main["testedBy"]!["count"]! >= 1);
-        Assert.Contains(test.Id, main["testedBy"]!["tests"]!.AsArray().Select(t => (string)t!));
-        // Every listed test is a test case: a test-project helper (the fixture's FakeRecorder.Record) is test code, never a test.
-        var cases = TestedBy.Cases(shop.Graph, shop.Root);
-        Assert.Contains(test.Id, cases);
-        Assert.DoesNotContain(cases, c => c.Contains("FakeRecorder", StringComparison.Ordinal));
-        Assert.Contains(cases, c => c.Contains("places an order", StringComparison.Ordinal)); // the TypeScript `it` case
-        Assert.All(set.Flows.SelectMany(f => f.Scenarios).SelectMany(sc => sc.TestedBy), t => Assert.Contains(t, cases));
+        var flow = set.Flows.First(f => f.Exits.Count > 0 && f.Exits[0].At.File.EndsWith(".cs", StringComparison.Ordinal));
+        var exit = flow.Exits[0].At;
+        var exitScenario = flow.Scenarios.Single(sc => sc.Exit == 1);
+
+        // No coverage file: nothing is claimed, and the files say why.
+        TestedBy.Fill(set.Flows, shop.Root, null);
+        Assert.All(set.Flows.SelectMany(f => f.Scenarios), sc => Assert.Equal(TestedBy.NoCoverage, sc.NotMeasured));
+        Assert.Contains("· tests not measured: no coverage run yet", FlowFiles.Markdown(flow, set), StringComparison.Ordinal);
+
+        // A class whose run executed the exit's line runs that scenario; another class that ran a different line doesn't.
+        var cov = new TestCoverage { Commit = "abcdef1234" };
+        cov.Files[exit.File] = TestCoverage.Hash(File.ReadAllText(Path.Combine(shop.Root, exit.File)));
+        cov.Classes.Add(new CoveredClass("Shop.Tests.ExitTests", "p", 2, 0, new Dictionary<string, SortedSet<int>> { [exit.File] = [exit.Line] }));
+        cov.Classes.Add(new CoveredClass("Shop.Tests.OtherTests", "p", 1, 0, new Dictionary<string, SortedSet<int>> { [exit.File] = [exit.Line + 1000] }));
+        TestedBy.Fill(set.Flows, shop.Root, cov);
+        Assert.Null(exitScenario.NotMeasured);
+        Assert.Equal(["Shop.Tests.ExitTests"], exitScenario.TestedBy);
+        var json = FlowFiles.Json(flow, set)["scenarios"]!.AsArray().Single(o => (int?)o!["exit"] == 1)!["testedBy"]!;
+        Assert.True((bool)json["measured"]!);
+        Assert.Equal("test-class", (string)json["grain"]!);
+        Assert.Equal(1, (int)json["count"]!);
+
+        // The file changed since the run: not measured, never the old answer.
+        cov.Files[exit.File] = "0000";
+        TestedBy.Fill(set.Flows, shop.Root, cov);
+        Assert.Empty(exitScenario.TestedBy);
+        Assert.Equal("changed since the coverage run at abcdef1", exitScenario.NotMeasured);
+        // A file the run never instrumented (the TypeScript side) says so.
+        Assert.Contains(set.Flows.SelectMany(f => f.Scenarios), sc => sc.NotMeasured?.StartsWith("not in the coverage run", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
+    public void Coverage_keeps_lines_as_ranges_and_reads_back_what_it_wrote()
+    {
+        Assert.Equal("1-3,5,9-10", TestCoverage.Ranges([10, 1, 2, 3, 5, 9, 2]));
+        Assert.Equal([1, 2, 3, 5, 9, 10], TestCoverage.Parse("1-3,5,9-10"));
+        var root = Directory.CreateTempSubdirectory("coverage-").FullName;
+        try
+        {
+            var cov = new TestCoverage { Commit = "c" };
+            cov.Files["a.cs"] = "h";
+            cov.Classes.Add(new CoveredClass("T.B", "p", 3, 1, new Dictionary<string, SortedSet<int>> { ["a.cs"] = [4, 5, 6] }));
+            cov.Classes.Add(new CoveredClass("T.A", "p", 1, 0, new Dictionary<string, SortedSet<int>> { ["a.cs"] = [5] }));
+            cov.NotRun.Add(("T.C", "no test matched"));
+            cov.Save(root);
+            var back = TestCoverage.Load(root)!;
+            Assert.Equal(["T.A", "T.B"], back.ClassesAt("a.cs", 5));
+            Assert.Equal(["T.B"], back.ClassesAt("a.cs", 4));
+            Assert.Empty(back.ClassesAt("a.cs", 7));
+            Assert.Equal(("T.C", "no test matched"), Assert.Single(back.NotRun));
+            Assert.Equal(cov.ToJson().ToJsonString(), back.ToJson().ToJsonString());
+        }
+        finally { Directory.Delete(root, true); }
     }
 
     [Fact]
