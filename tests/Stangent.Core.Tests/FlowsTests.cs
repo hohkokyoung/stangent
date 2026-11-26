@@ -349,17 +349,37 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
-    public void Switching_an_exit_off_wraps_its_condition_so_it_never_fires_or_says_why_it_cant()
+    public void Switching_an_exit_off_wraps_its_condition_only_when_the_condition_guards_nothing_else()
     {
-        // D497: `if` exits never fire; `else`/`unless` ones always take the other side; only once-written conditions.
+        // D497, D499 (fresh check of layer 2): only an `if` guarding the exit alone; never else/unless; never a declared variable.
         var never = Stangent.Tickets.Proof.SwitchOff.Never;
-        var always = Stangent.Tickets.Proof.SwitchOff.Always;
-        Assert.Equal($"        if ({never} && (resource == null))", Stangent.Tickets.Proof.SwitchOff.Switch("        if (resource == null)", new Condition("if", "resource == null", "a.cs", 1)).Line);
-        Assert.Equal($"if ({always} || (ok)) return;", Stangent.Tickets.Proof.SwitchOff.Switch("if (ok) return;", new Condition("unless", "ok", "a.cs", 1)).Line);
-        Assert.Null(Stangent.Tickets.Proof.SwitchOff.Switch("if (x == x) {}", new Condition("if", "x", "a.cs", 1)).Line); // written twice
-        var caught = Stangent.Tickets.Proof.SwitchOff.Switch("catch (Exception e)", new Condition("catch", "Exception e", "a.cs", 1));
-        Assert.Null(caught.Line);
-        Assert.Contains("`catch`", caught.Why, StringComparison.Ordinal);
+        var c = new Condition("if", "resource == null", "a.cs", 1);
+        Assert.Equal($"        if ({never} && (resource == null)) return;", Stangent.Tickets.Proof.SwitchOff.Switched("        if (resource == null) return;", "return", 1, c).Text);
+        Assert.NotNull(Stangent.Tickets.Proof.SwitchOff.Switched("if (resource == null)\n    return;", "return", 2, c).Text);
+        Assert.NotNull(Stangent.Tickets.Proof.SwitchOff.Switched("if (resource == null)\n{\n    return;\n}", "return", 3, c).Text);
+        Assert.Equal("its condition guards more than the exit",
+            Stangent.Tickets.Proof.SwitchOff.Switched("if (resource == null) {\n    Save();\n    return;\n}", "return", 3, c).Why);
+        Assert.Contains("past another branch", Stangent.Tickets.Proof.SwitchOff.Switched("if (ok) return;", "return", 1, new Condition("unless", "ok", "a.cs", 1)).Why, StringComparison.Ordinal);
+        Assert.Contains("declares a variable", Stangent.Tickets.Proof.SwitchOff.Switched("if (x is Foo f) return f.Y;", "return", 1, new Condition("if", "x is Foo f", "a.cs", 1)).Why, StringComparison.Ordinal);
+        Assert.Contains("isn't written once", Stangent.Tickets.Proof.SwitchOff.Switched("if (x == x) return;", "return", 1, new Condition("if", "x", "a.cs", 1)).Why, StringComparison.Ordinal);
+        Assert.Contains("`catch`", Stangent.Tickets.Proof.SwitchOff.Switched("catch (Exception e)", "return", 1, new Condition("catch", "Exception e", "a.cs", 1)).Why, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_throw_is_found_outside_strings_and_the_exits_own_one_is_picked_and_generics_and_ternaries_end_right()
+    {
+        // Fresh check of layer 2: `throw` inside a string, two throws on a line, `X<A, B>`, `c ? throw … : y`.
+        var w = Stangent.Tickets.Proof.SwitchOff.Wrapper;
+        var c = new Condition("if", "a", "a.cs", 1);
+        Assert.Equal($"Log(\"will throw x\"); throw new {w}(\"stangent: switched off\", new E());",
+            Stangent.Tickets.Proof.SwitchOff.Switched("Log(\"will throw x\"); throw new E();", "throw", 1, c, "throws E").Text);
+        Assert.Equal($"if (a) throw new A(); else throw new {w}(\"stangent: switched off\", new B());",
+            Stangent.Tickets.Proof.SwitchOff.Switched("if (a) throw new A(); else throw new B();", "throw", 1, c, "throws B").Text);
+        Assert.Contains("several", Stangent.Tickets.Proof.SwitchOff.Switched("if (a) throw new A(); else throw new A();", "throw", 1, c, "throws A").Why, StringComparison.Ordinal);
+        Assert.Equal($"throw new {w}(\"stangent: switched off\", new X<A, B>(1));",
+            Stangent.Tickets.Proof.SwitchOff.Switched("throw new X<A, B>(1);", "throw", 1, c, "throws X").Text);
+        Assert.Equal($"var v = c ? throw new {w}(\"stangent: switched off\", new X()) : y;",
+            Stangent.Tickets.Proof.SwitchOff.Switched("var v = c ? throw new X() : y;", "throw", 1, c, "throws X").Text);
     }
 
     [Fact]

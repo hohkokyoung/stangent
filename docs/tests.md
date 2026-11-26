@@ -53,18 +53,21 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
 | `--max N` | only the first N exits |
 
 - **The switch:** a `throw` exit's value is wrapped, `new global::System.InvalidProgramException("stangent: switched off",
-  <value>)` (D498); any other exit's innermost `if`/`else`/`unless` condition is wrapped never to fire,
-  `!object.ReferenceEquals(null, null) && (…)` or `object.ReferenceEquals(null, null) || (…)` (a call, so no unreachable-code
-  warning). A bare rethrow, a `catch`/`case` condition on a non-throw exit, or a condition not written once on its line
-  can't be switched: `cant-switch-off`, with why (D489 (2)'s AI step takes those later).
-- **Where:** one `git worktree` per slot under `.stangent/switch-off/` at HEAD, plus the checkout's changed tracked files
+  <value>)` (D498): the throw found outside strings and comments, the exit's own type when a line has several. Any other
+  exit's innermost `if` is wrapped never to fire, `!object.ReferenceEquals(null, null) && (…)` (a call, so no
+  unreachable-code warning), only when it guards the exit alone (D499). Not switched, `cant-switch-off` with why: a bare
+  rethrow, an `else`/`unless` exit, a `catch`/`case` condition, a condition declaring a variable, one guarding more than the
+  exit or not written once on its line (D489 (2)'s AI step takes those later).
+- **As is first:** each class runs unswitched in its slot; `checks` means it passed as is and failed switched (D499).
+- **Where:** one `git worktree` per slot under `.stangent/switch-off/run-<pid>-<ticks>/` at HEAD, plus the checkout's changed tracked files
   (a pinned `global.json`) and untracked code and build files; each project must build there unchanged first, or its pairs
   are `not-run` (never a verdict). One file edited at a time, built with the repo's arguments, the class run with the
   repo's test filter, the file put back; worktrees removed at the end.
 - **Verdicts** (`specs/tests/checked.json`, contract `test-map` v1): `checks`, `runs-only`, `cant-switch-off`,
   `doesnt-compile` (the switched code doesn't build), `fails-today` (a test in the class fails before any edit, from the
   coverage run), `not-run`; each with `assertNamesError` (a test file's assert line names the exit's error type, D489 (1)),
-  the exit file's hash and a fingerprint with the class's files, reused until either changes. A scoped run (`--only`,
-  `--max`) keeps the verdicts it didn't revisit.
+  the exit file's hash and a fingerprint of the exit's file, the class's files and every file its coverage run went
+  through; only `checks`, `runs-only` and `cant-switch-off` are reused, until the fingerprint changes. A scoped run (`--only`,
+  `--max`) keeps the verdicts it didn't revisit, for places a class still runs. Crashes and timeouts are `not-run`.
 - **Read by:** `flows build`: each scenario's `testedBy.checks`, only from verdicts made on the exit's file as it is now;
   the Markdown adds ", N check it".

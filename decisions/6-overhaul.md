@@ -1897,3 +1897,21 @@ switched off", <value>)`: a test that checks this error fails, one that only run
 found by code (the first `;`, `,` or unmatched bracket outside brackets and literals), so multi-line values and throw
 expressions work; a bare rethrow can't be switched. A `throw` inside a `catch` is now switchable too. Other exits keep
 D497's condition rewrite. On Sonarr's Tv exits: 3 of 3 `checks`, each with an assert naming its error.
+
+
+## D499 · Layer 2 after its fresh check: a class checks an exit only if it passes as is and fails switched; conditions switched only when they guard the exit alone
+
+**Date:** 2026-11-26. **Who:** my calls, from the fresh check of `da464c1` (before bar 2). **What changed:**
+1. **Each class runs as is first** in its slot: one that fails there is `fails-today`; `checks` means passed as is and failed
+   switched (a flaky or broken test was a false `checks`). A crashed or aborted test host, or a timeout, is `not-run`, never
+   `runs-only` or `doesnt-compile`; counts read case-blind (Microsoft.Testing.Platform's "failed:").
+2. **Conditions (non-throw exits):** switched only when the `if` guards the exit alone (a one-line `if (x) return y;`, or the
+   exit alone in its block): switching `if (ok) { Save(); return 1; }` would fail a test for `Save()`. `else`/`unless` exits
+   (reached past another branch) and conditions declaring a pattern or out variable aren't switched: `cant-switch-off`, with why.
+3. **Throws:** the throw is found outside strings and comments; with several on the line, the one throwing the exit's own
+   type, else none; generic argument lists and `?:` no longer end the value early.
+4. **Bookkeeping:** one target per exit place; one verdict per place and class (sorted, deterministic); only `checks`,
+   `runs-only` and `cant-switch-off` are reused, and only while the exit's file, the class's files and every file its coverage
+   run went through are unchanged; scoped runs drop verdicts for places no longer run by any class; a per-run worktree folder
+   (two runs never collide), worktrees pruned after their folder is gone; a failing target is `not-run`, the run still saves;
+   a checkout below the repository's top folder, and files it deleted or renamed, are handled.
