@@ -46,6 +46,13 @@ def weaken(text):
         line = lines[i]
         stripped = line.lstrip()
         if ASSERT.search(line) and ".Setup(" not in line and not stripped.startswith("//") and not stripped.startswith("[") and not stripped.startswith("using "):
+            # The statement may start on lines above (`Subject.Parse(x)` then `.Should()…`): back to the last line ending one.
+            first = i
+            while first > 0 and out and not re.search(r"[;{}]\s*$|^\s*$|^\s*//", lines[first - 1]) and not lines[first - 1].lstrip().startswith("["):
+                first -= 1
+            if first < i:
+                del out[len(out) - (i - first):]
+                i = first; line = lines[i]; stripped = line.lstrip()
             start = sum(len(l) + 1 for l in lines[:i]) + (len(line) - len(stripped))
             end = statement_end("\n".join(lines), start)
             if end < 0: out.append(line); i += 1; continue
@@ -80,6 +87,21 @@ def main():
     claims = json.load(open(o.claims))
     files = {}
     for t in claims["tests"]: files.setdefault(class_of(t["id"]), set()).add(t["file"])
+    # A fixture inheriting its tests (`class F : FBase<T>`): the base class's files are weakened too.
+    def with_bases(cls, seen=None):
+        seen = seen or set()
+        own = set(files.get(cls, set()))
+        name = cls.rsplit(".", 1)[-1]
+        for f in list(own) or [p for c, ps in files.items() if c.endswith("." + name) for p in ps]:
+            try: text = open(os.path.join(clone, f)).read()
+            except OSError: continue
+            m = re.search(r"class\s+" + re.escape(name) + r"\b[^:{]*:\s*([\w.]+)", text)
+            if m and m.group(1) not in seen:
+                base = m.group(1).split(".")[-1]
+                seen.add(m.group(1))
+                for c, ps in files.items():
+                    if c.rsplit(".", 1)[-1].split("`")[0] == base: own |= ps | with_bases(c, seen)
+        return own
     checked = os.path.join(clone, "specs/tests/checked.json")
 
     base_file = os.path.join(o.out, "checked-baseline.json")
@@ -97,7 +119,7 @@ def main():
     sample = random.Random(o.seed).sample(pool, min(o.max_planted, len(pool)))
     planted = []
     for (f, line, cls) in sample:
-        targets = sorted(files.get(cls, []))
+        targets = sorted(with_bases(cls))
         saved = {}
         weakened = 0
         for t in targets:

@@ -56,3 +56,10 @@ Frozen 2026-11-26, before the run. Free, no AI. On Sonarr (its coverage map in p
 Fixed before any planted result counted (2026-11-26, the first run's 40 planted copies all failed to build, so none was
 counted): the weakened file starts with `#pragma warning disable` (Sonarr builds unused usings as errors, IDE0005), and the
 assert pattern no longer matches a mock's `Setup(...).Throws(...)`. The baseline (`checked-baseline.json`) is kept.
+
+Second fix before a valid planted result (2026-11-26): the rerun counted 19 of 40 (18 caught); the one "miss",
+`DiskProviderFixture` on `DiskProviderBase.cs:271`, inherits all its tests from `DiskProviderFixtureBase` in another file
+the planting never touched, so that copy still asserted (the harness's fault, not a miss); 20 copies still didn't build (an
+assert continuing a statement begun on the line above was cut in half, CS1002). Now: a whole statement is commented out
+from where it starts, and a fixture's base-class files are weakened too. The planted half is rerun on the kept baseline;
+the earlier tries are kept as `bar2-planting-2.json`.
