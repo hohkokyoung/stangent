@@ -1862,3 +1862,26 @@ guards count only with every branch taken; each parallel job runs from its own c
 coverlet collector (coverlet rewrites assemblies in place, which corrupted Kavita's first map); multi-targeted projects;
 derived, generic and nested fixtures under the runner's names; report paths by shortest unique suffix; files hashed before
 the run. **Next:** layer 2, the switch-off check (D492), whose per-test runs also give recall more data.
+
+
+## D497 · Layer 2's design: the switch-off check per (exit, test class), by editing the exit's condition in a scratch worktree
+
+**Date:** 2026-11-26. **Who:** my calls (owner away, "just keep building"), within D492 and D493 (2). **What:**
+1. **Scope:** each exit a test class runs (layer 1's `testedBy`), whose innermost condition is `if`, `else` or `unless` and
+   whose code appears once on its line (Sonarr's exits: 2,002 `if`, 295 `unless`, 173 `else` of 3,111; `catch` and `case`
+   can't be switched off this way and go to D489 (2)'s AI step). Until layer 3's ranking exists, `--only` and `--max` bound a
+   run; afterwards, critical and important areas (D487).
+2. **The switch:** the condition's code is wrapped so the exit is never taken: `if` →
+   `!object.ReferenceEquals(null, null) && (<code>)`, `else`/`unless` → `object.ReferenceEquals(null, null) || (<code>)`;
+   a method call, not a constant, so no unreachable-code warning fails a warnings-as-errors build. A change that doesn't
+   compile (a pattern variable used later) is "couldn't switch off: doesn't compile", never a verdict.
+3. **Where:** one scratch `git worktree` per job slot under `.stangent/switch-off/`, at HEAD plus the checkout's modified
+   and untracked `.cs` files; one file edited at a time, built with the repo's arguments, the class run with the repo's test
+   filter, the file put back. A class that fails before any edit (layer 1's `failed`) is "fails today", skipped.
+4. **Verdicts:** `checks` (the class fails with the exit switched off), `runs-only` (it still passes), with the class's own
+   assert naming the exit's error recorded beside as evidence (D489 (1)). Written to `specs/tests/checked.json` (`test-map`
+   v1), each with a fingerprint of the exit's file and the class's files, reused until either changes; `flows build` adds
+   `checks` to each scenario's `testedBy`.
+5. **Bar 2's harness** (frozen before the run): on Sonarr, the pairs found `checks`; for each, a planted copy of the class
+   with every assert line removed must come out `runs-only` (all caught); and of the pairs whose asserts name the exit's
+   error, at most 5% may come out `runs-only` (false).
