@@ -1,0 +1,5 @@
+Simulated answers (D471: the answerer knew the developers' commit, biased toward the key), posted as a reply on the ticket:
+
+Answer 1: Partly. IsPathValid now takes a validation type: AnyOs accepts both Windows (C:\TV, \\server\share) and POSIX (/mnt/tv) forms on every OS. But CurrentOs keeps the old per-OS rule: only Windows forms on Windows, only /-rooted on Linux/macOS. So cross-OS acceptance applies only with AnyOs.
+Answer 2: Yes. Under both CurrentOs and AnyOs, empty/whitespace paths and paths with invalid characters are invalid. Relative paths like tv/shows are invalid since they neither start with / or \ nor match a drive letter plus backslash. Trailing-space handling is unchanged from before, not newly added; I'm not certain it is tested.
+Answer 3: Not quite. The change adds a PathValidationType parameter (CurrentOs, AnyOs) to IsPathValid and Ensure IsValidPath. OsPath.IsValid, RootFolderService, FileSystem lookup, validators and disk providers all pass CurrentOs, so their behavior is unchanged. Only CleanFilePath uses AnyOs, and it now handles UNC paths on non-Windows too.

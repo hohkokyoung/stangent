@@ -1,0 +1,43 @@
+{
+  "key": "FEAT-7",
+  "places": [
+    {
+      "id": "V4",
+      "name": "PathExtensions.IsPathValid",
+      "reach": "reaches",
+      "test": 3
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "IsPathValid now takes a validation type: AnyOs accepts both Windows (C:\\TV, \\\\server\\share) and POSIX (/mnt/tv) forms on every OS.; But CurrentOs keeps the old per-OS rule: only Windows forms on Windows, only /-rooted on Linux/macOS.; Under both CurrentOs and AnyOs, empty/whitespace paths and paths with invalid characters are invalid.; Relative paths like tv/shows are invalid since they neither start with / or \\ nor match a drive letter plus backslash.",
+      "files": [
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/IOsVersionAdapter.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/OsVersionModel.cs",
+        "src/NzbDrone.Common/Extensions/PathExtensions.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "testsHash": "f0ba4f4a8a2bbd5832c426730d056c3407a1a8f870dac61dc561a19c21dab7f2",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

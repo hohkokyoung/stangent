@@ -1,0 +1,11 @@
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.any_os_should_accept_windows_drive_path (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.any_os_should_accept_windows_unc_path (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.any_os_should_accept_posix_path (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.current_os_should_refuse_windows_path_on_posix (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.current_os_should_accept_posix_path_on_posix (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.empty_or_whitespace_path_should_be_invalid_for_both_types (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.path_with_invalid_characters_should_be_invalid_for_both_types (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.relative_path_should_be_invalid_for_any_os (this slice's test)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.os_path_is_valid_should_follow_current_os_rule_for_posix_path (the guard)
+passed  NzbDrone.Common.Test.PathValidationTypeFixture.os_path_is_valid_should_refuse_windows_path_on_posix (the guard)
+full run of dotnet:src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj: nothing new failing

@@ -1,0 +1,28 @@
+…est.Dummy.csproj (in 237 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Common/Sonarr.Common.csproj (in 407 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.SignalR/Sonarr.SignalR.csproj (in 492 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj (in 492 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Core/Sonarr.Core.csproj (in 495 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj (in 539 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/Sonarr.Http/Sonarr.Http.csproj (in 631 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/Sonarr.Api.V3/Sonarr.Api.V3.csproj (in 634 ms).
+  Restored /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Host/Sonarr.Host.csproj (in 636 ms).
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj::TargetFramework=net6.0]
+  Sonarr.Test.Dummy -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_tests/net6.0/Sonarr.Test.Dummy.dll
+  Sonarr.Common -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Common.dll
+  Sonarr.Core -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Core.dll
+  Sonarr.Test.Common -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_tests/net6.0/Sonarr.Test.Common.dll
+  Sonarr.SignalR -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.SignalR.dll
+  Sonarr.Http -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Http.dll
+  Sonarr.Api.V3 -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Api.V3.dll
+  Sonarr.Host -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_output/net6.0/Sonarr.Host.dll
+  Sonarr.Common.Test -> /Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/_tests/net6.0/Sonarr.Common.Test.dll
+
+Build succeeded.
+
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj::TargetFramework=net6.0]
+/Users/hohkokyoung/stangent-bench/dotnet/sdk/10.0.302/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net6.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/Users/hohkokyoung/stangent-bench/features/S7/.stangent/feature/FEAT-7/worktree/src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj::TargetFramework=net6.0]
+    2 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.86

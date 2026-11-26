@@ -1508,3 +1508,24 @@ approver reads the guards' code and answers each. **Tests:** 1 new in `FeatureTe
 checked guard numbers against every lookup by `n` in the fix loop, the slices and the FSD step; every read of `assertion`
 or `criterion` (none reaches a guard); the runs' index mapping when guards share a target or not; a guard-only target's
 baseline; the frozen-file and edit-denial checks; approval, the static checks and the hash for a record with none.
+
+## D478 · D477 measured on S7: the change round held with two guards, S7 reached the fixer and went green, on tests the key doesn't match
+
+**Date:** 2026-11-26. **Who:** measured (owner: "ok go"). **Build:** `6a31037`. **Run**
+(`benchmark/results/2026-11-26-features-d477/`, arm A, `--only S7`, `--max-cost 2`; the checkout put back to sealed, D476's
+leftovers in `~/stangent-bench/features-prev-2026-11-26-d477/`, branches `bench-pre-d477/…`): $1.07 spent, 9 AI calls.
+
+**What D477 did:** S7 asked, was answered through the Jira path (biased), and the writer wrote 5 tests; the stand-in
+kept all 5 and named 4 missing, again "still works" asks among them. The rewrite was **accepted on its first answer**: 8
+acceptance tests and **2 guards** ("`OsPath.IsValid` still follows the CurrentOs rule: `/mnt/tv` valid and `tv/shows`
+invalid on POSIX"; "`OsPath.IsValid` still refuses a Windows drive path on Linux/macOS"). The change round, where S2 and
+S7 were lost in D473, D475 and D476, held for the first time.
+
+**Then:** one slice; the fixer made it green in one call ($0.18), adding a `PathValidationType` enum (`CurrentOs`, `AnyOs`)
+and an `IsPathValid` overload taking it. **The developers' hidden tests don't compile against it** (`compile-error`, as in
+D473's S7): they call something the ticket and the answers don't name, D449 (5). The bench keeps no compile message, and the
+key is sealed, so which name isn't known here. Counted green and wrong tests; unbiased 0 of 1, biased 0 of 1. Across runs
+still 7 of 10 (D469).
+
+**What it shows:** guards remove the change-round loss they were built for. S7's remaining gap is the D449 (5) kind (the
+key's names), which no answer from the ticket reaches unless the answerer names them.
