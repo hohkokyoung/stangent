@@ -30,6 +30,7 @@ def class_of(test_id):
     return name.rsplit(".", 1)[0]
 
 EXTRA = ""
+PROPS = []  # --build-args: the product's build properties, for the build and every --no-build run (fresh check)
 SETTINGS = ["--", "DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByFile=**/Migrations/*.cs",
             "DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude=[*.Tests]*,[*.Test]*,[*.Test.Common]*"]
 
@@ -55,7 +56,7 @@ def run_one(clone, test, work, i, known):
     # runs that one too (rare), which can only add lines.
     filt = f"FullyQualifiedName~{name}"
     if EXTRA: filt = f"({filt})&({EXTRA})"
-    cmd = ["dotnet", "test", proj, "--no-build", "--filter", filt, "--collect", "XPlat Code Coverage", "--results-directory", res_dir,
+    cmd = ["dotnet", "test", proj] + PROPS + ["--no-build", "--filter", filt, "--collect", "XPlat Code Coverage", "--results-directory", res_dir,
            "--logger", "console;verbosity=minimal"] + SETTINGS
     t0 = time.time()
     p = subprocess.run(cmd, cwd=clone, capture_output=True, text=True, timeout=600)
@@ -85,8 +86,9 @@ def main():
     a.add_argument("clone"); a.add_argument("claims"); a.add_argument("out")
     a.add_argument("--pairs", type=int, default=150); a.add_argument("--tests", type=int, default=40); a.add_argument("--seed", type=int, default=5)
     a.add_argument("--grain", default="method", choices=["method", "class"]); a.add_argument("--extra-filter", default="")
+    a.add_argument("--build-args", default="")
     o = a.parse_args()
-    global EXTRA; EXTRA = o.extra_filter
+    global EXTRA, PROPS; EXTRA = o.extra_filter; PROPS = o.build_args.split()
     clone = os.path.realpath(o.clone)
     d = json.load(open(o.claims))
     cases = {t["id"]: t for t in d["tests"] if not SKIP.search(t["project"] or "")}
@@ -107,7 +109,7 @@ def main():
     work = os.path.join(o.out, "work"); os.makedirs(work, exist_ok=True)
 
     for proj in sorted({tests[t]["project"] for _, t in pair_sample} | {tests[t]["project"] for t in test_sample}):
-        b = subprocess.run(["dotnet", "build", proj_path(clone, proj), "-v", "q", "-nologo"], cwd=clone, capture_output=True, text=True)
+        b = subprocess.run(["dotnet", "build", proj_path(clone, proj), "-v", "q", "-nologo"] + PROPS, cwd=clone, capture_output=True, text=True)
         print("build", proj, "ok" if b.returncode == 0 else "FAILED", flush=True)
 
     runs = {}

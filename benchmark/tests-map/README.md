@@ -28,7 +28,13 @@ Results: `benchmark/results/<date>-tests-map/`.
 
 Frozen 2026-11-26, before the run. `stangent tests coverage` writes `.stangent/coverage.json` in the clone (its wall time
 reported); claims as above, now test classes (`grain: test-class`, `measured` per exit). Then
-`bar1.py <clone> claims.json <out> --grain class --pairs 150 --tests 40 --seed 5 [--extra-filter <tickets.testFilter>]`:
+`bar1.py <clone> claims.json <out> --grain class --pairs 150 --tests 40 --seed 5 [--extra-filter <tickets.testFilter>] [--build-args <the product's -p: properties>]`:
 precision on (exit, class) pairs, the class re-run alone; recall on test cases run alone, each measured exit whose line ran
 must list the test's class. Only exits marked measured count. Every run uses the coverage run's instrumentation settings
 (migrations and test assemblies left out). Pass: precision ≥ 0.95 and recall ≥ 0.80 on Sonarr and Kavita.
+
+After the fresh check of the fix (before any class-grain result): an exit on its own condition's line counts as run only
+where every branch on it was taken; derived, generic and nested fixtures run under the runner's names; report paths match by
+the shortest unique suffix; files are hashed before the run. **Known limit:** class grain makes this bar nearly circular
+(the precision re-run uses the run that made the claim; recall compares a test with its own class's run), so it mostly
+catches flakiness and wrong attribution; how many classes didn't run (`notRun` in `coverage.json`) is reported beside it.

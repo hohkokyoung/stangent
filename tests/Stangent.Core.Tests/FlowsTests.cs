@@ -313,6 +313,24 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
+    public void A_report_path_finds_its_file_by_the_shortest_unique_suffix_and_a_shared_line_needs_every_branch()
+    {
+        // Fresh check of D495: deterministic "/_/src/…" and "./…" names, a name two files share, and one-line guards.
+        var known = new[] { "src/A/Foo.cs", "src/B/Foo.cs", "src/A/Bar.cs" }.ToLookup(f => Path.GetFileName(f), StringComparer.Ordinal);
+        Assert.Equal("src/A/Bar.cs", Stangent.Tickets.Proof.CoverageRun.BySuffix("/_/src/A/Bar.cs", known));
+        Assert.Equal("src/A/Foo.cs", Stangent.Tickets.Proof.CoverageRun.BySuffix("./A/Foo.cs", known));
+        Assert.Null(Stangent.Tickets.Proof.CoverageRun.BySuffix("Foo.cs", known)); // two files: never a guess
+        Assert.Null(Stangent.Tickets.Proof.CoverageRun.BySuffix("C/Baz.cs", known));
+
+        var cov = new TestCoverage { Commit = "c" };
+        cov.Classes.Add(new CoveredClass("T.Both", "p", 1, 0, new Dictionary<string, SortedSet<int>> { ["a.cs"] = [7] }));
+        cov.Classes.Add(new CoveredClass("T.Half", "p", 1, 0, new Dictionary<string, SortedSet<int>> { ["a.cs"] = [7] })
+            { Partial = new Dictionary<string, SortedSet<int>> { ["a.cs"] = [7] } });
+        Assert.Equal(["T.Both", "T.Half"], cov.ClassesAt("a.cs", 7));
+        Assert.Equal(["T.Both"], cov.ClassesAt("a.cs", 7, allBranches: true));
+    }
+
+    [Fact]
     public void A_test_case_is_told_by_its_attribute_anywhere_in_the_list_and_past_a_comment_while_helpers_are_not()
     {
         // Fresh check of layer 1: `[Category("x"), Test]` was missed, and a comment between the attribute and the method hid it.

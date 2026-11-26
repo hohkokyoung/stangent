@@ -73,6 +73,8 @@ public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, 
     public List<string> TestedBy { get; } = [];
     /// <summary>D495: why <see cref="TestedBy"/> can't be read (no coverage run, the code changed since, not instrumented); null when measured.</summary>
     public string? NotMeasured { get; set; }
+    /// <summary>D495: of the lines read for a measured scenario, how many weren't (a TypeScript start, a file changed since).</summary>
+    public int Unmeasured { get; set; }
 }
 
 /// <summary>One flow (D179): everything shown, all by code.</summary>

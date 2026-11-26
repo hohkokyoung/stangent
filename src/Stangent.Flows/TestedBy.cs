@@ -26,9 +26,12 @@ public static class TestedBy
             {
                 sc.TestedBy.Clear();
                 sc.NotMeasured = null;
+                sc.Unmeasured = 0;
                 if (coverage is null) { sc.NotMeasured = NoCoverage; continue; }
-                var lines = sc.Exit is int x && x >= 1 && x <= f.Exits.Count ? [f.Exits[x - 1].At] : main;
+                var exit = sc.Exit is int x && x >= 1 && x <= f.Exits.Count ? f.Exits[x - 1] : null;
+                var lines = exit is not null ? [exit.At] : main;
                 var read = lines.Where(a => a.File.Length > 0 && coverage.Measured(root, a.File, measured)).ToList();
+                sc.Unmeasured = lines.Count - read.Count;
                 if (read.Count == 0)
                 {
                     sc.NotMeasured = lines.Any(a => coverage.Files.ContainsKey(a.File))
@@ -36,7 +39,9 @@ public static class TestedBy
                         : "not in the coverage run (no .NET test project instruments this code)";
                     continue;
                 }
-                sc.TestedBy.AddRange(read.SelectMany(a => coverage.ClassesAt(a.File, a.Line)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+                // An exit written on its condition's own line (`if (x == null) return;`) ran only where every branch there was taken.
+                var shared = exit is not null && exit.Conditions.Any(c => c.File == exit.At.File && c.Line == exit.At.Line);
+                sc.TestedBy.AddRange(read.SelectMany(a => coverage.ClassesAt(a.File, a.Line, shared)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
             }
         }
     }
