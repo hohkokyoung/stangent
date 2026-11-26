@@ -354,7 +354,7 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
         // D497, D499 (fresh check of layer 2): only an `if` guarding the exit alone; never else/unless; never a declared variable.
         var never = Stangent.Tickets.Proof.SwitchOff.Never;
         var c = new Condition("if", "resource == null", "a.cs", 1);
-        Assert.Equal($"        if ({never} && (resource == null)) return;", Stangent.Tickets.Proof.SwitchOff.Switched("        if (resource == null) return;", "return", 1, c).Text);
+        Assert.Equal($"#pragma warning disable\n        if ({never} && (resource == null)) return;", Stangent.Tickets.Proof.SwitchOff.Switched("        if (resource == null) return;", "return", 1, c).Text);
         Assert.NotNull(Stangent.Tickets.Proof.SwitchOff.Switched("if (resource == null)\n    return;", "return", 2, c).Text);
         Assert.NotNull(Stangent.Tickets.Proof.SwitchOff.Switched("if (resource == null)\n{\n    return;\n}", "return", 3, c).Text);
         Assert.Equal("its condition guards more than the exit",
@@ -371,14 +371,14 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
         // Fresh check of layer 2: `throw` inside a string, two throws on a line, `X<A, B>`, `c ? throw … : y`.
         var w = Stangent.Tickets.Proof.SwitchOff.Wrapper;
         var c = new Condition("if", "a", "a.cs", 1);
-        Assert.Equal($"Log(\"will throw x\"); throw new {w}(\"stangent: switched off\", new E());",
+        Assert.Equal($"#pragma warning disable\nLog(\"will throw x\"); throw new {w}(\"stangent: switched off\", new E());",
             Stangent.Tickets.Proof.SwitchOff.Switched("Log(\"will throw x\"); throw new E();", "throw", 1, c, "throws E").Text);
-        Assert.Equal($"if (a) throw new A(); else throw new {w}(\"stangent: switched off\", new B());",
+        Assert.Equal($"#pragma warning disable\nif (a) throw new A(); else throw new {w}(\"stangent: switched off\", new B());",
             Stangent.Tickets.Proof.SwitchOff.Switched("if (a) throw new A(); else throw new B();", "throw", 1, c, "throws B").Text);
         Assert.Contains("several", Stangent.Tickets.Proof.SwitchOff.Switched("if (a) throw new A(); else throw new A();", "throw", 1, c, "throws A").Why, StringComparison.Ordinal);
-        Assert.Equal($"throw new {w}(\"stangent: switched off\", new X<A, B>(1));",
+        Assert.Equal($"#pragma warning disable\nthrow new {w}(\"stangent: switched off\", new X<A, B>(1));",
             Stangent.Tickets.Proof.SwitchOff.Switched("throw new X<A, B>(1);", "throw", 1, c, "throws X").Text);
-        Assert.Equal($"var v = c ? throw new {w}(\"stangent: switched off\", new X()) : y;",
+        Assert.Equal($"#pragma warning disable\nvar v = c ? throw new {w}(\"stangent: switched off\", new X()) : y;",
             Stangent.Tickets.Proof.SwitchOff.Switched("var v = c ? throw new X() : y;", "throw", 1, c, "throws X").Text);
     }
 
@@ -389,9 +389,9 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
         var w = Stangent.Tickets.Proof.SwitchOff.Wrapper;
         var c = new Condition("if", "x", "a.cs", 1);
         var (t1, _) = Stangent.Tickets.Proof.SwitchOff.Switched("if (x)\n    throw new A(\"a; b\",\n        2);\nrest", "throw", 2, c);
-        Assert.Equal($"if (x)\n    throw new {w}(\"stangent: switched off\", new A(\"a; b\",\n        2));\nrest", t1);
+        Assert.Equal($"#pragma warning disable\nif (x)\n    throw new {w}(\"stangent: switched off\", new A(\"a; b\",\n        2));\nrest", t1);
         var (t2, _) = Stangent.Tickets.Proof.SwitchOff.Switched("var y = x ?? throw new B(), z;", "throw", 1, c);
-        Assert.Equal($"var y = x ?? throw new {w}(\"stangent: switched off\", new B()), z;", t2);
+        Assert.Equal($"#pragma warning disable\nvar y = x ?? throw new {w}(\"stangent: switched off\", new B()), z;", t2);
         var (t3, why) = Stangent.Tickets.Proof.SwitchOff.Switched("catch { throw; }", "throw", 1, c);
         Assert.Null(t3);
         Assert.Contains("bare rethrow", why, StringComparison.Ordinal);
