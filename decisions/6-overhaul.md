@@ -1885,3 +1885,15 @@ the run. **Next:** layer 2, the switch-off check (D492), whose per-test runs als
 5. **Bar 2's harness** (frozen before the run): on Sonarr, the pairs found `checks`; for each, a planted copy of the class
    with every assert line removed must come out `runs-only` (all caught); and of the pairs whose asserts name the exit's
    error, at most 5% may come out `runs-only` (false).
+
+
+## D498 · A `throw` exit is switched off by wrapping what it throws, not by forcing its condition (amends D497 (2))
+
+**Date:** 2026-11-26. **Who:** my call, from the first runs. **Why:** forcing a condition can reroute into the same error
+elsewhere: Sonarr's `EpisodeService.cs:264` throws InvalidOperationException after an `else if`; forced true, the `else if`
+reads a null `part.Value`, which throws InvalidOperationException too, so `ByAirDateFixture` (whose assert names that error)
+came out `runs-only`. **What:** a `throw` exit's value becomes `new global::System.InvalidProgramException("stangent:
+switched off", <value>)`: a test that checks this error fails, one that only runs the path still passes. The value's end is
+found by code (the first `;`, `,` or unmatched bracket outside brackets and literals), so multi-line values and throw
+expressions work; a bare rethrow can't be switched. A `throw` inside a `catch` is now switchable too. Other exits keep
+D497's condition rewrite. On Sonarr's Tv exits: 3 of 3 `checks`, each with an assert naming its error.

@@ -16,9 +16,10 @@ public static class TestedBy
 
     /// <summary>Fills each scenario's <see cref="Scenario.TestedBy"/> (test class ids, sorted) and, when it can't be read,
     /// <see cref="Scenario.NotMeasured"/>.</summary>
-    public static void Fill(IEnumerable<Flow> flows, string root, TestCoverage? coverage)
+    public static void Fill(IEnumerable<Flow> flows, string root, TestCoverage? coverage, TestChecks? checks = null)
     {
         var measured = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var hashes = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var f in flows)
         {
             var main = MainLines(f);
@@ -27,6 +28,7 @@ public static class TestedBy
                 sc.TestedBy.Clear();
                 sc.NotMeasured = null;
                 sc.Unmeasured = 0;
+                sc.CheckedBy.Clear();
                 if (coverage is null) { sc.NotMeasured = NoCoverage; continue; }
                 var exit = sc.Exit is int x && x >= 1 && x <= f.Exits.Count ? f.Exits[x - 1] : null;
                 var lines = exit is not null ? [exit.At] : main;
@@ -42,6 +44,8 @@ public static class TestedBy
                 // An exit written on its condition's own line (`if (x == null) return;`) ran only where every branch there was taken.
                 var shared = exit is not null && exit.Conditions.Any(c => c.File == exit.At.File && c.Line == exit.At.Line);
                 sc.TestedBy.AddRange(read.SelectMany(a => coverage.ClassesAt(a.File, a.Line, shared)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+                if (exit is not null && checks is not null)
+                    sc.CheckedBy.AddRange(checks.ChecksAt(root, exit.At.File, exit.At.Line, hashes).Where(sc.TestedBy.Contains));
             }
         }
     }

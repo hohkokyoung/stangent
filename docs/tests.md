@@ -40,3 +40,31 @@ beside the graph (not committed; Phase 7's full run refreshes it).
 - **Read by:** `flows build` (each scenario's `testedBy`, `docs/flows.md`); a file whose hash no longer matches is "not
   measured since" the run's commit.
 - **Prints:** `classes`, `ran`, `notRun`, `withFailingTests`, `filesInstrumented`, `jobs`, `seconds`; progress on stderr.
+
+## `stangent tests check` (D492, D497, D498)
+
+For each exit a test class runs (layer 1), switch the exit off in a scratch worktree and run the class: the class **checks**
+the exit when it then fails, and only **runs** it when it still passes. Free, no AI. Needs `.stangent/coverage.json`.
+
+| Option | Meaning |
+|---|---|
+| `--jobs N` | scratch worktrees at once (default 2; each builds the app) |
+| `--only <text>` | only exits whose file or flow id contains the text |
+| `--max N` | only the first N exits |
+
+- **The switch:** a `throw` exit's value is wrapped, `new global::System.InvalidProgramException("stangent: switched off",
+  <value>)` (D498); any other exit's innermost `if`/`else`/`unless` condition is wrapped never to fire,
+  `!object.ReferenceEquals(null, null) && (…)` or `object.ReferenceEquals(null, null) || (…)` (a call, so no unreachable-code
+  warning). A bare rethrow, a `catch`/`case` condition on a non-throw exit, or a condition not written once on its line
+  can't be switched: `cant-switch-off`, with why (D489 (2)'s AI step takes those later).
+- **Where:** one `git worktree` per slot under `.stangent/switch-off/` at HEAD, plus the checkout's changed tracked files
+  (a pinned `global.json`) and untracked code and build files; each project must build there unchanged first, or its pairs
+  are `not-run` (never a verdict). One file edited at a time, built with the repo's arguments, the class run with the
+  repo's test filter, the file put back; worktrees removed at the end.
+- **Verdicts** (`specs/tests/checked.json`, contract `test-map` v1): `checks`, `runs-only`, `cant-switch-off`,
+  `doesnt-compile` (the switched code doesn't build), `fails-today` (a test in the class fails before any edit, from the
+  coverage run), `not-run`; each with `assertNamesError` (a test file's assert line names the exit's error type, D489 (1)),
+  the exit file's hash and a fingerprint with the class's files, reused until either changes. A scoped run (`--only`,
+  `--max`) keeps the verdicts it didn't revisit.
+- **Read by:** `flows build`: each scenario's `testedBy.checks`, only from verdicts made on the exit's file as it is now;
+  the Markdown adds ", N check it".

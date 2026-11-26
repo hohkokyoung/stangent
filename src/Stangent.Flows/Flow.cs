@@ -75,6 +75,8 @@ public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, 
     public string? NotMeasured { get; set; }
     /// <summary>D495: of the lines read for a measured scenario, how many weren't (a TypeScript start, a file changed since).</summary>
     public int Unmeasured { get; set; }
+    /// <summary>D492, D497: of <see cref="TestedBy"/>, the classes that fail with this exit switched off (<c>specs/tests/checked.json</c>).</summary>
+    public List<string> CheckedBy { get; } = [];
 }
 
 /// <summary>One flow (D179): everything shown, all by code.</summary>

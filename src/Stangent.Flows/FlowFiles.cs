@@ -111,7 +111,7 @@ public static class FlowFiles
         0 => "no test runs it",
         1 => "runs in 1 test class",
         var n => $"runs in {n} test classes",
-    } + (sc.NotMeasured is null && sc.Unmeasured > 0 ? $" ({sc.Unmeasured} of its lines not measured)" : "");
+    } + (sc.CheckedBy.Count > 0 ? $", {sc.CheckedBy.Count} check it" : "") + (sc.NotMeasured is null && sc.Unmeasured > 0 ? $" ({sc.Unmeasured} of its lines not measured)" : "");
 
     /// <summary>D240: when code that certainly runs, runs: a condition read as "only when …" rather than "only if …".</summary>
     internal static string? WhenText(Condition c) => c.Kind switch
@@ -208,6 +208,7 @@ public static class FlowFiles
                         ["measured"] = true, ["grain"] = "test-class", ["count"] = sc.TestedBy.Count,
                         ["classes"] = new JsonArray([.. sc.TestedBy.Take(TestsListed).Select(t => (JsonNode)t)]),
                         ["unmeasuredLines"] = sc.Unmeasured,
+                        ["checks"] = new JsonArray([.. sc.CheckedBy.Select(t => (JsonNode)t)]),
                     };
                 return (JsonNode)o;
             })]),

@@ -349,6 +349,37 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
+    public void Switching_an_exit_off_wraps_its_condition_so_it_never_fires_or_says_why_it_cant()
+    {
+        // D497: `if` exits never fire; `else`/`unless` ones always take the other side; only once-written conditions.
+        var never = Stangent.Tickets.Proof.SwitchOff.Never;
+        var always = Stangent.Tickets.Proof.SwitchOff.Always;
+        Assert.Equal($"        if ({never} && (resource == null))", Stangent.Tickets.Proof.SwitchOff.Switch("        if (resource == null)", new Condition("if", "resource == null", "a.cs", 1)).Line);
+        Assert.Equal($"if ({always} || (ok)) return;", Stangent.Tickets.Proof.SwitchOff.Switch("if (ok) return;", new Condition("unless", "ok", "a.cs", 1)).Line);
+        Assert.Null(Stangent.Tickets.Proof.SwitchOff.Switch("if (x == x) {}", new Condition("if", "x", "a.cs", 1)).Line); // written twice
+        var caught = Stangent.Tickets.Proof.SwitchOff.Switch("catch (Exception e)", new Condition("catch", "Exception e", "a.cs", 1));
+        Assert.Null(caught.Line);
+        Assert.Contains("`catch`", caught.Why, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_throw_exit_is_switched_off_by_wrapping_what_it_throws_wherever_the_value_ends()
+    {
+        // D498: the outcome changes type, the condition stays; multi-line values, throw expressions, and strings with ; inside.
+        var w = Stangent.Tickets.Proof.SwitchOff.Wrapper;
+        var c = new Condition("if", "x", "a.cs", 1);
+        var (t1, _) = Stangent.Tickets.Proof.SwitchOff.Switched("if (x)\n    throw new A(\"a; b\",\n        2);\nrest", "throw", 2, c);
+        Assert.Equal($"if (x)\n    throw new {w}(\"stangent: switched off\", new A(\"a; b\",\n        2));\nrest", t1);
+        var (t2, _) = Stangent.Tickets.Proof.SwitchOff.Switched("var y = x ?? throw new B(), z;", "throw", 1, c);
+        Assert.Equal($"var y = x ?? throw new {w}(\"stangent: switched off\", new B()), z;", t2);
+        var (t3, why) = Stangent.Tickets.Proof.SwitchOff.Switched("catch { throw; }", "throw", 1, c);
+        Assert.Null(t3);
+        Assert.Contains("bare rethrow", why, StringComparison.Ordinal);
+        // A non-throw exit still switches its condition.
+        Assert.Contains("ReferenceEquals", Stangent.Tickets.Proof.SwitchOff.Switched("if (x) return;", "return", 1, c).Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_test_case_is_told_by_its_attribute_anywhere_in_the_list_and_past_a_comment_while_helpers_are_not()
     {
         // Fresh check of layer 1: `[Category("x"), Test]` was missed, and a comment between the attribute and the method hid it.

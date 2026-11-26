@@ -17,5 +17,14 @@ static class TestsCommands
             CoverageRun.Run(ctx.Repo, Cli.LoadGraph(ctx), new CoverageRun.Options(pr.GetValue(jobsOption), pr.GetValue(maxOption), pr.GetValue(onlyOption)),
                 line => Console.Error.WriteLine("stangent: " + line))));
         tests.Subcommands.Add(coverage);
+
+        var checkJobs = new Option<int>("--jobs") { Description = "Scratch worktrees run at once (default 2: each builds the app).", DefaultValueFactory = _ => 2 };
+        var checkOnly = new Option<string?>("--only") { Description = "Only exits whose file or flow id contains this text." };
+        var checkMax = new Option<int?>("--max") { Description = "Only the first N exits." };
+        var check = new Command("check", "For each exit a test class runs (layer 1), switch the exit's condition off in a scratch worktree and run the class: it checks the exit when it then fails (D492, D497). Writes specs/tests/checked.json; free, no AI; one build per exit.") { checkJobs, checkOnly, checkMax };
+        check.SetAction(pr => Cli.Run(pr, "tests check", ctx =>
+            SwitchOff.Run(ctx.Repo, Cli.LoadGraph(ctx), new SwitchOff.Options(pr.GetValue(checkJobs), pr.GetValue(checkOnly), pr.GetValue(checkMax)),
+                line => Console.Error.WriteLine("stangent: " + line))));
+        tests.Subcommands.Add(check);
     }
 }
