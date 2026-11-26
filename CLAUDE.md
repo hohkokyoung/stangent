@@ -26,6 +26,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/tickets.md` | Tickets: Jira through the MCP, pull, starting points, the bundle, bug proof, drafts (Phase 3). |
 | `docs/fix.md` | The fix loop: one fix agent per bug on its own branch, the five checks, caps, the report (Phase 4). |
 | `docs/design.md` | The design system (`DESIGN.md`, tokens, the page) and project skills: what agents get, the style check, the `ui-design` skill, the allow-list, skills learned from the code, checking a change against them (D424, D429–D432, D439, D442, D443). |
+| `docs/tests.md` | Phase 5: `stangent tests coverage` and which tests run each part of the app. |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
 ## How to work here
