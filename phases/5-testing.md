@@ -8,7 +8,7 @@ provides: { test-map: 1, test-pick: 1 }
 
 # Phase 5: the app as a whole, and the tests each change needs
 
-**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 running.
+**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); **bar 1 failed** (D495: Sonarr 0 of 146); the fix attempt, coverage per test class, next.
 
 Phase 4 tests what a ticket asks. Nothing yet shows what the whole app does and which of it no test checks, and
 `spec.md` item 4's "an easy way to quickly denote priority or just invalid" was never built. Phase 5 adds:

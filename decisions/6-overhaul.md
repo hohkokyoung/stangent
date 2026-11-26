@@ -1824,3 +1824,26 @@ AI "written for it" step (paid, sampled as D416); (7) gap-filling tests through 
 bar 5 (paid). **Why:** layer 1 is the base: if it fails bar 1 the source becomes coverage and everything above changes;
 the pages come third so the owner sees real ones before any money is spent; the pick is free and Phases 6 and 7 need it;
 gap-filling needs all the rest. Plan: `phases/5-testing.md`.
+
+
+## D495 · Bar 1 failed: "tested by" from the graph is wrong for exits (Sonarr 0 of 146); the fix attempt takes it from coverage per test class
+
+**Date:** 2026-11-26. **Who:** measured; the fix attempt is D493 (1)'s, its details my calls (owner away, "just keep
+building"). **Run** (`benchmark/results/2026-11-26-tests-map/`, free): Sonarr precision **0 of 146** claimed (exit, test)
+pairs had the exit's line run; recall 4 of 4 (too few exits run by 37 random tests to mean much). Kavita stopped after 5
+of 171 runs: coverage made each test take about 250 s (3.8 s without), about 12 hours, and Sonarr had decided the bar.
+**Why:** the walk back from an exit crosses interface dispatch to every implementation while the tests mock those
+dependencies (a Hadouken client test "reaches" Freebox's proxy exit), and a test that does call the method seldom takes
+the exit's branch. Method-level reach says nothing about exits. **The fix attempt (D138's one):**
+1. **`stangent tests coverage`:** runs the repo's tests once per test class (fixture), each with line coverage, in
+   parallel jobs, limited to the app's own assemblies (so Kavita's instrumentation isn't the 250 s it was); writes
+   `.stangent/coverage.json` (the commit, and per test class the repo lines it ran), beside the graph, not committed; the
+   full run of D486 (5) refreshes it in Phase 7.
+2. **`flows build` reads it:** an exit's `testedBy` is the test classes whose run executed the exit's line; the main path's,
+   those that executed a line of the flow's own steps. Granularity is the test class, said so in the files.
+3. **No graph fallback for exits** (changes D493 (1)'s "the graph only for code added since"): at 0 of 146, a graph claim
+   would be wrong; a scenario in a file changed since the coverage commit says "not measured since `<commit>`", and with
+   no coverage file at all "not measured".
+4. **Bar 1 again, on the fix:** the same samples (seed 5): precision, each claimed class re-run alone executes the line
+   (≥ 95%, so flakiness shows); recall, each sampled test's executed exits are claimed by its class (≥ 80%); the full
+   map's wall time reported for both apps. If it fails, layer 1's output stays unconfirmed (D138) and is shown so.

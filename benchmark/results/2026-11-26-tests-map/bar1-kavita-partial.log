@@ -1,0 +1,9 @@
+build project:Kavita.Database.Tests/Kavita.Database.Tests.csproj ok
+build project:Kavita.Models.Tests/Kavita.Models.Tests.csproj ok
+build project:Kavita.Server.Tests/Kavita.Server.Tests.csproj ok
+build project:Kavita.Services.Tests/Kavita.Services.Tests.csproj ok
+[1/171] ran=1 259.9s Kavita.Services.Tests.ReadingLists.CblImportServiceTests.UpsertReadingList_V2TagsSharedAcrossLists_ReusesSameEntity
+[2/171] ran=1 251.3s Kavita.Services.Tests.ExternalMetadataServiceTests.Whitelist_WithFieldMap_Tags
+[3/171] ran=1 250.2s Kavita.Services.Tests.ReadingLists.CblImportServiceTests.UpsertReadingList_V2ReImportWithNewTags_MergesTags
+[4/171] ran=1 251.1s Kavita.Services.Tests.ExternalMetadataServiceTests.AgeRating_Raw_WithMapping_Modification
+[5/171] ran=1 253.1s Kavita.Services.Tests.ScannerServiceScanSummaryTests.ScanLibrary_EndsTheJob
