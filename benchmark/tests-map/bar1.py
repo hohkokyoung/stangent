@@ -23,18 +23,30 @@ def fqn(test_id):
 def proj_path(clone, project):
     return os.path.join(clone, project.split("project:", 1)[1])
 
-def run_one(clone, test, work, i):
+def resolve(fn, sources, clone, known):
+    """A cobertura file name to a repo path: through its <source> roots, else by the claims' files it ends with."""
+    for s in sources:
+        full = os.path.join(s, fn)
+        if os.path.isabs(full) and os.path.exists(full):
+            return os.path.relpath(os.path.realpath(full), os.path.realpath(clone)).replace(os.sep, "/")
+    fn = fn.replace(os.sep, "/")
+    hits = [k for k in known if k == fn or k.endswith("/" + fn)]
+    return hits[0] if len(hits) == 1 else fn
+
+def run_one(clone, test, work, i, known):
     proj = proj_path(clone, test["project"])
     name = fqn(test["id"])
     res_dir = os.path.join(work, f"run{i}")
     shutil.rmtree(res_dir, ignore_errors=True)
-    filt = f"FullyQualifiedName={name}|FullyQualifiedName~{name}\\("
+    # "Contains": NUnit's adapter runs out of memory on an escaped "(" in a filter; a test whose name is a prefix of another's
+    # runs that one too (rare), which can only add lines.
+    filt = f"FullyQualifiedName~{name}"
     cmd = ["dotnet", "test", proj, "--no-build", "--filter", filt, "--collect", "XPlat Code Coverage", "--results-directory", res_dir,
            "--logger", "console;verbosity=minimal"]
     t0 = time.time()
     p = subprocess.run(cmd, cwd=clone, capture_output=True, text=True, timeout=600)
     out = p.stdout + p.stderr
-    m = re.search(r"Total:\s+(\d+)", out) or re.search(r"total:\s+(\d+)", out)
+    m = re.search(r"Total:\s+(\d+)", out) or re.search(r"Total tests:\s+(\d+)", out)
     ran = int(m.group(1)) if m else 0
     if ran == 0:
         mm = re.search(r"Passed:\s+(\d+).*?Failed:\s+(\d+)", out, re.S)
@@ -45,11 +57,9 @@ def run_one(clone, test, work, i):
         sources = [s.text or "" for s in root.iter("source")]
         for cls in root.iter("class"):
             fn = cls.get("filename") or ""
-            full = fn if os.path.isabs(fn) else next((os.path.join(s, fn) for s in sources if os.path.exists(os.path.join(s, fn))), fn)
-            rel = os.path.relpath(os.path.realpath(full), os.path.realpath(clone)) if os.path.isabs(full) else fn
-            lines = covered.setdefault(rel.replace(os.sep, "/"), set())
-            for ln in cls.iter("line"):
-                if int(ln.get("hits", "0")) > 0: lines.add(int(ln.get("number")))
+            hit = {int(ln.get("number")) for ln in cls.iter("line") if int(ln.get("hits", "0")) > 0}
+            if not hit: continue
+            covered.setdefault(resolve(fn, sources, clone, known), set()).update(hit)
     failed = bool(re.search(r"Failed!|failed:\s+[1-9]", out))
     return {"test": test["id"], "ran": ran, "failed": failed, "seconds": round(time.time() - t0, 1),
             "covered": covered, "exit": p.returncode, "tail": out[-600:] if ran == 0 else ""}
@@ -63,6 +73,7 @@ def main():
     d = json.load(open(o.claims))
     tests = {t["id"]: t for t in d["tests"] if not SKIP.search(t["project"] or "")}
     exits = d["exits"]
+    known = sorted({e["file"] for e in exits})
     pairs = [(i, t) for i, e in enumerate(exits) for t in e["tests"] if t in tests]
     rng = random.Random(o.seed)
     pair_sample = rng.sample(pairs, min(o.pairs, len(pairs)))
@@ -82,7 +93,7 @@ def main():
     need = [t for t in dict.fromkeys([t for _, t in pair_sample] + test_sample) if t not in runs]
     with open(cache, "a") as fh:
         for n, t in enumerate(need):
-            r = run_one(clone, tests[t], work, len(runs))
+            r = run_one(clone, tests[t], work, len(runs), known)
             runs[t] = r
             fh.write(json.dumps({**r, "covered": {k: sorted(v) for k, v in r["covered"].items()}}) + "\n"); fh.flush()
             print(f"[{n + 1}/{len(need)}] ran={r['ran']} {r['seconds']}s {fqn(t)}", flush=True)
