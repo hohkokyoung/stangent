@@ -106,7 +106,11 @@ public static partial class CoverageRun
             var passed = Count(PassedRx(), log);
             var failedN = Count(FailedRx(), log);
             var (lines, partial, files) = Read(dir, root, known);
-            var why = passed + failedN == 0 ? (log.Contains("No test matches", StringComparison.Ordinal) ? "no test matched (filtered out or skipped)" : "nothing ran: " + LastLines(log, 2)) : null;
+            var skipped = Count(SkippedRx(), log);
+            var why = passed + failedN > 0 ? null
+                : skipped > 0 ? $"every test skipped here ({skipped}: a platform or category the run doesn't meet)"
+                : log.Contains("No test matches", StringComparison.Ordinal) ? "no test matched (filtered out by the repo's test filter, or abstract)"
+                : "nothing ran: " + LastLines(log, 2);
             results.Add((c.Class, c.Project, passed + failedN, failedN, lines, partial, files, why));
             try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             var n = Interlocked.Increment(ref done);
@@ -318,4 +322,7 @@ public static partial class CoverageRun
 
     [GeneratedRegex(@"Failed:\s+(\d+)")]
     private static partial Regex FailedRx();
+
+    [GeneratedRegex(@"Skipped:\s+(\d+)")]
+    private static partial Regex SkippedRx();
 }
