@@ -29,3 +29,17 @@ Kavita's 8: 20 exit lines are touched at all, 12 of them one-line guards where o
 Class grain makes this check nearly circular (README above); what it shows is that the map is stable and attributed to the
 right class, not that tests cover much. Files: `bar1-class-<app>.json`, `claims-class-<app>.json.gz`, `coverage-<app>.json.gz`,
 `coverage-<app>.log`.
+
+## Bar 2 on Sonarr, 2026-11-26: the switch-off check — failed by one (D500)
+
+Product `37284cb`; harness `6c8f60c` with planting fixes `c81468a`, `9c82214`, `69ae2ed` (each before a valid planted result).
+Baseline (`tests check`, every exit a class runs): 96 pairs, 70 `checks`, 3 `runs-only`, 18 `cant-switch-off`, 5 `fails-today`.
+
+| Part | Bar | Result |
+|---|---|---|
+| False: pairs whose asserts name the exit's error but come out `runs-only` | ≤ 5% | **2 of 63 (3.2%)**, passed |
+| Planted weak tests caught (asserts commented out) | all | **29 of 30** counted (10 planted classes failed before any switch, not counted): failed |
+
+The miss: `RssParser.cs:200` throws UnsupportedFeedException, which `RssParser.cs:72` catches per item; D498's wrap changes
+the type, so the error escapes and an assert-free test fails anyway: the switch changed more than the exit. Files:
+`bar2-sonarr.json`, `bar2-sonarr-checked-baseline.json`, `bar2-sonarr-planting-2.json` (the run before the last planting fix).

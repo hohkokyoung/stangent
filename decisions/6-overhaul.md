@@ -1915,3 +1915,16 @@ D497's condition rewrite. On Sonarr's Tv exits: 3 of 3 `checks`, each with an as
    run went through are unchanged; scoped runs drop verdicts for places no longer run by any class; a per-run worktree folder
    (two runs never collide), worktrees pruned after their folder is gone; a failing target is `not-run`, the run still saves;
    a checkout below the repository's top folder, and files it deleted or renamed, are handled.
+
+
+## D500 · Bar 2 failed by one planted test: wrapping a thrown error the app itself catches changes more than the exit; the fix attempt
+
+**Date:** 2026-11-26. **Who:** measured; the fix attempt my call (D138's one). **Run** (`benchmark/results/2026-11-26-tests-map/`,
+free, Sonarr): baseline 96 pairs (70 checks, 3 runs-only, 18 can't switch off, 5 fail today). False 2 of 63 (3.2%, bar 5%):
+passed. Planted weak tests 29 of 30 caught: failed. The harness's planting needed three fixes first (warnings as errors,
+statements cut in half, inherited tests), each before a valid planted result. **The miss:** `RssParser.cs:200` throws
+UnsupportedFeedException, which `RssParser.cs:72` catches per item; wrapped in another type it escapes, so an assert-free test
+fails: D498's wrap changed control flow, not only the exit. **Fix attempt:** a `throw` exit whose error type, or any base type
+of it other than Exception and SystemException (the graph's inheritance lines), is caught by a `catch` in the app's own code
+(non-test files) isn't wrapped: it falls back to D497's condition switch when its `if` guards it alone, else
+`cant-switch-off` ("its error is caught elsewhere in the app"). Bar 2 is rerun whole on the fix, same seed.

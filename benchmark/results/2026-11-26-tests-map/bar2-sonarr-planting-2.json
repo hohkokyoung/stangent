@@ -1,0 +1,403 @@
+{
+ "clone": "/Users/hohkokyoung/stangent-bench/sonarr",
+ "seed": 5,
+ "baseline": {
+  "cant-switch-off": 18,
+  "checks": 70,
+  "fails-today": 5,
+  "runs-only": 3
+ },
+ "false": {
+  "assertNamed": 63,
+  "runsOnly": 2,
+  "value": 0.031746031746031744
+ },
+ "planted": {
+  "tried": 40,
+  "counted": 19,
+  "caught": 18
+ },
+ "pass": false,
+ "falseRows": [
+  {
+   "file": "src/NzbDrone.Core/Download/NzbValidationService.cs",
+   "line": 44,
+   "class": "NzbDrone.Core.Test.Download.NzbValidationServiceFixture",
+   "verdict": "runs-only",
+   "assertNamesError": true,
+   "exitFileHash": "9145c4c808f56e1088742267c24fef4bda762eb5c02b3caaf8875454ce08fee0",
+   "fingerprint": "9145c4c808f56e1088742267c24fef4bda762eb5c02b3caaf8875454ce08fee0:b5aae3dde2d04c441e5a8e7a354f11c37d9c3a8335b18d9a3ff16d8ab15f9c80,447023388a49c6471455f42de6007986dd9aaf355cd97ccef68c976503ae49b1,821139703078dd772d5a4b0fbf6befc9607fe7117683f40fee9b91cc37a64112,afef033147691c9e9c5eb77beed2d5ea73bc5f1265dacb0a18c9d7f298177c2e,e0bb61340f0a8cd457b2a181e08847de6e97be317a3b6d3ed54603229c31412b,50488bf95bd4df6219c0a9fa5246a78184a9f6bad130513375292cf8242069c7,afb5a80de9203550872c4a24fa0032418c16f44c5441f97ddf877ba71add9023,c2c98ded29e44c9fc3299283e6c497134deb01ad3e4f4925e64d0259a898cfa1,cac7fdb73811abcdb18a88ca5a2d0bb7374979e91ec687ef12d0b6b44580e494,9fb14885328cae711cadfc88d8a18aedefc47f13fcf07b1d4d69773daccc8510,8beb19821dcdd1638eecf8a37411724f5c7ff701922636f272179db734804541,8bcf572d449fe7d08fcfe455fb7d1450eea9c7af857cbcb25a4d02054d403067,ecbb634ac60adc3b5f4fb0f6c3159997c67985ff75d1885cfb4eb0646e58ca78,c962b0eda064c7474c1d11f0300ce01b28c83eff6c0938264543595c0eb5f78a,7409126498b6e42d67991bda26ffcf95c8845466cc9abb100b6a00d5f30e6f5b,fd44984de6f3f367506f9f35141ac52402518c3dba0cf7de8c18581d62f80097,9145c4c808f56e1088742267c24fef4bda762eb5c02b3caaf8875454ce08fee0,1cbd8065697fc3bb595291540fe6ae03416c1af3e728c7ab8bccbd107538b672,8ee20b2e04bbb898621a4e7d6786d0fcecf557341b7937ab62c1f0c9896cf621,2c730bfcca20a6e5b3024a899c4c405c0a108931fea237fa24579e53d3c5bfd8"
+  },
+  {
+   "file": "src/NzbDrone.Core/Download/NzbValidationService.cs",
+   "line": 53,
+   "class": "NzbDrone.Core.Test.Download.NzbValidationServiceFixture",
+   "verdict": "runs-only",
+   "assertNamesError": true,
+   "exitFileHash": "9145c4c808f56e1088742267c24fef4bda762eb5c02b3caaf8875454ce08fee0",
+   "fingerprint": "9145c4c808f56e1088742267c24fef4bda762eb5c02b3caaf8875454ce08fee0:b5aae3dde2d04c441e5a8e7a354f11c37d9c3a8335b18d9a3ff16d8ab15f9c80,447023388a49c6471455f42de6007986dd9aaf355cd97ccef68c976503ae49b1,821139703078dd772d5a4b0fbf6befc9607fe7117683f40fee9b91cc37a64112,afef033147691c9e9c5eb77beed2d5ea73bc5f1265dacb0a18c9d7f298177c2e,e0bb61340f0a8cd457b2a181e08847de6e97be317a3b6d3ed54603229c31412b,50488bf95bd4df6219c0a9fa5246a78184a9f6bad130513375292cf8242069c7,afb5a80de9203550872c4a24fa0032418c16f44c5441f97ddf877ba71add9023,c2c98ded29e44c9fc3299283e6c497134deb01ad3e4f4925e64d0259a898cfa1,cac7fdb73811abcdb18a88ca5a2d0bb7374979e91ec687ef12d0b6b44580e494,9fb14885328cae711cadfc88d8a18aedefc47f13fcf07b1d4d69773daccc8510,8beb19821dcdd1638eecf8a37411724f5c7ff701922636f272179db734804541,8bcf572d449fe7d08fcfe455fb7d1450eea9c7af857cbcb25a4d02054d403067,ecbb634ac60adc3b5f4fb0f6c3159997c67985ff75d1885cfb4eb0646e58ca78,c962b0eda064c7474c1d11f0300ce01b28c83eff6c0938264543595c0eb5f78a,7409126498b6e42d67991bda26ffcf95c8845466cc9abb100b6a00d5f30e6f5b,fd44984de6f3f367506f9f35141ac52402518c3dba0cf7de8c18581d62f80097,9145c4c808f56e1088742267c24fef4bda762eb5c02b3caaf8875454ce08fee0,1cbd8065697fc3bb595291540fe6ae03416c1af3e728c7ab8bccbd107538b672,8ee20b2e04bbb898621a4e7d6786d0fcecf557341b7937ab62c1f0c9896cf621,2c730bfcca20a6e5b3024a899c4c405c0a108931fea237fa24579e53d3c5bfd8"
+  }
+ ],
+ "plantedRows": [
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:211",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientFixture",
+   "weakened": 45,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssParserFactory.cs:59",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssParserFactoryFixture",
+   "weakened": 9,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 1 Error(s) Time Elapsed 00:00:06.44",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Update/InstallUpdateService.cs:301",
+   "class": "NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture",
+   "weakened": 30,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 6 Error(s) Time Elapsed 00:00:06.58",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskTransferService.cs:314",
+   "class": "NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture",
+   "weakened": 64,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 28 Error(s) Time Elapsed 00:00:08.44",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Tv/AddSeriesService.cs:126",
+   "class": "NzbDrone.Core.Test.TvTests.AddSeriesFixture",
+   "weakened": 6,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 1 Error(s) Time Elapsed 00:00:06.01",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:198",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskTransferService.cs:501",
+   "class": "NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture",
+   "weakened": 64,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 28 Error(s) Time Elapsed 00:00:09.56",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/RootFolders/RootFolderService.cs:114",
+   "class": "NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture",
+   "weakened": 9,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Backup/BackupService.cs:259",
+   "class": "NzbDrone.Core.Test.BackupTests.BackupServiceFixture",
+   "weakened": 21,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 1 Error(s) Time Elapsed 00:00:06.34",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Common/EnsureThat/EnsureObjectExtensions.cs:14",
+   "class": "NzbDrone.Core.Test.FluentTest",
+   "weakened": 17,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Blackhole/TorrentBlackhole.cs:118",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.TorrentBlackholeFixture",
+   "weakened": 38,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 6 Error(s) Time Elapsed 00:00:05.65",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:198",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientFixture",
+   "weakened": 45,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/RootFolders/RootFolderService.cs:104",
+   "class": "NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture",
+   "weakened": 9,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:124",
+   "class": "NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingServiceFixture",
+   "weakened": 43,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 3 Error(s) Time Elapsed 00:00:05.87",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Blackhole/UsenetBlackhole.cs:88",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.UsenetBlackholeFixture",
+   "weakened": 19,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 6 Error(s) Time Elapsed 00:00:05.86",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:216",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Update/InstallUpdateService.cs:133",
+   "class": "NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture",
+   "weakened": 30,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 6 Error(s) Time Elapsed 00:00:06.28",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadService.cs:77",
+   "class": "NzbDrone.Core.Test.Download.DownloadServiceFixture",
+   "weakened": 20,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 5 Error(s) Time Elapsed 00:00:07.00",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/RootFolders/RootFolderService.cs:109",
+   "class": "NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture",
+   "weakened": 9,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskProviderBase.cs:271",
+   "class": "NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture",
+   "weakened": 58,
+   "verdict": "checks",
+   "why": "",
+   "counted": true,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssSettingsDetector.cs:251",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssSettingsDetectorFixture",
+   "weakened": 23,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs:484",
+   "class": "NzbDrone.Common.Test.ConfigFileProviderTest",
+   "weakened": 19,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:48",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests.NzbgetFixture",
+   "weakened": 36,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 1 Error(s) Time Elapsed 00:00:06.38",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Datastore/BasicRepository.cs:145",
+   "class": "NzbDrone.Core.Test.Datastore.BasicRepositoryFixture",
+   "weakened": 44,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Backup/BackupService.cs:267",
+   "class": "NzbDrone.Core.Test.BackupTests.BackupServiceFixture",
+   "weakened": 21,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 1 Error(s) Time Elapsed 00:00:05.42",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Update/InstallUpdateService.cs:93",
+   "class": "NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture",
+   "weakened": 30,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 6 Error(s) Time Elapsed 00:00:05.84",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Tv/EpisodeService.cs:264",
+   "class": "NzbDrone.Core.Test.TvTests.EpisodeServiceTests.ByAirDateFixture",
+   "weakened": 7,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Common/Disk/DiskTransferService.cs:333",
+   "class": "NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture",
+   "weakened": 64,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 28 Error(s) Time Elapsed 00:00:08.52",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Common/EnsureThat/EnsureStringExtensions.cs:18",
+   "class": "NzbDrone.Common.Test.PathExtensionFixture",
+   "weakened": 53,
+   "verdict": "fails-today",
+   "why": "a test in the class fails before anything is switched: Failed!  - Failed:     2, Passed:   115, Skipped:    30, Total:   147, Duration: 113 ms - Sonarr.Common.Test.dll (net10.0)",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/TorrentClientBase.cs:107",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.TorrentBlackholeFixture",
+   "weakened": 38,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 6 Error(s) Time Elapsed 00:00:05.98",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/TorrentClientBase.cs:123",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests.QBittorrentFixture",
+   "weakened": 74,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 4 Error(s) Time Elapsed 00:00:05.52",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Pneumatic/Pneumatic.cs:105",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.PneumaticProviderFixture",
+   "weakened": 5,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/TorrentClientBase.cs:353",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests.TorrentClientBaseFixture",
+   "weakened": 13,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 9 Error(s) Time Elapsed 00:00:05.90",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadService.cs:118",
+   "class": "NzbDrone.Core.Test.Download.DownloadServiceFixture",
+   "weakened": 20,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 5 Error(s) Time Elapsed 00:00:06.06",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesCommandService.cs:79",
+   "class": "NzbDrone.Core.Test.MediaFiles.DownloadedEpisodesCommandServiceFixture",
+   "weakened": 8,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:233",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssSettingsDetector.cs:289",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssSettingsDetectorFixture",
+   "weakened": 23,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/DownloadClientProvider.cs:211",
+   "class": "NzbDrone.Core.Test.Download.GetDownloadClientsFixture",
+   "weakened": 29,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  },
+  {
+   "exit": "src/NzbDrone.Core/Indexers/RssParser.cs:200",
+   "class": "NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssIndexerFixture",
+   "weakened": 124,
+   "verdict": "not-run",
+   "why": "the scratch worktree doesn't build as it is: 1 Error(s) Time Elapsed 00:00:05.40",
+   "counted": false,
+   "caught": false
+  },
+  {
+   "exit": "src/NzbDrone.Core/Download/Clients/Pneumatic/Pneumatic.cs:45",
+   "class": "NzbDrone.Core.Test.Download.DownloadClientTests.PneumaticProviderFixture",
+   "weakened": 5,
+   "verdict": "runs-only",
+   "why": "",
+   "counted": true,
+   "caught": true
+  }
+ ]
+}
