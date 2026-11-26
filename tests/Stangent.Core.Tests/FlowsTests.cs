@@ -331,6 +331,24 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
+    public void The_coverage_run_finds_the_test_assembly_and_the_collector_folder_for_its_framework_from_msbuilds_json()
+    {
+        // D495: copied output folders don't carry coverlet's collector; it comes from the package the project references.
+        var packages = Directory.CreateTempSubdirectory("nuget-").FullName;
+        try
+        {
+            foreach (var tfm in new[] { "net8.0", "net10.0" }) Directory.CreateDirectory(Path.Combine(packages, "coverlet.collector", "10.0.1", "build", tfm));
+            var json = "warning: something\n{\n  \"Properties\": { \"TargetPath\": \"/r/T/bin/T.dll\", \"TargetFramework\": \"net10.0\", \"NuGetPackageRoot\": \""
+                + packages.Replace("\\", "\\\\") + "/\" },\n  \"Items\": { \"PackageReference\": [ { \"Identity\": \"Coverlet.Collector\", \"Version\": \"10.0.1\" } ] }\n}\nmore text";
+            var (dll, adapter) = Stangent.Tickets.Proof.CoverageRun.Locate(json);
+            Assert.Equal("/r/T/bin/T.dll", dll);
+            Assert.Equal(Path.Combine(packages, "coverlet.collector", "10.0.1", "build", "net10.0"), adapter);
+            Assert.Null(Stangent.Tickets.Proof.CoverageRun.Locate(json.Replace("Coverlet.Collector", "xunit")).Adapter);
+        }
+        finally { Directory.Delete(packages, true); }
+    }
+
+    [Fact]
     public void A_test_case_is_told_by_its_attribute_anywhere_in_the_list_and_past_a_comment_while_helpers_are_not()
     {
         // Fresh check of layer 1: `[Category("x"), Test]` was missed, and a comment between the attribute and the method hid it.

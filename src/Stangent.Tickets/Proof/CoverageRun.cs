@@ -40,11 +40,22 @@ public static partial class CoverageRun
             .Select(f => (f, Path.Combine(root, f))).Where(x => File.Exists(x.Item2))
             .ToDictionary(x => x.f, x => TestCoverage.Hash(File.ReadAllText(x.Item2)), StringComparer.Ordinal);
         var built = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var output = new Dictionary<string, string>(StringComparer.Ordinal); // project → its built test assembly
+        var adapters = new Dictionary<string, string>(StringComparer.Ordinal); // project → its coverlet collector folder
         foreach (var project in classes.Select(c => c.Project).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
-            var (code, output) = Exec(root, $"dotnet build {Quote(project)} {args} -nologo -v q", TimeSpan.FromMinutes(20));
-            built[project] = code == 0 ? null : "the test project didn't build: " + LastLines(output, 3);
-            progress?.Invoke($"build {project}: {(code == 0 ? "ok" : "failed")}");
+            var (code, log) = Exec(root, $"dotnet build {Quote(project)} {args} -nologo -v q", TimeSpan.FromMinutes(20));
+            built[project] = code == 0 ? null : "the test project didn't build: " + LastLines(log, 3);
+            if (code == 0)
+            {
+                // The built assembly, and the repo's own coverlet collector: a copied output folder doesn't carry it.
+                var (pc, json) = Exec(root, $"dotnet msbuild {Quote(project)} -getProperty:TargetPath -getProperty:TargetFramework -getProperty:NuGetPackageRoot -getItem:PackageReference {Properties(args)} -nologo", TimeSpan.FromMinutes(2));
+                var (dll, adapter) = pc == 0 ? Locate(json) : ("", null);
+                if (!File.Exists(dll)) built[project] = "couldn't find the built test assembly (msbuild -getProperty:TargetPath)";
+                else if (adapter is null) built[project] = "the test project doesn't reference coverlet.collector, so no coverage can be taken";
+                else { output[project] = dll; adapters[project] = adapter; }
+            }
+            progress?.Invoke($"build {project}: {(built[project] is null ? "ok" : "failed")}");
         }
 
         var work = Path.Combine(root, ".stangent", "coverage-runs");
@@ -53,27 +64,47 @@ public static partial class CoverageRun
         var results = new ConcurrentBag<(string Class, string Project, int Ran, int Failed, Dictionary<string, SortedSet<int>> Lines, Dictionary<string, SortedSet<int>> Partial, Dictionary<string, bool> Files, string? Why)>();
         var done = 0;
         var filter = repo.Config.Tickets.TestFilter;
-        Parallel.ForEach(classes.Select((c, i) => (c, i)), new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, options.Jobs) }, item =>
+        // Coverlet rewrites the test output's assemblies in place while a run lasts, so two runs of one output folder at once
+        // corrupt each other (Kavita: empty lines and crashed hosts). Each job slot runs from its own copy of the folder.
+        var jobs = Math.Max(1, options.Jobs);
+        var slots = new System.Collections.Concurrent.BlockingCollection<int>();
+        for (var k = 0; k < jobs; k++) slots.Add(k);
+        var copies = new ConcurrentDictionary<(int, string), string>();
+        Parallel.ForEach(classes.Select((c, i) => (c, i)), new ParallelOptions { MaxDegreeOfParallelism = jobs }, item =>
         {
             var (c, i) = item;
             if (built[c.Project] is { } failed) { results.Add((c.Class, c.Project, 0, 0, [], [], [], failed)); return; }
+            var slot = slots.Take();
+            try { RunOne(c, i, slot); }
+            finally { slots.Add(slot); }
+        });
+
+        void RunOne((string Class, string Project, string Filter) c, int i, int slot)
+        {
+            var dll = output[c.Project];
+            var from = Path.GetDirectoryName(dll)!;
+            var copy = copies.GetOrAdd((slot, from), key =>
+            {
+                var to = Path.Combine(work, $"slot{slot}", TestCoverage.Hash(from)[..12]);
+                CopyTree(from, to);
+                return to;
+            });
             var dir = Path.Combine(work, i.ToString(System.Globalization.CultureInfo.InvariantCulture));
             var only = $"FullyQualifiedName~{c.Filter}";
             var f = filter is { Length: > 0 } ? $"({only})&({filter})" : only;
-            // The build's own properties again, so --no-build finds the same output (fresh check).
-            var cmd = $"dotnet test {Quote(c.Project)} {Properties(args)} --no-build --filter {Quote(f)} --collect {Quote("XPlat Code Coverage")} --results-directory {Quote(dir)}"
+            var cmd = $"dotnet test {Quote(Path.Combine(copy, Path.GetFileName(dll)))} --test-adapter-path {Quote(adapters[c.Project])} --filter {Quote(f)} --collect {Quote("XPlat Code Coverage")} --results-directory {Quote(dir)}"
                 + $" -- {Quote("DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByFile=**/Migrations/*.cs")}"
                 + $" {Quote("DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude=[*.Tests]*,[*.Test]*,[*.Test.Common]*")}";
-            var (_, output) = Exec(root, cmd, ClassTimeout);
-            var passed = Count(PassedRx(), output);
-            var failedN = Count(FailedRx(), output);
+            var (_, log) = Exec(root, cmd, ClassTimeout);
+            var passed = Count(PassedRx(), log);
+            var failedN = Count(FailedRx(), log);
             var (lines, partial, files) = Read(dir, root, known);
-            var why = passed + failedN == 0 ? (output.Contains("No test matches", StringComparison.Ordinal) ? "no test matched (filtered out or skipped)" : "nothing ran: " + LastLines(output, 2)) : null;
+            var why = passed + failedN == 0 ? (log.Contains("No test matches", StringComparison.Ordinal) ? "no test matched (filtered out or skipped)" : "nothing ran: " + LastLines(log, 2)) : null;
             results.Add((c.Class, c.Project, passed + failedN, failedN, lines, partial, files, why));
             try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             var n = Interlocked.Increment(ref done);
-            progress?.Invoke($"[{n}/{classes.Count}] {(why is null ? $"ran {passed + failedN}" : why)} {c.Class}");
-        });
+            progress?.Invoke($"[{n}/{classes.Count}] {(why is null ? $"ran {passed + failedN}{(failedN > 0 ? $", {failedN} failed" : "")}" : why)} {c.Class}");
+        }
         try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
 
         var instrumented = new SortedSet<string>(StringComparer.Ordinal);
@@ -137,6 +168,41 @@ public static partial class CoverageRun
 
     /// <summary>"Project|T:Ns.Class" as "Ns.Class".</summary>
     static string TypeName(string id) => id.IndexOf("|T:", StringComparison.Ordinal) is var at and >= 0 ? id[(at + 3)..] : id;
+
+    /// <summary>From <c>dotnet msbuild -getProperty… -getItem:PackageReference</c>'s JSON: the test assembly, and the folder of
+    /// the coverlet.collector version the project references (null when it references none).</summary>
+    internal static (string Dll, string? Adapter) Locate(string msbuildJson)
+    {
+        try
+        {
+            // msbuild prints the object from a line "{" to a line "}"; warnings may come before or after it.
+            var lines = msbuildJson.Replace("\r", "").Split('\n');
+            var first = Array.FindIndex(lines, l => l.TrimEnd() == "{");
+            var last = Array.FindLastIndex(lines, l => l.TrimEnd() == "}");
+            if (first < 0 || last < first) return ("", null);
+            var j = JsonNode.Parse(string.Join('\n', lines[first..(last + 1)]))!;
+            var dll = (string?)j["Properties"]?["TargetPath"] ?? "";
+            var packages = (string?)j["Properties"]?["NuGetPackageRoot"] ?? "";
+            var collector = j["Items"]?["PackageReference"]?.AsArray().FirstOrDefault(i => string.Equals((string?)i!["Identity"], "coverlet.collector", StringComparison.OrdinalIgnoreCase));
+            var version = (string?)collector?["Version"];
+            if (version is null || packages.Length == 0) return (dll, null);
+            // build/<framework>: the test's own framework, else netstandard2.0 (older versions), else the newest there.
+            var build = Path.Combine(packages, "coverlet.collector", version.ToLowerInvariant(), "build");
+            if (!Directory.Exists(build)) return (dll, null);
+            var tfm = (string?)j["Properties"]?["TargetFramework"] ?? "";
+            var dirs = Directory.GetDirectories(build).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal).ToList();
+            var pick = dirs.Contains(tfm) ? tfm : dirs.Contains("netstandard2.0") ? "netstandard2.0" : dirs.LastOrDefault();
+            return (dll, pick is null ? null : Path.Combine(build, pick));
+        }
+        catch (System.Text.Json.JsonException) { return ("", null); }
+    }
+
+    static void CopyTree(string from, string to)
+    {
+        foreach (var d in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories)) Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, d)));
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories)) File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)), true);
+    }
 
     /// <summary>The graph's project id ("project:src/X/X.csproj") as the project file's repo path.</summary>
     static string ProjectPath(string project) => project.StartsWith("project:", StringComparison.Ordinal) ? project["project:".Length..] : project;

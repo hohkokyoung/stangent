@@ -20,6 +20,10 @@ beside the graph (not committed; Phase 7's full run refreshes it).
   (rare, accepted). Each project is built first with the repo's build arguments (`tickets.dotnetArgs`, plus
   `SolutionDir`, `NuGetAudit=false`, `EnableWindowsTargeting=true` unless set); a project that doesn't build makes its
   classes "not run", with why.
+- **Parallel runs:** coverlet rewrites a test output folder's assemblies while a run lasts, so two runs of one folder at
+  once corrupt each other (Kavita's first map: empty lines, crashed hosts). Each job slot runs from its own copy of the
+  folder (`.stangent/coverage-runs/`, removed after), with `--test-adapter-path` at the coverlet.collector version the
+  project references (its `build/<framework>` folder), since a copied folder doesn't carry the collector.
 - **Each run:** `dotnet test <project> --no-build --filter "(FullyQualifiedName~<Class>.)&(<tickets.testFilter>)" --collect
   "XPlat Code Coverage"`, the repo's coverlet collector, with database migrations and test assemblies left out of the
   instrumentation (Kavita's migrations made one test take ~250 s instead of 8), the build's `-p:` properties repeated so
