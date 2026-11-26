@@ -61,3 +61,7 @@
 ## A "still works" ask on the acceptance tests (answered 2026-11-26 by D477: option (a), guards)
 
 - **A "still works" ask on the acceptance tests (D476, 2026-11-26):** a developer approving the tests asks for one that shows unchanged behaviour stays ("`/mnt/tv` is still accepted"). Such a test passes today, and every acceptance test must fail today (D426), so the writer can only break a rule: three features lost this way (S2 in D473, S7 in D475 and D476). Options: (a) a second kind of test, a guard, which may pass today, is listed apart, and the fixer must keep green; (b) the writer declines the ask with a reason code accepts, and the developer sees it; (c) the approver stand-in is told not to ask, which fixes only the benchmark. Recommended: (a), since a real developer will ask this too.
+
+## Where Phase 5's test view lives (answered 2026-11-26 by D488: its own pages)
+
+- Phase 5's whole-app test view (D485): inside the spec view (`specs/fsd/`, behaviours linked to no section under "Not in the spec") or a page of its own? An app with no FSD has no spec view. Leading answer: inside, and a no-FSD app gets the same pages without the spec columns. (Phase 5) *Answered 2026-11-26 → D488: its own pages, `specs/tests/`, linked both ways.*

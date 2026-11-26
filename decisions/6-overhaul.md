@@ -1637,3 +1637,190 @@ second look and the standards reviewer clean: `fixed`. **The key: 106 of 108 pas
 right. **Where the three stand after today ($6.94 in all):** S7 right with names adapted (biased, apart); S5 green, 218
 of 221; S10 green, 106 of 108. None right by the key unbiased; each now fails on a few of the developers' cases, where
 before each failed whole.
+
+
+## D485 · Phase 5's shape: the app as a whole (behaviours, edge cases, tests, the PM's ranking) and the tests each change needs
+
+**Date:** 2026-11-26. **Who:** owner ("i agree with all except the last one", then kept per-change test choice in
+Phase 5, quoting the roadmap's original idea); the rest my recommendations the owner agreed to. **Why:** Phase 4 tests only
+what a ticket asks; nothing shows what the whole app does and which of it no test checks, and `spec.md` item 4 ("an easy
+way to quickly denote priority or just invalid") was never built. The roadmap's Phase 5 ("tests chosen from the graph",
+tagged with 2c's requirement ids) lost its ids when 2c was cut (D342). **What:**
+1. **Built with the linkage, not after it:** the flows layer gains, per scenario, check and exit, the tests whose
+   graph reach includes it ("tested by"), by code, no AI. The bundle, the fixer, the test writer and the PM view all
+   read it. "Tested" is said two ways, never merged: **runs** (a test passes through this code) and **written for it**
+   (a test checks this rule); ❌ when no test reaches it.
+2. **Edge cases the code doesn't handle ("more scrutiny"):** flows only show the cases the code handles; a missing
+   duplicate check leaves "can't add twice" invisible. Per behaviour an AI proposes the unhandled cases (duplicates,
+   empty or huge input, another user's data, a role that shouldn't get in) from the behaviour, the spec and the rulings;
+   code checks each names a real flow and repeats no case the code already handles; the PM confirms or drops each
+   (D18).
+3. **The PM's whole-app view:** per area, every behaviour in plain words (D416's view writer), its kind suggested by
+   code and marked as a suggestion (🔒 security: who may do it, access, passwords; 💼 business rule: saves, sends,
+   charges; 🖥 screen detail: the rest), tested ✅/🟡/❌, the confirmed unhandled cases, and the PM's call: critical,
+   important or not needed, kept in git as rulings are. Answers `spec.md` item 4.
+4. **Filling the gaps:** missing tests written most important first, each as a job through Phase 4's loop (test writer,
+   code checks, a person), not a Jira ticket; a local stack for integration tests (database, queues), which Phase 4
+   also lacks.
+5. **Per change, for any change** (a person's PR too, not only Stangent's fixes, which Phase 4's check 4 covers): the
+   behaviours it touches, the existing tests to run for them, and a warning when it touches a critical behaviour with
+   no test; Phase 5's contract, consumed by Phase 6's review and Phase 7's CI (the roadmap's original Phase 5 idea,
+   kept). Tests are tagged with the behaviour's id (flow and path), in place of 2c's requirement ids (D10).
+**Open:** whether the view lives inside the spec view (`specs/fsd/`) or on a page of its own; an app with no FSD has no
+spec view (`questions.md`). **Cost:** the `flows` contract gains a field (additive); its readers go `needs review`
+until checked (D20). Built in layers with a narrow fresh check each (D158); its bars set before any paid run.
+
+
+## D486 · Per-change tests in three levels, picked by code, with two safety nets (amends D485 (5))
+
+**Date:** 2026-11-26. **Who:** owner (the three levels: "having this 3 level is not bad right?"); the mapping onto the
+graph and the safety nets my calls. **Why:** running every test on every PR is slow on a big app; running only the
+changed files' tests misses what depends on them. D18 already makes test selection code-only. **What:**
+1. **Level 1, always: targeted.** Tests whose graph reach includes a changed method (D485 (1)'s "tested by").
+2. **Level 2, usually: related.** Tests reaching the change's callers, through `graph impact` (the same walk the fix
+   loop and the bundle use), so a change to order totals also runs checkout's and refunds' tests.
+3. **Level 3, when the change warrants it: the full suite,** decided by code from facts the graph already has: the
+   change touches a hub (shared code used by many places), an access check, a database migration or schema, startup
+   or configuration, or a package version. The PR states which rule raised it.
+4. **Safety net 1, blind spots go up:** where the graph can't see who calls the changed code (a 🟡 or ❓ line, reflection,
+   dependency injection by name, a string URL), the pick goes up a level, never down.
+5. **Safety net 2, the full suite still runs:** on merge to the main branch or nightly (Phase 7). The pick makes a PR
+   fast; it's never the only gate. A test the pick missed that fails there is logged as a miss of the pick.
+6. **Measured before trusted:** replay past commits from history (D28's full-history clones): for each commit whose
+   full run broke a test, did the pick include it? Bar frozen before the run. Phase 6 shows the senior the levels and
+   what wasn't run; Phase 7 runs them.
+
+
+## D487 · The PM ranks per area; flows inherit and may be overridden; paths inherit; untested security paths always shown
+
+**Date:** 2026-11-26. **Who:** owner ("Areas, inherit down"), on my recommendation. **Why:** Kavita has 475 flows and
+2,088 paths (main path plus each early exit; median 2 a flow, most 51); ranking each is work no PM finishes, and a
+blank rank tells the test writer nothing (D414 cut 370 left-out findings to about 38 up front for the same reason).
+**What:** the PM gives each area (`specs/areas.yaml`, D218) one call, critical, important or not needed (Kavita: 29
+areas, so 29 answers to start; Customize alone holds 131 flows); each flow takes its area's call unless the PM overrides
+it; paths take their flow's. Whatever the rank, untested 🔒 paths (access checks, who may do it) are listed at the top
+of their area, so "not needed" never hides a security gap. The test writer's order: critical, then important, the
+security list first within each.
+
+
+## D488 · The test view is its own pages, `specs/tests/`, by code area, linked both ways with the spec view
+
+**Date:** 2026-11-26. **Who:** owner ("Own pages, linked"), on my recommendation (which changed from "inside the spec
+view" once the counts showed the groupings differ). **Why:** the spec view is grouped by the FSD's chapters (Kavita 10),
+D487's ranking by code areas (Kavita 29), and they don't map one to one ("Kavita services" runs under several
+chapters); an app with no FSD has no spec view. **What:** `specs/tests/index.md` (each area: behaviours, untested,
+unhandled edge cases, the PM's call) and one page per area (the untested security list on top, then each flow and its
+paths). A behaviour whose flow links to a spec section shows that section's sentence and any ruling; the spec view's
+index gains one line with the counts, linking to `specs/tests/`. Generated, never read back, like D415's view. An app
+with no FSD gets the same pages without the spec links. **Cost:** two places for the PM, joined by links.
+
+
+## D489 · "Written for it" told from "runs": code first, then an AI step only in critical and important areas
+
+**Date:** 2026-11-26. **Who:** owner ("Yes, code then AI"), on my recommendation. **Why:** the graph only says a test
+passes through code (🟡 runs); calling that ✅ overclaims (D485 (1)). Example, Sonarr's Add a series:
+`should_throw_if_series_already_exists` expects the duplicate check's error (✅ for that path); `should_add_series`
+passes through the check but asserts only the save (🟡 for the duplicate path, ✅ for the main path). **What:**
+1. **Code, free:** a test that reaches an exit and whose asserts name that exit's own outcome (its exception type, status
+   code or message) marks the path ✅.
+2. **AI, paid, only in areas the PM marked critical or important (D487):** for the 🟡 paths left, an AI reads the test
+   and the path and answers checks it or doesn't, quoting the assert line; code keeps it only if the quote is in that
+   test and the test reaches the path (D18); dropped answers stay 🟡 and are listed.
+3. Areas marked not needed stay 🟡, unpaid. Ranking comes first because it decides where the AI step spends.
+**Rejected:** code only (main paths, "saves the series", rarely end in something code can match, so good tests would
+stay 🟡 for ever).
+
+
+## D490 · Integration tests use the repo's own service setup; with none, Stangent drafts one plus a testing skill, a developer confirms
+
+**Date:** 2026-11-26. **Who:** owner ("repo own setup unless there's none then stangent will have to need to create
+skills for the repo for a great tests writing convention with dev's input if necessary"); the details my calls.
+**Why:** Phase 4's integration tests (D427 (2)) work only where the app needs no services started (Sonarr, Kavita on
+SQLite); nopCommerce and bitwarden need SQL Server, eShop Postgres, RabbitMQ and Redis. A setup Stangent picks alone
+runs the app unlike production. **What:**
+1. **The repo's own setup first:** code finds how the repo already starts its services (a compose file, an Aspire
+   AppHost, a test base class that starts a container); a developer confirms it once as a per-repo setting, as
+   `tickets.app` is (D73: never invented).
+2. **None found:** Stangent drafts the missing piece (the service setup the tests need, and a test base class using it)
+   and a testing skill, `.claude/skills/testing/SKILL.md` (D424): how tests are written here, at which level, how
+   services start, how data is seeded, names and folders, citing the repo's own tests where they exist (D439's learn
+   step, lines checked by code). A developer confirms both in their Claude Code session; until then the area's
+   integration level shows "unavailable: no service setup", and unit and browser tests go on.
+3. **A skill is text, it starts nothing:** the setup itself is a file the repo commits; the skill tells the test writer
+   how to use it. Once confirmed it is the repo's own, and hand-written skills go into Stangent's agents' input (D437).
+**Open, later:** cloud emulators wait for a project that uses cloud services (`questions.md`).
+
+
+## D491 · Edge cases one per kind per flow, shown by kind with the handled ones; technical exits grouped; the file layout
+
+**Date:** 2026-11-26. **Who:** owner (on a worked example from Kavita's real Want to Read flows: "we should also list
+down already handled behaviour of course, and yeah grouping them is fine"); the layout and the cap on my
+recommendation. **Why:** an open-ended edge-case step floods the PM (D414's 370); Kavita's filter flow alone has 12
+exits, 11 of them technical (a malformed date, an unknown field). **What:**
+1. **Edge cases (amends D485 (2)):** only in critical and important areas; five kinds (duplicate, empty or too-large
+   input, another user's data, a role that shouldn't get in, something that no longer exists); a kind is allowed on a
+   flow only where a code fact makes it possible (duplicate: the flow saves; another user's data: it takes an id; input:
+   it has text input; role: a signed-in user starts it; no longer exists: it takes a reference); at most one proposal
+   per kind per flow; none that repeats an exit the code already handles (Kavita's "add a series you can't see" is
+   handled at `WantToReadController.cs:78`, so it is a handled behaviour with no test, not a proposal).
+2. **Shown by kind on the area page, handled ones too:** per kind, the flows where the app handles it (with tested ✅ /
+   🟡 / ❌) and the proposals where it doesn't; the PM answers a whole kind in one line (`E1 yes except <flow>`). A
+   confirmed proposal becomes a ❌ "not handled" row under its flow.
+3. **Technical exits grouped by code:** exits that come from checking the same input become one plain line ("a broken
+   filter in the page address is refused (11 ways)", tested "runs 3 of 11"); each exit stays listed in the developers'
+   details.
+4. **Layout:** `specs/tests/index.md` and `specs/tests/<area>.md` generated, committed, never read back;
+   `specs/tests/answers.yaml` the PM's (area calls, flow overrides, edge-case answers, who and when), read back like
+   `rulings.yaml`; `specs/tests/checked.json` code-written (checked AI answers and proposals, each with a fingerprint of
+   the test and flow it read, reused until either changes); "tested by" inside the flow files (`flows build`);
+   `stangent.yaml` `tests.services` (D490); the spec view's index gains one line linking here. The per-change pick
+   (D486) is computed per PR, not committed.
+
+
+## D492 · A switch-off check: a test checks a path only if it fails with that path switched off (amends D489)
+
+**Date:** 2026-11-26. **Who:** owner ("Yes, add it"), on my recommendation, which challenged D489. **Why:** Phase 5
+writes tests for behaviour that already works, so they pass on day one, and Phase 4's "fails first" proves nothing
+about them; an AI reading an assert line is weaker proof than a test seen failing. **What:**
+1. **The check, by code:** for a path, code switches it off in a scratch copy (the exit's condition made never or always
+   true, so the exit is never or always taken), runs the test, and puts the code back; the test checks the path only if
+   it now fails. Example: Kavita's access check at `WantToReadController.cs:78` made never to refuse; B2's test must fail.
+2. **Phase 5's new tests:** every test written for a path must pass on today's code and fail with that path switched
+   off; one that still passes goes back to the writer (Phase 4's retry rules).
+3. **✅ vs 🟡 for existing tests, now three steps:** D489 (1)'s match of the exit's own outcome in the asserts, then the
+   switch-off check, then D489 (2)'s AI step only for paths that can't be switched off cleanly (a save mid-method, a
+   path with no condition of its own).
+4. **Limits:** computer time, not money: only critical and important areas (D487), capped per run; what isn't checked
+   stays 🟡 and is listed. A test that fails on today's code is flaky or broken and isn't used.
+
+
+## D493 · Phase 5's bars, frozen before any run (D138's cut rule applies)
+
+**Date:** 2026-11-26. **Who:** owner ("Yes, these bars"), on my recommendation. On Sonarr and Kavita.
+1. **"Tested by" against a real coverage run (free):** of the paths the graph says a test reaches, at least 95% are
+   reached in the coverage run; of the paths the run reaches, the graph finds at least 80%. **Fail:** the one fix attempt
+   takes "tested by" from a coverage run instead (recorded by the full run of D486 (5)), the graph only for code added
+   since (challenges D485 (1)).
+2. **Switch-off check (free):** catches every planted weak test (an existing test with its assert removed) and marks a
+   real checking test "doesn't check" at most 5% of the time.
+3. **Edge-case proposals from history (about $2–4):** past commits where developers added a missing check; run at
+   each one's parent, the step proposed that case at least 50% of the time.
+4. **Per-change pick (free):** replaying past commits that broke a test, the pick includes at least 95% of the tests that
+   broke and runs at most 50% of the suite on average.
+5. **Gap-filling tests (about $3–6):** of tests written for ❌ paths in two ranked areas, at least 80% pass today and fail
+   switched off within the loop's retry; no existing test changed (D447).
+6. **The PM pages (free):** the owner reads one area page per app and can say what's untested and what to rank
+   without help.
+Each paid run asked first. Keys and sets committed before the run they score.
+
+
+## D494 · Phase 5's build order: the free layers first, each passing its bar before the next; the owner away, building on
+
+**Date:** 2026-11-26. **Who:** my recommendation, taken on the owner's word ("just go ahead, i will be away, dont need
+my permissions for anything, just keep building"). **What:** layers in order, each with a narrow fresh check (D158) and
+its D493 bar: (1) "tested by" in the flows, bar 1; (2) the switch-off check and the assert match, bar 2; (3) the PM pages,
+`answers.yaml`, `/stangent:tests`, bar 6; (4) the per-change pick, bar 4; (5) edge-case proposals, bar 3 (paid); (6) the
+AI "written for it" step (paid, sampled as D416); (7) gap-filling tests through Phase 4's loop with D490's service setup,
+bar 5 (paid). **Why:** layer 1 is the base: if it fails bar 1 the source becomes coverage and everything above changes;
+the pages come third so the owner sees real ones before any money is spent; the pick is free and Phases 6 and 7 need it;
+gap-filling needs all the rest. Plan: `phases/5-testing.md`.
