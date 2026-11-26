@@ -67,7 +67,11 @@ public sealed record Actor(string Who, string Why, At? At, bool Guessed);
 
 public sealed record StartInfo(string What, At At, string Point, IReadOnlyList<string> Triggers);
 
-public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, int? Exit);
+public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, int? Exit)
+{
+    /// <summary>D485 (1): the tests that reach this scenario in the graph ("runs", not "checks"), sorted; filled by <see cref="Flows.TestedBy"/>.</summary>
+    public List<string> TestedBy { get; } = [];
+}
 
 /// <summary>One flow (D179): everything shown, all by code.</summary>
 public sealed class Flow

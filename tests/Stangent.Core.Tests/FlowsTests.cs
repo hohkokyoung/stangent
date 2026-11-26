@@ -249,7 +249,32 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
         var left = Assert.Single(opens.Steps, st => st.End?.Kind == "waits");
         Assert.StartsWith("leaves send to the mutation it sets up", left.What, StringComparison.Ordinal);
         Assert.DoesNotContain(opens.Steps, st => st.From == left.N);
-        Assert.Equal(5, FlowFiles.Version);
+        Assert.Equal(6, FlowFiles.Version);
+    }
+
+    [Fact]
+    public void Each_scenario_lists_the_tests_that_reach_it_and_a_shared_stop_claims_none()
+    {
+        // D485 (1): "tested by" is the tests the graph's lines lead back from, through the flow's own code.
+        var set = FlowBuilder.Build(shop.Graph, shop.Root);
+        var test = Assert.Single(shop.Graph.AllNodes.DistinctBy(n => n.Id), n => n.IsTest && n.Name.Contains("Placing_an_order_keeps_the_customer", StringComparison.Ordinal));
+        var reached = set.Flows.Where(f => f.Scenarios.Any(sc => sc.TestedBy.Contains(test.Id))).ToList();
+        Assert.NotEmpty(reached);
+        // Each flow it reaches runs PlaceOrder in its own code (a step that isn't a stop), not only through a hub.
+        Assert.All(reached, f => Assert.Contains(TestedBy.MainPoints(f), p => p.Contains("PlaceOrder", StringComparison.Ordinal)));
+        // A flow none of whose code a test reaches says so, and the written files carry the count.
+        var none = set.Flows.First(f => f.Scenarios.All(sc => sc.TestedBy.Count == 0));
+        Assert.Contains("· no test reaches it", FlowFiles.Markdown(none, set), StringComparison.Ordinal);
+        var json = FlowFiles.Json(reached[0], set);
+        var main = json["scenarios"]!.AsArray()[0]!;
+        Assert.True((int)main["testedBy"]!["count"]! >= 1);
+        Assert.Contains(test.Id, main["testedBy"]!["tests"]!.AsArray().Select(t => (string)t!));
+        // Every listed test is a test case: a test-project helper (the fixture's FakeRecorder.Record) is test code, never a test.
+        var cases = TestedBy.Cases(shop.Graph, shop.Root);
+        Assert.Contains(test.Id, cases);
+        Assert.DoesNotContain(cases, c => c.Contains("FakeRecorder", StringComparison.Ordinal));
+        Assert.Contains(cases, c => c.Contains("places an order", StringComparison.Ordinal)); // the TypeScript `it` case
+        Assert.All(set.Flows.SelectMany(f => f.Scenarios).SelectMany(sc => sc.TestedBy), t => Assert.Contains(t, cases));
     }
 
     [Fact]

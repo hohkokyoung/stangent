@@ -54,6 +54,14 @@ if (argList.Count >= 3 && argList[0] == "--score-fsd")
     Console.WriteLine(scoreText);
     return 0;
 }
+// Phase 5 bar 1 (D493): `--tested-by-claims <clone> --out <file>` writes layer 1's uncapped claims for the coverage harness.
+if (argList.Count >= 2 && argList[0] == "--tested-by-claims")
+{
+    var claims = Stangent.Benchmark.TestsMap.TestedByClaims.Run(Path.GetFullPath(argList[1])).ToJsonString();
+    if (argList.IndexOf("--out") is var co and >= 0) File.WriteAllText(argList[co + 1], claims + "\n");
+    else Console.WriteLine(claims);
+    return 0;
+}
 // Rebuild layer 3's frozen key (D177, D183): `--score-flows <clone> <key-dir> [--out file]` scores the clone's specs/flows/.
 if (argList.Count >= 3 && argList[0] == "--score-flows")
 {

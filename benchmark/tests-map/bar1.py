@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Phase 5 bar 1 (D493 (1)): layer 1's "tested by" against real coverage runs, no AI.
+
+  bar1.py <clone> <claims.json> <out-dir> [--pairs 150] [--tests 40] [--seed 5]
+
+claims.json comes from `dotnet run --project benchmark/Stangent.Benchmark -- --tested-by-claims <clone> --out <file>`.
+
+Precision: a seeded sample of (exit, test) pairs the graph claims; each test is run alone with line coverage, and the pair is
+right when the exit's own line was executed. Recall: a seeded sample of test cases, each run alone with coverage; every exit
+place whose line it executed should list it. Tests in projects that can't run here (Windows- or Mono-only, or needing a live
+app: Integration, Automation) are left out of both samples, before sampling. A test that doesn't run (no match, build or
+start error) is reported and left out of the counts. Pass: precision >= 0.95 and recall >= 0.80.
+"""
+import argparse, json, os, random, re, subprocess, sys, glob, shutil, time
+import xml.etree.ElementTree as ET
+
+SKIP = re.compile(r"Windows|Mono|Integration|Automation", re.I)
+
+def fqn(test_id):
+    m = test_id.split("|M:", 1)[1]
+    return m.split("(", 1)[0]
+
+def proj_path(clone, project):
+    return os.path.join(clone, project.split("project:", 1)[1])
+
+def run_one(clone, test, work, i):
+    proj = proj_path(clone, test["project"])
+    name = fqn(test["id"])
+    res_dir = os.path.join(work, f"run{i}")
+    shutil.rmtree(res_dir, ignore_errors=True)
+    filt = f"FullyQualifiedName={name}|FullyQualifiedName~{name}\\("
+    cmd = ["dotnet", "test", proj, "--no-build", "--filter", filt, "--collect", "XPlat Code Coverage", "--results-directory", res_dir,
+           "--logger", "console;verbosity=minimal"]
+    t0 = time.time()
+    p = subprocess.run(cmd, cwd=clone, capture_output=True, text=True, timeout=600)
+    out = p.stdout + p.stderr
+    m = re.search(r"Total:\s+(\d+)", out) or re.search(r"total:\s+(\d+)", out)
+    ran = int(m.group(1)) if m else 0
+    if ran == 0:
+        mm = re.search(r"Passed:\s+(\d+).*?Failed:\s+(\d+)", out, re.S)
+        if mm: ran = int(mm.group(1)) + int(mm.group(2))
+    covered = {}
+    for xml in glob.glob(os.path.join(res_dir, "**", "coverage.cobertura.xml"), recursive=True):
+        root = ET.parse(xml).getroot()
+        sources = [s.text or "" for s in root.iter("source")]
+        for cls in root.iter("class"):
+            fn = cls.get("filename") or ""
+            full = fn if os.path.isabs(fn) else next((os.path.join(s, fn) for s in sources if os.path.exists(os.path.join(s, fn))), fn)
+            rel = os.path.relpath(os.path.realpath(full), os.path.realpath(clone)) if os.path.isabs(full) else fn
+            lines = covered.setdefault(rel.replace(os.sep, "/"), set())
+            for ln in cls.iter("line"):
+                if int(ln.get("hits", "0")) > 0: lines.add(int(ln.get("number")))
+    failed = bool(re.search(r"Failed!|failed:\s+[1-9]", out))
+    return {"test": test["id"], "ran": ran, "failed": failed, "seconds": round(time.time() - t0, 1),
+            "covered": covered, "exit": p.returncode, "tail": out[-600:] if ran == 0 else ""}
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("clone"); a.add_argument("claims"); a.add_argument("out")
+    a.add_argument("--pairs", type=int, default=150); a.add_argument("--tests", type=int, default=40); a.add_argument("--seed", type=int, default=5)
+    o = a.parse_args()
+    clone = os.path.realpath(o.clone)
+    d = json.load(open(o.claims))
+    tests = {t["id"]: t for t in d["tests"] if not SKIP.search(t["project"] or "")}
+    exits = d["exits"]
+    pairs = [(i, t) for i, e in enumerate(exits) for t in e["tests"] if t in tests]
+    rng = random.Random(o.seed)
+    pair_sample = rng.sample(pairs, min(o.pairs, len(pairs)))
+    test_sample = rng.sample(sorted(tests), min(o.tests, len(tests)))
+    os.makedirs(o.out, exist_ok=True)
+    work = os.path.join(o.out, "work"); os.makedirs(work, exist_ok=True)
+
+    for proj in sorted({tests[t]["project"] for _, t in pair_sample} | {tests[t]["project"] for t in test_sample}):
+        b = subprocess.run(["dotnet", "build", proj_path(clone, proj), "-v", "q", "-nologo"], cwd=clone, capture_output=True, text=True)
+        print("build", proj, "ok" if b.returncode == 0 else "FAILED", flush=True)
+
+    runs = {}
+    cache = os.path.join(o.out, "runs.jsonl")
+    if os.path.exists(cache):
+        for line in open(cache):
+            r = json.loads(line); r["covered"] = {k: set(v) for k, v in r["covered"].items()}; runs[r["test"]] = r
+    need = [t for t in dict.fromkeys([t for _, t in pair_sample] + test_sample) if t not in runs]
+    with open(cache, "a") as fh:
+        for n, t in enumerate(need):
+            r = run_one(clone, tests[t], work, len(runs))
+            runs[t] = r
+            fh.write(json.dumps({**r, "covered": {k: sorted(v) for k, v in r["covered"].items()}}) + "\n"); fh.flush()
+            print(f"[{n + 1}/{len(need)}] ran={r['ran']} {r['seconds']}s {fqn(t)}", flush=True)
+            shutil.rmtree(os.path.join(work, f"run{len(runs) - 1}"), ignore_errors=True)
+
+    def executed(r, e): return e["line"] in r["covered"].get(e["file"], set())
+    right = wrong = skipped = 0; wrong_rows = []
+    for i, t in pair_sample:
+        r = runs[t]
+        if r["ran"] == 0: skipped += 1; continue
+        if executed(r, exits[i]): right += 1
+        else: wrong += 1; wrong_rows.append({"test": t, "exit": f"{exits[i]['file']}:{exits[i]['line']}", "what": exits[i]["what"]})
+    found = missed = tskipped = 0; missed_rows = []
+    for t in test_sample:
+        r = runs[t]
+        if r["ran"] == 0: tskipped += 1; continue
+        for e in exits:
+            if executed(r, e):
+                if t in e["tests"]: found += 1
+                else: missed += 1; missed_rows.append({"test": t, "exit": f"{e['file']}:{e['line']}", "what": e["what"]})
+    prec = right / (right + wrong) if right + wrong else None
+    rec = found / (found + missed) if found + missed else None
+    result = {
+        "clone": clone, "commit": d["commit"], "seed": o.seed, "pairsClaimed": len(pairs), "testsInScope": len(tests),
+        "precision": {"right": right, "wrong": wrong, "notRun": skipped, "value": prec},
+        "recall": {"found": found, "missed": missed, "testsNotRun": tskipped, "value": rec},
+        "pass": prec is not None and rec is not None and prec >= 0.95 and rec >= 0.80,
+        "wrong": wrong_rows, "missed": missed_rows,
+    }
+    json.dump(result, open(os.path.join(o.out, "bar1.json"), "w"), indent=1)
+    print(json.dumps({k: result[k] for k in ["precision", "recall", "pass"]}))
+
+if __name__ == "__main__":
+    sys.exit(main())
