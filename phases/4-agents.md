@@ -1,16 +1,16 @@
 ---
 phase: 4
 name: agents
-status: needs review
-consumes: { store: 1, artifact-base: 1, telemetry-event: 2, cli-conventions: 3, code-graph: 6, impact-report: 5, ticket-bundle: 2, bug-proof: 1 }
-provides: { task-plan: 1, agent-run: 2, test-writer-output: 1, acceptance-tests: 1, feature-slices: 1, feature-fsd-output: 1, feature-fsd: 1 }
+status: done
+consumes: { store: 1, artifact-base: 1, telemetry-event: 3, cli-conventions: 4, code-graph: 7, impact-report: 5, ticket-bundle: 3, bug-proof: 2 }
+provides: { task-plan: 1, agent-run: 2, fixer-output: 1, test-writer-output: 1, acceptance-tests: 1, feature-slices: 1, feature-fsd-output: 1, feature-fsd: 1 }
 ---
 
 # Phase 4 · Agents
 
 **Grilled 2026-11-16 (D343–D349); build shape D350. Minimal loop built with fakes and fresh-checked 2026-11-16 (D351, D352), committed; D345 run 2026-11-16 on the 12 unit-test bugs: both sides fixed 12 of 12, the bundle for 27% more tokens, so it failed its bar and the fixer's default is now the ticket, the test and the finder's files (D357).**
 
-**Status 2026-11-25:** in progress. Bugs: 12 of 12 green, 11 of 12 clean on the D345 set (D467). Features: 7 of 10 right across runs, bar 6 passed on the combined count (D469); one full run of all ten still owed. Open: Playwright bugs' full-run check (D352, D356), D447 (b) with Phase 6, the end-of-phase report.
+**Status 2026-11-26: done** ([end-of-phase report](#end-of-phase-report)). Bugs: 12 of 12 green, 11 of 12 clean (D467). Features: 7 of 10 right across runs (D469), one full run of all ten not done (the owner set it aside, 2026-11-26). Left open, listed in the report: the Playwright bugs' full-run check, D447 (b) with Phase 6.
 
 One fix agent per ticket, inside a loop run by code (D343). The agent plans and edits; code runs every check;
 a failed check gives one retry, then the ticket goes back to a person. No task splitter and no parallel subagents
@@ -99,3 +99,100 @@ the 17 saved tests still fail at each parent and pass at each fix (free). About 
   misses Slack), nothing made worse on the nine already clean (D467). Features: S3 still stops at the writer's own
   design. **Next:** the two branches merged (D457 first), then the benchmark's stand-in approver given
   `/stangent:feature`'s instruction on waved-off places, and the features that missed run again (paid, asked first).
+- 2026-11-25 to 11-26: **features, the losses before and after the fixer** (D468–D484, pushed to `main` as `ffa5e1e`): a
+  thin ticket's questions go to Jira and the answers come back on pull (D471); a ticket under 15 words with no criteria
+  must ask (D474); "still works" asks become guards (D477); code names are the team's choice, a user's words exact or
+  asked for, and the benchmark adapts a key's names (D479); a test that only passes today is set aside on the last
+  attempt, and the writer sees how the code is tested here (D480); the formatter puts the fix's own whitespace right
+  (D481); the fixer runs the nearest existing tests before handing in (D483). S5, S7 and S10, never right before: S7
+  right with names adapted (biased), S5 218 of 221 developer tests, S10 106 of 108 (D484).
+
+## End-of-phase report
+
+Written 2026-11-26, when the owner closed the phase ("idw do a rerun anymore, lets just move on").
+
+### 1. What was built
+
+**Bugs (D343–D360).** `stangent fix start | prepare | check | report` (`src/Stangent.Tickets/Fix/`), the
+`stangent-fixer` agent, `plugin/scripts/fix-run.sh` and `/stangent:fix`. One fixer per bug, from the bug proof's
+failing test, in its own worktree and branch `stangent/fix-<KEY>`, never pushed. Code runs every check, in order: the
+plan (every point in the graph, every quote word for word), the files (only planned files or their reach), the style
+check (the repo's own linters on what the fix added, D431; the formatter puts the fix's own whitespace right, D481), the
+build, the tests (the failing test passes, nothing else newly fails in a full run, browser specs near a change, D425),
+test reach (the test runs the changed code), then after green the second look (each place the value goes that the
+change didn't touch, D461–D465) and the standards check (the repo's committed rule files, D442, D446). One retry, then
+a person. The fixer gets the ticket, the failing test and the finder's files by default (D357), the repo's own
+instructions and skills (D430), where the ticket's value goes (D458), and the existing tests nearest its change to run
+before it hands in (D483). A test is never changed to make code pass: the fixer can only dispute one with `testWrong`,
+checked by code (D447, D448).
+
+**Features, test-first (D426–D484).** `stangent feature tests | tests-check | show | approve | slices | fsd | fsd-check`,
+`fix start --feature`, `plugin/scripts/feature-run.sh` and `/stangent:feature`. The test writer turns the ticket into
+acceptance tests at the lowest level that shows each criterion; code checks every quote, level and target, refuses an
+integration test that mocks, and runs each test on today's code: it must fail on its own assertion (code takes the line
+and the failure's words, D451), with two tests per criterion or a reason (D454), every place the value goes answered
+(D458, D463). A thin ticket asks instead of guessing (D453), through Jira (D471), and a ticket under 15 words with no
+criteria must (D474). "Still works" asks are guards, tests that pass today and must keep passing (D477, D481). A user's
+words are exact or asked for; code names are the team's (D479). On the writer's last attempt a test that only passes
+today is set aside, not fatal (D480), and the writer sees how the code is tested here (D480). The developer approves
+the tests, one at a time, in their session; they're frozen. Code puts them in one slice (D452); the fixer builds until
+they pass; the FSD change is drafted for the PM on the same branch.
+
+**Contracts provided:** `task-plan` v1, `agent-run` v2, `fixer-output` v1, `test-writer-output` v1, `acceptance-tests`
+v1, `feature-slices` v1, `feature-fsd-output` v1, `feature-fsd` v1 (the v1s widened in place, additive, as each
+decision says). **The benchmark:** `benchmark/tickets/fix_test.sh` and `fix_score.py` for bugs (D345);
+`benchmark/features/` for features (D449: sealed keys, the stand-in approver, the simulated answerer D471, the name
+adapter D479, `score.py` with the frozen bars).
+
+### 2. Benchmark results
+
+Measured on Sonarr (bugs and nine features) and Kavita (one feature, K1), two of D6's six. First report for this phase.
+
+| What | Measure | Result |
+|---|---|---|
+| Bugs, D345 set (12 unit-test bugs) | green / clean, judged blind | 12 of 12 green from the first run (D345); clean 9 of 12 (D359), then **11 of 12** with the second look (D467) |
+| Does the bundle help a fix? (D345's bar) | B ≥ A + 2, tokens within 10% | **failed**: both 12 of 12, the bundle +27% tokens; the default became the finder's files (D357) |
+| Features, bar 1 (D426 (5)): right by the developers' hidden tests | ≥ 6 of 10 in arm A | one run: 3 (D450), 4 (D456); **across runs 7 of 10** (D469: S2, S3, S4, S6, S8, S9, K1), the bar passed only on the combined count |
+| Features, bar 2: slicing stays | A > B or as many for fewer tokens | **failed** (D450): one slice per feature by default (D452) |
+| The three never right (D478–D484) | the developers' tests | S7 all pass once names are adapted (49 run, 29 Windows-only skipped; biased: simulated answers); S5 218 of 221; S10 106 of 108 |
+
+Not measured: a single run of all ten on the final build; Kavita's other features; the four other repos.
+
+### 3. Decisions made or changed
+
+Grilled D343–D349, built D350–D360 (bugs) and D425–D484 (features and the loop's later checks). Changed on the way:
+D345's bar failed, so the fixer's default context is the finder's files, not the bundle (D357); D450's bar 2 failed, so
+one slice per feature (D452); D453 replaced `cannot` on a thin ticket with questions, and D471 sent them to Jira; D477's
+"a guard answers no place" became "a guard may answer a place that doesn't change" (D481). Full entries:
+`decisions.md`, D343–D484.
+
+### 4. Known gaps
+
+- **No single run of all ten features on the final build.** "7 of 10" combines runs on different builds; D474 moved S8
+  to the biased count, so one full run could score lower. The owner set it aside (2026-11-26).
+- **S5, S7, S10 not right by the key, unbiased.** S5's writer tests one shape though shown the code's other forms; S7
+  is right only with its names adapted and with simulated answers; S10's last two developer cases fail.
+- **The Playwright bugs' full-run check (D352, D356):** check 4's "nothing else newly fails" has no full-run equivalent
+  for browser targets; the five e2e bugs of D345's set aren't scored.
+- **D447 (b):** a changed expected value in an existing test flagged for a senior waits for Phase 6's PR review.
+- **The stand-in approver and the simulated answerer are the benchmark's, not people:** what a real developer approves,
+  or a real PM answers, is unmeasured.
+- **Blind spots:** two apps, both C# backends with a React or Angular frontend; one model (Sonnet 5.5, medium effort).
+
+### 5. Impact on other phases
+
+Phase 4 widened `ticket-bundle` v3 in place (D458's `valuePath`; readers: the fixer, the feature test writer, the bug
+reproducer through the bundle's Markdown, D345's harness), checked when built. Its own contracts are consumed by no
+other phase yet. It now consumes the current versions of `cli-conventions` (v4), `telemetry-event` (v3), `code-graph`
+(v7), `ticket-bundle` (v3) and `bug-proof` (v2): its code was last changed after each of those bumps, reads none of the
+fields they removed (the envelope's `components`), and its tests pass on them (2149 of 2149, 2026-11-26).
+
+### 6. Follow-ups
+
+- **Phase 6 (PR):** D447 (b), the flag on a changed expected value; the standards check (D442) and the second look's
+  report as inputs to the senior's review.
+- **Phase 5 (Testing):** to be grilled first. Much of it may now live here (acceptance tests, guards, the nearest
+  existing tests, D480, D483), and 2c's requirement ids are cut (D342).
+- **When asked, paid:** one full run of the ten features on the final build (about $6–10); the Playwright full-run
+  check, then D345's five e2e bugs.
+
