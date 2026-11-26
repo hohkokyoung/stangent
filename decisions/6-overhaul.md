@@ -1995,3 +1995,26 @@ unconfirmed as D501 says.
 3. **The run:** only the planted half, on the saved `37284cb` baseline, seed 5 (the same 40 pairs); the false part stands
    (2 of 63). Every counted planted copy caught → layer 2 accepted with its limit stated (an app catch-all re-wrapping every
    error as the asserted type absorbs the switch); a miss → its verdicts stay unconfirmed (D501), no further fix.
+
+
+## D504 · Bar 2 passed on the fixed planting: planted 39 of 39 caught, false 2 of 63 (3.2%); layer 2 accepted with its limit stated
+
+**Date:** 2026-11-26. **Who:** measured; the verdict by D503 (3)'s rule, set before the run. **Run** (product `b71eb95` =
+`37284cb`'s switch plus the warnings pragma; harness `b71eb95`; the saved `37284cb` baseline; seed 5, free): planted **39
+of 39** counted copies caught (all `runs-only`), `RssParser.cs:200` / `TorrentRssIndexerFixture` among them; 1 not counted
+(Mono's `DiskProviderFixture` fails before any switch, D503 (2)); false **2 of 63** (3.2%, bar 5%). Results
+`benchmark/results/2026-11-26-tests-map/bar2-sonarr-d503.json`. **Verdict:** layer 2 passes bar 2 and is accepted; stated
+with it: (1) an app catch-all that turns every error into the type the test asserts absorbs the switch (Sonarr
+`NzbValidationService.cs:62`, the 2 false); (2) a class whose only check is a repo-wide one (Sonarr's "no unexpected error
+logged" teardown) counts as checking, rightly but weakly; (3) planting stays repo-specific (Sonarr's log helper), so bar 2 is
+measured on Sonarr only. **Left:** the core suite's one failing test (`StateChangesTests`, since `da464c1`), settled by D505. **Next:** layer 3, the PM pages (bar 6).
+
+
+## D505 · A switch-off verdict isn't a lifecycle: `TestChecks.cs`'s `verdict` write listed in the state scan's exceptions
+
+**Date:** 2026-11-26. **Who:** owner ("sure"), on my recommendation. **Why:** `StateChangesTests.Lifecycle_fields_are_written_only_through_the_module`
+(D114's scan, by field name) failed since `da464c1`: `TestChecks.cs` saves each switch-off verdict as `["verdict"]` in
+`specs/tests/checked.json`. That value is a measurement each `tests check` run works out again, not a state anyone moves, so a
+lifecycle table on the module would refuse nothing; renaming the key would dodge the scan and change `test-map` v1. **What:**
+one entry in the test's exceptions, with that reason, as `BugProof.cs`'s `verdict`; the count pins one write, so another
+still fails the test. The test's check is unchanged.

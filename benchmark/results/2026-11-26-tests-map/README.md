@@ -67,3 +67,15 @@ checked the exit; the product's `checks` was right. Sonarr's test base also fail
 error or warning, which no planting of the class reaches. D501's 4 false rows each fall through to a sibling exit throwing
 the same type, so `runs-only` is right for that exit; `assertNamesError` can't tell exits apart. D500's 2 are the app's
 catch-all (`NzbValidationService.cs:62`) re-wrapping any error as the asserted type: a real limit of the switch.
+
+## Bar 2 on the fixed planting (D503) — passed (D504)
+
+Product and harness `b71eb95` (`37284cb`'s switch plus the warnings pragma; planting also ignores Sonarr's log checks, makes
+strict mocks loose, scans verbatim strings). The saved `37284cb` baseline, seed 5, the same 40 pairs.
+
+| Part | Bar | Result |
+|---|---|---|
+| False (unchanged baseline) | ≤ 5% | **2 of 63 (3.2%)** |
+| Planted weak tests caught | all | **39 of 39** counted (1 fails before any switch: Mono `DiskProviderFixture`) |
+
+Files: `bar2-sonarr-d503.json`, `bar2-sonarr-d503.log`.
