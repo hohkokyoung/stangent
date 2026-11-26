@@ -220,7 +220,13 @@ Steps are numbered in walk order, depth first; `from` is the step they come from
 `if`, `else`, `case`, `catch`, `loop`, `null`, `unless` (a guard earlier in the block, D182). The Markdown reads each one
 (`FlowFiles.ConditionText`): "only if `x`", `else` "is false", `unless` "is false (an earlier guard)", `null` "is null" (the
 `x ?? throw` side, D420), and the PM view's picker and `truth-map.json` show the same reading, never the bare code. **Scenarios:** the main path, then
-one per exit with the conditions on the way to it, innermost first (D179). **Checks:** the `rule` facts on the properties of each
+one per exit with the conditions on the way to it, innermost first (D179). **Tested by (D485 (1), Phase 5 layer 1, file version
+6):** each scenario's `testedBy` (`count`, and the first 20 `tests` by graph id): the test cases the graph's lines lead back from
+(`EdgeKind.Propagating`, at most 8 steps), through the exit's own point for an exit and through the flow's own code (its start
+and every step that isn't a stop) for the main path; the Markdown says "runs in N tests" or "no test reaches it". A test case is
+a method with a test attribute anywhere in its attribute list (`TestedBy.Cases`), a TypeScript `Suite › case`, a Python
+`test_…`; other test code (helpers, fakes, setup) is followed past. It says **runs**, never **checks**: D492's switch-off check
+says that. **Checks:** the `rule` facts on the properties of each
 endpoint's request body (D179). **Actor:** D179's rule on the first endpoint the flow calls: an access filter whose code or name
 claims access, `[AllowAnonymous]`, `[Authorize]`, else the app's fallback policy (the action's project's, else the repo's only
 one), else 🟡; a screen with no endpoint: its route guards, 🟡; a job or handler: the system.
