@@ -49,8 +49,15 @@ public static partial class CoverageRun
             if (code == 0)
             {
                 // The built assembly, and the repo's own coverlet collector: a copied output folder doesn't carry it.
-                var (pc, json) = Exec(root, $"dotnet msbuild {Quote(project)} -getProperty:TargetPath -getProperty:TargetFramework -getProperty:NuGetPackageRoot -getItem:PackageReference {Properties(args)} -nologo", TimeSpan.FromMinutes(2));
+                var query = $"dotnet msbuild {Quote(project)} -getProperty:TargetPath -getProperty:TargetFramework -getProperty:TargetFrameworks -getProperty:NuGetPackageRoot -getItem:PackageReference {Properties(args)} -nologo";
+                var (pc, json) = Exec(root, query, TimeSpan.FromMinutes(2));
                 var (dll, adapter) = pc == 0 ? Locate(json) : ("", null);
+                // A multi-targeted project has no single TargetPath: ask again for one of its frameworks (Sonarr).
+                if (pc == 0 && dll.Length == 0 && Framework(json) is { } tfm)
+                {
+                    (pc, json) = Exec(root, query + " -p:TargetFramework=" + tfm, TimeSpan.FromMinutes(2));
+                    (dll, adapter) = pc == 0 ? Locate(json) : ("", null);
+                }
                 if (!File.Exists(dll)) built[project] = "couldn't find the built test assembly (msbuild -getProperty:TargetPath)";
                 else if (adapter is null) built[project] = "the test project doesn't reference coverlet.collector, so no coverage can be taken";
                 else { output[project] = dll; adapters[project] = adapter; }
@@ -195,6 +202,21 @@ public static partial class CoverageRun
             return (dll, pick is null ? null : Path.Combine(build, pick));
         }
         catch (System.Text.Json.JsonException) { return ("", null); }
+    }
+
+    /// <summary>A multi-targeted project's framework to run: the first that isn't Windows-only.</summary>
+    internal static string? Framework(string msbuildJson)
+    {
+        var lines = msbuildJson.Replace("\r", "").Split('\n');
+        var first = Array.FindIndex(lines, l => l.TrimEnd() == "{");
+        var last = Array.FindLastIndex(lines, l => l.TrimEnd() == "}");
+        if (first < 0 || last < first) return null;
+        try
+        {
+            var all = (string?)JsonNode.Parse(string.Join('\n', lines[first..(last + 1)]))?["Properties"]?["TargetFrameworks"] ?? "";
+            return all.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault(t => !t.Contains("windows", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (System.Text.Json.JsonException) { return null; }
     }
 
     static void CopyTree(string from, string to)
