@@ -278,6 +278,40 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
+    public void A_test_case_is_told_by_its_attribute_anywhere_in_the_list_and_past_a_comment_while_helpers_are_not()
+    {
+        // Fresh check of layer 1: `[Category("x"), Test]` was missed, and a comment between the attribute and the method hid it.
+        var root = Directory.CreateTempSubdirectory("testedby-").FullName;
+        try
+        {
+            File.WriteAllLines(Path.Combine(root, "T.cs"),
+            [
+                "public class T",                       // 1
+                "{",                                    // 2
+                "    [Category(\"slow\"), Test]",       // 3
+                "    public void Combined() { }",       // 4
+                "    [Test]",                           // 5
+                "    // why this test exists",          // 6
+                "    public void PastAComment() { }",   // 7
+                "    [SetUp]",                          // 8
+                "    public void Setup() { }",          // 9
+                "    public void Helper() { }",         // 10
+                "    [TestCase(\"a\")]",                // 11
+                "    public void Rows(string s) { }",   // 12
+                "}",
+            ]);
+            var graph = new CodeGraph();
+            var fragment = new ProjectFragment { ProjectId = "p", Fingerprint = "f" };
+            foreach (var (name, line) in new[] { ("Combined", 4), ("PastAComment", 7), ("Setup", 9), ("Helper", 10), ("Rows", 12) })
+                fragment.Nodes.Add(new Node($"p|M:T.{name}", NodeKind.Method, $"T.{name}", "p", "T.cs", line, line, IsTest: true));
+            graph.Fragments["p"] = fragment;
+            var cases = TestedBy.Cases(graph, root);
+            Assert.Equal(["p|M:T.Combined", "p|M:T.PastAComment", "p|M:T.Rows"], cases.Order(StringComparer.Ordinal).ToList());
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void An_instance_made_by_reflection_and_cast_to_an_interface_is_one_of_its_implementations()
     {
         // Fresh check S27: `Activator.CreateInstance(type) as IRecorder` is a fact naming IRecorder, not a reflection ❓.

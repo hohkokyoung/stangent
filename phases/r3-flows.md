@@ -3,7 +3,7 @@ phase: r3
 name: flows
 status: needs review
 consumes: { code-graph: 6 }
-provides: { flows: 6, areas: 1 }
+provides: { flows: 7, areas: 1 }
 ---
 
 # Rebuild layer 3: areas → flows (D154, D156, D170–D180)

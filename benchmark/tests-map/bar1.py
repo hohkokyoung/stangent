@@ -46,23 +46,25 @@ def run_one(clone, test, work, i, known):
     t0 = time.time()
     p = subprocess.run(cmd, cwd=clone, capture_output=True, text=True, timeout=600)
     out = p.stdout + p.stderr
-    m = re.search(r"Total:\s+(\d+)", out) or re.search(r"Total tests:\s+(\d+)", out)
-    ran = int(m.group(1)) if m else 0
-    if ran == 0:
-        mm = re.search(r"Passed:\s+(\d+).*?Failed:\s+(\d+)", out, re.S)
-        if mm: ran = int(mm.group(1)) + int(mm.group(2))
+    # Ran = passed + failed: a skipped or ignored test reports in the total but runs nothing (fresh check).
+    passed = re.search(r"Passed:\s+(\d+)", out); failed_n = re.search(r"Failed:\s+(\d+)", out)
+    ran = (int(passed.group(1)) if passed else 0) + (int(failed_n.group(1)) if failed_n else 0)
     covered = {}
+    lines_known = {}
     for xml in glob.glob(os.path.join(res_dir, "**", "coverage.cobertura.xml"), recursive=True):
         root = ET.parse(xml).getroot()
         sources = [s.text or "" for s in root.iter("source")]
         for cls in root.iter("class"):
             fn = cls.get("filename") or ""
+            rel = resolve(fn, sources, clone, known)
+            if rel not in known: continue
+            all_lines = {int(ln.get("number")) for ln in cls.iter("line")}
+            lines_known.setdefault(rel, set()).update(all_lines)
             hit = {int(ln.get("number")) for ln in cls.iter("line") if int(ln.get("hits", "0")) > 0}
-            if not hit: continue
-            covered.setdefault(resolve(fn, sources, clone, known), set()).update(hit)
-    failed = bool(re.search(r"Failed!|failed:\s+[1-9]", out))
+            if hit: covered.setdefault(rel, set()).update(hit)
+    failed = bool(failed_n and int(failed_n.group(1)) > 0)
     return {"test": test["id"], "ran": ran, "failed": failed, "seconds": round(time.time() - t0, 1),
-            "covered": covered, "exit": p.returncode, "tail": out[-600:] if ran == 0 else ""}
+            "covered": covered, "lines": lines_known, "exit": p.returncode, "tail": out[-600:] if ran == 0 else ""}
 
 def main():
     a = argparse.ArgumentParser()
@@ -89,21 +91,25 @@ def main():
     cache = os.path.join(o.out, "runs.jsonl")
     if os.path.exists(cache):
         for line in open(cache):
-            r = json.loads(line); r["covered"] = {k: set(v) for k, v in r["covered"].items()}; runs[r["test"]] = r
+            r = json.loads(line); r["covered"] = {k: set(v) for k, v in r["covered"].items()}
+            r["lines"] = {k: set(v) for k, v in r["lines"].items()}; runs[r["test"]] = r
     need = [t for t in dict.fromkeys([t for _, t in pair_sample] + test_sample) if t not in runs]
     with open(cache, "a") as fh:
         for n, t in enumerate(need):
             r = run_one(clone, tests[t], work, len(runs), known)
             runs[t] = r
-            fh.write(json.dumps({**r, "covered": {k: sorted(v) for k, v in r["covered"].items()}}) + "\n"); fh.flush()
+            fh.write(json.dumps({**r, "covered": {k: sorted(v) for k, v in r["covered"].items()}, "lines": {k: sorted(v) for k, v in r["lines"].items()}}) + "\n"); fh.flush()
             print(f"[{n + 1}/{len(need)}] ran={r['ran']} {r['seconds']}s {fqn(t)}", flush=True)
             shutil.rmtree(os.path.join(work, f"run{len(runs) - 1}"), ignore_errors=True)
 
     def executed(r, e): return e["line"] in r["covered"].get(e["file"], set())
-    right = wrong = skipped = 0; wrong_rows = []
+    def measurable(r, e): return e["line"] in r["lines"].get(e["file"], set())
+    right = wrong = skipped = unmeasurable = 0; wrong_rows = []
     for i, t in pair_sample:
         r = runs[t]
         if r["ran"] == 0: skipped += 1; continue
+        # An exit line with no coverage point (a throw inside a longer expression) can't be seen run: left out, counted.
+        if not measurable(r, exits[i]): unmeasurable += 1; continue
         if executed(r, exits[i]): right += 1
         else: wrong += 1; wrong_rows.append({"test": t, "exit": f"{exits[i]['file']}:{exits[i]['line']}", "what": exits[i]["what"]})
     found = missed = tskipped = 0; missed_rows = []
@@ -118,7 +124,8 @@ def main():
     rec = found / (found + missed) if found + missed else None
     result = {
         "clone": clone, "commit": d["commit"], "seed": o.seed, "pairsClaimed": len(pairs), "testsInScope": len(tests),
-        "precision": {"right": right, "wrong": wrong, "notRun": skipped, "value": prec},
+        "precision": {"right": right, "wrong": wrong, "notRun": skipped, "unmeasurable": unmeasurable, "value": prec},
+        "failedTests": sum(1 for r in runs.values() if r.get("failed")),
         "recall": {"found": found, "missed": missed, "testsNotRun": tskipped, "value": rec},
         "pass": prec is not None and rec is not None and prec >= 0.95 and rec >= 0.80,
         "wrong": wrong_rows, "missed": missed_rows,

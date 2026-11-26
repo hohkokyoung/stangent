@@ -2,13 +2,13 @@
 phase: 5
 name: testing
 status: in progress
-consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 6, rulings: 2, truth-map: 3, ticket-bundle: 3 }
+consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 7, rulings: 2, truth-map: 3, ticket-bundle: 3 }
 provides: { test-map: 1, test-pick: 1 }
 ---
 
 # Phase 5: the app as a whole, and the tests each change needs
 
-**Grilled 2026-11-26 (D485–D494).** Status: layer 1 next.
+**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 running.
 
 Phase 4 tests what a ticket asks. Nothing yet shows what the whole app does and which of it no test checks, and
 `spec.md` item 4's "an easy way to quickly denote priority or just invalid" was never built. Phase 5 adds:

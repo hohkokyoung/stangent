@@ -105,7 +105,6 @@ public static class FlowFiles
         _ => "",
     };
 
-    /// <summary>D240: when code that certainly runs, runs: a condition read as "only when …" rather than "only if …".</summary>
     /// <summary>D485 (1): the scenario's test line in the Markdown: how many tests reach it, never that one checks it.</summary>
     internal static string Runs(Scenario sc) => sc.TestedBy.Count switch
     {
@@ -114,6 +113,7 @@ public static class FlowFiles
         var n => $"runs in {n} tests",
     };
 
+    /// <summary>D240: when code that certainly runs, runs: a condition read as "only when …" rather than "only if …".</summary>
     internal static string? WhenText(Condition c) => c.Kind switch
     {
         "mutation" => $"only when the mutation is started (`{c.Code}` is called)",

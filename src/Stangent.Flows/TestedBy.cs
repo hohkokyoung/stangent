@@ -84,7 +84,8 @@ public static partial class TestedBy
             // through the attribute lines just above.
             var name = n.Name.Split('.')[^1];
             var first = n.Line - 1;
-            while (first > 0 && AttributeLine().IsMatch(lines[first - 1])) first--;
+            // Blank, comment and #if lines between the attributes and the method don't end them (fresh check).
+            while (first > 0 && (AttributeLine().IsMatch(lines[first - 1]) || Between().IsMatch(lines[first - 1]))) first--;
             var last = n.Line - 1;
             while (last < lines.Length - 1 && last < n.Line + 20 && !lines[last].Contains(name + "(", StringComparison.Ordinal) && !lines[last].Contains(name + "<", StringComparison.Ordinal)) last++;
             for (var i = first; i <= last; i++)
@@ -96,7 +97,11 @@ public static partial class TestedBy
     [GeneratedRegex(@"^\s*\[")]
     private static partial Regex AttributeLine();
 
-    [GeneratedRegex(@"\[\s*(?:[\w.]+\.)?(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)(?:Attribute)?\s*[\](,]")]
+    [GeneratedRegex(@"^\s*(?:$|//|#)")]
+    private static partial Regex Between();
+
+    // A test attribute first or later in its list: `[Test]`, `[TestCase("a")]`, `[Category("x"), Test]` (fresh check).
+    [GeneratedRegex(@"[\[,]\s*(?:[\w.]+\.)?(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)(?:Attribute)?\s*[\](,]")]
     private static partial Regex TestAttribute();
 
     /// <summary>The flow's own code: its start and the points of its steps that aren't stops.</summary>
