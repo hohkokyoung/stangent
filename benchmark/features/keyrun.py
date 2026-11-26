@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """D426 (5): run a sealed key (the developers' test-file diff) on a copy of some code, and say only counts.
 
-usage: keyrun.py run <dir> <app> <out.json> (--patch <key.patch> [--base-files <ref>] | --names-from <key.patch>)
+usage: keyrun.py run <dir> <app> <out.json> (--patch <key.patch> [--base-files <ref>] [--adapted <answer.json>] | --names-from <key.patch>)
+       keyrun.py adapt-input <dir> <app> <input.md> --patch <key.patch> --base-files <ref> --prompt <prompt.md> [--adapted <answer.json>]
        keyrun.py build <dir> <app> <out.json> --names-from <key.patch>
        keyrun.py count <key.patch>
 
@@ -23,6 +24,13 @@ each), as the code stands: `built`, `compile-error` or `no-project` (the parent 
 
 `count` prints the key's numbers only: files, fixtures' files, and added test-attribute lines.
 
+D479: `adapt-input` applies the key on <dir> (an arm's branch) as `run` does, builds, and writes <input.md> for the name
+adapter: the prompt, the compile errors, Stangent's code change (<ref> to HEAD, test folders left out) and the key's
+files as applied. `run --adapted <answer.json>` writes the adapter's files over the applied key first, only when code's
+check passes: each file is one the key touches, and its string, character and number literals (in order), its test
+attribute lines and its count of assertions are exactly the key's. Refused: result `adapt-refused` and which check, no
+more (the key's text never leaves this script).
+
 Needs `dotnet` and `git` on the path. Standard library only.
 """
 import json
@@ -41,6 +49,13 @@ APPS = {
     },
     "kavita": {"args": ["-p:NuGetAudit=false"], "filter": ""},
 }
+# D479: Stangent's code change as the adapter sees it, the test folders left out.
+CODE_ONLY = {"sonarr": [":(exclude,glob)src/*Test*/**"], "kavita": [":(exclude,glob)API.Tests/**"]}
+# C#'s strings (raw, verbatim, interpolated, plain), chars and comments, scanned together so a quote in a comment or a
+# // in a string is read right; then numbers outside them.
+LEXEME = re.compile(r'"""[\s\S]*?"""|\$?@\$?"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)\'|//[^\n]*|/\*[\s\S]*?\*/')
+NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMlLuU]*\b")
+ASSERTION = re.compile(r"\.Should\(|\bAssert\.|\.Verify\(|\bExpect\(")
 TEST_ATTR = re.compile(r"\[\s*(Test|TestCase|TestCaseSource|Fact|Theory|InlineData)\b")
 ADDED_ATTR = re.compile(r"^\+\s*\[\s*(Test|TestCase|Fact|Theory|InlineData)\b")
 CLASS = re.compile(r"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)")
@@ -123,6 +138,92 @@ def trx_counts(path):
     return passed, failed, other
 
 
+def literals(text):
+    """The file's literals in order, comments dropped: strings and chars, then numbers outside them."""
+    found, rest, last = [], [], 0
+    for m in LEXEME.finditer(text):
+        rest.append(text[last:m.start()])
+        last = m.end()
+        if not m.group(0).startswith(("//", "/*")):
+            found.append(m.group(0))
+    rest.append(text[last:])
+    code = " ".join(rest)
+    return found + NUMBER.findall(code), code
+
+
+def no_comments(text):
+    """The text with its comments taken out, strings kept as they are."""
+    return LEXEME.sub(lambda m: "" if m.group(0).startswith(("//", "/*")) else m.group(0), text)
+
+
+def adapt_problems(root, files, answer):
+    """Code's check of the adapter's answer (D479); empty when it may be written. Names the check, never the text."""
+    problems = []
+    given = answer.get("files") if isinstance(answer, dict) else None
+    if not isinstance(given, list) or not given:
+        return ["no files in the answer"], {}
+    out = {}
+    for f in given:
+        path, content = (f or {}).get("path"), (f or {}).get("content")
+        if path not in files or not isinstance(content, str) or not os.path.isfile(os.path.join(root, path)):
+            problems.append("a file the key doesn't touch, or no content")
+            continue
+        before = open(os.path.join(root, path), encoding="utf-8", errors="replace").read()
+        (lit_a, code_a), (lit_b, code_b) = literals(before), literals(content)
+        if lit_a != lit_b:
+            problems.append("%s: its literals changed" % os.path.basename(path))
+        # Every attribute line, not only the test ones: an added [Ignore] or [Explicit] would skip a test.
+        attrs = lambda t: [l.strip() for l in no_comments(t).splitlines() if l.strip().startswith("[")]
+        if attrs(before) != attrs(content):
+            problems.append("%s: its test attributes changed" % os.path.basename(path))
+        if len(ASSERTION.findall(code_a)) != len(ASSERTION.findall(code_b)):
+            problems.append("%s: its count of assertions changed" % os.path.basename(path))
+        out[path] = content
+    return problems, out
+
+
+def errors_of(log):
+    seen, out = set(), []
+    for line in open(log, encoding="utf-8", errors="replace"):
+        m = re.search(r"([^/\s]+\.cs)\((\d+),(\d+)\): error (CS\d+): ([^\[]*)", line)
+        if m and (m.group(1), m.group(2), m.group(4)) not in seen:
+            seen.add((m.group(1), m.group(2), m.group(4)))
+            out.append("%s(%s,%s): %s: %s" % (m.group(1), m.group(2), m.group(3), m.group(4), m.group(5).strip()))
+    return out[:80]
+
+
+def adapt_input(root, app, input_path, patch_path, base_ref, prompt_path, adapted=None):
+    root = os.path.abspath(root)
+    log = os.path.splitext(input_path)[0] + ".log"
+    open(log, "w").close()
+    patch = open(patch_path, encoding="utf-8", errors="replace").read()
+    files = key_files(patch)
+    put_back(root, files, base_ref)
+    if sh(["git", "apply", "--binary", "--whitespace=nowarn", os.path.abspath(patch_path)], root, log) != 0:
+        print(json.dumps({"result": "apply-failed"}))
+        return 1
+    if adapted:
+        # The second try: the first answer's files written over the key (they passed code's check), built again.
+        problems, out = adapt_problems(root, files, json.load(open(adapted)))
+        for rel, content in ({} if problems else out).items():
+            with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+                f.write(content)
+    args = [a.replace("{root}", root) for a in APPS[app]["args"]]
+    for proj in sorted(set(p for p in (project_of(root, f) for f in files if f.endswith(".cs")) if p)):
+        sh(["dotnet", "build", proj, "-nologo", "-v", "q"] + args, root, log)
+    diff = subprocess.run(["git", "diff", base_ref, "HEAD", "--", "."] + CODE_ONLY[app], cwd=root, capture_output=True, text=True).stdout
+    with open(input_path, "w") as f:
+        f.write(open(prompt_path).read())
+        f.write("\n# The compile errors\n\n```text\n%s\n```\n" % "\n".join(errors_of(log)))
+        f.write("\n# Stangent's code change (the names it built)\n\n```diff\n%s\n```\n" % diff[:60000])
+        f.write("\n# The developers' test files, as they are\n\n")
+        for rel in files:
+            if rel.endswith(".cs") and os.path.isfile(os.path.join(root, rel)):
+                f.write("## `%s`\n\n```csharp\n%s\n```\n\n" % (rel, open(os.path.join(root, rel), encoding="utf-8", errors="replace").read()))
+    print(json.dumps({"result": "written", "files": sum(1 for r in files if r.endswith(".cs"))}))
+    return 0
+
+
 def put_back(root, files, ref):
     """Each key file as <ref> has it; one <ref> doesn't have is removed."""
     for rel in files:
@@ -133,7 +234,7 @@ def put_back(root, files, ref):
             os.remove(os.path.join(root, rel))
 
 
-def run(root, app, out_path, patch_path=None, base_ref=None, names_from=None):
+def run(root, app, out_path, patch_path=None, base_ref=None, names_from=None, adapted=None):
     root = os.path.abspath(root)
     settings = APPS[app]
     out_dir = os.path.dirname(os.path.abspath(out_path))
@@ -151,6 +252,17 @@ def run(root, app, out_path, patch_path=None, base_ref=None, names_from=None):
         if sh(["git", "apply", "--binary", "--whitespace=nowarn", os.path.abspath(patch_path)], root, log) != 0:
             res["result"] = "apply-failed"
             return finish(res, out_path)
+        if adapted:
+            res["adapted"] = True
+            problems, out = adapt_problems(root, files, json.load(open(adapted)))
+            if problems:
+                res["result"] = "adapt-refused"
+                res["refused"] = sorted(set(p.split(": ", 1)[-1] for p in problems))
+                return finish(res, out_path)
+            for rel, content in out.items():
+                with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+                    f.write(content)
+            res["adaptedFiles"] = len(out)
     else:
         patch = open(names_from, encoding="utf-8", errors="replace").read()
         files = key_files(patch)
@@ -222,20 +334,23 @@ def main(argv):
         return 0
     if len(argv) == 6 and argv[0] == "build" and argv[4] == "--names-from" and argv[2] in APPS:
         return build(argv[1], argv[2], argv[3], argv[5])
+    if len(argv) in (10, 12) and argv[0] == "adapt-input" and argv[2] in APPS and argv[4] == "--patch" and argv[6] == "--base-files" and argv[8] == "--prompt" \
+            and (len(argv) == 10 or argv[10] == "--adapted"):
+        return adapt_input(argv[1], argv[2], argv[3], argv[5], argv[7], argv[9], argv[11] if len(argv) == 12 else None)
     if len(argv) >= 4 and argv[0] == "run":
         rest = argv[4:]
         opts = {}
         while rest:
-            if rest[0] in ("--patch", "--base-files", "--names-from") and len(rest) >= 2:
+            if rest[0] in ("--patch", "--base-files", "--names-from", "--adapted") and len(rest) >= 2:
                 opts[rest[0]] = rest[1]
                 rest = rest[2:]
             else:
                 sys.exit(__doc__)
         if argv[2] not in APPS:
             sys.exit("unknown app %s (known: %s)" % (argv[2], ", ".join(sorted(APPS))))
-        if ("--patch" in opts) == ("--names-from" in opts) or ("--base-files" in opts and "--patch" not in opts):
+        if ("--patch" in opts) == ("--names-from" in opts) or (("--base-files" in opts or "--adapted" in opts) and "--patch" not in opts):
             sys.exit(__doc__)
-        return run(argv[1], argv[2], argv[3], opts.get("--patch"), opts.get("--base-files"), opts.get("--names-from"))
+        return run(argv[1], argv[2], argv[3], opts.get("--patch"), opts.get("--base-files"), opts.get("--names-from"), opts.get("--adapted"))
     sys.exit(__doc__)
 
 

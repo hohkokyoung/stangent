@@ -142,6 +142,7 @@ public static partial class AcceptanceTests
         sb.Append($"# The feature ticket: {pulled["key"]}\n\n");
         foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
         sb.Append("# Where the work starts, the FSD sections and the rulings (the bundle)\n\n").Append(TicketBundle.Markdown(bundle, forProof: true)).Append('\n');
+        if (TestedHere.Markdown(repo, bundle, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable) is { } tested) sb.Append(tested);
         var report = paths.Relative(Path.Combine(AiStep.Work(paths, Step), "your-run"));
         var mtp = File_UsesMtp(repo.Root);
         sb.Append("# Test levels and targets\n\nWrite each test in one of these, in the folder given, as a file matching its patterns.\n\n");
@@ -256,6 +257,7 @@ public static partial class AcceptanceTests
 
         var runs = new List<List<JsonObject>>();
         var found = new List<(JsonObject? Assertion, string? Shows)>();   // D451: from each test's runs
+        var setAside = new JsonArray();   // D480 (1)
         var baseline = new JsonObject();
         if (errors.Count == 0)
         {
@@ -287,6 +289,9 @@ public static partial class AcceptanceTests
                 found.Add((assertion, shows));
             }
             for (var g = 0; g < guards.Count; g++) errors.AddRange(GuardPasses(guards[g], runs[tests.Count + g], g));
+            // D480 (1): on the last attempt, a test whose only problem is passing today is set aside and listed, not fatal.
+            if ((bool?)state["retryUsed"] == true)
+                (tests, runs, found, setAside) = SetAside(tests, runs, found, errors, output!, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable);
             // D463 (2): a unit test named for a value-path place must reach it in the graph rebuilt with the tests, as
             // `feature slices` checks it (D458 (3)), but here, where the writer's retry can still fix it.
             if (errors.Count == 0 && graphWithTests is not null)
@@ -327,8 +332,9 @@ public static partial class AcceptanceTests
                 ["runs"] = new JsonArray([.. runs[tests.Count + g].Select(x => (JsonNode)BugProof.Stored(x))]),
                 ["hash"] = BugProof.TestHash(repo.Root, TestTarget.Normalize((string)t["testFile"]!)),
             })]);
-        if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests) is { Count: > 0 } answered) record["places"] = answered;
+        if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests, guards) is { Count: > 0 } answered) record["places"] = answered;
         if (state["answeredIn"] is JsonObject answeredIn) record["answeredIn"] = answeredIn.DeepClone();
+        if (setAside.Count > 0) record["setAside"] = setAside;
         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>().Where(t => t["oneCase"] is null)) t.Remove("oneCase");
         Save(repo, paths, record, "written", StateActor.Code("stangent feature check"), "the tests passed code's checks");
         AiStep.Finish(paths, Step, state, "done", "tests checked");
@@ -433,9 +439,12 @@ public static partial class AcceptanceTests
             if (test is null == why is null)
                 errors.Add($"{at}: give either `test` (the test of yours that shows it) or `notNeeded` (one line on why it doesn't matter), not {(test is null ? "neither" : "both")}");
             else if (test is not null && tests.Count(t => (string)t["testName"]! == test) is var n and not 1)
+            {
+                // D481: a place that doesn't change may be answered by the guard that shows it keeps working.
+                if (n == 0 && guards.Count(t => (string)t["testName"]! == test) == 1) continue;
                 errors.Add(n > 0 ? $"{at}: `{test}` names {n} of your tests (in different files); give each its own name"
-                    : guards.Any(t => (string)t["testName"]! == test) ? $"{at}: `{test}` is a guard, which shows what keeps working; a place is answered by an acceptance test that shows the change there, or `notNeeded` (D477)"
                     : $"{at}: `{test}` isn't one of the tests you list");
+            }
             else if (why is not null && why.Contains('\n'))
                 errors.Add($"{at}: `notNeeded` is one line");
             else if (why is not null && why.Length < 10)
@@ -447,8 +456,9 @@ public static partial class AcceptanceTests
     }
 
     /// <summary>The record's <c>places</c> (D458 (3)): each place with its answer, the test by its number.</summary>
-    static JsonArray Answered(JsonArray? places, JsonArray? answers, List<JsonObject> tests)
+    static JsonArray Answered(JsonArray? places, JsonArray? answers, List<JsonObject> tests, List<JsonObject>? guards = null)
     {
+        guards ??= [];
         var byId = (answers?.OfType<JsonObject>() ?? []).GroupBy(a => (string)a["place"]!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var result = new JsonArray();
         foreach (var p in places?.OfType<JsonObject>() ?? [])
@@ -456,7 +466,10 @@ public static partial class AcceptanceTests
             var o = (JsonObject)p.DeepClone();
             if (byId.TryGetValue((string)p["id"]!, out var a))
             {
-                if ((string?)a["test"] is { } name) o["test"] = tests.FindIndex(t => (string)t["testName"]! == name) + 1;
+                var name = (string?)a["test"];
+                if (name is not null && tests.FindIndex(t => (string)t["testName"]! == name) is var i and >= 0) o["test"] = i + 1;
+                // D481: the guard showing this place keeps working, by its number (after the tests').
+                else if (name is not null && guards.FindIndex(t => (string)t["testName"]! == name) is var g and >= 0) o["guard"] = tests.Count + g + 1;
                 else o["notNeeded"] = ((string?)a["notNeeded"])?.Trim();
             }
             result.Add(o);
@@ -490,6 +503,7 @@ public static partial class AcceptanceTests
         var words = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var p in (record["places"] as JsonArray ?? []).OfType<JsonObject>())
             words[(string)p["id"]!] = (int?)p["test"] is { } n && tests.TryGetValue(n, out var t) ? $"test {n} `{t["testName"]}`"
+                : (int?)p["guard"] is { } g && Guards(record).FirstOrDefault(x => (int)x["n"]! == g) is { } gt ? $"keeps working, shown by guard {g} `{gt["testName"]}`"
                 : (string?)p["notNeeded"] is { } why ? $"not needed: {why}" : "_not answered_";
         return words;
     }
@@ -542,6 +556,44 @@ public static partial class AcceptanceTests
     }
 
     /// <summary>
+    /// D480 (1): the writer's last attempt. Each test whose one problem is <see cref="PassesToday"/> is taken out of the
+    /// tests (its problem with it) and listed with why, unless it answers a place of the value path or would leave a
+    /// criterion the ticket lists with no test, or no test at all: then its problem stays, as before. The test's code stays
+    /// in its file: it passes today, so a later full run that sees it fail shows the change broke it.
+    /// </summary>
+    static (List<JsonObject>, List<List<JsonObject>>, List<(JsonObject?, string?)>, JsonArray) SetAside(List<JsonObject> tests, List<List<JsonObject>> runs,
+        List<(JsonObject? Assertion, string? Shows)> found, List<string> errors, JsonObject output, string ticket)
+    {
+        var aside = new JsonArray();
+        var named = (output["places"] as JsonArray ?? []).OfType<JsonObject>().Select(p => (string?)p["test"]).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        string Problem(int i) => $"tests[{i}] `{tests[i]["testName"]}`: {PassesToday}";
+        var drop = Enumerable.Range(0, tests.Count)
+            .Where(i => errors.Count(e => e.StartsWith($"tests[{i}] `", StringComparison.Ordinal)) == 1 && errors.Contains(Problem(i)) && !named.Contains((string)tests[i]["testName"]!))
+            .ToHashSet();
+        if (drop.Count == 0 || drop.Count == tests.Count) return (tests, runs, found, aside);
+        var kept = Enumerable.Range(0, tests.Count).Where(i => !drop.Contains(i)).ToList();
+        if (ListedCriteria(ticket).Any(c => tests.Where((t, i) => Same(c, (string)t["criterion"]!)).Any() && !kept.Any(i => Same(c, (string)tests[i]["criterion"]!))))
+            return (tests, runs, found, aside);
+        foreach (var i in drop.Order())
+        {
+            errors.Remove(Problem(i));
+            aside.Add(new JsonObject
+            {
+                ["criterion"] = (string)tests[i]["criterion"]!, ["testFile"] = TestTarget.Normalize((string)tests[i]["testFile"]!), ["testName"] = (string)tests[i]["testName"]!,
+                ["why"] = "it passes on today's code, so it shows nothing missing",
+            });
+        }
+        // Errors name tests by index: renumber what's left to the kept tests' new places.
+        var at = kept.Select((old, now) => (old, now)).ToDictionary(x => x.old, x => x.now);
+        for (var e = 0; e < errors.Count; e++)
+            errors[e] = System.Text.RegularExpressions.Regex.Replace(errors[e], @"^tests\[(\d+)\]", m => at.TryGetValue(int.Parse(m.Groups[1].Value), out var n) ? $"tests[{n}]" : m.Value);
+        return ([.. kept.Select(i => tests[i])], [.. kept.Select(i => runs[i]).Concat(runs.Skip(tests.Count))], [.. kept.Select(i => found[i])], aside);
+    }
+
+    /// <summary>A test that passes on today's code: drop it, or it's a guard (D477); on the last attempt it's set aside (D480).</summary>
+    const string PassesToday = "it passes on today's code, so it doesn't show anything missing: drop it, or, if it shows something that must keep working, list it under `guards` instead (D477)";
+
+    /// <summary>
     /// A test on today's code must fail on an assertion in its own file, on the same line every run (D426 (1)). Code then
     /// takes that line and the words of the failure from the runs (D451: the agent no longer copies them), and checks the
     /// words as D95 does: not words written in the test itself, which say nothing about what the code did.
@@ -553,7 +605,7 @@ public static partial class AcceptanceTests
         if (runs.Count == 0) return No("it didn't run");
         if (runs.Any(r => (string)r["result"]! == "compile-error"))
             return No($"it doesn't compile on today's code: {(string?)runs[0]["message"]}. Write it against what exists today (an endpoint by its URL, a screen by its address, an existing class), so it fails on the missing behaviour (D426 (1))");
-        if (runs.Any(r => (string)r["result"]! == "passed")) return No("it passes on today's code, so it doesn't show anything missing");
+        if (runs.Any(r => (string)r["result"]! == "passed")) return No(PassesToday);
         var testFile = TestTarget.Normalize((string)t["testFile"]!);
         var off = runs.FirstOrDefault(r => (string)r["result"]! != "failed-on-assertion");
         if (off is not null) return No($"it didn't fail on an assertion in `{testFile}` ({off["result"]}): {(string?)off["message"]}");
@@ -682,6 +734,12 @@ public static partial class AcceptanceTests
             sb.Append($"- **Shows:** \"{t["criterion"]}\"\n- **Where:** `{t["testFile"]}` line {t["assertion"]!["line"]}: `{t["assertion"]!["text"]}`\n");
             sb.Append($"- **Why this level:** {t["why"]}\n- **Fails today with:** \"{t["shows"]}\"\n");
             if ((string?)t["oneCase"] is { Length: > 0 } one) sb.Append($"- **The only test of this criterion, because:** {one}\n");
+            sb.Append('\n');
+        }
+        if (record["setAside"] is JsonArray { Count: > 0 } aside)
+        {
+            sb.Append("## Set aside (D480)\n\nThe test writer listed these too, but they pass on today's code, so they show nothing missing. Their code is still in the file. If one shows what the ticket asks, ask for it to be written again so it fails today.\n\n");
+            foreach (var t in aside.OfType<JsonObject>()) sb.Append($"- `{t["testName"]}` in `{t["testFile"]}`, for \"{t["criterion"]}\": {t["why"]}\n");
             sb.Append('\n');
         }
         if (Guards(record).Any())

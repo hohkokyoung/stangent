@@ -1,0 +1,62 @@
+06:23:23	building stangent into /Users/hohkokyoung/stangent-bench/stangent-bin-features from bdcb4e4
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.47
+06:23:28	S5 (FEAT-5): prepared
+06:23:28	S10 (FEAT-11): prepared
+estimate: at least 0 AI calls, about $0 (6 earlier `ticket check` calls in this repo, average $0.0708)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+recorded	FEAT-5	points
+built	FEAT-5	bundle
+spent: 1 AI calls, $0.04 of $5
+estimate: at least 1 AI calls, about $0.12 (11 earlier `feature tests-check` calls in this repo, average $0.1157)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+recorded	FEAT-5	tests
+spent: 2 AI calls, $0.24 of $5
+estimate: at least 1 AI calls, about $0.12 (12 earlier `feature tests-check` calls in this repo, average $0.122)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+spent: 4 AI calls, $0.57 of $5
+approved	FEAT-5	2 kept, 0 changed, 2 missing, written again once
+spent: 4 AI calls, $0.57 of $5
+06:27:21	S5 (FEAT-5) arm A
+estimate: at least 1 AI calls, about $0.1 (5 earlier `fix check` calls in this repo, average $0.1044)
+started	FEAT-5	start
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+retry	FEAT-5	check
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+look	FEAT-5	check
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+fixed	FEAT-5	look
+fixed	FEAT-5	fix
+spent: 7 AI calls, $1.01 of $5
+06:32:31	S5 A: fixed
+estimate: at least 0 AI calls, about $0 (6 earlier `ticket check` calls in this repo, average $0.0387)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+recorded	FEAT-11	points
+built	FEAT-11	bundle
+spent: 8 AI calls, $1.03 of $5
+estimate: at least 1 AI calls, about $0.15 (15 earlier `feature tests-check` calls in this repo, average $0.1485)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+recorded	FEAT-11	tests
+spent: 10 AI calls, $1.39 of $5
+estimate: at least 1 AI calls, about $0.15 (17 earlier `feature tests-check` calls in this repo, average $0.1523)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+spent: 13 AI calls, $1.79 of $5
+approved	FEAT-11	4 kept, 0 changed, 2 missing, written again once
+spent: 13 AI calls, $1.79 of $5
+06:37:35	S10 (FEAT-11) arm A
+estimate: at least 1 AI calls, about $0.28 (2 earlier `fix check` calls in this repo, average $0.2789)
+started	FEAT-11	start
+usage: allowed_warning, seven_day window 80% used, resets 2026-11-28T10:00:00Z
+retry	FEAT-11	check
+usage: allowed_warning, seven_day window 80% used, resets 2026-11-28T10:00:00Z
+check-failed	FEAT-11	check
+check-failed	FEAT-11	fix
+spent: 15 AI calls, $2.13 of $5
+refused or failed: FEAT-11 check-failed 
+06:39:58	S10 A: check-failed

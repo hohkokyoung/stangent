@@ -1,0 +1,2 @@
+src/NzbDrone.Core/Parser/ParserCommon.cs · Sonarr.Core|F:NzbDrone.Core.Parser.ParserCommon.PreSubstitutionRegex
+src/NzbDrone.Core/Parser/Parser.cs · Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseTitle(System.String)

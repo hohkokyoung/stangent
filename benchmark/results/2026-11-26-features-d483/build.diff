@@ -1,0 +1,1402 @@
+diff --git a/benchmark/features/README.md b/benchmark/features/README.md
+index d7ce10b..37abd58 100644
+--- a/benchmark/features/README.md
++++ b/benchmark/features/README.md
+@@ -11,6 +11,7 @@ Do Stangent's acceptance tests capture a real feature, and does slicing pay? The
+ | `keyrun.py` | runs a key on a throwaway copy and prints counts only (used by `setup.sh` and `score.py`) |
+ | `approver.sh`, `prompts/approver.*` | the approver stand-in: a fresh Sonnet call, keep or change per test, one round of changes |
+ | `answerer.sh`, `prompts/answerer.*` | D471: when the writer asks questions, a fresh Sonnet call answers as the developer would, from the developers' commit (message and code change, never its tests), in the run's own copy of the ticket; the pull reads it back. **Biased toward the key:** `score.py` counts these features apart |
++| `prompts/key-adapter.*` (in `score.py`, `keyrun.py adapt-input`, `run --adapted`) | D479: a key that fails only to compile is run again with its names adapted to the arm's: a Sonnet call with no tools rewrites names and calls only, and code refuses any changed literal, test attribute or count of assertions. Its inputs and answers stay in the private logs folder; counted apart as "right with names adapted", no bar |
+ | `run.sh` | the run: `prepare` (free), `run` (paid), `score` (free) |
+ | `score.py` | green, right by the key, wrong tests, tokens and cost per arm, the frozen bars |
+ | `configs/` | the `stangent.yaml` each sealed checkout gets (untracked there) |
+diff --git a/benchmark/features/keyrun.py b/benchmark/features/keyrun.py
+index ef998a2..fd073b5 100755
+--- a/benchmark/features/keyrun.py
++++ b/benchmark/features/keyrun.py
+@@ -1,7 +1,8 @@
+ #!/usr/bin/env python3
+ """D426 (5): run a sealed key (the developers' test-file diff) on a copy of some code, and say only counts.
+ 
+-usage: keyrun.py run <dir> <app> <out.json> (--patch <key.patch> [--base-files <ref>] | --names-from <key.patch>)
++usage: keyrun.py run <dir> <app> <out.json> (--patch <key.patch> [--base-files <ref>] [--adapted <answer.json>] | --names-from <key.patch>)
++       keyrun.py adapt-input <dir> <app> <input.md> --patch <key.patch> --base-files <ref> --prompt <prompt.md> [--adapted <answer.json>]
+        keyrun.py build <dir> <app> <out.json> --names-from <key.patch>
+        keyrun.py count <key.patch>
+ 
+@@ -23,6 +24,13 @@ each), as the code stands: `built`, `compile-error` or `no-project` (the parent
+ 
+ `count` prints the key's numbers only: files, fixtures' files, and added test-attribute lines.
+ 
++D479: `adapt-input` applies the key on <dir> (an arm's branch) as `run` does, builds, and writes <input.md> for the name
++adapter: the prompt, the compile errors, Stangent's code change (<ref> to HEAD, test folders left out) and the key's
++files as applied. `run --adapted <answer.json>` writes the adapter's files over the applied key first, only when code's
++check passes: each file is one the key touches, and its string, character and number literals (in order), its test
++attribute lines and its count of assertions are exactly the key's. Refused: result `adapt-refused` and which check, no
++more (the key's text never leaves this script).
++
+ Needs `dotnet` and `git` on the path. Standard library only.
+ """
+ import json
+@@ -41,6 +49,13 @@ APPS = {
+     },
+     "kavita": {"args": ["-p:NuGetAudit=false"], "filter": ""},
+ }
++# D479: Stangent's code change as the adapter sees it, the test folders left out.
++CODE_ONLY = {"sonarr": [":(exclude,glob)src/*Test*/**"], "kavita": [":(exclude,glob)API.Tests/**"]}
++# C#'s strings (raw, verbatim, interpolated, plain), chars and comments, scanned together so a quote in a comment or a
++# // in a string is read right; then numbers outside them.
++LEXEME = re.compile(r'"""[\s\S]*?"""|\$?@\$?"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)\'|//[^\n]*|/\*[\s\S]*?\*/')
++NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMlLuU]*\b")
++ASSERTION = re.compile(r"\.Should\(|\bAssert\.|\.Verify\(|\bExpect\(")
+ TEST_ATTR = re.compile(r"\[\s*(Test|TestCase|TestCaseSource|Fact|Theory|InlineData)\b")
+ ADDED_ATTR = re.compile(r"^\+\s*\[\s*(Test|TestCase|Fact|Theory|InlineData)\b")
+ CLASS = re.compile(r"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)")
+@@ -123,6 +138,92 @@ def trx_counts(path):
+     return passed, failed, other
+ 
+ 
++def literals(text):
++    """The file's literals in order, comments dropped: strings and chars, then numbers outside them."""
++    found, rest, last = [], [], 0
++    for m in LEXEME.finditer(text):
++        rest.append(text[last:m.start()])
++        last = m.end()
++        if not m.group(0).startswith(("//", "/*")):
++            found.append(m.group(0))
++    rest.append(text[last:])
++    code = " ".join(rest)
++    return found + NUMBER.findall(code), code
++
++
++def no_comments(text):
++    """The text with its comments taken out, strings kept as they are."""
++    return LEXEME.sub(lambda m: "" if m.group(0).startswith(("//", "/*")) else m.group(0), text)
++
++
++def adapt_problems(root, files, answer):
++    """Code's check of the adapter's answer (D479); empty when it may be written. Names the check, never the text."""
++    problems = []
++    given = answer.get("files") if isinstance(answer, dict) else None
++    if not isinstance(given, list) or not given:
++        return ["no files in the answer"], {}
++    out = {}
++    for f in given:
++        path, content = (f or {}).get("path"), (f or {}).get("content")
++        if path not in files or not isinstance(content, str) or not os.path.isfile(os.path.join(root, path)):
++            problems.append("a file the key doesn't touch, or no content")
++            continue
++        before = open(os.path.join(root, path), encoding="utf-8", errors="replace").read()
++        (lit_a, code_a), (lit_b, code_b) = literals(before), literals(content)
++        if lit_a != lit_b:
++            problems.append("%s: its literals changed" % os.path.basename(path))
++        # Every attribute line, not only the test ones: an added [Ignore] or [Explicit] would skip a test.
++        attrs = lambda t: [l.strip() for l in no_comments(t).splitlines() if l.strip().startswith("[")]
++        if attrs(before) != attrs(content):
++            problems.append("%s: its test attributes changed" % os.path.basename(path))
++        if len(ASSERTION.findall(code_a)) != len(ASSERTION.findall(code_b)):
++            problems.append("%s: its count of assertions changed" % os.path.basename(path))
++        out[path] = content
++    return problems, out
++
++
++def errors_of(log):
++    seen, out = set(), []
++    for line in open(log, encoding="utf-8", errors="replace"):
++        m = re.search(r"([^/\s]+\.cs)\((\d+),(\d+)\): error (CS\d+): ([^\[]*)", line)
++        if m and (m.group(1), m.group(2), m.group(4)) not in seen:
++            seen.add((m.group(1), m.group(2), m.group(4)))
++            out.append("%s(%s,%s): %s: %s" % (m.group(1), m.group(2), m.group(3), m.group(4), m.group(5).strip()))
++    return out[:80]
++
++
++def adapt_input(root, app, input_path, patch_path, base_ref, prompt_path, adapted=None):
++    root = os.path.abspath(root)
++    log = os.path.splitext(input_path)[0] + ".log"
++    open(log, "w").close()
++    patch = open(patch_path, encoding="utf-8", errors="replace").read()
++    files = key_files(patch)
++    put_back(root, files, base_ref)
++    if sh(["git", "apply", "--binary", "--whitespace=nowarn", os.path.abspath(patch_path)], root, log) != 0:
++        print(json.dumps({"result": "apply-failed"}))
++        return 1
++    if adapted:
++        # The second try: the first answer's files written over the key (they passed code's check), built again.
++        problems, out = adapt_problems(root, files, json.load(open(adapted)))
++        for rel, content in ({} if problems else out).items():
++            with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
++                f.write(content)
++    args = [a.replace("{root}", root) for a in APPS[app]["args"]]
++    for proj in sorted(set(p for p in (project_of(root, f) for f in files if f.endswith(".cs")) if p)):
++        sh(["dotnet", "build", proj, "-nologo", "-v", "q"] + args, root, log)
++    diff = subprocess.run(["git", "diff", base_ref, "HEAD", "--", "."] + CODE_ONLY[app], cwd=root, capture_output=True, text=True).stdout
++    with open(input_path, "w") as f:
++        f.write(open(prompt_path).read())
++        f.write("\n# The compile errors\n\n```text\n%s\n```\n" % "\n".join(errors_of(log)))
++        f.write("\n# Stangent's code change (the names it built)\n\n```diff\n%s\n```\n" % diff[:60000])
++        f.write("\n# The developers' test files, as they are\n\n")
++        for rel in files:
++            if rel.endswith(".cs") and os.path.isfile(os.path.join(root, rel)):
++                f.write("## `%s`\n\n```csharp\n%s\n```\n\n" % (rel, open(os.path.join(root, rel), encoding="utf-8", errors="replace").read()))
++    print(json.dumps({"result": "written", "files": sum(1 for r in files if r.endswith(".cs"))}))
++    return 0
++
++
+ def put_back(root, files, ref):
+     """Each key file as <ref> has it; one <ref> doesn't have is removed."""
+     for rel in files:
+@@ -133,7 +234,7 @@ def put_back(root, files, ref):
+             os.remove(os.path.join(root, rel))
+ 
+ 
+-def run(root, app, out_path, patch_path=None, base_ref=None, names_from=None):
++def run(root, app, out_path, patch_path=None, base_ref=None, names_from=None, adapted=None):
+     root = os.path.abspath(root)
+     settings = APPS[app]
+     out_dir = os.path.dirname(os.path.abspath(out_path))
+@@ -151,6 +252,17 @@ def run(root, app, out_path, patch_path=None, base_ref=None, names_from=None):
+         if sh(["git", "apply", "--binary", "--whitespace=nowarn", os.path.abspath(patch_path)], root, log) != 0:
+             res["result"] = "apply-failed"
+             return finish(res, out_path)
++        if adapted:
++            res["adapted"] = True
++            problems, out = adapt_problems(root, files, json.load(open(adapted)))
++            if problems:
++                res["result"] = "adapt-refused"
++                res["refused"] = sorted(set(p.split(": ", 1)[-1] for p in problems))
++                return finish(res, out_path)
++            for rel, content in out.items():
++                with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
++                    f.write(content)
++            res["adaptedFiles"] = len(out)
+     else:
+         patch = open(names_from, encoding="utf-8", errors="replace").read()
+         files = key_files(patch)
+@@ -222,20 +334,23 @@ def main(argv):
+         return 0
+     if len(argv) == 6 and argv[0] == "build" and argv[4] == "--names-from" and argv[2] in APPS:
+         return build(argv[1], argv[2], argv[3], argv[5])
++    if len(argv) in (10, 12) and argv[0] == "adapt-input" and argv[2] in APPS and argv[4] == "--patch" and argv[6] == "--base-files" and argv[8] == "--prompt" \
++            and (len(argv) == 10 or argv[10] == "--adapted"):
++        return adapt_input(argv[1], argv[2], argv[3], argv[5], argv[7], argv[9], argv[11] if len(argv) == 12 else None)
+     if len(argv) >= 4 and argv[0] == "run":
+         rest = argv[4:]
+         opts = {}
+         while rest:
+-            if rest[0] in ("--patch", "--base-files", "--names-from") and len(rest) >= 2:
++            if rest[0] in ("--patch", "--base-files", "--names-from", "--adapted") and len(rest) >= 2:
+                 opts[rest[0]] = rest[1]
+                 rest = rest[2:]
+             else:
+                 sys.exit(__doc__)
+         if argv[2] not in APPS:
+             sys.exit("unknown app %s (known: %s)" % (argv[2], ", ".join(sorted(APPS))))
+-        if ("--patch" in opts) == ("--names-from" in opts) or ("--base-files" in opts and "--patch" not in opts):
++        if ("--patch" in opts) == ("--names-from" in opts) or (("--base-files" in opts or "--adapted" in opts) and "--patch" not in opts):
+             sys.exit(__doc__)
+-        return run(argv[1], argv[2], argv[3], opts.get("--patch"), opts.get("--base-files"), opts.get("--names-from"))
++        return run(argv[1], argv[2], argv[3], opts.get("--patch"), opts.get("--base-files"), opts.get("--names-from"), opts.get("--adapted"))
+     sys.exit(__doc__)
+ 
+ 
+diff --git a/benchmark/features/prompts/approver.md b/benchmark/features/prompts/approver.md
+index cbdc64f..eafd612 100644
+--- a/benchmark/features/prompts/approver.md
++++ b/benchmark/features/prompts/approver.md
+@@ -7,10 +7,13 @@ For each test, answer **keep** or **change**:
+ - **keep** when the test checks behaviour the ticket asks for, in a way that would pass once the feature is built as
+   the ticket describes it.
+ - **change** when it checks something the ticket doesn't ask for, asks for less or more than the ticket, or pins a
+-  detail the ticket leaves open (an exact message, a name or format nobody asked for). Say plainly what should change,
+-  in one or two sentences a test writer can act on, **in the `change` field** (`why` says why).
++  detail the ticket leaves open (an exact message or format a user would read that nobody asked for). Say plainly what
++  should change, in one or two sentences a test writer can act on, **in the `change` field** (`why` says why).
++  A new type's or method's name is the test writer's choice (D479): don't ask to change a name only.
+ 
+ Under `missing`, list anything the ticket clearly asks for that no test shows (leave it empty when nothing is missing).
++The list may hold **guards** (D477): tests of what must keep working, which pass today. Answer them by number as you
++answer the tests. Something that must keep working with no guard goes under `missing`: the writer adds it as a guard.
+ 
+ **Where the value goes (D458).** The tests come with a list of the places the code graph says the ticket's value
+ reaches, and the test writer's answer for each: the test that shows it, or why it's "not needed". Read the "not needed"
+diff --git a/benchmark/features/score.py b/benchmark/features/score.py
+index 0995ddb..11f0ac1 100755
+--- a/benchmark/features/score.py
++++ b/benchmark/features/score.py
+@@ -24,6 +24,13 @@ D471: a feature whose tests were written from simulated answers (answerer.sh: th
+ is biased toward the key. It is marked "answers: simulated (biased)", left out of "right by the key" and the bars, and
+ counted apart as "right with simulated answers (biased)", which feeds no bar.
+ 
++D479: an arm whose key fails only to compile (the developers' tests call names Stangent chose differently) is run again
++with the key's names adapted: a Sonnet call with no tools (prompts/key-adapter.md) sees the compile errors, Stangent's
++code change and the key's files, all in the private logs folder; keyrun.py writes its files only when code's check
++passes (literals, test attributes and the count of assertions exactly the key's). Saved as key-run-adapted.json, counted
++apart as "right with names adapted", no bar. FEATURES_ADAPT=0 turns it off; it spends from STANGENT_COST_DIR's ledger
++and stops at STANGENT_MAX_COST.
++
+ Writes <out>/score.json and <out>/score.md, and prints the markdown. Counts only: no test name leaves the key run.
+ Standard library only.
+ """
+@@ -83,6 +90,100 @@ def key_run(out, fid, app, key, arm, manifest):
+     return res
+ 
+ 
++ADAPT_USD = 1.0
++
++
++def spend_ok(usd):
++    """The run's shared cost ledger (plugin/scripts/cost-guard.sh's `spent`): room for one more call of <usd>?"""
++    led, cap = os.environ.get("STANGENT_COST_DIR"), os.environ.get("STANGENT_MAX_COST")
++    if not led or not cap or cap == "none":
++        return True
++    try:
++        spent = sum(float(x) for x in open(os.path.join(led, "spent")).read().split())
++    except (OSError, ValueError):
++        spent = 0.0
++    return spent + usd <= float(cap)
++
++
++def record_spend(usd):
++    led = os.environ.get("STANGENT_COST_DIR")
++    if led and usd:
++        with open(os.path.join(led, "spent"), "a") as f:
++            f.write("%s\n" % usd)
++
++
++def key_adapted(out, fid, app, key, arm, manifest):
++    """D479: the key with its names adapted to the arm's, once; its saved result after that."""
++    saved = os.path.join(out, fid, arm, "key-run-adapted.json")
++    if os.path.exists(saved):
++        return load(saved)
++    if os.environ.get("FEATURES_ADAPT", "1") == "0":
++        return None
++    if not spend_ok(ADAPT_USD):
++        return {"result": "not-run", "why": "the run's cost cap"}
++    checkout = os.path.join(ROOT, fid)
++    branch = "bench/%s-%s" % (arm, key)
++    base = manifest[fid]["sealedCommit"]
++    patch = os.path.join(HERE, "sealed", fid + ".patch")
++    private = os.path.join(LOGS, fid, "adapt-" + arm)
++    shutil.rmtree(private, ignore_errors=True)
++    os.makedirs(private)
++    cost = 0.0
++    res = {"result": "none"}
++    try:
++        for attempt in (1, 2):
++            work = os.path.join(private, "work")
++            shutil.rmtree(work, ignore_errors=True)
++            subprocess.run(["git", "clone", "-q", "-b", branch, checkout, work], check=True)
++            subprocess.run(["git", "-C", work, "remote", "remove", "origin"], check=True)
++            inp = os.path.join(private, "input-%d.md" % attempt)
++            # The second try after a compile error starts from the first answer's files, with the errors they still have.
++            again = attempt == 2 and res.get("result") == "compile-error"
++            subprocess.run([sys.executable, "-I", os.path.join(HERE, "keyrun.py"), "adapt-input", work, app, inp, "--patch", patch,
++                            "--base-files", base, "--prompt", os.path.join(HERE, "prompts", "key-adapter.md")]
++                           + (["--adapted", os.path.join(private, "answer-1.json")] if again else []), check=True, stdout=subprocess.DEVNULL)
++            if attempt == 2:
++                with open(inp, "a") as f:
++                    f.write("\n# Your previous answer\n\n%s\n" % (
++                        "It still doesn't compile: the errors above are what's left, and the files above are as you left them. "
++                        "Answer again with every file changed from the developers' (whole). If what's left needs behaviour Stangent "
++                        "didn't build, not a name, leave it." if again else "Code refused it: %s" % "; ".join(res.get("refused") or [])))
++            raw = os.path.join(private, "result-%d.json" % attempt)
++            with open(inp) as stdin, open(raw, "w") as stdout:
++                subprocess.run([os.environ.get("CLAUDE", "claude"), "-p", "--model", "claude-sonnet-5-5", "--effort", "medium", "--tools", "",
++                                "--setting-sources", "", "--settings", '{"autoMemoryEnabled":false}', "--strict-mcp-config",
++                                "--disable-slash-commands", "--no-session-persistence", "--max-turns", "3", "--max-budget-usd", str(ADAPT_USD),
++                                "--json-schema", open(os.path.join(HERE, "prompts", "key-adapter.schema.json")).read(), "--output-format", "json"],
++                               stdin=stdin, stdout=stdout, stderr=subprocess.DEVNULL)
++            result = load(raw, {}) or {}
++            if isinstance(result, list):
++                result = ([r for r in result if isinstance(r, dict) and r.get("type") == "result"] or [{}])[-1]
++            usd = float(result.get("total_cost_usd") or 0)
++            cost += usd
++            record_spend(usd)
++            answer = os.path.join(private, "answer-%d.json" % attempt)
++            with open(answer, "w") as f:
++                json.dump(result.get("structured_output") or {}, f)
++            shutil.rmtree(work, ignore_errors=True)
++            subprocess.run(["git", "clone", "-q", "-b", branch, checkout, work], check=True)
++            subprocess.run(["git", "-C", work, "remote", "remove", "origin"], check=True)
++            log_json = os.path.join(private, "key-%d.json" % attempt)
++            subprocess.run([sys.executable, "-I", os.path.join(HERE, "keyrun.py"), "run", work, app, log_json, "--patch", patch,
++                            "--base-files", base, "--adapted", answer], check=True, stdout=subprocess.DEVNULL)
++            res = load(log_json, {"result": "none"})
++            shutil.rmtree(work, ignore_errors=True)
++            if res.get("result") not in ("adapt-refused", "compile-error") or attempt == 2 or not spend_ok(ADAPT_USD):
++                break
++    finally:
++        # The clones hold the key, built: never left beside the checkouts. The inputs and answers stay private, in LOGS.
++        shutil.rmtree(os.path.join(private, "work"), ignore_errors=True)
++    res["adaptCostUsd"] = round(cost, 4)
++    with open(saved, "w") as f:
++        json.dump(res, f, indent=1, sort_keys=True)
++        f.write("\n")
++    return res
++
++
+ def fixer_usage(record):
+     steps = [s for s in record.get("steps", []) if s.get("name") == "fixer"]
+     return (sum((s.get("inputTokens") or 0) + (s.get("outputTokens") or 0) for s in steps),
+@@ -120,7 +221,13 @@ def score(out, keyrun=True):
+             green = (record.get("stop") or {}).get("reason") == "fixed"
+             key = key_run(out, fid, m["app"], m["key"], arm, manifest) if keyrun else load(os.path.join(d, arm, "key-run.json"))
+             right = bool(key) and key.get("result") == "passed"
+-            row[arm] = {"stop": (record.get("stop") or {}).get("reason"), "green": green,
++            # D479: a key that only failed to compile, run again with its names adapted; counted apart.
++            adapted = None
++            if key and key.get("result") == "compile-error" and green:
++                adapted = key_adapted(out, fid, m["app"], m["key"], arm, manifest) if keyrun else load(os.path.join(d, arm, "key-run-adapted.json"))
++            row[arm] = {"keyAdapted": None if adapted is None else {k: adapted.get(k) for k in ("result", "ran", "passed", "failed", "refused", "adaptCostUsd")},
++                        "rightNamesAdapted": bool(adapted) and adapted.get("result") == "passed",
++                        "stop": (record.get("stop") or {}).get("reason"), "green": green,
+                         "key": None if key is None else {k: key.get(k) for k in ("result", "ran", "passed", "failed")},
+                         "right": right if key is not None else None, "wrongTests": green and key is not None and not right,
+                         "tokens": tokens, "costUsd": cost, "fixerCalls": calls,
+@@ -143,6 +250,8 @@ def bars(rows):
+                       "rightWithSimulated": sum(1 for r in ran if r[arm]["right"]),
+                       "rightSimulated": [r["id"] for r in ran if r[arm]["right"] and biased(r)],
+                       "wrongTests": sum(1 for r in ran if r[arm]["wrongTests"]),
++                      # D479: right once the key's names are adapted to the arm's; apart, no bar.
++                      "rightNamesAdapted": [r["id"] for r in ran if r[arm].get("rightNamesAdapted")],
+                       # Plan.md's "right" is the key alone; a stopped arm whose branch passes it is counted, and shown here.
+                       "rightNotGreen": sum(1 for r in ran if r[arm]["right"] and not r[arm]["green"]),
+                       "costUsd": round(sum(r[arm]["costUsd"] for r in ran), 4)}
+@@ -179,7 +288,9 @@ def markdown(rows, result):
+         if x is None:
+             return "not run"
+         key = (x["key"] or {}).get("result", "not run")
+-        return "%s, key %s%s" % ("green" if x["green"] else x["stop"], key, " (wrong tests)" if x["wrongTests"] else "")
++        adapted = (x.get("keyAdapted") or {}).get("result")
++        return "%s, key %s%s%s" % ("green" if x["green"] else x["stop"], key, "; names adapted: %s" % adapted if adapted else "",
++                                   " (wrong tests)" if x["wrongTests"] else "")
+     lines = ["# D426 (5): features through the loop", "",
+              "| feature | tests (levels) | stand-in | slices | A | B | A tokens | B tokens | key on the parent |",
+              "|---|---|---|---|---|---|---|---|---|"]
+@@ -196,6 +307,11 @@ def markdown(rows, result):
+     for arm in ARMS:
+         lines.append("| %s | %d | %d | %d | %d | $%.2f | %d%s |" % (arm, t[arm]["ran"], t[arm]["green"], t[arm]["right"], t[arm]["wrongTests"], t[arm]["costUsd"],
+                      t[arm]["rightWithSimulated"], " (%s: biased toward the key)" % ", ".join(t[arm]["rightSimulated"]) if t[arm]["rightSimulated"] else ""))
++    adapted = sorted(set(t["A"]["rightNamesAdapted"] + t["B"]["rightNamesAdapted"]))
++    if any(r[a] and r[a].get("keyAdapted") for r in rows for a in ARMS):
++        lines += ["", "**Names adapted (D479):** a key that failed only to compile was run again with its names changed to the arm's, "
++                  "code checking that no literal, test case or assertion changed. Right with names adapted: %s (counted apart, no bar)." % (
++                      ", ".join(adapted) if adapted else "none")]
+     if result["simulated"]:
+         lines += ["", "**Answers simulated (D471):** %s. Their tests were written from answers by a stand-in who saw the developers' "
+                   "commit, so a right result there is biased toward the key: \"right by the key\" and the bars leave them out. "
+diff --git a/benchmark/results/2026-11-26-features-d477/.ledger/spent b/benchmark/results/2026-11-26-features-d477/.ledger/spent
+index da0e1b7..02da1cc 100644
+--- a/benchmark/results/2026-11-26-features-d477/.ledger/spent
++++ b/benchmark/results/2026-11-26-features-d477/.ledger/spent
+@@ -7,3 +7,6 @@
+ 0.13473100000000002
+ 0.18376759999999995
+ 0.15586540000000004
++0.051346
++0.0432356
++0.0460416
+diff --git a/benchmark/results/2026-11-26-features-d477/score.json b/benchmark/results/2026-11-26-features-d477/score.json
+index 1adb0b4..c806780 100644
+--- a/benchmark/results/2026-11-26-features-d477/score.json
++++ b/benchmark/results/2026-11-26-features-d477/score.json
+@@ -91,7 +91,16 @@
+      "ran": 0,
+      "result": "compile-error"
+     },
++    "keyAdapted": {
++     "adaptCostUsd": 0.0893,
++     "failed": 0,
++     "passed": 49,
++     "ran": 78,
++     "refused": null,
++     "result": "passed"
++    },
+     "right": false,
++    "rightNamesAdapted": true,
+     "slicesDone": 1,
+     "stop": "fixed",
+     "tokens": 158388,
+@@ -191,6 +200,9 @@
+     "green": 1,
+     "ran": 1,
+     "right": 0,
++    "rightNamesAdapted": [
++     "S7"
++    ],
+     "rightNotGreen": 0,
+     "rightSimulated": [],
+     "rightWithSimulated": 0,
+@@ -201,6 +213,7 @@
+     "green": 0,
+     "ran": 0,
+     "right": 0,
++    "rightNamesAdapted": [],
+     "rightNotGreen": 0,
+     "rightSimulated": [],
+     "rightWithSimulated": 0,
+diff --git a/benchmark/results/2026-11-26-features-d477/score.md b/benchmark/results/2026-11-26-features-d477/score.md
+index 4b12788..17db6ce 100644
+--- a/benchmark/results/2026-11-26-features-d477/score.md
++++ b/benchmark/results/2026-11-26-features-d477/score.md
+@@ -7,7 +7,7 @@
+ | S4 FEAT-4 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
+ | S5 FEAT-5 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
+ | S6 FEAT-6 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
+-| S7 FEAT-7 (answers: simulated, biased) | 8 approved (unit) | 5 kept, 0 changed, 4 missing | 1 | green, key compile-error (wrong tests) | not run | 158388 | - | compile-error |
++| S7 FEAT-7 (answers: simulated, biased) | 8 approved (unit) | 5 kept, 0 changed, 4 missing | 1 | green, key compile-error; names adapted: passed (wrong tests) | not run | 158388 | - | compile-error |
+ | S8 FEAT-8 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
+ | K1 FEAT-9 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
+ | S9 FEAT-10 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
+@@ -18,6 +18,8 @@
+ | A | 1 | 1 | 0 | 1 | $0.18 | 0 |
+ | B | 0 | 0 | 0 | 0 | $0.00 | 0 |
+ 
++**Names adapted (D479):** a key that failed only to compile was run again with its names changed to the arm's, code checking that no literal, test case or assertion changed. Right with names adapted: S7 (counted apart, no bar).
++
+ **Answers simulated (D471):** S7. Their tests were written from answers by a stand-in who saw the developers' commit, so a right result there is biased toward the key: "right by the key" and the bars leave them out. Right by the key, arm A: 0 of 10 unbiased; 0 of 10 with simulated answers.
+ 
+ - **Bar 1 (D426 works):** failed: arm A right by the key on 0 of 10 features (bar: at least 6 of 10); with simulated answers 0 of 10 (biased toward the key, no bar).
+diff --git a/decisions.md b/decisions.md
+index 4a52d87..b3039af 100644
+--- a/decisions.md
++++ b/decisions.md
+@@ -515,3 +515,8 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
+ - D476 · **S7 and S8 again with the rewrite's reason kept (2026-11-26, $1.24 of $3): S8 right by the key (biased, through the simulated answers); S7 lost at the approver's change round again.** The stand-in asked for four "still works" tests; three passed on today's code, and the retry broke D458's places. The change-round losses (S2, S7 twice) share one cause: a request for a test of unchanged behaviour, which can't fail today as every acceptance test must. Open: how such an ask is handled.
+ - D477 · **A "still works" ask becomes a guard (owner, 2026-11-26: "sure go with ur recommended"):** the writer may list `guards`, tests of behaviour that must keep working; code requires each to pass today (one that fails is an acceptance test), exempts them from criteria, D454 and places, records them apart, freezes them with the tests, and every slice's check runs them. A feature still needs one acceptance test.
+ - D478 · **D477 measured on S7 (2026-11-26, $1.07 of $2): the change round held with 2 guards and S7 reached the fixer for the first time since D474; green, but the developers' tests don't compile against it (names the ticket never gives, D449 (5)).** Guards removed the loss they were built for. Across runs still 7 of 10.
++- D479 · **Code names are the team's free choice; words the user sees are exact, or asked for (owner, 2026-11-26):** the writer picks new types and methods (shown at approval), checks a user's text word for word when the ticket gives it, and asks for it when it doesn't (unless the ticket says it's free). In the benchmark a key that only fails to compile is rerun with its names adapted by a Sonnet call, code refusing any change to a literal, a test case or the assertion count; counted apart, no bar.
++- D480 · **Two general fixes for the writer's losses (my calls, 2026-11-26):** on its last attempt a test that only passes today is set aside and listed, not fatal, if a test is left and every listed criterion keeps one; and the writer's input shows the test methods nearest the starting points with their data rows, to cover the forms this code already handles.
++- D481 · **S5 and S10 on D479–D480 ($2.00), and S7 scored with names adapted ($0.09): S7's developers' tests pass with Stangent's names (49 passed, 0 failed; biased, apart); S10 reached the fixer for the first time and stopped on a regression after its retry went to one space; S5 lost to a guard named for a place, then an unused `using`. Fixed, my calls:** the style check runs the repo's formatter on the fix's own whitespace in a file clean at the base; a guard may answer a place that doesn't change; the writer builds once more before handing in.
++- D482 · **S5 and S10 on D481 (2026-11-26, $2.13): S5 green, 218 of the developers' 221 tests pass (its two tests one shape, though shown the other forms); S10 lost at the fixer (round 1 broke 5 parser tests, round 2 missed one of its own).** With S7 right once names are adapted (biased), none of the three is right by the key unbiased yet.
++- D483 · **The fixer runs the existing tests nearest its change before handing in (my call, owner "ok", 2026-11-26):** its input lists the fixtures nearest the starting points (the graph, as D480), with one allowed command per target, so a test it breaks costs a call's turn, not its one retry.
+diff --git a/decisions/6-overhaul.md b/decisions/6-overhaul.md
+index ab46cdd..9616cfd 100644
+--- a/decisions/6-overhaul.md
++++ b/decisions/6-overhaul.md
+@@ -1529,3 +1529,99 @@ still 7 of 10 (D469).
+ 
+ **What it shows:** guards remove the change-round loss they were built for. S7's remaining gap is the D449 (5) kind (the
+ key's names), which no answer from the ticket reaches unless the answerer names them.
++
++## D479 · Code names are the team's free choice; words the user sees are exact, or asked for
++
++**Date:** 2026-11-26. **Who:** the owner ("for some things, like code names, it's simply fail because we already have
++sonarr that implemented it, but in actuality, in real projects, it wasn't built and will be built which does the same
++thing and works, unless this is something like a business text or something the user sees like an error text, then of
++course if the ticket requires it, it needs to be exact, and asking for one if there wasn't unless says otherwise"; "ok go"
++to the scoring below). **What:** (1) **The product:** a new type, method or enum value is the writer's choice, shown to
++the developer at approval. Text a user sees (an error message, a label, business wording) is checked word for word when
++the ticket gives it; when a feature shows new text and the ticket gives no words, the writer asks for them (a D453
++question, posted to Jira by D471), unless the ticket says the wording is free. (2) **The benchmark:** a key that fails
++only to compile is scored again with its names adapted: a Sonnet call with no tools sees the compile errors, the
++developers' tests and Stangent's code change, and rewrites names and call shapes only; code refuses any change to a
++string, character or number literal, to the test attributes and their cases, or to the count of assertions. The adapted
++key runs as the key does; its result is counted apart ("right with names adapted"), labelled, and feeds no bar. Its input,
++answer and logs stay in the private logs folder (the key is never read by a person, D421).
++**Why:** S7 (D473, D478) built the behaviour its ticket and answers asked for, under names no ticket could give; in a
++real project those names don't exist yet, so any working name is right, while a user's words are not free.
++
++## D480 · Two general fixes for the writer's losses: set aside a test that passes today, and show how the code is tested here
++
++**Date:** 2026-11-26. **Who:** my calls, under the owner's "proceed to implement, and run whatever, let's make sure the 3
++passes unless it's really not possible". **Why:** S10 never reached the fixer: on the writer's last attempt one variation
++passed on today's code and the whole set was refused (D457, D469); S3 (D473) the same. S5 went green on two tests of one
++shape while the developers covered the forms the parser already handles (D457). **What:** (1) On the writer's **last
++attempt** (its retry used), a test whose only problem is that it passes on today's code is **set aside**, not fatal: kept
++out of the record's tests, listed under `setAside` with why, shown to the developer; the rest go on if at least one
++acceptance test is left and every criterion the ticket lists keeps a test. Any other problem still fails as before. The
++first refusal's message says what to do: drop it, or list it under `guards` if it shows something that must keep
++working (D477). (2) The writer's input gains **"How this code is tested here"**: the test methods nearest the ticket's
++starting points in the graph (following lines backwards from the points' symbols, or every symbol of a point file), each
++with its data rows (`[TestCase(…)]`, `[InlineData(…)]`, `it.each`) and its body, nearest first, capped; the instructions
++say to cover the new rule across the input forms these show, not only the ticket's example.
++**Built free with fakes, 2026-11-26, not committed.** `AcceptanceTests.SetAside` and `PassesToday`; `TestedHere` (new);
++the instructions' rules 3 and 8; the stand-in's prompt (names are free; guards answered by number); `keyrun.py
++adapt-input`, `run --adapted` and its check; `score.py`'s `key_adapted`, spending from the run's ledger under its cap.
++**Tests:** 4 new in `FeatureTests` (set aside and listed; not set aside when a listed criterion's only test; the section's
++order and rows; none when no test reaches the points), 1 in `FeatureScoreDriverTests` (the adapter's check); no existing
++test changed. **Fresh check (D158), 2026-11-26** (a Sonnet agent, about 86K tokens, read-only): no defect in the listed
++cases; fixed after it: the adapter's check compares every attribute line (an added `[Ignore]` or `[Explicit]` would skip a
++test), a key file that's gone is refused, an unreadable test file no longer breaks `feature tests`, a test with no end
++line in the graph is read for 25 lines, not 225. Left as decided: a set-aside test may leave a criterion with one test,
++or an unlisted criterion with none; both show in the developer's "Set aside" list (refusing them is what lost S10).
++
++## D481 · S5 and S10 on D479–D480: three general fixes for where they stopped
++
++**Date:** 2026-11-26. **Who:** my calls, under the owner's "proceed to implement, and run whatever". **The run**
++(`benchmark/results/2026-11-26-features-d480/`, arm A, `--only S5,S10`, `--max-cost 5`, built from `bdcb4e4` plus the
++uncommitted D479–D480 change, kept as `build.diff`; graphs rebuilt from the sealed code, D478's leftovers in
++`~/stangent-bench/features-prev-2026-11-26-d480/`): $2.00, 13 calls. **S10 reached the fixer for the first time** (7
++tests and 3 guards approved, the stand-in's change taken once) and stopped `check-failed`: round 1 failed only the style
++check (one space `dotnet format` wanted), so the retry was spent on it, and round 2 broke two existing parser tests.
++**S5** was lost at the stand-in's change round: the writer named a guard for a place (refused by D477 (3)), then its
++retry left an unused `using`, which Sonarr's build fails on (IDE0005). **And S7, scored again on D478's branch:** the
++developers' tests with their names adapted (D479, two adapter calls, $0.09: the first left a compile error, so the second
++saw what was left) **pass: 49 passed, 0 failed, 29 skipped** (Windows-only, as every key run here). Counted apart, and
++biased (simulated answers).
++**What (built free with fakes):** (1) **The style check puts the fix's own whitespace right** (`StyleCheck`): when
++`dotnet format whitespace` finds problems the fix added in a C# file it finds none in at the base, code runs the formatter
++to fix that file on the mirror, checks it clean, and writes it back to the worktree, listed as "formatted by code"; a file
++with old problems still fails as before, since formatting it would touch lines the fix didn't. (2) **A guard may answer a
++place that doesn't change** (D477 (3) changed on purpose): recorded as `guard: n`, shown as "keeps working, shown by
++guard n", not reach-checked (the reach check is for a test that shows a change there). (3) **The writer builds once more
++before handing in** (an instruction): a repo may treat a style warning as an error. **The adapter's second try** (D479):
++a compile error after the first answer starts the second from that answer's files and the errors left.
++**Tests:** 1 new in `StyleCheckTests` (the fake formatter gains a fix mode); in `FeatureTests` the D477 test's place
++assertion changed on purpose to D481 (2), the refusal message kept as it was, which D458's test checks.
++
++## D482 · S5 and S10 on D481: S5 green with 218 of the developers' 221 tests passing; S10 lost at the fixer on a hard parser change
++
++**Date:** 2026-11-26. **Who:** measured (owner: "run whatever"). **Run** (`benchmark/results/2026-11-26-features-d481/`,
++arm A, `--only S5,S10`, `--max-cost 5`, built from `bdcb4e4` plus the uncommitted D479–D481 change, kept as `build.diff`;
++D481's leftovers in `~/stangent-bench/features-prev-2026-11-26-d481/`): $2.13, 15 calls.
++**S5: through the change round and green; the key fails 3 of 221** (218 pass). The writer saw "How this code is tested
++here" (single-episode, multi-episode, absolute and season-pack tests) and still wrote its two tests in one shape (a single
++episode, two shows); the stand-in's two asks became guards (a closed year, no year), which pass today. The developers'
++three failing tests are most likely the other forms (not read: the key is sealed). **S10: through the writer and the
++stand-in (4 tests, 2 asks), lost at the fixer:** round 1 broke 5 existing parser tests, round 2 fixed them and missed one
++of its own (`should_parse_year_from_polish_season_pack`). The style auto-fix (D481 (1)) didn't come up: no whitespace
++problem this time.
++**Where the three stand:** S7 right with names adapted (D481, biased and apart); S5 nearly right (3 of 221 failing), wrong
++by the key; S10 lost in the fixer's two rounds on a regex change in Sonarr's parser. No unbiased gain from these runs.
++**Spent today on S5, S7, S10:** $1.07 (D478) + $0.14 (adapter) + $2.00 (D481) + $2.13 (here) = $5.34.
++
++## D483 · The fixer runs the existing tests nearest its change before it hands in
++
++**Date:** 2026-11-26. **Who:** my call (owner: "ok" to it as the next step for S10). **Why:** D481 and D482: S10's fixer
++broke existing parser tests (2, then 5) and learnt it only from check 4's full run, which then took its one retry. Its
++instructions already said to run the whole test project, which for Sonarr's core tests is thousands of tests and wasn't
++done. **What:** the fixer's input gains "Existing tests near your change": the fixtures nearest the ticket's starting
++points in the graph (D480's `TestedHere`, data-row tests first), the frozen tests left out, at most 12 per target, only in
++a target the fixer may already run, each target with one command it is allowed (`dotnet test '<project>' --filter
++"FullyQualifiedName~.<Fixture>.|…"`; `--filter-class` under MTP; `npx vitest run <files>` or `npx jest <files>`). Its
++instructions: run it after the last edit. Nothing new is allowed: the commands start with the ones its limits list.
++**Tests:** 1 new in `FeatureTests` (fixtures grouped, the frozen test and another target's left out, none gives no
++section); no existing test changed.
+diff --git a/docs/fix.md b/docs/fix.md
+index d3b8def..10eaa0b 100644
+--- a/docs/fix.md
++++ b/docs/fix.md
+@@ -225,7 +225,12 @@ against what exists today"); a pass shows nothing missing. **Guards (D477):** be
+ criterion, isn't counted by D454 and answers no place; at least one acceptance test is still needed. They're recorded
+ apart under `guards`, numbered after the tests, shown to the developer as "Guards", approved and frozen with the tests and
+ part of the slices' `testsHash`; the fixer gets them in its input as "must keep passing", and every slice's check 4 runs
+-every guard. A full run of each unit and integration target records what
++every guard. **On the writer's last attempt (D480),** a test whose only problem is passing today is set aside, not
++fatal: listed under `setAside` for the developer, its code left in the file, as long as a test is left, every listed
++criterion keeps one, and it answers no place. **The writer's input shows "How this code is tested here" (D480):** the
++test methods nearest the starting points in the graph, data-row tests first, with their cases, so its variations follow
++the forms this code already handles. **Names are the writer's; a user's words are not (D479):** text a user reads is
++asserted word for word when the ticket gives it, and asked for when it doesn't. A full run of each unit and integration target records what
+ already fails (the baseline, the new tests left out); a full run that gives no results fails the check, since unknown
+ isn't "nothing failing". The writer doesn't run browser tests itself: only the check does.
+ 
+diff --git a/roadmap.md b/roadmap.md
+index a635e85..0df45cb 100644
+--- a/roadmap.md
++++ b/roadmap.md
+@@ -78,7 +78,7 @@ So nothing settled lives only in `decisions.md`. Each is built in the phase name
+ | **Layer 5, the PM inventory — parked at step 3 (D337, owner 2026-11-15: "Stop, move to tickets"); steps 4–7 not built; layer 5 is the source agent run twice, merged, with code checks.** (D325; designed 2026-11-15, D326–D331.) Build plan, in order, each step's fresh check narrow (D158) before the next:** (1) **Layer 2 facts** (code-graph v5 → v6, D329): `ui-event` keys with transloco `prefix`/`read` and Razor `@T`; a new `form-field` fact (binding, label key, help key, choices; wrapper components by a general rule); C# properties with `Label =` or a display-name attribute as server-defined fields; `menu-item` taking data entries with a handler and no address. **Built 2026-11-15 (D332; `benchmark/results/2026-11-15-inventory-step1/`):** D330 match Sonarr 1,218/1,228 (99.2%; server fields 469/469), Kavita 867/879 (98.6%; fields 333/333, data actions 88/95), nopCommerce 3,566/3,634 (98.1%; fields 2,881/2,899; buttons 93.2%, the gap `<a onclick>` and script-written buttons); fresh check (D158) done (Sonnet, ~93K tokens): new facts right on sampled lines, labels, server fields and keys; 2 general faults fixed (false wrappers: pagers, list rows, one-way cards; a compared literal read as help text), wrappers now Sonarr 10 and Kavita 2 single-control inputs, match unchanged; open: nopCommerce display-name properties count as server fields even where no view edits them (step 3 filters), labels missing on 98 of 388 Sonarr and 64 of 384 Kavita client fields, Sonarr `login.html. (2) **Label lookup** (D327) through each app's translation files (transloco JSON with prefixes, `en.json`, `.nopres.xml`); layer 3's click names use it (flows v5 → v6; layer 4, parked, `needs review`). **Built 2026-11-15 (D333; `benchmark/results/2026-11-15-inventory-step2/`):** `Labels` in layer 3, `screen-title` facts and Razor fields' `property` added to code-graph v6, `stangent flows labels`; share named by visible text, before → after: buttons Sonarr 81.0 → 80.8%, Kavita 74.1 → 73.8%, nopCommerce 4.9 → 84.3%; fields 80.2%, 85.1 → 84.3%, 0.6 → 65.0%; server fields 99.4 → 100%, —, 0 → 84.7%; screens 0 → 91.9%, 76.5%, 81.7%; click flows by words Sonarr 60 → 66 of 116, Kavita 6 → 142 of 223, nopCommerce 1 → 318 of 336; left ❓: words made at runtime, fields with no label element, nopCommerce plugins' strings written in install code and its `Enums.<Type>.<Member>` keys (not read, one app's pattern); fresh check (D158) done (Sonnet, ~93K tokens): of ~27 named lines 4 wrong from 4 causes, of ~21 ❓ 9 missed; the general faults fixed (D333 items 13–17: key references, placeholder options, template-drawn options, branch headings, handler lists), the rest listed in D333. (3) **`stangent inventory`** in `src/Stangent.Flows` (contract `inventory` v1): every control a user can touch minus D326's fixed skip list, grouped per screen with dialogs and menus under it, shared parts once with "appears on", "Not placed" kept (D328); `specs/inventory.json` and `.md`; `inventory check`. **Calls settled 2026-11-15 (D334):** dialogs placed by a 4-hop walk from a screen's code to the components it opens, data menus by who reaches the method building them, display-name model labels only through a binding field (else set aside), `Label =` fields per class in Not placed, the skip list's words fixed. **Built 2026-11-15 (D334, D335; `benchmark/results/2026-11-15-inventory-step3/`, `docs/inventory.md`):** contract `inventory` v1 (consumers: layer 5's link step, not built; layer 4, parked, reads none of it; v2 2026-11-16, D362 (3): the App frame group, for the truth map); `stangent inventory` and `inventory check` pass on all three clones, identical bytes run to run; lines Sonarr 1,292, Kavita 971, nopCommerce 4,143 over 37, 34, 399 screens; named by visible text 87.0%, 72.7%, 70.9%; skipped 99, 120, 41 after D335 narrowed the skip list (handler names skipped buttons with other words; bare "Next" skipped checkout steps); dialogs 19, 48, 0 (Razor gets no walk); Not placed groups 112 (89 Sonarr server-drawn settings classes), 6, 48; app shells (main navigation) land in Not placed; fresh check (D158) done (D336, Sonnet, ~124K tokens): 21 of 34 sampled items right, 8 wrong; fixed: hidden server fields set aside (Sonarr 19, lines 1,292 → 1,273), dash-joined capitalised words read as words; left and listed: a shared dispatcher service places its dialogs on every screen using it, nopCommerce script popups and partials rendered by name in controllers, app shells, titles from a not-found branch. Next: step 4. (4) **Completeness, free** (D330): every hit of `benchmark/inventory/scan.py` accounted for, 95% or more per clone (pre-build scan: Sonarr 1,228, Kavita 879, nopCommerce 3,634 candidate lines; buttons 96–99% already facts, fields, server fields and data menus not); share named by visible text and "Not placed" count printed. (5) **Sample, on the owner's word:** a fresh Sonnet agent lists controls on three seeded screens per clone (about 150–250K tokens). (6) **Link step:** an AI links each line to the FSD sentence covering it, quote checked word for word by code, or "⚠ not in the FSD"; the FSD's scope first, missing screens and groups folded (D325). (7) **Gate (D325, D331), paid, asked step by step:** a fresh Opus agent writes and freezes a planted nopCommerce catalog-admin FSD and key; two merged source-only Sonnet runs against the inventory with its link step plus the source agent's gaps and conflicts; pass = more "left out" found than the merged runs, false ⚠ counted, ⚠ count reported, cost within two agent runs; about 1.0–1.3M tokens. Watch: line by line the ⚠ count is in the hundreds; only grouping and scope bring it down, untested until (7) | D325–D331, D334, D324, D320 | r5 |
+ | **Layer 5 as a command (D341), next, before layer 7:** `stangent fsd review` (prepare) → `stangent-fsd-reviewer` (read-only search, capped) → `fsd review-check` (quotes word for word, `file:line` real, one retry, failing findings dropped and listed) → `fsd review-merge` (two runs, `specs/fsd/<doc>/review.{json,md}`, contract `fsd-review` v1; v2 2026-11-16, D366: a fourth state, match, for the truth map); plugin agent, `fsd-review-run.sh`, `/stangent:fsd-review`. **Built 2026-11-15, committed `534b8e4`** (D341 (a)–(d): merge joins only unambiguous pairs, `maybeSameAs` for the rest; quote rule; stage on the state module; `fsd review-status`): free check on the saved Kavita runs 29 of 30 (gap 10, conflict 10, undocumented 9), 0 dropped; fresh check (D158) done, its 8 defects fixed. **Live 2026-11-18 (D399–D401): the built prompt scored 2–17 of 30 per run; back to D323's prompt with the FSD and the answer as files, 17 and 18 per run (gap and conflict at the measured level, undocumented 2 of 10 against 9); D400's coverage tried and removed.** **The left-out checklist (D403) built 2026-11-18** (contract `fsd-review` v3, `fsd-review-output` v3): code lists every screen and control in scope (Kavita 465, 39 ticked by code), the reviewer answers the rest covered-with-a-quote or left out, checked by code; tests, fake-`claude` driver check and fresh check (4 fixed) pass. **Live on Kavita ($1.91): 15 and 18 of 30, undocumented 2 → 8 of 10 but conflicts 8–9 → 1–3, about 370 left-out findings for the PM** (method.md H). Next: **D404, the checklist as its own call beside the D401 review** (built and fresh-checked 2026-11-18, committed `6e0dd33`): **live on Kavita 27 and 25 of 30 per run, merged 27 (undocumented 8, conflicts 9; method.md I, $2.94)**; **confirmed on Sonarr 29 and 29 of 30 (undocumented 10; method.md J, $1.91)**; how they reach the PM decided 2026-11-19 (D404 (5)): **D414, listed and asked on demand** (up front only gaps, conflicts, each section's matches, the reviewer's own left-out findings and whole screens left out: Kavita about 38 questions, not 105; a left-out control's entry stays blank, unnumbered, out of `done`, and is asked in Jira when a ticket lands on it), shown in **D415's PM view** (`specs/fsd/index.md`, then per document one folder per area with `summary.md` and one file per module, questions only, actor, journey, edge cases and a flowchart per question; replaces `truth-map.md` for the PM; `truth-map.json` unchanged), its actor, journey and edge cases worded by **D416** (code picks each linked flow's items by D273's rules, `stangent-view-writer` writes one line per item, code checks each maps to one item; paid with `--max-cost`, reused per flow; trusted by one frozen measurement on Kavita and Sonarr: 100 sampled lines per app judged by a fresh agent, the owner spot-checks 10, at least 95% true, cost asked first), not built; and **D417**, a keep comes with the PM's sentence (a bare keep refused; one already committed counts as blank until it has words). **All four built 2026-11-19, fresh-checked, not committed (D418):** free on a copy of the Kavita clone, 41 questions up front instead of 117, 64 listed; 70 of the planter's keeps are bare and now count as not answered. **D416's wording run and frozen measurement, 2026-11-19 (D419, $0.31; `benchmark/results/2026-11-19-flow-words/`):** only linked flows are worded (Kavita 8 flows, 63 lines, judged as a census; Sonarr 19, 131, 100 sampled); run 1 Kavita 93.7%, Sonarr 82%, below the bar, all 22 false lines from `FlowWords.Pick` dropping a condition's kind; fixed (each condition read as the flow's Markdown reads it), run 2 63 of 63 and 100 of 100 true. The owner's 10 agree with the judge: **D416 done**. Left: both condition readings raised in D419 (6) fixed by D420 (`null` reads "is null"; `truth-map` v3 holds readings). D402's live run through the fixed hook: done, Sonarr's 2026-11-18 runs (method.md J: both through `fsd-review-run.sh` with D401's hook fix, no retries, 29 and 29 of 30, $1.91), marked by the owner 2026-11-19 ("Mark it done") rather than paid again. **Matches back from the checklist (D405, built 2026-11-18, committed `6e0dd33`):** a covered item with a checked quote is a match for the PM; Kavita re-merged free: 51 matches, 26 entries; Claude's blind test rulings (23 confirmed, 3 no) committed in the clone (`1d58caa`); rulings group 366 left-out findings into 71 entries | D341, D321–D324, D337 | r5 |
+ | **Playwright bugs through the fix loop (D425), decided 2026-11-19; built 2026-11-20 with fakes, not committed (D427); Sonarr's `fix.localFiles` now lists the `.stangent-app/` scripts and the Playwright setup (`e2e/` minus `e2e/stangent/`, 2026-11-20; a free `fix start SONB-4` put them in the worktree, then removed); SONB-4's first paid run passed checks 1–4 and stopped at check 5; check 5 is now screen-level for Playwright proofs (D428, built 2026-11-20); all five (SONB-3, 4, 5, 7, 8) `fixed`, every check passed, one fixer round each (fix runs $0.10, $0.16, $0.08, $0.14, $0.09; branches `stangent/fix-SONB-*` in the clone, not pushed, diffs not reviewed; check 4 found 0 specs near each change, so only the proof's spec ran); SONB-3's earlier attempt kept as patches in the session notes):** check 4's "nothing else broke" for a Playwright-proven bug runs the proof's spec file plus every Playwright spec whose screen the graph says reaches a changed point, the app started by the repo's scripts; a failing spec runs once more and fails only twice; no set found stays "not checked" (fails, D352). Unblocks Sonarr's 5 Playwright bugs | D425, D352, D356 | 4 |
+-| **Features through the loop, test-first (D426), decided 2026-11-19/20; items (1)–(4) built 2026-11-20 with fakes, not committed (D427: `stangent feature tests|tests-check|show|approve|slices|fsd|fsd-check`, `fix start --feature`, `feature-run.sh`, `/stangent:feature`); left: the measurement (5), planned and priced in `benchmark/features/plan.md`; **after D451–D456's fixes, 5 of 10 right (D457); with D458–D468, 7 of 10 across runs (D469: S2, S3 right), bar 1 (6) passed on the combined count; left: one full run of all ten on this build (~$6–7, asked first);** **D471 (a broad ticket gets its answers from Jira: the writer's questions posted as a comment, the replies read back on pull; in the benchmark a simulated answerer who knows the commit, counted apart as biased) built 2026-11-25 free with fakes, not committed (D472); measured 2026-11-25 (D473, $2.49): only S2's writer asked; the Jira path ran end to end, then S2 was lost at the writer's checks; K1 right, S7 green on wrong tests (didn't ask), S3 lost at the writer's checks; no result changed;** **D474 (a ticket with no criteria and under 15 words must ask) built 2026-11-25 free with fakes; measured 2026-11-26 (D475, $1.01): S7 and S8 both asked and were answered through Jira, neither reached the fixer (S7 lost at the approver's rewrite, S8 on the cap); rerun 2026-11-26 (D476, $1.24): S8 right (biased), S7 lost again; the approver's change round lost features (S2, S7 twice) on "still works" asks (D476); D477 (such an ask becomes a guard, a test that passes today and must keep passing) built and committed 2026-11-26 (`6a31037`); measured on S7 (D478, $1.07): the change round held with 2 guards, S7 green on tests the key doesn't match (D449 (5));** **measured 2026-11-24 (D450, $3.96): both bars failed, 3 of 10 right by the hidden key; the losses are in the test writer (4 refused or `cannot`, 3 weaker than the developers' tests); by bar 2 one slice becomes the default, not built, owner first;** its free harness built 2026-11-20 with fakes, not committed (D449: `benchmark/features/setup.sh`, `approver.sh`, `run.sh`, `score.py`), the pre-checks run (10 kept); next: the owner's OK to commit the sealed keys, then the paid run (about $6–7, `--max-cost 15`), asked first:** a test writer turns the ticket's acceptance criteria into tests at the lowest level that shows each (integration by default; unit for rules; Playwright for the screen), code checks each fails on today's code for the right reason, a developer approves them in their session, then they're frozen; code groups them into slices run in order on one branch (parallel only on disjoint files), checks 1–5 per slice; the FSD change drafted from the approved tests on the same branch, approved by the PM in the PR (`CODEOWNERS` on `specs/fsd/`), the truth-map entry pending until merged. **Order:** after D425; then the test writer and slices; then the measurement: about 10 real past Sonarr and Kavita features, code just before each, issue text as the ticket, the developers' tests hidden as the key (their tests must pass on Stangent's code), slices against one agent, about $10–25, asked first | D426, D350, D343, D320 | 4 |
++| **Features through the loop, test-first (D426), decided 2026-11-19/20; items (1)–(4) built 2026-11-20 with fakes, not committed (D427: `stangent feature tests|tests-check|show|approve|slices|fsd|fsd-check`, `fix start --feature`, `feature-run.sh`, `/stangent:feature`); left: the measurement (5), planned and priced in `benchmark/features/plan.md`; **after D451–D456's fixes, 5 of 10 right (D457); with D458–D468, 7 of 10 across runs (D469: S2, S3 right), bar 1 (6) passed on the combined count; left: one full run of all ten on this build (~$6–7, asked first);** **D471 (a broad ticket gets its answers from Jira: the writer's questions posted as a comment, the replies read back on pull; in the benchmark a simulated answerer who knows the commit, counted apart as biased) built 2026-11-25 free with fakes, not committed (D472); measured 2026-11-25 (D473, $2.49): only S2's writer asked; the Jira path ran end to end, then S2 was lost at the writer's checks; K1 right, S7 green on wrong tests (didn't ask), S3 lost at the writer's checks; no result changed;** **D474 (a ticket with no criteria and under 15 words must ask) built 2026-11-25 free with fakes; measured 2026-11-26 (D475, $1.01): S7 and S8 both asked and were answered through Jira, neither reached the fixer (S7 lost at the approver's rewrite, S8 on the cap); rerun 2026-11-26 (D476, $1.24): S8 right (biased), S7 lost again; the approver's change round lost features (S2, S7 twice) on "still works" asks (D476); D477 (such an ask becomes a guard, a test that passes today and must keep passing) built and committed 2026-11-26 (`6a31037`); measured on S7 (D478, $1.07): the change round held with 2 guards, S7 green on tests the key doesn't match (D449 (5)); D479 (code names free, a user's words exact or asked; the benchmark adapts a key's names, apart) and D480–D481 (a test passing today set aside on the last attempt; "how this code is tested here" in the writer's input; the formatter puts the fix's own whitespace right; a guard may answer a place) built 2026-11-26 free with fakes, not committed; measured (D481, D482, $4.27): S7 right with names adapted (biased), S5 green with 218 of 221 key tests, S10 lost at the fixer;** **measured 2026-11-24 (D450, $3.96): both bars failed, 3 of 10 right by the hidden key; the losses are in the test writer (4 refused or `cannot`, 3 weaker than the developers' tests); by bar 2 one slice becomes the default, not built, owner first;** its free harness built 2026-11-20 with fakes, not committed (D449: `benchmark/features/setup.sh`, `approver.sh`, `run.sh`, `score.py`), the pre-checks run (10 kept); next: the owner's OK to commit the sealed keys, then the paid run (about $6–7, `--max-cost 15`), asked first:** a test writer turns the ticket's acceptance criteria into tests at the lowest level that shows each (integration by default; unit for rules; Playwright for the screen), code checks each fails on today's code for the right reason, a developer approves them in their session, then they're frozen; code groups them into slices run in order on one branch (parallel only on disjoint files), checks 1–5 per slice; the FSD change drafted from the approved tests on the same branch, approved by the PM in the PR (`CODEOWNERS` on `specs/fsd/`), the truth-map entry pending until merged. **Order:** after D425; then the test writer and slices; then the measurement: about 10 real past Sonarr and Kavita features, code just before each, issue text as the ticket, the developers' tests hidden as the key (their tests must pass on Stangent's code), slices against one agent, about $10–25, asked first | D426, D350, D343, D320 | 4 |
+ | **Where a value goes (D458), layers 1–3 built 2026-11-25 free with fakes, not committed (D459):** `stangent graph value`, the bundle's "Where the value goes", the test writer's `places` answers checked by code, the reach check at `feature slices`, the fixer given the list by default. **Measured 2026-11-25 (D460, $0.53): both failed: the second place was on every list and neither agent acted on it (S3's writer waved off `HttpUri.ctor`; the 3 bugs, 1 of 3 clean as before).** **Then D461 (owner: "Build second look"), built 2026-11-25 free with fakes, not committed:** after green the fixer's second look at every untouched place, each answer checked by code (`fix look`, `second-look-output` v1; `agent-run` v1/v2 gain the `second-look` check, the `look` step and `looks`, in place). **Measured 2026-11-25 (D462, $1.32): bar failed, 1 of 3 as before; the look fixed SONB-15's second place and lost it to a citation error; S3 stopped at the reach check.** **D463 built and measured 2026-11-25 (D464, $1.03): bar failed, but the look fixed the second place on 2 of 3 bugs, both lost to the look's input lacking the ticket text (my bug).** **D465 (the look gets the ticket) measured 2026-11-25 (D466, $0.94): bar passed, 2 of 3 clean (was 1 of 3).** **The nine already-clean D345 bugs measured 2026-11-25 (D467, $1.61): nothing worse, 9 of 9 clean; 11 of 12 in all (was 10).** **Left:** (a) features: S3 with a developer at approval (the benchmark's stand-in can't steer the writer's design); (b) **only on a measured need (D343):** real value tracking (which argument carries the value) in the C#, TypeScript and Python extractors, as a `code-graph` version; layers 1–3 stay, only the list sharpens | D458, D459, D343 | 4 |
+ | **Project skills (D424), decided 2026-11-19; steps 1–2 and D429 built 2026-11-20 (D430–D432), not committed, fresh check pending:** step 1 ran free (Claude Code's init event; agents get the repo's committed `CLAUDE.md`, `AGENTS.md`, `DESIGN.md` and skills in their input, D430); the repo's linters are the fix loop's `style` check (D431); `stangent design scan|init|page --screens`, `stangent skills check|packs|add ui-design`, `/stangent:skills` (D432, `docs/design.md`). stack packs picked and built (D433: Microsoft `dotnet-webapi`, Vercel `react-best-practices`, Angular `angular-developer`; no Flask pack meets the bar). **(3) The D320 gate ran 2026-11-21 and failed (D434, D435):** Sonarr's 12 D345 bugs, with Sonarr's full set against none, 9 clean of 12 on both sides, B 121% of A's tokens ($1.70); no fix read a skill (no pack fits a backend bug). **D434's fail branch built 2026-11-22 (D437):** pinned packs (a skill folder with `PINNED.md` anywhere in it, so `ui-design` too) stay out of Stangent's agents' input, named in the fix report and under `skills check`'s `leftOutOfAgents`; `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` and hand-written skills keep going in. Harness: `benchmark/tickets/skills_test.sh` (two bases per bug in `~/stangent-bench/sonarr-skills/`, a `--shared` clone). **Frontend gate ran 2026-11-22 and failed (D440, D441):** D434's set on Sonarr's 5 browser-proven bugs, 2 clean of 5 on both sides, B 142% of A's tokens ($1.33); no fixer opened a pack, even on React screen bugs; D437 stands. Harness `skills_test.sh --test skills-fe` (`~/stangent-bench/sonarr-skills-fe/`). **Phase 6 (D438):** the PR review checks code anyone wrote against the committed skills, packs included. **Left:** (4) learned-from-code skills, with a gate of their own (this one can't measure skills that fit). **Skills enforced in the fix loop (D442, D443, 2026-11-24):** a standards check after green (a violation goes back to the fixer with the rule and line), the same check serving D438's PR review in Phase 6; findings quote a confirmed rule and a changed line, checked by code; linter-expressible rules become lint rules (D431). Gate (D443): D439's learn step on Sonarr, the check blind on the 17 saved green fixes and planted breaks, pass at ≥ 80% caught and ≤ 10% false, bar committed before the run, about $3–4. **Built free 2026-11-24, not run:** `stangent skills review|review-check`, `stangent-skill-reviewer`, `skills-review-run.sh` (contract `skill-reviewer-output` v1, `docs/design.md`); the harness `benchmark/standards/standards_test.py` (plant, items, review, judge, score; dry run with a fake claude passes every phase). **Ran 2026-11-24 (D444, D445), passed, $2.38:** run 1 vacuous (bug fixes outside the rules); run 2 on 15 real Sonarr commits in the rules' folders: 12 of 12 plants caught, 1 real break caught (a migration number the developers fixed themselves three weeks later), 0 false alarms. **The check in the fix loop (D442 (1)) built free 2026-11-24 (D446), tested with fakes, not committed, fresh check pending:** after every code check passes, `standards` runs the reviewer on the fixer's change in its worktree (`stangent fix standards`, `fix-run.sh`), a kept finding goes back to the fixer; no rule files skips it; per slice for features (`docs/fix.md`). **Next:** the paid measurement on D426 features, asked first. Decided: skills for the target project's framework, stack and practices, for Stangent's own agents first (the fixer now, the test writer in Phase 5), which today load none (`--setting-sources ""`). Sources: reputable online packs (allow-listed, pinned, flagged by code), the repo's own (`.claude/skills/`, `CLAUDE.md`, `AGENTS.md`; `.editorconfig` and analyzers become fix-loop checks), and learned from the code (rules citing real `file:line`); every one confirmed by a developer in their Claude Code session during setup, clashes shown side by side, written as `.claude/skills/<topic>/SKILL.md`. **Order:** (1) cents smoke test: do skills load with `--disable-slash-commands`? (2) the repo's own files and checks, online packs for ASP.NET Core, React, Angular, Flask, the confirm walk; (3) the D320 gate on the D345 harness (Sonarr's 12 bugs, with skills against without, clean or symptom-patch, bar frozen first); (4) only then learned-from-code skills (paid, about $0.50–2 a repo). **Packs in tandem (D424 (5)):** the frontend design pack first, one skill, `.claude/skills/ui-design/` (D429 (6), D430 (3)): a conductor `SKILL.md`, the three packs unchanged in `before/` (design system), `during/` (`frontend-design`), `after/` (`impeccable`), one `DESIGN.md` they all follow; for the developer's session now, Stangent's agents once one builds UI; its measurement not decided. **The design system (D429, 2026-11-20):** the target project's, pulled from its CSS and theme files by code and confirmed by a developer; `DESIGN.md` and a tokens file in git, code checks the app's CSS against the tokens; tokens read from the app's own variables or theme files (only an app with none gets `design/tokens.json`); inconsistent values grouped with counts, the most-used proposed, the rest legacy, the check failing only new uses; an HTML page generated, never committed: tokens always, each screen screenshotted light and dark when `tickets.app` can start the app; free; built with D424 step 2, before D426 (5)'s feature measurement (owner: "okok"). **Step 4, learned-from-code skills (D439, 2026-11-22): first form built, committed `097d7b0`, its gate replaced by D443:** `skills learn` lists main folders and graph families at HEAD, `stangent-skill-learner` writes ≤ 8 area skills of ≤ 5 rules each citing 2+ lines, `skills learn-check` keeps only rules whose every cited line matches, written unpinned and uncommitted (`plugin/scripts/skills-learn-run.sh`, `docs/design.md`); harness `skills_test.sh --set learned` (learn phase at SONB-27's parent `4bdb040`, no fix in its history) | D424, D320, D345, D439 | 4 |
+ | **Layer 7, the cuts (D342, owner "Yes, that cut", 2026-11-15):** the old link route behind `/stangent:fsd-link` (candidate finder, link judge, agree checker, disprover and its switches, requirement steps and the ticket matcher, claims and claim links, workflow files, test journeys) and P8's `spec-ask`, `judge-finer-verdicts`, `group-sections`, `security-flag` removed with their commands, agents, schemas, script modes, tests and docs; `trace.yaml` and the reference pages stay frozen for tickets. **Built 2026-11-15, committed `73781de`:** build 0 warnings, 1861 of 1861 tests; fresh check (D158) found no runtime break, its stale messages, configs and coverage gaps fixed. Next: a ticket run without the old pages and links, then cut those too | D342, D156 P8, D258 | r5 |
+diff --git a/schemas/acceptance-tests.v1.json b/schemas/acceptance-tests.v1.json
+index a5f7cc6..1caa554 100644
+--- a/schemas/acceptance-tests.v1.json
++++ b/schemas/acceptance-tests.v1.json
+@@ -95,6 +95,7 @@
+           "how": { "type": "string" },
+           "leaves": { "type": "array", "items": { "type": "string" } },
+           "test": { "description": "The n of the test that shows the change here.", "type": "integer", "minimum": 1 },
++          "guard": { "description": "D481: the n of the guard that shows this place keeps working (it doesn't change).", "type": "integer", "minimum": 1 },
+           "notNeeded": { "description": "Why this place doesn't matter to the ticket, in the writer's words.", "type": "string" }
+         }
+       }
+@@ -172,6 +173,18 @@
+         }
+       }
+     },
++    "setAside": {
++      "description": "D480 (1): tests the writer listed on its last attempt that pass on today's code, so show nothing missing: kept out of the tests, listed for the developer. Their code stays in its file.",
++      "type": "array",
++      "items": {
++        "type": "object",
++        "required": ["criterion", "testFile", "testName", "why"],
++        "additionalProperties": false,
++        "properties": {
++          "criterion": { "type": "string" }, "testFile": { "type": "string" }, "testName": { "type": "string" }, "why": { "type": "string" }
++        }
++      }
++    },
+     "guards": {
+       "description": "D477: tests of behaviour the ticket or the developer asks to keep working. Each passed every run on today's code; numbered after the tests; frozen with them, and every slice's check runs them.",
+       "type": "array",
+diff --git a/schemas/test-writer-output.v1.json b/schemas/test-writer-output.v1.json
+index aacf410..6757c41 100644
+--- a/schemas/test-writer-output.v1.json
++++ b/schemas/test-writer-output.v1.json
+@@ -69,7 +69,7 @@
+         "type": "object", "required": ["place"], "additionalProperties": false,
+         "properties": {
+           "place": { "description": "The place's id, as the input lists it.", "type": "string", "pattern": "^V[0-9]+$" },
+-          "test": { "description": "The testName of one of your tests that shows the change at this place.", "type": "string", "minLength": 1 },
++          "test": { "description": "The testName of one of your tests that shows the change at this place, or of the guard that shows this place keeps working (D481).", "type": "string", "minLength": 1 },
+           "notNeeded": { "description": "Instead of a test: one line on why this place doesn't matter to this ticket, e.g. \"only checks the host isn't empty, which IPv6 doesn't change\".", "type": "string", "minLength": 10, "maxLength": 300 }
+         }
+       }
+diff --git a/src/Stangent.Tickets/Feature/AcceptanceTests.cs b/src/Stangent.Tickets/Feature/AcceptanceTests.cs
+index 78bbdf5..097076f 100644
+--- a/src/Stangent.Tickets/Feature/AcceptanceTests.cs
++++ b/src/Stangent.Tickets/Feature/AcceptanceTests.cs
+@@ -142,6 +142,7 @@ public static partial class AcceptanceTests
+         sb.Append($"# The feature ticket: {pulled["key"]}\n\n");
+         foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+         sb.Append("# Where the work starts, the FSD sections and the rulings (the bundle)\n\n").Append(TicketBundle.Markdown(bundle, forProof: true)).Append('\n');
++        if (TestedHere.Markdown(repo, bundle, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable) is { } tested) sb.Append(tested);
+         var report = paths.Relative(Path.Combine(AiStep.Work(paths, Step), "your-run"));
+         var mtp = File_UsesMtp(repo.Root);
+         sb.Append("# Test levels and targets\n\nWrite each test in one of these, in the folder given, as a file matching its patterns.\n\n");
+@@ -256,6 +257,7 @@ public static partial class AcceptanceTests
+ 
+         var runs = new List<List<JsonObject>>();
+         var found = new List<(JsonObject? Assertion, string? Shows)>();   // D451: from each test's runs
++        var setAside = new JsonArray();   // D480 (1)
+         var baseline = new JsonObject();
+         if (errors.Count == 0)
+         {
+@@ -287,6 +289,9 @@ public static partial class AcceptanceTests
+                 found.Add((assertion, shows));
+             }
+             for (var g = 0; g < guards.Count; g++) errors.AddRange(GuardPasses(guards[g], runs[tests.Count + g], g));
++            // D480 (1): on the last attempt, a test whose only problem is passing today is set aside and listed, not fatal.
++            if ((bool?)state["retryUsed"] == true)
++                (tests, runs, found, setAside) = SetAside(tests, runs, found, errors, output!, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable);
+             // D463 (2): a unit test named for a value-path place must reach it in the graph rebuilt with the tests, as
+             // `feature slices` checks it (D458 (3)), but here, where the writer's retry can still fix it.
+             if (errors.Count == 0 && graphWithTests is not null)
+@@ -327,8 +332,9 @@ public static partial class AcceptanceTests
+                 ["runs"] = new JsonArray([.. runs[tests.Count + g].Select(x => (JsonNode)BugProof.Stored(x))]),
+                 ["hash"] = BugProof.TestHash(repo.Root, TestTarget.Normalize((string)t["testFile"]!)),
+             })]);
+-        if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests) is { Count: > 0 } answered) record["places"] = answered;
++        if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests, guards) is { Count: > 0 } answered) record["places"] = answered;
+         if (state["answeredIn"] is JsonObject answeredIn) record["answeredIn"] = answeredIn.DeepClone();
++        if (setAside.Count > 0) record["setAside"] = setAside;
+         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>().Where(t => t["oneCase"] is null)) t.Remove("oneCase");
+         Save(repo, paths, record, "written", StateActor.Code("stangent feature check"), "the tests passed code's checks");
+         AiStep.Finish(paths, Step, state, "done", "tests checked");
+@@ -433,9 +439,12 @@ public static partial class AcceptanceTests
+             if (test is null == why is null)
+                 errors.Add($"{at}: give either `test` (the test of yours that shows it) or `notNeeded` (one line on why it doesn't matter), not {(test is null ? "neither" : "both")}");
+             else if (test is not null && tests.Count(t => (string)t["testName"]! == test) is var n and not 1)
++            {
++                // D481: a place that doesn't change may be answered by the guard that shows it keeps working.
++                if (n == 0 && guards.Count(t => (string)t["testName"]! == test) == 1) continue;
+                 errors.Add(n > 0 ? $"{at}: `{test}` names {n} of your tests (in different files); give each its own name"
+-                    : guards.Any(t => (string)t["testName"]! == test) ? $"{at}: `{test}` is a guard, which shows what keeps working; a place is answered by an acceptance test that shows the change there, or `notNeeded` (D477)"
+                     : $"{at}: `{test}` isn't one of the tests you list");
++            }
+             else if (why is not null && why.Contains('\n'))
+                 errors.Add($"{at}: `notNeeded` is one line");
+             else if (why is not null && why.Length < 10)
+@@ -447,8 +456,9 @@ public static partial class AcceptanceTests
+     }
+ 
+     /// <summary>The record's <c>places</c> (D458 (3)): each place with its answer, the test by its number.</summary>
+-    static JsonArray Answered(JsonArray? places, JsonArray? answers, List<JsonObject> tests)
++    static JsonArray Answered(JsonArray? places, JsonArray? answers, List<JsonObject> tests, List<JsonObject>? guards = null)
+     {
++        guards ??= [];
+         var byId = (answers?.OfType<JsonObject>() ?? []).GroupBy(a => (string)a["place"]!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+         var result = new JsonArray();
+         foreach (var p in places?.OfType<JsonObject>() ?? [])
+@@ -456,7 +466,10 @@ public static partial class AcceptanceTests
+             var o = (JsonObject)p.DeepClone();
+             if (byId.TryGetValue((string)p["id"]!, out var a))
+             {
+-                if ((string?)a["test"] is { } name) o["test"] = tests.FindIndex(t => (string)t["testName"]! == name) + 1;
++                var name = (string?)a["test"];
++                if (name is not null && tests.FindIndex(t => (string)t["testName"]! == name) is var i and >= 0) o["test"] = i + 1;
++                // D481: the guard showing this place keeps working, by its number (after the tests').
++                else if (name is not null && guards.FindIndex(t => (string)t["testName"]! == name) is var g and >= 0) o["guard"] = tests.Count + g + 1;
+                 else o["notNeeded"] = ((string?)a["notNeeded"])?.Trim();
+             }
+             result.Add(o);
+@@ -490,6 +503,7 @@ public static partial class AcceptanceTests
+         var words = new Dictionary<string, string>(StringComparer.Ordinal);
+         foreach (var p in (record["places"] as JsonArray ?? []).OfType<JsonObject>())
+             words[(string)p["id"]!] = (int?)p["test"] is { } n && tests.TryGetValue(n, out var t) ? $"test {n} `{t["testName"]}`"
++                : (int?)p["guard"] is { } g && Guards(record).FirstOrDefault(x => (int)x["n"]! == g) is { } gt ? $"keeps working, shown by guard {g} `{gt["testName"]}`"
+                 : (string?)p["notNeeded"] is { } why ? $"not needed: {why}" : "_not answered_";
+         return words;
+     }
+@@ -541,6 +555,44 @@ public static partial class AcceptanceTests
+         return a.Length > 0 && b.Length > 0 && (a.Contains(b, StringComparison.Ordinal) || b.Contains(a, StringComparison.Ordinal));
+     }
+ 
++    /// <summary>
++    /// D480 (1): the writer's last attempt. Each test whose one problem is <see cref="PassesToday"/> is taken out of the
++    /// tests (its problem with it) and listed with why, unless it answers a place of the value path or would leave a
++    /// criterion the ticket lists with no test, or no test at all: then its problem stays, as before. The test's code stays
++    /// in its file: it passes today, so a later full run that sees it fail shows the change broke it.
++    /// </summary>
++    static (List<JsonObject>, List<List<JsonObject>>, List<(JsonObject?, string?)>, JsonArray) SetAside(List<JsonObject> tests, List<List<JsonObject>> runs,
++        List<(JsonObject? Assertion, string? Shows)> found, List<string> errors, JsonObject output, string ticket)
++    {
++        var aside = new JsonArray();
++        var named = (output["places"] as JsonArray ?? []).OfType<JsonObject>().Select(p => (string?)p["test"]).OfType<string>().ToHashSet(StringComparer.Ordinal);
++        string Problem(int i) => $"tests[{i}] `{tests[i]["testName"]}`: {PassesToday}";
++        var drop = Enumerable.Range(0, tests.Count)
++            .Where(i => errors.Count(e => e.StartsWith($"tests[{i}] `", StringComparison.Ordinal)) == 1 && errors.Contains(Problem(i)) && !named.Contains((string)tests[i]["testName"]!))
++            .ToHashSet();
++        if (drop.Count == 0 || drop.Count == tests.Count) return (tests, runs, found, aside);
++        var kept = Enumerable.Range(0, tests.Count).Where(i => !drop.Contains(i)).ToList();
++        if (ListedCriteria(ticket).Any(c => tests.Where((t, i) => Same(c, (string)t["criterion"]!)).Any() && !kept.Any(i => Same(c, (string)tests[i]["criterion"]!))))
++            return (tests, runs, found, aside);
++        foreach (var i in drop.Order())
++        {
++            errors.Remove(Problem(i));
++            aside.Add(new JsonObject
++            {
++                ["criterion"] = (string)tests[i]["criterion"]!, ["testFile"] = TestTarget.Normalize((string)tests[i]["testFile"]!), ["testName"] = (string)tests[i]["testName"]!,
++                ["why"] = "it passes on today's code, so it shows nothing missing",
++            });
++        }
++        // Errors name tests by index: renumber what's left to the kept tests' new places.
++        var at = kept.Select((old, now) => (old, now)).ToDictionary(x => x.old, x => x.now);
++        for (var e = 0; e < errors.Count; e++)
++            errors[e] = System.Text.RegularExpressions.Regex.Replace(errors[e], @"^tests\[(\d+)\]", m => at.TryGetValue(int.Parse(m.Groups[1].Value), out var n) ? $"tests[{n}]" : m.Value);
++        return ([.. kept.Select(i => tests[i])], [.. kept.Select(i => runs[i]).Concat(runs.Skip(tests.Count))], [.. kept.Select(i => found[i])], aside);
++    }
++
++    /// <summary>A test that passes on today's code: drop it, or it's a guard (D477); on the last attempt it's set aside (D480).</summary>
++    const string PassesToday = "it passes on today's code, so it doesn't show anything missing: drop it, or, if it shows something that must keep working, list it under `guards` instead (D477)";
++
+     /// <summary>
+     /// A test on today's code must fail on an assertion in its own file, on the same line every run (D426 (1)). Code then
+     /// takes that line and the words of the failure from the runs (D451: the agent no longer copies them), and checks the
+@@ -553,7 +605,7 @@ public static partial class AcceptanceTests
+         if (runs.Count == 0) return No("it didn't run");
+         if (runs.Any(r => (string)r["result"]! == "compile-error"))
+             return No($"it doesn't compile on today's code: {(string?)runs[0]["message"]}. Write it against what exists today (an endpoint by its URL, a screen by its address, an existing class), so it fails on the missing behaviour (D426 (1))");
+-        if (runs.Any(r => (string)r["result"]! == "passed")) return No("it passes on today's code, so it doesn't show anything missing");
++        if (runs.Any(r => (string)r["result"]! == "passed")) return No(PassesToday);
+         var testFile = TestTarget.Normalize((string)t["testFile"]!);
+         var off = runs.FirstOrDefault(r => (string)r["result"]! != "failed-on-assertion");
+         if (off is not null) return No($"it didn't fail on an assertion in `{testFile}` ({off["result"]}): {(string?)off["message"]}");
+@@ -684,6 +736,12 @@ public static partial class AcceptanceTests
+             if ((string?)t["oneCase"] is { Length: > 0 } one) sb.Append($"- **The only test of this criterion, because:** {one}\n");
+             sb.Append('\n');
+         }
++        if (record["setAside"] is JsonArray { Count: > 0 } aside)
++        {
++            sb.Append("## Set aside (D480)\n\nThe test writer listed these too, but they pass on today's code, so they show nothing missing. Their code is still in the file. If one shows what the ticket asks, ask for it to be written again so it fails today.\n\n");
++            foreach (var t in aside.OfType<JsonObject>()) sb.Append($"- `{t["testName"]}` in `{t["testFile"]}`, for \"{t["criterion"]}\": {t["why"]}\n");
++            sb.Append('\n');
++        }
+         if (Guards(record).Any())
+         {
+             sb.Append("## Guards: what must keep working (D477)\n\nThese pass on today's code and must keep passing while the feature is built; they show nothing new.\n\n");
+diff --git a/src/Stangent.Tickets/Fix/FixLoop.cs b/src/Stangent.Tickets/Fix/FixLoop.cs
+index d4293d0..6ae5452 100644
+--- a/src/Stangent.Tickets/Fix/FixLoop.cs
++++ b/src/Stangent.Tickets/Fix/FixLoop.cs
+@@ -312,6 +312,8 @@ public static partial class FixLoop
+         if (Skills.ProjectInstructions.Markdown(Skills.ProjectInstructions.Find(wtRoot), "your current folder") is { } own) sb.Append(own);
+ 
+         var targets = Targets(paths, state);
++        // D483: the existing tests nearest the change, to run before handing in (a broken one costs the retry otherwise).
++        if (NearbyTests(repo, key, pulled, state, targets) is { } nearby) sb.Append(nearby);
+         sb.Append("# Where you work\n\nYour current folder is the worktree: edit the repo's source there and nowhere else.\n\n");
+         sb.Append("| what | command |\n|---|---|\n");
+         foreach (var build in targets.Select(t => t.BuildCommand).OfType<string>().Distinct(StringComparer.Ordinal)) sb.Append($"| build | `{build}` |\n");
+@@ -367,6 +369,46 @@ public static partial class FixLoop
+             .Select(TestTarget.FromJson)];
+     }
+ 
++    /// <summary>
++    /// D483: the existing test fixtures nearest the ticket's starting points (the graph, as the test writer's "How this code
++    /// is tested here", D480), the frozen tests left out, grouped by fixture, with a command per target the fixer may run.
++    /// Null when there are none in a target it runs.
++    /// </summary>
++    internal static string? NearbyTests(StangentRepo repo, string key, JsonObject pulled, JsonObject state, List<TestTarget> targets,
++        List<(string File, string Name)>? found = null)
++    {
++        if (found is null)
++        {
++            JsonObject bundle;
++            try { bundle = TicketBundle.LoadOrFail(repo.Root, key); }
++            catch (StangentException) { return null; }
++            found = Stangent.Tickets.Feature.TestedHere.NearestTests(repo, bundle, TicketText.From(pulled).Quotable);
++        }
++        var frozen = ProofTests(state).Select(t => t.File).ToHashSet(StringComparer.Ordinal);
++        var mtp = File.Exists(Path.Combine(repo.Root, "global.json")) && File.ReadAllText(Path.Combine(repo.Root, "global.json")).Contains("Microsoft.Testing.Platform", StringComparison.Ordinal);
++        var lines = new List<string>();
++        foreach (var t in targets)
++        {
++            var fixtures = found.Where(f => !frozen.Contains(f.File) && t.Allows(f.File))
++                .Select(f => (f.File, Fixture: f.Name.Split('.')[0])).DistinctBy(f => f.Fixture).Take(12).ToList();
++            if (fixtures.Count == 0) continue;
++            var command = t.Runner switch
++            {
++                "dotnet" when mtp => $"dotnet test --project {Quote(t.Project!)} " + string.Join(" ", fixtures.Select(f => $"--filter-class \"*.{f.Fixture}\"")),
++                "dotnet" => $"dotnet test {Quote(t.Project!)} --filter \"" + string.Join("|", fixtures.Select(f => $"FullyQualifiedName~.{f.Fixture}.")) + "\"",
++                "vitest" => $"cd {t.Dir} && npx vitest run " + string.Join(" ", fixtures.Select(f => Quote(Path.GetRelativePath(t.Dir, f.File).Replace('\\', '/')))),
++                "jest" => $"cd {t.Dir} && npx jest " + string.Join(" ", fixtures.Select(f => Quote(Path.GetRelativePath(t.Dir, f.File).Replace('\\', '/')))),
++                _ => null,
++            };
++            if (command is null) continue;
++            lines.Add($"- `{t.Id}`: {string.Join(", ", fixtures.Select(f => $"`{f.Fixture}`"))}\n\n  ```bash\n  {command}\n  ```");
++        }
++        if (lines.Count == 0) return null;
++        return "# Existing tests near your change (D483)\n\nThe repo's own tests nearest the code you're changing, from the code graph. **Run them before you hand in, "
++            + "and keep them passing**: code's check then runs every test in the target, and a test your change breaks costs your one retry.\n\n"
++            + string.Join("\n", lines) + "\n\n";
++    }
++
+     static IEnumerable<string> TestCommands(TestTarget? t)
+     {
+         if (t is null) yield break;
+diff --git a/src/Stangent.Tickets/Fix/StyleCheck.cs b/src/Stangent.Tickets/Fix/StyleCheck.cs
+index 0b39166..6fb2a52 100644
+--- a/src/Stangent.Tickets/Fix/StyleCheck.cs
++++ b/src/Stangent.Tickets/Fix/StyleCheck.cs
+@@ -87,6 +87,19 @@ public static class StyleCheck
+                 if (a.Error is not null) { notRun.Add($"dotnet format whitespace for {file}: {a.Error}"); continue; }
+                 var b = before is null ? new Linted([], null) : await DotnetWhitespace(worktree, file, before, Path.Combine(work, $"{++n}"), runner, ct);
+                 if (b.Error is not null) { notRun.Add($"dotnet format whitespace for {file} at the base: {b.Error}"); continue; }
++                // D481: the fix's own whitespace, in a file the base had clean, is put right by the repo's formatter, not a
++                // fixer round: with nothing to fix at the base, the formatter can change only the fix's lines.
++                if (a.Findings.Count > 0 && b.Findings.Count == 0
++                    && await DotnetWhitespaceFix(worktree, file, after, Path.Combine(work, $"{++n}"), runner, ct) is { } fixedText)
++                {
++                    var again = await DotnetWhitespace(worktree, file, fixedText, Path.Combine(work, $"{++n}"), runner, ct);
++                    if (again.Error is null && again.Findings.Count == 0)
++                    {
++                        File.WriteAllText(Path.Combine(worktree, file), fixedText);
++                        lines.Add($"formatted by code (D481): {file}, {a.Findings.Count} whitespace problem(s) the fix added, put right by `dotnet format whitespace`");
++                        a = again;
++                    }
++                }
+                 ran++;
+                 Compare(file, "dotnet-format", a.Findings, b.Findings, lines, added);
+             }
+@@ -167,7 +180,17 @@ public static class StyleCheck
+ 
+     /// <summary>The file alone in a scratch folder with the worktree's <c>.editorconfig</c> files along its path, so the run
+     /// sees only it and its base text gets the same rules.</summary>
+-    static async Task<Linted> DotnetWhitespace(string worktree, string file, string text, string dir, ICommandRunner runner, CancellationToken ct)
++    /// <summary>D481: <c>dotnet format whitespace</c> run to fix, on the same kind of mirror; the fixed text, or null.</summary>
++    static async Task<string?> DotnetWhitespaceFix(string worktree, string file, string text, string dir, ICommandRunner runner, CancellationToken ct)
++    {
++        var mirror = Mirror(worktree, file, text, dir);
++        var r = await runner.RunAsync($"dotnet format whitespace {Q(mirror)} --folder --include {Q(file)}", dir, Timeout, null, ct);
++        if (r.TimedOut || r.ExitCode != 0) return null;
++        var path = Path.Combine(mirror, file);
++        return File.Exists(path) ? File.ReadAllText(path) : null;
++    }
++
++    static string Mirror(string worktree, string file, string text, string dir)
+     {
+         var mirror = Path.Combine(dir, "src");
+         var target = Path.Combine(mirror, file);
+@@ -181,6 +204,12 @@ public static class StyleCheck
+             if (folder.Length == 0) break;
+             folder = Path.GetDirectoryName(folder) ?? "";
+         }
++        return mirror;
++    }
++
++    static async Task<Linted> DotnetWhitespace(string worktree, string file, string text, string dir, ICommandRunner runner, CancellationToken ct)
++    {
++        var mirror = Mirror(worktree, file, text, dir);
+         var reports = Path.Combine(dir, "report");
+         var r = await runner.RunAsync($"dotnet format whitespace {Q(mirror)} --folder --verify-no-changes --include {Q(file)} --report {Q(reports)}", dir, Timeout, null, ct);
+         if (r.TimedOut) return new([], "timed out");
+diff --git a/src/Stangent.Tickets/Instructions/fixer.md b/src/Stangent.Tickets/Instructions/fixer.md
+index 235df47..d5fe478 100644
+--- a/src/Stangent.Tickets/Instructions/fixer.md
++++ b/src/Stangent.Tickets/Instructions/fixer.md
+@@ -17,6 +17,9 @@ Your job: **change the code so the failing test passes**, without breaking other
+    `stangent.yaml`: permission rules refuse it, and a changed test fails the check.
+ 3. Build and run the failing test with the commands given; then run its whole test project. Hand in once the test
+    passes and nothing else you can run started failing, or once you know you can't fix it here.
++   When your input lists **existing tests near your change (D483)**, run that command too, after your last edit: a test
++   there that your change breaks is the commonest reason a fix is refused.
++
+ 4. Keep the change small: change only the files the fix needs. Every file you edit must be one your plan names, or one
+    the code graph says a planned file reaches (code checks this, and fails any other).
+ 
+diff --git a/src/Stangent.Tickets/Instructions/test-writer.md b/src/Stangent.Tickets/Instructions/test-writer.md
+index 63a8a8a..8fea77b 100644
+--- a/src/Stangent.Tickets/Instructions/test-writer.md
++++ b/src/Stangent.Tickets/Instructions/test-writer.md
+@@ -18,7 +18,10 @@ so that when the feature is built the test passes, and today it fails because th
+    - **browser** only for what only the screen shows (a button, a message, a layout), as a Playwright spec against the
+      running app.
+    Use only the levels and targets your input lists. With no integration level listed, use unit and browser tests.
+-3. **Test each criterion twice at least (D454):** the ticket's own example, and a close variation its words also cover:
++3. **Test each criterion twice at least (D454):** the ticket's own example, and a close variation its words also cover.
++   Take the variations from **"How this code is tested here"** when your input has it (D480): the forms this code's own
++   tests already use (a whole season and a single episode, brackets, the other OS's form). Cover the new rule across
++   them, not one shape twice:
+    the same rule on a neighbouring input (with and without brackets, a whole season and a single episode, an empty
+    list, the other operating system's form), written as a test of its own: never one test listed under two
+    criteria. Never a new requirement the ticket doesn't state. If one case truly is
+@@ -40,13 +43,20 @@ so that when the feature is built the test passes, and today it fails because th
+    checks the host isn't empty, which IPv6 doesn't change"). Code refuses a place left out.
+ 6. Run each test with the commands given. It must fail on an assertion in its own file (not a compile error, not a
+    crash), with a message that shows what the code does today: assert on what the code returns or does, never
+-   `Assert.Fail` with your own words. Then hand in.
++   `Assert.Fail` with your own words. **Build once more after your last edit, before you hand in**: some repos treat a
++   style warning as an error (an unused `using`), and a test that doesn't build is refused. Then hand in.
+ 7. **What must keep working is a guard, not an acceptance test (D477).** When the ticket or the developer asks that
+    something still works ("a relative path like `tv/shows` is still refused", "`/mnt/tv` is still accepted", "the
+    default mode is unchanged"), write that test under `guards`: it must **pass** on today's code, every run, and on this
+-   machine (not skipped or ignored here). A guard quotes no criterion, needs no second case, and answers no place.
++   machine (not skipped or ignored here). A guard quotes no criterion and needs no second case; it may answer a place
++   that doesn't change (name the guard under `places`' `test`, D481).
+    A test that fails today shows something missing: that's an acceptance test under `tests`. Guards come beside at
+    least one acceptance test, never instead.
++8. **Names are yours; a user's words are not (D479).** A new type, method or value the feature needs is your choice:
++   name it plainly, as the code around it would. Text a user sees (an error message, a label, a notification, business
++   wording) is different: when the ticket gives the words, assert them word for word; when the feature shows new text
++   and the ticket gives no words, ask for them (`questions`, with your proposed wording), unless the ticket says the
++   wording is up to you. Never assert words you made up for something a user reads.
+ 
+ **Your output (the schema).** One entry per test: the `criterion` copied **word for word** from the ticket (at least
+ 4 words or a whole line), its `level`, its `target` (an id from the input), `testFile`, `testName` (the full name;
+diff --git a/tests/Stangent.Core.Tests/FeatureBenchDriverTests.cs b/tests/Stangent.Core.Tests/FeatureBenchDriverTests.cs
+index 02723b9..a7edb92 100644
+--- a/tests/Stangent.Core.Tests/FeatureBenchDriverTests.cs
++++ b/tests/Stangent.Core.Tests/FeatureBenchDriverTests.cs
+@@ -580,6 +580,44 @@ public sealed class FeatureRunBenchDriverTests : FeatureBenchRig
+ /// <summary>benchmark/features/score.py: the key on each arm's branch, wrong tests, tokens and the frozen bars.</summary>
+ public sealed class FeatureScoreDriverTests : FeatureBenchRig
+ {
++    // D479: the name adapter may change names and calls only; code refuses a changed literal, test case or assertion.
++    [Fact]
++    public void D479_the_adapters_answer_may_rename_but_never_change_a_literal_a_test_case_or_an_assertion()
++    {
++        if (Skip) return;
++        var dir = Path.Combine(rig.Dir, "adapt");
++        rig.Put(Path.Combine(dir, "T/PathFixture.cs"), """
++            [TestCase(@"C:\TV", true)] // a "comment"
++            public void valid(string path, bool ok) { path.IsPathValid(PathValidationType.AnyOs).Should().Be(ok); Assert.That(1.5m > 0); }
++            """);
++        var py = Path.Combine(rig.Dir, "check.py");
++        rig.Put(py, $$"""
++            import importlib.util, json, sys
++            spec = importlib.util.spec_from_file_location("keyrun", "{{Path.Combine(features, "keyrun.py")}}")
++            k = importlib.util.module_from_spec(spec); spec.loader.exec_module(k)
++            src = open("{{Path.Combine(dir, "T/PathFixture.cs")}}").read()
++            def p(content, path="T/PathFixture.cs"):
++                return k.adapt_problems("{{dir}}", ["T/PathFixture.cs"], {"files": [{"path": path, "content": content}]})[0]
++            print(json.dumps({
++                "renamed": p(src.replace("IsPathValid(PathValidationType.AnyOs)", "IsValidPath(PathKind.Any)")),
++                "literal": p(src.replace("1.5m", "2.5m")),
++                "testCase": p(src.replace(", true)]", ", false)]")),
++                "assertion": p(src.replace(" Assert.That(1.5m > 0);", " var _ = 1.5m > 0;")),
++                "otherFile": p(src, "T/Other.cs"),
++                "comment": p(src.replace("a \"comment\"", "renamed")),
++            }))
++            """);
++        var result = rig.Run(rig.WriteScript("check.sh", $"exec /usr/bin/python3 -I '{py}'"));
++        Assert.True(result.Exit == 0, result.Err);
++        var r = JsonNode.Parse(result.Out)!;
++        Assert.Empty(r["renamed"]!.AsArray());
++        Assert.Empty(r["comment"]!.AsArray());                                          // comments aren't literals
++        Assert.Equal("PathFixture.cs: its literals changed", (string)r["literal"]![0]!);
++        Assert.Contains("PathFixture.cs: its test attributes changed", r["testCase"]!.AsArray().Select(x => (string)x!));
++        Assert.Equal("PathFixture.cs: its count of assertions changed", (string)r["assertion"]![0]!);
++        Assert.Equal("a file the key doesn't touch, or no content", (string)r["otherFile"]![0]!);
++    }
++
+     [Fact]
+     public void Green_and_right_green_and_wrong_and_the_bars()
+     {
+diff --git a/tests/Stangent.Core.Tests/FeatureTests.cs b/tests/Stangent.Core.Tests/FeatureTests.cs
+index 7fded2f..2a5c749 100644
+--- a/tests/Stangent.Core.Tests/FeatureTests.cs
++++ b/tests/Stangent.Core.Tests/FeatureTests.cs
+@@ -941,11 +941,133 @@ public class FeatureTests
+         Assert.Equal(CanonicalJson.Hash(string.Join("\n", noGuards["tests"]!.AsArray().OfType<JsonObject>().Select(t => $"{(int)t["n"]!}|{t["testFile"]}|{t["testName"]}|{t["hash"]}"))),
+             FeatureSlices.TestsHash(noGuards));   // a record with none hashes as before D477
+ 
+-        // A guard says what it keeps in a line, and never answers a place of the value path.
++        // A guard says what it keeps in a line. D481 changed this on purpose: a guard may answer a place that doesn't change.
+         var targets = new List<(string, TestTarget)> { ("unit", new TestTarget("dotnet:Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Tests", "Tests/Shop.Tests.csproj", ["*.cs"], [])) };
+         Assert.Contains(AcceptanceTests.Static(rig.App.Repo, Description, [UnitTest(), ItTest()], targets, [Guard("short")]), e => e.Contains("`keeps` says in one line what must keep working", StringComparison.Ordinal));
+         var places = new JsonArray(new JsonObject { ["id"] = "V1", ["name"] = "OrderService.Place", ["how"] = "the starting point" });
+         var answers = new JsonArray(new JsonObject { ["place"] = "V1", ["test"] = guardName });
+-        Assert.Contains(AcceptanceTests.PlaceAnswers(places, answers, [UnitTest()], [Guard()]), e => e.Contains($"`{guardName}` is a guard", StringComparison.Ordinal));
++        Assert.Empty(AcceptanceTests.PlaceAnswers(places, answers, [UnitTest()], [Guard()]));
++        Assert.Contains(AcceptanceTests.PlaceAnswers(places, new JsonArray(new JsonObject { ["place"] = "V1", ["test"] = "Nobody.Wrote_this" }), [UnitTest()], [Guard()]),
++            e => e.Contains("isn't one of the tests you list", StringComparison.Ordinal));
++    }
++
++    // D480 (1): one variation passing today no longer sinks the set on the writer's last attempt; it's set aside and listed.
++    [Fact]
++    public async Task D480_on_the_last_attempt_a_test_that_passes_today_is_set_aside_and_listed_not_fatal()
++    {
++        const string extraName = "Shop.Tests.HoldTests.An_order_of_exactly_100_is_not_held";
++        using var rig = new Rig();
++        rig.Prepare();
++        rig.App.Write(UnitFile, UnitCode.Replace("    }\n}", "    }\n    [Fact]\n    public void An_order_of_exactly_100_is_not_held() => Assert.False(new OrderService().Place(100).NeedsApproval);\n}"));
++        rig.App.Write(ItFile, ItCode);
++        JsonObject Extra() => Test("Orders over 100 wait for approval until someone approves them.", "unit", "dotnet:Tests/Shop.Tests.csproj", UnitFile, extraName, 12, "x");
++        void Runs()
++        {
++            rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
++            rig.Runner.Tests.Enqueue(TestReportTests.Trx((extraName, "Passed", null, null)));
++            rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
++            rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
++        }
++
++        // The first time: refused, saying what to do with it.
++        Runs();
++        var first = await rig.Check(Output(UnitTest(), Extra(), ItTest()));
++        Assert.Equal("retry", first.Status);
++        Assert.Contains(first.Errors!, e => e == $"tests[1] `{extraName}`: it passes on today's code, so it doesn't show anything missing: drop it, or, if it shows something that must keep working, list it under `guards` instead (D477)");
++
++        // The last attempt, the same: set aside, the other two recorded, renumbered.
++        Runs();
++        Assert.Equal("recorded", (await rig.Check(Output(UnitTest(), Extra(), ItTest()))).Status);
++        var record = rig.Record!;
++        Assert.Equal([UnitName, ItName], record["tests"]!.AsArray().Select(t => (string)t!["testName"]!));
++        Assert.Equal([1, 2], record["tests"]!.AsArray().Select(t => (int)t!["n"]!));
++        var aside = Assert.Single(record["setAside"]!.AsArray())!;
++        Assert.Equal((extraName, "it passes on today's code, so it shows nothing missing"), ((string)aside["testName"]!, (string)aside["why"]!));
++        Assert.Contains("## Set aside (D480)", AcceptanceTests.Markdown(record));
++        Assert.Contains($"- `{extraName}` in `{UnitFile}`", AcceptanceTests.Markdown(record));
++    }
++
++    // D480 (1): what a set-aside test can't take away: a listed criterion's only test, or every test.
++    [Fact]
++    public async Task D480_a_test_is_not_set_aside_when_it_is_a_listed_criterions_only_one()
++    {
++        using var rig = new Rig();
++        rig.Prepare();
++        rig.App.Write(UnitFile, UnitCode);
++        rig.App.Write(ItFile, ItCode);
++        void Runs()
++        {
++            rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
++            rig.Runner.Tests.Enqueue(TestReportTests.Trx((ItName, "Passed", null, null)));
++            rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
++        }
++        Runs();
++        Assert.Equal("retry", (await rig.Check(Output(UnitTest(), ItTest()))).Status);
++        Runs();
++        var last = await rig.Check(Output(UnitTest(), ItTest()));
++        Assert.Equal("failed", last.Status);
++        Assert.Contains(last.Errors!, e => e.StartsWith($"tests[1] `{ItName}`: it passes on today's code", StringComparison.Ordinal));
++        Assert.Null(rig.Record);
++    }
++
++    // D480 (2): the writer sees how the code at the starting points is tested here, data-row tests first.
++    [Fact]
++    public void D480_the_writer_sees_the_tests_nearest_the_starting_points_with_their_data_rows()
++    {
++        using var rig = new Rig();
++        rig.App.Write("Core/Parser.cs", "namespace Shop.Core;\npublic static class Parser\n{\n    public static string Title(string s) => s;\n}\n");
++        rig.App.Write("Tests/ParserTests.cs", """
++            namespace Shop.Tests;
++            public class ParserTests
++            {
++                [TestCase("Show.S01E07.WEB-DL", "Show")]
++                [TestCase("Show.S01.WEB-DL", "Show")]
++                public void parses_title(string release, string title)
++                {
++                    Parser.Title(release).Should().Be(title);
++                }
++
++                [Test]
++                public void parses_nothing() => Parser.Title("").Should().Be("");
++            }
++            """);
++        var g = new CodeGraph { Commit = "c" };
++        var f = new ProjectFragment { ProjectId = "p", Fingerprint = "x" };
++        f.Nodes.AddRange([
++            new Node("title", NodeKind.Method, "Parser.Title", "Core", "Core/Parser.cs", 4, 4),
++            new Node("rows", NodeKind.Method, "ParserTests.parses_title", "Tests", "Tests/ParserTests.cs", 4, 9, IsTest: true),
++            new Node("none", NodeKind.Method, "ParserTests.parses_nothing", "Tests", "Tests/ParserTests.cs", 11, 12, IsTest: true),
++            new Node("far", NodeKind.Method, "Other.Unrelated", "Core", "Core/Other.cs", 1, 2),
++        ]);
++        f.Edges.Add(new Edge("rows", "title", EdgeKind.Calls, Label.Certain));
++        f.Edges.Add(new Edge("none", "title", EdgeKind.Calls, Label.Certain));
++        g.Fragments["p"] = f;
++        var bundle = new JsonObject { ["points"] = new JsonArray(new JsonObject { ["kind"] = "file", ["id"] = "Core/Parser.cs" }) };
++
++        var md = TestedHere.Markdown(rig.Root, g, bundle, "The S01E07 release keeps its title")!;
++        Assert.StartsWith("# How this code is tested here (D480)", md);
++        Assert.True(md.IndexOf("`ParserTests.parses_title`", StringComparison.Ordinal) < md.IndexOf("`ParserTests.parses_nothing`", StringComparison.Ordinal));
++        Assert.Contains("[TestCase(\"Show.S01.WEB-DL\", \"Show\")]", md);
++        Assert.Contains("Cover the new rule across these forms", md);
++        // No test reaches a point: no section.
++        Assert.Null(TestedHere.Markdown(rig.Root, g, new JsonObject { ["points"] = new JsonArray(new JsonObject { ["kind"] = "file", ["id"] = "Core/Other.cs" }) }, "x"));
++    }
++
++    // D483: the fixer gets the nearest existing fixtures with a command its target allows, the frozen tests left out.
++    [Fact]
++    public void D483_the_fixer_gets_the_nearest_existing_fixtures_and_a_command_to_run_them()
++    {
++        using var rig = new Rig();
++        var target = new TestTarget("dotnet:Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Tests", "Tests/Shop.Tests.csproj", ["*.cs"], []);
++        var state = new JsonObject { ["testFile"] = "Tests/ProofTests.cs", ["testName"] = "Shop.Tests.ProofTests.Fails" };
++        List<(string, string)> found = [("Tests/ParserTests.cs", "ParserTests.parses_title"), ("Tests/ParserTests.cs", "ParserTests.parses_nothing"),
++            ("Tests/ProofTests.cs", "ProofTests.Fails"), ("Other/Elsewhere.cs", "Elsewhere.runs")];
++        var md = Stangent.Tickets.Fix.FixLoop.NearbyTests(rig.App.Repo, Key, new JsonObject(), state, [target], found)!;
++        Assert.StartsWith("# Existing tests near your change (D483)", md);
++        Assert.Contains("- `dotnet:Tests/Shop.Tests.csproj`: `ParserTests`", md);
++        Assert.Contains("dotnet test 'Tests/Shop.Tests.csproj' --filter \"FullyQualifiedName~.ParserTests.\"", md);
++        Assert.DoesNotContain("ProofTests", md);   // frozen: the loop's own test
++        Assert.DoesNotContain("Elsewhere", md);    // a target the fixer doesn't run
++        Assert.Null(Stangent.Tickets.Fix.FixLoop.NearbyTests(rig.App.Repo, Key, new JsonObject(), state, [target], [("Other/Elsewhere.cs", "Elsewhere.runs")]));
+     }
+ }
+diff --git a/tests/Stangent.Core.Tests/StyleCheckTests.cs b/tests/Stangent.Core.Tests/StyleCheckTests.cs
+index f64a665..0103502 100644
+--- a/tests/Stangent.Core.Tests/StyleCheckTests.cs
++++ b/tests/Stangent.Core.Tests/StyleCheckTests.cs
+@@ -77,6 +77,14 @@ public class StyleCheckTests : IDisposable
+                 File.WriteAllText(report, new JsonArray(new JsonObject { ["messages"] = messages }).ToJsonString());
+                 return Task.FromResult(new CommandResult(messages.Count > 0 ? 1 : 0, "", false, 1));
+             }
++            // D481: the formatter's fix mode (no --verify-no-changes) puts a leading tab right in the mirror's file.
++            if (command.StartsWith("dotnet format whitespace", StringComparison.Ordinal) && !command.Contains("--verify-no-changes", StringComparison.Ordinal))
++            {
++                var mirror = Regex.Match(command, "whitespace '([^']+)'").Groups[1].Value;
++                var path = Path.Combine(mirror, Regex.Match(command, "--include '([^']+)'").Groups[1].Value);
++                File.WriteAllText(path, Regex.Replace(File.ReadAllText(path), "(?m)^\t", "    "));
++                return Task.FromResult(new CommandResult(0, "", false, 1));
++            }
+             if (command.StartsWith("dotnet format whitespace", StringComparison.Ordinal))
+             {
+                 var mirror = Regex.Match(command, "whitespace '([^']+)'").Groups[1].Value;
+@@ -147,4 +155,17 @@ public class StyleCheckTests : IDisposable
+         Assert.Contains("Shop/Order.cs:4 dotnet-format WHITESPACE", o.Summary);
+         Assert.Contains("was there  Shop/Order.cs:3", o.Output);
+     }
++
++    // D481: the fix's own whitespace in a file the base had clean is put right by the formatter, not a fixer round.
++    [Fact]
++    public async Task D481_the_fixs_own_whitespace_in_a_clean_file_is_formatted_by_code_and_passes()
++    {
++        Commit((".editorconfig", "root = true\n"), ("Shop/Order.cs", "class Order\n{\n    int a;\n}\n"));
++        Write(Worktree, ".editorconfig", "root = true\n");
++        Write(Worktree, "Shop/Order.cs", "class Order\n{\n    int a;\n\tint b;\n}\n");
++        var o = await Run(new FakeLinters(), "Shop/Order.cs");
++        Assert.Equal("passed", o.Result);
++        Assert.Contains("formatted by code (D481): Shop/Order.cs, 1 whitespace problem(s) the fix added", o.Output);
++        Assert.Equal("class Order\n{\n    int a;\n    int b;\n}\n", File.ReadAllText(Path.Combine(Worktree, "Shop/Order.cs")));
++    }
+ }
+diff --git a/benchmark/features/prompts/key-adapter.md b/benchmark/features/prompts/key-adapter.md
+new file mode 100644
+index 0000000..20aa250
+--- /dev/null
++++ b/benchmark/features/prompts/key-adapter.md
+@@ -0,0 +1,14 @@
++You adapt a benchmark's hidden tests to the names a new build chose (D479). The developers wrote these tests for their
++own version of a feature. Stangent built the same feature from the ticket, and its code works under names of its own:
++in a real project the feature didn't exist yet, so any working name was as good as theirs. Your job is only to make
++the developers' tests call Stangent's names, so they can run and judge the behaviour.
++
++Change **only names and how things are called**: a type, method, property or enum value's name; a namespace in a
++`using`; a static call made an extension call, or the other way; an argument moved to where Stangent's method takes it.
++**Never change** any string, character or number, any `[Test]`, `[TestCase(...)]` or other test attribute, what is
++asserted, or the number of assertions. Code checks every one of these and refuses the whole answer if one changed.
++If a test needs something Stangent didn't build at all (not a different name, but missing behaviour), leave that
++test as it is: it will fail, and that's the right result.
++
++Answer with every file you changed, whole, under `files` (path as given, and the full new content). Leave out files
++you didn't change.
+diff --git a/benchmark/features/prompts/key-adapter.schema.json b/benchmark/features/prompts/key-adapter.schema.json
+new file mode 100644
+index 0000000..ff836f3
+--- /dev/null
++++ b/benchmark/features/prompts/key-adapter.schema.json
+@@ -0,0 +1,17 @@
++{
++  "type": "object",
++  "required": ["files"],
++  "additionalProperties": false,
++  "properties": {
++    "files": {
++      "type": "array",
++      "items": {
++        "type": "object",
++        "required": ["path", "content"],
++        "additionalProperties": false,
++        "properties": { "path": { "type": "string" }, "content": { "type": "string" } }
++      }
++    },
++    "notes": { "type": "string", "maxLength": 1000 }
++  }
++}
+diff --git a/src/Stangent.Tickets/Feature/TestedHere.cs b/src/Stangent.Tickets/Feature/TestedHere.cs
+new file mode 100644
+index 0000000..560af00
+--- /dev/null
++++ b/src/Stangent.Tickets/Feature/TestedHere.cs
+@@ -0,0 +1,154 @@
++using System.Text;
++using System.Text.Json.Nodes;
++using System.Text.RegularExpressions;
++using Stangent.Core;
++using Stangent.Graph;
++
++namespace Stangent.Tickets.Feature;
++
++/// <summary>
++/// D480 (2): how the code at the ticket's starting points is tested here. The test methods nearest the points in the
++/// graph (following its lines backwards from each point's symbol, or every symbol of a point file), so the writer sees
++/// the input forms this code already handles (S5: single episodes, season packs, bracketed names) instead of inventing
++/// variations from the ticket's one example. Tests with data rows come first, then those sharing the most of the
++/// ticket's own words, then the nearest; each is shown with its data rows (<c>[TestCase(…)]</c>, <c>[InlineData(…)]</c>, …) and its body,
++/// capped; the next ones by name only.
++/// </summary>
++public static partial class TestedHere
++{
++    public const int Shown = 6, Named = 20, RowsEach = 20, BodyLines = 25, MaxChars = 14000;
++
++    sealed record Found(Node Node, int Depth, List<string> Rows, List<string> Body, int Shared);
++
++    /// <summary>The section for the writer's input, or null when the graph is missing or no test reaches the points.</summary>
++    public static string? Markdown(StangentRepo repo, JsonObject bundle, string ticketText)
++    {
++        CodeGraph? graph;
++        try { graph = GraphStore.Load(GraphStore.PathFor(repo)); }
++        catch (Exception e) when (e is not OperationCanceledException) { return null; }
++        return graph is null ? null : Markdown(repo.Root, graph, bundle, ticketText);
++    }
++
++    internal static string? Markdown(string root, CodeGraph graph, JsonObject bundle, string ticketText)
++    {
++        var found = Nearest(root, graph, Starts(graph, bundle), Words(ticketText));
++        if (found.Count == 0) return null;
++        var sb = new StringBuilder("# How this code is tested here (D480)\n\n");
++        sb.Append("The tests nearest the starting points in the code graph, the ones closest to the ticket's own words first. They show the "
++            + "input forms this code already handles. **Cover the new rule across these forms** (a whole season and a single episode, with and "
++            + "without brackets, …), not only the ticket's example; a form that already works today is a guard, not a test (D477).\n\n");
++        foreach (var f in found.Take(Shown))
++        {
++            if (sb.Length > MaxChars) break;
++            sb.Append($"## `{f.Node.Name}` (`{f.Node.File}:{f.Node.Line}`)\n\n```{Fence(f.Node.File!)}\n");
++            foreach (var r in f.Rows.Take(RowsEach)) sb.Append(r).Append('\n');
++            if (f.Rows.Count > RowsEach) sb.Append($"// … {f.Rows.Count - RowsEach} more case(s)\n");
++            foreach (var b in f.Body.Take(BodyLines)) sb.Append(b).Append('\n');
++            sb.Append("```\n\n");
++        }
++        var rest = found.Skip(Shown).Take(Named).ToList();
++        if (rest.Count > 0)
++            sb.Append("Other tests of this code: ").Append(string.Join(", ", rest.Select(f => $"`{f.Node.Name}` ({f.Rows.Count} case(s))"))).Append(".\n\n");
++        return sb.ToString();
++    }
++
++    /// <summary>D483: the nearest existing tests (file and graph name, "Fixture.method"), for the fixer to run before it
++    /// hands in; empty when the graph is missing or no test reaches the points.</summary>
++    public static List<(string File, string Name)> NearestTests(StangentRepo repo, JsonObject bundle, string ticketText)
++    {
++        CodeGraph? graph;
++        try { graph = GraphStore.Load(GraphStore.PathFor(repo)); }
++        catch (Exception e) when (e is not OperationCanceledException) { return []; }
++        return graph is null ? [] : [.. Nearest(repo.Root, graph, Starts(graph, bundle), Words(ticketText)).Select(f => (f.Node.File!, f.Node.Name))];
++    }
++
++    internal static List<(string File, string Name)> NearestTests(string root, CodeGraph graph, JsonObject bundle, string ticketText) =>
++        [.. Nearest(root, graph, Starts(graph, bundle), Words(ticketText)).Select(f => (f.Node.File!, f.Node.Name))];
++
++    /// <summary>The graph's points for the ticket's starting points: a symbol by its id, a file by every non-test symbol in it.</summary>
++    static HashSet<string> Starts(CodeGraph graph, JsonObject bundle)
++    {
++        var starts = new HashSet<string>(StringComparer.Ordinal);
++        var nodes = graph.AllNodes.DistinctBy(n => n.Id).ToList();
++        var ids = nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
++        foreach (var p in (bundle["points"] as JsonArray ?? []).OfType<JsonObject>())
++        {
++            var id = (string?)p["id"];
++            if (id is null) continue;
++            if (ids.Contains(id)) starts.Add(id);
++            else if ((string?)p["kind"] == "file")
++                foreach (var n in nodes.Where(n => n.File == id && !n.IsTest)) starts.Add(n.Id);
++        }
++        return starts;
++    }
++
++    static List<Found> Nearest(string root, CodeGraph graph, HashSet<string> starts, HashSet<string> words)
++    {
++        if (starts.Count == 0) return [];
++        var incoming = graph.AllEdges.Where(e => EdgeKind.Propagating.Contains(e.Kind)).ToLookup(e => e.Target, StringComparer.Ordinal);
++        var nodes = graph.AllNodes.DistinctBy(n => n.Id).ToDictionary(n => n.Id, StringComparer.Ordinal);
++        var depth = starts.ToDictionary(s => s, _ => 0, StringComparer.Ordinal);
++        var queue = new Queue<string>(starts);
++        var tests = new List<(Node Node, int Depth)>();
++        while (queue.TryDequeue(out var id))
++        {
++            if (depth[id] >= 6) continue;
++            foreach (var e in incoming[id])
++                if (!depth.ContainsKey(e.Source))
++                {
++                    depth[e.Source] = depth[id] + 1;
++                    if (nodes.TryGetValue(e.Source, out var n) && n.IsTest && n.Kind == NodeKind.Method && n.File is not null) tests.Add((n, depth[e.Source]));
++                    else queue.Enqueue(e.Source);
++                }
++        }
++        var files = new Dictionary<string, string[]>(StringComparer.Ordinal);
++        var found = new List<Found>();
++        foreach (var (n, d) in tests)
++        {
++            var path = Path.Combine(root, n.File!);
++            if (!files.TryGetValue(n.File!, out var lines))
++            {
++                try { lines = File.Exists(path) ? File.ReadAllLines(path) : []; }
++                catch (IOException) { lines = []; }
++                catch (UnauthorizedAccessException) { lines = []; }
++                files[n.File!] = lines;
++            }
++            if (n.Line < 1 || n.Line > lines.Length) continue;
++            // The method's span (the graph may start it at its first attribute), with any attributes just above it.
++            var first = n.Line - 1;
++            while (first > 0 && Attribute().IsMatch(lines[first - 1])) first--;
++            var end = n.EndLine >= n.Line ? Math.Min(n.EndLine, lines.Length) : Math.Min(n.Line + BodyLines, lines.Length);
++            var span = lines[first..end].Select(l => l.TrimEnd()).ToList();
++            var rows = span.Where(l => DataRow().IsMatch(l)).ToList();
++            var body = span.Where(l => !DataRow().IsMatch(l)).ToList();
++            var text = string.Join("\n", span) + "\n" + n.Name;
++            var shared = words.Count(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
++            found.Add(new Found(n, d, rows, body, shared));
++        }
++        // Data rows show the forms best; then the ticket's own words; then the nearest.
++        return [.. found.OrderByDescending(f => f.Rows.Count > 0).ThenByDescending(f => f.Shared).ThenBy(f => f.Depth).ThenByDescending(f => f.Rows.Count)
++            .ThenBy(f => f.Node.File, StringComparer.Ordinal).ThenBy(f => f.Node.Line)];
++    }
++
++    /// <summary>The ticket's distinctive words: letters and digits, at least 3 long, the commonest English ones left out.</summary>
++    static HashSet<string> Words(string text) =>
++        [.. WordRx().Matches(text).Select(m => m.Value).Where(w => w.Length >= 3 && !Common.Contains(w.ToLowerInvariant())).Select(w => w.ToLowerInvariant())];
++
++    static readonly HashSet<string> Common = new(StringComparer.Ordinal)
++    {
++        "the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "not", "but", "have", "has", "had", "when", "what",
++        "which", "will", "would", "should", "can", "could", "into", "than", "then", "there", "their", "they", "you", "your", "our",
++        "all", "any", "one", "its", "also", "some", "such", "only", "other", "more", "most", "very", "just", "like", "been", "being",
++    };
++
++    static string Fence(string file) => Path.GetExtension(file).TrimStart('.') switch { "cs" => "csharp", "ts" or "tsx" => "ts", "js" or "jsx" => "js", "py" => "python", var e => e };
++
++    [GeneratedRegex(@"^\s*\[")]
++    private static partial Regex Attribute();
++
++    [GeneratedRegex(@"^\s*\[\s*(TestCase|InlineData|TestCaseSource|MemberData|ClassData|Values|DataRow)\b")]
++    private static partial Regex DataRow();
++
++    [GeneratedRegex(@"[\p{L}\p{N}][\p{L}\p{N}\-]*")]
++    private static partial Regex WordRx();
++}

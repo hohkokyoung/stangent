@@ -1,0 +1,374 @@
+{
+  "base": "HEAD",
+  "baseCommit": "c47b4702bce608732c1411e6ccd3ffbd33ef699c",
+  "branch": "stangent/feature-FEAT-11",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-4-build.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/.stangent/feature/FEAT-11/worktree/src/ -p:NuGetAudit=false` failed (exit 1)"
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-3-style.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-4-build.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/.stangent/feature/FEAT-11/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-5-tests.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "slice 1's tests pass and nothing else newly fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-6-test-reach.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "a test of this slice reaches the planned point Parser.ParseTitle"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-7-second-look.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "24 place(s) looked at: 0 fixed, 24 not the same flaw"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-8-standards.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "the reviewer found no added line breaking the repo's 1 rule file(s)"
+    }
+  ],
+  "commits": [
+    "a0c8830460a7570c62631251cee099916b39e72b",
+    "436b09096de4a06e668d819d9916652d9dacd117"
+  ],
+  "context": "files",
+  "costUsd": 1.109769,
+  "edited": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-11",
+  "looks": [
+    {
+      "places": [
+        {
+          "answer": "not-same",
+          "id": "V1",
+          "line": "private static readonly Regex[] ReportTitleRegex = new[]",
+          "name": "Parser.ReportTitleRegex",
+          "why": "The regex table is unchanged; the fix normalises the title before matching."
+        },
+        {
+          "answer": "not-same",
+          "id": "V3",
+          "line": "return text.IndexOf(contains, StringComparison.InvariantCultureIgnoreCase) > -1;",
+          "name": "StringExtensions.ContainsIgnoreCase",
+          "why": "Generic string helper, no title-format logic."
+        },
+        {
+          "answer": "not-same",
+          "id": "V4",
+          "line": "return string.IsNullOrWhiteSpace(text);",
+          "name": "StringExtensions.IsNullOrWhiteSpace",
+          "why": "Generic null/whitespace helper."
+        },
+        {
+          "answer": "not-same",
+          "id": "V5",
+          "line": "title = FileExtensionRegex.Replace(title, m =>",
+          "name": "FileExtensions.RemoveFileExtension",
+          "why": "Strips file extensions only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V6",
+          "line": "public static List<Language> ParseLanguages(string title)",
+          "name": "LanguageParser.ParseLanguages",
+          "why": "Language detection, not series/season text."
+        },
+        {
+          "answer": "not-same",
+          "id": "V7",
+          "line": "var hash = matchCollection[0].Groups[\"hash\"];",
+          "name": "Parser.GetReleaseHash",
+          "why": "Reads only the hash group from a match."
+        },
+        {
+          "answer": "not-same",
+          "id": "V8",
+          "line": "var subGroup = matchCollection[0].Groups[\"subgroup\"];",
+          "name": "Parser.GetSubGroup",
+          "why": "Reads only the subgroup group; no series/season."
+        },
+        {
+          "answer": "not-same",
+          "id": "V9",
+          "line": "var partMatch = matchCollection[0].Groups[\"part\"];",
+          "name": "Parser.ParseMatchCollection",
+          "why": "Consumes matches from the already normalised title."
+        },
+        {
+          "answer": "not-same",
+          "id": "V10",
+          "line": "if (!title.Any(char.IsLetterOrDigit))",
+          "name": "Parser.ValidateBeforeParsing",
+          "why": "Only validates unparseable titles."
+        },
+        {
+          "answer": "not-same",
+          "id": "V11",
+          "line": "Logger.Debug(\"Trying to parse quality for '{0}'\", name);",
+          "name": "QualityParser.ParseQuality",
+          "why": "Quality parsing independent of title format."
+        },
+        {
+          "answer": "not-same",
+          "id": "V12",
+          "line": "var normalizedName = name.Replace('_', ' ').Trim();",
+          "name": "QualityParser.ParseQualityName",
+          "why": "Quality detection only."
+        },
+        {
+          "answer": "not-same",
+          "id": "V13",
+          "line": "public string Replace(string input)",
+          "name": "RegexReplace.Replace",
+          "why": "Generic regex replace helper."
+        },
+        {
+          "answer": "not-same",
+          "id": "V14",
+          "line": "public bool TryReplace(ref string input)",
+          "name": "RegexReplace.TryReplace",
+          "why": "Generic regex replace helper."
+        },
+        {
+          "answer": "not-same",
+          "id": "V15",
+          "line": "title = FileExtensions.RemoveFileExtension(title);",
+          "name": "ReleaseGroupParser.ParseReleaseGroup",
+          "why": "Release group extraction unaffected."
+        },
+        {
+          "answer": "not-same",
+          "id": "V16",
+          "line": "return _seriesRepository.Get(seriesId);",
+          "name": "SeriesService.GetSeries",
+          "why": "DB lookup by id; never sees title text."
+        },
+        {
+          "answer": "not-same",
+          "id": "V17",
+          "line": "return _episodeRepository.Get(ids).ToList();",
+          "name": "EpisodeService.GetEpisodes",
+          "why": "DB lookup by ids."
+        },
+        {
+          "answer": "not-same",
+          "id": "V18",
+          "line": "var downloadItem = message.TrackedDownload.DownloadItem;",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Downstream event handler on parsed items."
+        },
+        {
+          "answer": "not-same",
+          "id": "V19",
+          "line": "return Query(h => h.DownloadId == downloadId).OrderByDescending(h => h.Date).ToList();",
+          "name": "DownloadHistoryRepository.FindByDownloadId",
+          "why": "Query by download id."
+        },
+        {
+          "answer": "not-same",
+          "id": "V20",
+          "line": "return Query(h => h.DownloadId == downloadId);",
+          "name": "HistoryRepository.FindByDownloadId",
+          "why": "Query by download id."
+        },
+        {
+          "answer": "not-same",
+          "id": "V21",
+          "line": "var addedFile = _mediaFileRepository.Insert(episodeFile);",
+          "name": "MediaFileService.Add",
+          "why": "Persists a file record."
+        },
+        {
+          "answer": "not-same",
+          "id": "V22",
+          "line": "episodeFile.Episodes.LazyLoad();",
+          "name": "MediaFileService.Delete",
+          "why": "Deletes a file record."
+        },
+        {
+          "answer": "not-same",
+          "id": "V23",
+          "line": "Ensure.That(command, () => command).IsNotNull();",
+          "name": "CommandQueueManager.Push",
+          "why": "Command queue push."
+        },
+        {
+          "answer": "not-same",
+          "id": "V24",
+          "line": "if (!message.NewDownload)",
+          "name": "DownloadHistoryService.Handle",
+          "why": "Event handler recording an import."
+        },
+        {
+          "answer": "not-same",
+          "id": "V25",
+          "line": "if (!message.NewDownload)",
+          "name": "HistoryService.Handle",
+          "why": "Event handler recording history."
+        }
+      ],
+      "result": "passed",
+      "reverted": false,
+      "round": 2,
+      "slice": 1
+    }
+  ],
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-11/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Double titles separated by slashes with bracketed episode numbering (e.g., `Latarnie / Lanterns [S01E02]`) fail series matching completely.; Parse bracketed season/episode tags like `[S01]`, `[S01E02]`, and localized tags like `[Sezon 3]`; Titles containing numerical series names combined with standard brackets like `1670 (2026) (S03)` are misinterpreted as `16x70` (Season 16, Episode 70).; Years surrounded by asterisks (e.g., `*2024*`) prevent season/episode identification when combined with bracketed tags `[S01]`.",
+      "done": true,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "standards": [
+    {
+      "dropped": [],
+      "findings": [],
+      "result": "passed",
+      "round": 2,
+      "ruleFiles": [
+        "AGENTS.md"
+      ],
+      "slice": 1
+    }
+  ],
+  "steps": [
+    {
+      "costUsd": 0.358952,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.3620374,
+      "ended": "success",
+      "inputTokens": 530291,
+      "name": "fixer",
+      "outputTokens": 5924,
+      "turns": 10
+    },
+    {
+      "call": 2,
+      "costUsd": 0.192559,
+      "ended": "success",
+      "inputTokens": 142568,
+      "name": "fixer",
+      "outputTokens": 703,
+      "turns": 3
+    },
+    {
+      "call": 1,
+      "costUsd": 0.0856796,
+      "ended": "success",
+      "inputTokens": 37371,
+      "name": "look",
+      "outputTokens": 2808,
+      "turns": 2
+    },
+    {
+      "call": 2,
+      "costUsd": 0.072767,
+      "ended": "success",
+      "inputTokens": 38791,
+      "name": "look",
+      "outputTokens": 1624,
+      "turns": 2
+    },
+    {
+      "call": 1,
+      "costUsd": 0.037774,
+      "ended": "success",
+      "inputTokens": 9312,
+      "name": "reviewer",
+      "outputTokens": 53,
+      "turns": 1
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/feature/FEAT-11/worktree"
+}

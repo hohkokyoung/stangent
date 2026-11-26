@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "required": ["files"],
+  "additionalProperties": false,
+  "properties": {
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "content"],
+        "additionalProperties": false,
+        "properties": { "path": { "type": "string" }, "content": { "type": "string" } }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 1000 }
+  }
+}

@@ -1,0 +1,8 @@
+failed-on-assertion  NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_from_polish_season_pack("KAOS *2024* [S01] [10Bit HDR] [1080p.WEB-DL.H265.EAC3-FT] [ENG-Lektor PL] [Alusia]","KAOS",2024) (this slice's test)
+failed-other  NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_between_asterisks_with_bracketed_episode (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_from_polish_season_pack("1670 (2026) (S03) [MULTi] [1080p] [NF] [WEB-DL] [H.264] [DD5.1-RX] [Serial polski]","1670",2026) (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_numeric_title_with_year_and_bracketed_episode_not_as_16x70 (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_still_parse_standard_episode_formats (the guard)
+problem: this slice's test `NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_from_polish_season_pack("KAOS *2024* [S01] [10Bit HDR] [1080p.WEB-DL.H265.EAC3-FT] [ENG-Lektor PL] [Alusia]","KAOS",2024)` failed-on-assertion: Expected string to be the same string, but they differ at index 4:
+       ↓ (…
+problem: this slice's test `NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_between_asterisks_with_bracketed_episode` failed-other: failed on an assertion at line 25, not the named one at line 26: Expected str…

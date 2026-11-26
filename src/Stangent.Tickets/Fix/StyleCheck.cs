@@ -87,6 +87,19 @@ public static class StyleCheck
                 if (a.Error is not null) { notRun.Add($"dotnet format whitespace for {file}: {a.Error}"); continue; }
                 var b = before is null ? new Linted([], null) : await DotnetWhitespace(worktree, file, before, Path.Combine(work, $"{++n}"), runner, ct);
                 if (b.Error is not null) { notRun.Add($"dotnet format whitespace for {file} at the base: {b.Error}"); continue; }
+                // D481: the fix's own whitespace, in a file the base had clean, is put right by the repo's formatter, not a
+                // fixer round: with nothing to fix at the base, the formatter can change only the fix's lines.
+                if (a.Findings.Count > 0 && b.Findings.Count == 0
+                    && await DotnetWhitespaceFix(worktree, file, after, Path.Combine(work, $"{++n}"), runner, ct) is { } fixedText)
+                {
+                    var again = await DotnetWhitespace(worktree, file, fixedText, Path.Combine(work, $"{++n}"), runner, ct);
+                    if (again.Error is null && again.Findings.Count == 0)
+                    {
+                        File.WriteAllText(Path.Combine(worktree, file), fixedText);
+                        lines.Add($"formatted by code (D481): {file}, {a.Findings.Count} whitespace problem(s) the fix added, put right by `dotnet format whitespace`");
+                        a = again;
+                    }
+                }
                 ran++;
                 Compare(file, "dotnet-format", a.Findings, b.Findings, lines, added);
             }
@@ -167,7 +180,17 @@ public static class StyleCheck
 
     /// <summary>The file alone in a scratch folder with the worktree's <c>.editorconfig</c> files along its path, so the run
     /// sees only it and its base text gets the same rules.</summary>
-    static async Task<Linted> DotnetWhitespace(string worktree, string file, string text, string dir, ICommandRunner runner, CancellationToken ct)
+    /// <summary>D481: <c>dotnet format whitespace</c> run to fix, on the same kind of mirror; the fixed text, or null.</summary>
+    static async Task<string?> DotnetWhitespaceFix(string worktree, string file, string text, string dir, ICommandRunner runner, CancellationToken ct)
+    {
+        var mirror = Mirror(worktree, file, text, dir);
+        var r = await runner.RunAsync($"dotnet format whitespace {Q(mirror)} --folder --include {Q(file)}", dir, Timeout, null, ct);
+        if (r.TimedOut || r.ExitCode != 0) return null;
+        var path = Path.Combine(mirror, file);
+        return File.Exists(path) ? File.ReadAllText(path) : null;
+    }
+
+    static string Mirror(string worktree, string file, string text, string dir)
     {
         var mirror = Path.Combine(dir, "src");
         var target = Path.Combine(mirror, file);
@@ -181,6 +204,12 @@ public static class StyleCheck
             if (folder.Length == 0) break;
             folder = Path.GetDirectoryName(folder) ?? "";
         }
+        return mirror;
+    }
+
+    static async Task<Linted> DotnetWhitespace(string worktree, string file, string text, string dir, ICommandRunner runner, CancellationToken ct)
+    {
+        var mirror = Mirror(worktree, file, text, dir);
         var reports = Path.Combine(dir, "report");
         var r = await runner.RunAsync($"dotnet format whitespace {Q(mirror)} --folder --verify-no-changes --include {Q(file)} --report {Q(reports)}", dir, Timeout, null, ct);
         if (r.TimedOut) return new([], "timed out");

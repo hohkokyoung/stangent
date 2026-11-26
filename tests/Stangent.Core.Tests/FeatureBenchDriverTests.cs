@@ -580,6 +580,44 @@ public sealed class FeatureRunBenchDriverTests : FeatureBenchRig
 /// <summary>benchmark/features/score.py: the key on each arm's branch, wrong tests, tokens and the frozen bars.</summary>
 public sealed class FeatureScoreDriverTests : FeatureBenchRig
 {
+    // D479: the name adapter may change names and calls only; code refuses a changed literal, test case or assertion.
+    [Fact]
+    public void D479_the_adapters_answer_may_rename_but_never_change_a_literal_a_test_case_or_an_assertion()
+    {
+        if (Skip) return;
+        var dir = Path.Combine(rig.Dir, "adapt");
+        rig.Put(Path.Combine(dir, "T/PathFixture.cs"), """
+            [TestCase(@"C:\TV", true)] // a "comment"
+            public void valid(string path, bool ok) { path.IsPathValid(PathValidationType.AnyOs).Should().Be(ok); Assert.That(1.5m > 0); }
+            """);
+        var py = Path.Combine(rig.Dir, "check.py");
+        rig.Put(py, $$"""
+            import importlib.util, json, sys
+            spec = importlib.util.spec_from_file_location("keyrun", "{{Path.Combine(features, "keyrun.py")}}")
+            k = importlib.util.module_from_spec(spec); spec.loader.exec_module(k)
+            src = open("{{Path.Combine(dir, "T/PathFixture.cs")}}").read()
+            def p(content, path="T/PathFixture.cs"):
+                return k.adapt_problems("{{dir}}", ["T/PathFixture.cs"], {"files": [{"path": path, "content": content}]})[0]
+            print(json.dumps({
+                "renamed": p(src.replace("IsPathValid(PathValidationType.AnyOs)", "IsValidPath(PathKind.Any)")),
+                "literal": p(src.replace("1.5m", "2.5m")),
+                "testCase": p(src.replace(", true)]", ", false)]")),
+                "assertion": p(src.replace(" Assert.That(1.5m > 0);", " var _ = 1.5m > 0;")),
+                "otherFile": p(src, "T/Other.cs"),
+                "comment": p(src.replace("a \"comment\"", "renamed")),
+            }))
+            """);
+        var result = rig.Run(rig.WriteScript("check.sh", $"exec /usr/bin/python3 -I '{py}'"));
+        Assert.True(result.Exit == 0, result.Err);
+        var r = JsonNode.Parse(result.Out)!;
+        Assert.Empty(r["renamed"]!.AsArray());
+        Assert.Empty(r["comment"]!.AsArray());                                          // comments aren't literals
+        Assert.Equal("PathFixture.cs: its literals changed", (string)r["literal"]![0]!);
+        Assert.Contains("PathFixture.cs: its test attributes changed", r["testCase"]!.AsArray().Select(x => (string)x!));
+        Assert.Equal("PathFixture.cs: its count of assertions changed", (string)r["assertion"]![0]!);
+        Assert.Equal("a file the key doesn't touch, or no content", (string)r["otherFile"]![0]!);
+    }
+
     [Fact]
     public void Green_and_right_green_and_wrong_and_the_bars()
     {

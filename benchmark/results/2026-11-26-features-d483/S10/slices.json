@@ -1,0 +1,108 @@
+{
+  "key": "FEAT-11",
+  "places": [
+    {
+      "id": "V1",
+      "name": "Parser.ReportTitleRegex",
+      "reach": "reaches",
+      "test": 1
+    },
+    {
+      "id": "V2",
+      "name": "Parser.ParseTitle",
+      "reach": "reaches",
+      "test": 3
+    },
+    {
+      "id": "V9",
+      "name": "Parser.ParseMatchCollection",
+      "reach": "reaches",
+      "test": 5
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "Double titles separated by slashes with bracketed episode numbering (e.g., `Latarnie / Lanterns [S01E02]`) fail series matching completely.; Parse bracketed season/episode tags like `[S01]`, `[S01E02]`, and localized tags like `[Sezon 3]`; Titles containing numerical series names combined with standard brackets like `1670 (2026) (S03)` are misinterpreted as `16x70` (Season 16, Episode 70).; Years surrounded by asterisks (e.g., `*2024*`) prevent season/episode identification when combined with bracketed tags `[S01]`.",
+      "files": [
+        "src/NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs",
+        "src/NzbDrone.Common/EnvironmentInfo/StartupContext.cs",
+        "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+        "src/NzbDrone.Common/Extensions/RegexExtensions.cs",
+        "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+        "src/NzbDrone.Common/Instrumentation/CleansingClefLogLayout.cs",
+        "src/NzbDrone.Common/Instrumentation/CleansingConsoleLogLayout.cs",
+        "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+        "src/NzbDrone.Core/Annotations/FieldDefinitionAttribute.cs",
+        "src/NzbDrone.Core/CustomFormats/CustomFormat.cs",
+        "src/NzbDrone.Core/CustomFormats/CustomFormatInput.cs",
+        "src/NzbDrone.Core/CustomFormats/Specifications/ICustomFormatSpecification.cs",
+        "src/NzbDrone.Core/Datastore/Database.cs",
+        "src/NzbDrone.Core/Datastore/LazyLoaded.cs",
+        "src/NzbDrone.Core/Datastore/LazyLoadedConverterFactory.cs",
+        "src/NzbDrone.Core/Languages/Language.cs",
+        "src/NzbDrone.Core/MediaCover/MediaCover.cs",
+        "src/NzbDrone.Core/MediaFiles/EpisodeFile.cs",
+        "src/NzbDrone.Core/MediaFiles/FileExtensions.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaFileExtensions.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/HdrFormat.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoAudioStreamModel.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoModel.cs",
+        "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoSubtitleStreamModel.cs",
+        "src/NzbDrone.Core/Parser/InvalidDateException.cs",
+        "src/NzbDrone.Core/Parser/LanguageParser.cs",
+        "src/NzbDrone.Core/Parser/Model/IndexerFlags.cs",
+        "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/ReleaseType.cs",
+        "src/NzbDrone.Core/Parser/Model/SeriesTitleInfo.cs",
+        "src/NzbDrone.Core/Parser/Model/SubtitleTitleInfo.cs",
+        "src/NzbDrone.Core/Parser/Parser.cs",
+        "src/NzbDrone.Core/Parser/ParserCommon.cs",
+        "src/NzbDrone.Core/Parser/QualityParser.cs",
+        "src/NzbDrone.Core/Parser/RegexReplace.cs",
+        "src/NzbDrone.Core/Parser/ReleaseGroupParser.cs",
+        "src/NzbDrone.Core/Profiles/ProfileFormatItem.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityIndex.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityProfile.cs",
+        "src/NzbDrone.Core/Profiles/Qualities/QualityProfileQualityItem.cs",
+        "src/NzbDrone.Core/Qualities/Quality.cs",
+        "src/NzbDrone.Core/Qualities/QualityDefinition.cs",
+        "src/NzbDrone.Core/Qualities/QualityDetectionSource.cs",
+        "src/NzbDrone.Core/Qualities/QualityFinder.cs",
+        "src/NzbDrone.Core/Qualities/QualityModel.cs",
+        "src/NzbDrone.Core/Qualities/QualitySource.cs",
+        "src/NzbDrone.Core/Qualities/Revision.cs",
+        "src/NzbDrone.Core/Tv/Actor.cs",
+        "src/NzbDrone.Core/Tv/AddSeriesOptions.cs",
+        "src/NzbDrone.Core/Tv/Episode.cs",
+        "src/NzbDrone.Core/Tv/MonitoringOptions.cs",
+        "src/NzbDrone.Core/Tv/Ratings.cs",
+        "src/NzbDrone.Core/Tv/Season.cs",
+        "src/NzbDrone.Core/Tv/Series.cs",
+        "src/NzbDrone.Core/Tv/SeriesStatusType.cs",
+        "src/NzbDrone.Core/Tv/SeriesTypes.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationFailure.cs",
+        "src/NzbDrone.Core/Validation/NzbDroneValidationResult.cs"
+      ],
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "testsHash": "6260b6c52ea2df5c983b8840f50b644a60ec6fa23facfde07e2f7a9aa2b46954",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

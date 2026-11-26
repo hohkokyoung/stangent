@@ -1,0 +1,3 @@
+The developer asked for these changes to the acceptance tests:
+- Test 6 (`NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year_with_bracketed_season`): Also assert the parsed year is 2024 (e.g. result.SeriesTitleInfo.Year.Should().Be(2024)), since the ticket expects Year: 2024 for this release.
+- No test shows this yet: A guard that existing non-Polish formats keep parsing the same, e.g. a title with real 'x' numbering like 'Show Name 16x70' still gives season 16 episode 70, and a plain 'Show.Name.S01E02.720p' still parses, so the 1670 fix doesn't break them.

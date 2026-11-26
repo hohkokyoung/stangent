@@ -1,0 +1,13 @@
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_double_title_with_bracketed_episode (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_double_title_with_other_bracketed_episode (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_sezon_bracketed_season_pack (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_sezon_season_pack_with_other_title (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_isolate_numeric_title_from_year_and_season (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_isolate_numeric_title_from_other_year_and_season (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year_in_other_season (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_parse_dotted_release (the guard)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_parse_nxnn_episode_form (the guard)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_keep_year_with_parenthesised_year_and_episode (the guard)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_bracketed_season_pack_without_year (the guard)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

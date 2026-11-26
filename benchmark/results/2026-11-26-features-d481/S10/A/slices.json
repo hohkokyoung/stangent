@@ -1,0 +1,33 @@
+{
+  "key": "FEAT-11",
+  "places": [
+    {
+      "id": "V1",
+      "name": "Parser.ReportTitleRegex",
+      "reach": "unknown",
+      "test": 1
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "Expected: Series: `KAOS`, Year: `2024`, Season Pack: `Season 01`; Expected: Series: `1670`, Season Pack: `Season 03` (not `16x70`)",
+      "files": null,
+      "level": "unit",
+      "n": 1,
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "testsHash": "d378debc157503f2a4532b78db17b5faad3c75bedeebe4619ebf8aec11549419",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

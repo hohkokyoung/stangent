@@ -95,6 +95,7 @@
           "how": { "type": "string" },
           "leaves": { "type": "array", "items": { "type": "string" } },
           "test": { "description": "The n of the test that shows the change here.", "type": "integer", "minimum": 1 },
+          "guard": { "description": "D481: the n of the guard that shows this place keeps working (it doesn't change).", "type": "integer", "minimum": 1 },
           "notNeeded": { "description": "Why this place doesn't matter to the ticket, in the writer's words.", "type": "string" }
         }
       }
@@ -169,6 +170,18 @@
             "description": "The test file as checked; approval freezes it, and the loop refuses any change.",
             "type": "string"
           }
+        }
+      }
+    },
+    "setAside": {
+      "description": "D480 (1): tests the writer listed on its last attempt that pass on today's code, so show nothing missing: kept out of the tests, listed for the developer. Their code stays in its file.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "testFile", "testName", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "criterion": { "type": "string" }, "testFile": { "type": "string" }, "testName": { "type": "string" }, "why": { "type": "string" }
         }
       }
     },

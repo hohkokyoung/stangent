@@ -941,11 +941,133 @@ public class FeatureTests
         Assert.Equal(CanonicalJson.Hash(string.Join("\n", noGuards["tests"]!.AsArray().OfType<JsonObject>().Select(t => $"{(int)t["n"]!}|{t["testFile"]}|{t["testName"]}|{t["hash"]}"))),
             FeatureSlices.TestsHash(noGuards));   // a record with none hashes as before D477
 
-        // A guard says what it keeps in a line, and never answers a place of the value path.
+        // A guard says what it keeps in a line. D481 changed this on purpose: a guard may answer a place that doesn't change.
         var targets = new List<(string, TestTarget)> { ("unit", new TestTarget("dotnet:Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Tests", "Tests/Shop.Tests.csproj", ["*.cs"], [])) };
         Assert.Contains(AcceptanceTests.Static(rig.App.Repo, Description, [UnitTest(), ItTest()], targets, [Guard("short")]), e => e.Contains("`keeps` says in one line what must keep working", StringComparison.Ordinal));
         var places = new JsonArray(new JsonObject { ["id"] = "V1", ["name"] = "OrderService.Place", ["how"] = "the starting point" });
         var answers = new JsonArray(new JsonObject { ["place"] = "V1", ["test"] = guardName });
-        Assert.Contains(AcceptanceTests.PlaceAnswers(places, answers, [UnitTest()], [Guard()]), e => e.Contains($"`{guardName}` is a guard", StringComparison.Ordinal));
+        Assert.Empty(AcceptanceTests.PlaceAnswers(places, answers, [UnitTest()], [Guard()]));
+        Assert.Contains(AcceptanceTests.PlaceAnswers(places, new JsonArray(new JsonObject { ["place"] = "V1", ["test"] = "Nobody.Wrote_this" }), [UnitTest()], [Guard()]),
+            e => e.Contains("isn't one of the tests you list", StringComparison.Ordinal));
+    }
+
+    // D480 (1): one variation passing today no longer sinks the set on the writer's last attempt; it's set aside and listed.
+    [Fact]
+    public async Task D480_on_the_last_attempt_a_test_that_passes_today_is_set_aside_and_listed_not_fatal()
+    {
+        const string extraName = "Shop.Tests.HoldTests.An_order_of_exactly_100_is_not_held";
+        using var rig = new Rig();
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode.Replace("    }\n}", "    }\n    [Fact]\n    public void An_order_of_exactly_100_is_not_held() => Assert.False(new OrderService().Place(100).NeedsApproval);\n}"));
+        rig.App.Write(ItFile, ItCode);
+        JsonObject Extra() => Test("Orders over 100 wait for approval until someone approves them.", "unit", "dotnet:Tests/Shop.Tests.csproj", UnitFile, extraName, 12, "x");
+        void Runs()
+        {
+            rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+            rig.Runner.Tests.Enqueue(TestReportTests.Trx((extraName, "Passed", null, null)));
+            rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+            rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        }
+
+        // The first time: refused, saying what to do with it.
+        Runs();
+        var first = await rig.Check(Output(UnitTest(), Extra(), ItTest()));
+        Assert.Equal("retry", first.Status);
+        Assert.Contains(first.Errors!, e => e == $"tests[1] `{extraName}`: it passes on today's code, so it doesn't show anything missing: drop it, or, if it shows something that must keep working, list it under `guards` instead (D477)");
+
+        // The last attempt, the same: set aside, the other two recorded, renumbered.
+        Runs();
+        Assert.Equal("recorded", (await rig.Check(Output(UnitTest(), Extra(), ItTest()))).Status);
+        var record = rig.Record!;
+        Assert.Equal([UnitName, ItName], record["tests"]!.AsArray().Select(t => (string)t!["testName"]!));
+        Assert.Equal([1, 2], record["tests"]!.AsArray().Select(t => (int)t!["n"]!));
+        var aside = Assert.Single(record["setAside"]!.AsArray())!;
+        Assert.Equal((extraName, "it passes on today's code, so it shows nothing missing"), ((string)aside["testName"]!, (string)aside["why"]!));
+        Assert.Contains("## Set aside (D480)", AcceptanceTests.Markdown(record));
+        Assert.Contains($"- `{extraName}` in `{UnitFile}`", AcceptanceTests.Markdown(record));
+    }
+
+    // D480 (1): what a set-aside test can't take away: a listed criterion's only test, or every test.
+    [Fact]
+    public async Task D480_a_test_is_not_set_aside_when_it_is_a_listed_criterions_only_one()
+    {
+        using var rig = new Rig();
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        void Runs()
+        {
+            rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+            rig.Runner.Tests.Enqueue(TestReportTests.Trx((ItName, "Passed", null, null)));
+            rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        }
+        Runs();
+        Assert.Equal("retry", (await rig.Check(Output(UnitTest(), ItTest()))).Status);
+        Runs();
+        var last = await rig.Check(Output(UnitTest(), ItTest()));
+        Assert.Equal("failed", last.Status);
+        Assert.Contains(last.Errors!, e => e.StartsWith($"tests[1] `{ItName}`: it passes on today's code", StringComparison.Ordinal));
+        Assert.Null(rig.Record);
+    }
+
+    // D480 (2): the writer sees how the code at the starting points is tested here, data-row tests first.
+    [Fact]
+    public void D480_the_writer_sees_the_tests_nearest_the_starting_points_with_their_data_rows()
+    {
+        using var rig = new Rig();
+        rig.App.Write("Core/Parser.cs", "namespace Shop.Core;\npublic static class Parser\n{\n    public static string Title(string s) => s;\n}\n");
+        rig.App.Write("Tests/ParserTests.cs", """
+            namespace Shop.Tests;
+            public class ParserTests
+            {
+                [TestCase("Show.S01E07.WEB-DL", "Show")]
+                [TestCase("Show.S01.WEB-DL", "Show")]
+                public void parses_title(string release, string title)
+                {
+                    Parser.Title(release).Should().Be(title);
+                }
+
+                [Test]
+                public void parses_nothing() => Parser.Title("").Should().Be("");
+            }
+            """);
+        var g = new CodeGraph { Commit = "c" };
+        var f = new ProjectFragment { ProjectId = "p", Fingerprint = "x" };
+        f.Nodes.AddRange([
+            new Node("title", NodeKind.Method, "Parser.Title", "Core", "Core/Parser.cs", 4, 4),
+            new Node("rows", NodeKind.Method, "ParserTests.parses_title", "Tests", "Tests/ParserTests.cs", 4, 9, IsTest: true),
+            new Node("none", NodeKind.Method, "ParserTests.parses_nothing", "Tests", "Tests/ParserTests.cs", 11, 12, IsTest: true),
+            new Node("far", NodeKind.Method, "Other.Unrelated", "Core", "Core/Other.cs", 1, 2),
+        ]);
+        f.Edges.Add(new Edge("rows", "title", EdgeKind.Calls, Label.Certain));
+        f.Edges.Add(new Edge("none", "title", EdgeKind.Calls, Label.Certain));
+        g.Fragments["p"] = f;
+        var bundle = new JsonObject { ["points"] = new JsonArray(new JsonObject { ["kind"] = "file", ["id"] = "Core/Parser.cs" }) };
+
+        var md = TestedHere.Markdown(rig.Root, g, bundle, "The S01E07 release keeps its title")!;
+        Assert.StartsWith("# How this code is tested here (D480)", md);
+        Assert.True(md.IndexOf("`ParserTests.parses_title`", StringComparison.Ordinal) < md.IndexOf("`ParserTests.parses_nothing`", StringComparison.Ordinal));
+        Assert.Contains("[TestCase(\"Show.S01.WEB-DL\", \"Show\")]", md);
+        Assert.Contains("Cover the new rule across these forms", md);
+        // No test reaches a point: no section.
+        Assert.Null(TestedHere.Markdown(rig.Root, g, new JsonObject { ["points"] = new JsonArray(new JsonObject { ["kind"] = "file", ["id"] = "Core/Other.cs" }) }, "x"));
+    }
+
+    // D483: the fixer gets the nearest existing fixtures with a command its target allows, the frozen tests left out.
+    [Fact]
+    public void D483_the_fixer_gets_the_nearest_existing_fixtures_and_a_command_to_run_them()
+    {
+        using var rig = new Rig();
+        var target = new TestTarget("dotnet:Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Tests", "Tests/Shop.Tests.csproj", ["*.cs"], []);
+        var state = new JsonObject { ["testFile"] = "Tests/ProofTests.cs", ["testName"] = "Shop.Tests.ProofTests.Fails" };
+        List<(string, string)> found = [("Tests/ParserTests.cs", "ParserTests.parses_title"), ("Tests/ParserTests.cs", "ParserTests.parses_nothing"),
+            ("Tests/ProofTests.cs", "ProofTests.Fails"), ("Other/Elsewhere.cs", "Elsewhere.runs")];
+        var md = Stangent.Tickets.Fix.FixLoop.NearbyTests(rig.App.Repo, Key, new JsonObject(), state, [target], found)!;
+        Assert.StartsWith("# Existing tests near your change (D483)", md);
+        Assert.Contains("- `dotnet:Tests/Shop.Tests.csproj`: `ParserTests`", md);
+        Assert.Contains("dotnet test 'Tests/Shop.Tests.csproj' --filter \"FullyQualifiedName~.ParserTests.\"", md);
+        Assert.DoesNotContain("ProofTests", md);   // frozen: the loop's own test
+        Assert.DoesNotContain("Elsewhere", md);    // a target the fixer doesn't run
+        Assert.Null(Stangent.Tickets.Fix.FixLoop.NearbyTests(rig.App.Repo, Key, new JsonObject(), state, [target], [("Other/Elsewhere.cs", "Elsewhere.runs")]));
     }
 }

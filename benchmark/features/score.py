@@ -24,6 +24,13 @@ D471: a feature whose tests were written from simulated answers (answerer.sh: th
 is biased toward the key. It is marked "answers: simulated (biased)", left out of "right by the key" and the bars, and
 counted apart as "right with simulated answers (biased)", which feeds no bar.
 
+D479: an arm whose key fails only to compile (the developers' tests call names Stangent chose differently) is run again
+with the key's names adapted: a Sonnet call with no tools (prompts/key-adapter.md) sees the compile errors, Stangent's
+code change and the key's files, all in the private logs folder; keyrun.py writes its files only when code's check
+passes (literals, test attributes and the count of assertions exactly the key's). Saved as key-run-adapted.json, counted
+apart as "right with names adapted", no bar. FEATURES_ADAPT=0 turns it off; it spends from STANGENT_COST_DIR's ledger
+and stops at STANGENT_MAX_COST.
+
 Writes <out>/score.json and <out>/score.md, and prints the markdown. Counts only: no test name leaves the key run.
 Standard library only.
 """
@@ -83,6 +90,100 @@ def key_run(out, fid, app, key, arm, manifest):
     return res
 
 
+ADAPT_USD = 1.0
+
+
+def spend_ok(usd):
+    """The run's shared cost ledger (plugin/scripts/cost-guard.sh's `spent`): room for one more call of <usd>?"""
+    led, cap = os.environ.get("STANGENT_COST_DIR"), os.environ.get("STANGENT_MAX_COST")
+    if not led or not cap or cap == "none":
+        return True
+    try:
+        spent = sum(float(x) for x in open(os.path.join(led, "spent")).read().split())
+    except (OSError, ValueError):
+        spent = 0.0
+    return spent + usd <= float(cap)
+
+
+def record_spend(usd):
+    led = os.environ.get("STANGENT_COST_DIR")
+    if led and usd:
+        with open(os.path.join(led, "spent"), "a") as f:
+            f.write("%s\n" % usd)
+
+
+def key_adapted(out, fid, app, key, arm, manifest):
+    """D479: the key with its names adapted to the arm's, once; its saved result after that."""
+    saved = os.path.join(out, fid, arm, "key-run-adapted.json")
+    if os.path.exists(saved):
+        return load(saved)
+    if os.environ.get("FEATURES_ADAPT", "1") == "0":
+        return None
+    if not spend_ok(ADAPT_USD):
+        return {"result": "not-run", "why": "the run's cost cap"}
+    checkout = os.path.join(ROOT, fid)
+    branch = "bench/%s-%s" % (arm, key)
+    base = manifest[fid]["sealedCommit"]
+    patch = os.path.join(HERE, "sealed", fid + ".patch")
+    private = os.path.join(LOGS, fid, "adapt-" + arm)
+    shutil.rmtree(private, ignore_errors=True)
+    os.makedirs(private)
+    cost = 0.0
+    res = {"result": "none"}
+    try:
+        for attempt in (1, 2):
+            work = os.path.join(private, "work")
+            shutil.rmtree(work, ignore_errors=True)
+            subprocess.run(["git", "clone", "-q", "-b", branch, checkout, work], check=True)
+            subprocess.run(["git", "-C", work, "remote", "remove", "origin"], check=True)
+            inp = os.path.join(private, "input-%d.md" % attempt)
+            # The second try after a compile error starts from the first answer's files, with the errors they still have.
+            again = attempt == 2 and res.get("result") == "compile-error"
+            subprocess.run([sys.executable, "-I", os.path.join(HERE, "keyrun.py"), "adapt-input", work, app, inp, "--patch", patch,
+                            "--base-files", base, "--prompt", os.path.join(HERE, "prompts", "key-adapter.md")]
+                           + (["--adapted", os.path.join(private, "answer-1.json")] if again else []), check=True, stdout=subprocess.DEVNULL)
+            if attempt == 2:
+                with open(inp, "a") as f:
+                    f.write("\n# Your previous answer\n\n%s\n" % (
+                        "It still doesn't compile: the errors above are what's left, and the files above are as you left them. "
+                        "Answer again with every file changed from the developers' (whole). If what's left needs behaviour Stangent "
+                        "didn't build, not a name, leave it." if again else "Code refused it: %s" % "; ".join(res.get("refused") or [])))
+            raw = os.path.join(private, "result-%d.json" % attempt)
+            with open(inp) as stdin, open(raw, "w") as stdout:
+                subprocess.run([os.environ.get("CLAUDE", "claude"), "-p", "--model", "claude-sonnet-5-5", "--effort", "medium", "--tools", "",
+                                "--setting-sources", "", "--settings", '{"autoMemoryEnabled":false}', "--strict-mcp-config",
+                                "--disable-slash-commands", "--no-session-persistence", "--max-turns", "3", "--max-budget-usd", str(ADAPT_USD),
+                                "--json-schema", open(os.path.join(HERE, "prompts", "key-adapter.schema.json")).read(), "--output-format", "json"],
+                               stdin=stdin, stdout=stdout, stderr=subprocess.DEVNULL)
+            result = load(raw, {}) or {}
+            if isinstance(result, list):
+                result = ([r for r in result if isinstance(r, dict) and r.get("type") == "result"] or [{}])[-1]
+            usd = float(result.get("total_cost_usd") or 0)
+            cost += usd
+            record_spend(usd)
+            answer = os.path.join(private, "answer-%d.json" % attempt)
+            with open(answer, "w") as f:
+                json.dump(result.get("structured_output") or {}, f)
+            shutil.rmtree(work, ignore_errors=True)
+            subprocess.run(["git", "clone", "-q", "-b", branch, checkout, work], check=True)
+            subprocess.run(["git", "-C", work, "remote", "remove", "origin"], check=True)
+            log_json = os.path.join(private, "key-%d.json" % attempt)
+            subprocess.run([sys.executable, "-I", os.path.join(HERE, "keyrun.py"), "run", work, app, log_json, "--patch", patch,
+                            "--base-files", base, "--adapted", answer], check=True, stdout=subprocess.DEVNULL)
+            res = load(log_json, {"result": "none"})
+            shutil.rmtree(work, ignore_errors=True)
+            if res.get("result") not in ("adapt-refused", "compile-error") or attempt == 2 or not spend_ok(ADAPT_USD):
+                break
+    finally:
+        # The clones hold the key, built: never left beside the checkouts. The inputs and answers stay private, in LOGS.
+        shutil.rmtree(os.path.join(private, "work"), ignore_errors=True)
+    res["adaptCostUsd"] = round(cost, 4)
+    with open(saved, "w") as f:
+        json.dump(res, f, indent=1, sort_keys=True)
+        f.write("\n")
+    return res
+
+
 def fixer_usage(record):
     steps = [s for s in record.get("steps", []) if s.get("name") == "fixer"]
     return (sum((s.get("inputTokens") or 0) + (s.get("outputTokens") or 0) for s in steps),
@@ -120,7 +221,13 @@ def score(out, keyrun=True):
             green = (record.get("stop") or {}).get("reason") == "fixed"
             key = key_run(out, fid, m["app"], m["key"], arm, manifest) if keyrun else load(os.path.join(d, arm, "key-run.json"))
             right = bool(key) and key.get("result") == "passed"
-            row[arm] = {"stop": (record.get("stop") or {}).get("reason"), "green": green,
+            # D479: a key that only failed to compile, run again with its names adapted; counted apart.
+            adapted = None
+            if key and key.get("result") == "compile-error" and green:
+                adapted = key_adapted(out, fid, m["app"], m["key"], arm, manifest) if keyrun else load(os.path.join(d, arm, "key-run-adapted.json"))
+            row[arm] = {"keyAdapted": None if adapted is None else {k: adapted.get(k) for k in ("result", "ran", "passed", "failed", "refused", "adaptCostUsd")},
+                        "rightNamesAdapted": bool(adapted) and adapted.get("result") == "passed",
+                        "stop": (record.get("stop") or {}).get("reason"), "green": green,
                         "key": None if key is None else {k: key.get(k) for k in ("result", "ran", "passed", "failed")},
                         "right": right if key is not None else None, "wrongTests": green and key is not None and not right,
                         "tokens": tokens, "costUsd": cost, "fixerCalls": calls,
@@ -143,6 +250,8 @@ def bars(rows):
                       "rightWithSimulated": sum(1 for r in ran if r[arm]["right"]),
                       "rightSimulated": [r["id"] for r in ran if r[arm]["right"] and biased(r)],
                       "wrongTests": sum(1 for r in ran if r[arm]["wrongTests"]),
+                      # D479: right once the key's names are adapted to the arm's; apart, no bar.
+                      "rightNamesAdapted": [r["id"] for r in ran if r[arm].get("rightNamesAdapted")],
                       # Plan.md's "right" is the key alone; a stopped arm whose branch passes it is counted, and shown here.
                       "rightNotGreen": sum(1 for r in ran if r[arm]["right"] and not r[arm]["green"]),
                       "costUsd": round(sum(r[arm]["costUsd"] for r in ran), 4)}
@@ -179,7 +288,9 @@ def markdown(rows, result):
         if x is None:
             return "not run"
         key = (x["key"] or {}).get("result", "not run")
-        return "%s, key %s%s" % ("green" if x["green"] else x["stop"], key, " (wrong tests)" if x["wrongTests"] else "")
+        adapted = (x.get("keyAdapted") or {}).get("result")
+        return "%s, key %s%s%s" % ("green" if x["green"] else x["stop"], key, "; names adapted: %s" % adapted if adapted else "",
+                                   " (wrong tests)" if x["wrongTests"] else "")
     lines = ["# D426 (5): features through the loop", "",
              "| feature | tests (levels) | stand-in | slices | A | B | A tokens | B tokens | key on the parent |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -196,6 +307,11 @@ def markdown(rows, result):
     for arm in ARMS:
         lines.append("| %s | %d | %d | %d | %d | $%.2f | %d%s |" % (arm, t[arm]["ran"], t[arm]["green"], t[arm]["right"], t[arm]["wrongTests"], t[arm]["costUsd"],
                      t[arm]["rightWithSimulated"], " (%s: biased toward the key)" % ", ".join(t[arm]["rightSimulated"]) if t[arm]["rightSimulated"] else ""))
+    adapted = sorted(set(t["A"]["rightNamesAdapted"] + t["B"]["rightNamesAdapted"]))
+    if any(r[a] and r[a].get("keyAdapted") for r in rows for a in ARMS):
+        lines += ["", "**Names adapted (D479):** a key that failed only to compile was run again with its names changed to the arm's, "
+                  "code checking that no literal, test case or assertion changed. Right with names adapted: %s (counted apart, no bar)." % (
+                      ", ".join(adapted) if adapted else "none")]
     if result["simulated"]:
         lines += ["", "**Answers simulated (D471):** %s. Their tests were written from answers by a stand-in who saw the developers' "
                   "commit, so a right result there is biased toward the key: \"right by the key\" and the bars leave them out. "

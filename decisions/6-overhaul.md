@@ -1529,3 +1529,111 @@ still 7 of 10 (D469).
 
 **What it shows:** guards remove the change-round loss they were built for. S7's remaining gap is the D449 (5) kind (the
 key's names), which no answer from the ticket reaches unless the answerer names them.
+
+## D479 · Code names are the team's free choice; words the user sees are exact, or asked for
+
+**Date:** 2026-11-26. **Who:** the owner ("for some things, like code names, it's simply fail because we already have
+sonarr that implemented it, but in actuality, in real projects, it wasn't built and will be built which does the same
+thing and works, unless this is something like a business text or something the user sees like an error text, then of
+course if the ticket requires it, it needs to be exact, and asking for one if there wasn't unless says otherwise"; "ok go"
+to the scoring below). **What:** (1) **The product:** a new type, method or enum value is the writer's choice, shown to
+the developer at approval. Text a user sees (an error message, a label, business wording) is checked word for word when
+the ticket gives it; when a feature shows new text and the ticket gives no words, the writer asks for them (a D453
+question, posted to Jira by D471), unless the ticket says the wording is free. (2) **The benchmark:** a key that fails
+only to compile is scored again with its names adapted: a Sonnet call with no tools sees the compile errors, the
+developers' tests and Stangent's code change, and rewrites names and call shapes only; code refuses any change to a
+string, character or number literal, to the test attributes and their cases, or to the count of assertions. The adapted
+key runs as the key does; its result is counted apart ("right with names adapted"), labelled, and feeds no bar. Its input,
+answer and logs stay in the private logs folder (the key is never read by a person, D421).
+**Why:** S7 (D473, D478) built the behaviour its ticket and answers asked for, under names no ticket could give; in a
+real project those names don't exist yet, so any working name is right, while a user's words are not free.
+
+## D480 · Two general fixes for the writer's losses: set aside a test that passes today, and show how the code is tested here
+
+**Date:** 2026-11-26. **Who:** my calls, under the owner's "proceed to implement, and run whatever, let's make sure the 3
+passes unless it's really not possible". **Why:** S10 never reached the fixer: on the writer's last attempt one variation
+passed on today's code and the whole set was refused (D457, D469); S3 (D473) the same. S5 went green on two tests of one
+shape while the developers covered the forms the parser already handles (D457). **What:** (1) On the writer's **last
+attempt** (its retry used), a test whose only problem is that it passes on today's code is **set aside**, not fatal: kept
+out of the record's tests, listed under `setAside` with why, shown to the developer; the rest go on if at least one
+acceptance test is left and every criterion the ticket lists keeps a test. Any other problem still fails as before. The
+first refusal's message says what to do: drop it, or list it under `guards` if it shows something that must keep
+working (D477). (2) The writer's input gains **"How this code is tested here"**: the test methods nearest the ticket's
+starting points in the graph (following lines backwards from the points' symbols, or every symbol of a point file), each
+with its data rows (`[TestCase(…)]`, `[InlineData(…)]`, `it.each`) and its body, nearest first, capped; the instructions
+say to cover the new rule across the input forms these show, not only the ticket's example.
+**Built free with fakes, 2026-11-26, not committed.** `AcceptanceTests.SetAside` and `PassesToday`; `TestedHere` (new);
+the instructions' rules 3 and 8; the stand-in's prompt (names are free; guards answered by number); `keyrun.py
+adapt-input`, `run --adapted` and its check; `score.py`'s `key_adapted`, spending from the run's ledger under its cap.
+**Tests:** 4 new in `FeatureTests` (set aside and listed; not set aside when a listed criterion's only test; the section's
+order and rows; none when no test reaches the points), 1 in `FeatureScoreDriverTests` (the adapter's check); no existing
+test changed. **Fresh check (D158), 2026-11-26** (a Sonnet agent, about 86K tokens, read-only): no defect in the listed
+cases; fixed after it: the adapter's check compares every attribute line (an added `[Ignore]` or `[Explicit]` would skip a
+test), a key file that's gone is refused, an unreadable test file no longer breaks `feature tests`, a test with no end
+line in the graph is read for 25 lines, not 225. Left as decided: a set-aside test may leave a criterion with one test,
+or an unlisted criterion with none; both show in the developer's "Set aside" list (refusing them is what lost S10).
+
+## D481 · S5 and S10 on D479–D480: three general fixes for where they stopped
+
+**Date:** 2026-11-26. **Who:** my calls, under the owner's "proceed to implement, and run whatever". **The run**
+(`benchmark/results/2026-11-26-features-d480/`, arm A, `--only S5,S10`, `--max-cost 5`, built from `bdcb4e4` plus the
+uncommitted D479–D480 change, kept as `build.diff`; graphs rebuilt from the sealed code, D478's leftovers in
+`~/stangent-bench/features-prev-2026-11-26-d480/`): $2.00, 13 calls. **S10 reached the fixer for the first time** (7
+tests and 3 guards approved, the stand-in's change taken once) and stopped `check-failed`: round 1 failed only the style
+check (one space `dotnet format` wanted), so the retry was spent on it, and round 2 broke two existing parser tests.
+**S5** was lost at the stand-in's change round: the writer named a guard for a place (refused by D477 (3)), then its
+retry left an unused `using`, which Sonarr's build fails on (IDE0005). **And S7, scored again on D478's branch:** the
+developers' tests with their names adapted (D479, two adapter calls, $0.09: the first left a compile error, so the second
+saw what was left) **pass: 49 passed, 0 failed, 29 skipped** (Windows-only, as every key run here). Counted apart, and
+biased (simulated answers).
+**What (built free with fakes):** (1) **The style check puts the fix's own whitespace right** (`StyleCheck`): when
+`dotnet format whitespace` finds problems the fix added in a C# file it finds none in at the base, code runs the formatter
+to fix that file on the mirror, checks it clean, and writes it back to the worktree, listed as "formatted by code"; a file
+with old problems still fails as before, since formatting it would touch lines the fix didn't. (2) **A guard may answer a
+place that doesn't change** (D477 (3) changed on purpose): recorded as `guard: n`, shown as "keeps working, shown by
+guard n", not reach-checked (the reach check is for a test that shows a change there). (3) **The writer builds once more
+before handing in** (an instruction): a repo may treat a style warning as an error. **The adapter's second try** (D479):
+a compile error after the first answer starts the second from that answer's files and the errors left.
+**Tests:** 1 new in `StyleCheckTests` (the fake formatter gains a fix mode); in `FeatureTests` the D477 test's place
+assertion changed on purpose to D481 (2), the refusal message kept as it was, which D458's test checks.
+
+## D482 · S5 and S10 on D481: S5 green with 218 of the developers' 221 tests passing; S10 lost at the fixer on a hard parser change
+
+**Date:** 2026-11-26. **Who:** measured (owner: "run whatever"). **Run** (`benchmark/results/2026-11-26-features-d481/`,
+arm A, `--only S5,S10`, `--max-cost 5`, built from `bdcb4e4` plus the uncommitted D479–D481 change, kept as `build.diff`;
+D481's leftovers in `~/stangent-bench/features-prev-2026-11-26-d481/`): $2.13, 15 calls.
+**S5: through the change round and green; the key fails 3 of 221** (218 pass). The writer saw "How this code is tested
+here" (single-episode, multi-episode, absolute and season-pack tests) and still wrote its two tests in one shape (a single
+episode, two shows); the stand-in's two asks became guards (a closed year, no year), which pass today. The developers'
+three failing tests are most likely the other forms (not read: the key is sealed). **S10: through the writer and the
+stand-in (4 tests, 2 asks), lost at the fixer:** round 1 broke 5 existing parser tests, round 2 fixed them and missed one
+of its own (`should_parse_year_from_polish_season_pack`). The style auto-fix (D481 (1)) didn't come up: no whitespace
+problem this time.
+**Where the three stand:** S7 right with names adapted (D481, biased and apart); S5 nearly right (3 of 221 failing), wrong
+by the key; S10 lost in the fixer's two rounds on a regex change in Sonarr's parser. No unbiased gain from these runs.
+**Spent today on S5, S7, S10:** $1.07 (D478) + $0.14 (adapter) + $2.00 (D481) + $2.13 (here) = $5.34.
+
+## D483 · The fixer runs the existing tests nearest its change before it hands in
+
+**Date:** 2026-11-26. **Who:** my call (owner: "ok" to it as the next step for S10). **Why:** D481 and D482: S10's fixer
+broke existing parser tests (2, then 5) and learnt it only from check 4's full run, which then took its one retry. Its
+instructions already said to run the whole test project, which for Sonarr's core tests is thousands of tests and wasn't
+done. **What:** the fixer's input gains "Existing tests near your change": the fixtures nearest the ticket's starting
+points in the graph (D480's `TestedHere`, data-row tests first), the frozen tests left out, at most 12 per target, only in
+a target the fixer may already run, each target with one command it is allowed (`dotnet test '<project>' --filter
+"FullyQualifiedName~.<Fixture>.|…"`; `--filter-class` under MTP; `npx vitest run <files>` or `npx jest <files>`). Its
+instructions: run it after the last edit. Nothing new is allowed: the commands start with the ones its limits list.
+**Tests:** 1 new in `FeatureTests` (fixtures grouped, the frozen test and another target's left out, none gives no
+section); no existing test changed.
+
+## D484 · D483 measured on S10: green for the first time, 106 of the developers' 108 tests passing
+
+**Date:** 2026-11-26. **Who:** measured (owner: "ok"). **Run** (`benchmark/results/2026-11-26-features-d483/`, arm A,
+`--only S10`, `--max-cost 3`, built from `bdcb4e4` plus the uncommitted D479–D483 change, kept as `build.diff`; D482's
+leftovers in `~/stangent-bench/features-prev-2026-11-26-d483/`): $1.60, 11 calls. The writer's 8 tests and the
+stand-in's 4 asks went through on the rewrite's first answer; the fixer's input listed 12 nearby parser fixtures with
+their command (D483). Round 1 failed only the build; round 2 passed every check, **nothing else newly failing**, the
+second look and the standards reviewer clean: `fixed`. **The key: 106 of 108 pass, 2 fail**, wrong by the key, so not
+right. **Where the three stand after today ($6.94 in all):** S7 right with names adapted (biased, apart); S5 green, 218
+of 221; S10 green, 106 of 108. None right by the key unbiased; each now fails on a few of the developers' cases, where
+before each failed whole.

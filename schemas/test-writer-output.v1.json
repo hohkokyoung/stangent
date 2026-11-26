@@ -69,7 +69,7 @@
         "type": "object", "required": ["place"], "additionalProperties": false,
         "properties": {
           "place": { "description": "The place's id, as the input lists it.", "type": "string", "pattern": "^V[0-9]+$" },
-          "test": { "description": "The testName of one of your tests that shows the change at this place.", "type": "string", "minLength": 1 },
+          "test": { "description": "The testName of one of your tests that shows the change at this place, or of the guard that shows this place keeps working (D481).", "type": "string", "minLength": 1 },
           "notNeeded": { "description": "Instead of a test: one line on why this place doesn't matter to this ticket, e.g. \"only checks the host isn't empty, which IPv6 doesn't change\".", "type": "string", "minLength": 10, "maxLength": 300 }
         }
       }

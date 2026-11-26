@@ -77,6 +77,14 @@ public class StyleCheckTests : IDisposable
                 File.WriteAllText(report, new JsonArray(new JsonObject { ["messages"] = messages }).ToJsonString());
                 return Task.FromResult(new CommandResult(messages.Count > 0 ? 1 : 0, "", false, 1));
             }
+            // D481: the formatter's fix mode (no --verify-no-changes) puts a leading tab right in the mirror's file.
+            if (command.StartsWith("dotnet format whitespace", StringComparison.Ordinal) && !command.Contains("--verify-no-changes", StringComparison.Ordinal))
+            {
+                var mirror = Regex.Match(command, "whitespace '([^']+)'").Groups[1].Value;
+                var path = Path.Combine(mirror, Regex.Match(command, "--include '([^']+)'").Groups[1].Value);
+                File.WriteAllText(path, Regex.Replace(File.ReadAllText(path), "(?m)^\t", "    "));
+                return Task.FromResult(new CommandResult(0, "", false, 1));
+            }
             if (command.StartsWith("dotnet format whitespace", StringComparison.Ordinal))
             {
                 var mirror = Regex.Match(command, "whitespace '([^']+)'").Groups[1].Value;
@@ -146,5 +154,18 @@ public class StyleCheckTests : IDisposable
         Assert.Equal("failed", o.Result);
         Assert.Contains("Shop/Order.cs:4 dotnet-format WHITESPACE", o.Summary);
         Assert.Contains("was there  Shop/Order.cs:3", o.Output);
+    }
+
+    // D481: the fix's own whitespace in a file the base had clean is put right by the formatter, not a fixer round.
+    [Fact]
+    public async Task D481_the_fixs_own_whitespace_in_a_clean_file_is_formatted_by_code_and_passes()
+    {
+        Commit((".editorconfig", "root = true\n"), ("Shop/Order.cs", "class Order\n{\n    int a;\n}\n"));
+        Write(Worktree, ".editorconfig", "root = true\n");
+        Write(Worktree, "Shop/Order.cs", "class Order\n{\n    int a;\n\tint b;\n}\n");
+        var o = await Run(new FakeLinters(), "Shop/Order.cs");
+        Assert.Equal("passed", o.Result);
+        Assert.Contains("formatted by code (D481): Shop/Order.cs, 1 whitespace problem(s) the fix added", o.Output);
+        Assert.Equal("class Order\n{\n    int a;\n    int b;\n}\n", File.ReadAllText(Path.Combine(Worktree, "Shop/Order.cs")));
     }
 }

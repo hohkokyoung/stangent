@@ -1,0 +1,131 @@
+{
+  "base": "HEAD",
+  "baseCommit": "c47b4702bce608732c1411e6ccd3ffbd33ef699c",
+  "branch": "stangent/feature-FEAT-11",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-3-style.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "1 problem(s) the fix added: src/NzbDrone.Core/Parser/Parser.cs:761 dotnet-format WHITESPACE: Fix whitespace formatting. Insert '\\s'."
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "2 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-3-style.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "2 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-4-build.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/.stangent/feature/FEAT-11/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-5-tests.txt",
+      "result": "failed",
+      "round": 2,
+      "summary": "1 problem(s): 2 test(s) newly failing in `dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj`: should_parse_multiple_series_titles(\"Босх: Спадок (S2E1) / Series: Legacy (S2E1) (2023) WEB-DL 1080p Ukr/Eng | sub Eng\",\"Босх: Спадок\",\"Series: Legacy\"), should_parse_single_episode(\"Series Title [2022] [S25E13] [PL] [720p] [WEB-DL-CZRG] [x264] \",\"Series Title [2022]\",25,13)"
+    }
+  ],
+  "commits": [
+    "b932f466ca766977e5c29b683978d80d80003b7e",
+    "91373b244f28ef0da0e1984390d4e85c5de40cb7"
+  ],
+  "context": "files",
+  "costUsd": 0.888506,
+  "edited": [
+    "src/NzbDrone.Core/Parser/Parser.cs",
+    "src/NzbDrone.Core/Parser/ParserCommon.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-11",
+  "looks": [],
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-11/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Strip or recognize secondary localized titles separated by `/`; Parse bracketed season/episode tags like `[S01]`, `[S01E02]`, and localized tags like `[Sezon 3]`; Properly isolate 4-digit titles (like `1670`) from following year/season tags; Ignore surrounding decorative symbols such as asterisks `*`",
+      "done": false,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.330652,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.41097900000000004,
+      "ended": "success",
+      "inputTokens": 628979,
+      "name": "fixer",
+      "outputTokens": 7166,
+      "turns": 13
+    },
+    {
+      "call": 2,
+      "costUsd": 0.1468752,
+      "ended": "success",
+      "inputTokens": 113162,
+      "name": "fixer",
+      "outputTokens": 666,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "the tests check failed after the retry: 1 problem(s): 2 test(s) newly failing in `dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj`: should_parse_multiple_series_titles(\"Босх: Спадок (S2E1) / Series: Legacy (S2E1) (2023) WEB-DL 1080p Ukr/Eng | sub Eng\",\"Босх: Спадок\",\"Series: Legacy\"), should_parse_single_episode(\"Series Title [2022] [S25E13] [PL] [720p] [WEB-DL-CZRG] [x264] \",\"Series Title [2022]\",25,13)",
+    "reason": "check-failed"
+  },
+  "worktree": ".stangent/feature/FEAT-11/worktree"
+}

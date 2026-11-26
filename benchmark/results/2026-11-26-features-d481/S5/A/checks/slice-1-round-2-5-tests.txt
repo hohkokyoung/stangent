@@ -1,0 +1,5 @@
+passed  NzbDrone.Core.Test.ParserTests.UnclosedYearParenthesisParserFixture.should_not_include_year_with_slash_separated_tags_in_series_title (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.UnclosedYearParenthesisParserFixture.should_not_include_year_with_slash_separated_tags_in_series_title_for_another_series (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.UnclosedYearParenthesisGuardFixture.should_keep_series_title_and_year_for_closed_year_parenthesis (the guard)
+passed  NzbDrone.Core.Test.ParserTests.UnclosedYearParenthesisGuardFixture.should_keep_series_title_for_slash_separated_tags_without_year_parenthesis (the guard)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

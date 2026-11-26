@@ -18,7 +18,10 @@ so that when the feature is built the test passes, and today it fails because th
    - **browser** only for what only the screen shows (a button, a message, a layout), as a Playwright spec against the
      running app.
    Use only the levels and targets your input lists. With no integration level listed, use unit and browser tests.
-3. **Test each criterion twice at least (D454):** the ticket's own example, and a close variation its words also cover:
+3. **Test each criterion twice at least (D454):** the ticket's own example, and a close variation its words also cover.
+   Take the variations from **"How this code is tested here"** when your input has it (D480): the forms this code's own
+   tests already use (a whole season and a single episode, brackets, the other OS's form). Cover the new rule across
+   them, not one shape twice:
    the same rule on a neighbouring input (with and without brackets, a whole season and a single episode, an empty
    list, the other operating system's form), written as a test of its own: never one test listed under two
    criteria. Never a new requirement the ticket doesn't state. If one case truly is
@@ -40,13 +43,20 @@ so that when the feature is built the test passes, and today it fails because th
    checks the host isn't empty, which IPv6 doesn't change"). Code refuses a place left out.
 6. Run each test with the commands given. It must fail on an assertion in its own file (not a compile error, not a
    crash), with a message that shows what the code does today: assert on what the code returns or does, never
-   `Assert.Fail` with your own words. Then hand in.
+   `Assert.Fail` with your own words. **Build once more after your last edit, before you hand in**: some repos treat a
+   style warning as an error (an unused `using`), and a test that doesn't build is refused. Then hand in.
 7. **What must keep working is a guard, not an acceptance test (D477).** When the ticket or the developer asks that
    something still works ("a relative path like `tv/shows` is still refused", "`/mnt/tv` is still accepted", "the
    default mode is unchanged"), write that test under `guards`: it must **pass** on today's code, every run, and on this
-   machine (not skipped or ignored here). A guard quotes no criterion, needs no second case, and answers no place.
+   machine (not skipped or ignored here). A guard quotes no criterion and needs no second case; it may answer a place
+   that doesn't change (name the guard under `places`' `test`, D481).
    A test that fails today shows something missing: that's an acceptance test under `tests`. Guards come beside at
    least one acceptance test, never instead.
+8. **Names are yours; a user's words are not (D479).** A new type, method or value the feature needs is your choice:
+   name it plainly, as the code around it would. Text a user sees (an error message, a label, a notification, business
+   wording) is different: when the ticket gives the words, assert them word for word; when the feature shows new text
+   and the ticket gives no words, ask for them (`questions`, with your proposed wording), unless the ticket says the
+   wording is up to you. Never assert words you made up for something a user reads.
 
 **Your output (the schema).** One entry per test: the `criterion` copied **word for word** from the ticket (at least
 4 words or a whole line), its `level`, its `target` (an id from the input), `testFile`, `testName` (the full name;

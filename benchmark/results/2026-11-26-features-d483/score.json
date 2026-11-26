@@ -1,0 +1,232 @@
+{
+ "features": [
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S2",
+   "key": "FEAT-2",
+   "keyFailsOnParentBy": "compile-error",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S3",
+   "key": "FEAT-3",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S4",
+   "key": "FEAT-4",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S5",
+   "key": "FEAT-5",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S6",
+   "key": "FEAT-6",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S7",
+   "key": "FEAT-7",
+   "keyFailsOnParentBy": "compile-error",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S8",
+   "key": "FEAT-8",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "kavita",
+   "id": "K1",
+   "key": "FEAT-9",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": null,
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S9",
+   "key": "FEAT-10",
+   "keyFailsOnParentBy": "failed",
+   "levels": [],
+   "slices": 0,
+   "standIn": null,
+   "targets": 0,
+   "tests": 0,
+   "testsStatus": "none"
+  },
+  {
+   "A": {
+    "costUsd": 0.5546,
+    "fixerCalls": 2,
+    "green": true,
+    "key": {
+     "failed": 2,
+     "passed": 106,
+     "ran": 108,
+     "result": "failed"
+    },
+    "keyAdapted": null,
+    "right": false,
+    "rightNamesAdapted": false,
+    "slicesDone": 1,
+    "stop": "fixed",
+    "tokens": 679486,
+    "wrongTests": true
+   },
+   "B": null,
+   "answererCostUsd": null,
+   "answers": null,
+   "app": "sonarr",
+   "id": "S10",
+   "key": "FEAT-11",
+   "keyFailsOnParentBy": "failed",
+   "levels": [
+    "unit"
+   ],
+   "slices": 1,
+   "standIn": {
+    "changed": 0,
+    "costUsd": 0.059055,
+    "kept": 8,
+    "missing": 4,
+    "rewritten": true
+   },
+   "targets": 1,
+   "tests": 8,
+   "testsStatus": "approved"
+  }
+ ],
+ "result": {
+  "arms": {
+   "A": {
+    "costUsd": 0.5546,
+    "green": 1,
+    "ran": 1,
+    "right": 0,
+    "rightNamesAdapted": [],
+    "rightNotGreen": 0,
+    "rightSimulated": [],
+    "rightWithSimulated": 0,
+    "wrongTests": 1
+   },
+   "B": {
+    "costUsd": 0,
+    "green": 0,
+    "ran": 0,
+    "right": 0,
+    "rightNamesAdapted": [],
+    "rightNotGreen": 0,
+    "rightSimulated": [],
+    "rightWithSimulated": 0,
+    "wrongTests": 0
+   }
+  },
+  "bar1": {
+   "verdict": "failed",
+   "why": "arm A right by the key on 0 of 10 features (bar: at least 6 of 10)"
+  },
+  "bar2": {
+   "verdict": "pending",
+   "why": "no feature ran both arms"
+  },
+  "features": 10,
+  "featuresBothRan": 0,
+  "simulated": [],
+  "standInChanged": 0,
+  "standInMissing": 4,
+  "tokensBothRan": {
+   "A": 0,
+   "B": 0
+  }
+ }
+}

@@ -91,7 +91,16 @@
      "ran": 0,
      "result": "compile-error"
     },
+    "keyAdapted": {
+     "adaptCostUsd": 0.0893,
+     "failed": 0,
+     "passed": 49,
+     "ran": 78,
+     "refused": null,
+     "result": "passed"
+    },
     "right": false,
+    "rightNamesAdapted": true,
     "slicesDone": 1,
     "stop": "fixed",
     "tokens": 158388,
@@ -191,6 +200,9 @@
     "green": 1,
     "ran": 1,
     "right": 0,
+    "rightNamesAdapted": [
+     "S7"
+    ],
     "rightNotGreen": 0,
     "rightSimulated": [],
     "rightWithSimulated": 0,
@@ -201,6 +213,7 @@
     "green": 0,
     "ran": 0,
     "right": 0,
+    "rightNamesAdapted": [],
     "rightNotGreen": 0,
     "rightSimulated": [],
     "rightWithSimulated": 0,

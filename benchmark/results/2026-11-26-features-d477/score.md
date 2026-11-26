@@ -7,7 +7,7 @@
 | S4 FEAT-4 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
 | S5 FEAT-5 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
 | S6 FEAT-6 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
-| S7 FEAT-7 (answers: simulated, biased) | 8 approved (unit) | 5 kept, 0 changed, 4 missing | 1 | green, key compile-error (wrong tests) | not run | 158388 | - | compile-error |
+| S7 FEAT-7 (answers: simulated, biased) | 8 approved (unit) | 5 kept, 0 changed, 4 missing | 1 | green, key compile-error; names adapted: passed (wrong tests) | not run | 158388 | - | compile-error |
 | S8 FEAT-8 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
 | K1 FEAT-9 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
 | S9 FEAT-10 | 0 none (-) | - | 0 | not run | not run | - | - | failed |
@@ -17,6 +17,8 @@
 |---|---|---|---|---|---|---|
 | A | 1 | 1 | 0 | 1 | $0.18 | 0 |
 | B | 0 | 0 | 0 | 0 | $0.00 | 0 |
+
+**Names adapted (D479):** a key that failed only to compile was run again with its names changed to the arm's, code checking that no literal, test case or assertion changed. Right with names adapted: S7 (counted apart, no bar).
 
 **Answers simulated (D471):** S7. Their tests were written from answers by a stand-in who saw the developers' commit, so a right result there is biased toward the key: "right by the key" and the bars leave them out. Right by the key, arm A: 0 of 10 unbiased; 0 of 10 with simulated answers.
 

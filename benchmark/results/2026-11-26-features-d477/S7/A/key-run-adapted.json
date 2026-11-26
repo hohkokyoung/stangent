@@ -1,0 +1,13 @@
+{
+ "adaptCostUsd": 0.0893,
+ "adapted": true,
+ "adaptedFiles": 1,
+ "failed": 0,
+ "fixtures": 1,
+ "keyTestLines": 1,
+ "passed": 49,
+ "projects": 1,
+ "ran": 78,
+ "result": "passed",
+ "skipped": 29
+}

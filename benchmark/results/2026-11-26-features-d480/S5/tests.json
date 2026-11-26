@@ -1,0 +1,395 @@
+{
+  "approvedBy": null,
+  "approvedOn": null,
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "7710ab8e27a656b324d80ad5ea3f6b51b113ae09",
+  "inputs": "3e863dcd2aa24e20dd1bce52847078d2e0f41a2522ed8e26e5b7022292acb4b1",
+  "key": "FEAT-5",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 18,
+      "name": "Parser.Logger",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.Parser.Logger",
+      "notNeeded": "Only the logger field; logging the parsed result does not change what the title is."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.Logger`",
+      "id": "V2",
+      "leaves": [],
+      "line": 1017,
+      "name": "Parser.ParseMatchCollection",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseMatchCollection(System.Text.RegularExpressions.MatchCollection,System.String)",
+      "test": 2
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.Logger`",
+      "id": "V3",
+      "leaves": [],
+      "line": 592,
+      "name": "Parser.ParsePath",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParsePath(System.String)",
+      "notNeeded": "ParsePath only wraps ParseTitle for file paths; the ticket is about RSS release titles."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.Logger`",
+      "id": "V4",
+      "leaves": [],
+      "line": 823,
+      "name": "Parser.ParseSeriesName",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseSeriesName(System.String)",
+      "notNeeded": "ParseSeriesName is a separate entry point for series names, not the release title parse in the ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.Logger`",
+      "id": "V5",
+      "leaves": [],
+      "line": 692,
+      "name": "Parser.ParseTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseTitle(System.String)",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.Logger`",
+      "id": "V6",
+      "leaves": [],
+      "line": 663,
+      "name": "Parser.SimplifyTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.SimplifyTitle(System.String)",
+      "notNeeded": "SimplifyTitle strips tokens before matching; the fix is in what the series regex captures."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.Logger`",
+      "id": "V7",
+      "leaves": [],
+      "line": 1259,
+      "name": "Parser.ValidateBeforeParsing",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ValidateBeforeParsing(System.String)",
+      "notNeeded": "ValidateBeforeParsing only rejects junk titles; this title already passes it."
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/RegexExtensions.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value",
+      "id": "V8",
+      "leaves": [],
+      "line": 7,
+      "name": "RegexExtensions.EndIndex",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.RegexExtensions.EndIndex(System.Text.RegularExpressions.Capture)",
+      "notNeeded": "EndIndex is a regex helper that is not affected by the title."
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value (a helper called from 236 places: not walked on)",
+      "id": "V9",
+      "leaves": [],
+      "line": 107,
+      "name": "StringExtensions.IsNotNullOrWhiteSpace",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.StringExtensions.IsNotNullOrWhiteSpace(System.String)",
+      "notNeeded": "Generic string helper only checking for non-empty values."
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value (a helper called from 194 places: not walked on)",
+      "id": "V10",
+      "leaves": [],
+      "line": 102,
+      "name": "StringExtensions.IsNullOrWhiteSpace",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.StringExtensions.IsNullOrWhiteSpace(System.String)",
+      "notNeeded": "Generic string helper only checking for empty values."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/InvalidDateException.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value",
+      "id": "V11",
+      "leaves": [],
+      "line": 7,
+      "name": "InvalidDateException.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.InvalidDateException.#ctor(System.String,System.Object[])",
+      "notNeeded": "Only thrown for invalid dates, not relevant to this series title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value",
+      "id": "V12",
+      "leaves": [],
+      "line": 986,
+      "name": "Parser.GetSeriesTitleInfo",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.GetSeriesTitleInfo(System.String,System.Text.RegularExpressions.MatchCollection)",
+      "notNeeded": "Builds title info from the already-parsed title; it is covered through the parsed SeriesTitle."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value",
+      "id": "V13",
+      "leaves": [],
+      "line": 1339,
+      "name": "Parser.ParseDecimal",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseDecimal(System.String)",
+      "notNeeded": "Decimal parsing is not related to the series title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseMatchCollection` calls it with the value",
+      "id": "V14",
+      "leaves": [],
+      "line": 1320,
+      "name": "Parser.ParseNumber",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseNumber(System.String)",
+      "notNeeded": "Number parsing for season and episode already works for this release."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/Parse/ParseController.cs",
+      "how": "calls `Parser.ParsePath`, and gets what it returns",
+      "id": "V15",
+      "leaves": [],
+      "line": 29,
+      "name": "ParseController.Parse",
+      "node": "Sonarr.Api.V3|M:Sonarr.Api.V3.Parse.ParseController.Parse(System.String,System.String)",
+      "notNeeded": "The API controller only forwards the ParsePath result, so the parser tests cover the change."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`ManualImportService.Execute` calls it with the value (through `IEpisodeService.GetEpisodes`)",
+      "id": "V16",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 67,
+      "name": "EpisodeService.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.GetEpisodes(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Downstream of the parse in manual import; the title fix needs no change here."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`ManualImportService.Execute` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V17",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 62,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Int32)",
+      "notNeeded": "Downstream series lookup that takes the parsed result; the fix is in the parser."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ManualImportService.Execute` publishes",
+      "id": "V18",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 165,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.Download.DownloadCompletedEvent)",
+      "notNeeded": "Download history persistence after import, not affected by title parsing."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Add`)",
+      "id": "V19",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 42,
+      "name": "MediaFileService.Add",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Add(NzbDrone.Core.MediaFiles.EpisodeFile)",
+      "notNeeded": "Persistence of episode files, not affected."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Delete`)",
+      "id": "V20",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 59,
+      "name": "MediaFileService.Delete",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Delete(NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Core.MediaFiles.DeleteMediaFileReason)",
+      "notNeeded": "Persistence of episode files, not affected."
+    },
+    {
+      "file": "src/NzbDrone.Core/Messaging/Commands/CommandQueueManager.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IManageCommandQueue.Push`)",
+      "id": "V21",
+      "leaves": [
+        "saves to the table `Commands`"
+      ],
+      "line": 101,
+      "name": "CommandQueueManager.Push",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Messaging.Commands.CommandQueueManager.Push``1(``0,NzbDrone.Core.Messaging.Commands.CommandPriority,NzbDrone.Core.Messaging.Commands.CommandTrigger)",
+      "notNeeded": "Command queue push, not affected."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V22",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 124,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "History persistence, not affected."
+    },
+    {
+      "file": "src/NzbDrone.Core/History/HistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V23",
+      "leaves": [
+        "saves to the table `History`"
+      ],
+      "line": 190,
+      "name": "HistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.History.HistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "History persistence, not affected."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTitle` calls it with the value (through `ISeriesRepository.FindByTitle`)",
+      "id": "V24",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 36,
+      "name": "SeriesRepository.FindByTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTitle(System.String)",
+      "notNeeded": "Looks up by the clean title; it works once the parser gives the title without the year."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryRepository.cs",
+      "how": "`DownloadHistoryService.GetLatestGrab` calls it with the value (through `IDownloadHistoryRepository.FindByDownloadId`)",
+      "id": "V25",
+      "leaves": [
+        "reads the table `DownloadHistory` (the value may be in the query)"
+      ],
+      "line": 21,
+      "name": "DownloadHistoryRepository.FindByDownloadId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryRepository.FindByDownloadId(System.String)",
+      "notNeeded": "Looks up by download id, not by title."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "written",
+  "tests": [
+    {
+      "assertion": {
+        "line": 15,
+        "text": "result.SeriesTitle.Should().Be(title);"
+      },
+      "criterion": "Just identify the Series without the year:",
+      "hash": "a17446bb5d815ca1a05b9baa5f4f49f501dae4502182cde4bae3704d6886948d",
+      "level": "unit",
+      "n": 1,
+      "oneCase": "This is the ticket's exact release name; the neighbouring forms are covered by the separate test under the same criterion.",
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+          "line": 15,
+          "message": "Expected string to be \"Star Wars Tripulación Perdida\" with a length of 29, but \"Star Wars Tripulación Perdida (2024/\" has a length of 36, differs near \" (2\" (index 29).",
+          "ms": 8019,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Star Wars Tripulación Perdida\" with a length of 29, but \"Star Wars Tripulación Perdida (2024/\" has a length of 36, differs near \" (2\" (index 29).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.SlashSeparatedYearParserFixture.should_parse_series_title_without_year_and_open_bracket_for_slash_separated_release",
+      "why": "The parser alone decides the series title, so a unit test on ParseTitle shows it with the ticket's own release name."
+    },
+    {
+      "assertion": {
+        "line": 26,
+        "text": "result.SeriesTitle.Should().Be(title);"
+      },
+      "criterion": "Just identify the Series without the year:",
+      "hash": "a17446bb5d815ca1a05b9baa5f4f49f501dae4502182cde4bae3704d6886948d",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+          "line": 26,
+          "message": "Expected string to be \"Show Name\" with a length of 9, but \"Show Name (2023/\" has a length of 16, differs near \" (2\" (index 9).",
+          "ms": 7536,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Show Name\" with a length of 9, but \"Show Name (2023/\" has a length of 16, differs near \" (2\" (index 9).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/SlashSeparatedYearParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.SlashSeparatedYearParserFixture.should_parse_series_title_without_year_for_other_slash_separated_releases",
+      "why": "Same parser rule on other slash-separated releases (different season/episode and tags); a unit test on ParseTitle is the lowest level."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 94359,
+    "cacheWriteTokens": 33515,
+    "calls": 1,
+    "costUsd": 0.190718,
+    "inputTokens": 8,
+    "model": "claude-sonnet-5-5",
+    "ms": 24772,
+    "outputTokens": 3777,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

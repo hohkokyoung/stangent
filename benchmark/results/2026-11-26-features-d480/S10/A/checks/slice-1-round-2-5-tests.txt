@@ -1,0 +1,12 @@
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_secondary_title_after_slash_with_bracketed_episode (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_secondary_title_after_slash_with_bracketed_episode_variation (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_bracketed_sezon_season_pack (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_isolate_numeric_title_from_year_and_season_tag (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_isolate_numeric_title_from_year_and_season_tag_variation (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year_with_bracketed_season (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year_with_bracketed_season_variation (this slice's test)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_bracketed_season_tag_season_pack (the guard)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_parse_real_x_numbering (the guard)
+passed  NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_parse_plain_scene_episode (the guard)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: 2 newly failing
+problem: 2 test(s) newly failing in `dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj`: should_parse_multiple_series_titles("Босх: Спадок (S2E1) / Series: Legacy (S2E1) (2023) WEB-DL 1080p Ukr/Eng | sub Eng","Босх: Спадок","Series: Legacy"), should_parse_single_episode("Series Title [2022] [S25E13] [PL] [720p] [WEB-DL-CZRG] [x264] ","Series Title [2022]",25,13)

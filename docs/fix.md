@@ -225,7 +225,12 @@ against what exists today"); a pass shows nothing missing. **Guards (D477):** be
 criterion, isn't counted by D454 and answers no place; at least one acceptance test is still needed. They're recorded
 apart under `guards`, numbered after the tests, shown to the developer as "Guards", approved and frozen with the tests and
 part of the slices' `testsHash`; the fixer gets them in its input as "must keep passing", and every slice's check 4 runs
-every guard. A full run of each unit and integration target records what
+every guard. **On the writer's last attempt (D480),** a test whose only problem is passing today is set aside, not
+fatal: listed under `setAside` for the developer, its code left in the file, as long as a test is left, every listed
+criterion keeps one, and it answers no place. **The writer's input shows "How this code is tested here" (D480):** the
+test methods nearest the starting points in the graph, data-row tests first, with their cases, so its variations follow
+the forms this code already handles. **Names are the writer's; a user's words are not (D479):** text a user reads is
+asserted word for word when the ticket gives it, and asked for when it doesn't. A full run of each unit and integration target records what
 already fails (the baseline, the new tests left out); a full run that gives no results fails the check, since unknown
 isn't "nothing failing". The writer doesn't run browser tests itself: only the check does.
 

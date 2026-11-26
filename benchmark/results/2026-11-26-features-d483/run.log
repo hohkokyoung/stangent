@@ -1,0 +1,40 @@
+07:02:57	building stangent into /Users/hohkokyoung/stangent-bench/stangent-bin-features from bdcb4e4
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.25
+07:03:08	S10 (FEAT-11): prepared
+estimate: at least 0 AI calls, about $0 (7 earlier `ticket check` calls in this repo, average $0.0352)
+usage: allowed_warning, seven_day window 80% used, resets 2026-11-28T10:00:00Z
+recorded	FEAT-11	points
+built	FEAT-11	bundle
+spent: 1 AI calls, $0.02 of $3
+estimate: at least 1 AI calls, about $0.15 (19 earlier `feature tests-check` calls in this repo, average $0.1547)
+usage: allowed_warning, seven_day window 80% used, resets 2026-11-28T10:00:00Z
+usage: allowed_warning, seven_day window 80% used, resets 2026-11-28T10:00:00Z
+recorded	FEAT-11	tests
+spent: 3 AI calls, $0.43 of $3
+estimate: at least 1 AI calls, about $0.16 (21 earlier `feature tests-check` calls in this repo, average $0.1594)
+usage: allowed_warning, seven_day window 80% used, resets 2026-11-28T10:00:00Z
+usage: allowed_warning, seven_day window 81% used, resets 2026-11-28T10:00:00Z
+spent: 6 AI calls, $0.85 of $3
+approved	FEAT-11	8 kept, 0 changed, 4 missing, written again once
+spent: 6 AI calls, $0.85 of $3
+07:10:28	S10 (FEAT-11) arm A
+estimate: at least 1 AI calls, about $0.22 (4 earlier `fix check` calls in this repo, average $0.2248)
+started	FEAT-11	start
+usage: allowed_warning, seven_day window 81% used, resets 2026-11-28T10:00:00Z
+retry	FEAT-11	check
+usage: allowed_warning, seven_day window 81% used, resets 2026-11-28T10:00:00Z
+look	FEAT-11	check
+usage: allowed_warning, seven_day window 81% used, resets 2026-11-28T10:00:00Z
+look-retry	FEAT-11	look
+usage: allowed_warning, seven_day window 81% used, resets 2026-11-28T10:00:00Z
+review	FEAT-11	look
+usage: allowed_warning, seven_day window 81% used, resets 2026-11-28T10:00:00Z
+fixed	FEAT-11	standards
+fixed	FEAT-11	fix
+spent: 11 AI calls, $1.60 of $3
+07:14:02	S10 A: fixed

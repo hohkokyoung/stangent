@@ -1,0 +1,2 @@
+planned  src/NzbDrone.Core/Parser/Parser.cs
+planned  src/NzbDrone.Core/Parser/ParserCommon.cs

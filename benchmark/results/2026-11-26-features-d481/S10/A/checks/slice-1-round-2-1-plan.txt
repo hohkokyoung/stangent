@@ -1,0 +1,2 @@
+src/NzbDrone.Core/Parser/Parser.cs · Sonarr.Core|F:NzbDrone.Core.Parser.Parser.ReportTitleRegex
+src/NzbDrone.Core/Parser/Parser.cs · Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseMatchCollection(System.Text.RegularExpressions.MatchCollection,System.String)

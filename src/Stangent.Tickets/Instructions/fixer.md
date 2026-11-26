@@ -17,6 +17,9 @@ Your job: **change the code so the failing test passes**, without breaking other
    `stangent.yaml`: permission rules refuse it, and a changed test fails the check.
 3. Build and run the failing test with the commands given; then run its whole test project. Hand in once the test
    passes and nothing else you can run started failing, or once you know you can't fix it here.
+   When your input lists **existing tests near your change (D483)**, run that command too, after your last edit: a test
+   there that your change breaks is the commonest reason a fix is refused.
+
 4. Keep the change small: change only the files the fix needs. Every file you edit must be one your plan names, or one
    the code graph says a planned file reaches (code checks this, and fails any other).
 

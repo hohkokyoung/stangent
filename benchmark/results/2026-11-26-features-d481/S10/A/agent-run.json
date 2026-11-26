@@ -1,0 +1,141 @@
+{
+  "base": "HEAD",
+  "baseCommit": "c47b4702bce608732c1411e6ccd3ffbd33ef699c",
+  "branch": "stangent/feature-FEAT-11",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/.stangent/feature/FEAT-11/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-1-5-tests.txt",
+      "result": "failed",
+      "round": 1,
+      "summary": "1 problem(s): 5 test(s) newly failing in `dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj`: should_parse_absolute_followed_by_standard_as_standard(\"[Kaleido-subs] Sky Series - 07.5 (S00E01) - (BD 1080p HEVC x265 10-bit Opus 2.0) [A548C980].mkv\",\"Sky Series\",7.5d,0,1), should_parse_absolute_followed_by_standard_as_standard(\"[Thighs] Anime Reincarnation - 17.5 (S00E01) (BD 1080p FLAC AAC) [Dual-Audio] [A6E2110E]\",\"Anime Reincarnation\",17.5d,0,1), should_parse_absolute_followed_by_standard_as_standard(\"[sam] Anime - 15.5 (S00E01) [BD 1080p FLAC] [3E8D676D]\",\"Anime\",15.5d,0,1), should_parse_absolute_numbers(\"[Kaleido-subs] Animation - 12 (S01E12) - (WEB 1080p HEVC x265 10-bit E-AC3 2.0) [1ADD8F6D]\",\"Animation\",12,1,12), should_parse_single_episode(\"Series Title [2022] [S25E13] [PL] [720p] [WEB-DL-CZRG] [x264] \",\"Series Title [2022]\",25,13)"
+    },
+    {
+      "name": "plan",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-1-plan.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "2 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-2-files.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-3-style.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-4-build.txt",
+      "result": "passed",
+      "round": 2,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/.stangent/feature/FEAT-11/worktree/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/feature/FEAT-11/checks/slice-1-round-2-5-tests.txt",
+      "result": "failed",
+      "round": 2,
+      "summary": "2 problem(s): this slice's test `NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_from_polish_season_pack(\"KAOS *2024* [S01] [10Bit HDR] [1080p.WEB-DL.H265.EAC3-FT] [ENG-Lektor PL] [Alusia]\",\"KAOS\",2024)` failed-on-assertion: Expected string to be the same string, but they differ at index 4:\n       ↓ (…"
+    }
+  ],
+  "commits": [
+    "e044ee7e2af0841d18cab345182b4be66c583a15",
+    "fce38389573cef98692ab5e506245e2e41477ccc"
+  ],
+  "context": "files",
+  "costUsd": 0.691461,
+  "edited": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+  ],
+  "effort": "medium",
+  "key": "FEAT-11",
+  "looks": [],
+  "mode": "feature",
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/feature/FEAT-11/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 2,
+  "slices": [
+    {
+      "criterion": "Expected: Series: `KAOS`, Year: `2024`, Season Pack: `Season 01`; Expected: Series: `1670`, Season Pack: `Season 03` (not `16x70`)",
+      "done": false,
+      "level": "unit",
+      "n": 1,
+      "tests": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.35002,
+      "name": "tests",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.21183639999999998,
+      "ended": "success",
+      "inputTokens": 256231,
+      "name": "fixer",
+      "outputTokens": 4294,
+      "turns": 8
+    },
+    {
+      "call": 2,
+      "costUsd": 0.1296046,
+      "ended": "success",
+      "inputTokens": 112871,
+      "name": "fixer",
+      "outputTokens": 2163,
+      "turns": 4
+    }
+  ],
+  "stop": {
+    "detail": "the tests check failed after the retry: 2 problem(s): this slice's test `NzbDrone.Core.Test.ParserTests.PolishTrackerYearAndGuardsFixture.should_parse_year_from_polish_season_pack(\"KAOS *2024* [S01] [10Bit HDR] [1080p.WEB-DL.H265.EAC3-FT] [ENG-Lektor PL] [Alusia]\",\"KAOS\",2024)` failed-on-assertion: Expected string to be the same string, but they differ at index 4:\n       ↓ (…",
+    "reason": "check-failed"
+  },
+  "worktree": ".stangent/feature/FEAT-11/worktree"
+}

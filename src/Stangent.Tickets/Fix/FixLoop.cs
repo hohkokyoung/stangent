@@ -312,6 +312,8 @@ public static partial class FixLoop
         if (Skills.ProjectInstructions.Markdown(Skills.ProjectInstructions.Find(wtRoot), "your current folder") is { } own) sb.Append(own);
 
         var targets = Targets(paths, state);
+        // D483: the existing tests nearest the change, to run before handing in (a broken one costs the retry otherwise).
+        if (NearbyTests(repo, key, pulled, state, targets) is { } nearby) sb.Append(nearby);
         sb.Append("# Where you work\n\nYour current folder is the worktree: edit the repo's source there and nowhere else.\n\n");
         sb.Append("| what | command |\n|---|---|\n");
         foreach (var build in targets.Select(t => t.BuildCommand).OfType<string>().Distinct(StringComparer.Ordinal)) sb.Append($"| build | `{build}` |\n");
@@ -365,6 +367,46 @@ public static partial class FixLoop
         if (!IsFeature(state)) return Target(paths, state) is { } t ? [t] : [];
         return [.. CurrentTests(state).Select(x => TestJson(state, x.N)["targetSpec"]!).DistinctBy(j => (string?)j["id"])
             .Select(TestTarget.FromJson)];
+    }
+
+    /// <summary>
+    /// D483: the existing test fixtures nearest the ticket's starting points (the graph, as the test writer's "How this code
+    /// is tested here", D480), the frozen tests left out, grouped by fixture, with a command per target the fixer may run.
+    /// Null when there are none in a target it runs.
+    /// </summary>
+    internal static string? NearbyTests(StangentRepo repo, string key, JsonObject pulled, JsonObject state, List<TestTarget> targets,
+        List<(string File, string Name)>? found = null)
+    {
+        if (found is null)
+        {
+            JsonObject bundle;
+            try { bundle = TicketBundle.LoadOrFail(repo.Root, key); }
+            catch (StangentException) { return null; }
+            found = Stangent.Tickets.Feature.TestedHere.NearestTests(repo, bundle, TicketText.From(pulled).Quotable);
+        }
+        var frozen = ProofTests(state).Select(t => t.File).ToHashSet(StringComparer.Ordinal);
+        var mtp = File.Exists(Path.Combine(repo.Root, "global.json")) && File.ReadAllText(Path.Combine(repo.Root, "global.json")).Contains("Microsoft.Testing.Platform", StringComparison.Ordinal);
+        var lines = new List<string>();
+        foreach (var t in targets)
+        {
+            var fixtures = found.Where(f => !frozen.Contains(f.File) && t.Allows(f.File))
+                .Select(f => (f.File, Fixture: f.Name.Split('.')[0])).DistinctBy(f => f.Fixture).Take(12).ToList();
+            if (fixtures.Count == 0) continue;
+            var command = t.Runner switch
+            {
+                "dotnet" when mtp => $"dotnet test --project {Quote(t.Project!)} " + string.Join(" ", fixtures.Select(f => $"--filter-class \"*.{f.Fixture}\"")),
+                "dotnet" => $"dotnet test {Quote(t.Project!)} --filter \"" + string.Join("|", fixtures.Select(f => $"FullyQualifiedName~.{f.Fixture}.")) + "\"",
+                "vitest" => $"cd {t.Dir} && npx vitest run " + string.Join(" ", fixtures.Select(f => Quote(Path.GetRelativePath(t.Dir, f.File).Replace('\\', '/')))),
+                "jest" => $"cd {t.Dir} && npx jest " + string.Join(" ", fixtures.Select(f => Quote(Path.GetRelativePath(t.Dir, f.File).Replace('\\', '/')))),
+                _ => null,
+            };
+            if (command is null) continue;
+            lines.Add($"- `{t.Id}`: {string.Join(", ", fixtures.Select(f => $"`{f.Fixture}`"))}\n\n  ```bash\n  {command}\n  ```");
+        }
+        if (lines.Count == 0) return null;
+        return "# Existing tests near your change (D483)\n\nThe repo's own tests nearest the code you're changing, from the code graph. **Run them before you hand in, "
+            + "and keep them passing**: code's check then runs every test in the target, and a test your change breaks costs your one retry.\n\n"
+            + string.Join("\n", lines) + "\n\n";
     }
 
     static IEnumerable<string> TestCommands(TestTarget? t)

@@ -1,0 +1,2 @@
+clean      src/NzbDrone.Core/Parser/Parser.cs  dotnet-format
+clean      src/NzbDrone.Core/Parser/ParserCommon.cs  dotnet-format

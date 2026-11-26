@@ -1,0 +1,694 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-26",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "c47b4702bce608732c1411e6ccd3ffbd33ef699c",
+  "guards": [
+    {
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "keeps": "A bracketed [S02] season pack still parses as a full season",
+      "level": "unit",
+      "n": 8,
+      "runs": [
+        {
+          "file": null,
+          "line": null,
+          "message": "",
+          "ms": 2274,
+          "result": "passed"
+        }
+      ],
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_bracketed_season_tag_season_pack",
+      "why": "Passes on today's code; parser rule, unit level."
+    },
+    {
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "keeps": "Real 'x' numbering like 'Show Name 16x70' still parses as season 16 episode 70",
+      "level": "unit",
+      "n": 9,
+      "runs": [
+        {
+          "file": null,
+          "line": null,
+          "message": "",
+          "ms": 2311,
+          "result": "passed"
+        }
+      ],
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_parse_real_x_numbering",
+      "why": "Parser rule, unit level."
+    },
+    {
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "keeps": "A plain Show.Name.S01E02.720p release still parses as season 1 episode 2",
+      "level": "unit",
+      "n": 10,
+      "runs": [
+        {
+          "file": null,
+          "line": null,
+          "message": "",
+          "ms": 2281,
+          "result": "passed"
+        }
+      ],
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_still_parse_plain_scene_episode",
+      "why": "Parser rule, unit level."
+    }
+  ],
+  "inputs": "42c85b1fe6afa4f1d885b4cce35b526e20cef0cd3c5b923fcfb668909e9b49f9",
+  "key": "FEAT-11",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 21,
+      "name": "Parser.ReportTitleRegex",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.Parser.ReportTitleRegex",
+      "test": 4
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "reads `Parser.ReportTitleRegex`",
+      "id": "V2",
+      "leaves": [],
+      "line": 674,
+      "name": "Parser.ParseTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseTitle(System.String)",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V3",
+      "leaves": [],
+      "line": 124,
+      "name": "StringExtensions.ContainsIgnoreCase",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.StringExtensions.ContainsIgnoreCase(System.String,System.String)",
+      "notNeeded": "Only a case-insensitive contains check used during validation; unaffected by these formats."
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+      "how": "`Parser.ParseTitle` calls it with the value (a helper called from 228 places: not walked on)",
+      "id": "V4",
+      "leaves": [],
+      "line": 98,
+      "name": "StringExtensions.IsNullOrWhiteSpace",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.StringExtensions.IsNullOrWhiteSpace(System.String)",
+      "notNeeded": "Null/whitespace check on the title; unaffected."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/FileExtensions.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V5",
+      "leaves": [],
+      "line": 72,
+      "name": "FileExtensions.RemoveFileExtension",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.FileExtensions.RemoveFileExtension(System.String)",
+      "notNeeded": "Strips file extensions; these releases have none."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value (a helper called from 57 places: not walked on)",
+      "id": "V6",
+      "leaves": [],
+      "line": 40,
+      "name": "LanguageParser.ParseLanguages",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.ParseLanguages(System.String)",
+      "notNeeded": "Language parsing is not part of the ticket's expected series/season/episode result."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V7",
+      "leaves": [],
+      "line": 1226,
+      "name": "Parser.GetReleaseHash",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.GetReleaseHash(System.Text.RegularExpressions.MatchCollection)",
+      "notNeeded": "Release hash extraction is not part of this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V8",
+      "leaves": [],
+      "line": 1214,
+      "name": "Parser.GetSubGroup",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.GetSubGroup(System.Text.RegularExpressions.MatchCollection)",
+      "notNeeded": "Anime sub group extraction is not part of this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V9",
+      "leaves": [],
+      "line": 926,
+      "name": "Parser.ParseMatchCollection",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ParseMatchCollection(System.Text.RegularExpressions.MatchCollection,System.String)",
+      "test": 4
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Parser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V10",
+      "leaves": [],
+      "line": 1184,
+      "name": "Parser.ValidateBeforeParsing",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.Parser.ValidateBeforeParsing(System.String)",
+      "notNeeded": "Pre-parse validation only rejects junk titles; these releases pass."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V11",
+      "leaves": [],
+      "line": 68,
+      "name": "QualityParser.ParseQuality",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.QualityParser.ParseQuality(System.String)",
+      "notNeeded": "Quality parsing is not part of the ticket's expected results."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/QualityParser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V12",
+      "leaves": [],
+      "line": 100,
+      "name": "QualityParser.ParseQualityName",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.QualityParser.ParseQualityName(System.String)",
+      "notNeeded": "Quality name parsing is not part of this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/RegexReplace.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V13",
+      "leaves": [],
+      "line": 23,
+      "name": "RegexReplace.Replace",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.RegexReplace.Replace(System.String)",
+      "notNeeded": "Generic regex replace helper; exercised through the parse tests."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/RegexReplace.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V14",
+      "leaves": [],
+      "line": 35,
+      "name": "RegexReplace.TryReplace",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.RegexReplace.TryReplace(System.String@)",
+      "notNeeded": "Generic regex replace helper; exercised through the parse tests."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ReleaseGroupParser.cs",
+      "how": "`Parser.ParseTitle` calls it with the value",
+      "id": "V15",
+      "leaves": [],
+      "line": 28,
+      "name": "ReleaseGroupParser.ParseReleaseGroup",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ReleaseGroupParser.ParseReleaseGroup(System.String)",
+      "notNeeded": "Release group parsing is not part of the ticket's expected results."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`TrackedDownloadService.TrackDownload` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V16",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 64,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Int32)",
+      "notNeeded": "Downstream storage lookup; the ticket is about the parser output."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`ManualImportService.Execute` calls it with the value (through `IEpisodeService.GetEpisodes`)",
+      "id": "V17",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 69,
+      "name": "EpisodeService.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.GetEpisodes(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Downstream episode lookup; the ticket is about the parser output."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ManualImportService.Execute` publishes",
+      "id": "V18",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 165,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.Download.DownloadCompletedEvent)",
+      "notNeeded": "Downstream history saving; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryRepository.cs",
+      "how": "`DownloadHistoryService.GetLatestGrab` calls it with the value (through `IDownloadHistoryRepository.FindByDownloadId`)",
+      "id": "V19",
+      "leaves": [
+        "reads the table `DownloadHistory` (the value may be in the query)"
+      ],
+      "line": 21,
+      "name": "DownloadHistoryRepository.FindByDownloadId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryRepository.FindByDownloadId(System.String)",
+      "notNeeded": "Downstream history query; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/History/HistoryRepository.cs",
+      "how": "`HistoryService.FindByDownloadId` calls it with the value (through `IHistoryRepository.FindByDownloadId`)",
+      "id": "V20",
+      "leaves": [
+        "reads the table `History` (the value may be in the query)"
+      ],
+      "line": 50,
+      "name": "HistoryRepository.FindByDownloadId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.History.HistoryRepository.FindByDownloadId(System.String)",
+      "notNeeded": "Downstream history query; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Add`)",
+      "id": "V21",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 43,
+      "name": "MediaFileService.Add",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Add(NzbDrone.Core.MediaFiles.EpisodeFile)",
+      "notNeeded": "Import file saving; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/MediaFileService.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IMediaFileService.Delete`)",
+      "id": "V22",
+      "leaves": [
+        "saves to the table `EpisodeFiles`"
+      ],
+      "line": 60,
+      "name": "MediaFileService.Delete",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaFileService.Delete(NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Core.MediaFiles.DeleteMediaFileReason)",
+      "notNeeded": "Import file deletion; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Messaging/Commands/CommandQueueManager.cs",
+      "how": "`ImportApprovedEpisodes.Import` calls it with the value (through `IManageCommandQueue.Push`)",
+      "id": "V23",
+      "leaves": [
+        "saves to the table `Commands`"
+      ],
+      "line": 101,
+      "name": "CommandQueueManager.Push",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Messaging.Commands.CommandQueueManager.Push``1(``0,NzbDrone.Core.Messaging.Commands.CommandPriority,NzbDrone.Core.Messaging.Commands.CommandTrigger)",
+      "notNeeded": "Command queue; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V24",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 124,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "Download history event handling; not changed by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/History/HistoryService.cs",
+      "how": "handles the event `ImportApprovedEpisodes.Import` publishes",
+      "id": "V25",
+      "leaves": [
+        "saves to the table `History`"
+      ],
+      "line": 196,
+      "name": "HistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.History.HistoryService.Handle(NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent)",
+      "notNeeded": "History event handling; not changed by this ticket."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 15,
+        "text": "result.SeriesTitle.Should().Be(\"Lanterns\");"
+      },
+      "criterion": "Strip or recognize secondary localized titles separated by `/`",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 15,
+          "message": "Expected string to be the same string, but they differ at index 2:\n     ↓ (actual)\n  \"Latarnie / Lanterns\"\n  \"Lanterns\"\n     ↑ (expected).",
+          "ms": 2387,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be the same string, but they differ at index 2: ↓ (actual) \"Latarnie / Lanterns\" \"Lanterns\" ↑ (expected).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_secondary_title_after_slash_with_bracketed_episode",
+      "why": "Title/season/episode extraction is decided by Parser.ParseTitle alone."
+    },
+    {
+      "assertion": {
+        "line": 26,
+        "text": "result.SeriesTitle.Should().Be(\"The Witcher\");"
+      },
+      "criterion": "Strip or recognize secondary localized titles separated by `/`",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 26,
+          "message": "Expected string to be the same string, but they differ at index 0:\n   ↓ (actual)\n  \"Wiedzmin / The Witch…\"\n  \"The Witcher\"\n   ↑ (expected).",
+          "ms": 2317,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be the same string, but they differ at index 0: ↓ (actual) \"Wiedzmin / The Witch…\" \"The Witcher\" ↑ (expected).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_secondary_title_after_slash_with_bracketed_episode_variation",
+      "why": "Same rule on a different double title and season."
+    },
+    {
+      "assertion": {
+        "line": 37,
+        "text": "result.SeriesTitle.Should().Be(\"1670\");"
+      },
+      "criterion": "Parse bracketed season/episode tags like `[S01]`, `[S01E02]`, and localized tags like `[Sezon 3]`",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 3,
+      "oneCase": "The [S01]/[S01E02] forms are covered by other tests and guards; [Sezon 3] is the one new localized form.",
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 37,
+          "message": "Expected string to be \"1670\" with a length of 4, but \"\" has a length of 0, differs near \"\" (index 0).",
+          "ms": 2413,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"1670\" with a length of 4, but \"\" has a length of 0, differs near \"\" (index 0).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_parse_bracketed_sezon_season_pack",
+      "why": "Parser rule, unit level."
+    },
+    {
+      "assertion": {
+        "line": 59,
+        "text": "result.SeriesTitle.Should().Be(\"1670\");"
+      },
+      "criterion": "Properly isolate 4-digit titles (like `1670`) from following year/season tags",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 4,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 59,
+          "message": "Expected string to be the same string, but they differ at index 4:\n       ↓ (actual)\n  \"1670 (2026)\"\n  \"1670\"\n       ↑ (expected).",
+          "ms": 2181,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be the same string, but they differ at index 4: ↓ (actual) \"1670 (2026)\" \"1670\" ↑ (expected).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_isolate_numeric_title_from_year_and_season_tag",
+      "why": "Parser rule, unit level."
+    },
+    {
+      "assertion": {
+        "line": 70,
+        "text": "result.SeriesTitle.Should().Be(\"1883\");"
+      },
+      "criterion": "Properly isolate 4-digit titles (like `1670`) from following year/season tags",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 5,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 70,
+          "message": "Expected string to be the same string, but they differ at index 4:\n       ↓ (actual)\n  \"1883 (2021)\"\n  \"1883\"\n       ↑ (expected).",
+          "ms": 2194,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be the same string, but they differ at index 4: ↓ (actual) \"1883 (2021)\" \"1883\" ↑ (expected).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_isolate_numeric_title_from_year_and_season_tag_variation",
+      "why": "Another 4-digit title."
+    },
+    {
+      "assertion": {
+        "line": 81,
+        "text": "result.SeriesTitle.Should().Be(\"KAOS\");"
+      },
+      "criterion": "Ignore surrounding decorative symbols such as asterisks `*`",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 6,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 81,
+          "message": "Expected string to be the same string, but they differ at index 4:\n       ↓ (actual)\n  \"KAOS 2024\"\n  \"KAOS\"\n       ↑ (expected).",
+          "ms": 2347,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be the same string, but they differ at index 4: ↓ (actual) \"KAOS 2024\" \"KAOS\" ↑ (expected).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year_with_bracketed_season",
+      "why": "Parser rule, unit level; also asserts Year 2024."
+    },
+    {
+      "assertion": {
+        "line": 93,
+        "text": "result.SeriesTitle.Should().Be(\"Dark\");"
+      },
+      "criterion": "Ignore surrounding decorative symbols such as asterisks `*`",
+      "hash": "532b2f0416e18fcb6d84181748c5802d6f007292ebe940c8a08ce3206e51f50c",
+      "level": "unit",
+      "n": 7,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+          "line": 93,
+          "message": "Expected string to be the same string, but they differ at index 4:\n       ↓ (actual)\n  \"Dark 2017\"\n  \"Dark\"\n       ↑ (expected).",
+          "ms": 2374,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be the same string, but they differ at index 4: ↓ (actual) \"Dark 2017\" \"Dark\" ↑ (expected).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S10/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/PolishTrackerParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.PolishTrackerParserFixture.should_ignore_asterisks_around_year_with_bracketed_season_variation",
+      "why": "Another asterisk-year title."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 116106,
+    "cacheWriteTokens": 54805,
+    "calls": 2,
+    "costUsd": 0.330652,
+    "inputTokens": 10,
+    "model": "claude-sonnet-5-5",
+    "ms": 49391,
+    "outputTokens": 8819,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+estimate: at least 1 AI calls, about $0.12 (12 earlier `feature tests-check` calls in this repo, average $0.122)
+usage: allowed_warning, seven_day window 79% used, resets 2026-11-28T10:00:00Z
+spent: 4 AI calls, $0.57 of $5
