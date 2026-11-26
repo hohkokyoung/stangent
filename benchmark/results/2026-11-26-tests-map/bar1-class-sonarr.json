@@ -1,0 +1,26 @@
+{
+ "clone": "/Users/hohkokyoung/stangent-bench/sonarr",
+ "commit": "0bffefe7c8b7804068ab0844af218376e58b1acb",
+ "seed": 5,
+ "grain": "class",
+ "exitsMeasured": 493,
+ "pairsClaimed": 95,
+ "testsInScope": 3841,
+ "precision": {
+  "right": 95,
+  "wrong": 0,
+  "notRun": 0,
+  "unmeasurable": 0,
+  "value": 1.0
+ },
+ "failedTests": 3,
+ "recall": {
+  "found": 3,
+  "missed": 0,
+  "testsNotRun": 2,
+  "value": 1.0
+ },
+ "pass": true,
+ "wrong": [],
+ "missed": []
+}

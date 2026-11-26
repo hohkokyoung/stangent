@@ -1,0 +1,562 @@
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+stangent: build src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj: ok
+stangent: build src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj: ok
+stangent: build src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj: ok
+stangent: build src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: ok
+stangent: build src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj: ok
+stangent: build src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj: ok
+stangent: build src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj: ok
+stangent: build src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj: ok
+stangent: build src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj: ok
+stangent: build src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj: ok
+stangent: build src/Sonarr.Http.Test/Sonarr.Http.Test.csproj: ok
+stangent: [1/546] ran 11 NzbDrone.Api.Test.v3.Qualities.QualityDefinitionResourceValidatorTests
+stangent: [2/546] no test matched (filtered out or skipped) NzbDrone.Api.Test.Http.Validation.CertificateValidatorTests.TestCertValidator
+stangent: [3/546] ran 11 NzbDrone.Api.Test.Authentication.UiAuthorizationHandlerFixture
+stangent: [4/546] ran 5 NzbDrone.Api.Test.Http.Validation.CertificateValidatorTests
+stangent: [5/546] ran 4 NzbDrone.Api.Test.v3.ReleaseProfiles.ReleaseProfilesFixture
+stangent: [6/546] ran 3 NzbDrone.Api.Test.ClientSchemaTests.SchemaBuilderFixture
+stangent: [7/546] ran 3 NzbDrone.App.Test.NzbDroneProcessServiceFixture
+stangent: [8/546] ran 7 NzbDrone.App.Test.ForwardedHeadersConfiguratorFixture
+stangent: [9/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/9/09080581-18b6-4434-a806-2f4d87581796/coverage.cobertura.xml Skipped! - Failed:     0, Passed:     0, Skipped:     4, Total:     4, Duration: 106 ms - Sonarr.Host.Test.dll (net10.0) NzbDrone.App.Test.RouterTest
+stangent: [10/546] no test matched (filtered out or skipped) NzbDrone.Automation.Test.MainPagesTest
+stangent: [11/546] ran 6 NzbDrone.Common.Test.CacheTests.CachedDictionaryFixture
+stangent: [12/546] ran 7 NzbDrone.App.Test.ContainerFixture
+stangent: [13/546] ran 4 NzbDrone.Common.Test.CacheTests.CachedManagerFixture
+stangent: [14/546] ran 6 NzbDrone.Common.Test.CacheTests.CachedFixture
+stangent: [15/546] ran 3 NzbDrone.Common.Test.DiskTests.DirectoryLookupServiceFixture
+stangent: [16/546] no test matched (filtered out or skipped) NzbDrone.Common.Test.DiskTests.DiskProviderFixtureBase`1
+stangent: [17/546] ran 17 NzbDrone.Common.Test.ConfigFileProviderTest
+stangent: [18/546] no test matched (filtered out or skipped) NzbDrone.Common.Test.DiskTests.FreeSpaceFixtureBase`1
+stangent: [19/546] ran 2 NzbDrone.Common.Test.EnvironmentInfo.BuildInfoFixture
+stangent: [20/546] ran 2 NzbDrone.Common.Test.ExtensionTests.IEnumerableExtensionTests.ExceptByFixture
+stangent: [21/546] ran 14 NzbDrone.Common.Test.EnvironmentTests.StartupArgumentsFixture
+stangent: [22/546] ran 17 NzbDrone.Common.Test.ExtensionTests.IPAddressExtensionsFixture
+stangent: [23/546] ran 1 NzbDrone.Common.Test.EnsureTest.PathExtensionFixture
+stangent: [24/546] ran 2 NzbDrone.Common.Test.EnvironmentTests.BuildInfoTest
+stangent: [25/546] ran 2 NzbDrone.Common.Test.ExtensionTests.IEnumerableExtensionTests.IntersectByFixture
+stangent: [26/546] ran 3 NzbDrone.Common.Test.ExtensionTests.FromOctalStringFixture
+stangent: [27/546] ran 12 NzbDrone.Common.Test.ExtensionTests.NumberExtensionFixture
+stangent: [28/546] ran 6 NzbDrone.Common.Test.ExtensionTests.StringExtensionTests.FirstCharacterToLowerFixture
+stangent: [29/546] ran 4 NzbDrone.Common.Test.ExtensionTests.StringExtensionTests.IsValidIPAddressFixture
+stangent: [30/546] ran 25 NzbDrone.Common.Test.ExtensionTests.StringExtensionTests.UrlHostFixture
+stangent: [31/546] ran 2 NzbDrone.Common.Test.HashUtilFixture
+stangent: [32/546] no test matched (filtered out or skipped) NzbDrone.Common.Test.Http.HttpClientFixture`1
+stangent: [33/546] ran 40 NzbDrone.Common.Test.DiskTests.DiskTransferServiceFixture
+stangent: [34/546] ran 6 NzbDrone.Common.Test.ExtensionTests.StringExtensionTests.FirstCharcacterToUpperFixture
+stangent: [35/546] ran 5 NzbDrone.Common.Test.ExtensionTests.UrlExtensionsFixture
+stangent: [36/546] ran 2 NzbDrone.Common.Test.ExtensionTests.StringExtensionTests.ReverseFixture
+stangent: [37/546] ran 6 NzbDrone.Common.Test.Http.HappyEyeballsFixture
+stangent: [38/546] ran 4 NzbDrone.Common.Test.Http.HttpHeaderFixture
+stangent: [39/546] ran 11 NzbDrone.Common.Test.Http.HttpRequestBuilderFixture
+stangent: [40/546] ran 6 NzbDrone.Common.Test.Http.UserAgentParserFixture
+stangent: [41/546] ran 73 NzbDrone.Common.Test.InstrumentationTests.CleanseLogMessageFixture
+stangent: [42/546] ran 25 NzbDrone.Common.Test.LevenshteinDistanceFixture
+stangent: [43/546] ran 70 NzbDrone.Common.Test.OsPathFixture
+stangent: [44/546] ran 65 NzbDrone.Common.Test.Http.HttpUriFixture
+stangent: [45/546] ran 9 NzbDrone.Common.Test.Http.SslCertificateLoaderFixture
+stangent: [46/546] ran 20 NzbDrone.Common.Test.InstrumentationTests.SentryTargetFixture
+stangent: [47/546] ran 4 NzbDrone.Common.Test.IAppDirectoryInfoTest
+stangent: [48/546] ran 62 NzbDrone.Common.Test.NetworkTests.IPNetworkParserFixture
+stangent: [49/546] ran 117 NzbDrone.Common.Test.PathExtensionFixture
+stangent: [50/546] ran 6, 1 failed NzbDrone.Common.Test.ProcessProviderFixture
+stangent: [51/546] ran 2 NzbDrone.Common.Test.Http.UserAgentBuilderFixture
+stangent: [52/546] ran 4 NzbDrone.Common.Test.SecretGeneratorFixture
+stangent: [53/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/56/293d5df8-04b4-4192-a949-d14942a34187/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 2 ms - Sonarr.Common.Test.dll (net10.0) NzbDrone.Common.Test.TPLTests.RateLimitServiceFixture
+stangent: [54/546] ran 4 NzbDrone.Core.Test.Blocklisting.BlocklistRepositoryFixture
+stangent: [55/546] ran 1 NzbDrone.Core.Test.Configuration.ConfigCachingFixture
+stangent: [56/546] ran 2 NzbDrone.Common.Test.ReflectionTests.ReflectionExtensionFixture
+stangent: [57/546] ran 5 NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification.SingleLanguageFixture
+stangent: [58/546] ran 7 NzbDrone.Core.Test.Authentication.InitialUserServiceFixture
+stangent: [59/546] ran 1 NzbDrone.Common.Test.ServiceFactoryFixture
+stangent: [60/546] ran 2 NzbDrone.Core.Test.Blocklisting.BlocklistServiceFixture
+stangent: [61/546] ran 8 NzbDrone.Core.Test.Configuration.ConfigServiceFixture
+stangent: [62/546] ran 16 NzbDrone.Core.Test.DataAugmentation.SceneNumbering.XemServiceFixture
+stangent: [63/546] no test matched (filtered out or skipped) NzbDrone.Core.Test.DataAugmentation.DailySeries.DailySeriesDataProxyFixture
+stangent: [64/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/54/149b0a37-c4ee-439b-86ed-978ffda052d2/coverage.cobertura.xml Skipped! - Failed:     0, Passed:     0, Skipped:     5, Total:     5, Duration: 98 ms - Sonarr.Common.Test.dll (net10.0) NzbDrone.Common.Test.ServiceProviderFixture
+stangent: [65/546] ran 6 NzbDrone.Core.Test.AutoTagging.AutoTaggingServiceFixture
+stangent: [66/546] ran 1 NzbDrone.Core.Test.Caching.ClearExpiredCacheServiceFixture
+stangent: [67/546] ran 7 NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification.MultiLanguageFixture
+stangent: [68/546] no test matched (filtered out or skipped) NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingProxyFixture
+stangent: [69/546] ran 4 NzbDrone.Common.Test.TPLTests.DebouncerFixture
+stangent: [70/546] ran 36 NzbDrone.Core.Test.Datastore.BasicRepositoryFixture
+stangent: [71/546] ran 13 NzbDrone.Core.Test.BackupTests.BackupServiceFixture
+stangent: [72/546] ran 33 NzbDrone.Core.Test.Configuration.AllowedHostsParserFixture
+stangent: [73/546] ran 4 NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification.OriginalLanguageFixture
+stangent: [74/546] ran 5 NzbDrone.Core.Test.Datastore.Converters.CommandConverterFixture
+stangent: [75/546] ran 24 NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingServiceFixture
+stangent: [76/546] ran 3 NzbDrone.Core.Test.Datastore.Converters.OsPathConverterFixture
+stangent: [77/546] ran 2 NzbDrone.Core.Test.Datastore.Converters.UtcConverterFixture
+stangent: [78/546] ran 5 NzbDrone.Core.Test.Datastore.DatabaseVersionParserFixture
+stangent: [79/546] ran 1 NzbDrone.Core.Test.Datastore.Converters.DictionaryConverterFixture
+stangent: [80/546] ran 4 NzbDrone.Core.Test.Datastore.Migration.add_webrip_and_br480_qualites_in_profileFixture
+stangent: [81/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/79/6336a5c9-1a04-4904-b63b-907dc4ee6eb5/coverage.cobertura.xml Skipped! - Failed:     0, Passed:     0, Skipped:     3, Total:     3, Duration: 33 ms - Sonarr.Core.Test.dll (net10.0) NzbDrone.Core.Test.Datastore.Converters.ProviderSettingConverterFixture
+stangent: [82/546] ran 9 NzbDrone.Core.Test.Datastore.Migration.add_monitored_seasons_filterFixture
+stangent: [83/546] ran 4 NzbDrone.Core.Test.Datastore.DatabaseFixture
+stangent: [84/546] ran 2 NzbDrone.Core.Test.Datastore.Converters.EmbeddedDocumentConverterFixture
+stangent: [85/546] ran 5 NzbDrone.Core.Test.Datastore.Migration.add_blurary576p_quality_in_profiles_with_grouped_blurary480pFixture
+stangent: [86/546] ran 4 NzbDrone.Core.Test.Datastore.Converters.QualityIntConverterFixture
+stangent: [87/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.cdh_per_downloadclientFixture
+stangent: [88/546] ran 2 NzbDrone.Core.Test.Datastore.Migration.add_remux_qualities_in_profileFixture
+stangent: [89/546] ran 4 NzbDrone.Core.Test.Datastore.DatabaseRelationshipFixture
+stangent: [90/546] ran 3 NzbDrone.Core.Test.Datastore.Converters.GuidConverterFixture
+stangent: [91/546] ran 3 NzbDrone.Core.Test.Datastore.Converters.TimeSpanConverterFixture
+stangent: [92/546] ran 14 NzbDrone.Core.Test.Datastore.Migration.add_custom_formatsFixture
+stangent: [93/546] ran 6 NzbDrone.Core.Test.Datastore.Migration.dedupe_tagsFixture
+stangent: [94/546] ran 5 NzbDrone.Core.Test.Datastore.DatabaseRestorationServiceFixture
+stangent: [95/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.add_size_to_quality_profilesFixture
+stangent: [96/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.email_encryptionFixture
+stangent: [97/546] ran 6 NzbDrone.Core.Test.Datastore.Migration.fix_extra_files_configFixture
+stangent: [98/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.add_download_client_priorityFixture
+stangent: [99/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.delay_profileFixture
+stangent: [100/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.history_downloadIdFixture
+stangent: [101/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.add_ultrahd_quality_in_profilesFixture
+stangent: [102/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.fix_metadata_file_extensionsFixture
+stangent: [103/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.email_multiple_addressesFixture
+stangent: [104/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.mediainfo_channel_propertiesFixture
+stangent: [105/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.pushbullet_devices_channels_listFixture
+stangent: [106/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.import_exclusion_typeFixture
+stangent: [107/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.nzb_su_url_to_nzb_lifeFixture
+stangent: [108/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.fix_pending_releasesFixture
+stangent: [109/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.expand_transmission_urlbaseFixture
+stangent: [110/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.import_extra_files_configFixture
+stangent: [111/546] ran 4 NzbDrone.Core.Test.Datastore.Migration.mediainfo_multiple_streamsFixture
+stangent: [112/546] ran 2 NzbDrone.Core.Test.Datastore.Migration.release_profile_indexer_idsFixture
+stangent: [113/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.parse_language_tags_from_existing_subtitle_filesFixture
+stangent: [114/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.force_lib_updateFixture
+stangent: [115/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.fix_extra_file_extensionsFixture
+stangent: [116/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.metadata_files_extensionFixture
+stangent: [117/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.import_list_tag_existing_typeFixture
+stangent: [118/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/122/d099487b-b834-4b2f-8680-8cc009797aae/coverage.cobertura.xml Skipped! - Failed:     0, Passed:     0, Skipped:     1, Total:     1, Duration: 2 ms - Sonarr.Core.Test.dll (net10.0) NzbDrone.Core.Test.Datastore.Migration.rename_quality_profiles_add_upgrade_allowedFixture
+stangent: [119/546] ran 6 NzbDrone.Core.Test.Datastore.Migration.release_typeFixture
+stangent: [120/546] ran 5 NzbDrone.Core.Test.Datastore.Migration.update_btn_url_migration_fixture
+stangent: [121/546] ran 25 NzbDrone.Core.Test.Datastore.Migration.parse_title_from_existing_subtitle_filesFixture
+stangent: [122/546] ran 40 NzbDrone.Core.Test.DecisionEngineTests.AcceptableSizeSpecificationFixture
+stangent: [123/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.move_dot_prefix_to_transmission_categoryFixture
+stangent: [124/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.remove_invalid_roksbox_metadata_imagesFixture
+stangent: [125/546] ran 4 NzbDrone.Core.Test.Datastore.Migration.telegram_link_previewFixture
+stangent: [126/546] ran 6 NzbDrone.Core.Test.Datastore.Migration.update_kickass_url_migration_fixture
+stangent: [127/546] ran 3 NzbDrone.Core.Test.Datastore.Migration.pushbullet_device_idsFixture
+stangent: [128/546] ran 11 NzbDrone.Core.Test.DecisionEngineTests.AirDateSpecificationFixture
+stangent: [129/546] ran 7 NzbDrone.Core.Test.DecisionEngineTests.FullSeasonSpecificationFixture
+stangent: [130/546] ran 18 NzbDrone.Core.Test.DecisionEngineTests.QueueSpecificationFixture
+stangent: [131/546] ran 1 NzbDrone.Core.Test.Datastore.Migration.unknown_quality_in_profileFixture
+stangent: [132/546] ran 4 NzbDrone.Core.Test.Datastore.Migration.update_quality_minmax_sizeFixture
+stangent: [133/546] ran 7 NzbDrone.Core.Test.DecisionEngineTests.RssSync.IndexerTagSpecificationFixture
+stangent: [134/546] ran 9 NzbDrone.Core.Test.DecisionEngineTests.AlreadyImportedSpecificationFixture
+stangent: [135/546] ran 5 NzbDrone.Core.Test.DecisionEngineTests.MaximumSizeSpecificationFixture
+stangent: [136/546] ran 17 NzbDrone.Core.Test.DecisionEngineTests.RawDiskSpecificationFixture
+stangent: [137/546] ran 4 NzbDrone.Core.Test.Datastore.Migration.update_animetosho_urlFixture
+stangent: [138/546] ran 5 NzbDrone.Core.Test.DecisionEngineTests.RssSync.PendingSpecificationFixture
+stangent: [139/546] ran 8 NzbDrone.Core.Test.DecisionEngineTests.AnimeVersionUpgradeSpecificationFixture
+stangent: [140/546] ran 3 NzbDrone.Core.Test.DecisionEngineTests.MinimumAgeSpecificationFixture
+stangent: [141/546] ran 11 NzbDrone.Core.Test.Datastore.ObjectDatabaseFixture
+stangent: [142/546] ran 18 NzbDrone.Core.Test.DecisionEngineTests.ReleaseRestrictionsSpecificationFixture
+stangent: [143/546] ran 8 NzbDrone.Core.Test.DecisionEngineTests.Search.TorrentSeedingSpecificationFixture
+stangent: [144/546] ran 8 NzbDrone.Core.Test.DecisionEngineTests.RssSync.ProperSpecificationFixture
+stangent: [145/546] ran 2 NzbDrone.Core.Test.DecisionEngineTests.BlockedIndexerSpecificationFixture
+stangent: [146/546] ran 12 NzbDrone.Core.Test.DecisionEngineTests.MonitoredEpisodeSpecificationFixture
+stangent: [147/546] ran 21 NzbDrone.Core.Test.Datastore.SqliteSchemaDumperTests.SqliteSchemaDumperFixture
+stangent: [148/546] ran 10 NzbDrone.Core.Test.DecisionEngineTests.RepackSpecificationFixture
+stangent: [149/546] ran 10 NzbDrone.Core.Test.DecisionEngineTests.SingleEpisodeAgeDownloadDecisionFixture
+stangent: [150/546] ran 6 NzbDrone.Core.Test.DecisionEngineTests.CustomFormatAllowedByProfileSpecificationFixture
+stangent: [151/546] ran 2 NzbDrone.Core.Test.DecisionEngineTests.MultiSeasonSpecificationFixture
+stangent: [152/546] ran 4 NzbDrone.Core.Test.DecisionEngineTests.SameEpisodesSpecificationFixture
+stangent: [153/546] ran 2 NzbDrone.Core.Test.Datastore.TableMapperFixture
+stangent: [154/546] ran 6 NzbDrone.Core.Test.DecisionEngineTests.RetentionSpecificationFixture
+stangent: [155/546] ran 12 NzbDrone.Core.Test.DecisionEngineTests.UpgradeAllowedSpecificationFixture
+stangent: [156/546] ran 30 NzbDrone.Core.Test.DecisionEngineTests.PrioritizeDownloadDecisionFixture
+stangent: [157/546] ran 4 NzbDrone.Core.Test.DecisionEngineTests.Search.SeasonMatchSpecificationTests.SeasonMatchSpecificationFixture
+stangent: [158/546] ran 19 NzbDrone.Core.Test.Datastore.WhereBuilderPostgresFixture
+stangent: [159/546] ran 14 NzbDrone.Core.Test.DecisionEngineTests.RssSync.DelaySpecificationFixture
+stangent: [160/546] ran 19, 1 failed NzbDrone.Core.Test.DecisionEngineTests.DownloadDecisionMakerFixture
+stangent: [161/546] ran 25 NzbDrone.Core.Test.DecisionEngineTests.UpgradeDiskSpecificationFixture
+stangent: [162/546] ran 4 NzbDrone.Core.Test.DecisionEngineTests.ProtocolSpecificationFixture
+stangent: [163/546] ran 18 NzbDrone.Core.Test.Datastore.WhereBuilderSqliteFixture
+stangent: [164/546] ran 2 NzbDrone.Core.Test.DecisionEngineTests.Search.SeriesSpecificationFixture
+stangent: [165/546] ran 6 NzbDrone.Core.Test.DecisionEngineTests.FreeSpaceSpecificationFixture
+stangent: [166/546] ran 6 NzbDrone.Core.Test.DecisionEngineTests.RssSync.DeletedEpisodeFileSpecificationFixture
+stangent: [167/546] ran 14 NzbDrone.Core.Test.DecisionEngineTests.UpgradeSpecificationFixture
+stangent: [168/546] ran 6 NzbDrone.Core.Test.DecisionEngineTests.QualityAllowedByProfileSpecificationFixture
+stangent: [169/546] ran 10 NzbDrone.Core.Test.Download.CompletedDownloadServiceTests.ProcessFixture
+stangent: [170/546] ran 3 NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatchSpecificationTests.AnimeSearchFixture
+stangent: [171/546] ran 3 NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests.SerialNumberProviderFixture
+stangent: [172/546] ran 15 NzbDrone.Core.Test.DecisionEngineTests.RssSync.HistorySpecificationFixture
+stangent: [173/546] ran 11 NzbDrone.Core.Test.DiskSpace.DiskSpaceServiceFixture
+stangent: [174/546] ran 5 NzbDrone.Core.Test.Download.DownloadClientTests.PneumaticProviderFixture
+stangent: [175/546] ran 8 NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatchSpecificationTests.StandardEpisodeSearch
+stangent: [176/546] ran 4 NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests.SharedFolderResolverFixture
+stangent: [177/546] ran 14 NzbDrone.Core.Test.Download.DownloadApprovedReportsTests.DownloadApprovedFixture
+stangent: [178/546] ran 25 NzbDrone.Core.Test.Download.DownloadClientTests.UTorrentTests.UTorrentFixture
+stangent: [179/546] ran 40 NzbDrone.Core.Test.Download.Aggregation.Aggregators.AggregateLanguagesFixture
+stangent: [180/546] ran 77 NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests.QBittorrentFixture
+stangent: [181/546] ran 5 NzbDrone.Core.Test.Download.DownloadClientStatusServiceFixture
+stangent: [182/546] ran 4 NzbDrone.Core.Test.Download.NzbValidationServiceFixture
+stangent: [183/546] ran 31 NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests.TorrentDownloadStationFixture
+stangent: [184/546] ran 39 NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests.VuzeFixture
+stangent: [185/546] ran 16 NzbDrone.Core.Test.Download.CompletedDownloadServiceTests.ImportFixture
+stangent: [186/546] ran 4 NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.ScanWatchFolderFixture
+stangent: [187/546] ran 7 NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.AddFixture
+stangent: [188/546] ran 9 NzbDrone.Core.Test.Download.DownloadClientTests.RQBitTests.RQBitFixture
+stangent: [189/546] ran 23 NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests.UsenetDownloadStationFixture
+stangent: [190/546] ran 1 NzbDrone.Core.Test.Download.DownloadHistoryTests.DownloadHistoryRepositoryFixture
+stangent: [191/546] ran 6 NzbDrone.Core.Test.Download.TrackedDownloads.TrackedDownloadAlreadyImportedFixture
+stangent: [192/546] ran 2 NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.PendingReleaseServiceFixture
+stangent: [193/546] ran 16 NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.TorrentBlackholeFixture
+stangent: [194/546] ran 3 NzbDrone.Core.Test.Download.DownloadClientTests.RTorrentTests.RTorrentFixture
+stangent: [195/546] ran 12 NzbDrone.Core.Test.Download.DownloadServiceFixture
+stangent: [196/546] ran 36 NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests.TorrentFreeboxDownloadFixture
+stangent: [197/546] ran 9 NzbDrone.Core.Test.Download.TrackedDownloads.TrackedDownloadServiceFixture
+stangent: [198/546] ran 3 NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemoveGrabbedFixture
+stangent: [199/546] ran 10 NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole.UsenetBlackholeFixture
+stangent: [200/546] ran 11 NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests.HadoukenFixture
+stangent: [201/546] ran 11 NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests.JsonConvertersTests.SabnzbdQueueTimeConverterFixture
+stangent: [202/546] ran 3 NzbDrone.Core.Test.Download.FailedDownloadServiceTests.ProcessFailedFixture
+stangent: [203/546] ran 7 NzbDrone.Core.Test.Extras.ExtraServiceFixture
+stangent: [204/546] ran 6 NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemovePendingFixture
+stangent: [205/546] ran 3 NzbDrone.Core.Test.Download.FailedDownloadServiceTests.ProcessFixture
+stangent: [206/546] ran 26 NzbDrone.Core.Test.Download.DownloadClientTests.DelugeTests.DelugeFixture
+stangent: [207/546] ran 20 NzbDrone.Core.Test.Download.DownloadClientTests.NzbVortexTests.NzbVortexFixture
+stangent: [208/546] ran 77 NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests.SabnzbdFixture
+stangent: [209/546] ran 10 NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox.FindMetadataFileFixture
+stangent: [210/546] ran 6 NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemovePendingObsoleteFixture
+stangent: [211/546] ran 11 NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests.DownloadStationsTaskStatusJsonConverterFixture
+stangent: [212/546] ran 12 NzbDrone.Core.Test.Download.GetDownloadClientFixture
+stangent: [213/546] ran 34 NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests.NzbgetFixture
+stangent: [214/546] ran 8 NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests.TorrentClientBaseFixture
+stangent: [215/546] ran 9 NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv.FindMetadataFileFixture
+stangent: [216/546] ran 4 NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemoveRejectedFixture
+stangent: [217/546] ran 14 NzbDrone.Core.Test.Download.GetDownloadClientsFixture
+stangent: [218/546] ran 4 NzbDrone.Core.Test.HealthCheck.Checks.ImportListStatusCheckFixture
+stangent: [219/546] ran 54 NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests.TransmissionFixture
+stangent: [220/546] ran 15 NzbDrone.Core.Test.Extras.Subtitles.SubtitleServiceFixture
+stangent: [221/546] ran 3 NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc.FindMetadataFileFixture
+stangent: [222/546] ran 8 NzbDrone.Core.Test.Download.ResolveDownloadClientFixture
+stangent: [223/546] ran 20 NzbDrone.Core.Test.HealthCheck.Checks.RemotePathMappingCheckFixture
+stangent: [224/546] ran 3 NzbDrone.Core.Test.HealthCheck.Checks.ImportMechanismCheckFixture
+stangent: [225/546] ran 1 NzbDrone.Core.Test.HistoryTests.HistoryServiceFixture
+stangent: [226/546] ran 27 NzbDrone.Core.Test.FluentTest
+stangent: [227/546] ran 10 NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc.XbmcMetadataFormatterTests.FormatAudioCodecFixture
+stangent: [228/546] ran 4 NzbDrone.Core.Test.HealthCheck.Checks.RemovedSeriesCheckFixture
+stangent: [229/546] ran 6 NzbDrone.Core.Test.HealthCheck.Checks.IndexerJackettAllCheckFixture
+stangent: [230/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedEpisodesFixture
+stangent: [231/546] ran 7 NzbDrone.Core.Test.HealthCheck.Checks.AllowedHostsCheckFixture
+stangent: [232/546] ran 4 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupAbsolutePathMetadataFilesFixture
+stangent: [233/546] ran 13 NzbDrone.Core.Test.Extras.Others.OtherExtraServiceFixture
+stangent: [234/546] ran 3 NzbDrone.Core.Test.HealthCheck.Checks.RootFolderCheckFixture
+stangent: [235/546] ran 4 NzbDrone.Core.Test.HealthCheck.Checks.IndexerLongTermStatusCheckFixture
+stangent: [236/546] ran 3 NzbDrone.Core.Test.HealthCheck.Checks.AppDataLocationFixture
+stangent: [237/546] ran 5 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedExtraFilesFixture
+stangent: [238/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupAdditionalNamingSpecsFixture
+stangent: [239/546] ran 2 NzbDrone.Core.Test.HealthCheck.Checks.SystemTimeCheckFixture
+stangent: [240/546] ran 5 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedSubtitleFilesFixture
+stangent: [241/546] ran 5 NzbDrone.Core.Test.HealthCheck.Checks.IndexerRssCheckFixture
+stangent: [242/546] ran 3 NzbDrone.Core.Test.HealthCheck.Checks.DownloadClientCheckFixture
+stangent: [243/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupAdditionalUsersFixture
+stangent: [244/546] ran 4 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedHistoryItemsFixture
+stangent: [245/546] ran 3 NzbDrone.Core.Test.HealthCheck.Checks.UpdateCheckFixture
+stangent: [246/546] ran 7 NzbDrone.Core.Test.HealthCheck.Checks.IndexerSearchCheckFixture
+stangent: [247/546] ran 5 NzbDrone.Core.Test.HealthCheck.Checks.DownloadClientFolderCheckFixture
+stangent: [248/546] ran 3 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupQualityProfileFormatItemsFixture
+stangent: [249/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedImportListFixture
+stangent: [250/546] ran 3 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupDownloadClientUnavailablePendingReleasesFixture
+stangent: [251/546] ran 3 NzbDrone.Core.Test.HealthCheck.HealthCheckFixture
+stangent: [252/546] ran 4 NzbDrone.Core.Test.HealthCheck.Checks.IndexerStatusCheckFixture
+stangent: [253/546] ran 5 NzbDrone.Core.Test.HealthCheck.Checks.DownloadClientRemovesCompletedDownloadsCheckFixture
+stangent: [254/546] ran 3 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupUnusedTagsFixture
+stangent: [255/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedIndexerStatusFixture
+stangent: [256/546] ran 12 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupDuplicateMetadataFilesFixture
+stangent: [257/546] ran 3 NzbDrone.Core.Test.HealthCheck.HealthCheckServiceFixture
+stangent: [258/546] ran 4 NzbDrone.Core.Test.HealthCheck.Checks.NotificationStatusCheckFixture
+stangent: [259/546] ran 6 NzbDrone.Core.Test.HealthCheck.Checks.DownloadClientRootFolderCheckFixture
+stangent: [260/546] ran 7 NzbDrone.Core.Test.Housekeeping.Housekeepers.DeleteBadMediaCoversFixture
+stangent: [261/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedBlocklistFixture
+stangent: [262/546] ran 6 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedMetadataFilesFixture
+stangent: [263/546] ran 3 NzbDrone.Core.Test.HistoryTests.HistoryRepositoryFixture
+stangent: [264/546] ran 4 NzbDrone.Core.Test.Http.TorCacheHttpRequestInterceptorFixture
+stangent: [265/546] ran 1 NzbDrone.Core.Test.IndexerTests.FanzubTests.FanzubFixture
+stangent: [266/546] ran 4 NzbDrone.Core.Test.Housekeeping.Housekeepers.FixFutureDownloadClientStatusTimesFixture
+stangent: [267/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedNotificationStatusFixture
+stangent: [268/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedEpisodeFilesFixture
+stangent: [269/546] ran 7 NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssParserFactoryFixture
+stangent: [270/546] ran 5 NzbDrone.Core.Test.IndexerTests.FanzubTests.FanzubRequestGeneratorFixture
+stangent: [271/546] ran 1 NzbDrone.Core.Test.ImportList.Plex.PlexTest
+stangent: [272/546] ran 4 NzbDrone.Core.Test.Housekeeping.Housekeepers.FixFutureIndexerStatusTimesFixture
+stangent: [273/546] ran 9 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateLanguageFixture
+stangent: [274/546] ran 24 NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssSettingsDetectorFixture
+stangent: [275/546] ran 10 NzbDrone.Core.Test.ImportListTests.FetchAndParseImportListServiceFixture
+stangent: [276/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.CleanupOrphanedPendingReleasesFixture
+stangent: [277/546] ran 1 NzbDrone.Core.Test.IndexerTests.FileListTests.FileListFixture
+stangent: [278/546] ran 2 NzbDrone.Core.Test.Housekeeping.Housekeepers.UpdateCleanTitleForSeriesFixture
+stangent: [279/546] ran 11 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateQualityFixture
+stangent: [280/546] ran 1 NzbDrone.Core.Test.IndexerTests.TorrentleechTests.TorrentleechFixture
+stangent: [281/546] ran 6 NzbDrone.Core.Test.Http.HttpProxySettingsProviderFixture
+stangent: [282/546] ran 5 NzbDrone.Core.Test.ImportListTests.ImportListItemServiceFixture
+stangent: [283/546] ran 3 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.AbsoluteEpisodeNumberSpecificationFixture
+stangent: [284/546] ran 3 NzbDrone.Core.Test.IndexerTests.HDBitsTests.HDBitsFixture
+stangent: [285/546] ran 5 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateReleaseGroupFixture
+stangent: [286/546] ran 11 NzbDrone.Core.Test.IndexerTests.TorznabTests.TorznabFixture
+stangent: [287/546] ran 5 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.AlreadyImportedSpecificationFixture
+stangent: [288/546] ran 45 NzbDrone.Core.Test.MediaFiles.MediaInfo.MediaInfoFormatterTests.FormatVideoCodecFixture
+stangent: [289/546] ran 2 NzbDrone.Core.Test.ImportListTests.ImportListStatusServiceFixture
+stangent: [290/546] ran 5 NzbDrone.Core.Test.IndexerTests.IPTorrentsTests.IPTorrentsFixture
+stangent: [291/546] ran 2 NzbDrone.Core.Test.IndexerTests.XElementExtensionsFixture
+stangent: [292/546] ran 3 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateReleaseHashFixture
+stangent: [293/546] ran 6 NzbDrone.Core.Test.MediaFiles.MediaInfo.MediaInfoFormatterTests.FormatVideoDynamicRangeFixture
+stangent: [294/546] ran 10 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.EpisodeTitleSpecificationFixture
+stangent: [295/546] ran 31 NzbDrone.Core.Test.ImportListTests.ImportListSyncServiceFixture
+stangent: [296/546] ran 3, 1 failed NzbDrone.Core.Test.IndexerTests.IndexerServiceFixture
+stangent: [297/546] ran 11 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AggregateSubtitleInfoFixture
+stangent: [298/546] ran 9 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.FreeSpaceSpecificationFixture
+stangent: [299/546] ran 10 NzbDrone.Core.Test.MediaFiles.MediaInfo.MediaInfoFormatterTests.FormatVideoDynamicRangeTypeFixture
+stangent: [300/546] ran 5 NzbDrone.Core.Test.ImportListTests.Trakt.TraktListRequestGeneratorFixture
+stangent: [301/546] ran 2 NzbDrone.Core.Test.Indexers.IndexerRepositoryFixture
+stangent: [302/546] ran 3 NzbDrone.Core.Test.IndexerTests.IndexerStatusServiceFixture
+stangent: [303/546] ran 8 NzbDrone.Core.Test.ImportListTests.Trakt.TraktUserRequestGeneratorFixture
+stangent: [304/546] ran 3 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.FullSeasonSpecificationFixture
+stangent: [305/546] ran 13 NzbDrone.Core.Test.MediaFiles.MediaInfo.UpdateMediaInfoServiceFixture
+stangent: [306/546] ran 8 NzbDrone.Core.Test.IndexerTests.NewznabTests.NewznabCapabilitiesProviderFixture
+stangent: [307/546] ran 6 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.AugmentEpisodesFixture
+stangent: [308/546] ran 5, 1 failed NzbDrone.Core.Test.InstrumentationTests.DatabaseTargetFixture
+stangent: [309/546] ran 3 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.HasAudioTrackSpecificationFixture
+stangent: [310/546] ran 21 NzbDrone.Core.Test.ImportListTests.Trakt.TraktValidationFixture
+stangent: [311/546] ran 6 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Language.AugmentLanguageFromMediaInfoFixture
+stangent: [312/546] ran 18 NzbDrone.Core.Test.IndexerTests.NewznabTests.NewznabFixture
+stangent: [313/546] ran 20 NzbDrone.Core.Test.MediaFiles.MediaInfo.VideoFileInfoReaderFixture
+stangent: [314/546] ran 106 NzbDrone.Core.Test.Languages.LanguageFixture
+stangent: [315/546] ran 7 NzbDrone.Core.Test.Indexer.ResolveIndexerFixture
+stangent: [316/546] ran 22 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromMediaInfoFixture
+stangent: [317/546] ran 15 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.MatchesFolderSpecificationFixture
+stangent: [318/546] ran 30 NzbDrone.Core.Test.IndexerTests.NewznabTests.NewznabRequestGeneratorFixture
+stangent: [319/546] ran 5 NzbDrone.Core.Test.MediaFiles.RenameEpisodeFileServiceFixture
+stangent: [320/546] ran 7 NzbDrone.Core.Test.Localization.LocalizationServiceFixture
+stangent: [321/546] ran 5 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality.AugmentQualityFromReleaseNameFixture
+stangent: [322/546] ran 31 NzbDrone.Core.Test.IndexerSearchTests.ReleaseSearchServiceFixture
+stangent: [323/546] ran 7 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.MatchesGrabSpecificationFixture
+stangent: [324/546] ran 6 NzbDrone.Core.Test.IndexerTests.NewznabTests.NewznabSettingFixture
+stangent: [325/546] ran 4 NzbDrone.Core.Test.MediaFiles.TorrentInfo.TorrentFileInfoReaderFixture
+stangent: [326/546] ran 4 NzbDrone.Core.Test.MediaCoverTests.CoverAlreadyExistsSpecificationFixture
+stangent: [327/546] ran 10 NzbDrone.Core.Test.IndexerSearchTests.SearchDefinitionFixture
+stangent: [328/546] ran 15 NzbDrone.Core.Test.MediaFiles.EpisodeImport.DetectSampleFixture
+stangent: [329/546] ran 1 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.NotSampleSpecificationFixture
+stangent: [330/546] ran 1 NzbDrone.Core.Test.IndexerTests.NyaaTests.NyaaFixture
+stangent: [331/546] ran 2 NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests.ChangeFileDateForFileFixture
+stangent: [332/546] ran 2 NzbDrone.Core.Test.MediaCoverTests.ImageResizerFixture
+stangent: [333/546] ran 3 NzbDrone.Core.Test.IndexerSearchTests.SeriesSearchServiceFixture
+stangent: [334/546] ran 3 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.NotUnpackingSpecificationFixture
+stangent: [335/546] ran 10 NzbDrone.Core.Test.MediaFiles.UpgradeMediaFileServiceFixture
+stangent: [336/546] ran 8 NzbDrone.Core.Test.IndexerTests.NyaaTests.NyaaRequestGeneratorFixture
+stangent: [337/546] ran 13 NzbDrone.Core.Test.MediaFiles.EpisodeImport.GetSceneNameFixture
+stangent: [338/546] ran 11 NzbDrone.Core.Test.MediaCoverTests.MediaCoverServiceFixture
+stangent: [339/546] ran 13 NzbDrone.Core.Test.Messaging.Commands.CommandEqualityComparerFixture
+stangent: [340/546] ran 16 NzbDrone.Core.Test.IndexerTests.BasicRssParserFixture
+stangent: [341/546] ran 23 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications.UpgradeSpecificationFixture
+stangent: [342/546] ran 3 NzbDrone.Core.Test.IndexerTests.SeasonSearchFixture
+stangent: [343/546] ran 19 NzbDrone.Core.Test.MediaFiles.EpisodeImport.ImportApprovedEpisodesFixture
+stangent: [344/546] ran 21 NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests.ScanFixture
+stangent: [345/546] ran 6, 1 failed NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests.BroadcastheNetFixture
+stangent: [346/546] ran 7, 1 failed NzbDrone.Core.Test.Messaging.Commands.CommandExecutorFixture
+stangent: [347/546] ran 6 NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService.DeleteEpisodeFileFixture
+stangent: [348/546] ran 5 NzbDrone.Core.Test.IndexerTests.SeedConfigProviderFixture
+stangent: [349/546] ran 7 NzbDrone.Core.Test.MediaFiles.DownloadedEpisodesCommandServiceFixture
+stangent: [350/546] ran 7 NzbDrone.Core.Test.MediaFiles.EpisodeImport.ImportDecisionMakerFixture
+stangent: [351/546] ran 13 NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests.BroadcastheNetRequestGeneratorFixture
+stangent: [352/546] ran 1 NzbDrone.Core.Test.Messaging.Commands.CommandQueueManagerFixture
+stangent: [353/546] ran 11 NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests.TorrentRssIndexerFixture
+stangent: [354/546] ran 2 NzbDrone.Core.Test.MediaFiles.MediaFileRepositoryFixture
+stangent: [355/546] ran 2 NzbDrone.Core.Test.MediaFiles.EpisodeImport.LocalEpisodeCustomFormatCalculationServiceFixture
+stangent: [356/546] ran 21 NzbDrone.Core.Test.MediaFiles.DownloadedEpisodesImportServiceFixture
+stangent: [357/546] ran 2 NzbDrone.Core.Test.NotificationTests.CustomScript.OnManualInteractionRequiredFixture
+stangent: [358/546] ran 3, 1 failed NzbDrone.Core.Test.Messaging.Events.EventAggregatorFixture
+stangent: [359/546] ran 7 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CleanTitleTheYearFixture
+stangent: [360/546] ran 5 NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests.FilterFixture
+stangent: [361/546] ran 3 NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests.MoveEpisodeFileFixture
+stangent: [362/546] ran 1 NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual.ManualImportServiceFixture
+stangent: [363/546] ran 11 NzbDrone.Core.Test.NotificationTests.EmailTests.EmailSettingsValidatorFixture
+stangent: [364/546] ran 4 NzbDrone.Core.Test.MetadataSource.SearchSeriesComparerFixture
+stangent: [365/546] ran 6 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CleanTitleWithoutYearFixture
+stangent: [366/546] ran 5 NzbDrone.Core.Test.MediaFiles.MediaFileTableCleanupServiceFixture
+stangent: [367/546] ran 3 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.SeriesYearFixture
+stangent: [368/546] ran 8 NzbDrone.Core.Test.MediaFiles.EpisodeImport.RejectedFileExtensionServiceFixture
+stangent: [369/546] ran 3 NzbDrone.Core.Test.NotificationTests.NotificationBaseFixture
+stangent: [370/546] no test matched (filtered out or skipped) NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyFixture
+stangent: [371/546] ran 35 NzbDrone.Core.Test.MediaFiles.MediaInfo.MediaInfoFormatterTests.FormatAudioCodecFixture
+stangent: [372/546] ran 5 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CleanTitleYearFixture
+stangent: [373/546] ran 14 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TitleTheFixture
+stangent: [374/546] ran 30 NzbDrone.Core.Test.ParserTests.ExtendedQualityParserRegex
+stangent: [375/546] ran 5 NzbDrone.Core.Test.NotificationTests.NotificationStatusServiceFixture
+stangent: [376/546] no test matched (filtered out or skipped) NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxySearchFixture
+stangent: [377/546] ran 13 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.ColonReplacementFixture
+stangent: [378/546] ran 5 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TitleTheWithoutYearFixture
+stangent: [379/546] ran 152 NzbDrone.Core.Test.ParserTests.ReleaseGroupParserFixture
+stangent: [380/546] ran 20 NzbDrone.Core.Test.ParserTests.HashedReleaseFixture
+stangent: [381/546] ran 4 NzbDrone.Core.Test.NotificationTests.Plex.PlexServerServiceFixture
+stangent: [382/546] ran 5 NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests.CleanupFixture
+stangent: [383/546] ran 20 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CustomFormatsFixture
+stangent: [384/546] ran 5 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TitleTheYearFixture
+stangent: [385/546] ran 13 NzbDrone.Core.Test.ParserTests.SceneCheckerFixture
+stangent: [386/546] ran 7 NzbDrone.Core.Test.ParserTests.IsPossibleSpecialEpisodeFixture
+stangent: [387/546] no test matched (filtered out or skipped) NzbDrone.Core.Test.NotificationTests.ProwlProviderTest
+stangent: [388/546] ran 3 NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests.DeleteDirectoryFixture
+stangent: [389/546] ran 10 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.EpisodeTitleCollapseFixture
+stangent: [390/546] ran 4 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TitleWithoutYearFixture
+stangent: [391/546] ran 72 NzbDrone.Core.Test.ParserTests.SeasonParserFixture
+stangent: [392/546] ran 26 NzbDrone.Core.Test.ParserTests.IsoLanguagesFixture
+stangent: [393/546] ran 4 NzbDrone.Core.Test.NotificationTests.SynologyIndexerFixture
+stangent: [394/546] ran 4 NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests.DeleteFileFixture
+stangent: [395/546] ran 122 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.FileNameBuilderFixture
+stangent: [396/546] ran 4 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TitleYearFixture
+stangent: [397/546] ran 21 NzbDrone.Core.Test.ParserTests.SeasonTitleParserFixture
+stangent: [398/546] ran 4 NzbDrone.Core.Test.NotificationTests.Xbmc.Json.GetSeriesPathFixture
+stangent: [399/546] ran 3 NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests.EmptyFixture
+stangent: [400/546] ran 221 NzbDrone.Core.Test.ParserTests.LanguageParserFixture
+stangent: [401/546] ran 4 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.IdFixture
+stangent: [402/546] ran 7 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TruncatedEpisodeTitlesFixture
+stangent: [403/546] ran 5 NzbDrone.Core.Test.ParserTests.SeriesTitleInfoFixture
+stangent: [404/546] ran 2 NzbDrone.Core.Test.NotificationTests.Xbmc.Json.UpdateFixture
+stangent: [405/546] no test matched (filtered out or skipped) NzbDrone.Core.Test.Providers.XemProxyFixture
+stangent: [406/546] ran 11 NzbDrone.Core.Test.ParserTests.MiniSeriesEpisodeParserFixture
+stangent: [407/546] ran 20 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.MultiEpisodeFixture
+stangent: [408/546] ran 2 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TruncatedReleaseGroupFixture
+stangent: [409/546] ran 2 NzbDrone.Core.Test.NotificationTests.Xbmc.OnDownloadFixture
+stangent: [410/546] ran 4 NzbDrone.Core.Test.Qualities.QualityDefinitionServiceFixture
+stangent: [411/546] ran 185 NzbDrone.Core.Test.ParserTests.SingleEpisodeParserFixture
+stangent: [412/546] ran 77 NzbDrone.Core.Test.ParserTests.MultiEpisodeParserFixture
+stangent: [413/546] ran 3 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.MultiEpisodeTitleFixture
+stangent: [414/546] ran 3 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.TruncatedSeriesTitleFixture
+stangent: [415/546] ran 7 NzbDrone.Core.Test.OrganizerTests.BuildFilePathFixture
+stangent: [416/546] ran 8 NzbDrone.Core.Test.Qualities.QualityFinderFixture
+stangent: [417/546] ran 1 NzbDrone.Core.Test.ParserTests.SubGroupParserFixture
+stangent: [418/546] ran 6 NzbDrone.Core.Test.ParserTests.NormalizeEpisodeTitleFixture
+stangent: [419/546] ran 11 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.OriginalTitleFixture
+stangent: [420/546] ran 10 NzbDrone.Core.Test.OrganizerTests.GetSeasonFolderFixture
+stangent: [421/546] ran 4 NzbDrone.Core.Test.OrganizerTests.CleanFilenameFixture
+stangent: [422/546] ran 28 NzbDrone.Core.Test.Qualities.QualityFixture
+stangent: [423/546] ran 43 NzbDrone.Core.Test.ParserTests.NormalizeSeriesTitleFixture
+stangent: [424/546] ran 56 NzbDrone.Core.Test.ParserTests.UnicodeReleaseParserFixture
+stangent: [425/546] ran 6 NzbDrone.Core.Test.OrganizerTests.GetSeriesFolderFixture
+stangent: [426/546] ran 11 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.ReplaceCharacterFixture
+stangent: [427/546] ran 4 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.AbsoluteEpisodeFormatFixture
+stangent: [428/546] ran 10 NzbDrone.Core.Test.Qualities.QualityIndexCompareToFixture
+stangent: [429/546] ran 48 NzbDrone.Core.Test.ParserTests.ParserFixture
+stangent: [430/546] ran 2 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.RequiresAbsoluteEpisodeNumberFixture
+stangent: [431/546] ran 31 NzbDrone.Core.Test.ParserTests.UrlFixture
+stangent: [432/546] ran 167 NzbDrone.Core.Test.ParserTests.AbsoluteEpisodeNumberParserFixture
+stangent: [433/546] ran 30 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CleanTitleFixture
+stangent: [434/546] ran 6 NzbDrone.Core.Test.Qualities.QualityModelComparerFixture
+stangent: [435/546] ran 4 NzbDrone.Core.Test.ParserTests.ValidateParsedEpisodeInfoFixture
+stangent: [436/546] ran 3 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.RequiresEpisodeTitleFixture
+stangent: [437/546] ran 44, 1 failed NzbDrone.Core.Test.ParserTests.ParsingServiceTests.GetEpisodesFixture
+stangent: [438/546] ran 14 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CleanTitleTheFixture
+stangent: [439/546] ran 36 NzbDrone.Core.Test.ParserTests.AnimeMetadataParserFixture
+stangent: [440/546] ran 3 NzbDrone.Core.Test.Qualities.QualityProfileRankIntegrationFixture
+stangent: [441/546] ran 6 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.ReservedDeviceNameFixture
+stangent: [442/546] ran 5 NzbDrone.Core.Test.Profiles.Delay.DelayProfileServiceFixture
+stangent: [443/546] ran 5 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.CleanTitleTheWithoutYearFixture
+stangent: [444/546] ran 4 NzbDrone.Core.Test.ParserTests.ParsingServiceTests.GetSeriesFixture
+stangent: [445/546] ran 6 NzbDrone.Core.Test.ParserTests.AnimeVersionFixture
+stangent: [446/546] ran 5 NzbDrone.Core.Test.Qualities.QualityProfileRankServiceFixture
+stangent: [447/546] ran 10 NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests.SeriesTitleFirstCharacterFixture
+stangent: [448/546] ran 1 NzbDrone.Core.Test.Profiles.ProfileRepositoryFixture
+stangent: [449/546] ran 4 NzbDrone.Core.Test.RootFolderTests.GetBestRootFolderPathFixture
+stangent: [450/546] ran 21 NzbDrone.Core.Test.ParserTests.ParsingServiceTests.MapFixture
+stangent: [451/546] ran 31 NzbDrone.Core.Test.ParserTests.CrapParserFixture
+stangent: [452/546] ran 13 NzbDrone.Core.Test.Qualities.RevisionComparableFixture
+stangent: [453/546] ran 5 NzbDrone.Core.Test.Profiles.QualityProfileServiceFixture
+stangent: [454/546] ran 12 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.SetEpisodeMonitoredBySeriesFixture
+stangent: [455/546] ran 19 NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture
+stangent: [456/546] ran 33 NzbDrone.Core.Test.ParserTests.PathParserFixture
+stangent: [457/546] ran 57 NzbDrone.Core.Test.ParserTests.DailyEpisodeParserFixture
+stangent: [458/546] ran 1 NzbDrone.Core.Test.QueueTests.ObsoleteQueueServiceFixture
+stangent: [459/546] ran 7 NzbDrone.Core.Test.Profiles.ReleaseProfileServiceFixture
+stangent: [460/546] ran 6 NzbDrone.Core.Test.TvTests.EpisodeServiceTests.ByAirDateFixture
+stangent: [461/546] ran 9 NzbDrone.Core.Test.SeriesStatsTests.SeriesStatisticsFixture
+stangent: [462/546] ran 320 NzbDrone.Core.Test.ParserTests.QualityParserFixture
+stangent: [463/546] ran 9 NzbDrone.Core.Test.TvTests.ShouldRefreshSeriesFixture
+stangent: [464/546] ran 1 NzbDrone.Core.Test.QueueTests.QueueServiceFixture
+stangent: [465/546] ran 1 NzbDrone.Core.Test.ProviderTests.DiskProviderTests.ArchiveProviderFixture
+stangent: [466/546] ran 9 NzbDrone.Core.Test.TvTests.EpisodeServiceTests.FindEpisodeByTitleFixture
+stangent: [467/546] ran 7 NzbDrone.Core.Test.ParserTests.ReleaseComparerFixture
+stangent: [468/546] ran 30 NzbDrone.Core.Test.StatisticsTests.StatisticsRepositoryFixture
+stangent: [469/546] ran 17 NzbDrone.Core.Test.RemotePathMappingsTests.RemotePathMappingServiceFixture
+stangent: [470/546] ran 12 NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests.GetVideoFilesFixture
+stangent: [471/546] ran 4 NzbDrone.Core.Test.UpdateTests.UpdatePackageProviderFixture
+stangent: [472/546] ran 7 NzbDrone.Core.Test.TvTests.EpisodeServiceTests.HandleEpisodeFileDeletedFixture
+stangent: [473/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.NamingConfigFixture
+stangent: [474/546] ran 1 NzbDrone.Libraries.Test.RuntimeInformationFixture
+stangent: [475/546] ran 1 NzbDrone.Core.Test.ThingiProviderTests.NullConfigFixture
+stangent: [476/546] ran 16 Sonarr.Http.Test.Authentication.AuthenticationServiceFixture
+stangent: [477/546] ran 20 NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture
+stangent: [478/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.NotificationFixture
+stangent: [479/546] ran 11 NzbDrone.Core.Test.TvTests.MoveSeriesServiceFixture
+stangent: [480/546] ran 32 NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture
+stangent: [481/546] ran 3 Sonarr.Http.Test.Frontend.Mappers.BackupFileMapperFixture
+stangent: [482/546] ran 1 NzbDrone.Core.Test.ThingiProviderTests.ProviderRepositoryFixture
+stangent: [483/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.QueueFixture
+stangent: [484/546] ran 2 NzbDrone.Core.Test.ValidationTests.SystemFolderValidatorFixture
+stangent: [485/546] ran 18 NzbDrone.Core.Test.TvTests.RefreshEpisodeServiceFixture
+stangent: [486/546] ran 4 NzbDrone.Mono.Test.DiskProviderTests.FreeSpaceFixture
+stangent: [487/546] ran 3 Sonarr.Http.Test.Frontend.Mappers.StaticResourceMapperBaseFixture
+stangent: [488/546] ran 5 NzbDrone.Core.Test.ThingiProviderTests.ProviderStatusServiceFixture
+stangent: [489/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.ReleaseFixture
+stangent: [490/546] ran 12 NzbDrone.Core.Test.ValidationTests.ValidHostFixture
+stangent: [491/546] ran 2 NzbDrone.Mono.Test.DiskProviderTests.SymbolicLinkResolverFixture
+stangent: [492/546] ran 14 NzbDrone.Core.Test.TvTests.RefreshSeriesServiceFixture
+stangent: [493/546] ran 35 Sonarr.Http.Test.Frontend.ViteDevServerFixture
+stangent: [494/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.RootFolderFixture
+stangent: [495/546] ran 5 NzbDrone.Core.Test.TvTests.AddSeriesFixture
+stangent: [496/546] ran 12 NzbDrone.Core.Test.XbmcVersionTests
+stangent: [497/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/530/f47e3412-12a9-41a7-845d-f1c557839c44/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 1 ms - Sonarr.Mono.Test.dll (net10.0) NzbDrone.Mono.Test.EnvironmentInfo.FreebsdVersionAdapterFixture
+stangent: [498/546] ran 4 NzbDrone.Core.Test.TvTests.SeriesFolderPathBuilderFixture
+stangent: [499/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.SeriesEditorFixture
+stangent: [500/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.BlocklistFixture
+stangent: [501/546] ran 9 NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests.LegacySetEpisodeMontitoredFixture
+stangent: [502/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/531/492e0fc6-bdf8-4e0e-ba55-e72e17c87652/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 2 ms - Sonarr.Mono.Test.dll (net10.0) NzbDrone.Mono.Test.EnvironmentInfo.MonoPlatformInfoFixture
+stangent: [503/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.SeriesFixture
+stangent: [504/546] ran 10 NzbDrone.Core.Test.TvTests.SeriesRepositoryTests.SeriesRepositoryFixture
+stangent: [505/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.CalendarFixture
+stangent: [506/546] ran 11 NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests.SetEpisodeMontitoredFixture
+stangent: [507/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/532/382a3c64-bf47-4a52-8fa0-e23635758fb6/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 1 ms - Sonarr.Mono.Test.dll (net10.0) NzbDrone.Mono.Test.EnvironmentInfo.ReleaseFileVersionAdapterFixture
+stangent: [508/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.SeriesLookupFixture
+stangent: [509/546] ran 1 NzbDrone.Core.Test.TvTests.SeriesScannedHandlerFixture
+stangent: [510/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.CommandFixture
+stangent: [511/546] ran 9 NzbDrone.Mono.Test.EnvironmentInfo.VersionAdapters.MacOsVersionAdapterFixture
+stangent: [512/546] ran 1 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.EpisodesBetweenDatesFixture
+stangent: [513/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.WantedTests.CutoffUnmetFixture
+stangent: [514/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.DiskSpaceFixture
+stangent: [515/546] ran 2, 1 failed NzbDrone.Core.Test.TvTests.SeriesServiceTests.ClearStalePendingPathFixture
+stangent: [516/546] ran 3 NzbDrone.Mono.Test.EnvironmentInfo.VersionAdapters.ReleaseFileVersionAdapterFixture
+stangent: [517/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.WantedTests.MissingFixture
+stangent: [518/546] ran 1 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.EpisodesRepositoryReadFixture
+stangent: [519/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.DownloadClientFixture
+stangent: [520/546] ran 7 NzbDrone.Update.Test.InstallUpdateServiceFixture
+stangent: [521/546] ran 12 NzbDrone.Core.Test.TvTests.SeriesServiceTests.UpdateMultipleSeriesFixture
+stangent: [522/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.CorsFixture
+stangent: [523/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.EpisodeFileFixture
+stangent: [524/546] ran 7 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.EpisodesWhereCutoffUnmetFixture
+stangent: [525/546] ran 8 NzbDrone.Update.Test.ProgramFixture
+stangent: [526/546] ran 3 NzbDrone.Core.Test.TvTests.SeriesServiceTests.UpdateSeriesFixture
+stangent: [527/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.GenericApiFixture
+stangent: [528/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.EpisodeFixture
+stangent: [529/546] ran 2, 1 failed NzbDrone.Update.Test.StartNzbDroneServiceFixture
+stangent: [530/546] ran 3 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.EpisodesWithFilesFixture
+stangent: [531/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.HttpLogFixture
+stangent: [532/546] ran 6 NzbDrone.Core.Test.TvTests.SeriesServiceTests.UpdateSingleSeriesFixture
+stangent: [533/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.FileSystemFixture
+stangent: [534/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/538/af4b20bf-cbf7-45dc-bb1a-784383992794/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 7 ms - Sonarr.Windows.Test.dll (net10.0) NzbDrone.Windows.Test.DiskProviderTests.DiskProviderFixture
+stangent: [535/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.HttpTests.StaticResourceControllerFixture
+stangent: [536/546] ran 15 NzbDrone.Core.Test.TvTests.SeriesTitleNormalizerFixture
+stangent: [537/546] ran 9 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.EpisodesWithoutFilesFixture
+stangent: [538/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.HistoryFixture
+stangent: [539/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/539/9d086b82-ed95-4a8c-a72b-a65739f14022/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 4 ms - Sonarr.Windows.Test.dll (net10.0) NzbDrone.Windows.Test.DiskProviderTests.FreeSpaceFixture
+stangent: [540/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.IndexHtmlFixture
+stangent: [541/546] ran 4 NzbDrone.Core.Test.TvTests.SeriesTitleSlugValidatorFixture
+stangent: [542/546] no test matched (filtered out or skipped) NzbDrone.Integration.Test.ApiTests.IndexerFixture
+stangent: [543/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/540/b633cfd2-215d-4fcc-a364-bc27ecdfca66/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 1 ms - Sonarr.Windows.Test.dll (net10.0) NzbDrone.Windows.Test.EnvironmentInfo.DotNetPlatformInfoFixture
+stangent: [544/546] ran 5 NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests.FindEpisodeFixture
+stangent: [545/546] ran 1 NzbDrone.Libraries.Test.JsonTests.JsonFixture
+stangent: [546/546] nothing ran: /Users/hohkokyoung/stangent-bench/sonarr/.stangent/coverage-runs/541/411f062c-615e-4446-82e3-ea90354d229e/coverage.cobertura.xml None     - Failed:     0, Passed:     0, Skipped:     0, Total:     0, Duration: 1 ms - Sonarr.Windows.Test.dll (net10.0) NzbDrone.Windows.Test.EnvironmentInfo.WindowsVersionInfoFixture
+{"ok":true,"result":{"classes":546,"commit":"0bffefe7c8b7804068ab0844af218376e58b1acb","file":".stangent/coverage.json","filesInstrumented":2110,"jobs":6,"notRun":48,"ran":498,"seconds":1308,"withFailingTests":10}}
+real 1310.03
+user 6453.34
+sys 823.23

@@ -1,0 +1,139 @@
+warning: stangent.yaml still has components, detectors, history.enabled, fsd.findings, fsd.attachmentHome, fsd.compareTables, tickets.aiPoints, which no longer do anything: every feature is on (D381). Take them out.
+stangent: build Kavita.Common.Tests/Kavita.Common.Tests.csproj: ok
+stangent: build Kavita.Database.Tests/Kavita.Database.Tests.csproj: ok
+stangent: build Kavita.Models.Tests/Kavita.Models.Tests.csproj: ok
+stangent: build Kavita.Server.Tests/Kavita.Server.Tests.csproj: ok
+stangent: build Kavita.Services.Tests/Kavita.Services.Tests.csproj: ok
+stangent: [1/129] ran 8 Kavita.Common.Tests.Extensions.VersionHelperTests
+stangent: [2/129] ran 37 Kavita.Common.Tests.Extensions.PathExtensionsTests
+stangent: [3/129] ran 27 Kavita.Common.Tests.Extensions.EnumerableExtensionsTests
+stangent: [4/129] ran 7 Kavita.Common.Tests.Helpers.CronConverterTests
+stangent: [5/129] ran 37 Kavita.Common.Tests.Helpers.ExternalIdParserTests
+stangent: [6/129] ran 8 Kavita.Common.Tests.Helpers.HtmlHelperTests
+stangent: [7/129] ran 18 Kavita.Common.Tests.Helpers.LanguageCodeHelperTests
+stangent: [8/129] ran 5 Kavita.Common.Tests.Helpers.StringHelperTests
+stangent: [9/129] ran 5 Kavita.Common.Tests.Helpers.RateLimiterTests
+stangent: [10/129] ran 38 Kavita.Database.Tests.Extensions.QueryableExtensionsTests
+stangent: [11/129] ran 4, 1 failed Kavita.Database.Tests.Repositories.GenreRepositoryTests
+stangent: [12/129] ran 5 Kavita.Database.Tests.Repositories.PersonRepositoryTests
+stangent: [13/129] ran 11 Kavita.Database.Tests.Repositories.ExternalSeriesMetadataRepositoryTests
+stangent: [14/129] ran 4 Kavita.Database.Tests.Repositories.MediaErrorRepositoryTests
+stangent: [15/129] ran 4 Kavita.Models.Tests.Entities.SeriesTests
+stangent: [16/129] ran 1 Kavita.Models.Tests.Extensions.EncodeFormatExtensionsTests
+stangent: [17/129] ran 26 Kavita.Database.Tests.Repositories.SeriesRepositoryTests
+stangent: [18/129] ran 4 Kavita.Models.Tests.Extensions.EnumExtensionTests
+stangent: [19/129] ran 3 Kavita.Database.Tests.Repositories.TagRepositoryTests
+stangent: [20/129] ran 38 Kavita.Models.Tests.DTOs.SignalR.MessageFactoryTests
+stangent: [21/129] ran 59 Kavita.Server.Tests.Helpers.BrowserHelperTests
+stangent: [22/129] ran 2 Kavita.Server.Tests.Controllers.EndpointAccessTests
+stangent: [23/129] ran 8 Kavita.Server.Tests.ManualMigrations.MigrateSmartFilterEncodingTests
+stangent: [24/129] ran 1 Kavita.Server.Tests.ManualMigrations.ManualMigrationClearRootLowestFolderPathTests
+stangent: [25/129] ran 13 Kavita.Services.Tests.AccountServiceTests
+stangent: [26/129] ran 17 Kavita.Server.Tests.Middleware.ClientInfoMiddlewareTests
+stangent: [27/129] ran 19, 15 failed Kavita.Services.Tests.BookServiceTests
+stangent: [28/129] ran 5 Kavita.Services.Tests.AnnotationServiceTests
+stangent: [29/129] ran 7 Kavita.Services.Tests.CacheServiceTests
+stangent: [30/129] ran 4 Kavita.Services.Tests.BookmarkServiceTests
+stangent: [31/129] ran 73, 39 failed Kavita.Services.Tests.ArchiveServiceTests
+stangent: [32/129] ran 16 Kavita.Services.Tests.CleanupServiceTests
+stangent: [33/129] ran 4 Kavita.Services.Tests.Comparers.ChapterSortComparerDefaultFirstTests
+stangent: [34/129] ran 5 Kavita.Services.Tests.BackupServiceTests
+stangent: [35/129] ran 4 Kavita.Services.Tests.Comparers.ChapterSortComparerDefaultLastTest
+stangent: [36/129] ran 28 Kavita.Services.Tests.ClientDeviceServiceTests
+stangent: [37/129] ran 5 Kavita.Services.Tests.DelayedScanRetimeTests
+stangent: [38/129] ran 3 Kavita.Services.Tests.Comparers.SortComparerZeroLastTests
+stangent: [39/129] ran 2 Kavita.Services.Tests.DeviceServiceDbTests
+stangent: [40/129] ran 21 Kavita.Services.Tests.CollectionTagServiceTests
+stangent: [41/129] ran 1 Kavita.Services.Tests.CoverDbServiceTests
+stangent: [42/129] ran 22 Kavita.Services.Tests.Entities.ComicInfoTests
+stangent: [43/129] ran 5 Kavita.Services.Tests.Extensions.ParserInfoListExtensions
+stangent: [44/129] ran 13 Kavita.Services.Tests.DeviceTrackingServiceTests
+stangent: [45/129] ran 143 Kavita.Services.Tests.EntityNamingServiceTests
+stangent: [46/129] ran 103 Kavita.Services.Tests.DirectoryServiceTests
+stangent: [47/129] ran 30 Kavita.Services.Tests.Extensions.PersonFilterTests
+stangent: [48/129] ran 10 Kavita.Services.Tests.Extensions.AnnotationFilterTests
+stangent: [49/129] ran 9 Kavita.Services.Tests.Extensions.ChapterListExtensionsTests
+stangent: [50/129] ran 73 Kavita.Services.Tests.Extensions.SeriesFilterTests
+stangent: [51/129] ran 34 Kavita.Services.Tests.Extensions.ReadingListFilterTests
+stangent: [52/129] ran 15 Kavita.Services.Tests.FileCacheServiceTests
+stangent: [53/129] ran 6 Kavita.Services.Tests.Extensions.VolumeListExtensionsTests
+stangent: [54/129] ran 14 Kavita.Services.Tests.Extensions.SeriesExtensionsTests
+stangent: [55/129] ran 2 Kavita.Services.Tests.FileSystemTests
+stangent: [56/129] ran 108 Kavita.Services.Tests.Helpers.BookSortTitlePrefixHelperTests
+stangent: [57/129] ran 4 Kavita.Services.Tests.ExternalMetadataServiceMetadataProviderOverrideTests
+stangent: [58/129] ran 24 Kavita.Services.Tests.FolderChangeCheckTests
+stangent: [59/129] ran 11 Kavita.Services.Tests.Helpers.CacheHelperTests
+stangent: [60/129] ran 17 Kavita.Services.Tests.Helpers.AnnotationHelperTests
+stangent: [61/129] ran 63 Kavita.Services.Tests.Helpers.IpBlocklistTests
+stangent: [62/129] ran 10 Kavita.Services.Tests.Helpers.OrderableHelperTests
+stangent: [63/129] ran 35 Kavita.Services.Tests.Helpers.KoreaderHelperTests
+stangent: [64/129] ran 137 Kavita.Services.Tests.ExternalMetadataServiceTests
+stangent: [65/129] ran 13 Kavita.Services.Tests.Helpers.ParsedCountHelperTests
+stangent: [66/129] ran 2 Kavita.Services.Tests.Parsers.BookParserTests
+stangent: [67/129] ran 5 Kavita.Services.Tests.Helpers.PersonHelperTests
+stangent: [68/129] ran 6 Kavita.Services.Tests.Parsers.ComicVineParserTests
+stangent: [69/129] ran 6 Kavita.Services.Tests.Helpers.ReviewHelperTests
+stangent: [70/129] ran 23 Kavita.Services.Tests.Parsers.DefaultParserTests
+stangent: [71/129] ran 7 Kavita.Services.Tests.LibraryWatcherTests
+stangent: [72/129] ran 9 Kavita.Services.Tests.Helpers.SeriesHelperTests
+stangent: [73/129] ran 5 Kavita.Services.Tests.Parsers.ImageParserTests
+stangent: [74/129] ran 7 Kavita.Services.Tests.MediaErrorServiceTests
+stangent: [75/129] ran 9 Kavita.Services.Tests.Helpers.SmartFilterHelperTests
+stangent: [76/129] ran 3 Kavita.Services.Tests.Parsers.PdfParserTests
+stangent: [77/129] ran 10 Kavita.Services.Tests.MetadataServiceTests
+stangent: [78/129] ran 5 Kavita.Services.Tests.Parsing.BookParsingTests
+stangent: [79/129] ran 15 Kavita.Services.Tests.Helpers.TagHelperTests
+stangent: [80/129] ran 185 Kavita.Services.Tests.Parsing.ComicParsingTests
+stangent: [81/129] ran 19, 11 failed Kavita.Services.Tests.ImageServiceTests
+stangent: [82/129] ran 16 Kavita.Services.Tests.OidcServiceTests
+stangent: [83/129] no test matched (filtered out or skipped) Kavita.Services.Tests.Parsing.ImageParsingTests
+stangent: [84/129] ran 512 Kavita.Services.Tests.Parsing.MangaParsingTests
+stangent: [85/129] ran 2 Kavita.Services.Tests.Parsing.ParserInfoTests
+stangent: [86/129] ran 7 Kavita.Services.Tests.Reading.ReadingSessionServiceBackfillTests
+stangent: [87/129] ran 35, 16 failed Kavita.Services.Tests.OpdsServiceTests
+stangent: [88/129] ran 215 Kavita.Services.Tests.Parsing.ParsingTests
+stangent: [89/129] ran 2 Kavita.Services.Tests.ReadingHistoryServiceTests
+stangent: [90/129] ran 11 Kavita.Services.Tests.ParseIssuesTests
+stangent: [91/129] ran 5 Kavita.Services.Tests.PersonServiceTests
+stangent: [92/129] ran 4 Kavita.Services.Tests.ReadingItemServiceTests
+stangent: [93/129] ran 51, 6 failed Kavita.Services.Tests.ParseScannedFilesTests
+stangent: [94/129] ran 6 Kavita.Services.Tests.RateGateTests
+stangent: [95/129] ran 15 Kavita.Services.Tests.ReadingListServiceTests
+stangent: [96/129] ran 13 Kavita.Services.Tests.Parsers.BasicParserTests
+stangent: [97/129] ran 4 Kavita.Services.Tests.RatingServiceTests
+stangent: [98/129] ran 21 Kavita.Services.Tests.ReadingLists.CblExportServiceTests
+stangent: [99/129] ran 14 Kavita.Services.Tests.RecommendationHelperTests
+stangent: [100/129] ran 16 Kavita.Services.Tests.ReaderServiceRereadTests
+stangent: [101/129] ran 19 Kavita.Services.Tests.ScanJobExtensionsTests
+stangent: [102/129] ran 54, 49 failed Kavita.Services.Tests.ReadingLists.CblImportServiceTests
+stangent: [103/129] ran 15 Kavita.Services.Tests.ScanJobQueueTests
+stangent: [104/129] ran 71 Kavita.Services.Tests.ReaderServiceTests
+stangent: [105/129] ran 6, 6 failed Kavita.Services.Tests.ReadingLists.CblParserTests
+stangent: [106/129] ran 13 Kavita.Services.Tests.ScannerServiceScanSummaryTests
+stangent: [107/129] ran 76, 23 failed Kavita.Services.Tests.ScannerServiceChangeDetectionTests
+stangent: [108/129] ran 49 Kavita.Services.Tests.ReadingProfileServiceTest
+stangent: [109/129] ran 13 Kavita.Services.Tests.SignalR.EventHubTests
+stangent: [110/129] ran 45, 43 failed Kavita.Services.Tests.ScannerServiceTests
+stangent: [111/129] ran 22 Kavita.Services.Tests.ScannerServiceIncrementalScanTests
+stangent: [112/129] ran 7 Kavita.Services.Tests.SignalR.ProgressThrottleTests
+stangent: [113/129] ran 3 Kavita.Services.Tests.ScannerServiceRetryTests
+stangent: [114/129] ran 8 Kavita.Services.Tests.ScrobbleRuleHistoryTests
+stangent: [115/129] ran 3 Kavita.Services.Tests.SiteThemeServiceTest
+stangent: [116/129] ran 7 Kavita.Services.Tests.ScrobbleRuleServiceTests
+stangent: [117/129] ran 22 Kavita.Services.Tests.ScannerServiceScanFolderDedupeTests
+stangent: [118/129] ran 10 Kavita.Services.Tests.SmartCollectionSyncServiceTests
+stangent: [119/129] ran 10 Kavita.Services.Tests.ScannerServiceScanFolderTests
+stangent: [120/129] ran 28 Kavita.Services.Tests.ScrobblingServiceTests
+stangent: [121/129] ran 10 Kavita.Services.Tests.TachiyomiServiceTests
+stangent: [122/129] ran 7 Kavita.Services.Tests.VersionUpdaterServiceTests
+stangent: [123/129] ran 14 Kavita.Services.Tests.TaskSchedulerFolderScanTests
+stangent: [124/129] ran 48 Kavita.Services.Tests.SeriesServiceTests
+stangent: [125/129] ran 5, 4 failed Kavita.Services.Tests.WordCountAnalysisTests
+stangent: [126/129] ran 9 Kavita.Services.Tests.TaskSchedulerRetimeTests
+stangent: [127/129] ran 8 Kavita.Services.Tests.SettingsServiceTests
+stangent: [128/129] ran 3 Kavita.Services.Tests.TokenServiceTests
+stangent: [129/129] ran 17 Kavita.Services.Tests.SignalR.ActivityTrackerTests
+{"ok":true,"result":{"classes":129,"commit":"2d225367f0310ac7354423b772a4c6a7caf63fd2","file":".stangent/coverage.json","filesInstrumented":914,"jobs":3,"notRun":1,"ran":128,"seconds":812,"withFailingTests":11}}
+real 813.81
+user 1878.16
+sys 232.73

@@ -1,0 +1,26 @@
+{
+ "clone": "/Users/hohkokyoung/stangent-bench/kavita",
+ "commit": "2d225367f0310ac7354423b772a4c6a7caf63fd2",
+ "seed": 5,
+ "grain": "class",
+ "exitsMeasured": 480,
+ "pairsClaimed": 9,
+ "testsInScope": 1970,
+ "precision": {
+  "right": 9,
+  "wrong": 0,
+  "notRun": 0,
+  "unmeasurable": 0,
+  "value": 1.0
+ },
+ "failedTests": 0,
+ "recall": {
+  "found": 0,
+  "missed": 0,
+  "testsNotRun": 1,
+  "value": null
+ },
+ "pass": false,
+ "wrong": [],
+ "missed": []
+}

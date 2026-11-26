@@ -1847,3 +1847,18 @@ the exit's branch. Method-level reach says nothing about exits. **The fix attemp
 4. **Bar 1 again, on the fix:** the same samples (seed 5): precision, each claimed class re-run alone executes the line
    (≥ 95%, so flakiness shows); recall, each sampled test's executed exits are claimed by its class (≥ 80%); the full
    map's wall time reported for both apps. If it fails, layer 1's output stays unconfirmed (D138) and is shown so.
+
+
+## D496 · Bar 1 on the fix: precision 95 of 95 (Sonarr) and 9 of 9 (Kavita); recall 3 of 3 and unmeasurable; layer 1 accepted with that said
+
+**Date:** 2026-11-26. **Who:** measured; the verdict my call (owner away). **Run** (`benchmark/results/2026-11-26-tests-map/`,
+free): `stangent tests coverage` ran Sonarr's 498 of 546 test classes in 22 min (6 jobs) and Kavita's 128 of 129 in 13.5 min
+(3 jobs). Sonarr: 89 of 493 measured exits run by a class, precision 95 of 95, recall 3 of 3. Kavita: 8 of 480, precision 9
+of 9, recall unmeasurable (no sampled test ran an exit). **Verdict:** layer 1 passes on what bar 1 can measure and is kept
+as the source of "runs"; stated with it: class grain makes the check nearly circular (it shows a stable, rightly attributed
+map, not breadth), and recall rests on 3 exits. The real finding is how little the suites reach: most exits on both apps
+are run by no test, which is what the PM pages (layer 3) are for. **Fixed on the way** (fresh check and runs): one-line
+guards count only with every branch taken; each parallel job runs from its own copy of the test output with the project's
+coverlet collector (coverlet rewrites assemblies in place, which corrupted Kavita's first map); multi-targeted projects;
+derived, generic and nested fixtures under the runner's names; report paths by shortest unique suffix; files hashed before
+the run. **Next:** layer 2, the switch-off check (D492), whose per-test runs also give recall more data.
