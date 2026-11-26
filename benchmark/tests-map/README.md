@@ -52,3 +52,7 @@ Frozen 2026-11-26, before the run. Free, no AI. On Sonarr (its coverage map in p
 4. **Pass:** false ≤ 5% and every counted planted test caught. Known limit: commenting out an assert can also remove the call
    it wraps (`Assert.Throws(() => call)`), so a planted test may stop running the exit at all; it still counts as caught,
    since the check must never call a test that checks nothing a checker.
+
+Fixed before any planted result counted (2026-11-26, the first run's 40 planted copies all failed to build, so none was
+counted): the weakened file starts with `#pragma warning disable` (Sonarr builds unused usings as errors, IDE0005), and the
+assert pattern no longer matches a mock's `Setup(...).Throws(...)`. The baseline (`checked-baseline.json`) is kept.

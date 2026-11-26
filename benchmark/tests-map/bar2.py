@@ -15,7 +15,8 @@ Pass: false <= 5% and every counted planted test caught.
 """
 import argparse, json, os, random, re, shutil, subprocess, sys
 
-ASSERT = re.compile(r"\b(Assert|Should|Verify|Expect|Throws|Mocker\.GetMock<[^>]*>\(\)\.Verify)\b")
+# An assert statement: NUnit/xUnit Assert, FluentAssertions Should, a mock's Verify, Expect. Not a mock's Setup(...).Throws(...).
+ASSERT = re.compile(r"\bAssert\.|\.Should\(|\bShould\.|\.Verify\(|\.VerifyAll\(|\bExpect\(")
 
 def class_of(test_id):
     name = test_id.split("|M:", 1)[1].split("(", 1)[0]
@@ -44,7 +45,7 @@ def weaken(text):
     while i < len(lines):
         line = lines[i]
         stripped = line.lstrip()
-        if ASSERT.search(line) and not stripped.startswith("//") and not stripped.startswith("[") and not stripped.startswith("using "):
+        if ASSERT.search(line) and ".Setup(" not in line and not stripped.startswith("//") and not stripped.startswith("[") and not stripped.startswith("using "):
             start = sum(len(l) + 1 for l in lines[:i]) + (len(line) - len(stripped))
             end = statement_end("\n".join(lines), start)
             if end < 0: out.append(line); i += 1; continue
@@ -53,7 +54,9 @@ def weaken(text):
             for j in range(i, last + 1): out.append("// stangent-weakened: " + lines[j])
             n += 1; i = last + 1; continue
         out.append(line); i += 1
-    return "\n".join(out), n
+    # Every warning off in the weakened file: the repo builds warnings as errors, and a commented-out assert leaves usings,
+    # variables or awaits unused (Sonarr: IDE0005), which would stop the planted copy building at all.
+    return ("#pragma warning disable\n" + "\n".join(out)) if n else "\n".join(out), n
 
 def check(stangent, clone, only):
     p = subprocess.run(["dotnet", stangent, "tests", "check", "--jobs", "1"] + (["--only", only] if only else []),
