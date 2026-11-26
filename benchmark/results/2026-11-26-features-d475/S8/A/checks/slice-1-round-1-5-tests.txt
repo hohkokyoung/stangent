@@ -1,0 +1,3 @@
+passed  NzbDrone.Core.Test.IndexerTests.RssParserHtmlTitleFixture.should_decode_named_html_entities_in_title (this slice's test)
+passed  NzbDrone.Core.Test.IndexerTests.RssParserHtmlTitleFixture.should_decode_numeric_html_entities_in_title (this slice's test)
+full run of dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj: nothing new failing

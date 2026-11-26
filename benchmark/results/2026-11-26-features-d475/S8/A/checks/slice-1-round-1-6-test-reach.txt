@@ -1,0 +1,1 @@
+Sonarr.Core|M:NzbDrone.Core.Indexers.RssParser.GetTitle(System.Xml.Linq.XElement): 1741 test(s), a test of this slice among them (Sonarr.Core.Test|M:NzbDrone.Core.Test.IndexerTests.RssParserHtmlTitleFixture.should_decode_named_html_entities_in_title(System.String,System.String))

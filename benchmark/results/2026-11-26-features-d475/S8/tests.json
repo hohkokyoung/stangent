@@ -1,0 +1,407 @@
+{
+  "answeredIn": {
+    "authors": [
+      "Developer stand-in (benchmark, D471: knows the developers' commit, biased toward the key)"
+    ],
+    "comments": [
+      "bench-a1"
+    ],
+    "from": "jira"
+  },
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-26",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": [
+      "should_decode_only_once"
+    ]
+  },
+  "commit": "15441b33ea46b665e6f4ee4556f69b4bd24b76f3",
+  "inputs": "6615b75706817287f08fff627cb1de418adbd5cbdd789b2d8e9f86772a12c27b",
+  "key": "FEAT-8",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/Model/ReleaseInfo.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 19,
+      "name": "ReleaseInfo.Title",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Parser.Model.ReleaseInfo.Title",
+      "test": 1
+    },
+    {
+      "file": "src/Sonarr.Api.V3/Indexers/ReleasePushController.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V2",
+      "leaves": [],
+      "line": 84,
+      "name": "ReleasePushController.ResolveIndexer",
+      "node": "Sonarr.Api.V3|M:Sonarr.Api.V3.Indexers.ReleasePushController.ResolveIndexer(NzbDrone.Core.Parser.Model.ReleaseInfo)",
+      "notNeeded": "Only reads the already-decoded ReleaseInfo.Title; the change is made at parse time."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/Indexers/ReleaseResource.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V3",
+      "leaves": [],
+      "line": 167,
+      "name": "ReleaseResourceMapper.ToModel",
+      "node": "Sonarr.Api.V3|M:Sonarr.Api.V3.Indexers.ReleaseResourceMapper.ToModel(Sonarr.Api.V3.Indexers.ReleaseResource)",
+      "notNeeded": "Maps the already-decoded title; no change of its own."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/Indexers/ReleaseResource.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V4",
+      "leaves": [],
+      "line": 99,
+      "name": "ReleaseResourceMapper.ToResource",
+      "node": "Sonarr.Api.V3|M:Sonarr.Api.V3.Indexers.ReleaseResourceMapper.ToResource(NzbDrone.Core.DecisionEngine.DownloadDecision)",
+      "notNeeded": "Maps the already-decoded title; no change of its own."
+    },
+    {
+      "file": "src/Sonarr.Api.V5/Release/ReleaseController.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V5",
+      "leaves": [],
+      "line": 283,
+      "name": "ReleaseController.AddHistory",
+      "node": "Sonarr.Api.V5|M:Sonarr.Api.V5.Release.ReleaseController.AddHistory(NzbDrone.Core.Parser.Model.ReleaseInfo,System.Collections.Generic.List{NzbDrone.Core.History.EpisodeHistory})",
+      "notNeeded": "Reads the title after parsing; no change of its own."
+    },
+    {
+      "file": "src/Sonarr.Api.V5/Release/ReleaseInfoResource.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V6",
+      "leaves": [],
+      "line": 34,
+      "name": "ReleaseInfoResourceMapper.ToResource",
+      "node": "Sonarr.Api.V5|M:Sonarr.Api.V5.Release.ReleaseInfoResourceMapper.ToResource(NzbDrone.Core.Parser.Model.ReleaseInfo)",
+      "notNeeded": "Maps the already-decoded title; no change of its own."
+    },
+    {
+      "file": "src/Sonarr.Api.V5/Release/ReleasePushController.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V7",
+      "leaves": [],
+      "line": 86,
+      "name": "ReleasePushController.ResolveIndexer",
+      "node": "Sonarr.Api.V5|M:Sonarr.Api.V5.Release.ReleasePushController.ResolveIndexer(NzbDrone.Core.Parser.Model.ReleaseInfo)",
+      "notNeeded": "Reads the title after parsing; no change of its own."
+    },
+    {
+      "file": "src/Sonarr.Api.V5/Release/ReleasePushResource.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V8",
+      "leaves": [],
+      "line": 34,
+      "name": "ReleasePushResourceMapper.ToModel",
+      "node": "Sonarr.Api.V5|M:Sonarr.Api.V5.Release.ReleasePushResourceMapper.ToModel(Sonarr.Api.V5.Release.ReleasePushResource)",
+      "notNeeded": "Maps the title; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Blocklisting/BlocklistService.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V9",
+      "leaves": [
+        "saves to the table `Blocklist`"
+      ],
+      "line": 75,
+      "name": "BlocklistService.Block",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Blocklisting.BlocklistService.Block(NzbDrone.Core.Parser.Model.RemoteEpisode,System.String,System.String)",
+      "notNeeded": "Stores whatever title the parser gives; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Blocklisting/BlocklistService.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V10",
+      "leaves": [],
+      "line": 38,
+      "name": "BlocklistService.Blocklisted",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Blocklisting.BlocklistService.Blocklisted(System.Int32,NzbDrone.Core.Parser.Model.ReleaseInfo)",
+      "notNeeded": "Compares the title it is given; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V11",
+      "leaves": [],
+      "line": 199,
+      "name": "DownloadDecisionMaker.EvaluateSpec",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DecisionEngine.DownloadDecisionMaker.EvaluateSpec(NzbDrone.Core.DecisionEngine.Specifications.IDownloadDecisionEngineSpecification,NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.DecisionEngine.ReleaseDecisionInformation)",
+      "notNeeded": "Only passes the release through the specs; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V12",
+      "leaves": [],
+      "line": 58,
+      "name": "DownloadDecisionMaker.GetDecisions",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DecisionEngine.DownloadDecisionMaker.GetDecisions(System.Collections.Generic.List{NzbDrone.Core.Parser.Model.ReleaseInfo},System.Boolean,NzbDrone.Core.IndexerSearch.Definitions.SearchCriteriaBase)",
+      "notNeeded": "Only passes the release through the specs; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/AlreadyImportedSpecification.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V13",
+      "leaves": [],
+      "line": 29,
+      "name": "AlreadyImportedSpecification.IsSatisfiedBy",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DecisionEngine.Specifications.AlreadyImportedSpecification.IsSatisfiedBy(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.DecisionEngine.ReleaseDecisionInformation)",
+      "notNeeded": "Reads the already-decoded title; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/BlocklistSpecification.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V14",
+      "leaves": [],
+      "line": 21,
+      "name": "BlocklistSpecification.IsSatisfiedBy",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DecisionEngine.Specifications.BlocklistSpecification.IsSatisfiedBy(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.DecisionEngine.ReleaseDecisionInformation)",
+      "notNeeded": "Reads the already-decoded title; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/DecisionEngine/Specifications/FullSeasonSpecification.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V15",
+      "leaves": [],
+      "line": 21,
+      "name": "FullSeasonSpecification.IsSatisfiedBy",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DecisionEngine.Specifications.FullSeasonSpecification.IsSatisfiedBy(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.DecisionEngine.ReleaseDecisionInformation)",
+      "notNeeded": "Reads the already-decoded title; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/Clients/Pneumatic/Pneumatic.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V16",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/Clients/Pneumatic/Pneumatic.cs:54`)"
+      ],
+      "line": 38,
+      "name": "Pneumatic.Download",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.Pneumatic.Pneumatic.Download(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.Indexers.IIndexer)",
+      "notNeeded": "Uses the title downstream of parsing; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V17",
+      "leaves": [
+        "saves to the table `DownloadHistory`"
+      ],
+      "line": 95,
+      "name": "DownloadHistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.History.DownloadHistoryService.Handle(NzbDrone.Core.Download.EpisodeGrabbedEvent)",
+      "notNeeded": "Saves the title it is given; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V18",
+      "leaves": [
+        "saves to the table `PendingReleases`"
+      ],
+      "line": 102,
+      "name": "PendingReleaseService.AddMany",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Pending.PendingReleaseService.AddMany(System.Collections.Generic.List{System.Tuple{NzbDrone.Core.DecisionEngine.DownloadDecision,NzbDrone.Core.Download.Pending.PendingReleaseReason}})",
+      "notNeeded": "Saves the title it is given; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V19",
+      "leaves": [
+        "saves to the table `PendingReleases`"
+      ],
+      "line": 530,
+      "name": "PendingReleaseService.Insert",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Pending.PendingReleaseService.Insert(NzbDrone.Core.DecisionEngine.DownloadDecision,NzbDrone.Core.Download.Pending.PendingReleaseReason)",
+      "notNeeded": "Saves the title it is given; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/TorrentClientBase.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V20",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/TorrentClientBase.cs:143`)"
+      ],
+      "line": 131,
+      "name": "TorrentClientBase.DownloadFromWebUrl",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.TorrentClientBase`1.DownloadFromWebUrl(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.Indexers.IIndexer,System.String)",
+      "notNeeded": "Uses the title downstream of parsing; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/UsenetClientBase.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V21",
+      "leaves": [
+        "❓ outside HTTP GET through IHttpClient: URL built at runtime (`src/NzbDrone.Core/Download/UsenetClientBase.cs:54`)"
+      ],
+      "line": 40,
+      "name": "UsenetClientBase.Download",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.UsenetClientBase`1.Download(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.Indexers.IIndexer)",
+      "notNeeded": "Uses the title downstream of parsing; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/History/HistoryService.cs",
+      "how": "reads `ReleaseInfo.Title`",
+      "id": "V22",
+      "leaves": [
+        "saves to the table `History`"
+      ],
+      "line": 144,
+      "name": "HistoryService.Handle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.History.HistoryService.Handle(NzbDrone.Core.Download.EpisodeGrabbedEvent)",
+      "notNeeded": "Saves the title it is given; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Blocklisting/BlocklistRepository.cs",
+      "how": "`BlocklistService.Blocklisted` calls it with the value (through `IBlocklistRepository.BlocklistedByTitle`)",
+      "id": "V23",
+      "leaves": [
+        "reads the table `Blocklist` (the value may be in the query)"
+      ],
+      "line": 23,
+      "name": "BlocklistRepository.BlocklistedByTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Blocklisting.BlocklistRepository.BlocklistedByTitle(System.Int32,System.String)",
+      "notNeeded": "Queries by the title it is given; no change of its own."
+    },
+    {
+      "file": "src/NzbDrone.Core/Blocklisting/BlocklistRepository.cs",
+      "how": "`BlocklistService.Blocklisted` calls it with the value (through `IBlocklistRepository.BlocklistedByTorrentInfoHash`)",
+      "id": "V24",
+      "leaves": [
+        "reads the table `Blocklist` (the value may be in the query)"
+      ],
+      "line": 28,
+      "name": "BlocklistRepository.BlocklistedByTorrentInfoHash",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Blocklisting.BlocklistRepository.BlocklistedByTorrentInfoHash(System.Int32,System.String)",
+      "notNeeded": "Queries by info hash, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`PendingReleaseService.IncludeRemoteEpisodes` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V25",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 67,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Looks up a series; not affected by title decoding."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 35,
+        "text": "ParseTitle(encoded).Should().Be(expected);"
+      },
+      "criterion": "Replace HTML Encoded values in release titles",
+      "hash": "909e50b14a5b18885248c2d41dc299dd830b31f664d6a14d01cdf0c0b6a30e4d",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/IndexerTests/RssParserHtmlTitleFixture.cs",
+          "line": 35,
+          "message": "Expected string to be \"Show & Co S01E01 720p\" with a length of 21, but \"Show &#38; Co S01E01 720p\" has a length of 25, differs near \"#38\" (index 6).",
+          "ms": 1911,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Show & Co S01E01 720p\" with a length of 21, but \"Show &#38; Co S01E01 720p\" has a length of 25, differs near \"#38\" (index 6).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S8/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/IndexerTests/RssParserHtmlTitleFixture.cs",
+      "testName": "NzbDrone.Core.Test.IndexerTests.RssParserHtmlTitleFixture.should_decode_named_html_entities_in_title",
+      "why": "RssParser.ParseResponse decides the title text; a unit test on the real parser shows it without any service."
+    },
+    {
+      "assertion": {
+        "line": 42,
+        "text": "ParseTitle(encoded).Should().Be(expected);"
+      },
+      "criterion": "Replace HTML Encoded values in release titles",
+      "hash": "909e50b14a5b18885248c2d41dc299dd830b31f664d6a14d01cdf0c0b6a30e4d",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/IndexerTests/RssParserHtmlTitleFixture.cs",
+          "line": 42,
+          "message": "Expected string to be \"It's Show S01E01\" with a length of 16, but \"It&#39;s Show S01E01\" has a length of 20, differs near \"&#3\" (index 2).",
+          "ms": 1844,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"It's Show S01E01\" with a length of 16, but \"It&#39;s Show S01E01\" has a length of 20, differs near \"&#3\" (index 2).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S8/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/IndexerTests/RssParserHtmlTitleFixture.cs",
+      "testName": "NzbDrone.Core.Test.IndexerTests.RssParserHtmlTitleFixture.should_decode_numeric_html_entities_in_title",
+      "why": "Numeric entities are the other form WebUtility.HtmlDecode handles, decided in the same parser."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 109478,
+    "cacheWriteTokens": 17446,
+    "calls": 1,
+    "costUsd": 0.136704,
+    "inputTokens": 12,
+    "model": "claude-sonnet-5-5",
+    "ms": 35066,
+    "outputTokens": 4500,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

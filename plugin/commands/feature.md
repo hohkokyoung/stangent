@@ -36,7 +36,10 @@ or edit the tests or the code yourself, never approve for the developer, never p
    **Then where the value goes (D458):** show the "Where the value goes" list, each place the graph says the ticket's
    value may reach with the writer's answer (the test that shows it, or why it doesn't matter). Ask whether any place the
    feature must change is waved off as not needed (example: the host's validator has a test, but the code that builds
-   the URL from the host is "not needed"). Such a place is a change request: back to step 1. When every
+   the URL from the host is "not needed"). Such a place is a change request: back to step 1. **Guards (D477):** the
+   "Guards" list holds tests of what must keep working (they pass today); show each with what it keeps, and ask the
+   same keep-or-change. A developer's "make sure X still works" goes back to step 1 as a hint, and comes back a guard.
+   When every
    test is kept, ask once more, plainly, "approve these N tests? They're frozen from here", and only on their yes run
    `stangent feature approve <KEY>`. Any change requested: back to step 1 with their words as the hint.
 3. **The slices.** Run `stangent feature slices <KEY>` and show the slices in order (level, criterion, tests). If it

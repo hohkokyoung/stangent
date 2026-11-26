@@ -1,0 +1,5 @@
+The developer asked for these changes to the acceptance tests:
+- No test shows this yet: A test that the default mode (IsPathValid / PathValidator / OsPath.IsValid with CurrentOs) still rejects a Windows path such as C:\TV or \\server\share on Linux/macOS. The developer's answer 1 says this stays per-OS, and the test writer waved off V3 (OsPath.IsValid) and V18 as 'not needed'. Nothing pins that the AnyOs change leaves CurrentOs unchanged.
+- No test shows this yet: A test that AnyOs accepts a POSIX path such as /mnt/tv. This is the developer's answer 2, with the any-OS direction. It could be covered through CleanFilePath on a Windows host or by calling IsPathValid with PathValidationType.AnyOs directly. No test shows it.
+- No test shows this yet: A test that relative, empty or whitespace, and malformed paths are still rejected under AnyOs. Examples are 'tv/shows', 'C:', 'C:foo' and ''. This is the developer's answer 3. No test shows it.
+- No test shows this yet: A test that calls IsPathValid directly with PathValidationType.AnyOs, rather than only through CleanFilePath. V4 is covered only indirectly.

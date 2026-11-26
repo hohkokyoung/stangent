@@ -32,6 +32,24 @@
         }
       }
     },
+    "guards": {
+      "description": "D477, tests-written only: tests of behaviour that must keep working, which the ticket or the developer asks for (\"/mnt/tv is still accepted\"). Each must pass on today's code, every run; a test that fails today shows something missing and belongs under `tests`. No criterion, no D454 count, never a place's test. At least one test under `tests` is still needed.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["keeps", "level", "target", "testFile", "testName", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "keeps": { "description": "What must keep working, in one line, e.g. \"a relative path like tv/shows is still refused\".", "type": "string", "minLength": 10, "maxLength": 300 },
+          "level": { "enum": ["unit", "integration", "browser"] },
+          "target": { "description": "The test target's id, as the input lists it for that level.", "type": "string", "minLength": 1 },
+          "testFile": { "description": "Relative to the repo, forward slashes.", "type": "string", "minLength": 1 },
+          "testName": { "description": "The test's full name (Namespace.Class.Method), or a browser test's title.", "type": "string", "minLength": 1 },
+          "why": { "description": "Why this level, in a sentence.", "type": "string", "minLength": 3, "maxLength": 400 }
+        }
+      }
+    },
     "questions": {
       "description": "questions only (D453): at most 3, each with your proposed answer and the ticket's words it's about, copied word for word (the title counts as a whole line).",
       "type": "array", "minItems": 1, "maxItems": 3,

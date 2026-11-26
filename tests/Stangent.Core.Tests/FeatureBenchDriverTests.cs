@@ -351,6 +351,49 @@ public sealed class FeatureApproverDriverTests : FeatureBenchRig
         Assert.Contains(rig.Calls(), c => c.StartsWith("approved-by", StringComparison.Ordinal));
     }
 
+    // D475: a refused rewrite's reason was lost (only feature-run.sh's last line was kept); it sits in the state history.
+    [Fact]
+    public void D475_a_refused_rewrite_names_why_from_this_runs_history_and_keeps_the_writers_output()
+    {
+        if (Skip) return;
+        rig.Put(Path.Combine(checkout, ".stangent/tickets/state-history.jsonl"),
+            """{"id":"K-1/tests","to":"failed","reason":"an older failure"}""" + "\n");
+        rig.Put(Path.Combine(plugin, "scripts/feature-run.sh"), """
+            #!/bin/bash
+            printf 'feature-run %s\n' "$*" >>"$FAKE_LOG"
+            printf '%s\n' '{"id":"K-2/tests","to":"failed","reason":"another ticket"}' '{"id":"K-1/tests","to":"failed","reason":"tests[2] `FooTests.Other`: no test named it ran"}' >>.stangent/tickets/state-history.jsonl
+            echo 'spent: 2 AI calls' >&2
+            printf 'step_failed\t%s\ttests\n' "${@: -1}"
+            """);
+        Chmod(Path.Combine(plugin, "scripts/feature-run.sh"));
+        rig.ClaudeAnswers(Answer("""[{"n":1,"verdict":"keep","why":"w"},{"n":2,"verdict":"keep","why":"w"}]""", """["The empty case"]"""));
+        var result = Run();
+
+        Assert.Equal(1, result.Exit);
+        Assert.Equal("refused\tK-1\tthe tests written again with the stand-in's changes: step_failed: tests[2] `FooTests.Other`: no test named it ran\n", result.Out);
+        Assert.Contains("spent: 2 AI calls", result.Err);   // still passed on to the caller
+        var dir = Path.Combine(checkout, ".stangent/tickets/K-1/approver");
+        Assert.Equal("step_failed\tK-1\ttests\n", File.ReadAllText(Path.Combine(dir, "tests-again.txt")));
+        Assert.Contains("spent: 2 AI calls", File.ReadAllText(Path.Combine(dir, "tests-again.err.txt")));
+        Assert.DoesNotContain(rig.Calls(), c => c.StartsWith("approved-by", StringComparison.Ordinal));
+    }
+
+    // D477: the stand-in reads the guards with the tests (their code included) and answers each.
+    [Fact]
+    public void D477_the_stand_in_answers_every_guard_too_and_reads_its_code()
+    {
+        if (Skip) return;
+        File.WriteAllText(Path.Combine(checkout, "Tests/KeepTests.cs"), "class KeepTests { [Test] public void Small_orders_go_through() {} }\n");
+        rig.Put(Path.Combine(checkout, ".stangent/tickets/K-1/acceptance-tests.json"),
+            """{"status":"written","tests":[{"n":1,"testFile":"Tests/FooTests.cs","testName":"FooTests.Shows_the_thing"},{"n":2,"testFile":"Tests/FooTests.cs","testName":"FooTests.Other"}],"guards":[{"n":3,"testFile":"Tests/KeepTests.cs","testName":"KeepTests.Small_orders_go_through"}]}""");
+        rig.ClaudeAnswers(Answer("""[{"n":1,"verdict":"keep","why":"w"},{"n":2,"verdict":"keep","why":"w"}]"""));
+        var result = Run();
+
+        Assert.Equal(1, result.Exit);
+        Assert.StartsWith("refused\tK-1\tthe stand-in's answer, twice: answer each test once by its number: 1, 2, 3", result.Out);
+        Assert.Contains("+class KeepTests { [Test] public void Small_orders_go_through() {} }", rig.ClaudeStdin);
+    }
+
     [Fact]
     public void An_answer_missing_a_test_gets_one_retry_then_is_refused_and_nothing_is_approved()
     {

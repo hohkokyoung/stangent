@@ -1,0 +1,2 @@
+estimate: at least 1 AI calls, about $0.1 (24 earlier `feature tests-check` calls in this repo, average $0.104)
+spent: 4 AI calls, $0.31 of $3

@@ -2,7 +2,7 @@
 # D426 (5)'s approver stand-in (benchmark/features/plan.md, "The run" step 2), run in a sealed checkout. A fresh Sonnet
 # agent gets the ticket and Stangent's acceptance tests (what `/stangent:feature` shows a developer, and the tests' code
 # as written), never the key, and answers keep or change per test, plus anything the ticket asks for that no test shows.
-# Code checks the answer (every test answered once; a change says what). Then:
+# Code checks the answer (every test and guard answered once, D477; a change says what). Then:
 #   all kept       stangent feature approve
 #   questions      (D453, the ticket too thin to test) answerer.sh (D471): the questions "posted" into this run's copy
 #                  of the ticket, a simulated developer who knows the real commit replies there, the pull reads it back;
@@ -18,7 +18,8 @@
 #       5 stopped on the cap or a limit.
 # env:   STANGENT (default stangent), CLAUDE (default claude), PLUGIN_DIR (default this repo's plugin), STANGENT_MAX_COST,
 #        STANGENT_COST_DIR (a ledger shared with the caller), APPROVER_MODEL (claude-sonnet-5-5), APPROVER_EFFORT (medium)
-# out:   .stangent/tickets/<KEY>/approver/ (input.md, answer.json, summary.json, transcripts); one line:
+# out:   .stangent/tickets/<KEY>/approver/ (input.md, answer.json, summary.json, transcripts, the writer's rerun output
+#        tests-again.txt / tests-from-answers.txt and .err.txt); one line (a refused rewrite names why, D475):
 #        <approved|refused|stopped>\t<KEY>\t<what>
 set -euo pipefail
 
@@ -58,6 +59,22 @@ guard_init "$MAXCOST" "" 1 "$TYPED"
 # The test writer's second run, if any, shares this cap and ledger.
 [ -z "$COST_CAP" ] || export STANGENT_MAX_COST="$COST_CAP"
 
+# The test writer again (feature-run.sh --tests): its output kept in $OUT/<name>.txt and .err.txt (D475: only its last
+# line was kept, so a refused rewrite's reason was lost); prints its status. why_failed: the reason code recorded when
+# that run's step failed (.stangent/tickets/state-history.jsonl, the lines this run added), or nothing.
+HIST=".stangent/tickets/state-history.jsonl"
+# Before each write_again, in this shell (write_again runs in a command substitution): where this run's lines start.
+mark_history() { HIST_LINES="$( [ -f "$HIST" ] && wc -l <"$HIST" | tr -d ' ' || echo 0)"; }
+write_again() {   # <name> [feature-run.sh args...]
+  local name="$1"; shift
+  "$PLUGIN_DIR/scripts/feature-run.sh" --tests "$@" "$KEY" 2> >(tee "$OUT/$name.err.txt" >&2) | tee "$OUT/$name.txt" | tail -n 1 | cut -f1
+}
+why_failed() {
+  [ -f "$HIST" ] || return 0
+  tail -n +"$((HIST_LINES + 1))" "$HIST" | jq -r --arg id "$KEY/tests" 'select(.id == $id and .to == "failed") | .reason' 2>/dev/null | tail -n 1
+}
+because() { local r; r="$(why_failed)"; [ -z "$r" ] || printf ': %s' "$r"; }
+
 # D453, D471: questions instead of tests (the ticket too thin to test). The product posts them to the ticket and a person
 # answers there; here answerer.sh posts them into this run's copy of the ticket and a simulated developer who knows the
 # developers' commit replies (biased toward the key); the pull reads the replies back, and the tests are written once
@@ -72,10 +89,10 @@ if [ "$(jq -r .status "$REC")" = questions ]; then
   fi
   { printf 'Simulated answers (D471: the answerer knew the developers'"'"' commit, biased toward the key), posted as a reply on the ticket:\n\n'
     cat "$TDIR/answerer/reply.md"; } >"$OUT/answers.md"
-  status="$("$PLUGIN_DIR/scripts/feature-run.sh" --tests "$KEY" | tail -n 1 | cut -f1)" || true
+  mark_history; status="$(write_again tests-from-answers)" || true
   if [ -f "$STANGENT_COST_DIR/stopped" ]; then guard_stopped_line "$KEY" | sed 's/$/\tanswers/'; guard_finish 0; fi
   if [ "$status" != recorded ] || [ "$(jq -r .status "$REC")" != written ]; then
-    line refused "the tests written from the simulated answers: $status ($(jq -r .status "$REC"))"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0
+    line refused "the tests written from the simulated answers: $status ($(jq -r .status "$REC"))$(because)"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0
   fi
 fi
 
@@ -92,7 +109,7 @@ input() {
   printf '# The acceptance tests\n\n'
   $STANGENT feature show "$KEY" --format md
   printf '\n# Their code, as the test writer wrote it\n\n````diff\n'
-  jq -r '[.tests[].testFile] | unique[]' "$REC" | while IFS= read -r f; do
+  jq -r '[.tests[].testFile, (.guards // [])[].testFile] | unique[]' "$REC" | while IFS= read -r f; do
     if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then git diff HEAD -- "$f"
     else git diff --no-index -- /dev/null "$f" || true; fi
   done
@@ -103,7 +120,7 @@ input() {
 problems() {
   [ -s "$1" ] || { echo "no structured answer came back"; return 0; }
   jq -r --slurpfile rec "$REC" '
-    ([$rec[0].tests[].n] | sort) as $want
+    ([$rec[0].tests[].n, ($rec[0].guards // [])[].n] | sort) as $want
     | ([.tests[]?.n] | sort) as $got
     | (if $got != $want then "answer each test once by its number: \($want | map(tostring) | join(", ")); you answered \($got | map(tostring) | join(", "))" else empty end),
       (.tests[]? | select(.verdict == "change" and ((.change // "") | gsub("\\s"; "") | length) == 0) | "test \(.n): a change must say what should change")
@@ -147,15 +164,15 @@ cost="$(cat "$OUT"/result-*.json 2>/dev/null | jq -s '[.[] | .total_cost_usd // 
 rewritten=false
 if [ $((changed + missing)) -gt 0 ] && [ ! -f "$OUT/rewritten" ]; then
   hint="$(jq -r --slurpfile rec "$REC" '
-    ($rec[0].tests | map({key: (.n | tostring), value: .testName}) | from_entries) as $names
+    ($rec[0].tests + ($rec[0].guards // []) | map({key: (.n | tostring), value: .testName}) | from_entries) as $names
     | "The developer asked for these changes to the acceptance tests:",
       (.tests[] | select(.verdict == "change") | "- Test \(.n) (`\($names[.n | tostring])`): \(.change)"),
       (.missing[] | "- No test shows this yet: \(.)")' "$OUT/answer.json")"
   printf '%s\n' "$hint" >"$OUT/hint.md"
-  status="$("$PLUGIN_DIR/scripts/feature-run.sh" --tests --hint "$hint" "$KEY" | tail -n 1 | cut -f1)" || true
+  mark_history; status="$(write_again tests-again --hint "$hint")" || true
   if [ -f "$STANGENT_COST_DIR/stopped" ]; then guard_stopped_line "$KEY" | sed 's/$/\ttests again/'; guard_finish 0; fi
   echo "$status" >"$OUT/rewritten"
-  if [ "$status" != recorded ]; then line refused "the tests written again with the stand-in's changes: $status"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0; fi
+  if [ "$status" != recorded ]; then line refused "the tests written again with the stand-in's changes: $status$(because)"; guard_mark_refused '{"ok":false}' "$KEY approver"; guard_finish 0; fi
   rewritten=true
 elif [ -f "$OUT/rewritten" ]; then
   rewritten=true

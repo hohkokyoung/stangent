@@ -1,0 +1,48 @@
+{
+  "approvedBy": null,
+  "approvedOn": null,
+  "baseline": {},
+  "commit": "15441b33ea46b665e6f4ee4556f69b4bd24b76f3",
+  "inputs": "343c5d2741a897911d68f85fd7c48c1ea256d176fd6a50a45839678e6d0db4bf",
+  "key": "FEAT-8",
+  "questions": [
+    {
+      "n": 1,
+      "proposed": "Decode all standard HTML entities (named and numeric) via HTML decoding, e.g. 'Show &amp; Co' becomes 'Show & Co'.",
+      "question": "Which HTML-encoded values should be decoded in release titles: all HTML entities (named like &amp; and numeric like &#39;), or only a specific set such as &amp;, &lt;, &gt;, &quot;?",
+      "quote": "Replace HTML Encoded values in release titles"
+    },
+    {
+      "n": 2,
+      "proposed": "Yes, apply to every feed item's title; decode once only, so &amp;amp; becomes &amp;.",
+      "question": "Should decoding apply to the title read from every RSS/Torznab/Newznab feed item (RssParser.GetTitle), including titles that are double-encoded like &amp;amp;?",
+      "quote": "Replace HTML Encoded values in release titles"
+    },
+    {
+      "n": 3,
+      "proposed": "Yes, titles without valid entities are returned unchanged.",
+      "question": "Should titles with no HTML entities, or with a bare ampersand or invalid entity, stay unchanged?",
+      "quote": "Replace HTML Encoded values in release titles"
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "questions",
+  "tests": [],
+  "usage": {
+    "cacheReadTokens": 7558,
+    "cacheWriteTokens": 7079,
+    "calls": 1,
+    "costUsd": 0.034322,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 4109,
+    "outputTokens": 449,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -172,6 +172,27 @@
         }
       }
     },
+    "guards": {
+      "description": "D477: tests of behaviour the ticket or the developer asks to keep working. Each passed every run on today's code; numbered after the tests; frozen with them, and every slice's check runs them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["n", "keeps", "level", "target", "targetSpec", "testFile", "testName", "why", "runs", "hash"],
+        "additionalProperties": false,
+        "properties": {
+          "n": { "type": "integer", "minimum": 1 },
+          "keeps": { "description": "What must keep working, in the writer's words.", "type": "string" },
+          "level": { "enum": ["unit", "integration", "browser"] },
+          "target": { "type": "string" },
+          "targetSpec": { "type": "object" },
+          "testFile": { "type": "string" },
+          "testName": { "type": "string" },
+          "why": { "type": "string" },
+          "runs": { "description": "Its runs on today's code: each passed.", "type": "array" },
+          "hash": { "description": "The test file as checked; frozen from approval.", "type": "string" }
+        }
+      }
+    },
     "baseline": {
       "description": "Per target, the tests already failing in a full run of it on today's code (the acceptance tests left out): not new failures later.",
       "type": "object",

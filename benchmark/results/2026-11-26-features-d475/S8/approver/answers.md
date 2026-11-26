@@ -1,0 +1,5 @@
+Simulated answers (D471: the answerer knew the developers' commit, biased toward the key), posted as a reply on the ticket:
+
+Answer 1: Proposed answer is right. The title goes through WebUtility.HtmlDecode, so every entity it understands is decoded, named or numeric. 'Show &amp; Co' becomes 'Show & Co', 'It&#39;s' becomes 'It's'. There is no restricted list of entities.
+Answer 2: Right. The change is in RssParser's default GetTitle, so it covers every indexer parsed through RssParser, torrent and usenet, and ReleaseInfo.Title holds the decoded text. The exception is a parser subclass that overrides GetTitle. Those would not get the decoding unless they call the base method. Not certain how many do.
+Answer 3: Right, with a caveat. HtmlDecode runs once, so '&amp;amp;' becomes '&amp;'. A bare '&' or 'AT&T' stays unchanged. Be careful with strings like '&copy' that lack a semicolon: HtmlDecode may convert some of these. The developer did not handle these cases specially, so don't test them as intended behaviour.

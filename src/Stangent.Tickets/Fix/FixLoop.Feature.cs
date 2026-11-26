@@ -19,12 +19,14 @@ public static partial class FixLoop
 {
     static bool IsFeature(JsonObject state) => (string?)state["mode"] == "feature";
 
-    sealed record ProofTest(int N, string File, string Name, int Line, string Level, string Target);
+    /// <param name="Guard">D477: a guard, which passed today and must keep passing; in no slice, and it has no failing line.</param>
+    sealed record ProofTest(int N, string File, string Name, int Line, string Level, string Target, bool Guard = false);
 
-    static ProofTest Test(JsonObject t) =>
-        new((int)t["n"]!, (string)t["testFile"]!, (string)t["testName"]!, (int)t["assertion"]!["line"]!, (string)t["level"]!, (string)t["target"]!);
+    static ProofTest Test(JsonObject t) => (bool?)t["guard"] == true
+        ? new((int)t["n"]!, (string)t["testFile"]!, (string)t["testName"]!, 0, (string)t["level"]!, (string)t["target"]!, Guard: true)
+        : new((int)t["n"]!, (string)t["testFile"]!, (string)t["testName"]!, (int)t["assertion"]!["line"]!, (string)t["level"]!, (string)t["target"]!);
 
-    /// <summary>The tests the loop may not change: the proof's test, or every acceptance test of a feature (frozen, D426).</summary>
+    /// <summary>The tests the loop may not change: the proof's test, or every acceptance test of a feature and its guards (frozen, D426, D477).</summary>
     static List<ProofTest> ProofTests(JsonObject state) => IsFeature(state)
         ? [.. state["tests"]!.AsArray().OfType<JsonObject>().Select(Test)]
         : [new(1, (string)state["testFile"]!, (string)state["testName"]!, 0, "", "")];
@@ -65,6 +67,13 @@ public static partial class FixLoop
         var done = state["done"]?.AsArray().Select(x => (int)x!).ToList() ?? [];
         if (done.Count > 0)
             sb.Append($"Slices {string.Join(", ", done)} are built already: their tests must keep passing.\n\n");
+        var guards = ProofTests(state).Where(t => t.Guard).ToList();
+        if (guards.Count > 0)
+        {
+            sb.Append("These guard tests pass on today's code and must keep passing (D477); they're frozen too, and every slice's check runs them:\n\n");
+            foreach (var g in guards) sb.Append($"- `{g.Name}` in `{g.File}`: {TestJson(state, g.N)["keeps"]}\n");
+            sb.Append('\n');
+        }
         var later = state["slices"]!.AsArray().OfType<JsonObject>().Where(s => (int)s["n"]! > n).ToList();
         if (later.Count > 0)
             sb.Append("Later slices (not yours; their tests failing now is expected): ")
@@ -93,7 +102,10 @@ public static partial class FixLoop
         if (!Git.Run(repo.Root, "rev-parse", "--is-inside-work-tree").Ok)
             throw new StangentException("not_git", $"{repo.Root} isn't in a git repo: the loop works on its own branch (D347).", ExitCodes.Usage);
         var prefix = Git.Must(repo.Root, "rev-parse", "--show-prefix").Trim();
-        var tests = record["tests"]!.AsArray().OfType<JsonObject>().ToList();
+        // D477: the guards beside the acceptance tests, marked, committed and frozen with them.
+        var guardCount = AcceptanceTests.Guards(record).Count();
+        var tests = record["tests"]!.AsArray().OfType<JsonObject>()
+            .Concat(AcceptanceTests.Guards(record).Select(g => { var c = (JsonObject)g.DeepClone(); c["guard"] = true; return c; })).ToList();
         var files = tests.Select(t => (string)t["testFile"]!).Distinct(StringComparer.Ordinal).ToList();
         foreach (var t in tests)
             if (!File.Exists(Path.Combine(repo.Root, (string)t["testFile"]!)) || BugProof.TestHash(repo.Root, (string)t["testFile"]!) != (string)t["hash"]!)
@@ -183,7 +195,7 @@ public static partial class FixLoop
         return new JsonObject
         {
             ["key"] = paths.Key, ["branch"] = paths.Branch, ["worktree"] = paths.Relative(paths.Worktree), ["baseCommit"] = baseCommit,
-            ["tests"] = tests.Count, ["slices"] = count, ["testCommit"] = testCommit, ["testsCostUsd"] = testsCost, ["warnings"] = new JsonArray(),
+            ["tests"] = tests.Count - guardCount, ["guards"] = guardCount, ["slices"] = count, ["testCommit"] = testCommit, ["testsCostUsd"] = testsCost, ["warnings"] = new JsonArray(),
             ["next"] = new JsonObject { ["action"] = "prepare", ["command"] = $"stangent fix prepare {paths.Key}" },
         };
     }
@@ -205,6 +217,7 @@ public static partial class FixLoop
         var done = state["done"]!.AsArray().Select(x => (int)x!).ToList();
         var due = done.Append(n).SelectMany(s => SliceTests(state, s)).ToHashSet();
         var all = ProofTests(state);
+        due.UnionWith(all.Where(t => t.Guard).Select(t => t.N));   // D477: every guard, every slice
         var lines = new List<string>();
         var problems = new List<string>();
         foreach (var t in all.Where(t => File.Exists(Path.Combine(wt.Root, t.File)) && BugProof.TestHash(wt.Root, t.File) != (string)TestJson(state, t.N)["hash"]!))
@@ -215,7 +228,7 @@ public static partial class FixLoop
             foreach (var group in all.Where(t => due.Contains(t.N)).GroupBy(t => t.Target))
             {
                 var target = TestTarget.FromJson(TestJson(state, group.First().N)["targetSpec"]!);
-                var list = group.Select(t => new BugProof.TestToRun(t.File, t.Name, SpanIn(wt.Root, t.File, t.Line))).ToList();
+                var list = group.Select(t => new BugProof.TestToRun(t.File, t.Name, t.Guard ? BugProof.AnyLine : SpanIn(wt.Root, t.File, t.Line))).ToList();
                 Func<Task>? whileUp = null;
                 if (target.Kind == TestTarget.Playwright)
                 {
@@ -232,9 +245,10 @@ public static partial class FixLoop
                 {
                     var t = group.ElementAt(i);
                     var bad = results[i].FirstOrDefault(r => (string)r["result"]! != "passed");
-                    var whose = done.Any(s => SliceTests(state, s).Contains(t.N)) ? "an earlier slice's test" : "this slice's test";
+                    var whose = t.Guard ? "the guard" : done.Any(s => SliceTests(state, s).Contains(t.N)) ? "an earlier slice's test" : "this slice's test";
                     lines.Add($"{(bad is null ? "passed" : (string)bad["result"]!)}  {t.Name} ({whose})");
-                    if (bad is not null) problems.Add($"{whose} `{t.Name}` {bad["result"]}: {Short((string?)bad["message"] ?? "")}");
+                    if (bad is not null) problems.Add($"{whose} `{t.Name}` {bad["result"]}: {Short((string?)bad["message"] ?? "")}"
+                        + (t.Guard ? $" (it passed before the feature and must keep passing: {TestJson(state, t.N)["keeps"]}, D477)" : ""));
                 }
             }
         }

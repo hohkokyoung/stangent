@@ -64,9 +64,11 @@ public static class FeatureSlices
         return result;
     }
 
-    /// <summary>The approved tests the slices were built from: each test's number, file, name and file hash.</summary>
+    /// <summary>The approved tests the slices were built from: each test's number, file, name and file hash; a guard's
+    /// too, marked (D477), so a record with none hashes as before.</summary>
     public static string TestsHash(JsonObject record) => CanonicalJson.Hash(string.Join("\n", record["tests"]!.AsArray().OfType<JsonObject>()
-        .Select(t => $"{(int)t["n"]!}|{t["testFile"]}|{t["testName"]}|{t["hash"]}")));
+        .Select(t => $"{(int)t["n"]!}|{t["testFile"]}|{t["testName"]}|{t["hash"]}")
+        .Concat(AcceptanceTests.Guards(record).Select(t => $"guard {(int)t["n"]!}|{t["testFile"]}|{t["testName"]}|{t["hash"]}"))));
 
     static string Norm(string s) => Regex.Replace(Quotes.Normalize(s).ToLowerInvariant(), @"\s+", " ").Trim();
 

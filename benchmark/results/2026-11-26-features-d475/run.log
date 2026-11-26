@@ -1,0 +1,42 @@
+03:20:38	S7 (FEAT-7): prepared
+03:20:38	S8 (FEAT-8): prepared
+estimate: at least 0 AI calls, about $0 (7 earlier `ticket check` calls in this repo, average $0.046)
+recorded	FEAT-7	points
+built	FEAT-7	bundle
+spent: 1 AI calls, $0.03 of $3
+estimate: at least 1 AI calls, about $0.11 (23 earlier `feature tests-check` calls in this repo, average $0.1063)
+recorded	FEAT-7	tests
+note: FEAT-7: the test writer asks 3 question(s) before writing tests: post them to the ticket (`stangent ticket post FEAT-7 feature`, the draft in .stangent/tickets/FEAT-7/drafts/feature-internal.md) and pull once they're answered, or answer them yourself with `feature tests FEAT-7 --hint "<answers>"` (D453, D471)
+spent: 2 AI calls, $0.08 of $3
+spent: 3 AI calls, $0.14 of $3
+estimate: at least 1 AI calls, about $0.1 (24 earlier `feature tests-check` calls in this repo, average $0.104)
+spent: 4 AI calls, $0.31 of $3
+estimate: at least 1 AI calls, about $0.11 (25 earlier `feature tests-check` calls in this repo, average $0.1068)
+spent: 7 AI calls, $0.66 of $3
+refused or failed: FEAT-7 tests 
+refused	FEAT-7	the tests written again with the stand-in's changes: failed: the place V11 `Sabnzbd.ValidatePath` by test 8 `NzbDrone.Core.Test.CrossOsCleanFilePathFixture.current_os_validation_should_reject_other_os_style_paths`: the graph, rebuilt with your tests, shows that unit test never reaching it (it follows a unit test's calls into the code); test the place itself, or answer `notNeeded` with why it doesn't matter to this ticket (D458, D463); the place V12 `CompletedDownloadService.ValidatePath` by test 8 `NzbDrone.Core.Test.CrossOsCleanFilePathFixture.current_os_validation_should_reject_other_os_style_paths`: the graph, rebuilt with your tests, shows that unit test never reaching it (it follows a unit test's calls into the code); test the place itself, or answer `notNeeded` with why it doesn't matter to this ticket (D458, D463); the place V18 `RootFolderService.AllWithUnmappedFolders` by test 8 `NzbDrone.Core.Test.CrossOsCleanFilePathFixture.current_os_validation_should_reject_other_os_style_paths`: the graph, rebuilt with your tests, shows that unit test never reaching it (it follows a unit test's calls into the code); test the place itself, or answer `notNeeded` with why it doesn't matter to this ticket (D458, D463)
+spent: 7 AI calls, $0.66 of $3
+refused or failed: FEAT-7 approver 
+03:24:57	S7: not approved: no arm runs
+estimate: at least 0 AI calls, about $0 (4 earlier `ticket check` calls in this repo, average $0.0394)
+recorded	FEAT-8	points
+built	FEAT-8	bundle
+spent: 8 AI calls, $0.70 of $3
+estimate: at least 1 AI calls, about $0.07 (8 earlier `feature tests-check` calls in this repo, average $0.0746)
+recorded	FEAT-8	tests
+note: FEAT-8: the test writer asks 3 question(s) before writing tests: post them to the ticket (`stangent ticket post FEAT-8 feature`, the draft in .stangent/tickets/FEAT-8/drafts/feature-internal.md) and pull once they're answered, or answer them yourself with `feature tests FEAT-8 --hint "<answers>"` (D453, D471)
+spent: 9 AI calls, $0.75 of $3
+spent: 10 AI calls, $0.76 of $3
+estimate: at least 1 AI calls, about $0.07 (9 earlier `feature tests-check` calls in this repo, average $0.0714)
+spent: 11 AI calls, $0.90 of $3
+approved	FEAT-8	2 kept, 0 changed, 0 missing
+spent: 12 AI calls, $0.93 of $3
+03:27:42	S8 (FEAT-8) arm A
+estimate: at least 1 AI calls, about $0.07 (5 earlier `fix check` calls in this repo, average $0.0679)
+started	FEAT-8	start
+look	FEAT-8	check
+look-retry	FEAT-8	look
+fixed	FEAT-8	look
+fixed	FEAT-8	fix
+spent: 15 AI calls, $1.24 of $3
+03:30:04	S8 A: fixed

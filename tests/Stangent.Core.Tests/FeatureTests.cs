@@ -885,4 +885,67 @@ public class FeatureTests
         Assert.Equal(AcceptanceTests.Writer, rig.Prepare().Agent);
         Assert.Null(AiStep.State(new TicketPaths(rig.Root, Key), AcceptanceTests.Step)["thin"]);
     }
+
+    // D477: a "still works" ask is a guard: it passes today, sits beside the acceptance tests, never instead of them.
+    [Fact]
+    public async Task D477_a_guard_must_pass_today_is_kept_apart_from_the_tests_and_is_frozen_with_them()
+    {
+        const string guardFile = "Tests/KeepTests.cs", guardName = "Shop.Tests.KeepTests.Small_orders_go_through";
+        static JsonObject Guard(string keeps = "an order of 5 still goes through without approval") => new()
+        {
+            ["keeps"] = keeps, ["level"] = "unit", ["target"] = "dotnet:Tests/Shop.Tests.csproj", ["testFile"] = guardFile, ["testName"] = guardName, ["why"] = "a rule",
+        };
+        static JsonObject With(JsonObject output, params JsonObject[] guards) { output["guards"] = new JsonArray([.. guards]); return output; }
+        using var rig = new Rig();
+        rig.Prepare();
+        rig.App.Write(UnitFile, UnitCode);
+        rig.App.Write(ItFile, ItCode);
+        rig.App.Write(guardFile, "using Xunit;\nnamespace Shop.Tests;\npublic class KeepTests\n{\n    [Fact]\n    public void Small_orders_go_through() => Assert.False(new OrderService().Place(5).NeedsApproval);\n}\n");
+
+        // Guards alone show nothing new: refused before anything runs.
+        var alone = await rig.Check(With(new JsonObject { ["outcome"] = "tests-written", ["tests"] = new JsonArray() }, Guard()));
+        Assert.Equal("retry", alone.Status);
+        Assert.Contains(alone.Errors!, e => e.StartsWith("outcome is tests-written, but no acceptance test is listed: guards show only what already works", StringComparison.Ordinal));
+        Assert.Empty(rig.Runner.Commands);
+
+        // A guard that fails today shows something missing: it's an acceptance test.
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));   // one run per test, the unit target's first
+        rig.Runner.Tests.Enqueue(Fails(guardName, guardFile, 6, "Assert.False() Failure\nExpected: False\nActual:   True"));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        rig.Runner.All = TestReportTests.Trx((UnitName, "Failed", "x", ""));
+        var failing = await rig.Check(With(Output(UnitTest(), ItTest()), Guard()));
+        Assert.Equal("failed", failing.Status);
+        Assert.Contains(failing.Errors!, e => e.StartsWith($"guards[0] `{guardName}`: it fails on today's code", StringComparison.Ordinal) && e.Contains("make it an acceptance test under `tests`", StringComparison.Ordinal));
+
+        // Passing today, it's recorded apart, numbered after the tests; D454 and the criteria don't count it.
+        rig.Prepare("keep small orders going through");
+        rig.Runner.Tests.Enqueue(Fails(UnitName, UnitFile, 8, "Assert.True() Failure\nExpected: True\nActual:   False"));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((guardName, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(Fails(ItName, ItFile, 9, "Assert.Contains() Failure: Sub-string not found\nNot found: \"waiting for approval\""));
+        Assert.Equal("recorded", (await rig.Check(With(Output(UnitTest(), ItTest()), Guard()))).Status);
+        var record = rig.Record!;
+        Assert.Equal(2, record["tests"]!.AsArray().Count);
+        var guard = Assert.Single(AcceptanceTests.Guards(record));
+        Assert.Equal((3, "an order of 5 still goes through without approval", guardFile), ((int)guard["n"]!, (string)guard["keeps"]!, (string)guard["testFile"]!));
+        Assert.Equal("passed", (string)guard["runs"]![0]!["result"]!);
+        var md = AcceptanceTests.Markdown(record);
+        Assert.Contains("## Guards: what must keep working (D477)", md);
+        Assert.Contains($"### 3. guard, unit: `{guardName}`\n\n- **Keeps:** an order of 5 still goes through without approval", md);
+
+        // Frozen with the tests: an edited guard can't be approved; and it's part of what the slices are built from.
+        File.AppendAllText(Path.Combine(rig.Root, guardFile), "\n// loosened\n");
+        Assert.Equal("tests_changed", Assert.Throws<StangentException>(() => AcceptanceTests.Approve(rig.App.Repo, Key, "Pat Developer")).Code);
+        var noGuards = (JsonObject)record.DeepClone();
+        noGuards.Remove("guards");
+        Assert.NotEqual(FeatureSlices.TestsHash(noGuards), FeatureSlices.TestsHash(record));
+        Assert.Equal(CanonicalJson.Hash(string.Join("\n", noGuards["tests"]!.AsArray().OfType<JsonObject>().Select(t => $"{(int)t["n"]!}|{t["testFile"]}|{t["testName"]}|{t["hash"]}"))),
+            FeatureSlices.TestsHash(noGuards));   // a record with none hashes as before D477
+
+        // A guard says what it keeps in a line, and never answers a place of the value path.
+        var targets = new List<(string, TestTarget)> { ("unit", new TestTarget("dotnet:Tests/Shop.Tests.csproj", TestTarget.Unit, "dotnet", "Tests", "Tests/Shop.Tests.csproj", ["*.cs"], [])) };
+        Assert.Contains(AcceptanceTests.Static(rig.App.Repo, Description, [UnitTest(), ItTest()], targets, [Guard("short")]), e => e.Contains("`keeps` says in one line what must keep working", StringComparison.Ordinal));
+        var places = new JsonArray(new JsonObject { ["id"] = "V1", ["name"] = "OrderService.Place", ["how"] = "the starting point" });
+        var answers = new JsonArray(new JsonObject { ["place"] = "V1", ["test"] = guardName });
+        Assert.Contains(AcceptanceTests.PlaceAnswers(places, answers, [UnitTest()], [Guard()]), e => e.Contains($"`{guardName}` is a guard", StringComparison.Ordinal));
+    }
 }

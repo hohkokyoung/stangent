@@ -41,12 +41,19 @@ so that when the feature is built the test passes, and today it fails because th
 6. Run each test with the commands given. It must fail on an assertion in its own file (not a compile error, not a
    crash), with a message that shows what the code does today: assert on what the code returns or does, never
    `Assert.Fail` with your own words. Then hand in.
+7. **What must keep working is a guard, not an acceptance test (D477).** When the ticket or the developer asks that
+   something still works ("a relative path like `tv/shows` is still refused", "`/mnt/tv` is still accepted", "the
+   default mode is unchanged"), write that test under `guards`: it must **pass** on today's code, every run, and on this
+   machine (not skipped or ignored here). A guard quotes no criterion, needs no second case, and answers no place.
+   A test that fails today shows something missing: that's an acceptance test under `tests`. Guards come beside at
+   least one acceptance test, never instead.
 
 **Your output (the schema).** One entry per test: the `criterion` copied **word for word** from the ticket (at least
 4 words or a whole line), its `level`, its `target` (an id from the input), `testFile`, `testName` (the full name;
 for a browser test its title), and `why` this level is the lowest that can show it; `oneCase` only on a criterion's one test. Don't copy the failing line or the failure message: code runs each
 test and takes both from the run (D451). A test shows one criterion. Then `places`: one answer for every place under
-"Where the value goes" (none when it lists none).
+"Where the value goes" (none when it lists none). Then `guards`, if any: `keeps` (one line on what must keep working),
+`level`, `target`, `testFile`, `testName` and `why`.
 
 **`questions` instead (D453),** when the ticket is too thin to say what should happen: at most 3, each a concrete
 question about what should happen, your `proposed` answer (so the developer can just say yes), and the `quote` of the

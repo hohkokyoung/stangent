@@ -240,16 +240,19 @@ public static partial class AcceptanceTests
         var pulled = TicketPull.LoadOrFail(repo.Root, key);
         if (output is not null && (string)output["outcome"]! == "questions") return Questions(repo, paths, state, output, pulled);
         var tests = output?["tests"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
-        if (output is not null && tests.Count == 0) errors.Add("outcome is tests-written, but no test is listed");
+        // D477: tests of what must keep working, which pass today; beside the acceptance tests, never instead of them.
+        var guards = output?["guards"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+        if (output is not null && tests.Count == 0)
+            errors.Add(guards.Count > 0 ? "outcome is tests-written, but no acceptance test is listed: guards show only what already works, so list at least one test of what the ticket adds (D477)" : "outcome is tests-written, but no test is listed");
         // D474: a ticket this thin gets questions first; its tests wait for the answers.
         if (output is not null && (int?)state["thin"] is { } thin)
             errors.Insert(0, $"this ticket has no acceptance criteria and only {thin} word(s) (under {ThinWords}, D474): don't write tests from a guess. Answer `questions` instead: at most 3, each with your proposed answer and the ticket's words it's about, and leave the test files as they were");
         // D471: stangent's own posted comments (the questions) are not the ticket's words to quote.
-        if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable, tests, targets));
+        if (errors.Count == 0) errors.AddRange(Static(repo, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable, tests, targets, guards));
         // D458 (3): every place the value may go is answered, by a test of the writer's or a line on why it doesn't matter.
-        if (output is not null) errors.AddRange(PlaceAnswers(state["places"] as JsonArray, output["places"] as JsonArray, tests));
+        if (output is not null) errors.AddRange(PlaceAnswers(state["places"] as JsonArray, output["places"] as JsonArray, tests, guards));
         // D447 (a): its own new tests only; never an existing test or file.
-        if (output is not null) errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, [.. tests.Select(t => TestTarget.Normalize((string)t["testFile"]!))]));
+        if (output is not null) errors.AddRange(ExistingTests.Problems(repo, state["before"] as JsonObject, [.. tests.Concat(guards).Select(t => TestTarget.Normalize((string)t["testFile"]!))]));
 
         var runs = new List<List<JsonObject>>();
         var found = new List<(JsonObject? Assertion, string? Shows)>();   // D451: from each test's runs
@@ -257,8 +260,9 @@ public static partial class AcceptanceTests
         if (errors.Count == 0)
         {
             var dir = Path.Combine(AiStep.Work(paths, Step), "runs");
-            runs = [.. tests.Select(_ => new List<JsonObject>())];
-            foreach (var group in tests.Select((t, i) => (t, i)).GroupBy(x => (string)x.t["target"]!))
+            var runnable = tests.Concat(guards).ToList();
+            runs = [.. runnable.Select(_ => new List<JsonObject>())];
+            foreach (var group in runnable.Select((t, i) => (t, i)).GroupBy(x => (string)x.t["target"]!))
             {
                 var target = targets.First(t => t.Item2.Id == group.Key).Item2;
                 var list = group.Select(x => new BugProof.TestToRun((string)x.t["testFile"]!, (string)x.t["testName"]!, BugProof.AnyLine)).ToList();
@@ -269,7 +273,7 @@ public static partial class AcceptanceTests
                 foreach (var (t, i) in group) runs[i] = results[k++];
                 if (target.Kind != TestTarget.Playwright && results.SelectMany(x => x).All(x => (string)x["result"]! != "compile-error"))
                 {
-                    var names = tests.Select(t => (string)t["testName"]!).ToList();
+                    var names = runnable.Select(t => (string)t["testName"]!).ToList();
                     var failing = await BugProof.FailingTests(repo, Path.Combine(dir, Safe(group.Key)), target, runner, ct);
                     // Unknown is never "nothing failing" (D352): without a baseline every old failure would read as new later.
                     if (failing is null) { errors.Add($"the full run of `{group.Key}` gave no results (it timed out or left no report), so what already fails there isn't known"); continue; }
@@ -282,6 +286,7 @@ public static partial class AcceptanceTests
                 errors.AddRange(problems);
                 found.Add((assertion, shows));
             }
+            for (var g = 0; g < guards.Count; g++) errors.AddRange(GuardPasses(guards[g], runs[tests.Count + g], g));
             // D463 (2): a unit test named for a value-path place must reach it in the graph rebuilt with the tests, as
             // `feature slices` checks it (D458 (3)), but here, where the writer's retry can still fix it.
             if (errors.Count == 0 && graphWithTests is not null)
@@ -313,6 +318,15 @@ public static partial class AcceptanceTests
             })]),
             ["baseline"] = baseline, ["usage"] = state["usage"]!.DeepClone(), ["inputs"] = (string)state["inputs"]!,
         };
+        if (guards.Count > 0)
+            record["guards"] = new JsonArray([.. guards.Select((t, g) => (JsonNode)new JsonObject
+            {
+                ["n"] = tests.Count + g + 1, ["keeps"] = ((string)t["keeps"]!).Trim(), ["level"] = (string)t["level"]!, ["target"] = (string)t["target"]!,
+                ["targetSpec"] = targets.First(x => x.Item2.Id == (string)t["target"]!).Item2.ToJson(),
+                ["testFile"] = TestTarget.Normalize((string)t["testFile"]!), ["testName"] = (string)t["testName"]!, ["why"] = (string)t["why"]!,
+                ["runs"] = new JsonArray([.. runs[tests.Count + g].Select(x => (JsonNode)BugProof.Stored(x))]),
+                ["hash"] = BugProof.TestHash(repo.Root, TestTarget.Normalize((string)t["testFile"]!)),
+            })]);
         if (Answered(state["places"] as JsonArray, output!["places"] as JsonArray, tests) is { Count: > 0 } answered) record["places"] = answered;
         if (state["answeredIn"] is JsonObject answeredIn) record["answeredIn"] = answeredIn.DeepClone();
         foreach (var t in record["tests"]!.AsArray().OfType<JsonObject>().Where(t => t["oneCase"] is null)) t.Remove("oneCase");
@@ -324,30 +338,27 @@ public static partial class AcceptanceTests
     static string Safe(string id) => Regex.Replace(id, @"[^A-Za-z0-9._-]", "_");
 
     /// <summary>The checks that need no run.</summary>
-    internal static List<string> Static(StangentRepo repo, string ticket, List<JsonObject> tests, List<(string Level, TestTarget Target)> targets)
+    internal static List<string> Static(StangentRepo repo, string ticket, List<JsonObject> tests, List<(string Level, TestTarget Target)> targets, List<JsonObject>? guards = null)
     {
+        guards ??= [];
         var errors = new List<string>();
         for (var i = 0; i < tests.Count; i++)
         {
             var t = tests[i];
             var at = $"tests[{i}] `{t["testName"]}`";
             if (!Quotes.InText((string)t["criterion"]!, ticket)) errors.Add($"{at}: the criterion isn't in the ticket word for word (or is under 4 words and not a whole line)");
-            var level = (string)t["level"]!;
-            var target = targets.FirstOrDefault(x => x.Target.Id == (string)t["target"]!);
-            if (target.Target is null) { errors.Add($"{at}: no target `{t["target"]}` in the input"); continue; }
-            if (target.Level != level)
-                errors.Add($"{at}: `{target.Target.Id}` is the {target.Level} level, not {level}"
-                    + (level == Integration && targets.All(x => x.Level != Integration) ? "; this repo has no integration level for this code, so use unit or browser" : ""));
-            var file = TestTarget.Normalize((string)t["testFile"]!);
-            if (!target.Target.Allows(file)) { errors.Add($"{at}: `{file}` isn't a file `{target.Target.Id}` runs (its folder `{target.Target.Dir}/`, {string.Join(", ", target.Target.Patterns)})"); continue; }
-            var full = Path.Combine(repo.Root, file);
-            if (!System.IO.File.Exists(full)) { errors.Add($"{at}: `{file}` doesn't exist"); continue; }
-            // D451: no assertion line to check: code takes it from the run, as it takes the failure's words.
-            if (level == Integration && Mocks(System.IO.File.ReadAllText(full)) is { Count: > 0 } mocks)
-                errors.Add($"{at}: an integration test runs against the real endpoint and storage, but `{file}` mocks or fakes: {string.Join("; ", mocks.Take(3))} (D426 (2)); test the real thing, or make it a unit test");
+            Placement(repo, at, t, targets, errors);
         }
-        var names = tests.GroupBy(t => ((string)t["testFile"]!, (string)t["testName"]!)).Where(g => g.Count() > 1).Select(g => g.Key.Item2).ToList();
-        foreach (var name in names) errors.Add($"the test `{name}` is listed twice: a test shows one criterion");
+        // D477: a guard says in a line what keeps working, and sits where its target runs, as a test does.
+        for (var g = 0; g < guards.Count; g++)
+        {
+            var t = guards[g];
+            var at = $"guards[{g}] `{t["testName"]}`";
+            if (((string?)t["keeps"])?.Trim() is not { Length: >= 10 } keeps || keeps.Contains('\n')) errors.Add($"{at}: `keeps` says in one line what must keep working (at least 10 characters)");
+            Placement(repo, at, t, targets, errors);
+        }
+        var names = tests.Concat(guards).GroupBy(t => ((string)t["testFile"]!, (string)t["testName"]!)).Where(g => g.Count() > 1).Select(g => g.Key.Item2).ToList();
+        foreach (var name in names) errors.Add($"the test `{name}` is listed twice: a test shows one criterion, or guards one thing (D477)");
         // D454: two tests per criterion (its example and a close variation), or the writer's reason one is enough.
         foreach (var g in tests.GroupBy(t => Norm((string)t["criterion"]!)))
             if (g.Select(t => (string)t["testName"]!).Distinct(StringComparer.Ordinal).Count() < 2 && !g.Any(t => ((string?)t["oneCase"])?.Trim().Length > 0))
@@ -361,13 +372,50 @@ public static partial class AcceptanceTests
         return errors;
     }
 
+    /// <summary>A test's or a guard's level, target and file: the target is in the input at that level, runs the file, and
+    /// the file exists; an integration test or guard doesn't mock (D426 (2)).</summary>
+    static void Placement(StangentRepo repo, string at, JsonObject t, List<(string Level, TestTarget Target)> targets, List<string> errors)
+    {
+        var level = (string)t["level"]!;
+        var target = targets.FirstOrDefault(x => x.Target.Id == (string)t["target"]!);
+        if (target.Target is null) { errors.Add($"{at}: no target `{t["target"]}` in the input"); return; }
+        if (target.Level != level)
+            errors.Add($"{at}: `{target.Target.Id}` is the {target.Level} level, not {level}"
+                + (level == Integration && targets.All(x => x.Level != Integration) ? "; this repo has no integration level for this code, so use unit or browser" : ""));
+        var file = TestTarget.Normalize((string)t["testFile"]!);
+        if (!target.Target.Allows(file)) { errors.Add($"{at}: `{file}` isn't a file `{target.Target.Id}` runs (its folder `{target.Target.Dir}/`, {string.Join(", ", target.Target.Patterns)})"); return; }
+        var full = Path.Combine(repo.Root, file);
+        if (!System.IO.File.Exists(full)) { errors.Add($"{at}: `{file}` doesn't exist"); return; }
+        // D451: no assertion line to check: code takes it from the run, as it takes the failure's words.
+        if (level == Integration && Mocks(System.IO.File.ReadAllText(full)) is { Count: > 0 } mocks)
+            errors.Add($"{at}: an integration test runs against the real endpoint and storage, but `{file}` mocks or fakes: {string.Join("; ", mocks.Take(3))} (D426 (2)); test the real thing, or make it a unit test");
+    }
+
+    /// <summary>
+    /// D477: a guard shows what works today and must keep working, so every run of it on today's code passes. One that
+    /// fails shows something missing: that's an acceptance test, with its criterion.
+    /// </summary>
+    static List<string> GuardPasses(JsonObject t, List<JsonObject> runs, int g)
+    {
+        var at = $"guards[{g}] `{t["testName"]}`";
+        if (runs.Count == 0) return [$"{at}: it didn't run"];
+        if (runs.FirstOrDefault(r => (string)r["result"]! == "compile-error") is { } ce)
+            return [$"{at}: it doesn't compile on today's code: {(string?)ce["message"]}. A guard runs against what exists today"];
+        if (runs.FirstOrDefault(r => (string)r["result"]! is "failed-on-assertion" or "failed") is { } f)
+            return [$"{at}: it fails on today's code ({(string?)f["message"]}), so it shows something missing, not something that keeps working: make it an acceptance test under `tests`, with the ticket's words it shows, or fix the guard (D477)"];
+        if (runs.FirstOrDefault(r => (string)r["result"]! != "passed") is { } off)
+            return [$"{at}: it didn't pass on today's code ({off["result"]}): {(string?)off["message"]}. A guard must run and pass on this machine"];
+        return [];
+    }
+
     /// <summary>
     /// D458 (3): each place of the value path the writer was shown is answered once, by the name of one of its tests (the test
     /// that shows what the ticket's change does there) or by one line on why that place doesn't matter. A place left out, an
     /// unknown place, a place answered twice, a test that isn't the writer's, or both or neither is refused.
     /// </summary>
-    internal static List<string> PlaceAnswers(JsonArray? places, JsonArray? answers, List<JsonObject> tests)
+    internal static List<string> PlaceAnswers(JsonArray? places, JsonArray? answers, List<JsonObject> tests, List<JsonObject>? guards = null)
     {
+        guards ??= [];
         var errors = new List<string>();
         var list = places?.OfType<JsonObject>().ToList() ?? [];
         var ids = list.Select(p => (string)p["id"]!).ToHashSet(StringComparer.Ordinal);
@@ -385,7 +433,9 @@ public static partial class AcceptanceTests
             if (test is null == why is null)
                 errors.Add($"{at}: give either `test` (the test of yours that shows it) or `notNeeded` (one line on why it doesn't matter), not {(test is null ? "neither" : "both")}");
             else if (test is not null && tests.Count(t => (string)t["testName"]! == test) is var n and not 1)
-                errors.Add(n == 0 ? $"{at}: `{test}` isn't one of the tests you list" : $"{at}: `{test}` names {n} of your tests (in different files); give each its own name");
+                errors.Add(n > 0 ? $"{at}: `{test}` names {n} of your tests (in different files); give each its own name"
+                    : guards.Any(t => (string)t["testName"]! == test) ? $"{at}: `{test}` is a guard, which shows what keeps working; a place is answered by an acceptance test that shows the change there, or `notNeeded` (D477)"
+                    : $"{at}: `{test}` isn't one of the tests you list");
             else if (why is not null && why.Contains('\n'))
                 errors.Add($"{at}: `notNeeded` is one line");
             else if (why is not null && why.Length < 10)
@@ -530,7 +580,7 @@ public static partial class AcceptanceTests
         var asked = output["questions"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         var errors = new List<string>();
         if (asked.Count == 0) errors.Add("outcome is questions, but no question is listed");
-        if (output["tests"] is JsonArray { Count: > 0 }) errors.Add("outcome is questions, but tests are listed too: ask and write nothing, or write the tests");
+        if (output["tests"] is JsonArray { Count: > 0 } || output["guards"] is JsonArray { Count: > 0 }) errors.Add("outcome is questions, but tests are listed too: ask and write nothing, or write the tests");
         var quotable = TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable;
         for (var i = 0; i < asked.Count; i++)
             if (!Quotes.InText((string)asked[i]["quote"]!, quotable))
@@ -588,7 +638,7 @@ public static partial class AcceptanceTests
         if ((string)record["status"]! == "approved") return record;
         if ((string)record["status"]! == "questions")
             throw new StangentException("questions_open", $"{key} has no tests yet, only the test writer's questions: answer them with `stangent feature tests {key} --hint \"…\"` first (D453).", ExitCodes.Usage);
-        var edited = record["tests"]!.AsArray().OfType<JsonObject>()
+        var edited = record["tests"]!.AsArray().OfType<JsonObject>().Concat(Guards(record))
             .Where(t => !System.IO.File.Exists(Path.Combine(repo.Root, (string)t["testFile"]!)) || BugProof.TestHash(repo.Root, (string)t["testFile"]!) != (string)t["hash"]!)
             .Select(t => (string)t["testFile"]!).Distinct().ToList();
         if (edited.Count > 0)
@@ -598,6 +648,9 @@ public static partial class AcceptanceTests
         Save(repo, paths, record, "approved", StateActor.Person(who), "a developer approved the acceptance tests");
         return record;
     }
+
+    /// <summary>D477: the record's guards, none when it has none.</summary>
+    public static IEnumerable<JsonObject> Guards(JsonObject record) => (record["guards"] as JsonArray ?? []).OfType<JsonObject>();
 
     /// <summary>A plain-words list of the tests, for the developer reading them before approval (the plugin's walk).</summary>
     public static string Markdown(JsonObject record)
@@ -630,6 +683,12 @@ public static partial class AcceptanceTests
             sb.Append($"- **Why this level:** {t["why"]}\n- **Fails today with:** \"{t["shows"]}\"\n");
             if ((string?)t["oneCase"] is { Length: > 0 } one) sb.Append($"- **The only test of this criterion, because:** {one}\n");
             sb.Append('\n');
+        }
+        if (Guards(record).Any())
+        {
+            sb.Append("## Guards: what must keep working (D477)\n\nThese pass on today's code and must keep passing while the feature is built; they show nothing new.\n\n");
+            foreach (var t in Guards(record))
+                sb.Append($"### {t["n"]}. guard, {t["level"]}: `{t["testName"]}`\n\n- **Keeps:** {t["keeps"]}\n- **Where:** `{t["testFile"]}`\n- **Why this level:** {t["why"]}\n- **Today:** passes\n\n");
         }
         return sb.ToString();
     }

@@ -1254,6 +1254,68 @@ public class FixLoopTests
         if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
     }
 
+    // D477: a guard is committed and frozen with the acceptance tests, named in the fixer's input, and every slice must
+    // keep it passing.
+    [Fact]
+    public async Task D477_a_guard_is_frozen_with_the_tests_named_to_the_fixer_and_every_slice_must_keep_it_passing()
+    {
+        const string guardFile = "Shop.Tests/KeepFeatureTests.cs", guardTest = "Shop.Tests.KeepFeatureTests.A_small_order_goes_straight_through";
+        using var rig = new Rig(reproduce: false);
+        ApprovedFeature(rig);
+        File.WriteAllText(Path.Combine(rig.Root, guardFile), "using Shop.Core;\nusing Xunit;\nnamespace Shop.Tests;\npublic class KeepFeatureTests\n{\n    [Fact]\n    public void A_small_order_goes_straight_through() => Assert.False(new OrderService().Place(5).NeedsApproval);\n}\n");
+        var tpaths = new TicketPaths(rig.Root, Key);
+        var record = Stangent.Tickets.Feature.AcceptanceTests.Load(tpaths)!;
+        var first = record["tests"]![0]!;
+        record["guards"] = new JsonArray(new JsonObject
+        {
+            ["n"] = 3, ["keeps"] = "an order of 5 still goes through without approval", ["level"] = "unit", ["target"] = (string)first["target"]!, ["targetSpec"] = first["targetSpec"]!.DeepClone(),
+            ["testFile"] = guardFile, ["testName"] = guardTest, ["why"] = "a rule", ["runs"] = new JsonArray(new JsonObject { ["result"] = "passed" }),
+            ["hash"] = BugProof.TestHash(rig.Root, guardFile),
+        });
+        Assert.Empty(SchemaRegistry.Embedded.Validate(Stangent.Tickets.Feature.AcceptanceTests.Schema, record.ToJsonString()));
+        File.WriteAllText(Stangent.Tickets.Feature.AcceptanceTests.File(tpaths), record.ToJsonString());
+        // The slices were built before the guard: stale until built again.
+        Assert.Equal("stale_slices", Assert.Throws<StangentException>(() => FixLoop.StartFeature(rig.Repo, Key, null, false)).Code);
+        var slicesFile = Stangent.Tickets.Feature.FeatureSlices.File(tpaths);
+        var slices = JsonNode.Parse(File.ReadAllText(slicesFile))!.AsObject();
+        slices["testsHash"] = Stangent.Tickets.Feature.FeatureSlices.TestsHash(record);
+        File.WriteAllText(slicesFile, slices.ToJsonString());
+
+        var started = FixLoop.StartFeature(rig.Repo, Key, null, false);
+        Assert.Equal((2, 1), ((int)started["tests"]!, (int)started["guards"]!));
+        var paths = new FixPaths(rig.Root, Key, feature: true);
+        Assert.Contains(guardFile, rig.Git("-C", paths.Worktree, "show", "--name-only", "--format=", "HEAD"));
+        var prepared = FixLoop.Prepare(rig.Repo, Key, "files");
+        var input = File.ReadAllText(paths.Input);
+        Assert.Contains("These guard tests pass on today's code and must keep passing (D477)", input);
+        Assert.Contains($"- `{guardTest}` in `{guardFile}`: an order of 5 still goes through without approval", input);
+        Assert.Contains(prepared["next"]!["limits"]!["disallowedTools"]!.AsArray().Select(x => (string)x!), l => l.EndsWith(guardFile + ")", StringComparison.Ordinal));
+
+        // Slice 1 makes its test pass but breaks the guard: check 4 fails and names it.
+        File.WriteAllText(Path.Combine(paths.Worktree, Service), File.ReadAllText(Path.Combine(paths.Worktree, Service)).Replace("total > ApprovalLimit * 10", "total > ApprovalLimit"));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((guardTest, "Failed", "Assert.False() Failure", $"   at x in /ci/{guardFile}:line 7")));
+        rig.Rebuilt = (_, _) => Task.FromResult<CodeGraph?>(FeatureGraph());
+        Directory.CreateDirectory(paths.Work);
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var retry = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("retry", (string)retry["status"]!);
+        var tests = FixLoop.Load(paths)!["checks"]!.AsArray().Last(c => (string?)c!["name"] == "tests")!;
+        Assert.Equal("failed", (string)tests["result"]!);
+        Assert.Contains($"the guard `{guardTest}` failed-on-assertion", (string)tests["summary"]!);
+        Assert.Contains("must keep passing: an order of 5 still goes through without approval, D477", (string)tests["summary"]!);
+
+        // The guard passing again, slice 1 is done.
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((WaitsTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((guardTest, "Passed", null, null)));
+        rig.Runner.Tests.Enqueue(TestReportTests.Trx((ReceiptTest, "Failed", "Assert.Equal() Failure", $"   at x in /ci/{FeatureFile}:line 9")));   // slice 2's, before its fixer
+        rig.Runner.All = TestReportTests.Trx((WaitsTest, "Passed", null, null), (guardTest, "Passed", null, null), (ReceiptTest, "Failed", "later slice", ""));
+        File.WriteAllText(paths.Output, Rig.Plan().ToJsonString());
+        var one = await FixLoop.CheckAsync(rig.Repo, Key, Rig.Claude(), rig.Runner, (r, ct) => rig.Rebuilt(r, ct), TestContext.Current.CancellationToken);
+        Assert.Equal("slice-done", (string)one["status"]!);
+        if (Directory.Exists(paths.Worktree)) rig.Git("worktree", "remove", "--force", paths.Worktree);
+    }
+
     [Fact]
     public async Task D426_an_edited_acceptance_test_fails_check_2_and_a_slice_test_still_failing_fails_check_4()
     {

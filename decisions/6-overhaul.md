@@ -1419,3 +1419,92 @@ fixed: tests already written from answers in Jira, run again with no hint, were 
 comments, not the record); a record with `answeredIn` is no longer thin. Left: no test of a posted questions comment kept
 out of the count (the code uses D471's `WithoutOwn`, which has its own test).
 **Cost:** free to build; a paid run of S7 and S8 is about $1–1.5, asked first.
+
+## D475 · D474 measured on S7 and S8: both asked, both were answered through the Jira path; neither reached the fixer
+
+**Date:** 2026-11-26. **Who:** measured (owner: "Yes, run them"). **Build:** `439be34`. **Run**
+(`benchmark/results/2026-11-26-features-d474/`, arm A, `--only S7,S8`, `--max-cost 2`; both checkouts put back to sealed
+first, the D473 run's leftovers in `~/stangent-bench/features-prev-2026-11-26-d474/`, branches `bench-pre-d474/…`, the
+`edac88c` build kept as `stangent-bin-features-edac88c-d473`): $1.01 spent, 13 AI calls.
+
+**What D474 did:** **both thin tickets asked** (3 questions each), where in D473 S7 had written six tests from a guess.
+Both went the D471 way: the questions comment was drafted by code and posted into the run's copy of the ticket, the
+simulated answerer replied with three `Answer N:` lines, the pull read them as `answered`, and the writer wrote its tests
+from them with no hint (`answeredIn` recorded). The answers carried the developers' design (S7: a new
+`PathValidationType.AnyOs`, used by `CleanFilePath`; S8: `WebUtility.HtmlDecode` in `RssParser.GetTitle`): biased, counted
+apart (D471 (4)).
+
+**Where each stopped, before the fixer:** **S7** wrote 2 tests from the answers; the approver stand-in kept both and named
+four missing (the default mode unchanged, a POSIX path under AnyOs, malformed paths still rejected, `IsPathValid` called
+directly). The rewrite failed twice: first D454's count (two criteria with one test each), fixed on the retry with
+`oneCase`; the retry then failed on a test that **can't run on this machine**: `current_os_should_reject_posix_paths_on_windows`
+calls `Assert.Ignore("Non-Windows host")` off Windows, so the check found "no test named … ran". The reason is kept in
+`.stangent/tickets/state-history.jsonl`; `approver.sh` kept only `feature-run.sh`'s last line, so the bench didn't show it.
+Both asks behind it were for behaviour that doesn't change ("the default mode is unchanged"), which no test can show failing
+today on any host. This is the second feature in two runs lost at the
+approver's change round (S2 in D473). **S8** wrote its tests and the approver asked for changes, then the run stopped on
+the cap: $0.99 was left and a writer call may take $1.00. My estimate of $1–1.5 under a $2 cap was right about the spend
+and wrong about the stop: the guard keeps a whole call's cap in hand, so two features each needing a rewrite don't fit
+under $2.
+
+**What it shows:** D474 works as meant (the two thinnest tickets ask, and the Jira path runs on both). It changed no
+result: no feature reached the fixer. Unbiased 0 of 2, biased 0 of 2; across runs still 7 of 10 (D469). **Not shown:**
+whether answers make a thin ticket right. **Seen twice now:** a feature lost when the approver's missing tests are added
+(S2 in D473, S7 here).
+**Built after, free (my call, owner: "sure go ahead"):** `approver.sh` keeps the writer rerun's output
+(`approver/tests-again.txt`, `tests-from-answers.txt`, and `.err.txt`) and names the recorded reason in its `refused` line,
+read from the history lines that run added; one new test in `FeatureApproverDriverTests`, no existing test changed.
+
+## D476 · S7 and S8 again, with the rewrite's reason kept: S8 right (biased); S7 lost when the approver asked for "still works" tests
+
+**Date:** 2026-11-26. **Who:** measured (owner: "sure go ahead", "do the rerun after as well"; the $3 cap mine, as said
+before). **Build:** `439be34` for the product, `approver.sh` as changed in D475. **Run**
+(`benchmark/results/2026-11-26-features-d475/`, arm A, `--only S7,S8`, `--max-cost 3`; both checkouts put back to sealed,
+D475's leftovers in `~/stangent-bench/features-prev-2026-11-26-d475/`, branches `bench-pre-d475/…`): $1.24 spent, 15 AI
+calls.
+
+**S8: right by the developers' hidden tests, biased.** It asked 3 questions; the simulated answerer replied; the writer
+wrote 2 tests from the answers; the stand-in kept both and asked for nothing; one slice; the fixer made them green and the
+key passed ($0.10 of fixer cost). It counts toward no bar (D471 (4), D474): unbiased 0 of 2, with simulated answers 1 of 2.
+
+**S7: lost at the approver's change round, for the third time in a row the same way.** The writer wrote 4 tests from the
+answers; the stand-in kept all 4 and named 4 missing, all of them "still works" asks (a relative path still rejected,
+`/mnt/tv` still accepted, `CurrentOs` unchanged, a `\\` path with a `/` not taken as UNC). The rewrite's first answer was
+refused because three of the new tests pass on today's code; the retry was refused at D458's places (the reshaped test 8
+was named for `Sabnzbd.ValidatePath`, `CompletedDownloadService.ValidatePath` and `RootFolderService.AllWithUnmappedFolders`,
+and the graph shows it reaching none). `approver.sh`'s new line named it at once.
+
+**What it shows:** the losses at the change round (S2 in D473, S7 in D475 and here, S3's first-round refusal in D473 too)
+share one cause: a request for a test of behaviour that doesn't change. Such a test can't fail today, and every acceptance
+test must (D426). The stand-in asks for them because a developer would; the writer, told to add them, can only break a rule.
+Open for the owner: whether a "still works" ask gets its own kind of test, is declined by the writer with a reason code
+accepts, or is kept out by the approver.
+
+## D477 · A "still works" ask becomes a guard: a test that passes today, kept apart, and the fixer must keep it passing
+
+**Date:** 2026-11-26. **Who:** the owner ("sure go with ur recommended", option (a) of the question D476 raised). **Why:**
+D476: a developer asks for tests that unchanged behaviour stays the same ("`/mnt/tv` is still accepted"). Such a test passes
+today, and every acceptance test must fail today (D426 (1)), so the writer could only break a rule; three features were lost
+this way. A real developer will ask this too. **What** (the details my calls):
+(1) The writer may list `guards` beside its `tests`: each with `keeps` (one line on what must keep working), level, target,
+file, name and why; at most 10. (2) Code runs every guard on today's code and every run must pass; a guard that fails today
+is refused ("it shows something missing: make it an acceptance test, with its criterion"). (3) A guard quotes no
+criterion, isn't counted by D454, and can't answer a place of the value path (D458): those are the acceptance tests' jobs.
+(4) A feature still needs at least one acceptance test; guards alone are refused. (5) The record (`acceptance-tests` v1,
+additive) holds them under `guards`, numbered after the tests; they're shown to the developer apart, approved with the tests,
+frozen by their file's hash, and part of the slices' `testsHash`. (6) The fixer: guard files are committed with the
+acceptance tests, frozen as they are, named in its input as "must keep passing", and every slice's check 4 runs every guard.
+(7) The writer's instructions: when the ticket or the developer asks that something still works, write a guard.
+**Built free with fakes, 2026-11-26, not committed** (my calls): the writer's output and the record gain `guards` (both
+schemas v1, additive); the guards run with the tests on today's code, so the baseline covers a guard's target too; a
+guard skipped or ignored here (D475's `Assert.Ignore`) is refused like one that fails ("must run and pass on this
+machine"); the D454 count and the listed criteria look only at the tests; a place answered by a guard is refused with
+its own message; the slices' `testsHash` adds guard lines after the tests', so a record with none hashes as before and
+existing slices stay valid; `fix start --feature` copies guards into its test list marked `guard`, so the frozen-file and
+edit-denial checks cover them with no change, and check 4 adds every guard to every slice's runs. The benchmark's stand-in
+approver reads the guards' code and answers each. **Tests:** 1 new in `FeatureTests`, 1 in `FixLoopTests`, 1 in
+`FeatureApproverDriverTests`; no existing test changed.
+**Fresh check (D158), 2026-11-26** (a Sonnet agent with a fresh context, about 73K tokens, read-only): no defects. It
+checked guard numbers against every lookup by `n` in the fix loop, the slices and the FSD step; every read of `assertion`
+or `criterion` (none reaches a guard); the runs' index mapping when guards share a target or not; a guard-only target's
+baseline; the frozen-file and edit-denial checks; approval, the static checks and the hash for a record with none.

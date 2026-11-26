@@ -219,7 +219,13 @@ and its criterion, never copies the line or the message (D450 lost three feature
 are the start every run's message shares, spacing collapsed, at most 400 characters; as D95 checks a proof's words, they
 must not be written in the test (a test failing on its own `Assert.Fail("…")` says nothing about what the code did).
 The developer reads both as the test's "Where" and "Fails today with". A compile error is the wrong reason ("write it
-against what exists today"); a pass shows nothing missing. A full run of each unit and integration target records what
+against what exists today"); a pass shows nothing missing. **Guards (D477):** beside its tests the writer may list
+`guards`, tests of what the ticket or the developer asks to keep working ("`/mnt/tv` is still accepted"); each must
+**pass** every run on today's code (one that fails is an acceptance test; one skipped here doesn't count), quotes no
+criterion, isn't counted by D454 and answers no place; at least one acceptance test is still needed. They're recorded
+apart under `guards`, numbered after the tests, shown to the developer as "Guards", approved and frozen with the tests and
+part of the slices' `testsHash`; the fixer gets them in its input as "must keep passing", and every slice's check 4 runs
+every guard. A full run of each unit and integration target records what
 already fails (the baseline, the new tests left out); a full run that gives no results fails the check, since unknown
 isn't "nothing failing". The writer doesn't run browser tests itself: only the check does.
 
