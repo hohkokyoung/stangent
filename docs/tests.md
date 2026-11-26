@@ -14,16 +14,25 @@ beside the graph (not committed; Phase 7's full run refreshes it).
 | `--only <text>` | only classes whose name contains the text |
 
 - **Which classes:** the graph's test cases (`TestCases.Find`: a method with a test attribute anywhere in its attribute list),
-  grouped by class and project. Each project is built first with the repo's build arguments (`tickets.dotnetArgs`, plus
+  grouped by class and project, plus every class deriving from one (NUnit runs a base fixture's tests under the derived
+  class's name). Each runs under the runner's name: a nested class `Outer+Inner.`, a generic one `Fixture<` (its
+  instantiations), else `Namespace.Class.`; the filter is "contains", so a namespace sharing a class's name can add lines
+  (rare, accepted). Each project is built first with the repo's build arguments (`tickets.dotnetArgs`, plus
   `SolutionDir`, `NuGetAudit=false`, `EnableWindowsTargeting=true` unless set); a project that doesn't build makes its
   classes "not run", with why.
 - **Each run:** `dotnet test <project> --no-build --filter "(FullyQualifiedName~<Class>.)&(<tickets.testFilter>)" --collect
   "XPlat Code Coverage"`, the repo's coverlet collector, with database migrations and test assemblies left out of the
-  instrumentation (Kavita's migrations made one test take ~250 s instead of 8). Ten minutes at most a class.
+  instrumentation (Kavita's migrations made one test take ~250 s instead of 8), the build's `-p:` properties repeated so
+  `--no-build` finds the same output. Ten minutes at most a class. Passed and failed counts are summed over every summary.
 - **The file:** `contract: test-coverage`, `version: 1`, the graph's commit, `grain: test-class`; `files`, the SHA-256 of
   every repo file instrumented; `classes`, each with `ran`, `failed` and the repo lines it ran as ranges (`"3-5,9"`);
-  `notRun`, each with why. A report naming files relative to a root it doesn't give is matched to the one graph file whose
-  path ends with that name.
+  `partial`, lines run whose branches weren't all taken; `notRun`, each with why. Files are hashed before any test runs. A
+  report naming files relative to a root it doesn't give (`./X/Foo.cs`, a deterministic `/_/src/X/Foo.cs`) is matched to the
+  graph file by the shortest unique path suffix, never when two files share it.
+- **An exit on its own condition's line** (`if (x == null) return;`) counts as run by a class only where that class took
+  every branch on the line.
+- **Known gaps:** a class that didn't run (timeout, build failure) takes nothing from the scenarios it would have covered,
+  and those scenarios don't say so; `notRun` in the file and the command's output list them.
 - **Read by:** `flows build` (each scenario's `testedBy`, `docs/flows.md`); a file whose hash no longer matches is "not
   measured since" the run's commit.
 - **Prints:** `classes`, `ran`, `notRun`, `withFailingTests`, `filesInstrumented`, `jobs`, `seconds`; progress on stderr.
