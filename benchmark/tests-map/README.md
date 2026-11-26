@@ -38,3 +38,17 @@ where every branch on it was taken; derived, generic and nested fixtures run und
 the shortest unique suffix; files are hashed before the run. **Known limit:** class grain makes this bar nearly circular
 (the precision re-run uses the run that made the claim; recall compares a test with its own class's run), so it mostly
 catches flakiness and wrong attribution; how many classes didn't run (`notRun` in `coverage.json`) is reported beside it.
+
+## Bar 2: the switch-off check (layer 2, D493 (2), D497 (5))
+
+Frozen 2026-11-26, before the run. Free, no AI. On Sonarr (its coverage map in place):
+`benchmark/tests-map/bar2.py ~/stangent-bench/sonarr claims-class-sonarr.json <out> --stangent <stangent.dll> --max-planted 40 --seed 5`
+1. `stangent tests check` on every exit a class runs: the baseline verdicts.
+2. **False:** of the baseline pairs whose test file has an assert naming the exit's error, those `runs-only`; at most 5%.
+3. **Planted weak tests:** for up to 40 seeded baseline `checks` pairs, every assert statement in the class's test files is
+   commented out (an uncommitted change `tests check` copies into its scratch), `tests check --only <exit file>` runs, the
+   file is put back. Caught when the pair is no longer `checks`; a planted copy that doesn't build or whose class can't run is
+   reported and not counted. Every counted one must be caught.
+4. **Pass:** false ≤ 5% and every counted planted test caught. Known limit: commenting out an assert can also remove the call
+   it wraps (`Assert.Throws(() => call)`), so a planted test may stop running the exit at all; it still counts as caught,
+   since the check must never call a test that checks nothing a checker.

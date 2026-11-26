@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Phase 5 bar 2 (D493 (2), D497 (5)): the switch-off check against planted weak tests, no AI.
+
+  bar2.py <clone> <claims.json> <out-dir> --stangent <stangent.dll> [--max-planted 40] [--seed 5]
+
+1. Runs `stangent tests check` on the whole clone (its verdicts are the baseline: `checked-baseline.json`).
+2. False rate: of the baseline pairs whose test file has an assert naming the exit's error (`assertNamesError`), those that
+   came out `runs-only` are false; at most 5% may be.
+3. Planted weak tests: for each baseline `checks` pair (seeded sample, at most --max-planted), every assert statement in the
+   class's test files is commented out in the checkout (an uncommitted change, which `tests check` copies into its scratch
+   worktree), `tests check --only <exit file>` runs, and the file is put back. Caught when the pair is no longer `checks`
+   (a planted copy that doesn't build, or whose class fails before any switch, is reported and not counted). Every planted
+   weak test must be caught.
+Pass: false <= 5% and every counted planted test caught.
+"""
+import argparse, json, os, random, re, shutil, subprocess, sys
+
+ASSERT = re.compile(r"\b(Assert|Should|Verify|Expect|Throws|Mocker\.GetMock<[^>]*>\(\)\.Verify)\b")
+
+def class_of(test_id):
+    name = test_id.split("|M:", 1)[1].split("(", 1)[0]
+    return name.rsplit(".", 1)[0]
+
+def statement_end(text, i):
+    depth = 0
+    while i < len(text):
+        ch = text[i]
+        if ch in "\"'":
+            q = ch; i += 1
+            while i < len(text) and text[i] != q:
+                if text[i] == "\\": i += 1
+                i += 1
+        elif ch in "([{": depth += 1
+        elif ch in ")]}":
+            if depth == 0: return i
+            depth -= 1
+        elif ch == ";" and depth == 0: return i
+        i += 1
+    return -1
+
+def weaken(text):
+    """Comment out every statement that starts on a line with an assert word; returns (text, statements weakened)."""
+    lines = text.split("\n"); out = []; i = 0; n = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.lstrip()
+        if ASSERT.search(line) and not stripped.startswith("//") and not stripped.startswith("[") and not stripped.startswith("using "):
+            start = sum(len(l) + 1 for l in lines[:i]) + (len(line) - len(stripped))
+            end = statement_end("\n".join(lines), start)
+            if end < 0: out.append(line); i += 1; continue
+            last = "\n".join(lines)[:end].count("\n")
+            if last - i > 15: out.append(line); i += 1; continue
+            for j in range(i, last + 1): out.append("// stangent-weakened: " + lines[j])
+            n += 1; i = last + 1; continue
+        out.append(line); i += 1
+    return "\n".join(out), n
+
+def check(stangent, clone, only):
+    p = subprocess.run(["dotnet", stangent, "tests", "check", "--jobs", "1"] + (["--only", only] if only else []),
+                       cwd=clone, capture_output=True, text=True, timeout=7200)
+    return p.returncode, p.stdout[-800:] + p.stderr[-800:]
+
+def verdicts(clone):
+    d = json.load(open(os.path.join(clone, "specs/tests/checked.json")))
+    return {(v["file"], v["line"], v["class"]): v for v in d["checks"]}
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("clone"); a.add_argument("claims"); a.add_argument("out")
+    a.add_argument("--stangent", required=True); a.add_argument("--max-planted", type=int, default=40); a.add_argument("--seed", type=int, default=5)
+    a.add_argument("--jobs", type=int, default=2)
+    o = a.parse_args()
+    clone = os.path.realpath(o.clone); os.makedirs(o.out, exist_ok=True)
+    claims = json.load(open(o.claims))
+    files = {}
+    for t in claims["tests"]: files.setdefault(class_of(t["id"]), set()).add(t["file"])
+    checked = os.path.join(clone, "specs/tests/checked.json")
+
+    base_file = os.path.join(o.out, "checked-baseline.json")
+    if not os.path.exists(base_file):
+        if os.path.exists(checked): os.remove(checked)
+        p = subprocess.run(["dotnet", o.stangent, "tests", "check", "--jobs", str(o.jobs)], cwd=clone, capture_output=True, text=True, timeout=36000)
+        print(p.stdout[-600:], flush=True)
+        shutil.copy(checked, base_file)
+    base = {(v["file"], v["line"], v["class"]): v for v in json.load(open(base_file))["checks"]}
+
+    named = [v for v in base.values() if v["assertNamesError"] and v["verdict"] in ("checks", "runs-only")]
+    false = [v for v in named if v["verdict"] == "runs-only"]
+
+    pool = sorted(k for k, v in base.items() if v["verdict"] == "checks")
+    sample = random.Random(o.seed).sample(pool, min(o.max_planted, len(pool)))
+    planted = []
+    for (f, line, cls) in sample:
+        targets = sorted(files.get(cls, []))
+        saved = {}
+        weakened = 0
+        for t in targets:
+            path = os.path.join(clone, t)
+            saved[path] = open(path).read()
+            text, n = weaken(saved[path]); weakened += n
+            open(path, "w").write(text)
+        try:
+            code, tail = check(o.stangent, clone, f)
+            v = verdicts(clone).get((f, line, cls), {"verdict": "missing"})
+        finally:
+            for path, text in saved.items(): open(path, "w").write(text)
+        row = {"exit": f"{f}:{line}", "class": cls, "weakened": weakened, "verdict": v["verdict"], "why": v.get("why", "")}
+        row["counted"] = weakened > 0 and v["verdict"] in ("checks", "runs-only")
+        row["caught"] = row["counted"] and v["verdict"] == "runs-only"
+        planted.append(row)
+        print(json.dumps(row), flush=True)
+    shutil.copy(base_file, checked)  # leave the clone with the baseline verdicts
+
+    counted = [r for r in planted if r["counted"]]
+    result = {
+        "clone": clone, "seed": o.seed, "baseline": {k: sum(1 for v in base.values() if v["verdict"] == k) for k in sorted({v["verdict"] for v in base.values()})},
+        "false": {"assertNamed": len(named), "runsOnly": len(false), "value": len(false) / len(named) if named else None},
+        "planted": {"tried": len(planted), "counted": len(counted), "caught": sum(r["caught"] for r in counted)},
+        "pass": bool(named) and len(false) / len(named) <= 0.05 and bool(counted) and all(r["caught"] for r in counted),
+        "falseRows": false, "plantedRows": planted,
+    }
+    json.dump(result, open(os.path.join(o.out, "bar2.json"), "w"), indent=1)
+    print(json.dumps({k: result[k] for k in ["baseline", "false", "planted", "pass"]}))
+
+if __name__ == "__main__":
+    sys.exit(main())
