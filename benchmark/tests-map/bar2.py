@@ -56,7 +56,10 @@ def weaken(text):
         out.append(line); i += 1
     # Every warning off in the weakened file: the repo builds warnings as errors, and a commented-out assert leaves usings,
     # variables or awaits unused (Sonarr: IDE0005), which would stop the planted copy building at all.
-    return ("#pragma warning disable\n" + "\n".join(out)) if n else "\n".join(out), n
+    body = "\n".join(out)
+    if not n: return body, 0
+    bom = "\ufeff" if body.startswith("\ufeff") else ""
+    return bom + "#pragma warning disable\n" + body[len(bom):], n
 
 def check(stangent, clone, only):
     p = subprocess.run(["dotnet", stangent, "tests", "check", "--jobs", "1"] + (["--only", only] if only else []),
