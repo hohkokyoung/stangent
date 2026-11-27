@@ -415,7 +415,8 @@ public static partial class TestRead
     /// D523 (3): one answer checked by code. <c>checks</c> is kept only when the quoted line is inside a test method of the pair's
     /// class (the graph's test cases, inherited ones too) named by <c>test</c>, holds the quote, is an assert (an <c>Assert</c>,
     /// <c>Should</c>, <c>Verify</c> or <c>Expect</c>, or a call to the repo's own helper that asserts), and coverage still says the
-    /// class runs the path. <c>doesnt</c> needs one plain reason.
+    /// class runs the path; it also needs <c>ifBroken</c>, one sentence on what the assert would see with the path doing nothing
+    /// (D532). <c>doesnt</c> needs one plain reason.
     /// </summary>
     public static Judged Judge(string pairId, string cls, IReadOnlyList<int> lines, string file, JsonObject a, Facts facts, TestCoverage coverage)
     {
@@ -431,6 +432,9 @@ public static partial class TestRead
         if (answer != ChecksAnswer) return new(pairId, null, null, null, "`answer` is `checks` or `doesnt`");
         var (test, at, quote) = (S("test"), S("at"), S("quote"));
         if (test is null || at is null || quote is null) return new(pairId, null, null, null, "a `checks` needs `test` (the test method), `at` (path:line of its assert line) and `quote` (that line's text)");
+        // D532: the reader says what the assert would see with the path doing nothing; the sentence stays in its output only.
+        if (S("ifBroken") is not { } ifBroken) return new(pairId, null, null, null, "a `checks` needs `ifBroken`: one plain sentence, what that assert would see if the path did nothing, and so why it fails");
+        if (ifBroken.Contains('\n') || ifBroken.Length > 400) return new(pairId, null, null, null, "`ifBroken` is one plain sentence (under 400 characters, one line)");
         if (TestCases.SplitAt(at) is not { } where || where.Line < 1 || where.File.Contains("..", StringComparison.Ordinal) || Path.IsPathRooted(where.File))
             return new(pairId, null, null, null, $"`at` `{at}` isn't a repo path and line (path:line)");
         var methods = facts.MethodsOf(cls);

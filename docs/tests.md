@@ -203,7 +203,7 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v2; a v1 file is ignored), reused while a
   flow's picks and kinds hash the same.
 - **The PM's page:** per behaviour its line as the heading, who starts it, its call and spec sentence; **What the app does**: the
-  usual way and each handled case marked ✅ tested / 🟡 partly tested / ❌ not tested / ⚪ not measured, guards "handled in
+  usual way and each handled case marked ✅ tested / 🟡 partly tested / 🟡 read, not proven (D534) / ❌ not tested / ⚪ not measured, guards "handled in
   code, not measured"; **What could go wrong**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
   kinds already handled and by what (a writer's `handled` marked "found by the writer, line checked by code"), then the kinds
   judged no real risk. The developer page lists every answer with its lines and reasons. Unworded behaviours show the code's labels, marked, and the command that words them.
@@ -232,12 +232,13 @@ Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --ma
 - **The reader** (`stangent-check-reader`, Sonnet 5.5 medium pinned in the benchmark clones' `stangent.yaml`): Read, Grep and Glob
   inside the repo (`.stangent/` and `.git/` refused), the read-only hook, 30 turns, **one call per area**, each capped at what is
   left of `--max-cost`. Per pair: `checks` with the test method (`test`), its assert line (`at`, `path:line`) and the line's text
-  (`quote`), or `doesnt` with one plain reason (`why`).
+  (`quote`) and what that assert would see if the path did nothing (`ifBroken`, one sentence, D532: the reader is told to
+  trace both sides of the assert, so one that passes anyway is `doesnt`), or `doesnt` with one plain reason (`why`).
 - **Code checks (`tests read-check`, the current area):** a `checks` is kept only when the quoted line is inside a test method of
   that class (the graph's test cases, a base class's included) named by `test`, holds the quote (whitespace squashed), is an assert
   (a call, its comment and strings left out: `Assert…` with `.`, `(` or `<`, `assert(`, `Should…(`, `Verify…(` but not Moq's
   `Verifiable()`, `Expect…(`, `expect(`; or a call to a helper in test code, not a test case, that asserts: the class's own or a
-  base's when called bare, one declared in the named class when qualified), and coverage still shows the class running the path; a `doesnt` needs one sentence. Every pair
+  base's when called bare, one declared in the named class when qualified), and coverage still shows the class running the path, and `ifBroken` is one line (kept in the reader's output only); a `doesnt` needs one sentence. Every pair
   answered once. One retry for the area's failing pairs (the good ones kept at once); then a pair failing again stores nothing,
   stays 🟡 and is counted (`failed`), and goes again next run. Then the next area.
 - **Stored:** `read-checks` / `read-doesnt` in `specs/tests/checked.json` (`test-map` v2), replacing the pair's earlier verdict,
@@ -245,5 +246,6 @@ Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --ma
 - **Shown** after `flows build` and `tests map`: a scenario's `checks` include the read ones only while the verdict's fingerprint
   still holds (with a built graph; a changed test is ✅ no more and is read again), `testedBy.read` names the places resting only
   on reading; the
-  flow's Markdown says "N check it (M by reading the test, not seen failing)"; the PM page shows "✅ tested (a test was read to
-  check it, not seen failing)"; the developer page quotes the test and its assert line.
+  flow's Markdown says "N check it (M by reading the test, not seen failing)"; the pages mark such a path 🟡 "read, not proven",
+  never ✅ (D534: bar 6b missed twice, D531, D533); the index counts them as "🟡 read N", `tests pages`' result as `read`; the
+  developer page says "read as checked by" and quotes the test and its assert line.

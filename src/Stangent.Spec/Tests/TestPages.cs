@@ -37,9 +37,10 @@ public static partial class TestPages
     public sealed record PathRow(string Kind, string Name, string Mark, string? Why, IReadOnlyList<string> Runs, IReadOnlyList<string> Checks,
         bool AssertNames, string? Place, string? What, string? Code, bool Main, bool Rule = false, IReadOnlyList<ReadCheck>? Read = null)
     {
-        /// <summary>D523 (4), D528 (8): ✅ resting, at least in one place (an exit, or one of a main path's changes), only on a reader
-        /// finding a test checking it: no class was seen failing switched off there (<c>flows build</c> lists only such places).</summary>
-        public bool CheckedByReading => Mark == "checks" && Read is { Count: > 0 };
+        /// <summary>D523 (4), D528 (8), D534: checked resting, at least in one place (an exit, or one of a main path's changes), only
+        /// on a reader finding a test checking it: no class was seen failing switched off there (<c>flows build</c> lists only such
+        /// places). Its mark is <c>read</c>, 🟡 "read, not proven", never ✅: bar 6b missed twice (D531, D533).</summary>
+        public bool CheckedByReading => Mark == "read";
     }
 
     public sealed record SpecLink(string Doc, string? Section, string Sentence, string? Ruling);
@@ -163,7 +164,7 @@ public static partial class TestPages
             var count = measured ? (int?)tb!["count"] ?? runs.Count : 0;
             var checkedBy = measured ? tb!["checks"]?.AsArray().Select(c => (string)c!).ToList() ?? [] : [];
             var readBy = measured ? (tb!["read"] as JsonArray ?? []).OfType<JsonObject>().Select(r => new ReadCheck((string)r["class"]!, (string)r["at"]!)).ToList() : [];
-            var mark = !measured ? "unmeasured" : checkedBy.Count > 0 ? "checks" : count > 0 ? "runs" : "none";
+            var mark = !measured ? "unmeasured" : checkedBy.Count > 0 ? readBy.Count > 0 ? "read" : "checks" : count > 0 ? "runs" : "none";
             var why = !measured ? (string?)tb?["why"] ?? "no coverage run yet" : null;
             // D522: a main path whose changes are only partly checked says how far it got.
             if (measured && e is null && checkedBy.Count == 0 && tb!["changes"] is JsonObject ch && (int?)ch["checked"] is int k and > 0)
@@ -536,11 +537,11 @@ public static partial class TestPages
         var result = new JsonObject
         {
             ["map"] = map.MapId, ["areas"] = map.Areas.Count, ["flows"] = map.Areas.Sum(a => a.Flows.Count), ["paths"] = all.Count,
-            ["checks"] = all.Count(p => p.Mark == "checks"), ["runs"] = all.Count(p => p.Mark == "runs"),
+            ["checks"] = all.Count(p => p.Mark == "checks"), ["read"] = all.Count(p => p.Mark == "read"), ["runs"] = all.Count(p => p.Mark == "runs"),
             ["none"] = all.Count(p => p.Mark == "none"), ["unmeasured"] = all.Count(p => p.Mark == "unmeasured"),
             ["shared"] = map.Shared.Count, ["ranked"] = map.AreaCalls.Count, ["written"] = written, ["removed"] = removed,
             ["behaviours"] = cases.Count, ["worded"] = worded, ["cases"] = proposed, ["casesWaiting"] = waiting,
-            ["summary"] = $"{map.Areas.Count} area pages, their developer pages and the index in {Folder}/ ({written} changed); {all.Count(p => p.Mark == "checks")} of {all.Count} paths checked by a test; {worded} of {cases.Count} behaviours in business words; {waiting} of {proposed} edge cases wait for an answer; {map.AreaCalls.Count} areas ranked.",
+            ["summary"] = $"{map.Areas.Count} area pages, their developer pages and the index in {Folder}/ ({written} changed); {all.Count(p => p.Mark == "checks")} of {all.Count} paths checked by a test{(all.Any(p => p.Mark == "read") ? $" ({all.Count(p => p.Mark == "read")} more read, not proven)" : "")}; {worded} of {cases.Count} behaviours in business words; {waiting} of {proposed} edge cases wait for an answer; {map.AreaCalls.Count} areas ranked.",
         };
         if (TestCases.GraphNote(root) is { } note) result["graph"] = note;
         return result;
@@ -568,40 +569,45 @@ public static partial class TestPages
         return [.. paths.Where(p => !map.IsShared(p) || seen.Add(p.Place!))];
     }
 
-    /// <summary>A group's mark is its weakest way's, so ✅ means every way is checked.</summary>
+    /// <summary>A group's mark is its weakest way's, so ✅ means every way is checked by a test seen failing (D534: one read only
+    /// makes it <c>read</c>).</summary>
     static string Weakest(IReadOnlyCollection<PathRow> list) =>
-        list.Count == 0 ? "unmeasured" : list.Any(p => p.Mark == "none") ? "none" : list.Any(p => p.Mark == "unmeasured") ? "unmeasured" : list.Any(p => p.Mark == "runs") ? "runs" : "checks";
+        list.Count == 0 ? "unmeasured" : list.Any(p => p.Mark == "none") ? "none" : list.Any(p => p.Mark == "unmeasured") ? "unmeasured"
+        : list.Any(p => p.Mark == "runs") ? "runs" : list.Any(p => p.Mark == "read") ? "read" : "checks";
 
-    static string Mark(string mark) => mark switch { "checks" => "✅", "runs" => "🟡", "none" => "❌", _ => "⚪" };
+    static string Mark(string mark) => mark switch { "checks" => "✅", "read" or "runs" => "🟡", "none" => "❌", _ => "⚪" };
 
-    /// <summary>D508 (5): the PM's words for a mark.</summary>
-    static string Said(string mark) => mark switch { "checks" => "✅ tested", "runs" => "🟡 partly tested", "none" => "❌ not tested", _ => "⚪ not measured" };
+    /// <summary>D508 (5): the PM's words for a mark; D534: a check made only by reading the test is "read, not proven".</summary>
+    static string Said(string mark) => mark switch
+    {
+        "checks" => "✅ tested", "read" => "🟡 read, not proven", "runs" => "🟡 partly tested", "none" => "❌ not tested", _ => "⚪ not measured",
+    };
 
-    /// <summary>The PM's words for a group's weakest mark; D523 (4): a ✅ resting on a test read, not seen failing, says so.</summary>
-    static string SaidFor(IReadOnlyCollection<PathRow> list) =>
-        Said(Weakest(list)) + (Weakest(list) == "checks" && list.Any(p => p.CheckedByReading) ? " (a test was read to check it, not seen failing)" : "");
+    /// <summary>The PM's words for a group's weakest mark.</summary>
+    static string SaidFor(IReadOnlyCollection<PathRow> list) => Said(Weakest(list));
 
     /// <summary>D523 (4): on the developer page, the test a reader quoted for a path checked by reading.</summary>
     static string ReadNote(TestMap map, PathRow p)
     {
-        if (p.Mark != "checks" || p.Read is not { Count: > 0 } read) return "";
+        if (p.Mark != "read" || p.Read is not { Count: > 0 } read) return "";
         var shown = read.Take(2).Select(r => map.Quotes.TryGetValue($"{r.At} {r.Class}", out var q)
             ? $"`{Short(r.Class)}.{q.Test}` (`{q.At}`) {Code(q.Line)}" : $"`{Short(r.Class)}`");
-        return " · read, not seen failing: " + string.Join("; ", shown) + (read.Count > 2 ? $" and {read.Count - 2} more" : "");
+        return " · read, not proven: " + string.Join("; ", shown) + (read.Count > 2 ? $" and {read.Count - 2} more" : "");
     }
 
     static string Counts(IReadOnlyCollection<PathRow> paths) =>
         $"✅ {paths.Count(p => p.Mark == "checks")} · 🟡 {paths.Count(p => p.Mark == "runs")} · ❌ {paths.Count(p => p.Mark == "none")}"
+        + (paths.Any(p => p.Mark == "read") ? $" · 🟡 read {paths.Count(p => p.Mark == "read")}" : "")
         + (paths.Any(p => p.Mark == "unmeasured") ? $" · ⚪ {paths.Count(p => p.Mark == "unmeasured")}" : "");
 
     static string Short(string cls) => cls[(cls.LastIndexOf('.') + 1)..];
 
     static string Classes(PathRow p)
     {
-        var list = p.Mark == "checks" ? p.Checks : p.Runs;
+        var list = p.Mark is "checks" or "read" ? p.Checks : p.Runs;
         if (list.Count == 0) return "";
         var shown = string.Join(", ", list.Take(ClassesShown).Select(c => $"`{Short(c)}`"));
-        return (p.Mark == "checks" ? " checked by " : " run by ") + shown + (list.Count > ClassesShown ? $" and {list.Count - ClassesShown} more" : "");
+        return (p.Mark == "checks" ? " checked by " : p.Mark == "read" ? " read as checked by " : " run by ") + shown + (list.Count > ClassesShown ? $" and {list.Count - ClassesShown} more" : "");
     }
 
     static string Cell(string s) => s.Replace("|", "\\|", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
@@ -627,7 +633,7 @@ public static partial class TestPages
         var sb = new StringBuilder(Marker).Append("\n\n# The app's tests: index\n\n");
         sb.Append($"Pages numbered for map `{map.MapId}`. **{map.Areas.Count} areas, {map.Areas.Sum(a => a.Flows.Count)} flows, {all.Count} paths** (a check many flows share counted once): {Counts(all)}. ");
         sb.Append($"{map.AreaCalls.Count} of {map.Areas.Count} areas ranked.\n\n");
-        sb.Append("✅ tested: a test fails if the app stops doing it · 🟡 partly tested: a test goes through it but wouldn't notice it breaking · ❌ not tested · ⚪ not measured. ");
+        sb.Append("✅ tested: a test fails if the app stops doing it · 🟡 partly tested: a test goes through it but wouldn't notice it breaking · 🟡 read, not proven: an AI read a test as checking it, never seen failing · ❌ not tested · ⚪ not measured. ");
         sb.Append("Kinds, suggested by code: 🔒 who may do it · 💼 saves, sends or changes something · 🖥 the rest. Each area has a page for you and one for developers (exits, places, test classes).\n\n");
         sb.Append("**To rank:** in Claude Code run `/stangent:tests` and say, for example, \"3 critical, 5 not needed, 3.7 important\" (an area by its number; one behaviour by its number on the area's page). A behaviour takes its area's call unless you give it its own. ");
         sb.Append("Areas ranked critical or important get business words and edge cases (what could go wrong); answer those the same way, \"3.7 E6 gap: should be once\" or \"3 E6 fine\".\n\n");
@@ -645,7 +651,7 @@ public static partial class TestPages
             sb.Append($"\n## Checks many flows share\n\nEach exit below sits in {SharedAt} or more flows (shared code on their way); it is listed here once, and each flow's line on its page counts it as \"shared\".\n\n");
             sb.Append("| Kind | What happens | Where | Flows | Tested |\n|---|---|---|---|---|\n");
             foreach (var (at, (row, flows)) in map.Shared.OrderByDescending(kv => kv.Value.Flows).ThenBy(kv => kv.Key, O))
-                sb.Append($"| {row.Kind} | {Cell(row.Name)} | `{at}` | {flows} | {Mark(row.Mark)}{Cell(Classes(row))}{(row.AssertNames && row.Mark != "checks" ? " · an assert names its error" : "")} |\n");
+                sb.Append($"| {row.Kind} | {Cell(row.Name)} | `{at}` | {flows} | {Mark(row.Mark)}{Cell(Classes(row))}{(row.AssertNames && row.Mark is not ("checks" or "read") ? " · an assert names its error" : "")} |\n");
         }
         return sb.ToString();
     }
@@ -666,11 +672,12 @@ public static partial class TestPages
             if (v.Of(f) is { } c) marks.AddRange(c.Picks.Paths.Values.Select(Weakest));
         var proposals = behaviours.SelectMany(f => Proposals(v, a, f)).ToList();
         sb.Append($"{behaviours.Count} behaviour{(behaviours.Count == 1 ? "" : "s")}. What the app does and handles: ✅ tested {marks.Count(m => m == "checks")} · 🟡 partly {marks.Count(m => m == "runs")} · ❌ not tested {marks.Count(m => m == "none")}");
+        if (marks.Any(m => m == "read")) sb.Append($" · 🟡 read, not proven {marks.Count(m => m == "read")}");
         if (marks.Any(m => m == "unmeasured")) sb.Append($" · ⚪ not measured {marks.Count(m => m == "unmeasured")}");
         sb.Append($". Edge cases: {proposals.Count(p => p.Answer is null)} to answer, {proposals.Count(p => p.Answer?.Call == Gap)} gaps, {proposals.Count(p => p.Answer?.Call == Fine)} fine.\n\n");
         if (behaviours.Any(f => v.Of(f) is { Words: null }))
             sb.Append($"> Some behaviours below are still in the code's words, with no edge cases proposed yet. An AI writes both (paid): `plugin/scripts/tests-words-run.sh --max-cost 1 --map {map.MapId} --area {a.N}`.\n\n");
-        sb.Append("✅ tested: a test fails if the app stops doing it · 🟡 partly tested: a test goes through it but wouldn't notice it breaking · ❌ not tested · ⚪ not measured. ");
+        sb.Append("✅ tested: a test fails if the app stops doing it · 🟡 partly tested: a test goes through it but wouldn't notice it breaking · 🟡 read, not proven: an AI read a test as checking it, never seen failing · ❌ not tested · ⚪ not measured. ");
         sb.Append($"**What could go wrong** lists edge cases the app doesn't handle, proposed by an AI from facts in the code; tell `/stangent:tests` \"{a.N}.1 E6 gap: should happen once\" (a real problem, with what should happen) or \"{a.N}.1 E6 fine\", or answer a kind for the whole area, \"{a.N} E6 fine\".\n\n");
 
         // Who may do it, not tested: the 🔒 handled cases not ✅, in the PM's words; shared ones counted.
@@ -811,7 +818,7 @@ public static partial class TestPages
                 if (list.Count == 1)
                 {
                     var p = list[0];
-                    sb.Append($"- {Mark(p.Mark)} {p.Kind} {p.Name}{Classes(p)}{ReadNote(map, p)}{(p.AssertNames && p.Mark != "checks" ? " · an assert names its error" : "")}{(p.Why is { } w ? $" ({w})" : "")}\n");
+                    sb.Append($"- {Mark(p.Mark)} {p.Kind} {p.Name}{Classes(p)}{ReadNote(map, p)}{(p.AssertNames && p.Mark is not ("checks" or "read") ? " · an assert names its error" : "")}{(p.Why is { } w ? $" ({w})" : "")}\n");
                 }
                 else
                 {
@@ -819,7 +826,7 @@ public static partial class TestPages
                         + (list.Any(p => p.Mark == "unmeasured") ? $", ⚪ {list.Count(p => p.Mark == "unmeasured")}" : "");
                     var by = list.SelectMany(p => p.Checks).Distinct(O).ToList();
                     var checkedBy = by.Count == 0 ? "" : " checked by " + string.Join(", ", by.Take(ClassesShown).Select(c => $"`{Short(c)}`")) + (by.Count > ClassesShown ? $" and {by.Count - ClassesShown} more" : "");
-                    var named = list.Any(p => p.AssertNames && p.Mark != "checks") ? " · an assert names its error" : "";
+                    var named = list.Any(p => p.AssertNames && p.Mark is not ("checks" or "read")) ? " · an assert names its error" : "";
                     sb.Append($"- {Mark(Weakest(list))} {g.Key.Kind} {g.Key.Name} ({list.Count} ways: {sum}){checkedBy}{named}\n");
                 }
             }

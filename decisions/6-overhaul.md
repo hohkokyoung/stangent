@@ -2652,3 +2652,54 @@ unchanged, both clones' `checked.json` equal to the pick's, Sonarr `afbf5201…`
 **Results:** `benchmark/results/2026-11-27-tests-6b/run/` (each app's script line, `checked.json`, `.stangent/tests/read/`,
 Kavita's two runs side by side, `costs.json`, `judge-sample.json`, `judge-verdicts.json`, `judge-summary.json`). **Next:** the
 owner's verdict; D523 (5) allows one fix attempt (D138), only with the owner's yes.
+
+## D532 · Bar 6b's one fix attempt (D138): the reader says what the assert would see with the path doing nothing
+
+**Date:** 2026-11-27. **Who:** owner ("One fix attempt", on my recommendation after D531); the details my calls, written before
+the paid run. **Why:** D531's three overclaims were all asserts that pass whatever the path does (two counts from one setup
+fetch; a save the ORM makes anyway). The reader's rule already said so; nothing made it check. **What:**
+1. **Prompt** (`tests-read-reader.md`): before a `checks`, imagine the path doing nothing and trace where each side of the
+   assert gets its value; if it would still pass, `doesnt`. Two named ways: both sides from the same place (one setup load),
+   the outcome happens anyway (ORM tracking, a default or seeded value the assert already expects). Worded for any repo.
+2. **Output:** a `checks` needs `ifBroken`, one sentence on what the assert would see (`tests-read-output` v1, an additive
+   optional property, as D528 (8)); code refuses a `checks` without it or with more than one line (one retry, as the others).
+   The sentence stays in the reader's output only; `checked.json` and the pages are unchanged.
+3. **The rerun:** the same frozen pick and commands (Sonarr `--area 1 --area 6`, 32 pairs; Kavita `--area 2 --area 22`), each
+   clone's `checked.json` put back to the pick's first (`benchmark/results/2026-11-27-tests-6b/pick/`), so no D531 verdict is
+   reused; caps $1 Sonarr, $0.5 Kavita. Same judge (a fresh read-only agent per app, every kept answer), same bar (≥ 95% /
+   ≥ 80%), reported with and without Sonarr's 3 extras. This is D138's one attempt: a miss goes to the owner, with D531's other
+   option (read answers shown 🟡 "read, not proven" instead of ✅).
+**Cost:** reader about $1 (D531 spent $1.03), judge about 300k tokens. Tests: the shared `Checks` test helper gains the field
+(the behaviour changed on purpose); a new test refuses a `checks` without it.
+
+## D533 · Bar 6b after D532's fix: still under 95%, the attempt spent
+
+**Date:** 2026-11-27. **Who:** the run and its judges; the verdict is the owner's. **Run:** D532's reader on the frozen pick,
+Sonarr `--area 1 --area 6` (32 pairs) $0.71, Kavita `--area 2 --area 22` (15) $0.25; no retry, no pair refused by code.
+Kept: Sonarr 22 `read-checks`, 10 `read-doesnt`; Kavita 5 and 10. Judges: a fresh read-only agent per app (D61), Sonarr 190k
+tokens; every kept answer judged.
+
+| | `read-checks` right | `read-doesnt` right |
+|---|---|---|
+| Sonarr | 20/22 (90.9%); without the 3 extras 18/20 (90.0%) | 10/10 |
+| Kavita | 5/5 | 10/10 |
+| Both | **25/27 (92.6%)**; without the extras 23/25 (92.0%) | **20/20** |
+
+**Not met** (≥ 95%). What changed against D531: its three overclaims are gone (Sonarr A6-R3.1, A6-R8.1 now `doesnt`, right;
+Kavita A2-R6.1 right). Two new ones: Sonarr A1-R8.1 and A1-R8.2 (`UpdateSeriesFixture.cs:102`, `UpdateSingleSeriesFixture.cs:116`),
+`doesnt` and right in D531, now `checks`: the asserted field is set before the save and the repository mock returns its input,
+so skipping the save leaves the assert passing; the reader's `ifBroken` ("the returned series would be null") is a crash, not
+an assert failing. Spot-checked by the session against the clone. **Results:** `benchmark/results/2026-11-27-tests-6b/fix/`
+(each app's `read/`, `checked.json`, `judge-sample.json`, `judge-verdicts.json`; `judge-summary.json`, `costs.json`).
+**Next:** D138's one attempt is spent; the owner picks, e.g. D531's other option (read answers shown 🟡 "read, not proven").
+
+## D534 · Read checks shown 🟡 "read, not proven"; D532's reader kept
+
+**Date:** 2026-11-27. **Who:** owner ("Yes, keep and mark 🟡", on my recommendation after D533). **Why:** bar 6b missed twice
+(D531 89.3%, D533 92.6%, bar 95%), so a check made only by reading a test can't stand beside one seen failing; D532's reader
+is kept because it measured better and its `doesnt` side stayed perfect. **What:** `tests pages` gives a path whose checks rest
+anywhere on reading (`testedBy.read`, D528 (8)) the mark `read`: 🟡 "read, not proven" on the PM page, 🟡 with "read as checked by"
+and the quoted test on the developer page, "🟡 read N" in the index, `read` in the result; a group's weakest way order is none,
+unmeasured, runs, read, checks; a 🔒 path checked only by reading counts as not checked. Flows keep D523 (4) (the class is in
+`testedBy.checks`, said by reading). **Cost:** none; the page test's expected words changed on purpose (D534), a check of the
+index count added. **Rejected:** another fix round (D138 spent).

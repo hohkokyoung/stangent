@@ -37,7 +37,7 @@ static class TestsCommands
             Stangent.Graph.TestPick.Run(ctx.Repo.Root, Cli.LoadGraph(ctx), Stangent.Graph.TestCoverage.Load(ctx.Repo.Root), pr.GetValue(pickBase)!, pr.GetValue(pickHead))));
         tests.Subcommands.Add(pick);
 
-        var map = new Command("map","Write the PM's test pages, specs/tests/index.md and one page per area, from the committed flow files, checked.json, the truth maps and answers.yaml (D487, D488, D506): each path ✅ checks, 🟡 runs, ❌ none or ⚪ not measured, the security list on top. Free, no AI.");
+        var map = new Command("map","Write the PM's test pages, specs/tests/index.md and one page per area, from the committed flow files, checked.json, the truth maps and answers.yaml (D487, D488, D506): each path ✅ checks, 🟡 runs, 🟡 read (a test read as checking it, not proven, D534), ❌ none or ⚪ not measured, the security list on top. Free, no AI.");
         map.SetAction(pr => Cli.Run(pr, "tests map", ctx => TestPages.Write(ctx.Repo.Root)));
         tests.Subcommands.Add(map);
 

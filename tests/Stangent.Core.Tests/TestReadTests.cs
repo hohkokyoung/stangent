@@ -197,8 +197,9 @@ public sealed class TestReadTests : IDisposable
 
     void Answer(int area, string json) => Write($".stangent/tests/read/area-{area}/output.json", json);
 
-    static string Checks(string pair, string test, string at, string quote) =>
-        $$"""{ "pair": "{{pair}}", "answer": "checks", "test": "{{test}}", "at": "{{at}}", "quote": "{{quote.Replace("\"", "\\\"", StringComparison.Ordinal)}}" }""";
+    // D532: every `checks` now says what its assert would see with the path doing nothing (`ifBroken`).
+    static string Checks(string pair, string test, string at, string quote, string? ifBroken = "It would see no series saved, so the assert fails.") =>
+        $$"""{ "pair": "{{pair}}", "answer": "checks", "test": "{{test}}", "at": "{{at}}", "quote": "{{quote.Replace("\"", "\\\"", StringComparison.Ordinal)}}"{{(ifBroken is null ? "" : $", \"ifBroken\": \"{ifBroken}\"")}} }""";
 
     static string Doesnt(string pair, string why) => $$"""{ "pair": "{{pair}}", "answer": "doesnt", "why": "{{why}}" }""";
 
@@ -307,6 +308,26 @@ public sealed class TestReadTests : IDisposable
     }
 
     [Fact]
+    public void A_checks_without_what_its_assert_would_see_with_the_path_doing_nothing_goes_back_for_a_retry()
+    {
+        var g = Setup();
+        Git("init", "-q");
+        Git("add", "-A");
+        Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
+        TestRead.Run(repo.Repo, g, TestPages.Load(Root).MapId, [1, 2], "1");
+
+        // D532: the same good assert line, once with no `ifBroken` and once with two lines in it.
+        Answer(1, "{ \"pairs\": [ " + string.Join(", ",
+            Checks("R1.1", "should_add_series", $"{ServiceTests}:6", "Mocker.GetMock<IRepo>().Verify(v => v.Insert(It.IsAny<Series>()), Times.Once());", ifBroken: null),
+            Checks("R3.1", "base_reads", "tests/BaseFixture.cs:5", "Assert.NotNull(Subject.GetSeriesById(2));", ifBroken: "It would get null.\\nSo it fails.")) + " ] }");
+        var (result, retry) = TestRead.Check(repo.Repo, g, null);
+        Assert.Equal("retry", retry.Status);
+        Assert.Contains(retry.Errors!, e => e.StartsWith("R1.1: a `checks` needs `ifBroken`", StringComparison.Ordinal));
+        Assert.Contains(retry.Errors!, e => e.StartsWith("R3.1: `ifBroken` is one plain sentence", StringComparison.Ordinal));
+        Assert.Equal(0, (int)result["readChecks"]!);
+    }
+
+    [Fact]
     public void Flows_build_counts_a_read_check_like_a_check_and_the_pages_say_it_was_read_not_seen_failing()
     {
         var g = Setup();
@@ -349,9 +370,14 @@ public sealed class TestReadTests : IDisposable
         Write("specs/areas/series/endpoint-get-series.json", getFile.ToJsonString());
         TestPages.Write(Root);
         var page = File.ReadAllText(Path.Combine(Root, "specs/tests/series.md"));
-        Assert.Contains("- ✅ tested (a test was read to check it, not seen failing) · the usual way, start to finish", page, StringComparison.Ordinal);
+        // D534: a check made only by reading the test is 🟡 "read, not proven", never ✅ (bar 6b missed twice, D531, D533).
+        Assert.Contains("- 🟡 read, not proven · the usual way, start to finish", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("✅ tested ·", page, StringComparison.Ordinal);
         var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/series.md"));
-        Assert.Contains("main path checked by `SeriesControllerFixture` · read, not seen failing: `SeriesControllerFixture.should_get` (`tests/SeriesControllerFixture.cs:6`) `s.Title.Should().Be(\"x\");`", dev, StringComparison.Ordinal);
+        Assert.Contains("main path read as checked by `SeriesControllerFixture` · read, not proven: `SeriesControllerFixture.should_get` (`tests/SeriesControllerFixture.cs:6`) `s.Title.Should().Be(\"x\");`", dev, StringComparison.Ordinal);
+        Assert.StartsWith("- 🟡 ", dev.Split('\n').Single(l => l.Contains("main path read as checked by", StringComparison.Ordinal)), StringComparison.Ordinal);
+        var index = File.ReadAllText(Path.Combine(Root, "specs/tests/index.md"));
+        Assert.Contains("· 🟡 read 1", index, StringComparison.Ordinal);
 
         // D528: the test changes after it was read (its assert deleted): the fingerprint no longer holds, so it is ✅ no more.
         File.WriteAllText(Path.Combine(Root, ControllerTests), File.ReadAllText(Path.Combine(Root, ControllerTests)).Replace("    s.Title.Should().Be(\"x\");\n", "", StringComparison.Ordinal));
