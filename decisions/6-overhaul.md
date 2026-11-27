@@ -2612,3 +2612,43 @@ series-detail (6, 7). 44 pairs in all, so the bar's samples are every kept answe
 clones' `checked.json` in `benchmark/results/2026-11-27-tests-6b/pick/`. **Cost:** the paid run is smaller than D523's estimate:
 four reader calls on 7–17 pairs each, about $1–2, plus the judge about $0.5–1; asked separately.
 
+
+## D531 · Bar 6b's paid run: `read-doesnt` met, `read-checks` not (89%, under 95%)
+
+**Date:** 2026-11-27. **Who:** the run and its judge; the verdict is the owner's. **Run** (stangent at `e58b3dd`, the frozen pick
+unchanged, both clones' `checked.json` equal to the pick's, Sonarr `afbf5201…`): `tests-read-run.sh --max-cost 1 --map <id> --area a
+--area b`, `stangent-check-reader` on Sonnet 5.5 medium, one call per area, no retry needed, no pair failed the code checks.
+1. **Sonarr counted 32 pairs, not the frozen 29** (the session's call: run as frozen): area 6 also got 3 places it shares with
+   areas 2 (SkyHookProxy.cs:54) and 4 (DiskTransferService.cs:296, :461). A shared place goes to the first area named; the
+   all-areas count gave them to 2 and 4, naming only 1 and 6 hands them to 6 (with 1, 2, 4, 6 named area 6 is 6 paths, 12 pairs
+   again). Judged with the rest; the result is given with and without them. Kavita counted 15, as frozen.
+2. **Kavita stopped after area 2 on a rounding bug, not the cap:** $1 − $0.144315 leaves $0.855685; `TestRead.DriverLimits` rounds
+   the next call's budget with `Math.Round(cap − spent, 4)` to $0.8557, above what is left, so `cost-guard.sh`'s `may < need`
+   stopped the run (`cap_reached`). The same rounding sits in `FsdWrite`, `FlowWords`, `TestWords`, `SkillReview`, `SkillLearn`,
+   `FsdReview` and `Points`, so any multi-call run can stop the same way about half the time. Not fixed here (raised with the
+   owner). Resumed once with the session's yes (`--max-cost 0.5`): area 2's verdicts reused by fingerprint, area 22 read.
+3. **Cost:** reader $1.03 (Sonarr $0.79 for 2 calls; Kavita $0.14 + $0.09); judge two fresh agents, 175k and 135k tokens.
+4. **Kept answers:** Sonarr 22 `read-checks`, 10 `read-doesnt`; Kavita 6 and 9. All under D523 (5)'s caps, so all judged
+   (seed 6523 recorded, unused).
+5. **The judge** (D61, a fresh read-only agent per app, the path's code and the class's tests read against each answer):
+
+   | | `read-checks` right | `read-doesnt` right |
+   |---|---|---|
+   | Sonarr | 20/22 (90.9%); without the 3 extras 18/19 (94.7%) | 10/10 |
+   | Kavita | 5/6 (83.3%) | 9/9 |
+   | Both | **25/28 (89.3%)**; without the extras 23/25 (92.0%) | **19/19 (100%)** |
+
+   Bar: ≥ 95% and ≥ 80%. **`read-doesnt` met; `read-checks` not met**, per app or pooled, with or without the extras.
+6. **The three overclaims** (each would show a path ✅ that a broken path leaves passing): Sonarr A6-R3.1 and A6-R8.1,
+   `RefreshEpisodeServiceFixture`: the outside call runs only in `OneTimeSetUp` to load data, and the assert compares two
+   counts that both come from that fetch; Kavita A2-R6.1, `SiteThemeServiceTests.UpdateDefault_ShouldHaveOneDefault`: the
+   entities are tracked, so `CommitAsync` saves the change without the `EntityState.Modified` line the path is. Both kinds are
+   "the assert passes whatever the path does", which the reader's instructions already name; code's checks (an assert line, in
+   that class's test method, the class runs the path) can't see either.
+7. **Caveats from the judge:** Sonarr A1-R4.1 right but quoted the wrong line (a `Times.Never` Verify; the same test's
+   `Assert.ThrowsAsync` at line 196 checks it); Kavita A2-R3.1 and A2-R7.1 right with an earlier assert failing first; A2-R4.2
+   right with an inaccurate reason. `doesnt` was judged on asserts only: in Sonarr A1-R1.2–R1.5, A1-R2.2–R2.5 and A1-R8.x the
+   test would crash on a null if the path stopped; counted as no check, as the reader's rule says.
+**Results:** `benchmark/results/2026-11-27-tests-6b/run/` (each app's script line, `checked.json`, `.stangent/tests/read/`,
+Kavita's two runs side by side, `costs.json`, `judge-sample.json`, `judge-verdicts.json`, `judge-summary.json`). **Next:** the
+owner's verdict; D523 (5) allows one fix attempt (D138), only with the owner's yes.

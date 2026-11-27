@@ -1,0 +1,51 @@
+{
+  "app": "sonarr",
+  "bar": "6b (D523 (5))",
+  "rule": "every kept read-checks up to 50 per app (seeded beyond) and up to 20 read-doesnt per app (fixed seed); here every kept answer is under the caps, so nothing is drawn",
+  "seed": 6523,
+  "seedUsed": false,
+  "checks": [
+    "A1-R1.1",
+    "A1-R2.1",
+    "A1-R3.1",
+    "A1-R4.1",
+    "A1-R5.1",
+    "A1-R6.1",
+    "A1-R7.1",
+    "A6-R1.1",
+    "A6-R2.1",
+    "A6-R3.1",
+    "A6-R3.2",
+    "A6-R4.1",
+    "A6-R5.1",
+    "A6-R5.2",
+    "A6-R5.3",
+    "A6-R5.4",
+    "A6-R5.5",
+    "A6-R6.1",
+    "A6-R6.2",
+    "A6-R7.1",
+    "A6-R8.1",
+    "A6-R9.1"
+  ],
+  "doesnt": [
+    "A1-R1.2",
+    "A1-R1.3",
+    "A1-R1.4",
+    "A1-R1.5",
+    "A1-R2.2",
+    "A1-R2.3",
+    "A1-R2.4",
+    "A1-R2.5",
+    "A1-R8.1",
+    "A1-R8.2"
+  ],
+  "extras": {
+    "why": "places area 6 shares with areas 2 (SkyHookProxy.cs:54) and 4 (DiskTransferService.cs:296, :461); the frozen all-areas count gave them to those areas, so the pick counted 29 pairs; naming only 1 and 6 sends them with area 6 (32)",
+    "pairs": [
+      "A6-R1.1",
+      "A6-R2.1",
+      "A6-R8.1"
+    ]
+  }
+}

@@ -92,3 +92,10 @@ product areas (not `Shared` or `Unplaced`) with most pairs are the bar's. Sonarr
 then judged by a fresh read-only agent (≥ 95% of `read-checks` right, ≥ 80% of `read-doesnt`). Counts and the clones' `checked.json`
 in `benchmark/results/2026-11-27-tests-6b/pick/`.
 
+**The run (D531):** Sonarr counted 32 pairs, not 29: area 6 also gets 3 places it shares with areas 2 and 4 (a shared place goes
+to the first area named; the all-areas count gave them to 2 and 4). Run as frozen, judged with the rest, reported both ways. The
+clones' `checked.json` matched the pick's (Sonarr `afbf5201…`). Kavita stopped once after area 2 on a rounding bug
+(`Math.Round(cap − spent, 4)` above what was left) and was resumed once. Reader $1.03. Judge (a fresh read-only agent per app):
+`read-checks` 25/28 (89.3%; 92.0% without the extras), `read-doesnt` 19/19: **`read-doesnt` met, `read-checks` not**. Everything
+in `benchmark/results/2026-11-27-tests-6b/run/`.
+

@@ -1,0 +1,23 @@
+{
+  "bar": "6b (D523 (5)): >= 95% of kept read-checks right, >= 80% of read-doesnt right",
+  "judge": "one fresh read-only agent per app (D61), Opus 5.5; Sonarr 175k tokens, Kavita 135k tokens",
+  "sample": "every kept answer (under the caps of 50 and 20 per app); seed 6523 recorded, not used",
+  "sonarr": {"readChecks": {"right": 20, "of": 22, "pct": 90.9}, "readDoesnt": {"right": 10, "of": 10, "pct": 100},
+             "withoutExtras": {"readChecks": {"right": 18, "of": 19, "pct": 94.7}, "readDoesnt": {"right": 10, "of": 10}},
+             "wrong": ["A6-R3.1", "A6-R8.1 (an extra)"]},
+  "kavita": {"readChecks": {"right": 5, "of": 6, "pct": 83.3}, "readDoesnt": {"right": 9, "of": 9, "pct": 100}, "wrong": ["A2-R6.1"]},
+  "both": {"readChecks": {"right": 25, "of": 28, "pct": 89.3}, "readDoesnt": {"right": 19, "of": 19, "pct": 100},
+           "withoutExtras": {"readChecks": {"right": 23, "of": 25, "pct": 92.0}}},
+  "met": {"readChecks": false, "readDoesnt": true},
+  "wrongWhy": {
+    "A6-R3.1": "RefreshEpisodeServiceFixture: the real HTTP call runs only in OneTimeSetUp to load data; the assert compares two counts from that same fetch, so it passes whatever the call returned",
+    "A6-R8.1": "same fixture and same pattern for SkyHookProxy.cs:54",
+    "A2-R6.1": "SiteThemeServiceTests.UpdateDefault_ShouldHaveOneDefault: the themes are tracked by the EF context, so CommitAsync saves IsDefault without the EntityState.Modified line; the assert passes anyway"
+  },
+  "caveats": [
+    "A1-R4.1 right but the quoted Verify (Times.Never) wouldn't fail; the same test's Assert.ThrowsAsync at DownloadServiceFixture.cs:196 does check it",
+    "A2-R3.1, A2-R7.1 right; an earlier assert in the same test fails first",
+    "A2-R4.2 right, though the reader's reason (never touches the cleanup) is inaccurate",
+    "doesnt answers judged on asserts only: in A1-R1.2-R1.5, A1-R2.2-R2.5 and A1-R8.x the test would crash (null) if the path stopped, which is not an assert on its outcome (the reader's rule)"
+  ]
+}

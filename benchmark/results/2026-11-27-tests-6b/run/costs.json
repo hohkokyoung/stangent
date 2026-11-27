@@ -1,0 +1,9 @@
+{
+  "reader": "stangent-check-reader, claude-sonnet-5-5, effort medium",
+  "runs": [
+    {"app": "sonarr", "areas": [1, 6], "cap": 1, "calls": 2, "costUsd": 0.794535, "exit": 0, "note": "32 pairs (frozen count 29: area 6 also gets 3 places it shares with areas 2 and 4, which the all-areas count gave to them)"},
+    {"app": "kavita", "run": 1, "areas": [2, 22], "cap": 1, "calls": 1, "costUsd": 0.144315, "exit": 5, "note": "area 2 read; stopped cap_reached before area 22 with $0.855685 left: TestRead.DriverLimits rounded the next call's budget to $0.8557 (Math.Round(cap - spent, 4)), above what was left, so the guard's may < need refused it"},
+    {"app": "kavita", "run": 2, "areas": [2, 22], "cap": 0.5, "calls": 1, "costUsd": 0.094122, "exit": 0, "note": "resumed once with the session's yes; area 2's verdicts reused (fingerprint), area 22 read"}
+  ],
+  "readerTotalUsd": 1.032972
+}

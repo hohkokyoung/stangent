@@ -1,0 +1,3 @@
+estimate: at least 1 AI calls, about $0.14 (1 earlier `tests read-check` calls in this repo, average $0.1443)
+usage: allowed_warning, seven_day window 84% used, resets 2026-11-28T10:00:00Z
+spent: 1 AI calls, $0.09 of $0.5

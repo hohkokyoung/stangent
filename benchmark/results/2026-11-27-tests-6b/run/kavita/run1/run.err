@@ -1,0 +1,6 @@
+estimate: at least 1 AI calls, cost unknown (no earlier `tests read-check` call with a cost in this repo's telemetry)
+usage: allowed_warning, seven_day window 83% used, resets 2026-11-28T10:00:00Z
+spent: 1 AI calls, $0.14 of $1
+STOPPED (cap_reached): --max-cost $1: $0.86 is left and the next call could take $0.86
+Whatever finished is kept and a step cut short records nothing. To resume, run the same command again:
+  /Users/hohkokyoung/Projects/stangent/.claude/worktrees/elegant-wing-bab70a/plugin/scripts/tests-read-run.sh --max-cost 1 --map 9eb6022b --area 2 --area 22 
