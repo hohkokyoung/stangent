@@ -249,3 +249,55 @@ Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --ma
   flow's Markdown says "N check it (M by reading the test, not seen failing)"; the pages mark such a path 🟡 "read, not proven",
   never ✅ (D534: bar 6b missed twice, D531, D533); the index counts them as "🟡 read N", `tests pages`' result as `read`; the
   developer page says "read as checked by" and quotes the test and its assert line.
+
+## `stangent tests fill` and `fill-check`: gap tests (D525, D535)
+
+Layer 7. For the paths no test proves, the test writer writes one test each that **passes today and fails with the path
+switched off**, on a branch of its own per area; code checks each, a developer reads and merges. Nothing is pushed (D347).
+
+```bash
+stangent tests fill --map <id> --area 7                             # free: which paths get a test, which can't, per area
+plugin/scripts/tests-fill-run.sh --max-cost 4 --map <id> --area 7   # paid: the writer per area, then fill-check
+```
+
+**Which paths (`TestFill.Pick`).** Areas ranked critical, then important, then those named with `--area`. In each, the ❌
+paths, then 🟡 (`runs`, then `read`: a check only read proves nothing, D534), only where code can switch the path off now:
+an exit by layer 2's switch (`SwitchOff.Switched`: the condition never true, the thrown error wrapped in another type, a bare
+rethrow wrapped), a main path by skipping its first change step (a save, a message, queued work) that no class checks yet
+(D522). A place whose switch was seen not to compile (`doesnt-compile`) is not sent. Every other ❌ or 🟡 path is listed
+"no test written: nothing code can switch off to prove it", with why (a role rule, D518; a condition past an `else`; a
+declaration; a flow that changes nothing). A place goes to the first area that has it, so a shared check is written once.
+
+**Order.** The 🔒 list, each flow's main path, its own exits, shared checks last; within a group ❌ before 🟡, and a grouped
+"N ways" line's first way before any line's second; then the page's flow order. `--max` paths per area (default 8); the rest
+are counted as left for a later run.
+
+**Without `--max-cost`** nothing is made: the result lists per area the paths (`P1 🔒 ❌ file:line name`), the ones with no
+test and why, and the command to run. **With it**, the checkout must have no tracked change (`dirty_base`), and each area
+gets the branch `stangent/tests-<area slug>` in a worktree at `.stangent/tests-fill/<slug>/worktree` from HEAD, as
+`fix start` makes one (`stangent.yaml` and the graph copied in; `fill_exists` until `--replace`). The writer's input
+(`.stangent/tests-fill/<slug>/input.md`): the gap-mode instructions, the test targets (unit and integration only) with their
+build and test commands, the services (`tests.services` in `stangent.yaml` once a developer confirms it; compose files or an
+Aspire AppHost found are named), the repo's committed skills, and per path its PM words (layer 5's line where worded), place,
+line, condition, how code switches it off, and up to three test classes that run it today (else those coverage saw run its
+method).
+
+**The writer** (`stangent-test-writer` in gap mode, schema `tests-fill-output.v1.json`) runs in the area's worktree: it reads
+there, edits only the targets' test folders, runs only their build and test commands; 80 turns, capped at what is left of
+`--max-cost` (rounded down to the cent). It answers per path one test (`path`, `target`, `testFile`, full `testName`, `why`)
+or `gaveUp` with one sentence (a miss, not retried).
+
+**`fill-check`'s checks, in order:** the schema; each test an open listed path, one per path; a target in the input whose
+folder and pattern take the file, which exists and declares the test's class; no existing test or file changed
+(`ExistingTests`, D447); no mock in an integration target's file (D426 (2)); three passing runs on today's code (D477); then
+the path switched off in the worktree, the new test run alone, and it must fail (on an assertion or an error, as layer 2
+counts a class failing; a switched build that doesn't compile proves nothing). The switched file is always put back. Kept
+tests stay; the others go back to the writer once (`feedback.md`, `previous-output.json`). After that, a still-failing test is
+**dropped with its file** (every file its test was written in on either attempt: a new file deleted, an existing one put back), together with any kept test in that same file; a kept test whose file changed after its proof is dropped too. The tests of one target share one build, so one that doesn't compile fails the others that attempt (known risk, D535 (10)).
+
+**Kept tests** (and any new helper file in a target's folder) are committed on the area's branch, `test: fill <area> (<n> paths)`, with a `checks` verdict each in that
+branch's `specs/tests/checked.json` (the path's place, the new class, a fingerprint of the place's file and the test file), so
+the verdicts arrive with the tests when the branch is merged. `.stangent/tests-fill/<slug>/report.md` lists each kept test
+("passes today, fails when line 78's check is switched off"), each dropped or given-up path with why. The developer reads it
+in `/stangent:tests` and merges the branch in their own pull request; then `tests coverage`, `flows build` and `tests map`
+show the new tests. State: `.stangent/tests-fill/state.json`, each area's stage in `history.jsonl` (`tests-fill-run`).

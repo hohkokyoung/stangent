@@ -2703,3 +2703,42 @@ and the quoted test on the developer page, "🟡 read N" in the index, `read` in
 unmeasured, runs, read, checks; a 🔒 path checked only by reading counts as not checked. Flows keep D523 (4) (the class is in
 `testedBy.checks`, said by reading). **Cost:** none; the page test's expected words changed on purpose (D534), a check of the
 index count added. **Rejected:** another fix round (D138 spent).
+
+## D535 · Building layer 7: what code decides around the gap-test writer (within D525)
+
+**Date:** 2026-11-27. **Who:** my calls while building `stangent tests fill` with fakes, before any paid run (owner's standing
+"keep going on my calls"). **What:**
+1. **Verdicts go on the area's branch.** A kept test's `checks` verdict is written to that branch's `specs/tests/checked.json` and
+   committed with the test (`test: fill <area> (<n> paths)`), not to the checkout: the class exists only on the branch, so the
+   verdict arrives when the developer merges it. Reads D525 (4)'s "written to `checked.json`" that way.
+2. **"Fails switched off" is the new test run alone, failing.** The path is switched off in the worktree with layer 2's switch,
+   the new test run once by name: a failure on an assertion or an error counts, as layer 2 counts a class failing (D497); a
+   switched build that doesn't compile, a timeout or no result proves nothing. Running the new test alone stands for D525's
+   "its class fails and the failing test is the new one" (if it fails, its class does, and the failure is the new test). The
+   switched file is always put back.
+3. **One call per area,** 80 turns (one call writes up to 8 tests, each built and run; D348's 30 would not reach the eighth),
+   capped at what is left of `--max-cost` rounded **down** to the cent (`TestFill.Left`), so this step can't spend past the cap
+   the way the guards' `Math.Round` can (the unfixed bug raised with the owner).
+4. **Unit and integration levels only.** A browser test needs the app started per ticket (D76) and Kavita has no HTTP-level
+   harness; Playwright targets aren't offered in gap mode.
+5. **Services:** `stangent.yaml` gains `tests.services` (a string, null by default). The writer is told to use it when set;
+   otherwise code names any compose file or Aspire AppHost it finds as a hint. Finding a test base class that starts a
+   container (D490 (1)'s third source) isn't built: Sonarr and Kavita need no services (D524), so it can't be measured.
+6. **A branch per area by its slug** (`stangent/tests-want-to-read`), not its number, which moves with the map; refused while it
+   exists (`fill_exists`) unless `--replace`. The checkout must have no tracked change (`dirty_base`, as `fix start`).
+7. **Order within a group:** ❌ before 🟡 (`runs`, then `read`), then a grouped line's way index, then the page's flow order.
+8. **Which paths count:** a 🟡 `read` path is a candidate like any other (D534: reading proves nothing); code's switch decides.
+   A main path's gap is its first change step that no class checks and code can skip; a flow that changes nothing gets none. A
+   place whose switch was seen not to compile is listed, not sent.
+9. **A test failing twice is dropped with its whole file** (a new file deleted, an existing one put back as the branch has it),
+   and a kept test in that same file goes with it; the writer is told to give each path its own new file. A path the writer
+   gives up on isn't retried (a miss, as D525 (5) counts it).
+10. **Fresh check (D158, one Sonnet agent, 118k tokens), its fixes:** the switched file put back byte for byte (a BOM dropped had
+   shown as an app file changed and refused the whole retry); each path's files recorded across both attempts, so a path dropped
+   or given up on the retry takes its first try's file with it (one unproven test could have been committed in a kept test's
+   file); a kept test whose file changed after its proof is dropped; new helper files in a target's folder committed with the
+   tests; a test that doesn't compile is told so, not "ran 1 time". Left as a known risk: one test that doesn't compile fails
+   every test of its project that attempt (they share one build), so a bad test can sink its neighbours on the last attempt.
+**Cost:** none until the paid run. **Built:** `src/Stangent.Tickets/Fix/TestFill.cs`, `tests fill` / `tests fill-check`,
+`plugin/scripts/tests-fill-run.sh`, `tests-fill-writer.md`, `tests-fill-output.v1.json`, state kind `tests-fill-run`;
+`docs/tests.md` ("tests fill").

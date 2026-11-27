@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Text.Json.Nodes;
 using Stangent.Spec.Tests;
+using Stangent.Tickets.Fix;
 using Stangent.Tickets.Proof;
 
 /// <summary><c>stangent tests …</c>: Phase 5, the app as a whole and its tests (D485–D495, phases/5-testing.md).</summary>
@@ -117,5 +118,42 @@ static class TestsCommands
             return json;
         }));
         tests.Subcommands.Add(readCheck);
+
+        var fillMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
+        var fillArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var fillMax = new Option<int?>("--max") { Description = $"Paths per area this run at most (default {TestFill.DefaultMax}), most important first." };
+        var fillCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the paths are listed per area." };
+        var fillReplace = new Option<bool>("--replace") { Description = "Start an area again: removes its earlier fill branch and worktree." };
+        var fill = new Command("fill", "Phase 5 layer 7 (D525): gap tests for the ❌ and 🟡 paths code can switch off, most important first (🔒, main paths, own exits, shared last; --max per area). With --max-cost, each area gets the branch stangent/tests-<area> in a worktree (`fix start`'s, a clean checkout needed) and `stangent-test-writer` writes one test per path there, checked by `tests fill-check`; nothing is pushed. Paths code can't switch off are listed: no test written.") { fillMap, fillArea, fillMax, fillCost, fillReplace };
+        fill.SetAction(pr => Cli.Run(pr, "tests fill", ctx =>
+        {
+            var (result, step) = TestFill.Run(ctx.Repo, Cli.LoadGraph(ctx), pr.GetValue(fillMap), pr.GetValue(fillArea) ?? [], pr.GetValue(fillMax), pr.GetValue(fillCost), pr.GetValue(fillReplace));
+            if (step is null) return result;
+            var json = SpecCommands.Finish(step, "tests fill").AsObject();
+            if (step.Action == "write") json["next"]!["limits"] = TestFill.DriverLimits(ctx.Repo);
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            return json;
+        }));
+        tests.Subcommands.Add(fill);
+
+        var fillUsage = new Option<string?>("--usage") { Description = "Claude Code's JSON result for the writer's call just run." };
+        var fillCheck = new Command("fill-check", "Check the current area's gap tests by code in its worktree (D525 (4)): one listed path each, a file a test target runs, no existing test or file changed (D447), no mock in an integration file, passes three runs today, fails with its path switched off. One retry per area; then a failing test is dropped with its file, the kept ones committed on the area's branch with their `checks` verdicts in checked.json, and the next area follows.") { fillUsage };
+        fillCheck.SetAction(pr => Cli.Run(pr, "tests fill-check", ctx =>
+        {
+            var (result, step) = TicketCommands.Async(() => TestFill.CheckAsync(ctx.Repo, SpecCommands.ReadUsage(ctx, pr.GetValue(fillUsage)), new ShellFillRunner(new ShellRunner())));
+            if (step.Status == "retry")
+            {
+                var retry = step.ToJson("tests fill");
+                retry["next"]!["limits"] = TestFill.DriverLimits(ctx.Repo);
+                foreach (var (k, v) in result.ToList()) if (k != "next") retry[k] = v?.DeepClone();
+                throw new CheckFailed("check_failed", "tests fill: some tests failed the code check; the writer gets one retry for this area with the errors.", retry);
+            }
+            var json = step.ToJson("tests fill");
+            if (step.Action == "write") json["next"]!["limits"] = TestFill.DriverLimits(ctx.Repo);
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            json["after"] = result["next"]?.DeepClone();
+            return json;
+        }));
+        tests.Subcommands.Add(fillCheck);
     }
 }

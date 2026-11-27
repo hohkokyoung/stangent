@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:tests-fill-output:v1",
+  "title": "What stangent-test-writer returns in gap mode (D525)",
+  "description": "For each path the input lists (P1, P2, …) one new test that passes on today's code and fails when code switches that path off (`tests`), or one plain sentence on why no such test can be written (`gaveUp`). Code checks each test: one listed path, a file one of the listed targets runs, no existing test or file changed (D447), no mock in an integration file, passes three runs today, fails with the path switched off. One retry; a test failing twice is dropped with its file.",
+  "type": "object",
+  "required": ["tests"],
+  "additionalProperties": false,
+  "properties": {
+    "tests": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["path", "target", "testFile", "testName", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "description": "The path's id as the input lists it: P1, P2, …", "type": "string", "pattern": "^P[0-9]+$" },
+          "target": { "description": "The id of the test target that runs the file, as the input lists it.", "type": "string", "maxLength": 400 },
+          "testFile": { "description": "The test's file, from the repo's root.", "type": "string", "maxLength": 400 },
+          "testName": { "description": "The test method's full name: namespace, class and method (Ns.Class.Method).", "type": "string", "maxLength": 400 },
+          "why": { "description": "One plain sentence: what the test asserts, and so why it fails when the path is switched off.", "type": "string", "maxLength": 400 }
+        }
+      }
+    },
+    "gaveUp": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["path", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "pattern": "^P[0-9]+$" },
+          "why": { "description": "One plain sentence: why no test can show this path (it counts as a miss).", "type": "string", "maxLength": 400 }
+        }
+      }
+    }
+  }
+}

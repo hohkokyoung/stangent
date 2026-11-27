@@ -1,6 +1,6 @@
 ---
-description: Record a PM's calls on the test pages (critical, important, not needed) and answers on edge cases (gap, fine), from plain words, by number (D487, D506, D508).
-allowed-tools: Bash(stangent tests answer:*), Bash(stangent tests map:*), Bash(git diff:*), Read
+description: Record a PM's calls on the test pages (critical, important, not needed) and answers on edge cases (gap, fine), from plain words, by number (D487, D506, D508); walk a developer through the gap tests `tests fill` wrote (D525).
+allowed-tools: Bash(stangent tests answer:*), Bash(stangent tests map:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read
 ---
 
 The PM reads the test pages: `specs/tests/index.md`, then an area's page beside it. Each area has a number on the index
@@ -28,3 +28,17 @@ you turn their words into `stangent tests answer` calls, and the command checks 
    page whatever the call, so "not needed" never hides a security gap.
 5. Offer to commit `specs/tests/answers.yaml` with the pages under `specs/tests/`. The calls count only once committed, and
    git records the commit's author as who ranked, so commit only when the PM says so.
+
+## Gap tests a developer reads (D525)
+
+When a developer asks about the tests `stangent tests fill` wrote (or `plugin/scripts/tests-fill-run.sh` has run), read each
+area's `.stangent/tests-fill/<area>/report.md`. Each kept test sits on the area's branch `stangent/tests-<area>`, committed
+as `test: fill <area> (<n> paths)`, with its verdict in that branch's `specs/tests/checked.json`; nothing was pushed.
+
+1. For each kept test say, in plain words: the path (its place and what it does), the test's name and file, and "passes today,
+   fails when line N's check is switched off". Show the test's code with `git show <branch>:<file>` when the developer asks.
+2. Say what was dropped (failed code's checks twice) or given up by the writer, with why: those paths still have no test, and
+   the pages still show them ❌ or 🟡. Paths listed "no test written: nothing code can switch off to prove it" were never sent:
+   code can't see a test of them fail, so a test there would prove nothing.
+3. The developer approves by merging the branch in their own pull request; never merge, push or open one yourself. After the
+   merge, `stangent tests coverage`, `stangent flows build` and `stangent tests map` show the new tests on the pages.

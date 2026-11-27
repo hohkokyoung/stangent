@@ -30,6 +30,8 @@ public sealed class StangentConfig
     /// <summary>Layer 4's developer page (D281, D282): what it shows. Always written (D381).</summary>
     public PagesConfig Pages { get; set; } = new();
     public FlowsConfig Flows { get; set; } = new();
+    /// <summary>Phase 5 (D490 (1), D524): how the repo starts what its tests need, confirmed once by a developer (D73).</summary>
+    public TestsConfig Tests { get; set; } = new();
     /// <summary>Settings from before D381 that a stangent.yaml still holds (<c>components:</c>, <c>detectors:</c>, <c>history.enabled</c>, …): read, ignored
     /// and named in a warning, since every feature is now on. Never written.</summary>
     [YamlIgnore] public List<string> RemovedSettings { get; } = [];
@@ -242,6 +244,13 @@ public sealed class StangentConfig
         public int Turns { get; set; } = 60;
     }
 
+    public sealed class TestsConfig
+    {
+        /// <summary>D490 (1): the repo's own way of starting the services its tests need (a compose file, an Aspire AppHost, a test
+        /// base class); null when the tests need none. Layer 7's writer is told to use it (D525).</summary>
+        public string? Services { get; set; }
+    }
+
     public sealed class ProveBudgetConfig
     {
         public double Usd { get; set; } = 1.0;
@@ -264,7 +273,7 @@ public sealed class StangentRepo
     public const string ConfigFile = "stangent.yaml";
 
     /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore: derived and run data, never committed (D7, D21; AI run files, D52).</summary>
-    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/"];
+    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/", ".stangent/tests-fill/"];
 
     static readonly IDeserializer Reader = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)

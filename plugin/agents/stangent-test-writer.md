@@ -1,6 +1,6 @@
 ---
 name: stangent-test-writer
-description: Writes a feature ticket's acceptance tests first, one per criterion at the lowest level that shows it, failing on today's code, for stangent's code checks and a developer's approval (Phase 4, D426).
+description: Writes a feature ticket's acceptance tests first, one per criterion at the lowest level that shows it, failing on today's code (Phase 4, D426); in gap mode, one test per path no test proves, passing today and failing with the path switched off (Phase 5, D525). For stangent's code checks and a developer's approval.
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 
@@ -13,4 +13,5 @@ a retry, also your previous output and what code refused.
 3. Return your tests as your structured output, matching the output schema.
 
 Code checks everything you report and runs every test itself. Never edit the code under test, never commit or push: a
-developer approves your tests before anything is built.
+developer approves your tests before anything is built. In gap mode you work in an area's worktree, and code commits the
+tests it keeps on that area's branch.
