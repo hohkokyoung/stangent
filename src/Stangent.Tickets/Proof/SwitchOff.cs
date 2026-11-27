@@ -25,8 +25,11 @@ public static partial class SwitchOff
     public const string Wrapper = "global::System.InvalidProgramException";
     public const string Never = "!object.ReferenceEquals(null, null)";
 
-    /// <summary>Verdicts a later run may take as they are (the rest are retried).</summary>
-    static readonly HashSet<string> Settled = [CheckVerdict.Checks, CheckVerdict.RunsOnly, CheckVerdict.CantSwitchOff];
+    /// <summary>D529: whether an earlier verdict is taken as it is: a <c>checks</c> or <c>runs-only</c> (a build and two runs) while
+    /// its fingerprint holds. A <c>cant-switch-off</c> is judged again each run: it costs no build, and a newer switch may reach
+    /// the place (6a's rethrows, judged unswitchable before 6a existed, were otherwise kept for ever).</summary>
+    internal static bool Reusable(CheckVerdict old, string fingerprint) =>
+        old.Verdict is CheckVerdict.Checks or CheckVerdict.RunsOnly && old.Fingerprint == fingerprint;
 
     /// <summary>
     /// The file's text with the exit switched off, or why it can't be. D498: a <c>throw</c> exit's value is wrapped in another
@@ -366,7 +369,7 @@ public static partial class SwitchOff
             var fresh = new List<string>();
             foreach (var cls in t.Classes.Order(StringComparer.Ordinal))
             {
-                if (reuse.TryGetValue((t.ExitFile, t.ExitLine, cls), out var old) && Settled.Contains(old.Verdict) && old.Fingerprint == Fingerprint(Hash(root, t.ExitFile), cls)) { verdicts.Add(old); continue; }
+                if (reuse.TryGetValue((t.ExitFile, t.ExitLine, cls), out var old) && Reusable(old, Fingerprint(Hash(root, t.ExitFile), cls))) { verdicts.Add(old); continue; }
                 if (failing.Contains(cls)) { verdicts.Add(Verdict(t, cls, CheckVerdict.FailsToday, "a test in the class failed in the coverage run")); continue; }
                 if (!runner.ContainsKey(cls)) { verdicts.Add(Verdict(t, cls, CheckVerdict.NotRun, "the class isn't in the graph's test cases")); continue; }
                 fresh.Add(cls);

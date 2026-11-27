@@ -81,7 +81,7 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
   `doesnt-compile` (the switched code doesn't build), `fails-today` (a test in the class fails before any edit, from the
   coverage run), `not-run`; each with `assertNamesError` (a test file's assert line names the exit's error type, D489 (1)),
   the exit file's hash and a fingerprint of the exit's file, the class's files and every file its coverage run went
-  through; only `checks`, `runs-only` and `cant-switch-off` are reused, until the fingerprint changes. A scoped run (`--only`,
+  through; only `checks` and `runs-only` are reused, until the fingerprint changes; a `cant-switch-off` is judged again each run (no build, D529). A scoped run (`--only`,
   `--max`) keeps the verdicts it didn't revisit, for places a class still runs. Crashes and timeouts are `not-run`. A reader's
   verdict (`read-checks`, `read-doesnt`, `tests read` below) stays until `tests check` reaches `checks` or `runs-only` there,
   which replaces it (D18, D528 (3)); a place code never looks at (a handler) keeps it.
@@ -218,7 +218,8 @@ Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --ma
 
 - **Which paths:** in areas ranked critical or important, plus those named, each 🟡 path code can't switch off: an exit or a main
   path's change step whose verdict is `cant-switch-off` or `doesnt-compile` (catch exits among them, D526; a change whose result is
-  used), and the main path of a flow that changes nothing. A 🟡 exit with no verdict isn't sent: the run counts it (`unchecked`)
+  used), and the main path of a flow that changes nothing (not shared code's: it is no behaviour and has no handler, D530; its
+  exits still go). A 🟡 exit with no verdict isn't sent: the run counts it (`unchecked`)
   and says to run `tests check` first. A place many flows share goes once, with the first area that has it.
 - **Pairs, at most 5 a path:** for an exit or change, the classes left to the reader there that coverage saw run its line; for a
   read-only main path, the classes that ran its server handler's own `return` lines or last line (the handler: the flow's start

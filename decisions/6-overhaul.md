@@ -2587,3 +2587,13 @@ fix attempt spent, 6a accepted. Stated with it: 45 of 78 places can't be skipped
    reading (flows build lists only such places); (g) no paid retry for stray answers alone, and the counts say what was stored;
    (h) a handler whose first line is also an exit leaves the place to the exit. Not changed (cost only): `tests check` re-switches
    places that hold a read verdict on each run.
+
+## D529 · `tests check` judges `cant-switch-off` again each run (fixes 6a: its rethrows were never reached)
+
+**Date:** 2026-11-27. **Who:** my call, found preparing bar 6b's area pick (free). **Why:** `tests check` reused an earlier
+`cant-switch-off` while its fingerprint held. Sonarr's 18 bare rethrows (`throw;` in `catch (Exception ex)`, DownloadService.cs:110
+among them) were judged unswitchable by layer 2, before 6a could wrap them, so `tests check --kind rethrow` kept the old verdict and
+never switched them (6 seconds, no build). Bar 6a ran `--kind change` only, so it didn't show. **What:** only `checks` and
+`runs-only` (a build and two runs each) are reused while the fingerprint holds; a `cant-switch-off` costs no build, so it is judged
+again each run, and a newer switch reaches it. **Cost:** none (text only); a full run reads each such file again.
+

@@ -132,9 +132,16 @@ public sealed class TestReadTests : IDisposable
             new JsonArray(new JsonObject { ["kind"] = "return", ["what"] = "returns", ["at"] = $"{Other}:3", ["code"] = "catch (IOException) { return; }", ["conditions"] = new JsonArray() }),
             new JsonArray(new JsonObject { ["name"] = "main path", ["conditions"] = new JsonArray(), ["testedBy"] = Tested() },
                 new JsonObject { ["name"] = "y", ["exit"] = 1, ["conditions"] = new JsonArray(), ["testedBy"] = Tested(OtherFixture) }));
+        // Shared code the Other job goes through, read-only, run by a class: its main path is no behaviour, never sent (D530).
+        FlowFile("other", "shared-other-run", "Other.Run", "shared",
+            new JsonObject { ["point"] = "App|M:App.Other.Run", ["at"] = $"{Other}:2" }, new JsonArray(),
+            new JsonArray(new JsonObject { ["kind"] = "return", ["what"] = "returns", ["at"] = $"{Other}:3", ["code"] = "catch (IOException) { return; }", ["conditions"] = new JsonArray() }),
+            new JsonArray(new JsonObject { ["name"] = "main path", ["conditions"] = new JsonArray(), ["testedBy"] = Tested(OtherFixture) },
+                new JsonObject { ["name"] = "y", ["exit"] = 1, ["conditions"] = new JsonArray(), ["testedBy"] = Tested(OtherFixture) }));
         Write("specs/flows/index.json", new JsonObject
         {
             ["flows"] = new JsonArray(
+                new JsonObject { ["id"] = "shared-other-run", ["file"] = "specs/areas/other/shared-other-run.json" },
                 new JsonObject { ["id"] = "click-add-series", ["file"] = "specs/areas/series/click-add-series.json" },
                 new JsonObject { ["id"] = "endpoint-get-series", ["file"] = "specs/areas/series/endpoint-get-series.json" },
                 new JsonObject { ["id"] = "job-other", ["file"] = "specs/areas/other/job-other.json" }),
@@ -205,7 +212,7 @@ public sealed class TestReadTests : IDisposable
         // No cost choice: counted per area (how bar 6b picks its areas, D523 (5)), nothing prepared.
         var (counted, none) = TestRead.Run(repo.Repo, g, mapId, [1, 2], null);
         Assert.Null(none);
-        Assert.Equal(4, (int)counted["paths"]!);
+        Assert.Equal(4, (int)counted["paths"]!);   // not the shared code's main path (D530)
         Assert.Equal(1 + 1 + 5 + 1, (int)counted["pairs"]!);
         Assert.Equal(2, (int)counted["cut"]!);
         var byArea = counted["byArea"]!.AsArray();
@@ -393,5 +400,16 @@ public sealed class TestReadTests : IDisposable
         Assert.Equal(CheckVerdict.ReadChecks, result.Items.Single(v => v.File == "a.cs").Verdict);   // still can't switch: the reader's stays
         Assert.Equal(CheckVerdict.Checks, result.Items.Single(v => v.File == "b.cs").Verdict);        // code can now: code wins
         Assert.Equal(handler, result.Items.Single(v => v.File == "c.cs"));                           // a place code never looks at
+    }
+
+    [Fact]
+    public void Tests_check_takes_an_earlier_checks_or_runs_only_as_it_is_but_judges_cant_switch_off_again()
+    {
+        // D529: Sonarr's bare rethrows were `cant-switch-off` before 6a could wrap them; reused, 6a never reached them.
+        Assert.True(SwitchOff.Reusable(new CheckVerdict("a.cs", 1, "T", CheckVerdict.Checks, null, false, "h", "f"), "f"));
+        Assert.True(SwitchOff.Reusable(new CheckVerdict("a.cs", 1, "T", CheckVerdict.RunsOnly, null, false, "h", "f"), "f"));
+        Assert.False(SwitchOff.Reusable(new CheckVerdict("a.cs", 1, "T", CheckVerdict.Checks, null, false, "h", "f"), "g"));
+        Assert.False(SwitchOff.Reusable(new CheckVerdict("a.cs", 1, "T", CheckVerdict.CantSwitchOff, "a bare rethrow", false, "h", "f"), "f"));
+        Assert.False(SwitchOff.Reusable(new CheckVerdict("a.cs", 1, "T", CheckVerdict.ReadChecks, null, false, "h", "f"), "f"));
     }
 }

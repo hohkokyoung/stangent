@@ -204,6 +204,8 @@ public static partial class TestRead
                     Add(ExitPath, at.File, at.Line, f, p.What ?? p.Name, p.Code ?? "", why, list, [at.Line]);
                     continue;
                 }
+                // D530: shared code's main path is no behaviour and has no server handler of its own (D506 (5)); its exits still go.
+                if (f.IsShared) continue;
                 var steps = (Json()["steps"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
                 var changes = steps.Select(s => (Kind: (string?)s["kind"] ?? "", What: (string?)s["what"] ?? "", At: TestCases.SplitAt((string?)s["at"]), Code: (string?)s["code"] ?? ""))
                     .Where(s => s.At is { } a && a.File.EndsWith(".cs", StringComparison.Ordinal) && a.Line > 0 && TestedBy.IsChange(s.Kind, s.What))
