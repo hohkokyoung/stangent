@@ -81,3 +81,14 @@ Frozen 2026-11-27, before any run. Free, no AI. On Sonarr (`~/stangent-bench/son
 verifying a different event through the same `PublishEvent`; with the change line's created type (`new X(`) also required in
 the `Verify` line, 0 of 20. Counted met by the owner as the key's error (as D503 read bar 2). Results
 `benchmark/results/2026-11-27-tests-6a/`.
+
+## Bar 6b: the reader's areas (layer 6b, D523 (5), D530)
+
+Picked by code before the paid run, frozen in `bar6b-areas.json` (SHA-256 `92eacc999f6de0908722db0be0422919368cb011baa6f6f907514f430514a942`):
+in each clone, after 6a's `tests check --kind change` and `--kind rethrow`, `stangent flows build`, `stangent tests map`, then
+`stangent tests read --map <id> --area 1 … --area N` (every area, no `--max-cost`: nothing paid) counts the pairs per area; the two
+product areas (not `Shared` or `Unplaced`) with most pairs are the bar's. Sonarr 1 and 6, Kavita 2 and 22; 44 pairs. The paid run is
+`plugin/scripts/tests-read-run.sh --max-cost <usd> --map <id> --area <a> --area <b>` in each clone (asked first); its kept answers are
+then judged by a fresh read-only agent (≥ 95% of `read-checks` right, ≥ 80% of `read-doesnt`). Counts and the clones' `checked.json`
+in `benchmark/results/2026-11-27-tests-6b/pick/`.
+

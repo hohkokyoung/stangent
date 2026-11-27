@@ -1,0 +1,62 @@
+{
+  "bar": "6b (D523 (5))",
+  "stangent": "71c07c8",
+  "rule": "the two product areas per app (not Shared or Unplaced) with the most pairs `stangent tests read` sends, counted without --max-cost over every area after 6a's tests check (change and rethrow) in the clone; ties by area number",
+  "apps": [
+    {
+      "app": "sonarr",
+      "clone": "~/stangent-bench/sonarr-testmap",
+      "cloneCommit": "565c19204c",
+      "map": "1069166a",
+      "areas": [
+        {
+          "n": 1,
+          "name": "Series",
+          "paths": 8,
+          "pairs": 17,
+          "byKind": {
+            "change": 5,
+            "exit": 3
+          }
+        },
+        {
+          "n": 6,
+          "name": "Series › Background",
+          "paths": 6,
+          "pairs": 12,
+          "byKind": {
+            "change": 5,
+            "main": 1
+          }
+        }
+      ]
+    },
+    {
+      "app": "kavita",
+      "clone": "~/stangent-bench/kavita-testmap",
+      "cloneCommit": "9989939",
+      "map": "9eb6022b",
+      "areas": [
+        {
+          "n": 2,
+          "name": "Customize",
+          "paths": 7,
+          "pairs": 8,
+          "byKind": {
+            "change": 6,
+            "exit": 1
+          }
+        },
+        {
+          "n": 22,
+          "name": "series-detail",
+          "paths": 6,
+          "pairs": 7,
+          "byKind": {
+            "change": 6
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2597,3 +2597,18 @@ never switched them (6 seconds, no build). Bar 6a ran `--kind change` only, so i
 `runs-only` (a build and two runs each) are reused while the fingerprint holds; a `cant-switch-off` costs no build, so it is judged
 again each run, and a newer switch reaches it. **Cost:** none (text only); a full run reads each such file again.
 
+## D530 · Bar 6b's areas, picked by code before the paid run; shared code's main path isn't read
+
+**Date:** 2026-11-27. **Who:** my calls, free, before any paid run (D523 (5): the list and its hash committed first). **6a's gaps
+first:** Sonarr's rethrows (`tests check --kind rethrow`, after D529): 16 places, 8 `checks`, 4 `runs-only`, 6 `cant-switch-off` (a
+catch naming no variable); Kavita had never run 6a: `--kind change` gave 114 places, 39 `checks`, 106 `runs-only`, 25
+`cant-switch-off`, 10 `fails-today`; its one rethrow stays `cant-switch-off`. Sonarr's exits already had their full layer-2 run (89
+places). **Shared code's main path isn't sent (amends D528 (1)):** the first count put Sonarr's `Shared` pseudo-area on top, 131 of
+203 pairs, almost all main paths of shared-code flows: no behaviour (D506 (5)) and no server handler of its own; their exits still
+go. **The pick** (`benchmark/tests-map/bar6b-areas.json`, SHA-256 `92eacc999f6de0908722db0be0422919368cb011baa6f6f907514f430514a942`,
+stangent `71c07c8`): the two product areas per app (not `Shared` or `Unplaced`) with most pairs `tests read` sends, counted over every
+area without `--max-cost`: Sonarr 1 Series (8 paths, 17 pairs) and 6 Series › Background (6, 12); Kavita 2 Customize (7, 8) and 22
+series-detail (6, 7). 44 pairs in all, so the bar's samples are every kept answer (under D523 (5)'s 50 and 20). Counts and the
+clones' `checked.json` in `benchmark/results/2026-11-27-tests-6b/pick/`. **Cost:** the paid run is smaller than D523's estimate:
+four reader calls on 7–17 pairs each, about $1–2, plus the judge about $0.5–1; asked separately.
+
