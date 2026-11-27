@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:tests-words-output:v1",
+  "title": "What stangent-case-writer returns (D507, D508)",
+  "description": "For each flow the input names (T1, T2, …): one plain line per item it lists (B what the behaviour does, H1… each case the app handles, G1… each guard), and at most one edge case per open kind (E1–E6), each citing one of that kind's facts. Code checks every line names one listed item, every item has a line, each is one sentence with no code name its item doesn't have, and every case is an open kind citing its own fact.",
+  "type": "object",
+  "required": ["flows"],
+  "additionalProperties": false,
+  "properties": {
+    "flows": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["flow", "lines", "cases"],
+        "additionalProperties": false,
+        "properties": {
+          "flow": { "description": "The flow's id as the input names it: T1, T2, …", "type": "string", "pattern": "^T[0-9]+$" },
+          "lines": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "required": ["item", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "item": { "description": "The item's id as the input lists it: B, A, H1…, G1…", "type": "string", "pattern": "^(B|A|H[0-9]+|G[0-9]+)$" },
+                "text": { "description": "One plain sentence in the business's words, at most 200 characters, no code names.", "type": "string", "minLength": 1, "maxLength": 400 }
+              }
+            }
+          },
+          "cases": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["kind", "fact", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": { "description": "The open kind: E1 … E6.", "type": "string", "pattern": "^E[1-6]$" },
+                "fact": { "description": "The fact it rests on, as the input lists it under that kind: E6.1, …", "type": "string", "pattern": "^E[1-6]\\.[0-9]+$" },
+                "text": { "description": "What could go wrong, as a PM would say it (\"Clicking Add to cart twice quickly may add the item twice\"), one sentence, at most 200 characters, no code names.", "type": "string", "minLength": 1, "maxLength": 400 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

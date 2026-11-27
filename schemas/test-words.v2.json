@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:test-words:v2",
+  "title": "specs/tests/words.json: the behaviours and their edge cases in plain words (D507, D508, D512, D513)",
+  "description": "Per flow id, the plain words stangent-case-writer gave its picks (B, A, H1…, G1…), its checked answer per open edge-case kind (case, handled or none, with the lines it looked at, each checked by code), and the hash of the picks and kinds they were checked against: used only while the flow hashes the same. A pick in `failed` keeps the code's own label; `dropped` counts answers refused twice or never given. AI output, kept (D18).",
+  "type": "object",
+  "required": ["contract", "version", "flows"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "test-words" },
+    "version": { "const": 2 },
+    "flows": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["itemsHash", "lines", "failed", "answers", "dropped"],
+        "additionalProperties": false,
+        "properties": {
+          "itemsHash": { "type": "string" },
+          "lines": { "type": "object", "additionalProperties": { "type": "string" } },
+          "failed": { "type": "array", "items": { "type": "string" } },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "answer", "text", "looked"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "answer": { "enum": ["case", "handled", "none"] },
+                "text": { "type": "string" },
+                "why": { "type": "string" },
+                "looked": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["at", "quote"],
+                    "additionalProperties": false,
+                    "properties": { "at": { "type": "string" }, "quote": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "dropped": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

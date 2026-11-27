@@ -1,0 +1,30 @@
+---
+description: Record a PM's calls on the test pages (critical, important, not needed) and answers on edge cases (gap, fine), from plain words, by number (D487, D506, D508).
+allowed-tools: Bash(stangent tests answer:*), Bash(stangent tests map:*), Bash(git diff:*), Read
+---
+
+The PM reads the test pages: `specs/tests/index.md`, then an area's page beside it. Each area has a number on the index
+(`3`), each flow a number on its area's page (`3.7`). The PM ranks in plain words and never edits `specs/tests/answers.yaml`;
+you turn their words into `stangent tests answer` calls, and the command checks each one.
+
+1. Read the map id from the top of the index or any page ("numbered for map `…`") and pass it as `--map <id>` on every
+   `tests answer` call, so an answer by an old number is refused. If the PM hasn't given answers yet, say: "Tell me the
+   numbers and your calls, for example: 3 critical, 5 not needed, 3.7 important. An area's call covers its flows unless you
+   give a flow its own."
+2. For each answer run one command: `stangent tests answer <n> critical|important|not-needed --map <id>`; to take a call
+   back, `stangent tests answer <n> clear --map <id>`. "Not important", "skip", "don't care" mean not-needed only when the PM
+   says so plainly; when words could mean two calls, or a number isn't clear, ask before running anything. Never rank
+   anything the PM didn't name.
+   **Edge cases** are numbered on an area's page like `3.7 E6` (behaviour 3.7, kind E6). "3.7 E6 gap: should be once" means a
+   real problem: `stangent tests answer "3.7 E6" gap --note "should be once" --map <id>` (the note is what should happen, in the
+   PM's words; leave it out if they gave none). "3.7 E6 fine" or "not a problem": `stangent tests answer "3.7 E6" fine --map <id>`.
+   A kind for the whole area, "3 E6 fine": `stangent tests answer "3 E6" fine --map <id>` (a behaviour's own answer still wins).
+   `clear` takes one back. Answer only cases the page shows; the command refuses others.
+3. After each command, read back `result.summary` in plain words: it names the area or flow, so the PM can tell you if it
+   was the wrong one (then `clear` it, or give the right call). If `ok` is false, say what `error.message` says in plain
+   words and ask what they meant.
+4. When the PM is done, run `stangent tests map` once: it rewrites the pages with their calls. Say how many areas are still
+   not ranked (`result.ranked` of `result.areas`). Remind them: a 🔒 path not checked by a test stays at the top of its area
+   page whatever the call, so "not needed" never hides a security gap.
+5. Offer to commit `specs/tests/answers.yaml` with the pages under `specs/tests/`. The calls count only once committed, and
+   git records the commit's author as who ranked, so commit only when the PM says so.

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:test-words:v1",
+  "title": "specs/tests/words.json: the behaviours and their edge cases in plain words (D507, D508)",
+  "description": "Per flow id, the plain words stangent-case-writer gave its picks (B what it does, H1… each handled case, G1… each guard), the edge cases it proposed for the kinds code left open (E1–E6), checked by code, and the hash of the picks and kinds they were checked against: used only while the flow hashes the same. A pick in `failed` keeps the code's own label; `dropped` counts proposals refused twice. AI output, kept (D18).",
+  "type": "object",
+  "required": ["contract", "version", "flows"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "test-words" },
+    "version": { "const": 1 },
+    "flows": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["itemsHash", "lines", "failed", "cases", "dropped"],
+        "additionalProperties": false,
+        "properties": {
+          "itemsHash": { "type": "string" },
+          "lines": { "type": "object", "additionalProperties": { "type": "string" } },
+          "failed": { "type": "array", "items": { "type": "string" } },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "fact", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "fact": { "type": "string", "pattern": "^E[1-6]\\.[0-9]+$" },
+                "text": { "type": "string" }
+              }
+            }
+          },
+          "dropped": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

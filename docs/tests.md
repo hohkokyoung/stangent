@@ -75,3 +75,83 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
   `--max`) keeps the verdicts it didn't revisit, for places a class still runs. Crashes and timeouts are `not-run`.
 - **Read by:** `flows build`: each scenario's `testedBy.checks`, only from verdicts made on the exit's file as it is now;
   the Markdown adds ", N check it".
+
+## `stangent tests map` and `tests answer`: the PM's test pages (D487, D488, D491, D506)
+
+Free, no AI, no graph: reads the committed flow files (with `testedBy`, so run `flows build` after `tests coverage` and
+`tests check`), `specs/areas.yaml`, `specs/tests/checked.json`, each `specs/fsd/<doc>/truth-map.json` and
+`specs/tests/answers.yaml`, and writes `specs/tests/index.md` plus `specs/tests/<area>.md` (the area's folder slug). Generated,
+committed, never read back; pages of areas gone are removed.
+
+- **Per path** (a flow's main path and each exit): ✅ **checks** (a class's switch-off verdict is `checks`), 🟡 **runs** (a class
+  runs it, none checks it), ❌ none, ⚪ not measured with why. A main path is 🟡 at best (nothing to switch off; layer 6). An
+  assert naming the exit's error is a note beside 🟡, never ✅ by itself (D502 (4), D506 (2)).
+- **Kinds, suggested by code:** 🔒 an exit refusing access (401/403, `Unauthorized`, `Forbid`, `Challenge`, a role, privacy or
+  `…Access(` filter, an error type naming access or permission, a redirect to sign in); 💼 a flow that saves, deletes, writes a
+  file, queues, pushes or calls outside; 🖥 the rest.
+- **Role rules from the graph (D518):** when a graph is built, each endpoint the flow starts at or runs (`runs …` steps) whose
+  `[Authorize]` names roles, or a policy whose name speaks of roles, admins or permissions, adds a 🔒 path: "only users meeting
+  policy RequireAdminRole may run ChapterController.UpdateChapterMetadata", at the endpoint's line. ASP.NET refuses before the
+  app's code runs, so the flow file has no exit for it and coverage can't show a test for it: always ⚪ not measured. Listed
+  under "Who may do it" on both pages; not one of the writer's items, so it changes no picks or kept words. A sign-in-only
+  policy (Sonarr's `UI`) adds nothing. Kavita: 123 such paths across 9 areas; Sonarr none.
+- **Shared checks:** an exit place in 10 or more flows is listed once on the index ("Checks many flows share"); each flow says
+  "+ N shared checks". Exits of one flow with the same outcome are one line ("throws SkyHookException (3 ways: …)"); every exit
+  is in the flow's "For developers" list. Shared code (`kind: shared`) shows only when it has exits, below the area's flows.
+- **The page:** the area's call and counts; "Who may do it, not checked by a test" on top (🔒 paths not ✅, shared ones named);
+  then each flow numbered `<area>.<n>` with who starts it, its call, the spec sentence and ruling where a truth map links it,
+  its paths and up to three classes.
+- **Counts** take a shared check once. A grouped line shows its weakest way's mark.
+- **Answers:** `stangent tests answer <n> critical|important|not-needed|clear --map <id>` (`--map` required) (an area `3`, a flow `3.7`) writes
+  `answers.yaml` (`areas:` by name, `flows:` by id), refusing an old map id, an unknown number or call. `tests map` refuses an
+  `answers.yaml` naming an area or flow that's gone (`answers_stale`, each listed). Who and when from `git blame` once committed.
+  `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist.
+- **Two pages per area (D507, D508):** `specs/tests/<area>.md` is the PM's (next section); `specs/tests/dev/<area>.md` is the page
+  described above, for developers, plus each flow's six edge-case kinds with the facts and lines behind them.
+
+## `stangent tests words` and `words-check`: business words and edge cases (D507, D508, D512, D513)
+
+Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tests-words-run.sh --max-cost <usd> --map <id> [--area <n>]…`.
+
+- **Which behaviours:** start flows (not shared code) in areas ranked critical or important, plus areas named with `--area`.
+- **Code picks per behaviour** (`TestCases`): **B** its start, the start's own branches with their conditions, and what it changes (with conditions, unless made in several branches); **A** who may start it; **H1…** its own exits
+  grouped by outcome, 🔒 first, at most 8 (the rest counted on the developer page); **G1…** guards that handle a kind without an
+  exit, one per kind of guard (a check before saving, input rules, an exists check, a filter skipping what's there, a button
+  turned off while it works, a role or privacy rule).
+- **Six kinds, fixed numbers:** E1 the same thing added twice, E2 empty or too much input, E3 another user's data, E4 a role that
+  shouldn't get in, E5 something that no longer exists, E6 the same action twice, fast. Each is `impossible`, `handled` (by an H
+  or G, never proposed) or `open` with its facts:
+
+  | Kind | Possible when | Handled by |
+  |---|---|---|
+  | E1 | it saves | every save guarded: a check rule naming unique, duplicate or already (all saves), or its own thing's `…Exists`; an exit naming those or 409; a filter (`Except`, `Distinct`, `Any(`, `Exists(`, `ContainsKey(`, `Contains(` in an `if` or `Where`, "already") between the handler's start and the save; saved only when none exists (its own `if` that the thing is null or empty) |
+  | E2 | an input is text (title, name, path, url, …), a list (`…Ids`) or a search term, or a signed-in user sends the request (D512: its query isn't always in `inputs`) | an input rule (`NotEmpty`, `Matches`, `IsValid…`, …) on such an input; an exit throwing a validation or argument error, or answering 400 on that input |
+  | E3 | an input or its address takes an id (`{id}`, not `{base}`), or a signed-in user sends the request, and a table it reads or saves holds per-user data (user, account, member, owner, profile, tenant) | a 🔒 exit deciding access (an access call, a user id compared, an access filter); a 🔒 privacy or access check on its way, shared or not; a privacy or access filter on who may start it |
+  | E4 | a signed-in user starts it and the app has a role rule (with the graph: an access rule naming roles or a role-like policy) | a named role or policy (`Roles =`, `Policy = "…"`, `IsInRole`, admin), not the app's fallback policy |
+  | E5 | an input or its address takes an id, or a signed-in user sends the request | an exit answering NotFound or throwing a not-found error; a check naming `…Exists` on something else |
+  | E6 | it saves or queues, and its button stays clickable (no disabled, spinning or loading binding on the start element) or E1 is open | both closed |
+- **The graph (D512 (6), D514):** when one is built, the gates also read it: each handler's own parameters as inputs (query
+  parameters the flow file misses), a dedupe inside what a save or queue calls (an equal lookup, an upsert, a filter) as a guard
+  for E1 and E6, and E4 impossible when no access rule names a role or a role-like policy. Without one, `tests map` and `tests
+  words` say so (`graph`).
+- **The writer** (`stangent-case-writer`, D512): reads the repo with Read, Grep and Glob (its `.stangent/` and `.git/` refused, the
+  read-only hook, 40 turns, the run's cap). One line per item, and one answer per open kind: `case` (what could go wrong, `why`
+  it is unhandled, the lines it looked at), `handled` (what the app prevents; the first line is the one that does) or `none`
+  (a plain reason). Every answer cites 1–6 `looked` lines, each `path:line` with a quote.
+- **Code checks (D513):** D416's line check on each text (quotes count as context); an answer only for an open kind, one per
+  kind, every open kind answered; every cited line inside the repo, existing, holding its quote (10+ characters, whitespace
+  squashed) on it or within two lines; a `case` or `handled` cites at least one line on the flow's way (files the flow file
+  cites, files its linked flows cite, and files of graph nodes within 3 calls of its points); a `case` citing a line that is a
+  known guard for its own kind is refused (E1 a filter or duplicate check, an upsert or unique index; E2 an input rule or
+  null-or-empty check; E3 an access or privacy check; E4 a role, policy or `Forbid`; E5 not found; E6 a busy binding, a lock
+  or debounce, or E1's list). One retry; then a failing line keeps the code's label, marked, and a failing or missing answer
+  is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v2; a v1 file is ignored), reused while a
+  flow's picks and kinds hash the same.
+- **The PM's page:** per behaviour its line as the heading, who starts it, its call and spec sentence; **What the app does**: the
+  usual way and each handled case marked ✅ tested / 🟡 partly tested / ❌ not tested / ⚪ not measured, guards "handled in
+  code, not measured"; **What could go wrong**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
+  kinds already handled and by what (a writer's `handled` marked "found by the writer, line checked by code"), then the kinds
+  judged no real risk. The developer page lists every answer with its lines and reasons. Unworded behaviours show the code's labels, marked, and the command that words them.
+- **Edge-case answers:** `stangent tests answer "3.7 E6" gap|fine|clear [--note "should be once"] --map <id>`, or `"3 E6"` for
+  the kind across the area (a flow's own answer wins); `answers.yaml` gains `cases:` (`'flow:<id> E6': gap 'note'`,
+  `'area:<name> E6': fine`). Refused where the page shows no such proposal.

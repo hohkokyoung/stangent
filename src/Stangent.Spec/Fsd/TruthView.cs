@@ -222,6 +222,9 @@ public static partial class TruthView
             sb.Append($"| [{LinkText((string)d.Map["title"]!)}](#doc-{Slug(d.Doc)}) (`{d.Doc}`) | app `{Short((string?)review["commit"])}`, spec `{Short((string?)review["fsdVersion"])}` | {t.Open} | {t.Answered} | {t.Listed} |\n");
         }
         sb.Append('\n');
+        // D488, D506 (7): the test pages, by code area, linked from here; their counts are on their own index.
+        if (File.Exists(Path.Combine(root, Stangent.Spec.Tests.TestPages.Folder, Stangent.Spec.Tests.TestPages.IndexName)))
+            sb.Append("**Tests:** which tests check each part of the app, by code area, and your calls on what matters: [the test pages](../tests/index.md) (`/stangent:tests` to rank).\n\n");
 
         // Actors across the app: the worded actor of every linked flow, with the areas it appears in.
         var actors = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);

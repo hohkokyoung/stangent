@@ -33,7 +33,7 @@ public static class StateKinds
     public const string TraceDecision = "trace-decision", FindingSeverity = "finding-severity",
         Proof = "proof", ProofConfirmation = "proof-confirmation", DraftPosted = "draft-posted",
         PageRun = "page-run", PageCorrection = "page-correction", TicketStep = "ticket-step",
-        FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run",
+        FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", TestsWordsRun = "tests-words-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run",
         FixRun = "fix-run", AcceptanceTests = "acceptance-tests", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
 
     // Committed state gets committed history; run state in .stangent/ gets history beside it, ignored the same way.
@@ -127,6 +127,11 @@ public static class StateKinds
         // D416: one `fsd view` AI run wording a document's linked flows for the PM's view; one retry at most; a new `fsd view`
         // prepares it again from nothing.
         new(FsdViewRun, ".stangent/fsd/state-history.jsonl", ["prepared"],
+            [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
+
+        // D508: one `tests words` AI run wording behaviours and proposing edge cases for the PM's test pages; one retry at most; a
+        // new `tests words` prepares it again from nothing.
+        new(TestsWordsRun, ".stangent/tests/state-history.jsonl", ["prepared"],
             [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
 
         // D439: one `skills learn` AI run writing skills learned from the code; one retry at most; a new `skills learn` prepares

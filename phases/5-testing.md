@@ -8,7 +8,7 @@ provides: { test-map: 1, test-pick: 1 }
 
 # Phase 5: the app as a whole, and the tests each change needs
 
-**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 next.
+**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry on two areas next, then layer 4.
 
 Phase 4 tests what a ticket asks. Nothing yet shows what the whole app does and which of it no test checks, and
 `spec.md` item 4's "an easy way to quickly denote priority or just invalid" was never built. Phase 5 adds:
@@ -83,13 +83,21 @@ level 2 tests reaching their callers (`graph impact`), level 3 the full suite wh
 a migration or schema file, startup or configuration, a package version), naming the rule; a 🟡/❓ line on the change
 raises the level. Output: contract `test-pick` v1. Bar 4 replays past commits whose full run broke a test.
 
-### Layers 5–7
+### Layer 5: edge cases and business words (moved before layer 4, D507)
 
-Planned in detail when layer 4 has passed: their shapes are D491 (edge cases), D489 (2) (the AI step) and D490, D492
-(gap-filling). Each paid run is stated with its cost before it starts.
+Built as D508 (`stangent tests words`, `docs/tests.md`): per behaviour code picks what it does, who, its handled cases and guards,
+and gates six edge-case kinds (E1–E6) open, handled or impossible on code facts; one paid writer words them and proposes at most
+one case per open kind, checked by code. The PM's page per area leads with the behaviours; a developer page sits beside it. Bar 6's
+retry reads Kavita's Want to Read and Sonarr's Series › Add New.
+
+### Layers 6–7
+
+Planned in detail when layer 4 has passed: their shapes are D489 (2) (the AI step) and D490, D492 (gap-filling). Each paid run
+is stated with its cost before it starts.
 
 ## Contracts
 
 - `flows` v7 (layer 1): `testedBy` on each scenario.
 - `test-map` v1 (layers 2–3): `specs/tests/checked.json` and `answers.yaml`.
+- `test-words` v1 (layer 5, D508): `specs/tests/words.json`; `answers.yaml` gains `cases:` (additive).
 - `test-pick` v1 (layer 4): the pick's JSON, read by Phases 6 and 7.

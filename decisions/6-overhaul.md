@@ -2018,3 +2018,327 @@ measured on Sonarr only. **Left:** the core suite's one failing test (`StateChan
 lifecycle table on the module would refuse nothing; renaming the key would dodge the scan and change `test-map` v1. **What:**
 one entry in the test's exceptions, with that reason, as `BugProof.cs`'s `verdict`; the count pins one write, so another
 still fails the test. The test's check is unchanged.
+
+
+## D506 · Layer 3's details: the PM pages read the committed flow files, free; ✅ only from the switch-off check; shared checks shown once
+
+**Date:** 2026-11-26. **Who:** my calls within D487, D488 and D491 (owner: "ok go"; D22's grilling of Phase 5 is D485–D494).
+1. **Free, by code, from committed files:** `stangent tests map` reads `specs/flows/index.json` and each flow file, `specs/areas.yaml`,
+   `specs/tests/checked.json` through the flow files' `testedBy`, each document's `truth-map.json` and `specs/tests/answers.yaml`;
+   it writes `specs/tests/index.md` and `specs/tests/<area>.md` (the area's folder slug). No graph, no AI. Behaviours are the
+   flow's own name and its scenarios as the flow files word them; D416's plain words are a later, paid step.
+2. **Tested, per path:** ✅ **checks** when a class's switch-off verdict for that exit is `checks` (D492); 🟡 **runs** when a
+   class runs it and none checks it; ❌ **none** when measured and no class runs it; ⚪ **not measured**, with why. A main path
+   has no condition to switch off, so it is 🟡 at best until layer 6. **Challenges D489 (1) and D492 (3):** an assert naming
+   the exit's error no longer makes ✅ by itself (D502 (4): it can't tell two exits throwing one type apart); it is shown
+   beside a 🟡 as "an assert names its error". Example: Sonarr `DownloadService.cs:77` with `DownloadServiceFixture` is 🟡
+   with that note, since its switch-off fell through to line 118's same error.
+3. **Kinds, suggested by code, per path:** 🔒 an exit that refuses access to someone: an HTTP refusal (401, 403,
+   `Unauthorized`, `Forbid`, a sign-in challenge or redirect), an access, role, privacy or policy filter, an exit whose own
+   line or innermost `if` calls what decides access (`HasAccessToSeries`, Kavita `WantToReadController.cs:78`), or an
+   access-denied error a controller throws; not a file-system permission or the app failing to sign in to an outside service
+   (a first run marked Sonarr's `LinuxPermissionsException` and download-client logins 🔒). 💼 the main path and other exits
+   of a flow that saves, deletes, writes a file, queues, pushes or calls outside; 🖥 the rest.
+4. **Shared checks once:** an exit whose place appears in 10 or more flows (Sonarr's `RestController.cs:131` "request body
+   can't be empty" sits in hundreds) is listed once on the index under "Checks many flows share", with its tested mark;
+   each flow line says "+ N shared checks". Within a flow, exits with the same outcome (`what`) are one line, "throws
+   KavitaException (11 ways)", tested "checks 1, runs 3 of 11"; every exit stays in the flow's developer details.
+5. **The page:** the area's call and counts; the security list (🔒 paths not ✅) on top; then each flow numbered `<area>.<n>`,
+   its name, who starts it, its kind, its call (the area's, or overridden), the spec sentence and ruling where a truth map
+   links the flow, its paths with marks and up to three classes. `shared` and `unplaced` are pages too, ranked like areas.
+   Shared code (`kind: shared`, D176: Sonarr 1,212 of 1,604 flows) isn't a behaviour: it shows only when it has exits (339),
+   below the area's flows under "Shared code these flows reach".
+6. **Answers by number:** areas numbered on the index (`3`), flows on their page (`3.7`); `stangent tests answer <n>
+   critical|important|not-needed|clear --map <id>` writes `answers.yaml` (`areas:` by area name, `flows:` by flow id), refusing
+   a number from an older map, an unknown name or value; who and when from `git blame` once committed, "not committed yet"
+   before. `tests map` refuses an `answers.yaml` naming an area or flow that no longer exists, listing each (D111).
+   `/stangent:tests` turns the PM's words into those calls, as `/stangent:rule` does.
+7. **The spec view's index** gains one line linking `specs/tests/index.md` when it exists, without counts (a second writer of
+   them would read generated files back); the counts are on the tests index. Edge cases (layer 5) and the AI step (layer 6)
+   add to these pages later.
+8. **Fresh check (a Sonnet agent, D158), fixed before bar 6:** counts took a shared check once per flow (Kavita 738 of 1,907
+   paths were repeats of 37 places): now once (Sonarr 2,090 paths, ✅ 167; Kavita 1,206, ✅ 9); a grouped "N ways" line was ✅
+   when any way was checked: now its weakest way's mark, with who checks the others; the 🔒 rule missed refusals outside
+   controllers, answers whose message names permission, owner checks (`AppUserId != UserId`) and `hasAccess` guards: added,
+   file-system errors still left out (Kavita now 156 own 🔒 rows unchecked); an area named "Index" would overwrite `index.md`:
+   its page is `index-area.md`; `tests answer` without `--map` could land an old number elsewhere: `--map` is required.
+
+
+## D507 · Bar 6 not met on the first read: the PM page leads with business behaviours and per-flow edge cases; a sixth kind; layer 5 moves before layer 4
+
+**Date:** 2026-11-26. **Who:** owner (on reading the pages: "is this for devs? because it reads quite complex"; "what the PM
+would like to know is more business terms … double clicking add to cart very fast will add the item twice"; on flow vs area:
+"okok"), on my recommendation. **Why:** D506's pages use code's words (flow names like
+`SceneMappingService.Handle on …SeriesAddedEvent`, outcomes like "answers NotFound") and list every exit; a PM thinks in
+behaviours and the cases the app gets wrong, which only edge cases (D485 (2), D491) show. Under D138 this is bar 6's one fix
+attempt. **What:**
+1. **The PM page leads with behaviours in business words:** one line per flow and per handled case ("Someone without access
+   to the series is refused — no test"), worded by an AI from steps code picks and checked by code (D416's way: code picks,
+   AI words, code checks), tested / partly / not tested beneath; exits, places and test classes move to a developer page
+   per area.
+2. **Edge cases per flow, shown on the area page under each flow; ranking stays per area (D487).** Areas are what the PM
+   reads and ranks (Kavita's Want to Read: its toggle 7.1, its page 7.2, its daily tidy-up 7.3); a flow is one thing done
+   start to finish, where the facts that make an edge case possible sit (the button, the save, the check before it). The
+   PM answers one case ("7.1 E2: should be once") or a whole kind for the area (D491's shortcut).
+3. **A sixth kind, the same action twice, fast** (double click, a repeated request; amends D491 (1)): allowed on a flow
+   whose trigger stays clickable while its save runs, or whose server takes a second identical request without a duplicate
+   check. Example: "Clicking Add to cart twice quickly may add the item twice."
+4. **Order:** layer 5 (edge cases) and the wording come before layer 4 (per-change pick). Bar 6's retry: Kavita's Want to
+   Read and Sonarr's Series › Add New only, a paid run asked first (estimated $1–2 for both), the owner reading them as
+   before.
+
+
+## D508 · D507's details: handled cases close a kind by code; six fixed kind numbers; one paid writer for behaviours and cases; a developer page beside each area
+
+**Date:** 2026-11-26. **Who:** my calls within D507 (owner: "go recommended and iterate on ur own, make sure to follow my
+principles", on the question below). **Why:** D507 left open how code knows a case is handled when no early exit handles it
+(Kavita's add to Want to Read skips series already on the list at `WantToReadController.cs:81`, `Except`; Sonarr's Add has a
+"series already exists" validator), what the PM answers by, and which flows a paid run covers. **What:**
+1. **Code picks per behaviour** (start flows, not shared code, D176): **B** what it does (its start, who may start it, what it
+   changes: D416's picks, capped 8), **H1…** each handled case (the flow's own exits grouped by outcome, 🔒 first, capped 8,
+   the rest counted) and **G1…** each guard code found that handles a kind without an exit (below). An AI words each in one
+   line (D60); code checks it as D416 does (`FlowWords.LineProblem`: one sentence, no code name its step lacks).
+2. **Six kinds, fixed numbers** so an answer means the same kind on every flow: **E1** the same thing added twice, **E2** empty
+   or too-large input, **E3** another user's data, **E4** a role that shouldn't get in, **E5** something that no longer exists,
+   **E6** the same action twice, fast (D507 (3)). Per flow code sets each kind **impossible** (no fact makes it possible),
+   **handled** (an exit or guard closes it, shown with its line; the owner's pick of my recommendation: code closes it, no
+   proposal) or **open** (its facts listed). Facts and guards, all by code from the flow file and the lines it cites:
+   E1 open when the flow saves; handled by a check rule naming exists, unique or duplicate, an exit naming one, or a filter
+   (`Except`, `Distinct`, `Any(`, `Contains(`, "already") between the handler's start and the save. E2 open when an input is
+   text (its name: title, name, term, path, url, email, …) or a list (`…Ids`); handled by a validation rule on an input or
+   an exit answering 400 / throwing a validation error. E3 open when an input or address takes an id; handled by a 🔒 exit
+   (D506 (3)). E4 open when a signed-in user starts it; handled when the actor's rule or an exit names a role, policy or
+   admin. E5 open when an input takes an id; handled by an exit answering NotFound or throwing a not-found error. E6 open
+   when it saves or queues and either its button stays clickable (a click or press start whose element has no disabled,
+   spinning or loading binding) or its save has no E1 guard; handled when both are closed.
+3. **The AI proposes at most one case per open kind** (D491 (1)), citing one of that kind's facts; code refuses a kind that
+   isn't open (so a case the code handles is never proposed), a fact not the kind's, two of a kind, and a line failing (1)'s
+   check. One retry, then a failing line keeps the code's label and a failing case is dropped and counted (D111). Nothing
+   is "confirmed" until the PM answers.
+4. **One paid run, one agent** (`stangent-case-writer`, no tools, D416's limits): `stangent tests words --map <id> [--area
+   <n>]… [--max-cost <usd>|none]` prepares, `tests words-check` checks, `plugin/scripts/tests-words-run.sh` drives. Which
+   flows: areas the PM ranked critical or important (D491) plus areas named with `--area`, so the bar 6 retry names its two
+   areas without ranking them; not needed areas never. Words in `specs/tests/words.json` (contract `test-words` v1,
+   committed, AI output kept, D18), reused while a flow's picks and kinds are unchanged.
+5. **Two pages per area:** `specs/tests/<area>.md` for the PM: each behaviour's line as its heading, who starts it, its call,
+   the spec sentence; under it the usual way and each handled case with **tested / partly tested / not tested / not
+   measured** (✅ 🟡 ❌ ⚪); then its edge cases: proposals numbered `7.1 E6` with the PM's answer, handled kinds named with
+   their line. Unworded flows show the code's label, marked, and how to run the words. `specs/tests/dev/<area>.md` for
+   developers: D506's page as it was, plus each flow's six kinds with the facts and lines behind them.
+6. **Answers:** `stangent tests answer 7.1 E6 gap|fine [--note "should be once"] --map <id>` for one case, `7 E6 fine` for a
+   kind across the area (a flow's own answer wins); `answers.yaml` gains `cases:` (`'<flow id> E6': gap 'note'`, `'<area
+   name> E6': fine`). `tests map` refuses one naming a flow or area gone. A `gap` shows as ❌ not handled, with the note.
+**Cost:** a guard code misreads closes a kind wrongly (shown with its line, a developer can check); the gates are word lists,
+tuned on two apps; the AI's words are trusted by the bar 6 read, not a per-run checker.
+
+
+## D509 · Bar 6's retry run: four writer calls, $0.14; the run's own reading fixed five gate faults and the behaviour's picks
+
+**Date:** 2026-11-26. **Who:** owner ("Yes, cap $1 each", on the paid run, my estimate $0.10–0.40); the fixes my calls on the
+owner's "iterate on ur own". **What:**
+1. **Run:** `tests-words-run.sh --max-cost 1` on Kavita's Want to Read (`--area 7`, 3 behaviours) and Sonarr's Series › Add New
+   (`--area 2`, 5 behaviours), Sonnet 5.5 medium pinned in the scratch clones' untracked `stangent.yaml`, one call each, no retry
+   needed; then once more each for the behaviours whose picks the fixes below changed. $0.04 + $0.04 + $0.03 + $0.03.
+2. **Found by reading the first output, fixed before any check:** (a) Kavita 7.1's heading said "takes a series off" the list:
+   the flow's name came from one branch of a toggle, so **B** now carries the start's own branches with their conditions
+   (`does: calls …removeMultiple… (only if this.wantToRead())`, `… add… (only if … is false)`), and the instructions say the
+   behaviour is every branch; reworded: "Add a series to your Want to Read list, or take it off if it's already there". (b) A
+   save made only when none exists (Sonarr's NamingConfig default, `if (config == null)` at `NamingConfigService.cs:28`) opened
+   E1 and E6: **E1 is now judged per save**, handled only when every save is guarded, and an own `if` that the thing is null or
+   empty is a guard ("saved only when none exists"). (c) External ids (ImdbId, MalIds) opened E3 in a one-library app: **E3 now
+   needs data kept per user** (a table read or saved naming users, accounts, members, owners, profiles or tenants). (d)
+   `{base}` in an address read as an id. (e) Sonarr's fallback policy ("requires a signed-in user") read as a role rule, closing
+   E4. Also: guards grouped one per kind (Sonarr's ten input rules were ten lines), and **A** (who may start it) worded too, so
+   "Started by" reads "Any signed-in user" rather than `ProfilePrivacy(queryKey = …)`.
+3. **The pages** (`benchmark/results/2026-11-26-tests-map/pages-retry-sonnet/`): Kavita 3 behaviours, 10 proposals (7.1: E2 empty list,
+   E4 no role, E6 "clicking twice quickly may add the series and then remove it"); Sonarr 5 behaviours, 5 proposals (E4 on 2.1
+   and 2.2, E1/E6 on the event handlers). Duplicates, access and not-found on 7.1, and duplicates, input, not-found and twice-fast
+   on 2.2 shown as handled with their lines.
+**Left:** Kavita 7.2 and 7.3 have only shared checks (each in 10+ flows), so their PM sections show no handled cases of their own.
+
+
+## D510 · The fresh check of the retry pages (D158) and its one fix round (D138): conditions read plainly, per way; three gates narrowed
+
+**Date:** 2026-11-26. **Who:** a separate Sonnet agent, read-only, ~118K tokens; the fixes my calls on the owner's "iterate on ur
+own". **Found:** of ~46 worded lines ~36 true; of 18 proposals ~8 valid. False lines: Kavita 7.1 "if nothing changes … the user
+sees an error" (no change answers Ok, `WantToReadController.cs:91`); Sonarr 2.1 "a search term that can't be a valid name is
+refused" (it refuses one that *is* a valid path, `SkyHookProxy.cs:111`); 2.3 runs only once after startup (`if
+(!_updatedAfterStartup)`, `SceneMappingService.cs:321`). Invalid proposals: Kavita 7.2/7.3 E2, E3, E5 from a filter request's
+unused fields (`Name`, `Id`) and a privacy check that already guards 7.2; Sonarr 2.3 E1/E6 (an upsert) and 2.4 E6 (the command
+queue drops an equal command). **Fixed (systemic, one round):** (1) a guard passed on a negation reads "only if `x` (an earlier
+guard)", not "only if `!x` is false"; (2) a handled case of several ways labels each way's conditions; (3) **B**'s changes carry
+their conditions, dropped when the change is made in several branches; (4) the instructions say read conditions literally and
+never say the user "sees" a quiet stop; (5) E3 closes on a 🔒 privacy or access check on the way, shared or not; (6) E2 needs a
+flow that saves or queues (or a search term), and a bare `Id`/`Key` counts for E3/E5 only on a flow that saves. Re-worded: four
+more calls, $0.10 (the retry's total $0.24 of the $2 cap). After it: the two false lines read true ("If the change can't be
+saved, the user is told the list update failed"; "A search term that is a valid path is refused"), Kavita's six bogus 7.2/7.3
+cases are gone, 7.2's privacy check shows as handled. **Left, raised not fixed:** 2.3's once-after-startup condition is missing
+from the flow file (flows layer); dedupe inside an upsert or the command queue is invisible to the gates (2.3 E1/E6, 2.4 E6 stay
+for the PM to call fine); 2.1 shows a spec sentence ("up to 10 series") the add code doesn't have (the truth map's link); Kavita
+7.1's handled access check is on the add branch only; 7.3's E4 conflates privacy with roles; 7.1 E6's wording is borderline
+(a second click on a toggle is a remove). No second check (D61's cap): the owner's reread is bar 6.
+
+
+## D511 · Opus for the writer and the check: better words, fewer proposals, and the check shows the gates are the weak part
+
+**Date:** 2026-11-26. **Who:** owner ("lets use opus for them", after asking which model judged the edge cases: both were Sonnet
+5.5); the run under the owner's earlier cap ($1 per area). **What:** `stangent-case-writer` pinned to Opus 5.5 (medium) in both
+scratch clones; both areas re-worded from nothing (Sonnet's words kept as `specs/tests/words-sonnet.json` there and the pages in
+`benchmark/results/2026-11-26-tests-map/pages-retry-sonnet/`), one call each, $0.18; pages in `pages-retry-opus/`. A fresh Opus
+agent judged them with D510's brief (~132K tokens). **Found:** worded lines 41 of 56 true (73%); proposals 3 of 10 valid (Kavita
+7.1 E2, E4, E6; E4 the strongest: a Read Only role exists, `PolicyConstants.cs:42`, and is barred from other personal changes but
+not this one). Invalid: Sonarr's five (E4 twice in an app with one account and no roles, `UserService.cs` `FindUser()`; 2.3 E1/E6
+an upsert by mapping id; 2.4 E6 a unique index and a command queue that drops equal commands); Kavita 7.2/7.3 E4. Also false:
+D510's narrowing made 7.2/7.3 E2/E3 and Sonarr 2.1 E2 "impossible" while the requests take a `userId` from the address and a free
+search `term` (query parameters the flow file's `inputs` don't list); 2.1's twice-fast "handled" cites the naming default. Not
+comparable number for number with D510 (Sonnet judged pre-fix pages, more leniently), but the Opus writer proposed fewer cases
+and its wording errors were subtler. **Reading:** the writer is no longer the main fault. Most invalid proposals and false
+"impossible" kinds come from the gates: code reading one flow file can't see query parameters, an app's single account, upserts,
+unique indexes or a shared queue's dedupe. **Open:** how to fix the gates (`questions.md`, asked of the owner now); no further fix
+round without the owner's yes (D138).
+
+
+## D512 · The case writer reads the code: each open kind answered with lines it read, checked by code
+
+**Date:** 2026-11-27. **Who:** owner ("Writer reads the code", over more code facts or leaving the gates); the details my calls.
+**Why:** D511: 3 of 10 proposals valid with Opus writing and judging; the gates read one flow file and miss query parameters, an
+app's single account, upserts, unique indexes and a shared queue's dedupe. **What:**
+1. **Code still gates, but only on strong facts:** impossible only where nothing could make the kind happen (E1 and E6 when the
+   flow saves and queues nothing); handled only by an exit or guard code can quote (D508's list). D510's narrowing of E2, E3 and
+   E5 from the flow file's `inputs` is undone: those kinds stay open for the writer to judge, since it can read the request.
+2. **The writer reads** (`stangent-case-writer`, Opus 5.5 pinned, read-only tools: Read, Grep, Glob, inside the repo only, under
+   the existing read-only hook; more turns): for each open kind it answers one of three, each with the lines it read:
+   `case` (a risk: one sentence, plus `looked`, the `file:line`s it checked, and `why` it is unhandled), `handled` (a quoted line
+   that prevents it), or `none` (not a real risk here: one plain reason, e.g. "the app has one account and no roles").
+3. **Code checks (D18):** every cited `file:line` exists; a quote matches that line (whitespace aside, within two lines); a
+   cited line lies on the flow's way: its file is among the flow file's steps, exits, checks or links, or the graph reaches it
+   from the flow's points; a `case` is refused when one of its own `looked` lines is a known guard for its kind. One retry; then
+   a failing answer is dropped and counted (D111). A checked `handled` closes the kind on both pages, marked "found by the writer,
+   line checked by code"; a `none` shows on the developer page with its reason.
+4. **Cost and limits:** `--max-cost` as before; my estimate $0.30–1 per area on Opus; reused while a flow's picks hash the same.
+5. **Bar (frozen now, my call):** on the two retry areas, a fresh Opus agent with D510's brief finds at least 80% of proposals
+   valid and at least 90% of worded lines true; then the owner's reread is bar 6. One fix attempt if missed (D138).
+6. **The gates read the code graph too (owner, 2026-11-27: "ok fine go", on my recommendation after "i thought it should read
+   code graph?"):** D506 read only the committed flow files (one behaviour's slice of the graph); the gates now also read the
+   graph, free: the server method's full signature for inputs (Kavita's `GetWantToReadV2(…, int? userId)`, a query parameter
+   the flow file's `inputs` miss), what a save or queue step calls (Sonarr's `CommandQueueManager.Push` dropping an equal
+   command), and whether the app has any role or policy rule at all (Sonarr has none, so E4 is impossible there). The writer
+   starts from the same graph slice and still reads the source and cites lines (2, 3). `tests map` stays free; it loads the graph
+   when one is built and says so when it isn't.
+
+
+## D513 · D512's details: a v2 answer per open kind, which cited lines must sit on the flow's way, and the gates reopened
+
+**Date:** 2026-11-27. **Who:** my calls within D512 (owner: "Please continue from where you left off", through the Phase 5
+session). **Why:** D512 left the answer's shape, how "on the flow's way" is computed and which gates stay to the build.
+**What:**
+1. **Output v2** (`tests-words-output.v2.json`): per flow its `lines` (as v1) and `answers`, one per open kind: `kind`,
+   `answer` (`case`, `handled` or `none`), `text` (one sentence: the risk, what prevents it, or the reason), `why` (a case only:
+   why it is unhandled, for developers) and `looked`, 1–6 `{at: "file:line", quote}`; for `handled` the first is the line that
+   prevents it. v1's `fact` is gone (facts stay in the input as places to start). Every open kind gets an answer.
+2. **Each cited line:** a path inside the repo (not `.stangent/` or `.git/`), the line exists, its quote (at least 10
+   characters, whitespace squashed) is on it or within two lines. **On the way:** a `case` or `handled` cites at least one line
+   on the flow's way (a unique index in a migration may be cited beside the save line it guards); a `none` needs none, since
+   its reason is often app-wide ("the app has one account"). **A case contradicting its own lines:** refused when one of its
+   `looked` lines matches its kind's known guard (E1 a filter or duplicate check; E2 an input rule, a null-or-empty check or an
+   argument error; E3 an access or privacy check; E4 a role or policy, `Forbid`; E5 not found; E6 a busy binding, a lock or
+   debounce, or E1's list). Texts pass D416's line check with the quotes as context.
+3. **The flow's way:** files the flow file cites (start, actor, steps, exits, checks, links), files the linked flows' own files
+   cite, and files of graph nodes within 3 calls or dispatches of the steps' points (skipped when there is no graph).
+4. **Gates (D512 (1)):** E2 open on a text or list input or any start by a signed-in user, impossible only on a background flow
+   with neither; E3 open on an id, an address id or a signed-in user's start, still only where data is kept per user (D509
+   (c), judged right by both checks); E5 open on an id, an address id or a signed-in user's start; E1, E4, E6 as before.
+5. **Kept** in `words.json` v2 (`answers` replace `cases`); the PM page lists a writer's `handled` under "Already handled by the
+   app", marked "found by the writer, line checked by code"; the developer page shows each answer with its lines and a `none`
+   with its reason; `tests answer` takes only kinds answered `case`.
+6. **The writer:** Read, Grep and Glob inside the repo (its `.stangent/` and `.git/` refused), the read-only hook, the repo as
+   its folder, 40 turns.
+**Cost:** "on the way" by files, not lines, so a line elsewhere in a way file passes; a `handled` resting on a line off the way
+(a migration) is trusted to the fresh check.
+
+
+## D514 · D512 (6)'s details: how the gates read the graph
+
+**Date:** 2026-11-27. **Who:** my calls within D512 (6) (owner: "ok fine go", relayed by the Phase 5 session). **What:**
+1. **Loaded once per graph build** (`TestCases.GraphFor`, keyed by the file's time), by `tests map`, `tests words` and
+   `words-check` alike, so pages and words hash the same picks. With no graph, `tests map` and `tests words` say so in `graph`
+   and the gates read the flow files only.
+2. **Inputs:** each `runs …` step's C# point → its declaration line in the source → parameter names (attributes and defaults
+   stripped, cancellation tokens left out), added to the flow file's `inputs`. Kavita 7.2 gains `userId`, opening E3 (closed by
+   ProfilePrivacy) and E5.
+3. **A dedupe inside what a save or queue calls:** save and queue steps carry no point, so code takes the method enclosing the
+   step's line, the methods it calls named on that line, and the implementations behind them (one dispatch), and reads their
+   bodies for a dedupe: an equal-lookup (`FirstOrDefault(…Equals…)`), an upsert or unique index, D508's filters, a "duplicate"
+   word, log lines skipped. Found on a save: that save is guarded (E1); on a queue-only flow: that queue no longer opens E6.
+   Sonarr 2.4's `CommandQueueManager.cs:114` closes its E6.
+4. **Roles at all:** E4 is impossible when no access rule in the graph names roles or a policy whose name speaks of roles,
+   admins or permissions. Sonarr's only policy is `UI` (a sign-in scheme), so E4 is impossible there; Kavita has
+   `RequireAdminRole` and others, so it stays open.
+5. **E6's handled reason** now reads "a second click or request is stopped: the button is off while it works, or a duplicate is
+   checked or dropped" (it named a button on flows that have none).
+**Cost:** a role checked only in code (`IsInRole` with no attribute or policy) is missed, closing E4 wrongly; a policy named
+otherwise ("Editors") is read as no role. A dedupe two calls deep is missed (the writer can answer `handled`). Sonarr 2.3's
+upsert by mapping id sits in its own method, not in what it calls, so it stays for the writer.
+
+
+## D515 · D512's paid run: one call per area, $0.53, no retry; two proposals, five kinds found handled by the writer
+
+**Date:** 2026-11-27. **Who:** owner ("Yes, $1.50 each"); the run on this build (D512–D514). **What:** `tests-words-run.sh
+--max-cost 1.5` on Kavita area 7 and Sonarr area 2, Opus 5.5 medium pinned in the scratch clones, read-only tools; each passed
+the code check on its first call (Kavita $0.32, Sonarr $0.21). The D511 words kept there as `specs/tests/words-opus-v1.json`;
+pages in `benchmark/results/2026-11-26-tests-map/pages-d512/`. **Found:** two proposals in all, Kavita 7.1 E6 (add and remove
+requests finishing out of order) and Sonarr 2.3 E6 (two refreshes right after startup: a check-then-set flag, no unique index
+on `MappingId`); five kinds closed by the writer with checked lines (Kavita 7.2/7.3 E5 by ProfilePrivacy's null user, Sonarr
+2.1 E5, 2.3 E1 the upsert by mapping id that D510 raised); Sonarr's five D511 proposals all gone (E4 impossible by the graph,
+2.4 E6 closed by the queue's dedupe, 2.3 E1 handled). Kavita 7.1 E4 is now `none` ("each user changes only their own
+list"), where D511's check rated a Read Only role's access the strongest valid case: for the fresh check to judge.
+**Note:** with two proposals the 80% bar rests on two judgements; the line bar carries most of the weight.
+
+
+## D516 · D512's fresh check: the bar is met (62 of 66 lines true, 2 of 2 proposals valid); the writer's background example fixed
+
+**Date:** 2026-11-27. **Who:** a separate Opus agent, read-only, with the brief kept beside the pages (D61, D158; ~137K tokens);
+the fix my call. **Found** (`benchmark/results/2026-11-26-tests-map/pages-d512/check.md`): lines true Kavita 23 of 24, Sonarr 39
+of 42, together 93.9%; proposals 2 of 2 valid (Kavita 7.1 E6: `RemoveSeries` can read the list before the add commits; Sonarr
+2.3 E6 valid but its trigger narrow; a wider one is the scheduled mapping update overlapping an add). D512 (5)'s bar (≥80%,
+≥90%) is met, so no fix round is owed (D138). Every "no real risk" reason right (Kavita 7.1 E4 among them: each user changes
+only their own list); no code verdict wrong in outcome, two "open" ones too pessimistic and closed by the writer. **False:**
+Sonarr 2.3–2.5's "Started by" said "in the background" for event handlers that run inside the add request; Kavita 7.3's said a
+viewer of a shared profile may filter, which the page never lets them (borderline). **Fixed (free, systemic):** the writer's
+instructions gave "The app itself, in the background" as the example; it now reads "when a show is added", and says to write
+"in the background" only when the item or code shows it runs later. The saved pages keep the old phrase (no new paid run).
+**Raised, not fixed:** Sonarr 2.1's E2 "handled" cites a guard that doesn't cover empty or long input (the search saves
+nothing); Kavita 7.3's "first page" is the whole list (page size defaults to `int.MaxValue`). Next: the owner's reread (bar 6).
+
+
+## D517 · The owner's reread doesn't hold up the next step
+
+**Date:** 2026-11-27. **Who:** owner ("just go", asked whether they would reread the D512 pages for bar 6). **What:** layer 5's
+build ends on D516's met bar; the next step goes ahead without waiting for the reread. Bar 6 itself stays open until the
+owner reads `benchmark/results/2026-11-26-tests-map/pages-d512/` (nothing marks it passed for them). Committing layers 3 and 5
+still waits for the owner's explicit yes.
+
+
+## D518 · 🔒 also reads the graph's access rules on every endpoint a flow runs
+
+**Date:** 2026-11-27. **Who:** owner ("Yes, fix 🔒", on my recommendation after asking what else in Phase 5 reads from code
+facts); the details my calls. **Why:** D506 (3) marked a path 🔒 only from the flow file's exits. ASP.NET's `[Authorize(Roles
+= …)]` or a role policy refuses before the app's code runs, so the walker records no exit for it: Kavita's 50 flows whose actor
+is "signed-in user meeting policy RequireAdminRole" showed 💼 or 🖥 and stayed off "Who may do it, not tested" (D487). The flow
+file's `actor` reads the rule only on the first endpoint, so a second endpoint's rule (Kavita's chapter save also calls
+`UploadController`) was missed too. Access filters (`DisallowRole`, `SeriesAccess`, …) were already exits (N3) and already 🔒.
+**What:**
+1. **Read from the graph, free:** `tests map` reads the `auth` facts (G8) on the flow's start point and on every step's C#
+   point. A rule counts when it names roles, or a policy whose name speaks of roles, admins or permissions (D514's test, so
+   Sonarr's `UI` sign-in policy stays out). With no graph built, nothing is added (the map already says the graph is missing).
+2. **One 🔒 path per endpoint with such a rule**, beside the exits: "only users meeting policy RequireAdminRole may run
+   ChapterController.UpdateChapterMetadata", placed at the endpoint method's line. Marked ⚪ not measured: coverage can't show
+   whether any test is refused by an attribute, so the page never claims ✅ or ❌ for it. An endpoint several flows run counts
+   as one shared check, like any other place.
+3. **Pages:** the flow becomes 🔒; the PM page names each rule under "Who may do it, not tested" in code's words; the developer
+   page lists it with the flow's other paths; the index's "🔒 not checked" counts it.
+4. **Kept out of the writer's picks and the edge-case gates:** the rule paths are not handled items (H) and don't change the
+   picks' hash, so the D515 words stay valid with no paid rerun.
+**Cost:** a role checked only in code (`IsInRole` with no exit) and a policy named otherwise ("Editors") are still missed
+(D514's cost). E4's gate doesn't yet count an endpoint's role rule as handling it; that would change the picks' hash and the
+kept words.
