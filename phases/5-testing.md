@@ -3,12 +3,12 @@ phase: 5
 name: testing
 status: in progress
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 7, rulings: 2, truth-map: 3, ticket-bundle: 3 }
-provides: { test-map: 1, test-pick: 1 }
+provides: { test-map: 2, test-words: 1, test-pick: 1 }
 ---
 
 # Phase 5: the app as a whole, and the tests each change needs
 
-**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry met its bar (D516); D518 marks role rules 🔒 from the graph; layers 3 and 5 committed. **Layer 4 built (D519) and past bar 4 (D520, D521):** `stangent tests pick`, level 1 from coverage; Sonarr 32/32 broken tests picked at 8.2% of the suite, Kavita 2/2. **Layers 6–7 planned 2026-11-27 (D522–D525):** the switch widened to change lines and rethrows before any AI (catches dropped, D526); the AI reads only what's left; gap tests by the test writer on `fix start`'s branch, only for paths code can switch off. **6a built and past bar 6a (D527:** planted 27/27, false 0/20 on the type-aware key; the frozen key's 4/27 were tests verifying another event). **6b built with fakes (D528):** `tests read` / `read-check`, `stangent-check-reader`, `test-map` v2; fresh-checked, its fixes made (D528 (9), D529); bar 6b's areas picked by code (D530: Sonarr 1, 6; Kavita 2, 22; 44 pairs). **Bar 6b's paid run (D531): `read-doesnt` met (19/19), `read-checks` not (25/28, 89.3%; under 95% with or without Sonarr's 3 extra pairs)**; reader $1.03; one fix attempt (D532: trace the assert with the path doing nothing, `ifBroken` required); **after it still not met (D533: 25/27, 92.6%; `read-doesnt` 20/20)**: the old 3 overclaims fixed, 2 new ones (a crash taken for an assert); **D534 (owner): D532's reader kept, read checks shown 🟡 "read, not proven" on the pages, never ✅.** **Layer 7 built with fakes (D535):** `tests fill` / `fill-check`, `tests-fill-run.sh`, the writer's gap mode; fresh-checked, its fixes made, committed (`7baee02`); bar 5's sample frozen (D536); **bar 5 met (D537): 14 of 16 paths end with a kept gap test (Kavita 6/8, Sonarr 8/8), 0 dropped, no existing test changed, $0.93.** Next: the end-of-phase report.
+**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry met its bar (D516); D518 marks role rules 🔒 from the graph; layers 3 and 5 committed. **Layer 4 built (D519) and past bar 4 (D520, D521):** `stangent tests pick`, level 1 from coverage; Sonarr 32/32 broken tests picked at 8.2% of the suite, Kavita 2/2. **Layers 6–7 planned 2026-11-27 (D522–D525):** the switch widened to change lines and rethrows before any AI (catches dropped, D526); the AI reads only what's left; gap tests by the test writer on `fix start`'s branch, only for paths code can switch off. **6a built and past bar 6a (D527:** planted 27/27, false 0/20 on the type-aware key; the frozen key's 4/27 were tests verifying another event). **6b built with fakes (D528):** `tests read` / `read-check`, `stangent-check-reader`, `test-map` v2; fresh-checked, its fixes made (D528 (9), D529); bar 6b's areas picked by code (D530: Sonarr 1, 6; Kavita 2, 22; 44 pairs). **Bar 6b's paid run (D531): `read-doesnt` met (19/19), `read-checks` not (25/28, 89.3%; under 95% with or without Sonarr's 3 extra pairs)**; reader $1.03; one fix attempt (D532: trace the assert with the path doing nothing, `ifBroken` required); **after it still not met (D533: 25/27, 92.6%; `read-doesnt` 20/20)**: the old 3 overclaims fixed, 2 new ones (a crash taken for an assert); **D534 (owner): D532's reader kept, read checks shown 🟡 "read, not proven" on the pages, never ✅.** **Layer 7 built with fakes (D535):** `tests fill` / `fill-check`, `tests-fill-run.sh`, the writer's gap mode; fresh-checked, its fixes made, committed (`7baee02`); bar 5's sample frozen (D536); **bar 5 met (D537): 14 of 16 paths end with a kept gap test (Kavita 6/8, Sonarr 8/8), 0 dropped, no existing test changed, $0.93.** End-of-phase report written (below); the phase closes on the owner's word after bar 6's reread.
 
 Phase 4 tests what a ticket asks. Nothing yet shows what the whole app does and which of it no test checks, and
 `spec.md` item 4's "an easy way to quickly denote priority or just invalid" was never built. Phase 5 adds:
@@ -204,3 +204,114 @@ and its judge (asked) → layer 7 with fakes → fresh check → bar 5's paid ru
   `read-doesnt` with a `quote` (read inside Phase 5 only: `flows build`, `tests map`).
 - `test-words` v1 (layer 5, D508): `specs/tests/words.json`; `answers.yaml` gains `cases:` (additive).
 - `test-pick` v1 (layer 4): the pick's JSON, read by Phases 6 and 7.
+
+## End-of-phase report
+
+Written 2026-11-28, after bar 5 (D537). Every layer is built and past its bar or settled by the owner; bar 6's reread is
+still the owner's (D517), so the phase stays `in progress` until the owner closes it.
+
+### 1. What was built
+
+**Layer 1, "tested by" (D495, D496).** `stangent tests coverage` runs each test class once with coverage
+(`.stangent/coverage.json`); `flows build` writes `testedBy` (runs, by test class) on every scenario. The graph's own
+walk was dropped as the source after bar 1 (Sonarr 0 of 146).
+
+**Layer 2, the switch-off check (D497–D505).** `stangent tests check`: per (path, test class) the exit's condition is
+rewritten never to fire, or a `throw` wrapped in another exception type (D498), in a scratch worktree; the class is run
+as is and switched off. `checks` = passes as is, fails switched; `runs-only`, `cant-switch-off`, `doesnt-compile`,
+`fails-today` otherwise. Verdicts with fingerprints in `specs/tests/checked.json`.
+
+**Layer 3, the PM's pages (D506, D518).** `stangent tests map` writes `specs/tests/index.md` and a page per area: the
+untested 🔒 list (including D518's role rules from `[Authorize]`), behaviours with ✅ checks / 🟡 runs / ❌ none, and a
+developer page beside it; `answers.yaml` holds area ranks, flow overrides and edge-case answers; `/stangent:tests`
+takes answers by number.
+
+**Layer 5, business words and edge cases (D507–D516).** `stangent tests words`: code picks each behaviour's facts and
+gates six edge-case kinds (E1–E6); `stangent-case-writer` (Opus, read-only tools) answers each open kind as a case,
+handled or none, citing the lines it read; code checks every line, quote and that it lies on the flow's way.
+
+**Layer 4, the per-change pick (D519–D521).** `stangent tests pick --base <ref>`: level 1 the classes coverage saw run
+a changed point, level 2 those that ran its direct callers (through interfaces), level 3 the full suite when a rule
+fires, naming it. Contract `test-pick` v1.
+
+**Layer 6a, the switch widened (D522, D526, D527, D529).** `tests check` also skips a 💼 main path's change statements
+and wraps bare `throw;` rethrows; only the classes that ran that line. `catch` exits were dropped (a disabled catch fails
+every test passing through).
+
+**Layer 6b, the AI reads what's left (D528–D534).** `stangent tests read` / `read-check` and `stangent-check-reader`
+(Sonnet, read-only): per `cant-switch-off` / `doesnt-compile` pair, `checks` with the assert quoted and `ifBroken`
+traced, or `doesnt`; code checks the quote is an assert in that class and the class runs the path. Shown 🟡 "read, not
+proven", never ✅ (D534).
+
+**Layer 7, gap tests (D524, D525, D535–D537).** `stangent tests fill` / `fill-check` and
+`plugin/scripts/tests-fill-run.sh`: only paths code can switch off, most important first (🔒, main path, own exits,
+shared last, 8 per area); `stangent-test-writer` in gap mode on branch `stangent/tests-<area>` in a worktree; code keeps
+a test only if it names one listed path, sits in a file a target runs, changes no existing test or file (D447), has no
+mock in an integration file, passes 3 runs today and fails with its path switched off; one retry; kept tests committed
+with their `checks` verdicts; nothing pushed. Paths code can't switch off are listed "no test written". `stangent.yaml`
+`tests.services` (D490 (1)) added.
+
+**Contracts provided:** `test-map` v2 (v1 at layers 2–3; v2 at 6b adds `read-checks` / `read-doesnt` and `quote`, read
+only inside Phase 5), `test-words` v1, `test-pick` v1. **Changed:** `flows` v6 → v7 (`testedBy`, additive). **The
+benchmark:** `benchmark/tests-map/` (bars 1, 2, 6a, 6b and 5's harness and frozen lists), `benchmark/tests-pick/` (bar 4).
+
+### 2. Benchmark results
+
+Measured on Sonarr and Kavita, two of D6's six. First report for this phase.
+
+| Bar | Measure | Result |
+|---|---|---|
+| 1, "tested by" (D493 (1)) | ≥ 95% of claimed reaches real, ≥ 80% of real found | graph: **failed**, 0 of 146 (D495); coverage fix: precision 95/95 (Sonarr), 9/9 (Kavita); recall 3/3, mostly unmeasurable (D496): **accepted** |
+| 2, switch-off (D493 (2)) | every planted weak test caught, ≤ 5% false | 29/30 (D500), the fix worse (D501); the miss was the harness's planting (D502, D503); **met**: planted 39/39, false 2/63, 3.2% (D504) |
+| 6, the owner reads a page per app | unaided | first read **not met** (D507); after layer 5, D512's frozen check **met**: 62/66 lines true (93.9%), 2/2 proposals valid (D516); **the owner's reread still open** (D517) |
+| 3, edge cases (D493 (3)) | ≥ 50% of past added checks proposed | **not run**: D507 and D512 replaced it with bar 6's line-level check above |
+| 4, the pick (D493 (4)) | ≥ 95% of broken tests picked, ≤ 50% of the suite | **met**: Sonarr 32/32 at a mean 7.4% (8.2% after D521), Kavita 2/2 (both full suite, for named rules) (D520, D521) |
+| 6a, the switch widened | as bar 2 | planted 27/27; false 4/27 by the frozen key, all a test verifying another event; with the event type in the key 0/20: **met** (owner, D527) |
+| 6b, the reader (D523) | ≥ 95% of `read-checks` right, ≥ 80% of `read-doesnt` | `read-doesnt` 19/19, then 20/20; `read-checks` 25/28 (89.3%, D531), after the one fix 25/27 (92.6%, D533): **not met**; owner: shown 🟡 "read, not proven" (D534) |
+| 5, gap tests (D525) | ≥ 80% of 16 paths kept, no test changed | **met**: 14/16 (Kavita 6/8, Sonarr 8/8), 0 dropped, no existing test or file changed (D537) |
+
+**Paid spend recorded:** about $3.80 for the AI steps (layer 5 $0.85 across D509, D511, D515; 6b $1.98; layer 7 $0.93),
+plus fresh checks and judges in tokens. The suite: 2235 of 2235 (2026-11-27, layer 7's commit).
+
+### 3. Decisions made or changed
+
+Grilled D485–D494; built and measured D495–D537. Changed on the way: the graph lost "tested by" to coverage (D495);
+bar 2's planting was the harness's fault, not the switch's (D502, D503); the PM page was rebuilt around business
+behaviours, layer 5 before layer 4 (D507), and the case writer reads the code (D512), which retired bar 3's form;
+🔒 reads `[Authorize]` (D518); layer 6 code first, AI for the rest (D522), `catch` exits dropped (D526); 6b's reader
+kept but its verdicts shown 🟡, never ✅ (D534); D490 (2), the drafted service setup, waits for an app that needs one
+(D524). Full entries: `decisions.md`, D485–D537.
+
+### 4. Known gaps
+
+- **Bar 6's reread** is the owner's (`benchmark/results/2026-11-26-tests-map/pages-d512/`, D517).
+- **Bar 3 as frozen was never run.** Edge cases are measured only by D516's line check on two areas (2 proposals); how
+  many real past checks they would have proposed is unknown.
+- **6b's reader overclaims** about 7% of `checks` (asserts that hold whatever the path does: same-setup values, a mock
+  returning what it was given); shown 🟡 for that reason.
+- **Most paths have no test and many can't get one by layer 7:** Sonarr 3,058 ❌ exits, Kavita 1,987 (counted before
+  layers 6–7); paths code can't switch off (role attributes, `catch` exits, a change whose result is used) get "no test
+  written".
+- **Gap tests prove a line is relied on, not that data lands:** bar 5's tests are unit tests with mocks; no person has
+  read them yet (D537); one non-compiling test sinks its project's others on an attempt (D535 (10)).
+- **Recall of "tested by"** is near-circular at class grain (D496); ⚪ role rules are not measured by coverage (D518).
+- **The cost guard's rounding** (`Math.Round(cap − spent, 4)` in other drivers) can stop a run early (D531); layer 7
+  rounds down to the cent and avoids it.
+- **Blind spots:** two apps, both C# with SQLite tests and no services; Sonnet 5.5 and Opus at medium effort; bars on
+  two to four areas per app.
+
+### 5. Impact on other phases
+
+`flows` v7 (additive `testedBy`): r4 and tm still consume v1 and v6 and stay `needs review` (D20); their readers ignore
+the new field. `test-map` v2 and `test-words` v1 are read only inside Phase 5. `test-pick` v1 is for Phases 6 and 7,
+neither built. Phase 5 consumes current versions of every contract it names (`phases check`: no stale entries).
+
+### 6. Follow-ups
+
+- **The owner:** bar 6's reread (D517); whether to close the phase.
+- **Phase 6 (PR):** show the senior `tests pick`'s levels and what wasn't run; flag untested critical behaviours a
+  change touches (D486).
+- **Phase 7 (deploy):** run the pick's levels, the full suite on merge or nightly.
+- **Roadmap:** D490 (2), a drafted service setup and testing skill, for the first app that needs services (D524).
+- **Ideas (improvements.md §7):** layer 7 skipping a throw no input can reach (D537).
+- **When asked, paid:** bar 3 in its frozen form; layer 7 on more areas, with a developer reading the kept tests.
