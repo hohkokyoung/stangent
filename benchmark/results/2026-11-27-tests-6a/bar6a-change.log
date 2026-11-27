@@ -1,0 +1,46 @@
+{"ok":true,"result":{"assertNamesError":0,"byVerdict":{"cant-switch-off":45,"checks":31,"fails-today":4,"not-run":1,"runs-only":33},"exits":78,"file":"specs/tests/checked.json","jobs":4,"pairs":114,"seconds":1174}}
+vice.cs:288
+stangent: [47/57] src/NzbDrone.Core/Tv/SeriesService.cs:294
+stangent: [48/57] src/NzbDrone.Core/MediaCover/MediaCoverService.cs:267
+stangent: [49/57] src/NzbDrone.Core/RootFolders/RootFolderService.cs:122
+stangent: [50/57] src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:153
+stangent: [51/57] src/NzbDrone.Core/Tv/SeriesService.cs:298
+stangent: [52/57] src/NzbDrone.Core/MediaFiles/DiskScanService.cs:88
+stangent: [53/57] src/NzbDrone.Core/Tv/SeriesService.cs:338
+stangent: [54/57] src/NzbDrone.Core/ThingiProvider/Status/ProviderStatusServiceBase.cs:81
+stangent: [55/57] src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:289
+stangent: [56/57] src/NzbDrone.Core/MediaFiles/DiskScanService.cs:95
+stangent: [57/57] src/NzbDrone.Core/Update/InstallUpdateService.cs:126
+
+{"place": "src/NzbDrone.Core/MediaFiles/RenameEpisodeFileService.cs:175", "class": "NzbDrone.Core.Test.MediaFiles.RenameEpisodeFileServiceFixture", "weakened": 5, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:153", "class": "NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.AddFixture", "weakened": 3, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Qualities/QualityDefinitionService.cs:93", "class": "NzbDrone.Core.Test.Qualities.QualityDefinitionServiceFixture", "weakened": 4, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:550", "class": "NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemoveGrabbedFixture", "weakened": 2, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Tv/SeriesScannedHandler.cs:61", "class": "NzbDrone.Core.Test.TvTests.SeriesScannedHandlerFixture", "weakened": 1, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Qualities/QualityDefinitionService.cs:92", "class": "NzbDrone.Core.Test.Qualities.QualityDefinitionServiceFixture", "weakened": 4, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Tv/SeriesService.cs:298", "class": "NzbDrone.Core.Test.TvTests.SeriesServiceTests.UpdateMultipleSeriesFixture", "weakened": 16, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Profiles/Qualities/QualityProfileRankRepository.cs:32", "class": "NzbDrone.Core.Test.Qualities.QualityProfileRankIntegrationFixture", "weakened": 9, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs:59", "class": "NzbDrone.Core.Test.ImportListTests.ImportListItemServiceFixture", "weakened": 20, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Common/Disk/DiskProviderBase.cs:220", "class": "NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture", "weakened": 88, "verdict": "fails-today", "why": "a test in the class fails before anything is switched: Failed!  - Failed:     1, Passed:    31, Skipped:     3, Total:    35, Duration: 856 ms - Sonarr.Mono.Test.dll (net10.0)", "counted": false, "caught": false}
+{"place": "src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs:57", "class": "NzbDrone.Core.Test.ImportListTests.ImportListItemServiceFixture", "weakened": 20, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/CompletedDownloadService.cs:288", "class": "NzbDrone.Core.Test.Download.CompletedDownloadServiceTests.ImportFixture", "weakened": 18, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Common/Disk/DiskProviderBase.cs:230", "class": "NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture", "weakened": 88, "verdict": "fails-today", "why": "a test in the class fails before anything is switched: Failed!  - Failed:     1, Passed:    31, Skipped:     3, Total:    35, Duration: 544 ms - Sonarr.Mono.Test.dll (net10.0)", "counted": false, "caught": false}
+{"place": "src/NzbDrone.Core/Download/Clients/Pneumatic/Pneumatic.cs:54", "class": "NzbDrone.Core.Test.Download.DownloadClientTests.PneumaticProviderFixture", "weakened": 5, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Common/Disk/DiskProviderBase.cs:546", "class": "NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture", "weakened": 88, "verdict": "fails-today", "why": "a test in the class fails before anything is switched: Failed!  - Failed:     1, Passed:    31, Skipped:     3, Total:    35, Duration: 408 ms - Sonarr.Mono.Test.dll (net10.0)", "counted": false, "caught": false}
+{"place": "src/NzbDrone.Core/Tv/SeriesService.cs:292", "class": "NzbDrone.Core.Test.TvTests.SeriesServiceTests.UpdateMultipleSeriesFixture", "weakened": 16, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Update/InstallUpdateService.cs:126", "class": "NzbDrone.Core.Test.UpdateTests.UpdateServiceFixture", "weakened": 39, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/ImportLists/FetchAndParseImportListService.cs:79", "class": "NzbDrone.Core.Test.ImportListTests.FetchAndParseImportListServiceFixture", "weakened": 27, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Tv/SeriesScannedHandler.cs:73", "class": "NzbDrone.Core.Test.TvTests.SeriesScannedHandlerFixture", "weakened": 1, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/CompletedDownloadService.cs:242", "class": "NzbDrone.Core.Test.Download.CompletedDownloadServiceTests.ImportFixture", "weakened": 18, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Tv/SeriesService.cs:338", "class": "NzbDrone.Core.Test.TvTests.SeriesServiceTests.UpdateSingleSeriesFixture", "weakened": 15, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/MediaFiles/EpisodeImport/ImportApprovedEpisodes.cs:170", "class": "NzbDrone.Core.Test.MediaFiles.EpisodeImport.ImportApprovedEpisodesFixture", "weakened": 25, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:550", "class": "NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemoveRejectedFixture", "weakened": 2, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Qualities/QualityDefinitionService.cs:91", "class": "NzbDrone.Core.Test.Qualities.QualityDefinitionServiceFixture", "weakened": 4, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/MediaFiles/DiskScanService.cs:199", "class": "NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests.ScanFixture", "weakened": 33, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:289", "class": "NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.RemovePendingFixture", "weakened": 1, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:530", "class": "NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests.AddFixture", "weakened": 3, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Common/Disk/DiskProviderBase.cs:333", "class": "NzbDrone.Mono.Test.DiskProviderTests.DiskProviderFixture", "weakened": 88, "verdict": "fails-today", "why": "a test in the class fails before anything is switched: Failed!  - Failed:     1, Passed:    31, Skipped:     3, Total:    35, Duration: 671 ms - Sonarr.Mono.Test.dll (net10.0)", "counted": false, "caught": false}
+{"place": "src/NzbDrone.Core/RootFolders/RootFolderService.cs:122", "class": "NzbDrone.Core.Test.RootFolderTests.RootFolderServiceFixture", "weakened": 9, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/ImportLists/ImportListItems/ImportListItemService.cs:58", "class": "NzbDrone.Core.Test.ImportListTests.ImportListItemServiceFixture", "weakened": 20, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"place": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:201", "class": "NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingServiceFixture", "weakened": 47, "verdict": "runs-only", "why": "", "counted": true, "caught": true}
+{"baseline": {"cant-switch-off": 45, "checks": 31, "fails-today": 4, "not-run": 1, "runs-only": 33}, "places": 78, "false": {"keyed": 27, "runsOnly": 4, "value": 0.14814814814814814}, "planted": {"tried": 31, "counted": 27, "caught": 27}, "pass": false}

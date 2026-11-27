@@ -63,3 +63,21 @@ the planting never touched, so that copy still asserted (the harness's fault, no
 assert continuing a statement begun on the line above was cut in half, CS1002). Now: a whole statement is commented out
 from where it starts, and a fixture's base-class files are weakened too. The planted half is rerun on the kept baseline;
 the earlier tries are kept as `bar2-planting-2.json`.
+
+## Bar 6a: the widened switch (layer 6a, D522, D523 (2), D526)
+
+Frozen 2026-11-27, before any run. Free, no AI. On Sonarr (`~/stangent-bench/sonarr-testmap`, coverage map in place, commit
+`565c192`), `benchmark/tests-map/bar6a.py <clone> claims-class-sonarr.json <out> --stangent <stangent.dll> --kind change --max-planted 40 --seed 5 --jobs 4`:
+1. `stangent tests check --kind change`: a verdict for each (change step of a main path, class that ran its line).
+2. **False:** of those pairs whose class's test files hold a mock `Verify(` line naming the change line's own method
+   (`_repo.Insert(s)` → `.Insert(`; not a `Times.Never` line, which asserts the change doesn't happen), those `runs-only`;
+   at most 5%.
+3. **Planted:** up to 40 seeded `checks` pairs; the class's test files weakened exactly as bar 2 (`bar2.weaken`), `tests check
+   --kind change --only <file>`, put back; every counted planted copy must come out `runs-only`.
+4. **Pass:** false ≤ 5% with at least one keyed pair, and every counted planted test caught. Rethrows (`--kind rethrow`) are
+   run the same way and reported beside it, planted half only if any pair checks. One fix attempt if missed (D138).
+
+**Result (D527, 2026-11-27):** 78 change places; planted 27 of 27 caught; false 4 of 27 by the frozen key, all four a test
+verifying a different event through the same `PublishEvent`; with the change line's created type (`new X(`) also required in
+the `Verify` line, 0 of 20. Counted met by the owner as the key's error (as D503 read bar 2). Results
+`benchmark/results/2026-11-27-tests-6a/`.
