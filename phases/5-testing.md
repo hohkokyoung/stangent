@@ -8,7 +8,7 @@ provides: { test-map: 1, test-pick: 1 }
 
 # Phase 5: the app as a whole, and the tests each change needs
 
-**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry on two areas next, then layer 4.
+**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry met its bar (D516); D518 marks role rules 🔒 from the graph; layers 3 and 5 committed. **Layer 4 built (D519) and past bar 4 (D520, D521):** `stangent tests pick`, level 1 from coverage; Sonarr 32/32 broken tests picked at 8.2% of the suite, Kavita 2/2. Next: layers 6–7, planned in detail first.
 
 Phase 4 tests what a ticket asks. Nothing yet shows what the whole app does and which of it no test checks, and
 `spec.md` item 4's "an easy way to quickly denote priority or just invalid" was never built. Phase 5 adds:
@@ -77,6 +77,10 @@ sentence and ruling where the truth map links one; technical exits from one inpu
 checks every value. `/stangent:tests` takes answers by number. The spec view's index gains one line linking here.
 
 ### Layer 4: the per-change pick
+
+Built as D519 (`docs/tests.md`, "tests pick"): level 1 from coverage (D495 made the graph's test reach the wrong source),
+level 2 the classes that ran the direct callers, the graph's impact walk only where coverage can't speak. The design
+below is the original; D519 records what changed.
 
 `stangent tests pick --base <ref>`: the changed methods (git diff mapped to graph points), level 1 tests reaching them,
 level 2 tests reaching their callers (`graph impact`), level 3 the full suite when a rule fires (a hub, an access check,

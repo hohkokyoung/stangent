@@ -2342,3 +2342,102 @@ file's `actor` reads the rule only on the first endpoint, so a second endpoint's
 **Cost:** a role checked only in code (`IsInRole` with no exit) and a policy named otherwise ("Editors") are still missed
 (D514's cost). E4's gate doesn't yet count an endpoint's role rule as handling it; that would change the picks' hash and the
 kept words.
+
+
+## D519 · Layer 4's details: the pick starts from coverage, the graph only where coverage can't speak; bar 4 replays undone commits
+
+**Date:** 2026-11-27. **Who:** my calls within D486 (owner: "can just do here", building layer 4). **Why:** D486 (1) took
+"targeted" from the graph's reach, which D495 showed is wrong for tests (Sonarr 0 of 146 exits, interface dispatch past
+mocks); D496 made coverage the source of "tested by", so the pick follows it. Neither app has CI history of broken builds.
+**What:**
+1. **Inputs:** `stangent tests pick --base <ref> [--head <ref>]` (no `--head`: the working tree). `.stangent/coverage.json`
+   and the graph describe the base: the diff's old side finds the changed points at the base (graph `AtLines`), and
+   coverage's lines are read there. A file counts as measured when coverage's hash of it equals the base's text.
+2. **Level 1, targeted:** test classes coverage saw run any line of a changed point (a method, or the type for a change
+   between members); a changed test file's own classes; for a point in an unmeasured file, the test cases the graph's
+   impact walk reaches, by class.
+3. **Level 2, related:** test classes coverage saw run any line of the changed points' direct callers (graph); for a point
+   in an unmeasured file, every test case the impact walk reaches, by class (in a measured file the walk was dropped before
+   any bar run: on a one-line change to Sonarr's `ParseQuality` it added 230 classes to coverage's 42, the graph's test reach
+   D495 found wrong). **The pick** is levels 1 and 2 together, unless level 3 fires.
+4. **Level 3, the full suite, when a rule fires** (each named with its file or point): **build or package** (`*.csproj`,
+   `*.props`, `*.targets`, `*.sln`, `packages.config`, `package.json`, a lock file, `global.json`); **migration or schema**
+   (a `Migrations` folder or file name, `.sql`, a `DbContext` or model snapshot file); **startup or configuration**
+   (`Program.cs`, `Startup.cs`, `appsettings*.json`, `*.config`, a changed line registering services); **access check**
+   (a changed point carrying an `auth` fact, D518's role rules among them, or a changed line naming `Authorize`,
+   `AllowAnonymous`, a policy, a role, a claim or `HasAccess`); **hub** (a changed point with 20 or more direct callers in
+   the graph, or run by 20% or more of the test classes).
+5. **Blind spots go up (D486 (4), narrowed by coverage):** coverage shows what actually ran, whatever the graph can't
+   see; so the level goes up one only where coverage can't speak and the graph is unsure: a changed point in an
+   unmeasured file with a graph blind spot or a guessed line into it, or a changed code file the graph doesn't know
+   (new, or a type it doesn't read). A change no test ran, in a measured file, raises nothing.
+6. **Output, contract `test-pick` v1:** base, head, the level, the rules and blind spots with where, the changed points,
+   level 1 and level 2 classes with their test counts (from coverage's `ran`), and the share of the suite. Free.
+7. **Bar 4's replay (D493 (4)):** on Sonarr (history in the clone) and Kavita (patches from `kavita-history`, applied to
+   the testmap clone whose code is `2d225367`), commits are sampled with a fixed seed from the 300 first-parent commits
+   before each coverage commit that change non-test `.cs` files. Each one's product change (test files left out) is
+   undone on the clone's HEAD; one that doesn't apply cleanly or doesn't build is skipped and counted. The test projects
+   coverage knows run in full with the repo's test filter; **broken** = failing after the undo and passing on an unchanged
+   HEAD run. Cases with at least one broken test count, up to 12 per app. Per case: the pick's classes include the broken
+   tests' classes (recall, ≥ 95% of broken tests over all cases) and the pick's share of the suite's tests (≤ 50% on
+   average over the counted cases). Set and seed fixed before the run: plans in
+   `benchmark/results/2026-11-27-tests-pick/<app>/plan.json`, SHA-256 Sonarr `e2f22999…9c229ce2` (103 commits), Kavita
+   `d21b4d75…530dd573` (80); at most 45 attempts per app; harness `benchmark/tests-pick/bar4.py`.
+   **Kavita can't be replayed this way (found 2026-11-27, before any counted result):** its first 32 attempts all failed to
+   apply; read-only checks show only 3 of its 80 planned commits undo cleanly on today's code (it moved `API/` into
+   `Kavita.*` on 2026-03-07, `c62b20f5`, and changes fast), against Sonarr's 34 of its first 45. The harness gained
+   `--precheck` (keep only commits that undo cleanly) and handles patches as bytes; Kavita's old plan and log are kept
+   beside the new one (`plan-before-precheck.json`, `log-before-precheck.jsonl`). Sonarr's run goes on as frozen.
+   `kavita-history` is a partial clone: reading its diffs fetched file contents from GitHub. **Kavita, owner 2026-11-27
+   ("Forward commits", over judging on Sonarr alone):** the commits made after the coverage commit, applied forward on
+   HEAD (`plan --forward --precheck`: 21 commits, 10 change product C#, 5 apply cleanly; SHA-256 `bcf10186…850c671fe`), plus
+   the 3 that undo cleanly (`3b045b94…5ea70da217`, planned before any Kavita result), counted under the same rules and
+   reported apart and together. Few cases: Kavita's share of the bar is weak evidence and is said so.
+**Cost:** class grain (coverage's), so a pick runs whole classes; an undone commit is a stand-in for a breaking change
+(the same points change, in reverse); TypeScript tests aren't in coverage, so frontend changes rest on the graph and the
+bar measures the .NET suite only.
+
+
+## D520 · Bar 4: Sonarr passes (32 of 32 broken tests picked, 7.4% of the suite); Kavita picks both but runs the full suite twice
+
+**Date:** 2026-11-27. **Who:** the run (D519 (7), frozen plans); the reading mine; whether it counts as met, the owner's.
+Results `benchmark/results/2026-11-27-tests-pick/`. **Sonarr:** 45 attempts (11 didn't apply, 4 didn't build, 19 broke
+nothing), 11 counted; broken tests picked 32 of 32 (100%); mean share 7.4% (0.1% to 26.5%); every pick level 1, no rule
+or blind spot fired. **Kavita:** 8 attempts (5 forward, 3 undone), 2 counted; picked 2 of 2; both level 3, so mean share
+100%. Both rules were right: `9deb83e1` changed `Seed.SeedSettings`, which 52 of 128 test classes run (hub; without the
+rule the pick was 33% and would still have caught it); `0f6993e6` changed `ReadingListController`, whose endpoints carry
+access rules, and the test that broke is `EndpointAccessTests`, a reflection check over every endpoint's access attribute
+that neither coverage nor the graph links to the change: without the access rule the pick was empty and would have missed
+it. **Together:** 13 cases, 34 of 34 picked, mean share 21.7%. **Reading:** recall met on both; the share bar met on
+Sonarr and missed on Kavita's two cases, both full-suite picks the rules made for a reason (one of them the only thing that
+caught the break). No fix suggests itself that wouldn't trade that catch away. **Met (owner, 2026-11-27: "Yes, met",
+on my recommendation):** Sonarr's eleven cases and both apps together; Kavita's two full-suite picks stand as right. No fix
+attempt spent. Full suite 2192/2192 with layer 4 in.
+
+
+## D521 · Layer 4's fresh check: six fixes to the pick; bar 4 rescored on them, still met
+
+**Date:** 2026-11-27. **Who:** a separate agent, read-only (D61, D158; ~132K tokens); the fixes my calls. **Fixed:**
+1. **A changed test file** now picks its own classes from the graph's types (coverage's ids are the graph's, so nested and
+   generic fixtures match), every class deriving from them (Sonarr's abstract `DbTest`: 44 fixtures it would have missed),
+   and the test cases the impact walk reaches from its changed points (a helper the tests call); a class new at the head
+   and not abstract runs as itself; a test file none of whose classes ran is a blind spot. Only the build-or-package rule
+   applies to test files (a `MigrationFixture.cs` no longer runs the full suite).
+2. **Direct callers go through interfaces:** what calls the point, plus what calls an interface or base method that
+   dispatches to it. Level 2 and the 20-caller hub never fired in DI code before (all 11 Sonarr cases "0 related").
+   Implementers and overriders are no longer counted as callers.
+3. **A change outside every point of a measured file** (a `using` line) picks the classes that ran any line of it, with no
+   blind spot (D519 (5): a measured file raises nothing). The impact walk's second copy for unmeasured files is gone (it
+   was already level 1).
+4. **Paths:** a path with a space (git's trailing tab), non-ASCII names (`core.quotePath=false`), binary files (read from a
+   name list, as they have no hunks), and a stangent root below the git top (paths outside it dropped, its prefix stripped).
+5. **File rules:** migration folders singular or plural (Sonarr's `Datastore/Migration/`, Kavita's `ManualMigrations/`),
+   not any name containing "migration"; `packages.lock.json` is a package file.
+6. Nine tests added (21 in all).
+**Rescored** (`benchmark/tests-pick/rescore.py`, no suite rerun: the broken tests stay as the run found them, only the
+pick reruns on each counted change): Sonarr 32 of 32 picked, mean share 8.2% (two cases now level 2 through the interface
+hop); Kavita unchanged, 2 of 2, both full suite. Bar 4 stays met (D520).
+**Kept as is:** a blind spot raises one level, which adds nothing when no related test exists (D486 (4) read literally);
+a non-code file nothing reads (`.resx`, a binary) and a stale graph stay blind spots, beyond D519 (5)'s list, since they
+can change behaviour unseen; an insertion right after a method's closing line maps to that method (low impact). The bar
+replays product `.cs` changes only, so the file rules and the test-file path rest on unit tests and Kavita's two cases.

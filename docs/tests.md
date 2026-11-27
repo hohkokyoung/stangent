@@ -76,6 +76,47 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
 - **Read by:** `flows build`: each scenario's `testedBy.checks`, only from verdicts made on the exit's file as it is now;
   the Markdown adds ", N check it".
 
+## `stangent tests pick`: the tests one change needs (D486, D519)
+
+```bash
+stangent tests pick --base main              # the working tree against main (untracked files included)
+stangent tests pick --base main --head HEAD  # two commits
+```
+
+The graph and `.stangent/coverage.json` should describe the base: the diff's old side finds the changed points there
+(graph `AtLines`), and coverage's lines are read only for a file whose hash matches the base's text ("measured").
+
+- **Level 1, targeted:** test classes coverage saw run any line of a changed point (a method, or its type for a change
+  between members; a change outside every point of a measured file, such as a `using` line, picks the classes that ran
+  the file); in an unmeasured file, the test cases the graph's impact walk reaches. **A changed test file** picks its own
+  classes (the graph's types, so nested and generic fixtures match coverage's ids), every class deriving from them (Sonarr's
+  abstract `DbTest`: 44 fixtures), and the test cases the impact walk reaches from its changed lines (a helper tests call);
+  a class new at the head runs as itself.
+- **Level 2, related:** classes that ran the changed points' direct callers, counted through interfaces (what calls an
+  interface or base method that dispatches to the point: DI code never runs a line of the interface). The graph's impact
+  walk is used only where coverage can't speak: its test reach is wrong past interface dispatch (D495). On a one-line
+  change to Sonarr's `ParseQuality`: 42 classes, 28.9% of the suite.
+- **Level 3, the full suite,** when a rule fires, named with its file or point: build or package (`*.csproj`, `*.props`,
+  `*.sln`, `package.json`, a lock file, `global.json`), migration or schema, startup or configuration (`Program.cs`,
+  `appsettings*.json`, `*.config`, a changed line registering services; migration folders singular or plural, a `.sql`
+  file, a `DbContext` or model snapshot), access check (an `auth` fact on a changed point,
+  D518's role rules among them, or a changed line naming `[Authorize]`, a policy, a role or a claim), hub (20+ direct
+  callers, or run by 20%+ of the test classes).
+- **Blind spots raise one level** only where coverage can't speak and the graph is unsure: a changed point in an unmeasured
+  file with a graph blind spot or a guessed line into it, a code file the graph doesn't know (new, or the graph built at
+  another commit), a test file none of whose classes ran, or a changed file nothing reads (a `.resx`, a binary). Docs and
+  images raise nothing. A raise adds the related tests, so it adds nothing when there are none.
+- **Output:** contract `test-pick` v1: `level` and `run`, `rules`, `blindSpots`, `changed` (each file, measured or not,
+  its points), `targeted` and `related` (class, its tests, why), `graphTests` (cases coverage doesn't hold: TypeScript, or a
+  class it never ran), `counts` (tests per level, picked, suite, share). Free, no AI.
+- **Class grain** (coverage's): a pick runs whole classes. TypeScript tests aren't in coverage; frontend changes rest on the
+  graph. The full suite still runs on merge or nightly (D486 (5)).
+- **Paths:** spaces, non-ASCII names, binary files (seen from git's name list) and a stangent root below the git top.
+- **Bar 4 (D520, D521), met:** `benchmark/tests-pick/` replays past commits: Sonarr 11 cases, 32 of 32 broken tests picked
+  at 8.2% of the suite on average; Kavita 2 cases (its newer commits applied forward and the few old ones that undo
+  cleanly), both picked, both the full suite for good reasons (a seed every database test runs; an access-attribute test
+  only the access rule reaches).
+
 ## `stangent tests map` and `tests answer`: the PM's test pages (D487, D488, D491, D506)
 
 Free, no AI, no graph: reads the committed flow files (with `testedBy`, so run `flows build` after `tests coverage` and

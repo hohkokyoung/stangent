@@ -29,7 +29,14 @@ static class TestsCommands
                 line => Console.Error.WriteLine("stangent: " + line))));
         tests.Subcommands.Add(check);
 
-        var map = new Command("map", "Write the PM's test pages, specs/tests/index.md and one page per area, from the committed flow files, checked.json, the truth maps and answers.yaml (D487, D488, D506): each path ✅ checks, 🟡 runs, ❌ none or ⚪ not measured, the security list on top. Free, no AI.");
+        var pickBase = new Option<string>("--base") { Description = "The commit the change starts from; the graph and .stangent/coverage.json should describe it.", Required = true };
+        var pickHead = new Option<string?>("--head") { Description = "The commit the change ends at (default: the working tree, untracked files included)." };
+        var pick = new Command("pick", "The tests one change needs (D486, D519): level 1 the test classes coverage saw run a changed point, level 2 those that ran its callers and what the graph's impact walk reaches, level 3 the full suite when a rule fires (build or package, migration or schema, startup or configuration, access check, hub); a blind spot raises the level only where coverage can't speak. Contract test-pick v1. Free, no AI.") { pickBase, pickHead };
+        pick.SetAction(pr => Cli.Run(pr, "tests pick", ctx =>
+            Stangent.Graph.TestPick.Run(ctx.Repo.Root, Cli.LoadGraph(ctx), Stangent.Graph.TestCoverage.Load(ctx.Repo.Root), pr.GetValue(pickBase)!, pr.GetValue(pickHead))));
+        tests.Subcommands.Add(pick);
+
+        var map = new Command("map","Write the PM's test pages, specs/tests/index.md and one page per area, from the committed flow files, checked.json, the truth maps and answers.yaml (D487, D488, D506): each path ✅ checks, 🟡 runs, ❌ none or ⚪ not measured, the security list on top. Free, no AI.");
         map.SetAction(pr => Cli.Run(pr, "tests map", ctx => TestPages.Write(ctx.Repo.Root)));
         tests.Subcommands.Add(map);
 

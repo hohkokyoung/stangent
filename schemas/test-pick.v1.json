@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:test-pick:v1",
+  "title": "stangent tests pick: the tests one change needs (D486, D519)",
+  "description": "Level 1 the test classes coverage saw run a changed point at the base; level 2 adds those that ran its direct callers (and, where coverage can't speak, what the graph's impact walk reaches); level 3 the full suite when a rule fires. Blind spots raise the level only where coverage can't speak and the graph is unsure. Read by Phases 6 and 7. Code only (D18).",
+  "type": "object",
+  "required": ["contract", "version", "base", "head", "coverage", "graph", "level", "run", "raisedByBlindSpots", "rules", "blindSpots", "changed", "targeted", "related", "graphTests", "counts", "summary"],
+  "additionalProperties": false,
+  "definitions": {
+    "class": {
+      "type": "object",
+      "required": ["class", "tests", "why"],
+      "additionalProperties": false,
+      "properties": {
+        "class": { "type": "string" },
+        "tests": { "type": ["integer", "null"], "description": "Test cases in the class, from coverage's run; null for a class coverage never ran (a new test file)." },
+        "why": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "contract": { "const": "test-pick" },
+    "version": { "const": 1 },
+    "base": { "type": "string" },
+    "head": { "type": "string", "description": "A commit, or \"working tree\"." },
+    "coverage": {
+      "type": ["object", "null"],
+      "required": ["commit", "classes", "tests"],
+      "additionalProperties": false,
+      "properties": { "commit": { "type": "string" }, "classes": { "type": "integer" }, "tests": { "type": "integer" } }
+    },
+    "graph": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string" } } },
+    "level": { "enum": [1, 2, 3] },
+    "run": { "type": "string" },
+    "raisedByBlindSpots": { "type": "boolean" },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "why", "at"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "enum": ["build or package", "migration or schema", "startup or configuration", "access check", "hub"] },
+          "why": { "type": "string" },
+          "at": { "type": "string" }
+        }
+      }
+    },
+    "blindSpots": {
+      "type": "array",
+      "items": { "type": "object", "required": ["why", "at"], "additionalProperties": false, "properties": { "why": { "type": "string" }, "at": { "type": "string" } } }
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string" },
+          "kind": { "enum": ["code", "test", "docs", "other"] },
+          "measured": { "type": "boolean" },
+          "points": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "targeted": { "type": "array", "items": { "$ref": "#/definitions/class" } },
+    "related": { "type": "array", "items": { "$ref": "#/definitions/class" } },
+    "graphTests": { "type": "array", "items": { "type": "string" } },
+    "counts": {
+      "type": "object",
+      "required": ["targeted", "related", "picked", "suite", "share"],
+      "additionalProperties": false,
+      "properties": {
+        "targeted": { "type": "integer" }, "related": { "type": "integer" }, "picked": { "type": "integer" }, "suite": { "type": "integer" },
+        "share": { "type": ["number", "null"] }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}
