@@ -64,3 +64,53 @@ public static partial class TestCases
         return dot > 0 ? name[..dot] : null;
     }
 }
+
+/// <summary>
+/// D523 (3), D528: each C# test class's test cases, its own and those of the classes it derives from (NUnit runs a base fixture's
+/// tests under the derived class's name), from the graph's test cases (<see cref="TestCases.Find"/>) and its inherits lines. Coverage
+/// names a class by its type name, "Ns.Class", as <see cref="TestCases.ClassOf"/> does.
+/// </summary>
+public sealed class TestClasses
+{
+    readonly Dictionary<string, List<Node>> own = new(StringComparer.Ordinal);
+    readonly ILookup<string, string> bases;
+    readonly Dictionary<string, IReadOnlyList<Node>> cases = new(StringComparer.Ordinal);
+
+    public TestClasses(CodeGraph graph, string root, IReadOnlyDictionary<string, Node>? nodes = null)
+    {
+        nodes ??= graph.AllNodes.DistinctBy(n => n.Id).ToDictionary(n => n.Id, StringComparer.Ordinal);
+        foreach (var id in TestCases.Find(graph, root))
+            if (TestCases.ClassOf(id) is { } cls && nodes.TryGetValue(id, out var n) && n.File is not null)
+                (own.TryGetValue(cls, out var list) ? list : own[cls] = []).Add(n);
+        bases = graph.AllEdges.Where(e => e.Kind == EdgeKind.Inherits).ToLookup(e => TypeName(e.Source), e => TypeName(e.Target), StringComparer.Ordinal);
+    }
+
+    /// <summary>The class and every class it derives from, nearest first.</summary>
+    public IReadOnlyList<string> Hierarchy(string cls)
+    {
+        var all = new List<string>();
+        var queue = new Queue<string>([cls]);
+        while (queue.TryDequeue(out var c))
+        {
+            if (all.Contains(c)) continue;
+            all.Add(c);
+            foreach (var b in bases[c]) queue.Enqueue(b);
+        }
+        return all;
+    }
+
+    /// <summary>The class's test cases, inherited ones included.</summary>
+    public IReadOnlyList<Node> CasesOf(string cls) =>
+        cases.TryGetValue(cls, out var c) ? c : cases[cls] = [.. Hierarchy(cls).SelectMany(h => own.GetValueOrDefault(h) ?? [])];
+
+    /// <summary>The files holding the class's test cases, sorted.</summary>
+    public IReadOnlyList<string> FilesOf(string cls) => [.. CasesOf(cls).Select(n => n.File!).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+
+    /// <summary>"Project|T:Ns.Class" → "Ns.Class".</summary>
+    public static string TypeName(string id) => id.IndexOf("|T:", StringComparison.Ordinal) is var at and >= 0 ? id[(at + 3)..] : id;
+
+    /// <summary>D499, D528: a reader verdict's fingerprint for <paramref name="cls"/> on a place in <paramref name="file"/>: the place's
+    /// file, the class's test files (inherited ones too) and every file its coverage run went through.</summary>
+    public string ReadFingerprint(string file, string cls, TestCoverage coverage, Func<string, string> hash) =>
+        TestChecks.Fingerprint(hash(file), FilesOf(cls).Concat(coverage.Classes.FirstOrDefault(c => c.Id == cls)?.Lines.Keys ?? (IEnumerable<string>)[]), hash);
+}

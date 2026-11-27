@@ -77,7 +77,17 @@ public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, 
     public int Unmeasured { get; set; }
     /// <summary>D492, D497: of <see cref="TestedBy"/>, the classes that fail with this exit switched off (<c>specs/tests/checked.json</c>).</summary>
     public List<string> CheckedBy { get; } = [];
+    /// <summary>D522: on a main path, how many of the flow's change steps (a save, message, queue, file, push or outside call) are
+    /// measured, and how many of them a class fails with switched off; the main path checks only when every one does.</summary>
+    public int Changes { get; set; }
+    public int ChangesChecked { get; set; }
+    /// <summary>D523 (4): of <see cref="CheckedBy"/>, the classes a reader found checking it (6b, not seen failing), each with the
+    /// place its verdict is on (<c>path:line</c>: the exit, a change step, or a read-only flow's server handler).</summary>
+    public List<ReadCheck> ReadBy { get; } = [];
 }
+
+/// <summary>D523 (4): a check made by reading the test (<c>read-checks</c> in <c>checked.json</c>) and the place it is on.</summary>
+public sealed record ReadCheck(string Class, string At);
 
 /// <summary>One flow (D179): everything shown, all by code.</summary>
 public sealed class Flow

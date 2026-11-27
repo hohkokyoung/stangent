@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:tests-read-output:v1",
+  "title": "What stangent-check-reader returns (D522, D523 (3))",
+  "description": "For each pair the input lists (R1.1, R1.2, …): `checks` when the test class has a test that would fail if the path stopped doing what it does, with that test method's name (`test`), where its assert line is (`at`, path:line) and the line's text (`quote`); or `doesnt` with one plain sentence saying what the class leaves unchecked (`why`). Code keeps `checks` only when the quoted line is inside a test method of that class, holds the quote, is an assert (an Assert, Should, Verify or Expect, or a call to the repo's own assert helper) and coverage shows the class running the path; one retry, then a failing pair stays partly tested.",
+  "type": "object",
+  "required": ["pairs"],
+  "additionalProperties": false,
+  "properties": {
+    "pairs": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "type": "object",
+        "required": ["pair", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "pair": { "description": "The pair's id as the input lists it: R1.1, R1.2, …", "type": "string", "pattern": "^R[0-9]+\\.[0-9]+$" },
+          "answer": { "description": "checks: a test of this class asserts what the path does; doesnt: none does.", "enum": ["checks", "doesnt"] },
+          "test": { "description": "For checks: the test method's name, as written in the test file.", "type": "string", "maxLength": 300 },
+          "at": { "description": "For checks: the assert line, `path:line`, the path as the repo writes it from its root.", "type": "string", "maxLength": 400 },
+          "quote": { "description": "For checks: the assert line's text, copied from that line (10 characters or more).", "type": "string", "maxLength": 600 },
+          "why": { "description": "For doesnt: one plain sentence, what the class's tests leave unchecked about this path.", "type": "string", "maxLength": 400 }
+        }
+      }
+    }
+  }
+}

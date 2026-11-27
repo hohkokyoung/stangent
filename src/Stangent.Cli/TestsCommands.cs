@@ -23,9 +23,10 @@ static class TestsCommands
         var checkJobs = new Option<int>("--jobs") { Description = "Scratch worktrees run at once (default 2: each builds the app).", DefaultValueFactory = _ => 2 };
         var checkOnly = new Option<string?>("--only") { Description = "Only exits whose file or flow id contains this text." };
         var checkMax = new Option<int?>("--max") { Description = "Only the first N exits." };
-        var check = new Command("check", "For each exit a test class runs (layer 1), switch the exit's condition off in a scratch worktree and run the class: it checks the exit when it then fails (D492, D497). Writes specs/tests/checked.json; free, no AI; one build per exit.") { checkJobs, checkOnly, checkMax };
+        var checkKind = new Option<string?>("--kind") { Description = "Only one kind of target: change (a main path's change steps, D522), rethrow (bare rethrows), or an exit kind such as throw or return." };
+        var check = new Command("check", "For each exit a test class runs (layer 1), and each change step of a main path (D522), switch it off in a scratch worktree and run the class: it checks the path when it then fails (D492, D497). Writes specs/tests/checked.json; free, no AI; one build per exit.") { checkJobs, checkOnly, checkMax, checkKind };
         check.SetAction(pr => Cli.Run(pr, "tests check", ctx =>
-            SwitchOff.Run(ctx.Repo, Cli.LoadGraph(ctx), new SwitchOff.Options(pr.GetValue(checkJobs), pr.GetValue(checkOnly), pr.GetValue(checkMax)),
+            SwitchOff.Run(ctx.Repo, Cli.LoadGraph(ctx), new SwitchOff.Options(pr.GetValue(checkJobs), pr.GetValue(checkOnly), pr.GetValue(checkMax), pr.GetValue(checkKind)),
                 line => Console.Error.WriteLine("stangent: " + line))));
         tests.Subcommands.Add(check);
 
@@ -81,5 +82,40 @@ static class TestsCommands
             return json;
         }));
         tests.Subcommands.Add(wordsCheck);
+
+        var readMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
+        var readArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var readCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the pairs waiting are counted per area." };
+        var read = new Command("read", "Phase 5 layer 6b (D522, D523): for the partly tested paths code can't switch off (an exit or change step `cant-switch-off` or `doesnt-compile`, a read-only flow's main path), pick up to 5 test classes each that coverage saw run it; with --max-cost, `stangent-check-reader` reads whether each checks the path, one call per area, checked by `tests read-check`. Areas ranked critical or important, plus those named.") { readMap, readArea, readCost };
+        read.SetAction(pr => Cli.Run(pr, "tests read", ctx =>
+        {
+            var (result, step) = TestRead.Run(ctx.Repo, Cli.LoadGraph(ctx), pr.GetValue(readMap), pr.GetValue(readArea) ?? [], pr.GetValue(readCost));
+            if (step is null) return result;
+            var json = SpecCommands.Finish(step, "tests read").AsObject();
+            json["next"]!["limits"] = TestRead.DriverLimits(ctx.Repo);
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            return json;
+        }));
+        tests.Subcommands.Add(read);
+
+        var readUsage = new Option<string?>("--usage") { Description = "Claude Code's JSON result for the reader's call just run." };
+        var readCheck = new Command("read-check", "Check `tests read`'s answer for the current area by code (D523 (3)): a `checks` is kept only when its quoted line is inside a test method of that class, is an assert, and coverage shows the class running the path; a `doesnt` needs one reason. Kept verdicts (read-checks, read-doesnt) go into specs/tests/checked.json; one retry per area, then the next area.") { readUsage };
+        readCheck.SetAction(pr => Cli.Run(pr, "tests read-check", ctx =>
+        {
+            var (result, step) = TestRead.Check(ctx.Repo, Cli.LoadGraph(ctx), SpecCommands.ReadUsage(ctx, pr.GetValue(readUsage)));
+            if (step.Status == "retry")
+            {
+                var retry = step.ToJson("tests read");
+                retry["next"]!["limits"] = TestRead.DriverLimits(ctx.Repo);
+                foreach (var (k, v) in result.ToList()) if (k != "next") retry[k] = v?.DeepClone();
+                throw new CheckFailed("check_failed", "tests read: some answers failed the code check; the reader gets one retry for this area with the errors.", retry);
+            }
+            var json = step.ToJson("tests read");
+            if (step.Action == "read") json["next"]!["limits"] = TestRead.DriverLimits(ctx.Repo);
+            foreach (var (k, v) in result.ToList()) if (k != "next") json[k] = v?.DeepClone();
+            json["after"] = result["next"]?.DeepClone();
+            return json;
+        }));
+        tests.Subcommands.Add(readCheck);
     }
 }

@@ -289,6 +289,44 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
+    public void A_main_path_checks_only_when_every_change_step_fails_a_class_switched_off()
+    {
+        // D522: the main path's verdict comes from its change steps' switch-off verdicts, weakest way first.
+        var set = FlowBuilder.Build(shop.Graph, shop.Root);
+        var flow = set.Flows.Where(f => TestedBy.ChangeSteps(f).Count > 0).OrderByDescending(f => TestedBy.ChangeSteps(f).Count).First();
+        var changes = TestedBy.ChangeSteps(flow).Select(s => s.At).ToList();
+        var main = flow.Scenarios.Single(sc => sc.Exit is null);
+        var cov = new TestCoverage { Commit = "abcdef1234" };
+        foreach (var f in TestedBy.MainLines(flow).Select(a => a.File).Concat(changes.Select(a => a.File)).Distinct().Where(f => f.EndsWith(".cs", StringComparison.Ordinal)))
+            cov.Files[f] = TestCoverage.Hash(File.ReadAllText(Path.Combine(shop.Root, f)));
+        cov.Classes.Add(new CoveredClass("Shop.Tests.SaveTests", "p", 2, 0,
+            changes.GroupBy(a => a.File).ToDictionary(g => g.Key, g => new SortedSet<int>(g.Select(a => a.Line)))));
+        var checks = new TestChecks();
+        string H(string f) => TestCoverage.Hash(File.ReadAllText(Path.Combine(shop.Root, f)));
+        checks.Items.Add(new CheckVerdict(changes[0].File, changes[0].Line, "Shop.Tests.SaveTests", CheckVerdict.Checks, null, false, H(changes[0].File), "x"));
+        foreach (var a in changes.Skip(1))
+            checks.Items.Add(new CheckVerdict(a.File, a.Line, "Shop.Tests.SaveTests", CheckVerdict.RunsOnly, null, false, H(a.File), "x"));
+        TestedBy.Fill(set.Flows, shop.Root, cov, checks);
+        Assert.Equal(changes.Count, main.Changes);
+        Assert.Equal(1, main.ChangesChecked);
+        if (changes.Count == 1) Assert.Equal(["Shop.Tests.SaveTests"], main.CheckedBy);
+        else
+        {
+            Assert.Empty(main.CheckedBy);
+            Assert.Contains($"its changes checked 1 of {changes.Count}", FlowFiles.Markdown(flow, set), StringComparison.Ordinal);
+        }
+        var json = FlowFiles.Json(flow, set)["scenarios"]!.AsArray().Single(o => o!["exit"] is null)!["testedBy"]!;
+        Assert.Equal(changes.Count, (int)json["changes"]!["of"]!);
+
+        // Every change checked: the main path checks.
+        foreach (var a in changes.Skip(1))
+            checks.Items.Add(new CheckVerdict(a.File, a.Line, "Shop.Tests.SaveTests", CheckVerdict.Checks, null, false, H(a.File), "y"));
+        checks.Items.RemoveAll(v => v.Verdict == CheckVerdict.RunsOnly);
+        TestedBy.Fill(set.Flows, shop.Root, cov, checks);
+        Assert.Equal(["Shop.Tests.SaveTests"], main.CheckedBy);
+    }
+
+    [Fact]
     public void Coverage_keeps_lines_as_ranges_and_reads_back_what_it_wrote()
     {
         Assert.Equal("1-3,5,9-10", TestCoverage.Ranges([10, 1, 2, 3, 5, 9, 2]));
@@ -366,6 +404,29 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
     }
 
     [Fact]
+    public void A_main_paths_change_is_switched_off_by_skipping_its_statement_only_when_its_result_isnt_used()
+    {
+        // D522: a save, message or queued work written as a statement of its own is wrapped never to run; multi-line calls too.
+        var never = Stangent.Tickets.Proof.SwitchOff.Never;
+        var none = new Condition("none", "", "a.cs", 2);
+        string? Skip(string text, int line) => Stangent.Tickets.Proof.SwitchOff.Switched(text, "change", line, none).Text;
+        string? Why(string text, int line) => Stangent.Tickets.Proof.SwitchOff.Switched(text, "change", line, none).Why;
+        Assert.Equal($"#pragma warning disable\nvar s = Map(r);\n    if ({never}) {{ _repo.Insert(s); }} // saves\nreturn s;",
+            Skip("var s = Map(r);\n    _repo.Insert(s); // saves\nreturn s;", 2));
+        Assert.Equal($"#pragma warning disable\nif (ok)\n    if ({never}) {{ await _queue.Push(new Move(\"a;b\",\n        x)); }}\nDone();",
+            Skip("if (ok)\n    await _queue.Push(new Move(\"a;b\",\n        x));\nDone();", 2));
+        Assert.Contains("result is used", Why("A();\nseries = _repo.Update(series);", 2), StringComparison.Ordinal);
+        Assert.Null(Why("A();\nlist.ForEach(x => _repo.Insert(x));", 2));          // a lambda inside the call is still one statement
+        Assert.Contains("result is used", Why("A();\nx => _repo.Insert(x);", 2), StringComparison.Ordinal);
+        Assert.Contains("statement of its own", Why("A();\nvar u = _repo.Update(series);", 2), StringComparison.Ordinal);
+        Assert.Contains("statement of its own", Why("A();\nreturn _client.Execute(request);", 2), StringComparison.Ordinal);
+        Assert.Contains("continues another", Why("Foo(a,\n    _repo.Insert(s));", 2), StringComparison.Ordinal);
+        Assert.Contains("statement of its own", Why("var r = _client\n    .Execute(request);", 2), StringComparison.Ordinal);
+        Assert.Contains("more code follows", Why("A();\n_repo.Insert(s); B();", 2), StringComparison.Ordinal);
+        Assert.Null(Why("A();\n_repo.Delete(s, x == y);", 2));
+    }
+
+    [Fact]
     public void A_throw_is_found_outside_strings_and_the_exits_own_one_is_picked_and_generics_and_ternaries_end_right()
     {
         // Fresh check of layer 2: `throw` inside a string, two throws on a line, `X<A, B>`, `c ? throw … : y`.
@@ -395,6 +456,12 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
         var (t3, why) = Stangent.Tickets.Proof.SwitchOff.Switched("catch { throw; }", "throw", 1, c);
         Assert.Null(t3);
         Assert.Contains("bare rethrow", why, StringComparison.Ordinal);
+        // D522: a bare rethrow in a catch naming its variable wraps the caught error.
+        Assert.Equal($"#pragma warning disable\ncatch (HttpException ex)\n{{\n    if (x) {{ Log(); }}\n    throw new {w}(\"stangent: switched off\", ex);\n}}",
+            Stangent.Tickets.Proof.SwitchOff.Switched("catch (HttpException ex)\n{\n    if (x) { Log(); }\n    throw;\n}", "throw", 4, c).Text);
+        Assert.Equal($"#pragma warning disable\ntry {{ A(); }} catch (IOException e) when (e.HResult == 5) {{ throw new {w}(\"stangent: switched off\", e); }}",
+            Stangent.Tickets.Proof.SwitchOff.Switched("try { A(); } catch (IOException e) when (e.HResult == 5) { throw; }", "throw", 1, c).Text);
+        Assert.Contains("names no variable", Stangent.Tickets.Proof.SwitchOff.Switched("catch (IOException)\n{\n    throw;\n}", "throw", 3, c).Why, StringComparison.Ordinal);
         // A non-throw exit still switches its condition.
         Assert.Contains("ReferenceEquals", Stangent.Tickets.Proof.SwitchOff.Switched("if (x) return;", "return", 1, c).Text, StringComparison.Ordinal);
     }

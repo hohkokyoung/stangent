@@ -111,7 +111,7 @@ public static class FlowFiles
         0 => "no test runs it",
         1 => "runs in 1 test class",
         var n => $"runs in {n} test classes",
-    } + (sc.CheckedBy.Count > 0 ? $", {sc.CheckedBy.Count} check it" : "") + (sc.NotMeasured is null && sc.Unmeasured > 0 ? $" ({sc.Unmeasured} of its lines not measured)" : "");
+    } + (sc.CheckedBy.Count > 0 ? $", {sc.CheckedBy.Count} check it" + (sc.ReadBy.Count > 0 ? $" ({sc.ReadBy.Select(r => r.Class).Distinct(StringComparer.Ordinal).Count()} by reading the test, not seen failing)" : "") : sc.ChangesChecked > 0 ? $", its changes checked {sc.ChangesChecked} of {sc.Changes}" : "") + (sc.NotMeasured is null && sc.Unmeasured > 0 ? $" ({sc.Unmeasured} of its lines not measured)" : "");
 
     /// <summary>D240: when code that certainly runs, runs: a condition read as "only when …" rather than "only if …".</summary>
     internal static string? WhenText(Condition c) => c.Kind switch
@@ -210,6 +210,11 @@ public static class FlowFiles
                         ["unmeasuredLines"] = sc.Unmeasured,
                         ["checks"] = new JsonArray([.. sc.CheckedBy.Select(t => (JsonNode)t)]),
                     };
+                if (sc.Changes > 0 && o["testedBy"] is JsonObject tbo && sc.NotMeasured is null)
+                    tbo["changes"] = new JsonObject { ["of"] = sc.Changes, ["checked"] = sc.ChangesChecked };
+                // D523 (4): which of the checks a reader made (6b), and at which place: the pages say so and quote the test.
+                if (sc.ReadBy.Count > 0 && o["testedBy"] is JsonObject tbr && sc.NotMeasured is null)
+                    tbr["read"] = new JsonArray([.. sc.ReadBy.Select(r => (JsonNode)new JsonObject { ["class"] = r.Class, ["at"] = r.At })]);
                 return (JsonNode)o;
             })]),
             ["links"] = new JsonArray([.. f.Links.Select(l =>

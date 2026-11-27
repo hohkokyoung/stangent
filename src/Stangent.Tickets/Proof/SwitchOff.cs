@@ -15,7 +15,9 @@ namespace Stangent.Tickets.Proof;
 /// </summary>
 public static partial class SwitchOff
 {
-    public sealed record Options(int Jobs, string? Only = null, int? Max = null);
+    /// <param name="Kind">Only targets of one kind: <c>change</c> (a main path's change steps, D522), <c>rethrow</c> (bare rethrows),
+    /// or an exit kind (<c>throw</c>, <c>return</c>, …); null for all.</param>
+    public sealed record Options(int Jobs, string? Only = null, int? Max = null, string? Kind = null);
 
     /// <summary>One exit to switch off, with the classes to run against it.</summary>
     internal sealed record Target(string ExitFile, int ExitLine, string Kind, string What, Condition Condition, List<string> Classes);
@@ -47,11 +49,12 @@ public static partial class SwitchOff
     static (string? Text, string? Why) Edit(string text, string kind, int exitLine, Condition condition, string what)
     {
         var lines = text.Split('\n');
+        if (kind == Change) return SkipStatement(text, lines, exitLine);
         if (kind == "throw")
         {
             if (exitLine < 1 || exitLine > lines.Length) return (null, "its line isn't in the file");
             var (col, why) = ThrowAt(lines[exitLine - 1], what);
-            if (col < 0) return (null, why);
+            if (col < 0) return Rethrow(lines, exitLine) is { } re ? re : (null, why);
             var from = lines.Take(exitLine - 1).Sum(l => l.Length + 1) + col;
             var end = ValueEnd(text, from);
             if (end < 0) return (null, "the thrown value's end couldn't be found");
@@ -69,6 +72,143 @@ public static partial class SwitchOff
         if (line is null) return (null, w);
         lines[condition.Line - 1] = line;
         return (string.Join('\n', lines), null);
+    }
+
+    /// <summary>D522: a main path's change step, as a target's kind.</summary>
+    public const string Change = "change";
+
+    /// <summary>
+    /// D522: a main path is switched off by skipping one of its change steps: the statement on <paramref name="line"/> (a call
+    /// whose result isn't used, <c>await</c> allowed, possibly spanning lines) is wrapped never to run,
+    /// <c>if (!object.ReferenceEquals(null, null)) { … }</c>. A test that only passes through still passes; one that looks for
+    /// the save, the message or the queued work fails. Not switched, with why: a declaration, an assignment or a returned value
+    /// (the result is used), a keyword statement, a line continuing another statement, or more code after it on its line.
+    /// </summary>
+    internal static (string? Text, string? Why) SkipStatement(string text, string[] lines, int line)
+    {
+        if (line < 1 || line > lines.Length) return (null, "its line isn't in the file");
+        var raw = lines[line - 1];
+        var head = raw.TrimStart();
+        if (!StatementStartRx().IsMatch(head) || StatementKeywordRx().IsMatch(head))
+            return (null, "its change isn't a statement of its own (a declaration, a returned value or a keyword statement)");
+        var before = PreviousCode(lines, line);
+        if (before.Length > 0 && !(before.EndsWith(';') || before.EndsWith('{') || before.EndsWith('}') || before.EndsWith(')') || before.EndsWith(':') || before == "else" || before.EndsWith(" else", StringComparison.Ordinal)))
+            return (null, "its line continues another statement");
+        var from = lines.Take(line - 1).Sum(l => l.Length + 1) + (raw.Length - head.Length);
+        var end = ValueEnd(text, from);
+        if (end < 0 || text[end] != ';') return (null, "its change isn't one statement ending in `;`");
+        var statement = text[from..(end + 1)];
+        if (TopLevelAssigns(statement)) return (null, "its change's result is used (assigned, or a lambda)");
+        var lineEnd = text.IndexOf('\n', end);
+        var after = text[(end + 1)..(lineEnd < 0 ? text.Length : lineEnd)].Trim();
+        if (after.Length > 0 && !after.StartsWith("//", StringComparison.Ordinal)) return (null, "more code follows it on its line");
+        return (text[..from] + $"if ({Never}) {{ {statement} }}" + text[(end + 1)..], null);
+    }
+
+    /// <summary>The nearest non-blank line above <paramref name="line"/>, its comment and surrounding space left out.</summary>
+    static string PreviousCode(string[] lines, int line)
+    {
+        for (var n = line - 1; n >= 1; n--)
+        {
+            var l = CodeOnly(lines[n - 1]).Trim();
+            if (l.Length > 0 && !l.StartsWith('[') && !l.StartsWith('#')) return l;
+        }
+        return "";
+    }
+
+    /// <summary>Whether a statement assigns (or holds a lambda) outside brackets: <c>x = Save()</c>, <c>x += 1</c>, <c>a => …</c>.</summary>
+    internal static bool TopLevelAssigns(string statement)
+    {
+        var code = CodeOnly(statement);
+        var depth = 0;
+        for (var i = 0; i < code.Length; i++)
+        {
+            var ch = code[i];
+            if (ch is '(' or '[' or '{') depth++;
+            else if (ch is ')' or ']' or '}') depth--;
+            else if (depth == 0 && ch == '=')
+            {
+                var prev = i > 0 ? code[i - 1] : ' ';
+                var next = i + 1 < code.Length ? code[i + 1] : ' ';
+                if (next == '=') { i++; continue; }                     // ==
+                if (prev is '!' or '<' or '>' && !(i > 1 && code[i - 2] == prev)) continue; // != <= >= (not <<= >>=)
+                return true;                                            // =, +=, =>, ??= …
+            }
+        }
+        return false;
+    }
+
+    /// <summary>The text with string and char literals emptied and a trailing <c>//</c> comment dropped (lengths kept for
+    /// literals, so indexes still line up).</summary>
+    static string CodeOnly(string text)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var ch = text[i];
+            if (ch == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                var nl = text.IndexOf('\n', i);
+                if (nl < 0) break;
+                sb.Append(' ', nl - i);
+                i = nl - 1;
+                continue;
+            }
+            if (ch is '"' or '\'')
+            {
+                sb.Append(ch);
+                for (i++; i < text.Length && text[i] != ch; i++) { if (text[i] == '\\' && i + 1 < text.Length) { sb.Append(' '); i++; } sb.Append(' '); }
+                if (i < text.Length) sb.Append(ch);
+                continue;
+            }
+            sb.Append(ch);
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// D522: a bare <c>throw;</c> is switched off as D498 switches a thrown value: it throws the caught error wrapped in another
+    /// type, <c>throw new InvalidProgramException("stangent: switched off", name);</c>. Needs the enclosing <c>catch (T name)</c>;
+    /// null (no change) when the line isn't one bare rethrow, with why when the catch names no variable.
+    /// </summary>
+    internal static (string? Text, string? Why)? Rethrow(string[] lines, int exitLine)
+    {
+        if (exitLine < 1 || exitLine > lines.Length) return null;
+        var code = CodeOnly(lines[exitLine - 1]);
+        var found = BareRethrowRx().Matches(code);
+        if (found.Count != 1) return null;
+        var name = CatchVariable(lines, exitLine, found[0].Index);
+        if (name is null) return (null, "a bare rethrow in a `catch` that names no variable, so the caught error can't be wrapped");
+        var at = found[0].Index;
+        var line = lines[exitLine - 1];
+        var copy = (string[])lines.Clone();
+        copy[exitLine - 1] = line[..at] + $"throw new {Wrapper}(\"stangent: switched off\", {name});" + line[(at + found[0].Length)..];
+        return (string.Join('\n', copy), null);
+    }
+
+    /// <summary>The variable the <c>catch</c> enclosing <paramref name="line"/>:<paramref name="column"/> names, walking out
+    /// through the blocks above it; null when that catch names none (or none is found).</summary>
+    internal static string? CatchVariable(string[] lines, int line, int column)
+    {
+        var depth = 0;
+        for (var n = line; n >= 1; n--)
+        {
+            var l = CodeOnly(lines[n - 1]);
+            if (n == line) l = l[..Math.Min(column, l.Length)];
+            for (var i = l.Length - 1; i >= 0; i--)
+            {
+                if (l[i] == '}') depth++;
+                else if (l[i] == '{')
+                {
+                    if (depth > 0) { depth--; continue; }
+                    // The block that holds the throw opens here: its header is this line's text before the brace, or the line above.
+                    var header = l[..i].Trim();
+                    if (header.Length == 0 && n > 1) header = CodeOnly(lines[n - 2]).Trim();
+                    if (CatchHeaderRx().Match(header) is { Success: true } m) return m.Groups["name"].Success ? m.Groups["name"].Value : null;
+                }
+            }
+        }
+        return null;
     }
 
     /// <summary>The condition's line with its code wrapped never to fire; null (with why) when it isn't written once there.</summary>
@@ -187,14 +327,35 @@ public static partial class SwitchOff
                     targets[key] = t = new Target(exit.At.File, exit.At.Line, exit.Kind, exit.What, exit.Conditions.FirstOrDefault() ?? new Condition("none", "", exit.At.File, exit.At.Line), []);
                 foreach (var cls in sc.TestedBy) if (!t.Classes.Contains(cls)) t.Classes.Add(cls);
             }
+        // D522: each change step of a main path some class runs, switched off by skipping it; only the classes that ran its line.
+        foreach (var f in set.Flows)
+        {
+            if (f.Scenarios.FirstOrDefault(s => s.Exit is null) is not { TestedBy.Count: > 0 } main) continue;
+            foreach (var step in TestedBy.ChangeSteps(f))
+            {
+                var key = (step.At.File, step.At.Line);
+                var ran = coverage.ClassesAt(step.At.File, step.At.Line).Where(main.TestedBy.Contains).ToList();
+                if (ran.Count == 0) continue;
+                if (!targets.TryGetValue(key, out var t))
+                    targets[key] = t = new Target(step.At.File, step.At.Line, Change, step.What, new Condition("none", "", step.At.File, step.At.Line), []);
+                if (t.Kind != Change) continue;
+                foreach (var cls in ran) if (!t.Classes.Contains(cls)) t.Classes.Add(cls);
+            }
+        }
         var places = targets.Keys.ToHashSet();
-        var ordered = targets.Values.Where(t => options.Only is not { } only || t.ExitFile.Contains(only, StringComparison.Ordinal))
+        bool OfKind(Target t) => options.Kind switch
+        {
+            null => true,
+            "rethrow" => t.Kind == "throw" && File.Exists(Path.Combine(root, t.ExitFile)) && File.ReadLines(Path.Combine(root, t.ExitFile)).Skip(t.ExitLine - 1).FirstOrDefault() is { } l && BareRethrowRx().IsMatch(CodeOnly(l)),
+            var k => t.Kind == k,
+        };
+        var ordered = targets.Values.Where(t => (options.Only is not { } only || t.ExitFile.Contains(only, StringComparison.Ordinal)) && OfKind(t))
             .OrderBy(t => t.ExitFile, StringComparer.Ordinal).ThenBy(t => t.ExitLine).ToList();
         if (options.Max is int max) ordered = [.. ordered.Take(max)];
 
         // A verdict's fingerprint: the exit's file, the class's own files and every file its coverage run went through.
-        string Fingerprint(string exitHash, string cls) => exitHash + ":" + string.Join(",",
-            (classFiles.GetValueOrDefault(cls) ?? []).Concat(ranFiles.GetValueOrDefault(cls) ?? []).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(f => Hash(root, f)));
+        string Fingerprint(string exitHash, string cls) => TestChecks.Fingerprint(exitHash,
+            (classFiles.GetValueOrDefault(cls) ?? []).Concat(ranFiles.GetValueOrDefault(cls) ?? []), f => Hash(root, f));
         CheckVerdict Verdict(Target t, string cls, string verdict, string? why) =>
             new(t.ExitFile, t.ExitLine, cls, verdict, why, AssertNames(root, classFiles.GetValueOrDefault(cls) ?? [], t.What), Hash(root, t.ExitFile), Fingerprint(Hash(root, t.ExitFile), cls));
 
@@ -211,7 +372,7 @@ public static partial class SwitchOff
                 fresh.Add(cls);
             }
             if (fresh.Count == 0) continue;
-            var edited = t.Kind == "throw" ? t.ExitFile : t.Condition.File;
+            var edited = t.Kind is "throw" or Change ? t.ExitFile : t.Condition.File;
             var (switched, why) = File.Exists(Path.Combine(root, edited)) ? Switched(File.ReadAllText(Path.Combine(root, edited)), t.Kind, t.ExitLine, t.Condition, t.What) : (null, "its file is gone");
             if (switched is null) { foreach (var cls in fresh) verdicts.Add(Verdict(t, cls, CheckVerdict.CantSwitchOff, why)); continue; }
             todo.Add((t, fresh, edited, switched));
@@ -261,13 +422,7 @@ public static partial class SwitchOff
             Exec(top, "git worktree prune", TimeSpan.FromMinutes(1));
         }
 
-        // One verdict per place and class. A scoped run keeps the earlier verdicts it didn't revisit, for places still there.
-        var result = new TestChecks();
-        var mine = verdicts.GroupBy(v => (v.File, v.Line, v.Class)).Select(g => g.OrderBy(v => v.Verdict, StringComparer.Ordinal).First()).ToList();
-        var seen = mine.Select(v => (v.File, v.Line, v.Class)).ToHashSet();
-        result.Items.AddRange(mine);
-        if (options.Only is not null || options.Max is not null)
-            result.Items.AddRange(previous.Items.Where(v => !seen.Contains((v.File, v.Line, v.Class)) && places.Contains((v.File, v.Line))));
+        var (result, mine) = Merge(previous, verdicts, places, options.Only is not null || options.Max is not null || options.Kind is not null);
         result.Save(root);
         return new JsonObject
         {
@@ -344,6 +499,26 @@ public static partial class SwitchOff
         }
     }
 
+    /// <summary>
+    /// One verdict per place and class. A scoped run keeps the earlier verdicts it didn't revisit, for places still there.
+    /// D523 (4), D528 (3): a reader's verdict (6b) stays until code reaches a verdict of its own there (<c>checks</c>,
+    /// <c>runs-only</c>), which replaces it (D18): not on a <c>cant-switch-off</c>, <c>doesnt-compile</c>, <c>fails-today</c> or
+    /// <c>not-run</c>, and not where code never looks (a read-only flow's main path).
+    /// </summary>
+    internal static (TestChecks Result, List<CheckVerdict> Mine) Merge(TestChecks previous, IEnumerable<CheckVerdict> verdicts, IReadOnlySet<(string, int)> places, bool scoped)
+    {
+        var result = new TestChecks();
+        var read = previous.Items.Where(v => v.IsRead).GroupBy(v => (v.File, v.Line, v.Class)).ToDictionary(g => g.Key, g => g.First());
+        var mine = verdicts.GroupBy(v => (v.File, v.Line, v.Class)).Select(g => g.OrderBy(v => v.Verdict, StringComparer.Ordinal).First())
+            .Select(v => v.Verdict is not (CheckVerdict.Checks or CheckVerdict.RunsOnly) && read.TryGetValue((v.File, v.Line, v.Class), out var r) ? r : v).ToList();
+        var seen = mine.Select(v => (v.File, v.Line, v.Class)).ToHashSet();
+        result.Items.AddRange(mine);
+        result.Items.AddRange(read.Values.Where(v => !seen.Contains((v.File, v.Line, v.Class))));
+        if (scoped)
+            result.Items.AddRange(previous.Items.Where(v => !v.IsRead && !seen.Contains((v.File, v.Line, v.Class)) && places.Contains((v.File, v.Line))));
+        return (result, mine);
+    }
+
     /// <summary>Whether one of the class's test files has an assert line naming the exit's error type ("throws X").</summary>
     internal static bool AssertNames(string root, IReadOnlyList<string> files, string what)
     {
@@ -408,6 +583,18 @@ public static partial class SwitchOff
     static string LastLines(string output, int n) => string.Join(" ", output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).TakeLast(n));
 
     static string Quote(string s) => Regex.IsMatch(s, @"^[A-Za-z0-9_./:=@+,-]+$") ? s : "'" + s.Replace("'", "'\\''") + "'";
+
+    [GeneratedRegex(@"^(?:await\s+)?(?:@?[A-Za-z_]\w*|\(|this\b|base\b)")]
+    private static partial Regex StatementStartRx();
+
+    [GeneratedRegex(@"^(?:return|var|if|else|using|throw|yield|foreach|for|while|do|case|default|lock|switch|try|catch|finally|goto|break|continue|const|static|public|private|protected|internal|new|await\s+using|await\s+foreach)\b")]
+    private static partial Regex StatementKeywordRx();
+
+    [GeneratedRegex(@"\bthrow\s*;")]
+    private static partial Regex BareRethrowRx();
+
+    [GeneratedRegex(@"(?:^|[;}]\s*)catch\s*(?:\(\s*[\w.<>?,\[\]\s]*?[\w>?\]](?:\s+(?<name>[A-Za-z_]\w*))?\s*\))?\s*(?:when\s*\(.*\))?\s*$")]
+    private static partial Regex CatchHeaderRx();
 
     [GeneratedRegex(@"Passed:\s+(\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex PassedRx();

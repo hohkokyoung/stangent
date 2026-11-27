@@ -2441,3 +2441,149 @@ hop); Kavita unchanged, 2 of 2, both full suite. Bar 4 stays met (D520).
 a non-code file nothing reads (`.resx`, a binary) and a stale graph stay blind spots, beyond D519 (5)'s list, since they
 can change behaviour unseen; an insertion right after a method's closing line maps to that method (low impact). The bar
 replays product `.cs` changes only, so the file rules and the test-file path rest on unit tests and Kavita's two cases.
+
+
+## D522 · Layer 6: code switches off main paths, catches and rethrows first; the AI reads only what's left (amends D489 (2), D492 (3))
+
+**Date:** 2026-11-27. **Who:** owner ("Code first, AI rest", on my recommendation, after asking for it in plain words).
+**Why:** counted on the benchmark clones' developer pages, 🟡 is almost all main paths (Sonarr 400 of 550, Kavita 144 of
+146), and a main path is 🟡 when a class ran any line of the flow's steps (Sonarr's Add a series: 43 classes, file-name
+builders among them). D489 (2)'s AI step would read hundreds of weak (path, class) pairs, and an AI reading an assert is
+weaker proof than a test seen failing (D492's own reason). D492 (3) assumed a save mid-method can't be switched off; a
+save written as a statement of its own can be, the same way D497 switches a condition. **What:** layer 6 has two parts.
+(a) Free: `tests check` also switches off each change step of a 💼 main path that is a statement on its own, a `catch` exit
+(a filter that never matches) and a bare `throw;` with a caught variable (D498's wrapper), running only the classes coverage
+saw run that line. (b) Paid: the AI reads only the 🟡 paths still without a code verdict, never one code has judged.
+**Rejected:** the AI for every 🟡 pair, as D489 (2) read (many paid pairs, weaker proof); code only, no AI (read-only flows'
+main paths and `case`/`else` exits would stay 🟡 for ever, D489's own rejection). **Cost:** more scratch builds (computer
+time); a change whose result is used still goes to the AI.
+
+
+## D523 · D522's details: the three new switches, the reader, and both bars frozen
+
+**Date:** 2026-11-27. **Who:** my calls within D522 (`phases/5-testing.md`, "Layer 6"); the plan agreed by the owner ("Agree", 2026-11-27). **What:**
+1. **Change lines:** D508's B change steps whose line is one statement (a call, result unused, `await` allowed) are wrapped
+   `if (!object.ReferenceEquals(null, null)) { … }`; a main path with several is ✅ only when each is checked, else 🟡
+   "checks 1 of 2 changes" (D506 (8)). Used results, lambdas, expression bodies and repeated code on the line stay
+   `cant-switch-off` with why. **Catches:** `when (!object.ReferenceEquals(null, null))`, an existing filter kept inside.
+   **Rethrows:** `throw;` in `catch (T name)` becomes D498's wrapper around `name`; with no variable it stays unswitchable.
+2. **Bar 6a (free, Sonarr only as bar 2, D504 (3)):** every planted copy (asserts removed, D503's planting) of a class 6a finds
+   `checks` comes out `runs-only`; of pairs whose test file verifies the change's own method by name, at most 5% come out
+   `runs-only`. Sample and seed committed first.
+3. **The reader (6b):** `stangent-check-reader`, Sonnet 5.5 medium pinned, read-only tools inside the repo, one call per area
+   (30 turns, `--max-cost`), only in areas ranked critical or important or named with `--area`; pairs are the classes coverage
+   saw run the exit's line, or the server handler's return or last line for a main path, at most 5 per path. Answers
+   `checks` (test method, assert line quoted) or `doesnt` (one reason). Code keeps `checks` only when the quote is in a test
+   method of that class, is an assert, and the class runs the path; one retry; failures stay 🟡, counted.
+4. **Shown and stored:** `read-checks` / `read-doesnt` in `checked.json` with the quote and D499's fingerprint; the PM page shows
+   ✅ "a test was read to check it, not seen failing"; `test-map` v1 → v2, read only inside Phase 5. Challenges D506 (2)'s
+   "✅ only from the switch-off check": a read answer may make ✅, said so on the page, trusted by bar 6b.
+5. **Bar 6b (as D416, frozen now):** Sonarr and Kavita, the two areas per app with most 6b pairs after 6a (list and hash
+   committed first); every kept `read-checks` up to 50 per app and 20 `read-doesnt` per app judged by a fresh read-only agent:
+   ≥ 95% of `read-checks` right, ≥ 80% of `read-doesnt` right. One fix attempt (D138).
+**Cost:** estimate about $1–2.5 for four areas plus about $1 for the judge, against D493's "< $1": the judge was not counted
+there. Asked before it runs. **Rejected:** calibrating the reader on layer 2's switchable pairs (free truth, but exits, not the
+read-only main paths the reader actually gets).
+
+
+## D524 · D490 (2)'s drafted service setup waits for the first app that needs services; layer 7 uses the repo's own setup only
+
+**Date:** 2026-11-27. **Who:** owner ("Wait, put on roadmap", on my recommendation). **Why:** Sonarr and Kavita run their tests
+on SQLite and need no services started, so bar 5 could never measure a drafted setup and testing skill; building it unmeasured
+breaks D18's "code checks" in spirit. **What:** layer 7 builds D490 (1) only: code finds how the repo already starts what its
+tests need (a compose file, an Aspire AppHost, a test base class starting a container or the app, Sonarr's `NzbDroneRunner`),
+`stangent.yaml` `tests.services`, a developer confirms once (D73). D490 (2) goes on `roadmap.md`, built and measured on the
+first app whose tests need a database server, queue or cache (nopCommerce, bitwarden, eShop). **Cost:** until then such an
+app's integration level shows "unavailable: no service setup" (D490 (2)'s own fallback); unit tests go on.
+
+
+## D525 · Layer 7's details: the test writer on `fix start`'s branch, only paths code can switch off, bar 5's sample frozen
+
+**Date:** 2026-11-27. **Who:** my calls within D485 (4), D490 (1), D492 (2) and D493 (5) (`phases/5-testing.md`, "Layer 7"); the plan agreed by the owner ("Agree", 2026-11-27).
+**What:**
+1. **Not the fixer:** the fixer changes app code and a gap test must change none, so `stangent tests fill` takes the loop's other
+   parts (D485 (4)'s "test writer, code checks, a person"): `fix start`'s branch and worktree per area (`stangent/tests-<area>`,
+   `dirty_base` refused), `stangent-test-writer` in a gap mode (Sonnet 5.5 medium, D348's caps), one retry, a developer's
+   approval in `/stangent:tests`, nothing pushed (D347). Reads the brief's "through `fix start`" as its machinery, not its fixer.
+2. **Only paths code can switch off** (D497–D499, D522): ❌ first, then 🟡 with `runs-only` or `read-doesnt`; the rest listed
+   "no test written: nothing code can switch off to prove it" (D492 (2): a test never seen failing proves nothing). D518's
+   role-rule paths are among them.
+3. **Order:** critical before important; per area the 🔒 list, own main paths, own exits, shared checks last (once per app); a
+   grouped line's first way before any second; `--max` 8 per area per run.
+4. **Checks:** schema; one listed path per test; a file a target runs; no existing test or file changed (D447); no mock in an
+   integration file (D426 (1)); passes three runs today (D477's guard rule); its class fails with the path switched off, and
+   the failing test is the new one. One retry; a test failing again is dropped and counted, the others kept and committed
+   (`test: fill <area> (<n> paths)`), their `checks` verdicts written to `checked.json`.
+5. **Bar 5's sample (D493 (5)):** Kavita area 7 Want To Read and Sonarr area 2 Series › Add New (layer 5's areas, worded), by
+   `--area`, up to 8 paths each in (3)'s order, the list and hash committed before the run; ≥ 80% of the paths sent end with a
+   kept test (a give-up counts as a miss); no existing test changed. One fix attempt (D138).
+**Cost:** estimate $1–3 per area, `--max-cost 4` each; asked before it runs. Paths code can't switch off get no test however
+important (stated on the page, so "no test written" isn't read as "nothing to test").
+
+
+## D526 · Building 6a: `catch` exits are not switched off after all; they go to the reader (amends D522, D523 (1))
+
+**Date:** 2026-11-27. **Who:** my call, found while building 6a, before any run. **Why:** D523 (1) switched a `catch` exit off with
+a filter that never matches. That lets the caught error escape the method, so every test passing through fails, whether or not
+it checks the handling: the switch would call a test that checks nothing a checker, the one thing bar 2 exists to catch (the
+same trap as D500, where wrapping an error the app catches changed more than the exit). A throw's wrapper (D498) and a skipped
+change keep the code running past the exit; a disabled catch doesn't. **What:** 6a switches change lines and bare rethrows only;
+`catch` exits stay `cant-switch-off` and go to the reader (6b). A rethrow in a catch naming no variable stays unswitchable too.
+**Cost:** fewer exits proven by code; each `catch` exit costs a reader pair instead.
+
+
+## D527 · Bar 6a: planted 27 of 27 caught; false 4 of 27 (14.8%) by the frozen key, all four the key's: a test verifying another event through the same method
+
+**Date:** 2026-11-27. **Who:** measured (`benchmark/tests-map/bar6a.py`, frozen before the run; Sonarr `sonarr-testmap` at `565c192`,
+seed 5, free, about 45 minutes); the verdict the owner's. **Run** (`benchmark/results/2026-11-27-tests-6a/`): `tests check --kind change`
+found 78 change places that a class ran: 31 pairs `checks`, 33 `runs-only`, 45 `cant-switch-off` (a declaration, a returned or
+assigned result), 4 `fails-today`, 1 `not-run`. **Planted:** 27 of 27 counted copies caught (4 not counted: Mono's
+`DiskProviderFixture` fails today, as in D504). **False by the frozen key:** 4 of 27 (bar 5%), so the bar as frozen is missed.
+**Read:** all four are the key's error, not the switch's: the key matched the change line's method name alone, and each test
+verifies a different event through that same method (`RenameEpisodeFileServiceFixture` verifies `PublishEvent(…SeriesRenamedEvent)`,
+while `RenameEpisodeFileService.cs:155` and `:190` publish `EpisodeFileRenamedEvent` and `RenameCompletedEvent`; `ScanFixture`
+verifies `SeriesScannedEvent`, while `DiskScanService.cs:88` and `:95` publish `SeriesScanSkippedEvent`). So `runs-only` is right for
+each. Rescored for comparison only, a key that also needs the type the change line creates (`new X(`) in the `Verify` line: false
+0 of 20. The same shape as D502 (4): a key that can't tell two outcomes through one name apart. **Met (owner, 2026-11-27: "Yes,
+passed", on my recommendation):** the key's error, as D503 read bar 2's; the type-aware key is recorded beside the frozen one, no
+fix attempt spent, 6a accepted. Stated with it: 45 of 78 places can't be skipped (their result is used) and go to the reader (6b).
+
+## D528 · Building 6b: what code decides around the reader (amends D523 (3)–(4) where it was silent)
+
+**Date:** 2026-11-27. **Who:** my calls, while building 6b with fakes, before any paid run. **What:**
+1. **A read-only flow's main path** has no line of its own to key a verdict on: its reader verdict sits on its **server handler**,
+   the method's file and first line in the graph (the flow's start when it is a C# method, else each C# action a `runs …` step
+   reaches). Its pairs are the classes coverage saw run the handler's own `return` lines, its last line of code or its closing
+   brace (a `return` inside a lambda in the body counts too; accepted). `flows build` finds the same key through the graph, so the
+   main path needs a built graph to show a read verdict.
+2. **Which exit and change pairs go:** only those whose switch-off verdict is `cant-switch-off` or `doesnt-compile` (or an earlier
+   reader verdict whose fingerprint changed). A 🟡 exit with no verdict at all (`tests check` never ran there) isn't sent: it is
+   counted, and the run says to run `tests check` first, so code decides what it can before an AI reads (D522). `fails-today` and
+   `not-run` aren't sent either.
+3. **One verdict per pair:** a reader's verdict replaces the pair's `cant-switch-off` / `doesnt-compile` in `checked.json`.
+   `tests check` keeps it until code reaches a verdict of its own there: a later `cant-switch-off`, `doesnt-compile`, `fails-today`
+   or `not-run` leaves it, as does a place code never looks at (a handler); its own `checks` / `runs-only` replaces it (D18).
+4. **One call per area:** `tests read` writes one input per area; `tests read-check` checks the current area, one retry for that
+   area's failing pairs, then hands out the next area; `--max-cost` caps the whole run, each call at what is left.
+5. **A failing pair stores nothing:** it stays 🟡, is counted, and goes again on the next run (no verdict to reuse).
+6. **An assert line:** a word starting `Assert`, `Should`, `Verify` or `Expect` (or `assert`/`expect`) followed by `.`, `(`, `<` or
+   `!`; or a call on the line to a method in test code whose body has such a line (the repo's own helper). `test` must name the
+   test method holding the line; a derived class's inherited test methods count as its own (NUnit runs them under its name).
+7. **Which five:** the classes whose test files name the method holding the place (an exit's or change's method, a main path's
+   handler) first, then by name; the rest are counted as cut, sent on a later run.
+8. **Shown:** `flows build` lists the read checks in each scenario's `testedBy.read` (class and place; additive, `flows` stays v7 as
+   6a's `changes` did); the flow's Markdown says "N check it (M by reading the test, not seen failing)"; the PM page's ✅ adds "(a
+   test was read to check it, not seen failing)" when any way of the line rests only on reading; the developer page quotes the test
+   method and its assert line. The verdicts show after `flows build` and `tests map`, as `tests check`'s do.
+**Cost:** none to build; the paid run (about $2–3.5 with its judge, D523 (5)) is asked separately.
+9. **The fresh check's fixes (D158, a separate read-only agent, 135k tokens):** (a) a `read-checks` counts in `flows build` only
+   with a graph and while its D499 fingerprint still holds (the class's test files, inherited ones too, and its coverage files):
+   before, a test whose assert was deleted stayed ✅, and `tests read` never looked at a ✅ path again; it now also revisits paths
+   with a read check; (b) the assert rule is a call: `Assert…` with `.`/`(`/`<`, `assert(`/`assert.`, `Should…(`, `Verify…(` but not
+   Moq's `Verifiable()`, `Expect…(`, `expect(`, the line's comment and strings left out (a `// Assert` comment passed before);
+   (c) a helper counts only when it isn't a test case and is the test class's own or a base's (a bare call), or declared in the
+   class a qualified call names; (d) a verdict keeps the place's hash from when the reader was shown it; (e) no crash on a handler
+   line past a shortened file, nor on `:0`; (f) the PM page's "read" note shows whenever one place of a ✅ line rests only on
+   reading (flows build lists only such places); (g) no paid retry for stray answers alone, and the counts say what was stored;
+   (h) a handler whose first line is also an exit leaves the place to the exit. Not changed (cost only): `tests check` re-switches
+   places that hold a read verdict on each run.

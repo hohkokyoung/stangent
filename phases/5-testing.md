@@ -8,7 +8,7 @@ provides: { test-map: 1, test-pick: 1 }
 
 # Phase 5: the app as a whole, and the tests each change needs
 
-**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry met its bar (D516); D518 marks role rules 🔒 from the graph; layers 3 and 5 committed. **Layer 4 built (D519) and past bar 4 (D520, D521):** `stangent tests pick`, level 1 from coverage; Sonarr 32/32 broken tests picked at 8.2% of the suite, Kavita 2/2. Next: layers 6–7, planned in detail first.
+**Grilled 2026-11-26 (D485–D494).** Status: layer 1 built 2026-11-26 (`9d04cf2`: `TestedBy`, test cases only, `flows` v7 / file version 6); bar 1 failed on the graph (D495: Sonarr 0 of 146); **the coverage fix passed where measurable** (D496: precision 95/95 and 9/9). Layer 2 built (D497–D499); bar 2 failed by one planted test (D500), the fix attempt worse (D501); the rethink (D502) traced the miss to the harness's planting; on the fixed planting **bar 2 passed** (D504: planted 39/39, false 2/63). Layer 3 built and fresh-checked (D506); bar 6's first read not met: D507 reorders; layer 5 with business wording built (D508), free parts tested; the paid retry met its bar (D516); D518 marks role rules 🔒 from the graph; layers 3 and 5 committed. **Layer 4 built (D519) and past bar 4 (D520, D521):** `stangent tests pick`, level 1 from coverage; Sonarr 32/32 broken tests picked at 8.2% of the suite, Kavita 2/2. **Layers 6–7 planned 2026-11-27 (D522–D525):** the switch widened to change lines and rethrows before any AI (catches dropped, D526); the AI reads only what's left; gap tests by the test writer on `fix start`'s branch, only for paths code can switch off. **6a built and past bar 6a (D527:** planted 27/27, false 0/20 on the type-aware key; the frozen key's 4/27 were tests verifying another event). **6b built with fakes (D528):** `tests read` / `read-check`, `stangent-check-reader`, `test-map` v2; next its fresh check, then its paid run (asked).
 
 Phase 4 tests what a ticket asks. Nothing yet shows what the whole app does and which of it no test checks, and
 `spec.md` item 4's "an easy way to quickly denote priority or just invalid" was never built. Phase 5 adds:
@@ -41,8 +41,8 @@ rule: a part that fails its bar gets one fix attempt.
 | 3 | PM pages, answers, `/stangent:tests` | `specs/tests/index.md`, `<area>.md`, `answers.yaml` | 6: the owner reads one page per app unaided | free |
 | 4 | Per-change pick | `stangent tests pick --base <ref>` | 4: ≥ 95% of broken tests picked, ≤ 50% of the suite | free |
 | 5 | Edge-case proposals | `stangent-edge-proposer`, `tests edges-check` | 3: ≥ 50% of past added checks proposed | ~$2–4 |
-| 6 | AI "written for it" | for paths the switch-off check can't reach | sampled, as D416 | < $1 |
-| 7 | Gap-filling tests | through `fix start`, D490's service setup | 5: ≥ 80% pass today and fail switched off; no test changed | ~$3–6 |
+| 6 | Switch widened (6a), then AI "written for it" (6b) | 6a: `tests check` switches change lines and rethrows (D526); 6b: `stangent tests read`/`read-check`, `stangent-check-reader` for what's left (D528) | 6a: as bar 2; 6b: sampled, as D416 (D523) | 6a free; 6b ~$2–3.5 |
+| 7 | Gap-filling tests | `stangent tests fill`: the test writer on `fix start`'s branch, D490 (1)'s service setup | 5: ≥ 80% of 16 paths get a test passing today and failing switched off; no test changed (D525) | ~$2–6 |
 
 ### Layer 1: "tested by"
 
@@ -94,14 +94,109 @@ and gates six edge-case kinds (E1–E6) open, handled or impossible on code fact
 one case per open kind, checked by code. The PM's page per area leads with the behaviours; a developer page sits beside it. Bar 6's
 retry reads Kavita's Want to Read and Sonarr's Series › Add New.
 
-### Layers 6–7
+### Layers 6–7 (planned 2026-11-27, D522–D525; agreed by the owner)
 
-Planned in detail when layer 4 has passed: their shapes are D489 (2) (the AI step) and D490, D492 (gap-filling). Each paid run
-is stated with its cost before it starts.
+What's left after layers 1–5, counted from the benchmark clones' developer pages (a shared check counted once per flow):
+🟡 is almost all main paths (Sonarr 400 of 550, Kavita 144 of 146; Sonarr's 💼 236 and 🖥 164, Kavita's 93 and 51), and a
+main path is 🟡 when a class ran any line of the flow's steps (Sonarr's Add a series: 43 classes, file-name builders among
+them). ❌ is the big pile: Sonarr 3,058 exits and 324 main paths, Kavita 1,987 and 141; Kavita has no controller tests.
+
+#### Layer 6: what proves a test checks a path the switch-off check can't reach (D522, D523)
+
+**6a, the switch widened, by code, free (owner, D522: "Code first, AI rest").** Two more ways (a third, `catch` exits, dropped while building, D526: a disabled catch lets the error escape and fails every test passing through) to switch a path off, run by
+`stangent tests check` with D497–D499's machinery (scratch worktree, the class as is first, `checks` = passes as is, fails
+switched):
+
+| Path | Switched off by | Example |
+|---|---|---|
+| a main path of a flow that changes something (💼) | each change step code already picks (D508's B: a save, delete, file write, queue, push, outside call) whose line is a statement on its own (a call whose result isn't used, `await` allowed) is wrapped never to run: `if (!object.ReferenceEquals(null, null)) { <statement> }` | Sonarr `_seriesRepository.Insert(series);` skipped; a class whose `Verify(... Insert ...)` or read-back fails checks it |
+| a bare `throw;` in `catch (T name)` | it becomes `throw new global::System.InvalidProgramException("stangent: switched off", name);` (D498's wrapper) | Sonarr's 18 `cant-switch-off` rethrows on the clones |
+
+- **Which classes run:** only those coverage saw run the switched line (not every class that ran a line of the flow): 43 for
+  Add a series becomes the few that ran the `Insert` line.
+- **A main path with several changes** is ✅ only when every change step is checked, else 🟡 "checks 1 of 2 changes" (D506 (8)'s
+  weakest way). A change whose result is used (`var id = Insert(x);`), inside a lambda or expression body, or written more
+  than once on its line stays `cant-switch-off`, with why, for 6b.
+- **Bar 6a (frozen before the run, free, as bar 2 and on Sonarr only, since planting is repo-specific, D504 (3)):** on the
+  pairs 6a finds `checks`, a planted copy of the class with every assert line removed (D503's planting) comes out `runs-only`
+  every time; of the pairs whose test file verifies or asserts the change's own method by name (Moq `Verify(` naming it), at
+  most 5% come out `runs-only`. Sample and seed committed first. One fix attempt (D138).
+
+**6b, the AI reads what's left, paid (D489 (2), narrowed).** For the 🟡 paths with no code verdict after 6a
+(`cant-switch-off`, `catch` exits among them, D526; `doesnt-compile`; a read-only flow's main path), in areas ranked critical or important (D487) or named
+with `--area`:
+
+- **Pairs:** for an exit, the classes coverage saw run its line; for a main path, the classes that ran the server handler's
+  own return or last line; at most 5 per path (those whose test files name the handler's method first). A pair with a code
+  verdict (`checks`, `runs-only`) is never sent: code wins (D18).
+- **The reader** (`stangent-check-reader`, Sonnet 5.5 medium pinned, Read, Grep, Glob inside the repo, the read-only hook,
+  one call per area, 30 turns, `--max-cost`): per pair, `checks` with the test method and its assert line quoted, or
+  `doesnt` with one plain reason.
+- **Code checks:** the quoted line exists in a test method of that class (the graph's test case and its lines), it is an
+  assert (an `Assert`, `Should`, `Verify`, `Expect` or the repo's own assert helper the line calls), and the class runs the
+  path (coverage); one retry; a failing answer stays 🟡 and is counted (D111).
+- **Stored and shown:** verdicts `read-checks` / `read-doesnt` in `specs/tests/checked.json` with the quote and D499's
+  fingerprint, reused until it changes. The PM page shows ✅ with "a test was read to check it, not seen failing"; the
+  developer page shows the quote. `test-map` v1 → v2 (two verdict values and a `quote` field); `flows build` and `tests map`
+  read both.
+- **Bar 6b (frozen before the paid run, as D416):** on Sonarr and Kavita, in the two areas per app with the most 6b pairs
+  after 6a's run (picked by code, the list and its hash committed first), every kept `read-checks` up to 50 per app (fixed
+  seed beyond that) and 20 `read-doesnt` per app, judged by a fresh read-only agent against the test and the path (D61):
+  at least 95% of `read-checks` right (an overclaim turns ❌ into ✅), at least 80% of `read-doesnt` right (an underclaim
+  only leaves 🟡). One fix attempt (D138).
+- **Cost:** my estimate $0.20–0.60 per area on Sonnet, four areas about $1–2.5 plus the judge about $1; asked before it
+  runs.
+- **As built (D528):** a read-only main path's verdict sits on its server handler's first line; only `cant-switch-off` /
+  `doesnt-compile` pairs go (a 🟡 exit with no verdict is counted, `tests check` first); a read verdict replaces the pair's earlier
+  one and `tests check` keeps it until code reaches `checks` or `runs-only` there; one call per area, one retry per area; a failing pair stores
+  nothing and goes again next run; shown through `testedBy.read` after `flows build` (`docs/tests.md`, "tests read").
+
+#### Layer 7: gap-filling tests (D524, D525)
+
+`stangent tests fill --map <id> [--area <n>]… [--max N] --max-cost <usd>` and `plugin/scripts/tests-fill-run.sh`.
+
+- **Not the fixer (my call, within D485 (4)):** the fixer changes app code; a gap test must change none. Layer 7 takes the
+  loop's other parts: `fix start`'s branch and worktree (`stangent/tests-<area>`, `.stangent/tests-fill/<area>/worktree`,
+  its `dirty_base` refusal), the test writer, code's checks with one retry, a person's approval, nothing pushed (D347).
+- **Which paths:** ❌ paths, then 🟡 paths with a `runs-only` or `read-doesnt` verdict, in areas ranked critical or important
+  (or `--area`), **only where code can switch the path off** (D497–D499 and 6a). A test that can't be seen failing proves
+  nothing (D492 (2)), so the rest are listed "no test written: nothing code can switch off to prove it", never written.
+  D518's role-rule paths (an attribute, ⚪) are among them: no unit test reaches an attribute, and Kavita has no HTTP-level
+  harness.
+- **Order, most important first:** critical areas before important; within an area the 🔒 list first, then each flow's own
+  main path, its own exits, then shared checks (a place in 10+ flows, written once for the app) last; a grouped "N ways" line
+  gets its first way before any line gets a second. At most `--max` paths per area per run (default 8).
+- **The writer:** `stangent-test-writer` in a gap mode (Sonnet 5.5 medium, D348's caps): per path its words (layer 5's line
+  where worded, else the code's label), its file, line, condition and outcome, the classes that run it today as the nearest
+  tests to follow (D480's "How this code is tested here"), the repo's test levels and committed skills (D430), and the
+  service setting. One test per path (data rows allowed), at the lowest level that shows it (D426 (2)): Kavita's
+  `WantToReadController.cs:78` by calling the controller with a user who can't see the series, on the SQLite unit of work
+  its service tests already use.
+- **Code checks, in order:** the schema; each test names one listed path; its file is one a test target runs; no existing
+  test or file changed (D447, the feature writer's check); no mock in an integration file (D426 (1)); the test passes three
+  runs on today's code (as D477's guards); the class holding it, run with its path switched off (layer 2's switch, that one
+  class), fails, and the failing test is the new one. One retry with the failures; a test failing again is dropped and counted,
+  the others kept.
+- **A person:** kept tests are committed on the area's branch (`test: fill <area> (<n> paths)`) and their `checks` verdicts
+  written to `checked.json`; the developer reads each in `/stangent:tests` (the test, its path, "passes today, fails when line
+  78's check is switched off") and merges the branch in their own pull request.
+- **Services (D490, owner D524: "Wait, put on roadmap"):** only D490 (1): code finds how the repo already starts what its tests
+  need (a compose file, an Aspire AppHost, a test base class starting a container or the app, Sonarr's `NzbDroneRunner`),
+  `stangent.yaml` `tests.services`, confirmed once by a developer (D73). Sonarr and Kavita need none (SQLite). D490 (2), the
+  drafted setup and testing skill, waits for the first app that needs services (`roadmap.md`).
+- **Bar 5 (D493 (5), sample frozen now, D525):** Kavita area 7 Want To Read and Sonarr area 2 Series › Add New (layer 5's two
+  areas, already worded), by `--area`, up to 8 paths each in the order above; the list and its hash committed before the run.
+  Of the paths sent, at least 80% end with a kept test (passes today, fails switched off, within the one retry); a path the
+  writer gives up on counts as a miss; no existing test changed in any. One fix attempt (D138).
+- **Cost:** my estimate $1–3 per area on Sonnet (D493 said $3–6 for both), `--max-cost 4` per area; asked before it runs.
+
+**Order of work:** 6a (free) and its bar → 6b's reader and code checks with fakes → narrow fresh check (D158) → 6b's paid run
+and its judge (asked) → layer 7 with fakes → fresh check → bar 5's paid run (asked) → end-of-phase report.
 
 ## Contracts
 
 - `flows` v7 (layer 1): `testedBy` on each scenario.
-- `test-map` v1 (layers 2–3): `specs/tests/checked.json` and `answers.yaml`.
+- `test-map` v1 (layers 2–3): `specs/tests/checked.json` and `answers.yaml`; v2 at layer 6b (D523): verdicts `read-checks` and
+  `read-doesnt` with a `quote` (read inside Phase 5 only: `flows build`, `tests map`).
 - `test-words` v1 (layer 5, D508): `specs/tests/words.json`; `answers.yaml` gains `cases:` (additive).
 - `test-pick` v1 (layer 4): the pick's JSON, read by Phases 6 and 7.

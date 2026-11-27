@@ -35,7 +35,12 @@ public static partial class TestPages
     /// <summary>One path of a flow: its main path or one exit (D179), with how it's tested (D506 (2)) and its kind (D506 (3)); or
     /// (<see cref="Rule"/>, D518) a role rule ASP.NET applies to an endpoint the flow runs, which has no exit and no coverage.</summary>
     public sealed record PathRow(string Kind, string Name, string Mark, string? Why, IReadOnlyList<string> Runs, IReadOnlyList<string> Checks,
-        bool AssertNames, string? Place, string? What, string? Code, bool Main, bool Rule = false);
+        bool AssertNames, string? Place, string? What, string? Code, bool Main, bool Rule = false, IReadOnlyList<ReadCheck>? Read = null)
+    {
+        /// <summary>D523 (4), D528 (8): ✅ resting, at least in one place (an exit, or one of a main path's changes), only on a reader
+        /// finding a test checking it: no class was seen failing switched off there (<c>flows build</c> lists only such places).</summary>
+        public bool CheckedByReading => Mark == "checks" && Read is { Count: > 0 };
+    }
 
     public sealed record SpecLink(string Doc, string? Section, string Sentence, string? Ruling);
 
@@ -62,6 +67,8 @@ public static partial class TestPages
         public required IReadOnlyDictionary<string, Given> FlowCalls { get; init; }
         /// <summary>D508 (6): edge-case answers by <c>flow:&lt;id&gt; E6</c> or <c>area:&lt;name&gt; E6</c>.</summary>
         public required IReadOnlyDictionary<string, Given> CaseCalls { get; init; }
+        /// <summary>D523 (4): each <c>read-checks</c> verdict's quote by <c>path:line class</c>, for the developer page.</summary>
+        public IReadOnlyDictionary<string, ReadQuote> Quotes { get; init; } = new Dictionary<string, ReadQuote>(StringComparer.Ordinal);
 
         public string CallOf(AreaRow a) => AreaCalls.TryGetValue(a.Name, out var c) ? c.Call : "";
         public string CallOf(AreaRow a, FlowRow f) => FlowCalls.TryGetValue(f.Id, out var c) ? c.Call : CallOf(a);
@@ -90,8 +97,12 @@ public static partial class TestPages
 
         var checks = File.Exists(TestChecks.PathFor(root)) ? TestChecks.Load(root) : null;
         var named = new HashSet<(string, int, string)>();
+        var quotes = new Dictionary<string, ReadQuote>(O);
         if (checks is not null)
+        {
             foreach (var v in checks.Items.Where(v => v.AssertNamesError)) named.Add((v.File, v.Line, v.Class));
+            foreach (var v in checks.Items.Where(v => v.Verdict == CheckVerdict.ReadChecks && v.Quote is not null)) quotes[$"{v.File}:{v.Line} {v.Class}"] = v.Quote!;
+        }
         var spec = SpecLinks(root);
         var graph = TestCases.GraphFor(root);
 
@@ -131,7 +142,7 @@ public static partial class TestPages
         return new TestMap
         {
             Areas = areas, Shared = shared, MapId = TestCoverage.Hash(id.ToString())[..8],
-            AreaCalls = areaCalls, FlowCalls = flowCalls, CaseCalls = caseCalls,
+            AreaCalls = areaCalls, FlowCalls = flowCalls, CaseCalls = caseCalls, Quotes = quotes,
         };
     }
 
@@ -151,8 +162,12 @@ public static partial class TestPages
             var runs = measured ? tb!["classes"]?.AsArray().Select(c => (string)c!).ToList() ?? [] : [];
             var count = measured ? (int?)tb!["count"] ?? runs.Count : 0;
             var checkedBy = measured ? tb!["checks"]?.AsArray().Select(c => (string)c!).ToList() ?? [] : [];
+            var readBy = measured ? (tb!["read"] as JsonArray ?? []).OfType<JsonObject>().Select(r => new ReadCheck((string)r["class"]!, (string)r["at"]!)).ToList() : [];
             var mark = !measured ? "unmeasured" : checkedBy.Count > 0 ? "checks" : count > 0 ? "runs" : "none";
             var why = !measured ? (string?)tb?["why"] ?? "no coverage run yet" : null;
+            // D522: a main path whose changes are only partly checked says how far it got.
+            if (measured && e is null && checkedBy.Count == 0 && tb!["changes"] is JsonObject ch && (int?)ch["checked"] is int k and > 0)
+                why = $"checks {k} of {(int?)ch["of"]} changes";
             string? place = null, what = null, code = null;
             var kind = flowKind;
             var assertNames = false;
@@ -169,7 +184,7 @@ public static partial class TestPages
                     assertNames = runs.Any(c => named.Contains((at[..colon], line, c)));
             }
             var name = e is null ? "main path" : what ?? (string)sc["name"]!;
-            paths.Add(new PathRow(kind, name, mark, why, runs, checkedBy, assertNames, place, what, code, e is null));
+            paths.Add(new PathRow(kind, name, mark, why, runs, checkedBy, assertNames, place, what, code, e is null, Read: readBy));
         }
         if (graph is not null) paths.AddRange(RoleRulePaths(flow, graph, paths));
         var actor = flow["actor"]?.AsObject();
@@ -562,6 +577,19 @@ public static partial class TestPages
     /// <summary>D508 (5): the PM's words for a mark.</summary>
     static string Said(string mark) => mark switch { "checks" => "✅ tested", "runs" => "🟡 partly tested", "none" => "❌ not tested", _ => "⚪ not measured" };
 
+    /// <summary>The PM's words for a group's weakest mark; D523 (4): a ✅ resting on a test read, not seen failing, says so.</summary>
+    static string SaidFor(IReadOnlyCollection<PathRow> list) =>
+        Said(Weakest(list)) + (Weakest(list) == "checks" && list.Any(p => p.CheckedByReading) ? " (a test was read to check it, not seen failing)" : "");
+
+    /// <summary>D523 (4): on the developer page, the test a reader quoted for a path checked by reading.</summary>
+    static string ReadNote(TestMap map, PathRow p)
+    {
+        if (p.Mark != "checks" || p.Read is not { Count: > 0 } read) return "";
+        var shown = read.Take(2).Select(r => map.Quotes.TryGetValue($"{r.At} {r.Class}", out var q)
+            ? $"`{Short(r.Class)}.{q.Test}` (`{q.At}`) {Code(q.Line)}" : $"`{Short(r.Class)}`");
+        return " · read, not seen failing: " + string.Join("; ", shown) + (read.Count > 2 ? $" and {read.Count - 2} more" : "");
+    }
+
     static string Counts(IReadOnlyCollection<PathRow> paths) =>
         $"✅ {paths.Count(p => p.Mark == "checks")} · 🟡 {paths.Count(p => p.Mark == "runs")} · ❌ {paths.Count(p => p.Mark == "none")}"
         + (paths.Any(p => p.Mark == "unmeasured") ? $" · ⚪ {paths.Count(p => p.Mark == "unmeasured")}" : "");
@@ -659,7 +687,7 @@ public static partial class TestPages
                 var paths = c.Picks.Paths[item.Id];
                 foreach (var p in paths) inItems.Add(p.Place!);
                 if (paths.Any(p => p.Kind == "🔒") && Weakest(paths) != "checks")
-                    locked.Add($"- {Said(Weakest(paths))} · **{a.N}.{i + 1}** {Line(c.Words, item.Id, HandledLabel(item))}");
+                    locked.Add($"- {SaidFor(paths)} · **{a.N}.{i + 1}** {Line(c.Words, item.Id, HandledLabel(item))}");
             }
             // D518: a role rule on an endpoint it runs, in code's words (no AI words it: it is not one of the writer's items).
             foreach (var p in f.Paths.Where(p => p.Rule && !map.IsShared(p)))
@@ -687,9 +715,9 @@ public static partial class TestPages
                 sb.Append($"> Spec ({s.Doc}{(s.Section is { } sec ? " " + sec : "")}): {s.Sentence}{(s.Ruling is { } r ? $" — ruling: {r}" : "")}\n\n");
 
             sb.Append("**What the app does**\n\n");
-            sb.Append($"- {Said(Weakest(p.Paths["B"]))} · the usual way, start to finish\n");
+            sb.Append($"- {SaidFor(p.Paths["B"])} · the usual way, start to finish\n");
             foreach (var item in p.Items.Where(x => x.Kind == "handled"))
-                sb.Append($"- {Said(Weakest(p.Paths[item.Id]))} · {Line(w, item.Id, HandledLabel(item))}\n");
+                sb.Append($"- {SaidFor(p.Paths[item.Id])} · {Line(w, item.Id, HandledLabel(item))}\n");
             foreach (var item in p.Items.Where(x => x.Kind == "guard"))
                 sb.Append($"- ⚪ handled in code, not measured · {Line(w, item.Id, item.Code)}\n");
             foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x)))
@@ -776,14 +804,14 @@ public static partial class TestPages
             var main = f.Paths.Where(p => p.Main).ToList();
             var own = f.Paths.Where(p => !p.Main && !map.IsShared(p)).ToList();
             var shared = f.Paths.Where(p => !p.Main && map.IsShared(p)).ToList();
-            foreach (var p in main) sb.Append($"- {Mark(p.Mark)} {p.Kind} main path{Classes(p)}{(p.Why is { } w ? $" ({w})" : "")}\n");
+            foreach (var p in main) sb.Append($"- {Mark(p.Mark)} {p.Kind} main path{Classes(p)}{ReadNote(map, p)}{(p.Why is { } w ? $" ({w})" : "")}\n");
             foreach (var g in own.GroupBy(p => (p.Kind, p.Name)))
             {
                 var list = g.ToList();
                 if (list.Count == 1)
                 {
                     var p = list[0];
-                    sb.Append($"- {Mark(p.Mark)} {p.Kind} {p.Name}{Classes(p)}{(p.AssertNames && p.Mark != "checks" ? " · an assert names its error" : "")}{(p.Why is { } w ? $" ({w})" : "")}\n");
+                    sb.Append($"- {Mark(p.Mark)} {p.Kind} {p.Name}{Classes(p)}{ReadNote(map, p)}{(p.AssertNames && p.Mark != "checks" ? " · an assert names its error" : "")}{(p.Why is { } w ? $" ({w})" : "")}\n");
                 }
                 else
                 {
@@ -801,7 +829,7 @@ public static partial class TestPages
             if (exits.Count > 0)
             {
                 sb.Append("\n<details><summary>Each exit</summary>\n\n");
-                foreach (var p in exits) sb.Append($"- {Mark(p.Mark)} `{p.Place}` `{Cell(p.Code ?? "")}`{Classes(p)}\n");
+                foreach (var p in exits) sb.Append($"- {Mark(p.Mark)} `{p.Place}` `{Cell(p.Code ?? "")}`{Classes(p)}{ReadNote(map, p)}\n");
                 sb.Append("\n</details>\n");
             }
             if (v.Of(f) is { } c)

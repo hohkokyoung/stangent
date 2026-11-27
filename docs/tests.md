@@ -51,13 +51,23 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
 | `--jobs N` | scratch worktrees at once (default 2; each builds the app) |
 | `--only <text>` | only exits whose file or flow id contains the text |
 | `--max N` | only the first N exits |
+| `--kind K` | only one kind of target: `change` (main paths' change steps, D522), `rethrow`, or an exit kind (`throw`, `return`, …) |
 
 - **The switch:** a `throw` exit's value is wrapped, `new global::System.InvalidProgramException("stangent: switched off",
   <value>)` (D498): the throw found outside strings and comments, the exit's own type when a line has several. Any other
   exit's innermost `if` is wrapped never to fire, `!object.ReferenceEquals(null, null) && (…)` (a call, so no
   unreachable-code warning), only when it guards the exit alone (D499). Not switched, `cant-switch-off` with why: a bare
-  rethrow, an `else`/`unless` exit, a `catch`/`case` condition, a condition declaring a variable, one guarding more than the
-  exit or not written once on its line (D489 (2)'s AI step takes those later).
+  rethrow in a `catch` naming no variable, an `else`/`unless` exit, a `catch`/`case` condition, a condition declaring a
+  variable, one guarding more than the exit or not written once on its line (D489 (2)'s AI step takes those, layer 6b).
+- **Rethrows (D522):** a bare `throw;` inside `catch (T name)` becomes `throw new …InvalidProgramException("stangent: switched
+  off", name);`, as D498 wraps a thrown value; the enclosing catch is found by walking out through the blocks above it.
+- **Main paths (D522):** a main path has no condition, so each of its change steps (a save, a message sent, work queued, a file
+  written or deleted, a push, an outside call; C# only) is skipped instead, `if (!object.ReferenceEquals(null, null)) { … }`,
+  when it is a statement of its own: a call whose result isn't used (`await` allowed, possibly over several lines), not a
+  declaration, assignment, returned value or keyword statement, not continuing another statement, nothing else on its line.
+  Only the classes coverage saw run that line run against it (Sonarr's Add a series: 43 classes ran a line of the flow, a few
+  ran the save). A `catch` exit isn't switched: turning a catch off lets the error escape, which fails every test passing
+  through, so it would call a test that checks nothing a checker (D526).
 - Every switched file starts with `#pragma warning disable`, so a repo's style rules built as errors (Sonarr's SA1119)
   never make a switch "not compile". A throw whose error the app catches is still wrapped (D500's exception was reverted,
   D503): an app catch-all that turns every error into the type the test asserts absorbs the switch (Sonarr
@@ -67,14 +77,18 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
   (a pinned `global.json`) and untracked code and build files; each project must build there unchanged first, or its pairs
   are `not-run` (never a verdict). One file edited at a time, built with the repo's arguments, the class run with the
   repo's test filter, the file put back; worktrees removed at the end.
-- **Verdicts** (`specs/tests/checked.json`, contract `test-map` v1): `checks`, `runs-only`, `cant-switch-off`,
+- **Verdicts** (`specs/tests/checked.json`, contract `test-map` v2; a v1 file is still read): `checks`, `runs-only`, `cant-switch-off`,
   `doesnt-compile` (the switched code doesn't build), `fails-today` (a test in the class fails before any edit, from the
   coverage run), `not-run`; each with `assertNamesError` (a test file's assert line names the exit's error type, D489 (1)),
   the exit file's hash and a fingerprint of the exit's file, the class's files and every file its coverage run went
   through; only `checks`, `runs-only` and `cant-switch-off` are reused, until the fingerprint changes. A scoped run (`--only`,
-  `--max`) keeps the verdicts it didn't revisit, for places a class still runs. Crashes and timeouts are `not-run`.
+  `--max`) keeps the verdicts it didn't revisit, for places a class still runs. Crashes and timeouts are `not-run`. A reader's
+  verdict (`read-checks`, `read-doesnt`, `tests read` below) stays until `tests check` reaches `checks` or `runs-only` there,
+  which replaces it (D18, D528 (3)); a place code never looks at (a handler) keeps it.
 - **Read by:** `flows build`: each scenario's `testedBy.checks`, only from verdicts made on the exit's file as it is now;
-  the Markdown adds ", N check it".
+  the Markdown adds ", N check it". A main path's `checks` are filled only when every measured change step of the flow has a
+  `checks` verdict; `testedBy.changes` (`of`, `checked`) says how far it got, and the pages show "checks 1 of 2 changes".
+  A reader's `read-checks` counts like `checks` (D523 (4)), listed in `testedBy.read` (class and place).
 
 ## `stangent tests pick`: the tests one change needs (D486, D519)
 
@@ -125,7 +139,7 @@ Free, no AI, no graph: reads the committed flow files (with `testedBy`, so run `
 committed, never read back; pages of areas gone are removed.
 
 - **Per path** (a flow's main path and each exit): ✅ **checks** (a class's switch-off verdict is `checks`), 🟡 **runs** (a class
-  runs it, none checks it), ❌ none, ⚪ not measured with why. A main path is 🟡 at best (nothing to switch off; layer 6). An
+  runs it, none checks it), ❌ none, ⚪ not measured with why. A main path is ✅ when each of its change steps is checked (D522), else 🟡 with "checks k of n changes". An
   assert naming the exit's error is a note beside 🟡, never ✅ by itself (D502 (4), D506 (2)).
 - **Kinds, suggested by code:** 🔒 an exit refusing access (401/403, `Unauthorized`, `Forbid`, `Challenge`, a role, privacy or
   `…Access(` filter, an error type naming access or permission, a redirect to sign in); 💼 a flow that saves, deletes, writes a
@@ -196,3 +210,39 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
 - **Edge-case answers:** `stangent tests answer "3.7 E6" gap|fine|clear [--note "should be once"] --map <id>`, or `"3 E6"` for
   the kind across the area (a flow's own answer wins); `answers.yaml` gains `cases:` (`'flow:<id> E6': gap 'note'`,
   `'area:<name> E6': fine`). Refused where the page shows no such proposal.
+
+## `stangent tests read` and `read-check`: an AI reads what code can't switch off (D522, D523, D528)
+
+Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --max-cost <usd> --map <id> [--area <n>]…`. Needs
+`.stangent/coverage.json`, a built graph and, for exits and changes, `tests check`'s verdicts.
+
+- **Which paths:** in areas ranked critical or important, plus those named, each 🟡 path code can't switch off: an exit or a main
+  path's change step whose verdict is `cant-switch-off` or `doesnt-compile` (catch exits among them, D526; a change whose result is
+  used), and the main path of a flow that changes nothing. A 🟡 exit with no verdict isn't sent: the run counts it (`unchecked`)
+  and says to run `tests check` first. A place many flows share goes once, with the first area that has it.
+- **Pairs, at most 5 a path:** for an exit or change, the classes left to the reader there that coverage saw run its line; for a
+  read-only main path, the classes that ran its server handler's own `return` lines or last line (the handler: the flow's start
+  when it is a C# method, else each action a `runs …` step reaches; the verdict sits on the handler's first line). Those whose
+  test files name the method holding the place come first, then by name; the rest are counted as `cut`. A pair with a code
+  verdict (`checks`, `runs-only`) is never sent; a reader's verdict is reused while D499's fingerprint (the place's file, the
+  class's test files, inherited ones too, and every file its coverage run went through) stays the same.
+- **Without `--max-cost`** nothing is paid: the pairs are counted per area (`byArea`, with each area's paths by kind); bar 6b picks
+  its two areas per app from this count (D523 (5)).
+- **The reader** (`stangent-check-reader`, Sonnet 5.5 medium pinned in the benchmark clones' `stangent.yaml`): Read, Grep and Glob
+  inside the repo (`.stangent/` and `.git/` refused), the read-only hook, 30 turns, **one call per area**, each capped at what is
+  left of `--max-cost`. Per pair: `checks` with the test method (`test`), its assert line (`at`, `path:line`) and the line's text
+  (`quote`), or `doesnt` with one plain reason (`why`).
+- **Code checks (`tests read-check`, the current area):** a `checks` is kept only when the quoted line is inside a test method of
+  that class (the graph's test cases, a base class's included) named by `test`, holds the quote (whitespace squashed), is an assert
+  (a call, its comment and strings left out: `Assert…` with `.`, `(` or `<`, `assert(`, `Should…(`, `Verify…(` but not Moq's
+  `Verifiable()`, `Expect…(`, `expect(`; or a call to a helper in test code, not a test case, that asserts: the class's own or a
+  base's when called bare, one declared in the named class when qualified), and coverage still shows the class running the path; a `doesnt` needs one sentence. Every pair
+  answered once. One retry for the area's failing pairs (the good ones kept at once); then a pair failing again stores nothing,
+  stays 🟡 and is counted (`failed`), and goes again next run. Then the next area.
+- **Stored:** `read-checks` / `read-doesnt` in `specs/tests/checked.json` (`test-map` v2), replacing the pair's earlier verdict,
+  with the place's file hash, the fingerprint, and a `quote` (`test`, `at`, `line`) or the reason in `why`. AI output, kept (D18).
+- **Shown** after `flows build` and `tests map`: a scenario's `checks` include the read ones only while the verdict's fingerprint
+  still holds (with a built graph; a changed test is ✅ no more and is read again), `testedBy.read` names the places resting only
+  on reading; the
+  flow's Markdown says "N check it (M by reading the test, not seen failing)"; the PM page shows "✅ tested (a test was read to
+  check it, not seen failing)"; the developer page quotes the test and its assert line.
