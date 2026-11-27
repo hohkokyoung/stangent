@@ -2742,3 +2742,21 @@ index count added. **Rejected:** another fix round (D138 spent).
 **Cost:** none until the paid run. **Built:** `src/Stangent.Tickets/Fix/TestFill.cs`, `tests fill` / `tests fill-check`,
 `plugin/scripts/tests-fill-run.sh`, `tests-fill-writer.md`, `tests-fill-output.v1.json`, state kind `tests-fill-run`;
 `docs/tests.md` ("tests fill").
+
+
+## D536 · Bar 5's sample, frozen by code before the paid run
+
+**Date:** 2026-11-28. **Who:** my calls within D525 (owner "gogo" on: commit, the frozen sample, the paid run). **The list**
+(`benchmark/tests-map/bar5-paths.json`, SHA-256 `d27e3f9e07d482055ff15d20da6286c2049cc5be0226a282ac1e6d23a177d6bb`, stangent `7baee02`): `tests fill --map <id> --area <n>` with no
+cost cap, `--max 8`, in the order D525 set. **Kavita area 7 Want To Read** (`kavita-testmap` at `9989939`, map `9eb6022b`): P1–P3
+🔒 role answers in `WantToReadController.cs` (:78 NotFound, :115 and :77 Unauthorized), P4 its main path (:130), P5–P8 shared
+throws (`ClaimsPrincipalExtensions.cs:28`, `StringExtensions.cs:174, 181, 197`); 6 more get no test (nothing code can switch
+off), 23 wait for a later run. **Sonarr area 2 Series › Add New** (map `1069166a`): P1–P5 main paths (`SeriesAddedHandler.cs:22`,
+`TrackedDownloadService.cs:343`, `NamingConfigService.cs:30`, `SeriesService.cs:84`, `SceneMappingService.cs:199`; three of them
+🟡), P6–P8 own throws in `SkyHookProxy.cs` (:64, :113, :160); 8 wait. 0 of 28 and 0 of 62 areas are ranked, so `--area` alone
+picks what runs. **Sonarr's run clone** (harness, not product): `sonarr-testmap` keeps its SDK pin as an uncommitted
+`global.json` change, which `dirty_base` refuses and an area's worktree wouldn't get; so the run uses `~/stangent-bench/sonarr-fill`,
+a `git clone --shared` with that pin as one local commit (`43b67ac479`) and the same `.stangent/` and `specs/`; its listing is
+identical. Listings in `benchmark/results/2026-11-28-tests-fill/pick/`. **Bar, as D525:** of the 16 paths sent, at least 80% (13)
+end with a kept test; a path given up counts as a miss; no existing test changed. **Cost:** `--max-cost 4` per area, estimated
+$1–3 each.

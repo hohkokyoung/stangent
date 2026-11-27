@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "result": {
+    "byArea": [
+      {
+        "area": 7,
+        "branch": "stangent/tests-want-to-read",
+        "call": "",
+        "left": 23,
+        "name": "Want To Read",
+        "noTest": [
+          {
+            "flow": "Remove from Want to Read",
+            "path": "answers BadRequest",
+            "place": "Kavita.Server/Controllers/WantToReadController.cs:136",
+            "why": "no test written: nothing code can switch off to prove it (it's reached past another branch, and switching that branch changes more than the exit)"
+          },
+          {
+            "flow": "Remove from Want to Read",
+            "path": "answers BadRequest",
+            "place": "Kavita.Server/Controllers/WantToReadController.cs:101",
+            "why": "no test written: nothing code can switch off to prove it (it's reached past another branch, and switching that branch changes more than the exit)"
+          },
+          {
+            "flow": "Want To Read (/want-to-read)",
+            "path": "main path",
+            "place": "specs/areas/want-to-read/screen-opens-want-to-read.json",
+            "why": "no test written: nothing code can switch off to prove it (a flow that changes nothing: its main path has no change code can skip)"
+          },
+          {
+            "flow": "Want To Read (/want-to-read)",
+            "path": "answers 400 for ProfilePrivacy(queryKey = \"userId\", allowMissingUserId = true)",
+            "place": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:34",
+            "why": "no test written: nothing code can switch off to prove it (it's reached past another branch, and switching that branch changes more than the exit)"
+          },
+          {
+            "flow": "Want To Read (/want-to-read)",
+            "path": "answers 400 for ProfilePrivacy(queryKey = \"userId\", allowMissingUserId = true)",
+            "place": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:53",
+            "why": "no test written: nothing code can switch off to prove it (its condition guards more than the exit)"
+          },
+          {
+            "flow": "updateFilter",
+            "path": "main path",
+            "place": "specs/areas/want-to-read/click-wanttoreadcomponent-updatefilter.json",
+            "why": "no test written: nothing code can switch off to prove it (a flow that changes nothing: its main path has no change code can skip)"
+          }
+        ],
+        "paths": [
+          "P1 \uD83D\uDD12 ❌ Kavita.Server/Controllers/WantToReadController.cs:78 answers NotFound",
+          "P2 \uD83D\uDD12 ❌ Kavita.Server/Controllers/WantToReadController.cs:115 answers Unauthorized",
+          "P3 \uD83D\uDD12 ❌ Kavita.Server/Controllers/WantToReadController.cs:77 answers Unauthorized",
+          "P4 main ❌ Kavita.Server/Controllers/WantToReadController.cs:130 main path",
+          "P5 shared ❌ Kavita.Common/Extensions/ClaimsPrincipalExtensions.cs:28 throws KavitaException",
+          "P6 shared ❌ Kavita.Common/Extensions/StringExtensions.cs:174 throws ArgumentException",
+          "P7 shared ❌ Kavita.Common/Extensions/StringExtensions.cs:181 throws FormatException",
+          "P8 shared ❌ Kavita.Common/Extensions/StringExtensions.cs:197 throws FormatException"
+        ]
+      }
+    ],
+    "left": 23,
+    "map": "9eb6022b",
+    "max": 8,
+    "next": "Choose a cost cap: `plugin/scripts/tests-fill-run.sh --max-cost 4 --map 9eb6022b --area 7` (about $1–3 per area).",
+    "noTest": 6,
+    "paths": 8,
+    "summary": "8 paths in 1 area wait for the test writer (paid, rule 9); 6 get no test (nothing code can switch off), 23 wait for a later run (--max 8)."
+  }
+}

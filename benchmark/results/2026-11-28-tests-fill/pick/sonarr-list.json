@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "result": {
+    "byArea": [
+      {
+        "area": 2,
+        "branch": "stangent/tests-series-add-new",
+        "call": "",
+        "left": 8,
+        "name": "Series › Add New",
+        "noTest": [],
+        "paths": [
+          "P1 main ❌ src/NzbDrone.Core/Tv/SeriesAddedHandler.cs:22 main path",
+          "P2 main ❌ src/NzbDrone.Core/Download/TrackedDownloads/TrackedDownloadService.cs:343 main path",
+          "P3 main \uD83D\uDFE1 src/NzbDrone.Core/Organizer/NamingConfigService.cs:30 main path",
+          "P4 main \uD83D\uDFE1 src/NzbDrone.Core/Tv/SeriesService.cs:84 main path",
+          "P5 main \uD83D\uDFE1 src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:199 main path",
+          "P6 own ❌ src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:64 throws HttpException, turned into SkyHookException at src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:157",
+          "P7 own ❌ src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:113 throws InvalidSearchTermException",
+          "P8 own ❌ src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:160 throws SkyHookException"
+        ]
+      }
+    ],
+    "left": 8,
+    "map": "1069166a",
+    "max": 8,
+    "next": "Choose a cost cap: `plugin/scripts/tests-fill-run.sh --max-cost 4 --map 1069166a --area 2` (about $1–3 per area).",
+    "noTest": 0,
+    "paths": 8,
+    "summary": "8 paths in 1 area wait for the test writer (paid, rule 9); 0 get no test (nothing code can switch off), 8 wait for a later run (--max 8)."
+  }
+}

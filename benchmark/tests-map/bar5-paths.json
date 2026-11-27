@@ -1,0 +1,41 @@
+{
+  "bar": "5 (D493 (5), D525)",
+  "stangent": "7baee02",
+  "clones": {
+    "kavita": {
+      "clone": "~/stangent-bench/kavita-testmap",
+      "head": "9989939",
+      "map": "9eb6022b",
+      "area": 7
+    },
+    "sonarr": {
+      "clone": "~/stangent-bench/sonarr-testmap",
+      "head": "565c19204c",
+      "map": "1069166a",
+      "area": 2,
+      "runClone": "~/stangent-bench/sonarr-fill (git clone --shared of sonarr-testmap; 565c19204c + one harness commit 43b67ac479 pinning the SDK, so the area's worktree builds)"
+    }
+  },
+  "paths": {
+    "kavita": [
+      "P1 🔒 ❌ Kavita.Server/Controllers/WantToReadController.cs:78 answers NotFound",
+      "P2 🔒 ❌ Kavita.Server/Controllers/WantToReadController.cs:115 answers Unauthorized",
+      "P3 🔒 ❌ Kavita.Server/Controllers/WantToReadController.cs:77 answers Unauthorized",
+      "P4 main ❌ Kavita.Server/Controllers/WantToReadController.cs:130 main path",
+      "P5 shared ❌ Kavita.Common/Extensions/ClaimsPrincipalExtensions.cs:28 throws KavitaException",
+      "P6 shared ❌ Kavita.Common/Extensions/StringExtensions.cs:174 throws ArgumentException",
+      "P7 shared ❌ Kavita.Common/Extensions/StringExtensions.cs:181 throws FormatException",
+      "P8 shared ❌ Kavita.Common/Extensions/StringExtensions.cs:197 throws FormatException"
+    ],
+    "sonarr": [
+      "P1 main ❌ src/NzbDrone.Core/Tv/SeriesAddedHandler.cs:22 main path",
+      "P2 main ❌ src/NzbDrone.Core/Download/TrackedDownloads/TrackedDownloadService.cs:343 main path",
+      "P3 main 🟡 src/NzbDrone.Core/Organizer/NamingConfigService.cs:30 main path",
+      "P4 main 🟡 src/NzbDrone.Core/Tv/SeriesService.cs:84 main path",
+      "P5 main 🟡 src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:199 main path",
+      "P6 own ❌ src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:64 throws HttpException, turned into SkyHookException at src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:157",
+      "P7 own ❌ src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:113 throws InvalidSearchTermException",
+      "P8 own ❌ src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:160 throws SkyHookException"
+    ]
+  }
+}
