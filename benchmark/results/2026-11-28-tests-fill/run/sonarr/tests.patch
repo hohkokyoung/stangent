@@ -1,0 +1,281 @@
+commit 775be4b455107d3f025d32920100e9c67b8b79ee
+Author: Hoh Kok Young <kelvinhoh1520@hotmail.com>
+Date:   Sat Nov 28 00:35:39 2026 +0800
+
+    test: fill Series › Add New (8 paths)
+    
+    Gap tests by stangent tests fill (D525): each passes today and fails with its path switched off.
+    
+    - src/NzbDrone.Core/Tv/SeriesAddedHandler.cs:22 main path: NzbDrone.Core.Test.TvTests.SeriesAddedHandlerQueuesRefreshFixture.should_queue_refresh_series_command_for_added_series
+    - src/NzbDrone.Core/Download/TrackedDownloads/TrackedDownloadService.cs:343 main path: NzbDrone.Core.Test.Download.TrackedDownloads.TrackedDownloadSeriesAddedRefreshFixture.should_publish_tracked_download_refreshed_when_series_added_and_unmatched_download_is_tracked
+    - src/NzbDrone.Core/Organizer/NamingConfigService.cs:30 main path: NzbDrone.Core.Test.Organizer.NamingConfigServiceInsertsDefaultFixture.should_insert_default_config_when_none_exists
+    - src/NzbDrone.Core/Tv/SeriesService.cs:84 main path: NzbDrone.Core.Test.TvTests.SeriesServiceTests.AddSeriesInsertsFixture.should_insert_new_series_into_repository
+    - src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:199 main path: NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingSeriesAddedDeletesStaleFixture.should_delete_stored_mappings_missing_from_provider_when_series_added
+    - src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:64 throws HttpException, turned into SkyHookException at src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:157: NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyErrorsFixture.get_series_info_should_throw_http_exception_on_server_error
+    - src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:113 throws InvalidSearchTermException: NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyErrorsFixture.search_should_refuse_path_like_term_as_invalid_search_term
+    - src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:160 throws SkyHookException: NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyErrorsFixture.search_should_report_unable_to_communicate_on_http_exception
+
+diff --git a/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingSeriesAddedDeletesStaleFixture.cs b/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingSeriesAddedDeletesStaleFixture.cs
+new file mode 100644
+index 0000000000..833dcd885c
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingSeriesAddedDeletesStaleFixture.cs
+@@ -0,0 +1,36 @@
++using System.Collections.Generic;
++using System.Linq;
++using Moq;
++using NUnit.Framework;
++using NzbDrone.Core.DataAugmentation.Scene;
++using NzbDrone.Core.Test.Framework;
++using NzbDrone.Core.Tv;
++using NzbDrone.Core.Tv.Events;
++
++namespace NzbDrone.Core.Test.DataAugmentation.Scene
++{
++    [TestFixture]
++    public class SceneMappingSeriesAddedDeletesStaleFixture : CoreTest<SceneMappingService>
++    {
++        [Test]
++        public void should_delete_stored_mappings_missing_from_provider_when_series_added()
++        {
++            var fresh = new SceneMapping { MappingId = "fresh", Title = "Show", SearchTerm = "Show", TvdbId = 1 };
++            var stale = new SceneMapping { Id = 9, MappingId = "stale", Title = "Old", SearchTerm = "Old", TvdbId = 2 };
++
++            var provider = new Mock<ISceneMappingProvider>();
++            provider.Setup(s => s.GetSceneMappings()).Returns(new List<SceneMapping> { fresh });
++
++            Mocker.SetConstant<IEnumerable<ISceneMappingProvider>>(new[] { provider.Object });
++
++            Mocker.GetMock<ISceneMappingRepository>()
++                  .Setup(s => s.GetAllByType(It.IsAny<string>()))
++                  .Returns(new List<SceneMapping> { stale });
++
++            Subject.Handle(new SeriesAddedEvent(new Series { Id = 1 }));
++
++            Mocker.GetMock<ISceneMappingRepository>()
++                  .Verify(v => v.DeleteMany(It.Is<List<SceneMapping>>(l => l.Count == 1 && l.Single().MappingId == "stale")), Times.Once());
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core.Test/Download/TrackedDownloads/TrackedDownloadSeriesAddedRefreshFixture.cs b/src/NzbDrone.Core.Test/Download/TrackedDownloads/TrackedDownloadSeriesAddedRefreshFixture.cs
+new file mode 100644
+index 0000000000..da04eb8e3d
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/Download/TrackedDownloads/TrackedDownloadSeriesAddedRefreshFixture.cs
+@@ -0,0 +1,47 @@
++using System.Collections.Generic;
++using Moq;
++using NUnit.Framework;
++using NzbDrone.Core.Download;
++using NzbDrone.Core.Download.TrackedDownloads;
++using NzbDrone.Core.History;
++using NzbDrone.Core.Indexers;
++using NzbDrone.Core.Messaging.Events;
++using NzbDrone.Core.Test.Framework;
++using NzbDrone.Core.Tv;
++using NzbDrone.Core.Tv.Events;
++
++namespace NzbDrone.Core.Test.Download.TrackedDownloads
++{
++    [TestFixture]
++    public class TrackedDownloadSeriesAddedRefreshFixture : CoreTest<TrackedDownloadService>
++    {
++        [Test]
++        public void should_publish_tracked_download_refreshed_when_series_added_and_unmatched_download_is_tracked()
++        {
++            Mocker.GetMock<IHistoryService>()
++                  .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
++                  .Returns(new List<EpisodeHistory>());
++
++            var client = new DownloadClientDefinition { Id = 1, Protocol = DownloadProtocol.Torrent };
++
++            var item = new DownloadClientItem
++            {
++                Title = "Some unmatched release",
++                DownloadId = "abc123",
++                DownloadClientInfo = new DownloadClientItemClientInfo
++                {
++                    Protocol = client.Protocol,
++                    Id = client.Id,
++                    Name = "client"
++                }
++            };
++
++            Subject.TrackDownload(client, item);
++
++            Subject.Handle(new SeriesAddedEvent(new Series { Id = 1, TvdbId = 100 }));
++
++            Mocker.GetMock<IEventAggregator>()
++                  .Verify(v => v.PublishEvent(It.IsAny<TrackedDownloadRefreshedEvent>()), Times.Once());
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core.Test/MetadataSource/SkyHook/SkyHookProxyErrorsFixture.cs b/src/NzbDrone.Core.Test/MetadataSource/SkyHook/SkyHookProxyErrorsFixture.cs
+new file mode 100644
+index 0000000000..09d31373a6
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/MetadataSource/SkyHook/SkyHookProxyErrorsFixture.cs
+@@ -0,0 +1,60 @@
++using System.Collections.Generic;
++using System.Net;
++using FluentAssertions;
++using Moq;
++using NUnit.Framework;
++using NzbDrone.Common.Cloud;
++using NzbDrone.Common.Http;
++using NzbDrone.Core.Languages;
++using NzbDrone.Core.MetadataSource.SkyHook;
++using NzbDrone.Core.MetadataSource.SkyHook.Resource;
++using NzbDrone.Core.Test.Framework;
++using NzbDrone.Core.Tv;
++using NzbDrone.Test.Common;
++
++namespace NzbDrone.Core.Test.MetadataSource.SkyHook
++{
++    [TestFixture]
++    public class SkyHookProxyErrorsFixture : CoreTest<SkyHookProxy>
++    {
++        [SetUp]
++        public void Setup()
++        {
++            Mocker.SetConstant<ISonarrCloudRequestBuilder>(new SonarrCloudRequestBuilder());
++        }
++
++        [Test]
++        public void get_series_info_should_throw_http_exception_on_server_error()
++        {
++            var response = new HttpResponse(new HttpRequest("http://localhost"), new HttpHeader(), "error", HttpStatusCode.InternalServerError);
++
++            Mocker.GetMock<IHttpClient>()
++                  .Setup(s => s.Get<ShowResource>(It.IsAny<HttpRequest>()))
++                  .Returns(new HttpResponse<ShowResource>(response));
++
++            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(1, Language.English, SeasonType.Official));
++        }
++
++        [Test]
++        public void search_should_refuse_path_like_term_as_invalid_search_term()
++        {
++            Assert.Throws<InvalidSearchTermException>(() => Subject.SearchForNewSeries("/tmp/some/folder", Language.English));
++        }
++
++        [Test]
++        public void search_should_report_unable_to_communicate_on_http_exception()
++        {
++            var response = new HttpResponse(new HttpRequest("http://localhost"), new HttpHeader(), "error", HttpStatusCode.InternalServerError);
++
++            Mocker.GetMock<IHttpClient>()
++                  .Setup(s => s.Get<List<ShowResource>>(It.IsAny<HttpRequest>()))
++                  .Throws(new HttpException(new HttpRequest("http://localhost"), response));
++
++            var ex = Assert.Throws<SkyHookException>(() => Subject.SearchForNewSeries("breaking bad", Language.English));
++
++            ex.Message.Should().Contain("Unable to communicate with SkyHook");
++
++            ExceptionVerification.IgnoreWarns();
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core.Test/Organizer/NamingConfigServiceInsertsDefaultFixture.cs b/src/NzbDrone.Core.Test/Organizer/NamingConfigServiceInsertsDefaultFixture.cs
+new file mode 100644
+index 0000000000..a5c61c4570
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/Organizer/NamingConfigServiceInsertsDefaultFixture.cs
+@@ -0,0 +1,33 @@
++using FluentAssertions;
++using Moq;
++using NUnit.Framework;
++using NzbDrone.Core.Organizer;
++using NzbDrone.Core.Test.Framework;
++
++namespace NzbDrone.Core.Test.Organizer
++{
++    [TestFixture]
++    public class NamingConfigServiceInsertsDefaultFixture : CoreTest<NamingConfigService>
++    {
++        [Test]
++        public void should_insert_default_config_when_none_exists()
++        {
++            var saved = new NamingConfig { Id = 1 };
++
++            Mocker.GetMock<INamingConfigRepository>()
++                  .Setup(s => s.SingleOrDefault())
++                  .Returns((NamingConfig)null);
++
++            Mocker.GetMock<INamingConfigRepository>()
++                  .Setup(s => s.Single())
++                  .Returns(saved);
++
++            var result = Subject.GetConfig();
++
++            Mocker.GetMock<INamingConfigRepository>()
++                  .Verify(v => v.Insert(It.IsAny<NamingConfig>()), Times.Once());
++
++            result.Should().BeSameAs(saved);
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core.Test/TvTests/SeriesAddedHandlerQueuesRefreshFixture.cs b/src/NzbDrone.Core.Test/TvTests/SeriesAddedHandlerQueuesRefreshFixture.cs
+new file mode 100644
+index 0000000000..451b84c4e1
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/TvTests/SeriesAddedHandlerQueuesRefreshFixture.cs
+@@ -0,0 +1,26 @@
++using Moq;
++using NUnit.Framework;
++using NzbDrone.Core.Messaging.Commands;
++using NzbDrone.Core.Test.Framework;
++using NzbDrone.Core.Tv;
++using NzbDrone.Core.Tv.Commands;
++using NzbDrone.Core.Tv.Events;
++
++namespace NzbDrone.Core.Test.TvTests
++{
++    [TestFixture]
++    public class SeriesAddedHandlerQueuesRefreshFixture : CoreTest<SeriesAddedHandler>
++    {
++        [Test]
++        public void should_queue_refresh_series_command_for_added_series()
++        {
++            Subject.Handle(new SeriesAddedEvent(new Series { Id = 7 }));
++
++            Mocker.GetMock<IManageCommandQueue>()
++                  .Verify(v => v.Push(It.Is<RefreshSeriesCommand>(c => c.SeriesIds.Count == 1 && c.SeriesIds[0] == 7),
++                                      It.IsAny<CommandPriority>(),
++                                      It.IsAny<CommandTrigger>()),
++                          Times.Once());
++        }
++    }
++}
+diff --git a/src/NzbDrone.Core.Test/TvTests/SeriesServiceTests/AddSeriesInsertsFixture.cs b/src/NzbDrone.Core.Test/TvTests/SeriesServiceTests/AddSeriesInsertsFixture.cs
+new file mode 100644
+index 0000000000..5b10092c17
+--- /dev/null
++++ b/src/NzbDrone.Core.Test/TvTests/SeriesServiceTests/AddSeriesInsertsFixture.cs
+@@ -0,0 +1,26 @@
++using Moq;
++using NUnit.Framework;
++using NzbDrone.Core.Test.Framework;
++using NzbDrone.Core.Tv;
++
++namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
++{
++    [TestFixture]
++    public class AddSeriesInsertsFixture : CoreTest<SeriesService>
++    {
++        [Test]
++        public void should_insert_new_series_into_repository()
++        {
++            var series = new Series { Id = 3, Title = "New Show", TvdbId = 42 };
++
++            Mocker.GetMock<ISeriesRepository>()
++                  .Setup(s => s.Get(3))
++                  .Returns(series);
++
++            Subject.AddSeries(series);
++
++            Mocker.GetMock<ISeriesRepository>()
++                  .Verify(v => v.Insert(series), Times.Once());
++        }
++    }
++}

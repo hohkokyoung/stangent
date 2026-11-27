@@ -1,0 +1,198 @@
+commit 5d65a182484ae0a85555153db7bd44f3dcaa0474
+Author: Hoh Kok Young <kelvinhoh1520@hotmail.com>
+Date:   Sat Nov 28 00:30:46 2026 +0800
+
+    test: fill Want To Read (6 paths)
+    
+    Gap tests by stangent tests fill (D525): each passes today and fails with its path switched off.
+    
+    - Kavita.Server/Controllers/WantToReadController.cs:115 answers Unauthorized: Kavita.Server.Tests.Controllers.WantToReadUnknownUserTests.RemoveSeries_ReturnsUnauthorized_WhenUserNotFound
+    - Kavita.Server/Controllers/WantToReadController.cs:77 answers Unauthorized: Kavita.Server.Tests.Controllers.WantToReadUnknownUserTests.AddSeries_ReturnsUnauthorized_WhenUserNotFound
+    - Kavita.Common/Extensions/ClaimsPrincipalExtensions.cs:28 throws KavitaException: Kavita.Common.Tests.Extensions.ClaimsPrincipalGetUserIdTests.GetUserId_ThrowsKavitaException_WhenNoNameIdentifierClaim
+    - Kavita.Common/Extensions/StringExtensions.cs:174 throws ArgumentException: Kavita.Common.Tests.Extensions.ParseHumanReadableBytesErrorTests.ParseHumanReadableBytes_ThrowsArgumentException_WhenBlank
+    - Kavita.Common/Extensions/StringExtensions.cs:181 throws FormatException: Kavita.Common.Tests.Extensions.ParseHumanReadableBytesErrorTests.ParseHumanReadableBytes_ThrowsFormatException_WhenNotMatchingPattern
+    - Kavita.Server/Controllers/WantToReadController.cs:78 answers NotFound: Kavita.Server.Tests.Controllers.WantToReadAddSeriesNotFoundTests.AddSeries_ReturnsNotFound_WhenUserCannotAccessSeries
+
+diff --git a/Kavita.Common.Tests/Extensions/ClaimsPrincipalGetUserIdTests.cs b/Kavita.Common.Tests/Extensions/ClaimsPrincipalGetUserIdTests.cs
+new file mode 100644
+index 0000000..141e5bc
+--- /dev/null
++++ b/Kavita.Common.Tests/Extensions/ClaimsPrincipalGetUserIdTests.cs
+@@ -0,0 +1,15 @@
++using System.Security.Claims;
++using Kavita.Common.Extensions;
++
++namespace Kavita.Common.Tests.Extensions;
++
++public class ClaimsPrincipalGetUserIdTests
++{
++    [Fact]
++    public void GetUserId_ThrowsKavitaException_WhenNoNameIdentifierClaim()
++    {
++        var principal = new ClaimsPrincipal(new ClaimsIdentity());
++
++        Assert.Throws<KavitaException>(() => principal.GetUserId());
++    }
++}
+diff --git a/Kavita.Common.Tests/Extensions/ParseHumanReadableBytesErrorTests.cs b/Kavita.Common.Tests/Extensions/ParseHumanReadableBytesErrorTests.cs
+new file mode 100644
+index 0000000..a79e302
+--- /dev/null
++++ b/Kavita.Common.Tests/Extensions/ParseHumanReadableBytesErrorTests.cs
+@@ -0,0 +1,20 @@
++using Kavita.Common.Extensions;
++
++namespace Kavita.Common.Tests.Extensions;
++
++public class ParseHumanReadableBytesErrorTests
++{
++    [Theory]
++    [InlineData("")]
++    [InlineData("   ")]
++    public void ParseHumanReadableBytes_ThrowsArgumentException_WhenBlank(string input)
++    {
++        Assert.Throws<ArgumentException>(() => input.ParseHumanReadableBytes());
++    }
++
++    [Fact]
++    public void ParseHumanReadableBytes_ThrowsFormatException_WhenNotMatchingPattern()
++    {
++        Assert.Throws<FormatException>(() => "banana".ParseHumanReadableBytes());
++    }
++}
+diff --git a/Kavita.Server.Tests/Controllers/WantToReadAddSeriesNotFoundTests.cs b/Kavita.Server.Tests/Controllers/WantToReadAddSeriesNotFoundTests.cs
+new file mode 100644
+index 0000000..1ac609e
+--- /dev/null
++++ b/Kavita.Server.Tests/Controllers/WantToReadAddSeriesNotFoundTests.cs
+@@ -0,0 +1,54 @@
++using System.Threading;
++using System.Threading.Tasks;
++using Kavita.API.Database;
++using Kavita.API.Repositories;
++using Kavita.API.Services;
++using Kavita.API.Services.Plus;
++using Kavita.API.Store;
++using Kavita.Models.DTOs.WantToRead;
++using Kavita.Models.Entities.User;
++using Kavita.Server.Controllers;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Mvc;
++using Microsoft.Extensions.DependencyInjection;
++using NSubstitute;
++
++namespace Kavita.Server.Tests.Controllers;
++
++public class WantToReadAddSeriesNotFoundTests
++{
++    [Fact]
++    public async Task AddSeries_ReturnsNotFound_WhenUserCannotAccessSeries()
++    {
++        var userRepository = Substitute.For<IUserRepository>();
++        var unitOfWork = Substitute.For<IUnitOfWork>();
++        unitOfWork.UserRepository.Returns(userRepository);
++
++        var user = new AppUser { Id = 5, UserName = "tester", WantToRead = new System.Collections.Generic.List<AppUserWantToRead>() };
++        userRepository.GetUserByUsernameAsync("tester", Arg.Any<AppUserIncludes>(), Arg.Any<CancellationToken>())
++            .Returns(user);
++        userRepository.HasAccessToSeries(5, Arg.Any<System.Collections.Generic.IEnumerable<int>>(), Arg.Any<CancellationToken>())
++            .Returns(false);
++
++        var userContext = Substitute.For<IUserContext>();
++        userContext.GetUsername().Returns("tester");
++        userContext.GetUserIdOrThrow().Returns(5);
++
++        var services = new ServiceCollection();
++        services.AddSingleton(userContext);
++
++        var controller = new WantToReadController(unitOfWork, Substitute.For<IScrobblingService>(),
++            Substitute.For<ILocalizationService>(), Substitute.For<ISeriesService>())
++        {
++            ControllerContext = new ControllerContext
++            {
++                HttpContext = new DefaultHttpContext {RequestServices = services.BuildServiceProvider()}
++            }
++        };
++
++        var result = await controller.AddSeries(new UpdateWantToReadDto {SeriesIds = [1, 2]});
++
++        Assert.IsType<NotFoundResult>(result);
++        Assert.Empty(user.WantToRead);
++    }
++}
+diff --git a/Kavita.Server.Tests/Controllers/WantToReadUnknownUserTests.cs b/Kavita.Server.Tests/Controllers/WantToReadUnknownUserTests.cs
+new file mode 100644
+index 0000000..b514e5f
+--- /dev/null
++++ b/Kavita.Server.Tests/Controllers/WantToReadUnknownUserTests.cs
+@@ -0,0 +1,70 @@
++using System.Threading;
++using System.Threading.Tasks;
++using Kavita.API.Database;
++using Kavita.API.Repositories;
++using Kavita.API.Services;
++using Kavita.API.Services.Plus;
++using Kavita.API.Store;
++using Kavita.Models.DTOs.WantToRead;
++using Kavita.Models.Entities.User;
++using Kavita.Server.Controllers;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Mvc;
++using Microsoft.Extensions.DependencyInjection;
++using NSubstitute;
++
++namespace Kavita.Server.Tests.Controllers;
++
++public class WantToReadUnknownUserTests
++{
++    private static (WantToReadController controller, IUnitOfWork unitOfWork) Build()
++    {
++        var userRepository = Substitute.For<IUserRepository>();
++        var unitOfWork = Substitute.For<IUnitOfWork>();
++        unitOfWork.UserRepository.Returns(userRepository);
++        unitOfWork.HasChanges().Returns(true);
++        userRepository.GetUserByUsernameAsync("ghost", Arg.Any<AppUserIncludes>(), Arg.Any<CancellationToken>())
++            .Returns((AppUser?) null);
++        userRepository.HasAccessToSeries(Arg.Any<int>(), Arg.Any<System.Collections.Generic.IEnumerable<int>>(), Arg.Any<CancellationToken>())
++            .Returns(true);
++
++        var userContext = Substitute.For<IUserContext>();
++        userContext.GetUsername().Returns("ghost");
++        userContext.GetUserIdOrThrow().Returns(1);
++
++        var services = new ServiceCollection();
++        services.AddSingleton(userContext);
++
++        var controller = new WantToReadController(unitOfWork, Substitute.For<IScrobblingService>(),
++            Substitute.For<ILocalizationService>(), Substitute.For<ISeriesService>())
++        {
++            ControllerContext = new ControllerContext
++            {
++                HttpContext = new DefaultHttpContext {RequestServices = services.BuildServiceProvider()}
++            }
++        };
++        return (controller, unitOfWork);
++    }
++
++    [Fact]
++    public async Task AddSeries_ReturnsUnauthorized_WhenUserNotFound()
++    {
++        var (controller, unitOfWork) = Build();
++
++        var result = await controller.AddSeries(new UpdateWantToReadDto {SeriesIds = [1]});
++
++        Assert.IsType<UnauthorizedResult>(result);
++        await unitOfWork.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
++    }
++
++    [Fact]
++    public async Task RemoveSeries_ReturnsUnauthorized_WhenUserNotFound()
++    {
++        var (controller, unitOfWork) = Build();
++
++        var result = await controller.RemoveSeries(new UpdateWantToReadDto {SeriesIds = [1]});
++
++        Assert.IsType<UnauthorizedResult>(result);
++        await unitOfWork.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
++    }
++}

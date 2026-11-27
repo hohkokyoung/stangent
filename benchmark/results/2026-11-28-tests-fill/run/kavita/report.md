@@ -1,0 +1,17 @@
+# Gap tests: Want To Read
+
+Branch `stangent/tests-want-to-read` (worktree `.stangent/tests-fill/want-to-read/worktree`), nothing pushed. Read each test, then merge the branch in your own pull request.
+
+## Kept
+
+- **P2** answers Unauthorized (`Kavita.Server/Controllers/WantToReadController.cs:115`): `Kavita.Server.Tests.Controllers.WantToReadUnknownUserTests.RemoveSeries_ReturnsUnauthorized_WhenUserNotFound` in `Kavita.Server.Tests/Controllers/WantToReadUnknownUserTests.cs`. Passes today, fails when line 115's check is switched off. Asserts RemoveSeries returns UnauthorizedResult when the user lookup returns null; without the check it throws a NullReferenceException.
+- **P3** answers Unauthorized (`Kavita.Server/Controllers/WantToReadController.cs:77`): `Kavita.Server.Tests.Controllers.WantToReadUnknownUserTests.AddSeries_ReturnsUnauthorized_WhenUserNotFound` in `Kavita.Server.Tests/Controllers/WantToReadUnknownUserTests.cs`. Passes today, fails when line 77's check is switched off. Asserts AddSeries returns UnauthorizedResult when the user lookup returns null; without the check it throws a NullReferenceException.
+- **P5** throws KavitaException (`Kavita.Common/Extensions/ClaimsPrincipalExtensions.cs:28`): `Kavita.Common.Tests.Extensions.ClaimsPrincipalGetUserIdTests.GetUserId_ThrowsKavitaException_WhenNoNameIdentifierClaim` in `Kavita.Common.Tests/Extensions/ClaimsPrincipalGetUserIdTests.cs`. Passes today, fails when line 28's error is switched off. Asserts GetUserId throws KavitaException for a principal without a NameIdentifier claim.
+- **P6** throws ArgumentException (`Kavita.Common/Extensions/StringExtensions.cs:174`): `Kavita.Common.Tests.Extensions.ParseHumanReadableBytesErrorTests.ParseHumanReadableBytes_ThrowsArgumentException_WhenBlank` in `Kavita.Common.Tests/Extensions/ParseHumanReadableBytesErrorTests.cs`. Passes today, fails when line 174's error is switched off. Asserts a blank string makes ParseHumanReadableBytes throw ArgumentException.
+- **P7** throws FormatException (`Kavita.Common/Extensions/StringExtensions.cs:181`): `Kavita.Common.Tests.Extensions.ParseHumanReadableBytesErrorTests.ParseHumanReadableBytes_ThrowsFormatException_WhenNotMatchingPattern` in `Kavita.Common.Tests/Extensions/ParseHumanReadableBytesErrorTests.cs`. Passes today, fails when line 181's error is switched off. Asserts a string that doesn't match the size pattern makes ParseHumanReadableBytes throw FormatException.
+- **P1** answers NotFound (`Kavita.Server/Controllers/WantToReadController.cs:78`): `Kavita.Server.Tests.Controllers.WantToReadAddSeriesNotFoundTests.AddSeries_ReturnsNotFound_WhenUserCannotAccessSeries` in `Kavita.Server.Tests/Controllers/WantToReadAddSeriesNotFoundTests.cs`. Passes today, fails when line 78's check is switched off. Asserts AddSeries returns NotFoundResult and adds nothing when HasAccessToSeries is false; without the check it would add the series and return Ok.
+
+## Given up by the writer
+
+- **P4** main path (`Kavita.Server/Controllers/WantToReadController.cs:130`): The Hangfire Enqueue call is a static call that needs a configured job storage, and no in-memory storage is available to the unit targets, so the queued job can't be asserted.
+- **P8** throws FormatException (`Kavita.Common/Extensions/StringExtensions.cs:197`): The regex only admits the units B, KB, MB, GB, TB, PB and EB, so the unknown-unit default arm can never be reached by any input.

@@ -1,0 +1,78 @@
+{
+  "contract": "test-map",
+  "version": 2,
+  "checks": [
+    {
+      "file": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs",
+      "line": 199,
+      "class": "NzbDrone.Core.Test.DataAugmentation.Scene.SceneMappingSeriesAddedDeletesStaleFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "d0bebf761b89db663e812305aa34433b223613a986f865bf74cfe546a8c7021d",
+      "fingerprint": "d0bebf761b89db663e812305aa34433b223613a986f865bf74cfe546a8c7021d:4b5ef545b484bbb671e29e8e297590197eff8e60170d58f8b8b8ee47ef6a50dc"
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/TrackedDownloads/TrackedDownloadService.cs",
+      "line": 343,
+      "class": "NzbDrone.Core.Test.Download.TrackedDownloads.TrackedDownloadSeriesAddedRefreshFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "dfca7b6f4d7063b50db04ae791922449fb29fd89cd4f860bdbeaa63d815e5e8c",
+      "fingerprint": "dfca7b6f4d7063b50db04ae791922449fb29fd89cd4f860bdbeaa63d815e5e8c:64a7b2ef795da0cd38f3e2bf03746e44ecf900ebe9f30ab82cd55eac1ee5d8a7"
+    },
+    {
+      "file": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs",
+      "line": 64,
+      "class": "NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyErrorsFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "f91a7fdf31eac82d42ce1dfd941aa7536c09ae20730bcd439f28b0fd58318dc2",
+      "fingerprint": "f91a7fdf31eac82d42ce1dfd941aa7536c09ae20730bcd439f28b0fd58318dc2:d6130b9015c88c554ab026c9b1804b243501e61a80b6d4a6a48ac0852a83ba6c"
+    },
+    {
+      "file": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs",
+      "line": 113,
+      "class": "NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyErrorsFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "f91a7fdf31eac82d42ce1dfd941aa7536c09ae20730bcd439f28b0fd58318dc2",
+      "fingerprint": "f91a7fdf31eac82d42ce1dfd941aa7536c09ae20730bcd439f28b0fd58318dc2:d6130b9015c88c554ab026c9b1804b243501e61a80b6d4a6a48ac0852a83ba6c"
+    },
+    {
+      "file": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs",
+      "line": 160,
+      "class": "NzbDrone.Core.Test.MetadataSource.SkyHook.SkyHookProxyErrorsFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "f91a7fdf31eac82d42ce1dfd941aa7536c09ae20730bcd439f28b0fd58318dc2",
+      "fingerprint": "f91a7fdf31eac82d42ce1dfd941aa7536c09ae20730bcd439f28b0fd58318dc2:d6130b9015c88c554ab026c9b1804b243501e61a80b6d4a6a48ac0852a83ba6c"
+    },
+    {
+      "file": "src/NzbDrone.Core/Organizer/NamingConfigService.cs",
+      "line": 30,
+      "class": "NzbDrone.Core.Test.Organizer.NamingConfigServiceInsertsDefaultFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "ae743bab5f33d10af4eb033bc4cebc4d66b99664bc29d04f3598dacbb765edc6",
+      "fingerprint": "ae743bab5f33d10af4eb033bc4cebc4d66b99664bc29d04f3598dacbb765edc6:b701ea44c00c54df19e9202636b58ea636309710e1f989deb0595227f8b70012"
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesAddedHandler.cs",
+      "line": 22,
+      "class": "NzbDrone.Core.Test.TvTests.SeriesAddedHandlerQueuesRefreshFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "73041d13b1c7a839243687dd4f4339b18bf1d8d7286a93e4b09fe84a1e0169db",
+      "fingerprint": "73041d13b1c7a839243687dd4f4339b18bf1d8d7286a93e4b09fe84a1e0169db:2557ab26a46decc125c11385648c650dc1570f266525254da2b60c021041e513"
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "line": 84,
+      "class": "NzbDrone.Core.Test.TvTests.SeriesServiceTests.AddSeriesInsertsFixture",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "4c8ec783d3cf7f1b6f804cfd862b300dc0c25ef3ef727f5a226c3ffde4e3903b",
+      "fingerprint": "4c8ec783d3cf7f1b6f804cfd862b300dc0c25ef3ef727f5a226c3ffde4e3903b:2e362f4aad316dc030d2ac1bb35d97603704ed9e48ab3956aa9d2c46bc1bce4e"
+    }
+  ]
+}

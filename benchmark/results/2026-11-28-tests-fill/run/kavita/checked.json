@@ -1,0 +1,60 @@
+{
+  "contract": "test-map",
+  "version": 2,
+  "checks": [
+    {
+      "file": "Kavita.Common/Extensions/ClaimsPrincipalExtensions.cs",
+      "line": 28,
+      "class": "Kavita.Common.Tests.Extensions.ClaimsPrincipalGetUserIdTests",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "38a98f7901f3ff91c94fde4ee9d077f91bc7a06627627aad0ee6000530a9f800",
+      "fingerprint": "38a98f7901f3ff91c94fde4ee9d077f91bc7a06627627aad0ee6000530a9f800:bd4356291744aec76177b401ae11596f127cc2f0163ac388b96ba10dc3342dae"
+    },
+    {
+      "file": "Kavita.Common/Extensions/StringExtensions.cs",
+      "line": 174,
+      "class": "Kavita.Common.Tests.Extensions.ParseHumanReadableBytesErrorTests",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "fdc35c1d1a824e50cba7eb4ffc32ecb023c8076e710e704c32cec7ad674a5233",
+      "fingerprint": "fdc35c1d1a824e50cba7eb4ffc32ecb023c8076e710e704c32cec7ad674a5233:fa6d71cba61c03ae5bbcd7a88010a6d6126f9731fe02fad7e64ede16415806be"
+    },
+    {
+      "file": "Kavita.Common/Extensions/StringExtensions.cs",
+      "line": 181,
+      "class": "Kavita.Common.Tests.Extensions.ParseHumanReadableBytesErrorTests",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "fdc35c1d1a824e50cba7eb4ffc32ecb023c8076e710e704c32cec7ad674a5233",
+      "fingerprint": "fdc35c1d1a824e50cba7eb4ffc32ecb023c8076e710e704c32cec7ad674a5233:fa6d71cba61c03ae5bbcd7a88010a6d6126f9731fe02fad7e64ede16415806be"
+    },
+    {
+      "file": "Kavita.Server/Controllers/WantToReadController.cs",
+      "line": 77,
+      "class": "Kavita.Server.Tests.Controllers.WantToReadUnknownUserTests",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "d473a9efb6048ced3718ff28d7878c2eed8ea5db907cf558116e810f5bbbae8f",
+      "fingerprint": "d473a9efb6048ced3718ff28d7878c2eed8ea5db907cf558116e810f5bbbae8f:64f70475bdcb0b663ff72e9ee0a100cdc2c57f221c1a882d51ffdd27cf1e6bf0"
+    },
+    {
+      "file": "Kavita.Server/Controllers/WantToReadController.cs",
+      "line": 78,
+      "class": "Kavita.Server.Tests.Controllers.WantToReadAddSeriesNotFoundTests",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "d473a9efb6048ced3718ff28d7878c2eed8ea5db907cf558116e810f5bbbae8f",
+      "fingerprint": "d473a9efb6048ced3718ff28d7878c2eed8ea5db907cf558116e810f5bbbae8f:df7a764ac3b4264bd98a1ced9e6259bb1e6e46e0d5cf0f358e5ae502f4623978"
+    },
+    {
+      "file": "Kavita.Server/Controllers/WantToReadController.cs",
+      "line": 115,
+      "class": "Kavita.Server.Tests.Controllers.WantToReadUnknownUserTests",
+      "verdict": "checks",
+      "assertNamesError": false,
+      "exitFileHash": "d473a9efb6048ced3718ff28d7878c2eed8ea5db907cf558116e810f5bbbae8f",
+      "fingerprint": "d473a9efb6048ced3718ff28d7878c2eed8ea5db907cf558116e810f5bbbae8f:64f70475bdcb0b663ff72e9ee0a100cdc2c57f221c1a882d51ffdd27cf1e6bf0"
+    }
+  ]
+}

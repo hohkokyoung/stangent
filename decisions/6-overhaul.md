@@ -2760,3 +2760,24 @@ a `git clone --shared` with that pin as one local commit (`43b67ac479`) and the 
 identical. Listings in `benchmark/results/2026-11-28-tests-fill/pick/`. **Bar, as D525:** of the 16 paths sent, at least 80% (13)
 end with a kept test; a path given up counts as a miss; no existing test changed. **Cost:** `--max-cost 4` per area, estimated
 $1–3 each.
+
+
+## D537 · Bar 5's paid run: met, 14 of 16 paths end with a kept test
+
+**Date:** 2026-11-28. **Who:** measured by code (the bar's checks are `fill-check`'s own; no judge needed). **Run** (stangent
+`7baee02`, the frozen list D536 unchanged): `tests-fill-run.sh --max-cost 4 --map <id> --area <n>`, `stangent-test-writer` on
+Sonnet 5.5 medium, one call per area plus its one retry. **Kavita area 7:** 6 of 8 kept (P1, P2, P3, P5, P6, P7), $0.32, 2 calls;
+given up: P4 (the main path is a static Hangfire `Enqueue` needing job storage no unit target has) and P8 (`StringExtensions.cs:197`'s
+default arm: the regex admits only the units the switch names, so no input reaches it). **Sonarr area 2:** 8 of 8 kept, $0.61, 2
+calls. **Together 14 of 16 (87.5%), over the 80% bar; 0 dropped; no existing test or file changed** (both commits only add files:
+4 test files and `checked.json` for Kavita, 6 and `checked.json` for Sonarr). Reports, patches, retry feedback and verdicts in
+`benchmark/results/2026-11-28-tests-fill/run/`. **What it shows:** (1) **the retry earns its place:** Kavita's P1 first failed on
+today's code (an `ArgumentNullException` from an unset collection), and Sonarr's first attempt had two files that didn't compile,
+which sank all 8 tests of the project as D535 (10)'s known risk said; on the retry every one passed today and failed switched
+off. (2) **Both give-ups are true:** P8 is code no input reaches (a picker gap code could see: a switch arm the regex above it
+already excludes; not built, raised as an idea), P4 needs a job store. (3) Cost is far under the estimate ($0.93 against $2–6).
+**Harness only:** Sonarr's bench config names no `ai.model` for the writer, so the first try stopped before any call (D161: no
+default); rerun with `--model claude-sonnet-5-5 --effort medium`, Kavita's settings. **Doubts:** 16 paths on two apps; the tests
+are unit tests with mocks (Sonarr's `SeriesService` insert is checked as a call on a mocked repository), which proves the line
+runs and is relied on, not that the data lands; no person has read the tests yet (D525: the developer reads each before merging).
+**Cost:** $0.93.
