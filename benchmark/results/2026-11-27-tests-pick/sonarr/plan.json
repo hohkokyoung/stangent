@@ -1,0 +1,996 @@
+{
+ "clone": "/Users/hohkokyoung/stangent-bench/sonarr-testmap",
+ "commits": [
+  {
+   "commit": "096f4e29f762f6ed0b0a2a873fa2f1b925a0c6f3",
+   "product": [
+    "src/Sonarr.Api.V3/Config/MediaManagementConfigController.cs",
+    "src/Sonarr.Api.V5/Settings/MediaManagementSettingsController.cs",
+    "src/Sonarr.Api.V5/Settings/MediaManagementSettingsResource.cs"
+   ]
+  },
+  {
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs",
+    "src/NzbDrone.Core/Parser/ParserCommon.cs"
+   ]
+  },
+  {
+   "commit": "1f546e5e3fb3b96042cfee9513ab455b8d0c5a21",
+   "product": [
+    "src/Sonarr.Api.V5/Queue/QueueBlocklistMethod.cs",
+    "src/Sonarr.Api.V5/Queue/QueueController.cs",
+    "src/Sonarr.Api.V5/Queue/QueueRemovalMethod.cs"
+   ]
+  },
+  {
+   "commit": "ae7a61c106834caf9cbcd944991284902c0b01e3",
+   "product": [
+    "src/NzbDrone.Core/Download/CompletedDownloadService.cs"
+   ]
+  },
+  {
+   "commit": "9614f74c5f483c7aade6917707a435fd2b96f113",
+   "product": [
+    "src/NzbDrone.Common/Extensions/StringExtensions.cs",
+    "src/NzbDrone.Common/Http/HttpRequestBuilder.cs",
+    "src/NzbDrone.Common/Http/HttpUri.cs",
+    "src/NzbDrone.Core/Configuration/AllowedHostsParser.cs",
+    "src/NzbDrone.Core/Download/Clients/Aria2/Aria2.cs",
+    "src/NzbDrone.Core/Download/Clients/Deluge/Deluge.cs",
+    "src/NzbDrone.Core/Download/Clients/DownloadStation/TorrentDownloadStation.cs",
+    "src/NzbDrone.Core/Download/Clients/DownloadStation/UsenetDownloadStation.cs",
+    "src/NzbDrone.Core/Download/Clients/Flood/Flood.cs",
+    "src/NzbDrone.Core/Download/Clients/Flood/FloodProxy.cs",
+    "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs",
+    "src/NzbDrone.Core/Download/Clients/Hadouken/Hadouken.cs",
+    "src/NzbDrone.Core/Download/Clients/NzbVortex/NzbVortex.cs",
+    "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs",
+    "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs",
+    "src/NzbDrone.Core/Download/Clients/RQBit/RQBit.cs",
+    "src/NzbDrone.Core/Download/Clients/Sabnzbd/Sabnzbd.cs",
+    "src/NzbDrone.Core/Download/Clients/Transmission/TransmissionBase.cs",
+    "src/NzbDrone.Core/Download/Clients/Tribler/TriblerDownloadClient.cs",
+    "src/NzbDrone.Core/Download/Clients/rTorrent/RTorrent.cs",
+    "src/NzbDrone.Core/Download/Clients/uTorrent/UTorrent.cs",
+    "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs"
+   ]
+  },
+  {
+   "commit": "7b54ccdc1ade63db01350bf7f14e80371aa96771",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs"
+   ]
+  },
+  {
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815",
+   "product": [
+    "src/NzbDrone.Common/Cache/CacheManager.cs",
+    "src/NzbDrone.Common/Cache/CachedDictionary.cs",
+    "src/NzbDrone.Core/Caching/ClearExpiredCacheCommand.cs",
+    "src/NzbDrone.Core/Caching/ClearExpiredCacheService.cs",
+    "src/NzbDrone.Core/Jobs/TaskManager.cs"
+   ]
+  },
+  {
+   "commit": "da990630a18f6982f9b82bc641bd2d25bd16dc2a",
+   "product": [
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+   ]
+  },
+  {
+   "commit": "3d87d4cb124054e30829829e2605ff29a45b2bce",
+   "product": [
+    "src/NzbDrone.Core/Indexers/BroadcastheNet/BroadcastheNetRequestGenerator.cs"
+   ]
+  },
+  {
+   "commit": "4f42405932216e4c148f1e0bdc74525c177bc9f3",
+   "product": [
+    "src/Sonarr.Api.V5/MediaCovers/MediaCoverController.cs"
+   ]
+  },
+  {
+   "commit": "69fd6f1344b560664cccea961842e0dbeb31cdeb",
+   "product": [
+    "src/NzbDrone.Core/Download/CompletedDownloadService.cs",
+    "src/NzbDrone.Core/Download/DownloadCompletedEvent.cs",
+    "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs",
+    "src/NzbDrone.Core/Notifications/NotificationService.cs"
+   ]
+  },
+  {
+   "commit": "bcab4b0dab19c8cdce829f11b1a543fb725d0deb",
+   "product": [
+    "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs"
+   ]
+  },
+  {
+   "commit": "022f69e14bc333588bc775b9cab98f5e8f12df0c",
+   "product": [
+    "src/NzbDrone.Common/Network/IPNetworkParser.cs",
+    "src/NzbDrone.Common/Options/ServerOptions.cs",
+    "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs",
+    "src/NzbDrone.Core/Validation/IpValidation.cs",
+    "src/NzbDrone.Host/ForwardedHeadersConfigurator.cs",
+    "src/NzbDrone.Host/Startup.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigController.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigResource.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs",
+    "src/Sonarr.Http/Authentication/UiAuthorizationHandler.cs"
+   ]
+  },
+  {
+   "commit": "b049b1ba1fb705cdda471e16d8fa0249dba3ff20",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/Transmission/TransmissionBase.cs",
+    "src/NzbDrone.Core/Download/Clients/Transmission/TransmissionSettings.cs"
+   ]
+  },
+  {
+   "commit": "2dffaf5132dccb2992b17bbbd38ef366aa992475",
+   "product": [
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+   ]
+  },
+  {
+   "commit": "c0e8597189fa14c238f76d9d6377c8e7f549aff8",
+   "product": [
+    "src/NzbDrone.Core/DecisionEngine/DownloadDecisionComparer.cs"
+   ]
+  },
+  {
+   "commit": "6f850c5b9ced762dc70bae8a303b2e1aa41c3692",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs"
+   ]
+  },
+  {
+   "commit": "1b5aa55515dd61046759f59ba72c9e5be153de98",
+   "product": [
+    "src/NzbDrone.Common/Instrumentation/NzbDroneLogger.cs",
+    "src/NzbDrone.Host/Startup.cs"
+   ]
+  },
+  {
+   "commit": "9f0cb9284b887eca4748381f8339932430a3c157",
+   "product": [
+    "src/NzbDrone.Common/Options/AuthOptions.cs",
+    "src/NzbDrone.Core/Authentication/AuthenticationConfigurationExtensions.cs",
+    "src/NzbDrone.Core/Authentication/AuthenticationType.cs",
+    "src/NzbDrone.Core/Authentication/OidcDiscoveryService.cs",
+    "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs",
+    "src/NzbDrone.Core/HealthCheck/Checks/OidcConfigurationCheck.cs",
+    "src/NzbDrone.Core/HealthCheck/HealthCheck.cs",
+    "src/NzbDrone.Core/Validation/OidcAuthorityValidator.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigController.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigResource.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationBuilderExtensions.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationController.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationService.cs",
+    "src/Sonarr.Http/Authentication/OidcOptionsChangeTokenSource.cs",
+    "src/Sonarr.Http/Authentication/UiAuthorizationPolicyProvider.cs",
+    "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/LoginHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/LogoutHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/StaticResourceController.cs"
+   ]
+  },
+  {
+   "commit": "fde8bb0ecfc01e54f257ef931db656f97d4426bb",
+   "product": [
+    "src/NzbDrone.Core/Notifications/MediaBrowser/MediaBrowserProxy.cs"
+   ]
+  },
+  {
+   "commit": "900cc21d3bc7441211aa71baf61577437501c839",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "5352e16d95a785aee1b760a7593857350c6a94ec",
+   "product": [
+    "src/NzbDrone.Core/ImportLists/Trakt/List/TraktListImport.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/List/TraktListRequestGenerator.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/Popular/TraktPopularImport.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/Popular/TraktPopularParser.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/Popular/TraktPopularRequestGenerator.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/TraktImportBase.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/TraktQueryHelper.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/TraktSettingsBase.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/User/TraktUserImport.cs",
+    "src/NzbDrone.Core/ImportLists/Trakt/User/TraktUserRequestGenerator.cs"
+   ]
+  },
+  {
+   "commit": "a6ed62f133e76eb7e07c3ee0fb06276f4e26c0e1",
+   "product": [
+    "src/NzbDrone.Core/Localization/LocalizationService.cs"
+   ]
+  },
+  {
+   "commit": "da2284d7eaab22ed9b2ca698af690148d691e967",
+   "product": [
+    "src/NzbDrone.Core/DecisionEngine/Specifications/FreeSpaceSpecification.cs"
+   ]
+  },
+  {
+   "commit": "2b790672480b472df8d465658b186f305b542356",
+   "product": [
+    "src/NzbDrone.Core/Download/TorrentClientBase.cs",
+    "src/NzbDrone.Core/Indexers/BroadcastheNet/BroadcastheNetSettings.cs",
+    "src/NzbDrone.Core/Indexers/FileList/FileListSettings.cs",
+    "src/NzbDrone.Core/Indexers/HDBits/HDBitsSettings.cs",
+    "src/NzbDrone.Core/Indexers/IPTorrents/IPTorrentsSettings.cs",
+    "src/NzbDrone.Core/Indexers/ITorrentIndexerSettings.cs",
+    "src/NzbDrone.Core/Indexers/Nyaa/NyaaSettings.cs",
+    "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssIndexerSettings.cs",
+    "src/NzbDrone.Core/Indexers/Torrentleech/TorrentleechSettings.cs",
+    "src/NzbDrone.Core/Indexers/Torznab/TorznabSettings.cs",
+    "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs",
+    "src/NzbDrone.Core/MediaFiles/FileExtensions.cs",
+    "src/NzbDrone.Core/MediaFiles/TorrentInfo/TorrentFileInfoReader.cs"
+   ]
+  },
+  {
+   "commit": "85964fec18edfe11a898252303349f4ce81cd7c2",
+   "product": [
+    "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs"
+   ]
+  },
+  {
+   "commit": "76c006b946c1e72e561a248e97a47f9de7d8da86",
+   "product": [
+    "src/NzbDrone.Core/Configuration/ConfigService.cs",
+    "src/NzbDrone.Core/Configuration/IConfigService.cs",
+    "src/Sonarr.Api.V5/Settings/UiSettingsController.cs",
+    "src/Sonarr.Api.V5/Settings/UiSettingsResource.cs"
+   ]
+  },
+  {
+   "commit": "c0023b4c22a1a2c2d5b9393820ff1bc464b41504",
+   "product": [
+    "src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs"
+   ]
+  },
+  {
+   "commit": "94a76f1f1f3b58256511d75dfe75dd8227ad3312",
+   "product": [
+    "src/NzbDrone.Core/Indexers/IndexerFactory.cs"
+   ]
+  },
+  {
+   "commit": "b59552cfea880398771468630a30eafc5722410a",
+   "product": [
+    "src/NzbDrone.Core/MediaCover/ImageResizer.cs"
+   ]
+  },
+  {
+   "commit": "ae5b03bcfc0f31e8ce5054f791f6cf25ad2133ac",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "974d5377cb87f0ff7f486b9ce613fea003b3d7ae",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "c125365c647921659aafaaebbc0353c15fb2149e",
+   "product": [
+    "src/NzbDrone.Core/Tv/SeriesEditedService.cs",
+    "src/NzbDrone.Core/Validation/Paths/SeriesPathValidator.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesSeasonTypeValidator.cs"
+   ]
+  },
+  {
+   "commit": "178b034505935065f81f941aa1509a9dfa1c8cdf",
+   "product": [
+    "src/Sonarr.Http/Authentication/ApiKeyAuthenticationHandler.cs"
+   ]
+  },
+  {
+   "commit": "34b201aafadb579c7c48bea05ca6253c302db8ca",
+   "product": [
+    "src/NzbDrone.Core/Configuration/ConfigService.cs",
+    "src/NzbDrone.Core/Configuration/IConfigService.cs",
+    "src/NzbDrone.Core/DecisionEngine/Specifications/FreeSpaceSpecification.cs",
+    "src/Sonarr.Api.V3/Config/MediaManagementConfigResource.cs",
+    "src/Sonarr.Api.V5/Settings/MediaManagementSettingsResource.cs"
+   ]
+  },
+  {
+   "commit": "d4b99a10199de7145199f2498a42c39e44056a2c",
+   "product": [
+    "src/Sonarr.Api.V5/Blocklist/BlocklistController.cs",
+    "src/Sonarr.Api.V5/FileSystem/FileSystemController.cs",
+    "src/Sonarr.Api.V5/FileSystem/FileSystemMediaFileResource.cs",
+    "src/Sonarr.Api.V5/FileSystem/FileSystemTypeResource.cs",
+    "src/Sonarr.Api.V5/Logs/LogFileControllerBase.cs",
+    "src/Sonarr.Api.V5/Profiles/Delay/DelayProfileController.cs",
+    "src/Sonarr.Api.V5/Qualities/QualityDefinitionController.cs",
+    "src/Sonarr.Api.V5/RemotePathMappings/RemotePathMappingController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesEditorController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesFolderController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesFolderResource.cs",
+    "src/Sonarr.Api.V5/System/Backup/BackupController.cs",
+    "src/Sonarr.Api.V5/System/Backup/BackupRestoreErrorResource.cs",
+    "src/Sonarr.Api.V5/System/Backup/BackupRestoreResource.cs",
+    "src/Sonarr.Api.V5/System/SystemController.cs",
+    "src/Sonarr.Api.V5/System/SystemRestartResource.cs",
+    "src/Sonarr.Api.V5/System/SystemShutdownResource.cs",
+    "src/Sonarr.Http/ApiInfoController.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationController.cs",
+    "src/Sonarr.Http/Frontend/InitializeJsonController.cs",
+    "src/Sonarr.Http/Ping/PingController.cs"
+   ]
+  },
+  {
+   "commit": "cd08509385fc66a920a6e06d836ec9baeec21053",
+   "product": [
+    "src/NzbDrone.Core/IndexerSearch/ReleaseSearchService.cs"
+   ]
+  },
+  {
+   "commit": "0ad7a31fba77417b9f947fe37d052dc5593b2ceb",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs"
+   ]
+  },
+  {
+   "commit": "650a452bf0aa7a1f93aec5a1528c8e08d19b29cf",
+   "product": [
+    "src/NzbDrone.Core/Blocklisting/BlocklistRepository.cs",
+    "src/NzbDrone.Core/Datastore/BasicRepository.cs",
+    "src/NzbDrone.Core/Datastore/Migration/233_quality_profile_quality_ranks.cs",
+    "src/NzbDrone.Core/Datastore/TableMapping.cs",
+    "src/NzbDrone.Core/History/HistoryRepository.cs",
+    "src/NzbDrone.Core/Profiles/Qualities/QualityProfileQualityRank.cs",
+    "src/NzbDrone.Core/Profiles/Qualities/QualityProfileRankRepository.cs",
+    "src/NzbDrone.Core/Profiles/Qualities/QualityProfileRankService.cs",
+    "src/NzbDrone.Core/Profiles/Qualities/QualityProfileService.cs",
+    "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+    "src/Sonarr.Api.V5/Blocklist/BlocklistController.cs",
+    "src/Sonarr.Api.V5/History/HistoryController.cs",
+    "src/Sonarr.Api.V5/Queue/QueueController.cs",
+    "src/Sonarr.Api.V5/Wanted/CutoffController.cs"
+   ]
+  },
+  {
+   "commit": "59c22e85993bb1120bfcf9fd1d6f509a510203df",
+   "product": [
+    "src/NzbDrone.Core/Indexers/Newznab/Newznab.cs",
+    "src/NzbDrone.Core/Indexers/Torznab/Torznab.cs"
+   ]
+  },
+  {
+   "commit": "c28e4b71c6a6ffadffc5fd31d6afe1341aaf3afd",
+   "product": [
+    "src/NzbDrone.Core/Indexers/BroadcastheNet/BroadcastheNetSettings.cs",
+    "src/NzbDrone.Core/Indexers/Fanzub/FanzubSettings.cs",
+    "src/NzbDrone.Core/Indexers/FileList/FileListSettings.cs",
+    "src/NzbDrone.Core/Indexers/HDBits/HDBitsSettings.cs",
+    "src/NzbDrone.Core/Indexers/IPTorrents/IPTorrentsSettings.cs",
+    "src/NzbDrone.Core/Indexers/Newznab/NewznabSettings.cs",
+    "src/NzbDrone.Core/Indexers/Nyaa/NyaaSettings.cs",
+    "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssIndexerSettings.cs",
+    "src/NzbDrone.Core/Indexers/Torrentleech/TorrentleechSettings.cs",
+    "src/NzbDrone.Core/Indexers/Torznab/TorznabSettings.cs"
+   ]
+  },
+  {
+   "commit": "7650fa19bf8c4885a29cf72779a9effb4f9b08e9",
+   "product": [
+    "src/Sonarr.Api.V3/Indexers/ReleaseController.cs",
+    "src/Sonarr.Api.V5/Release/ReleaseController.cs"
+   ]
+  },
+  {
+   "commit": "7e627f69470b1a1d20560e31968cf281e711cc2e",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/RQBit/RQbitProxy.cs",
+    "src/NzbDrone.Core/Download/Clients/RQBit/ResponseModels/ListTorrentsWithStatsResponse.cs"
+   ]
+  },
+  {
+   "commit": "91aeb5260c4b4082dbfbf92cbf1bebd709222cf9",
+   "product": [
+    "src/NzbDrone.Common/Instrumentation/CleanseLogMessage.cs"
+   ]
+  },
+  {
+   "commit": "a29f15e92bd2c21e646d065d9d78066952cac05d",
+   "product": [
+    "src/NzbDrone.Core/Datastore/Migration/231_add_tag_existing_to_importlists.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListDefinition.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListSyncService.cs",
+    "src/NzbDrone.Core/Tv/AddSeriesService.cs",
+    "src/NzbDrone.Core/Tv/RefreshSeriesService.cs",
+    "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+    "src/NzbDrone.Core/Tv/SeriesService.cs",
+    "src/NzbDrone.Core/Validation/Paths/SeriesExistsValidator.cs",
+    "src/Sonarr.Api.V3/ImportLists/ImportListBulkResource.cs",
+    "src/Sonarr.Api.V3/ImportLists/ImportListResource.cs",
+    "src/Sonarr.Api.V5/ImportLists/ImportListResource.cs"
+   ]
+  },
+  {
+   "commit": "1579a8bb7f89803d0850369f3ff7980d6edaf31d",
+   "product": [
+    "src/NzbDrone.Common/Options/ServerOptions.cs",
+    "src/NzbDrone.Core/Configuration/AllowedHostsParser.cs",
+    "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs",
+    "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs",
+    "src/NzbDrone.Core/HealthCheck/HealthCheck.cs",
+    "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs",
+    "src/NzbDrone.Host/ConfigureHostFilteringOptions.cs",
+    "src/NzbDrone.Host/Startup.cs",
+    "src/NzbDrone.Test.Common/NzbDroneRunner.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigController.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigResource.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs"
+   ]
+  },
+  {
+   "commit": "c340e50b7fd02dc1a6bef8c20b39298c445d0034",
+   "product": [
+    "src/NzbDrone.Core/Authentication/UserService.cs",
+    "src/Sonarr.Http/Authentication/ApiKeyAuthenticationHandler.cs"
+   ]
+  },
+  {
+   "commit": "234326c2ad9df88e2413f2c8505039d0f242a4c0",
+   "product": [
+    "src/NzbDrone.Core/Datastore/Migration/234_add_pending_path_to_series.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListSyncService.cs",
+    "src/NzbDrone.Core/Tv/MoveSeriesService.cs",
+    "src/NzbDrone.Core/Tv/Series.cs",
+    "src/NzbDrone.Core/Tv/SeriesService.cs",
+    "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+    "src/NzbDrone.Integration.Test/Client/SeriesClient.cs",
+    "src/NzbDrone.Integration.Test/IntegrationTestBase.cs",
+    "src/Sonarr.Api.V3/Series/SeriesController.cs",
+    "src/Sonarr.Api.V3/Series/SeriesEditorController.cs",
+    "src/Sonarr.Api.V3/Series/SeriesResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesEditorController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesResource.cs"
+   ]
+  },
+  {
+   "commit": "0bdf2087a278670c750bf3630408b979d9ac062c",
+   "product": [
+    "src/Sonarr.Http/Authentication/AuthenticationController.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationService.cs"
+   ]
+  },
+  {
+   "commit": "1c94b6600dc97a1f6f21d54c92726b46e76ccd97",
+   "product": [
+    "src/NzbDrone.Host/Startup.cs",
+    "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/ViteDevMapper.cs",
+    "src/Sonarr.Http/Frontend/ViteDevServer.cs",
+    "src/Sonarr.Http/Middleware/ViteDevMiddleware.cs"
+   ]
+  },
+  {
+   "commit": "bdd4f0b7dd36bd003070cf5f6ccbf2255bbfac3f",
+   "product": [
+    "src/NzbDrone.Core/IndexerSearch/Definitions/AnimeSeasonSearchCriteria.cs",
+    "src/NzbDrone.Core/IndexerSearch/Definitions/SceneEpisodeMapping.cs",
+    "src/NzbDrone.Core/IndexerSearch/Definitions/SceneSeasonMapping.cs",
+    "src/NzbDrone.Core/IndexerSearch/ReleaseSearchService.cs",
+    "src/NzbDrone.Core/Indexers/Newznab/NewznabRequestGenerator.cs",
+    "src/NzbDrone.Core/Indexers/Nyaa/NyaaRequestGenerator.cs"
+   ]
+  },
+  {
+   "commit": "da7fa1f8d79f64388d9310bd8bbe2371e6d286ed",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "adf53108f06db7f4be22a72aaf48ce6ca346db1b",
+   "product": [
+    "src/NzbDrone.Core/Download/TrackedDownloads/DownloadMonitoringService.cs",
+    "src/NzbDrone.Core/Download/TrackedDownloads/TrackedDownloadService.cs"
+   ]
+  },
+  {
+   "commit": "b949ab09716649d25cb187553c4e91cff31d0cb7",
+   "product": [
+    "src/Sonarr.Api.V3/Commands/CommandResource.cs",
+    "src/Sonarr.Api.V5/Commands/CommandResource.cs"
+   ]
+  },
+  {
+   "commit": "208838d0f5b5f6e716efc0c71568c2f2dc6a76c5",
+   "product": [
+    "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs"
+   ]
+  },
+  {
+   "commit": "dbb5c33f148a6cc8d24e89d4b97b800fec4e9dd4",
+   "product": [
+    "src/NzbDrone.Common/ServiceFactory.cs",
+    "src/NzbDrone.Core/Instrumentation/DatabaseTarget.cs",
+    "src/NzbDrone.Core/Messaging/Events/EventAggregator.cs"
+   ]
+  },
+  {
+   "commit": "808d483613b423abdfef2a9e0ab43982194d6d96",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "70829703c9598249ac6cb4df17d67a213e662327",
+   "product": [
+    "src/NzbDrone.Core/MediaCover/MediaCoverService.cs",
+    "src/NzbDrone.Core/Notifications/Webhook/WebhookBase.cs",
+    "src/Sonarr.Api.V3/Series/SeriesController.cs",
+    "src/Sonarr.Api.V3/Series/SeriesLookupController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesLookupController.cs",
+    "src/Sonarr.Http/Middleware/CacheableSpecification.cs"
+   ]
+  },
+  {
+   "commit": "1580ff87c143e449df6e22e20819e4f674d96f42",
+   "product": [
+    "src/NzbDrone.Core/Notifications/CustomScript/CustomScript.cs",
+    "src/NzbDrone.Core/Notifications/NotificationService.cs"
+   ]
+  },
+  {
+   "commit": "77ef058dcab0250a7d43eb1e6dd71dd1dd609f9e",
+   "product": [
+    "src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs",
+    "src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs",
+    "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+    "src/NzbDrone.Core/Parser/Model/RemoteEpisode.cs",
+    "src/NzbDrone.Core/Parser/Parser.cs",
+    "src/NzbDrone.Core/Parser/ParsingService.cs",
+    "src/Sonarr.Api.V3/Indexers/ReleaseResource.cs",
+    "src/Sonarr.Api.V3/Parse/ParseController.cs",
+    "src/Sonarr.Api.V3/Parse/ParseResource.cs",
+    "src/Sonarr.Api.V3/Parse/ParsedEpisodeInfoResource.cs",
+    "src/Sonarr.Api.V5/Parse/ParseController.cs",
+    "src/Sonarr.Api.V5/Release/ParsedEpisodeInfoResource.cs"
+   ]
+  },
+  {
+   "commit": "a533a1a463add90fd919060b6abd426d5665859d",
+   "product": [
+    "src/NzbDrone.Core/Parser/ReleaseGroupParser.cs"
+   ]
+  },
+  {
+   "commit": "460022a72ee9430bf39cfe9a5f767ff3a563c650",
+   "product": [
+    "src/NzbDrone.Core/Backup/BackupService.cs",
+    "src/NzbDrone.Core/Datastore/DatabaseRestorationService.cs",
+    "src/Sonarr.Api.V3/System/Backup/BackupController.cs",
+    "src/Sonarr.Api.V5/System/Backup/BackupController.cs"
+   ]
+  },
+  {
+   "commit": "9cba4a29a260035a273f7d0ecb00e3266862d6cb",
+   "product": [
+    "src/NzbDrone.Host/Startup.cs"
+   ]
+  },
+  {
+   "commit": "91c4ae17c07fb08b7f651e45cfcead6ec7128a2c",
+   "product": [
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "9a7727670251d07b23afa2f04ed13315cf1c7cbc",
+   "product": [
+    "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs"
+   ]
+  },
+  {
+   "commit": "10e445d556caf057c72c63938e18f8e95c7184ef",
+   "product": [
+    "src/NzbDrone.Core/Parser/ReleaseComparer.cs"
+   ]
+  },
+  {
+   "commit": "9efa5a0698d33a1f4f58c84bd20f0c509711ac02",
+   "product": [
+    "src/NzbDrone.Core/Authentication/UserService.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigController.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs",
+    "src/Sonarr.Http/Validation/CertificateValidator.cs",
+    "src/Sonarr.Http/Validation/RuleBuilderExtensions.cs"
+   ]
+  },
+  {
+   "commit": "ae29755cfa9a0deada5ec46ecb0cf16848e59586",
+   "product": [
+    "src/NzbDrone.Common/Disk/DiskTransferService.cs"
+   ]
+  },
+  {
+   "commit": "f22ca68e9d0b07ce57f000664ca7605624d4dac8",
+   "product": [
+    "src/NzbDrone.Core/Languages/Language.cs",
+    "src/NzbDrone.Core/Parser/IsoLanguages.cs",
+    "src/NzbDrone.Core/Parser/LanguageParser.cs"
+   ]
+  },
+  {
+   "commit": "454b4c440384f51b0bf9a2f0635a1644b068e752",
+   "product": [
+    "src/Sonarr.Api.V3/Indexers/ReleaseController.cs",
+    "src/Sonarr.Api.V5/Release/ReleaseController.cs"
+   ]
+  },
+  {
+   "commit": "cca615b8e685e8a6d04382d8d37795dcbcb3366b",
+   "product": [
+    "src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs"
+   ]
+  },
+  {
+   "commit": "46955e359ad4158591b2b390baf0a8dee9f0898d",
+   "product": [
+    "src/NzbDrone.Core/Tv/SeriesScannedHandler.cs"
+   ]
+  },
+  {
+   "commit": "9e8d45566701a101b6f3c2c8d92866193e0142a1",
+   "product": [
+    "src/NzbDrone.Mono/Disk/DiskProvider.cs"
+   ]
+  },
+  {
+   "commit": "b4e9ab17919fc167fff1232f370bbe0d3592e0ef",
+   "product": [
+    "src/NzbDrone.Common/Cloud/SonarrCloudRequestBuilder.cs",
+    "src/NzbDrone.Core/DataAugmentation/Xem/XemService.cs",
+    "src/NzbDrone.Core/Datastore/Converters/LanguageIntConverter.cs",
+    "src/NzbDrone.Core/Datastore/Migration/208_metadata_translations.cs",
+    "src/NzbDrone.Core/Datastore/TableMapping.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListDefinition.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListSyncService.cs",
+    "src/NzbDrone.Core/MetadataSource/IProvideSeriesInfo.cs",
+    "src/NzbDrone.Core/MetadataSource/ISearchForNewSeries.cs",
+    "src/NzbDrone.Core/MetadataSource/SkyHook/Resource/SeasonTypeResource.cs",
+    "src/NzbDrone.Core/MetadataSource/SkyHook/Resource/ShowResource.cs",
+    "src/NzbDrone.Core/MetadataSource/SkyHook/Resource/TranslationResource.cs",
+    "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs",
+    "src/NzbDrone.Core/Organizer/FileNameBuilder.cs",
+    "src/NzbDrone.Core/Parser/ParsingService.cs",
+    "src/NzbDrone.Core/Tv/AddSeriesService.cs",
+    "src/NzbDrone.Core/Tv/RefreshSeriesService.cs",
+    "src/NzbDrone.Core/Tv/SeasonType.cs",
+    "src/NzbDrone.Core/Tv/Series.cs",
+    "src/NzbDrone.Core/Tv/SeriesEditedService.cs",
+    "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+    "src/NzbDrone.Core/Tv/SeriesService.cs",
+    "src/NzbDrone.Core/Tv/SeriesTranslation.cs",
+    "src/NzbDrone.Core/Tv/SeriesTranslationRepository.cs",
+    "src/NzbDrone.Core/Tv/SeriesTranslationService.cs",
+    "src/Sonarr.Api.V3/Series/SeasonTypeResource.cs",
+    "src/Sonarr.Api.V3/Series/SeriesController.cs",
+    "src/Sonarr.Api.V3/Series/SeriesEditorController.cs",
+    "src/Sonarr.Api.V3/Series/SeriesEditorResource.cs",
+    "src/Sonarr.Api.V3/Series/SeriesFolderResource.cs",
+    "src/Sonarr.Api.V3/Series/SeriesLookupController.cs",
+    "src/Sonarr.Api.V3/Series/SeriesResource.cs",
+    "src/Sonarr.Api.V3/Series/SeriesTranslationResource.cs",
+    "src/Sonarr.Api.V5/Series/SeasonTypeResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesFolderController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesFolderResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesLookupController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesTranslationResource.cs"
+   ]
+  },
+  {
+   "commit": "be26be8ae0c6fae98407067f39ece1203820331e",
+   "product": [
+    "src/NzbDrone.Core/Datastore/Migration/236_import_list_tag_existing_type.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListDefinition.cs",
+    "src/NzbDrone.Core/ImportLists/ImportListSyncService.cs",
+    "src/NzbDrone.Core/ImportLists/TagExistingType.cs",
+    "src/Sonarr.Api.V3/ImportLists/ImportListBulkResource.cs",
+    "src/Sonarr.Api.V3/ImportLists/ImportListResource.cs",
+    "src/Sonarr.Api.V5/ImportLists/ImportListBulkResource.cs",
+    "src/Sonarr.Api.V5/ImportLists/ImportListResource.cs"
+   ]
+  },
+  {
+   "commit": "b0bde26f81cfc7937a0f1a6eb21d145ab989221a",
+   "product": [
+    "src/NzbDrone.Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs",
+    "src/NzbDrone.Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs",
+    "src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs",
+    "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs",
+    "src/NzbDrone.Core/Extras/Subtitles/SubtitleService.cs",
+    "src/NzbDrone.Core/Organizer/FileNameValidationService.cs",
+    "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+    "src/NzbDrone.Core/Parser/Parser.cs",
+    "src/NzbDrone.Core/Parser/ParsingService.cs",
+    "src/Sonarr.Api.V3/Indexers/ReleaseResource.cs",
+    "src/Sonarr.Api.V3/Parse/ParsedEpisodeInfoResource.cs",
+    "src/Sonarr.Api.V5/Release/ParsedEpisodeInfoResource.cs"
+   ]
+  },
+  {
+   "commit": "5f5fd1e5eb1bd2d27029fe4d461d2b14600430ca",
+   "product": [
+    "src/NzbDrone.Common/Disk/SystemFolders.cs"
+   ]
+  },
+  {
+   "commit": "f089df054fc2d60af1491626a833b3397ff6a986",
+   "product": [
+    "src/NzbDrone.Common/ArchiveService.cs"
+   ]
+  },
+  {
+   "commit": "b1d810215a78b3eb9851694cb6abab559f91fbfb",
+   "product": [
+    "src/NzbDrone.Core/Datastore/Migration/208_metadata_translations.cs"
+   ]
+  },
+  {
+   "commit": "93b5da55b33339546b445e9c6beedb043db1d7b7",
+   "product": [
+    "src/NzbDrone.Common/Disk/DiskProviderBase.cs",
+    "src/NzbDrone.Common/Disk/IDiskProvider.cs",
+    "src/NzbDrone.Common/EnvironmentInfo/AppFolderFactory.cs",
+    "src/NzbDrone.Host/UtilityModeRouter.cs",
+    "src/NzbDrone.Mono/Disk/DiskProvider.cs",
+    "src/NzbDrone.Windows/Disk/DiskProvider.cs"
+   ]
+  },
+  {
+   "commit": "a83ffea24543bf45669f1656041bbd5f69735297",
+   "product": [
+    "src/NzbDrone.Core/Authentication/UserService.cs"
+   ]
+  },
+  {
+   "commit": "cecb4052e49399d0407b22af7bd6555a57e4b6be",
+   "product": [
+    "src/NzbDrone.Core/MediaCover/MediaCoverService.cs",
+    "src/Sonarr.Api.V3/Series/SeriesController.cs"
+   ]
+  },
+  {
+   "commit": "0932ff5ba7238ada9f521569eb18c148412f6daa",
+   "product": [
+    "src/NzbDrone.Core/DecisionEngine/Specifications/AirDateSpecification.cs",
+    "src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileController.cs",
+    "src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileResource.cs"
+   ]
+  },
+  {
+   "commit": "76e436005ef7bc896e72009718071b7b3cc6faf4",
+   "product": [
+    "src/NzbDrone.Core/ImportLists/Simkl/SimklParser.cs"
+   ]
+  },
+  {
+   "commit": "6856af8bb632b9460aa85fd14081083068ff16a9",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/Deluge/Deluge.cs"
+   ]
+  },
+  {
+   "commit": "6421bb62188c9025a5cb7f34f70f7186e675807e",
+   "product": [
+    "src/NzbDrone.Core/Parser/QualityParser.cs"
+   ]
+  },
+  {
+   "commit": "7c4c81a41859952e1ea9619958a7cd224de5eb92",
+   "product": [
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+   ]
+  },
+  {
+   "commit": "14771abc54ab66859568b1b34ca43cb4849dff24",
+   "product": [
+    "src/NzbDrone.Common/Options/AuthOptions.cs",
+    "src/NzbDrone.Common/SecretGenerator.cs",
+    "src/NzbDrone.Core/Authentication/InitialUserService.cs",
+    "src/NzbDrone.Core/Authentication/UserService.cs",
+    "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs",
+    "src/NzbDrone.Core/HealthCheck/Checks/PasswordResetTokenCheck.cs",
+    "src/NzbDrone.Core/HealthCheck/HealthCheck.cs",
+    "src/NzbDrone.Test.Common/NzbDroneRunner.cs",
+    "src/NzbDrone.Test.Common/TestBase.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationController.cs",
+    "src/Sonarr.Http/Authentication/AuthenticationService.cs",
+    "src/Sonarr.Http/Authentication/ResetPasswordResource.cs"
+   ]
+  },
+  {
+   "commit": "bc7c87def00d1195657c0bd82a9c1dc8393277f1",
+   "product": [
+    "src/Sonarr.Http/Middleware/CacheableSpecification.cs"
+   ]
+  },
+  {
+   "commit": "4be71f2c5b78621340453bd42d043e694fe6067b",
+   "product": [
+    "src/NzbDrone.Core/Configuration/ConfigService.cs",
+    "src/NzbDrone.Core/Configuration/IConfigService.cs",
+    "src/Sonarr.Api.V3/ImportLists/ImportListResource.cs",
+    "src/Sonarr.Api.V5/ImportLists/ImportListBulkResource.cs",
+    "src/Sonarr.Api.V5/ImportLists/ImportListController.cs",
+    "src/Sonarr.Api.V5/ImportLists/ImportListResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesEditorController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesEditorResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesEditorValidator.cs",
+    "src/Sonarr.Api.V5/Series/SeriesLookupController.cs",
+    "src/Sonarr.Api.V5/Settings/MetadataSourceSettingsController.cs",
+    "src/Sonarr.Api.V5/Settings/MetadataSourceSettingsResource.cs"
+   ]
+  },
+  {
+   "commit": "d2b791139ad791011b75ad13a3bafc275688901a",
+   "product": [
+    "src/NzbDrone.Common/Network/IPNetworkParser.cs",
+    "src/NzbDrone.Core/Configuration/AllowedHostsParser.cs",
+    "src/NzbDrone.Host/ForwardedHeadersConfigurator.cs"
+   ]
+  },
+  {
+   "commit": "3731e9dc4731b2c1e62a05a8a6758c7c26d49239",
+   "product": [
+    "src/NzbDrone.Test.Common/NzbDroneRunner.cs",
+    "src/Sonarr.Http/Frontend/Mappers/HtmlMapperBase.cs",
+    "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/ViteDevMapper.cs",
+    "src/Sonarr.Http/Frontend/ViteDevServer.cs"
+   ]
+  },
+  {
+   "commit": "c71f6587166f2352e828292efd30caeb0d4eb3ce",
+   "product": [
+    "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs"
+   ]
+  },
+  {
+   "commit": "1c01b720a5049d8597a46862dd31321206aea979",
+   "product": [
+    "src/NzbDrone.Core/Indexers/Fanzub/Fanzub.cs",
+    "src/NzbDrone.Core/Indexers/IIndexer.cs",
+    "src/NzbDrone.Core/Indexers/IndexerBase.cs",
+    "src/NzbDrone.Core/Indexers/IndexerFactory.cs",
+    "src/NzbDrone.Core/Indexers/Newznab/Newznab.cs",
+    "src/NzbDrone.Core/Indexers/Nyaa/Nyaa.cs",
+    "src/NzbDrone.Core/Indexers/TorrentRss/TorrentRssIndexer.cs",
+    "src/NzbDrone.Core/Indexers/Torznab/Torznab.cs",
+    "src/NzbDrone.Core/ThingiProvider/ProviderFactory.cs",
+    "src/NzbDrone.Integration.Test/Client/ClientBase.cs"
+   ]
+  },
+  {
+   "commit": "4a56bc32f96c1a00a5d32e5d1c3aa27336892bf9",
+   "product": [
+    "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs",
+    "src/NzbDrone.Core/Download/CompletedDownloadService.cs",
+    "src/NzbDrone.Core/Download/DownloadClientBase.cs",
+    "src/NzbDrone.Core/Download/DownloadClientFile.cs",
+    "src/NzbDrone.Core/Download/IDownloadClient.cs",
+    "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs",
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/RejectedFileExtensionService.cs"
+   ]
+  },
+  {
+   "commit": "ecbbc2cdcb4ae6c4dc0242200022baf8098f31d7",
+   "product": [
+    "src/Sonarr.Api.V5/Series/SeasonTypeResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesController.cs",
+    "src/Sonarr.Api.V5/Series/SeriesResource.cs",
+    "src/Sonarr.Api.V5/Series/SeriesTranslationResource.cs"
+   ]
+  },
+  {
+   "commit": "368a40acef6d35d9436f27153f67353bd2d313d6",
+   "product": [
+    "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+    "src/NzbDrone.Core/Parser/Parser.cs"
+   ]
+  },
+  {
+   "commit": "f382d6e8f9059a1f5d52c16becc2b8a3a7761af6",
+   "product": [
+    "src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs"
+   ]
+  },
+  {
+   "commit": "143a007cec0b7e8408ffd1b8ea3282f1cfe76cb9",
+   "product": [
+    "src/NzbDrone.Core/Languages/Language.cs",
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportFile.cs",
+    "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+   ]
+  },
+  {
+   "commit": "bf00a7710a2c3bcd9e5137aec4561edc3ae59891",
+   "product": [
+    "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/StaticResourceMapperBase.cs"
+   ]
+  },
+  {
+   "commit": "c77445801052c4ef63696690bddb37896fe8fe28",
+   "product": [
+    "src/NzbDrone.Core/MetadataSource/SkyHook/Resource/SeasonResource.cs",
+    "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs",
+    "src/NzbDrone.Core/Organizer/FileNameBuilder.cs",
+    "src/NzbDrone.Core/Organizer/FileNameSampleService.cs",
+    "src/NzbDrone.Core/Tv/Season.cs",
+    "src/Sonarr.Api.V3/Series/SeasonResource.cs",
+    "src/Sonarr.Api.V5/Series/SeasonResource.cs"
+   ]
+  },
+  {
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49",
+   "product": [
+    "src/NzbDrone.Common/Extensions/PathExtensions.cs",
+    "src/NzbDrone.Core/Configuration/ConfigFileProvider.cs",
+    "src/NzbDrone.Core/Configuration/DeploymentInfoProvider.cs",
+    "src/NzbDrone.Core/Validation/Paths/PathValidator.cs",
+    "src/Sonarr.Api.V3/Config/HostConfigController.cs",
+    "src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs",
+    "src/Sonarr.Http/Frontend/Mappers/BrowserConfig.cs",
+    "src/Sonarr.Http/Frontend/Mappers/FaviconMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/LoginHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/LogoutHtmlMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/ManifestMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/RobotsTxtMapper.cs",
+    "src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs"
+   ]
+  }
+ ],
+ "coverageCommit": "0bffefe7c8b7804068ab0844af218376e58b1acb",
+ "history": "/Users/hohkokyoung/stangent-bench/sonarr-testmap",
+ "seed": 4,
+ "testDirs": [
+  "src/NzbDrone.Api.Test/",
+  "src/NzbDrone.Common.Test/",
+  "src/NzbDrone.Core.Test/",
+  "src/NzbDrone.Host.Test/",
+  "src/NzbDrone.Libraries.Test/",
+  "src/NzbDrone.Mono.Test/",
+  "src/NzbDrone.Update.Test/",
+  "src/Sonarr.Http.Test/"
+ ],
+ "window": 300
+}

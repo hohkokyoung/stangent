@@ -1,0 +1,163 @@
+{
+ "cases": [
+  {
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.2351,
+   "broken": 6,
+   "picked": 6,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.2351
+   }
+  },
+  {
+   "commit": "3d87d4cb124054e30829829e2605ff29a45b2bce",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0021,
+   "broken": 7,
+   "picked": 7,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0021
+   }
+  },
+  {
+   "commit": "b049b1ba1fb705cdda471e16d8fa0249dba3ff20",
+   "level": 2,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0499,
+   "broken": 2,
+   "picked": 2,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0149
+   }
+  },
+  {
+   "commit": "c0e8597189fa14c238f76d9d6377c8e7f549aff8",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0048,
+   "broken": 1,
+   "picked": 1,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0048
+   }
+  },
+  {
+   "commit": "6f850c5b9ced762dc70bae8a303b2e1aa41c3692",
+   "level": 2,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0535,
+   "broken": 3,
+   "picked": 3,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0058
+   }
+  },
+  {
+   "commit": "900cc21d3bc7441211aa71baf61577437501c839",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.2654,
+   "broken": 2,
+   "picked": 2,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.2654
+   }
+  },
+  {
+   "commit": "94a76f1f1f3b58256511d75dfe75dd8227ad3312",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0011,
+   "broken": 1,
+   "picked": 1,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0011
+   }
+  },
+  {
+   "commit": "ae5b03bcfc0f31e8ce5054f791f6cf25ad2133ac",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.2654,
+   "broken": 4,
+   "picked": 4,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.2654
+   }
+  },
+  {
+   "commit": "0ad7a31fba77417b9f947fe37d052dc5593b2ceb",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0054,
+   "broken": 1,
+   "picked": 1,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0054
+   }
+  },
+  {
+   "commit": "59c22e85993bb1120bfcf9fd1d6f509a510203df",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0046,
+   "broken": 2,
+   "picked": 2,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0046
+   }
+  },
+  {
+   "commit": "91aeb5260c4b4082dbfbf92cbf1bebd709222cf9",
+   "level": 1,
+   "rules": [],
+   "blind": 0,
+   "share": 0.0125,
+   "broken": 3,
+   "picked": 3,
+   "missed": [],
+   "before": {
+    "level": 1,
+    "share": 0.0125
+   }
+  }
+ ],
+ "counted": 11,
+ "brokenTests": 32,
+ "picked": 32,
+ "recall": 1.0,
+ "meanShare": 0.0818
+}

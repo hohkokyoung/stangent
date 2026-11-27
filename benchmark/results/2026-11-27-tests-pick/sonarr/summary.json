@@ -1,0 +1,19 @@
+{
+ "counted": 11,
+ "attempted": 45,
+ "skipped": {
+  "does not apply": 11,
+  "does not build": 4,
+  "breaks nothing": 19
+ },
+ "brokenTests": 32,
+ "picked": 32,
+ "recall": 1.0,
+ "meanShare": 0.07428181818181818,
+ "levels": {
+  "1": 11,
+  "2": 0,
+  "3": 0
+ },
+ "pass": true
+}
