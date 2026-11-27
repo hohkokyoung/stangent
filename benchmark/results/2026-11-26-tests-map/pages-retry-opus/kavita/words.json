@@ -1,0 +1,71 @@
+{
+  "contract": "test-words",
+  "flows": {
+    "click-seriespreviewdrawercomponent-togglewanttoread": {
+      "cases": [
+        {
+          "fact": "E2.1",
+          "kind": 2,
+          "text": "Sending an empty list of series, or a very large one, is not checked and may do nothing or slow the app down without telling the user."
+        },
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user can change the list, including accounts that perhaps should be read-only."
+        },
+        {
+          "fact": "E6.1",
+          "kind": 6,
+          "text": "Clicking the button twice quickly may leave the series on the list when the user meant to take it off."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "3ce6f6b571475c2ec997a39f0ad89cddb5cb47ba71956b868df5f4375e98503e",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Take series off your Want to Read list with one click, or add them to it if they aren't there yet, and tell the scrobbling service about the change in the background.",
+        "G1": "A series already on the list isn't added a second time.",
+        "H1": "A request with no signed-in user is refused as unauthorized.",
+        "H2": "Someone who may not see the series is told it doesn't exist.",
+        "H3": "If the change can't be saved, the user is told the Want to Read list couldn't be updated."
+      }
+    },
+    "click-wanttoreadcomponent-updatefilter": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Anyone passing the privacy check, even without a user given, can filter the list, so someone may see another person's Want to Read list."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "bb619fb4e25f67537e17c9197661a7f4862088f4dbf6a0bd0b6d3c2881ab5ce3",
+      "lines": {
+        "A": "Anyone who passes the profile privacy check for the requested user.",
+        "B": "Apply a filter on the Want to Read screen, which reloads the list when a filter is given and it is the first update.",
+        "G1": "A request that fails the profile privacy check is refused as a bad request.",
+        "G2": "Only users who pass the profile privacy check may filter the list."
+      }
+    },
+    "screen-opens-want-to-read": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user can open the Want to Read screen, so an account that shouldn't have it may still see it."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "34acebae9549f905314919d489f38cb0b2c93e11bd872c4576855aac54620c1a",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Open the Want to Read screen to see the series on your Want to Read list.",
+        "G1": "A request that fails the profile privacy check is refused as a bad request."
+      }
+    }
+  },
+  "version": 1
+}

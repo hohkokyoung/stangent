@@ -1,0 +1,71 @@
+{
+  "contract": "test-words",
+  "flows": {
+    "click-seriespreviewdrawercomponent-togglewanttoread": {
+      "cases": [
+        {
+          "fact": "E2.1",
+          "kind": 2,
+          "text": "Sending an empty list of series, or a huge one, isn't checked and may do nothing or put heavy load on the app."
+        },
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user can use this, including accounts with limited roles who perhaps shouldn't change lists."
+        },
+        {
+          "fact": "E6.1",
+          "kind": 6,
+          "text": "Clicking the Want to Read button twice quickly may add the series and then remove it, leaving it off the list when the user meant to add it."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "3ce6f6b571475c2ec997a39f0ad89cddb5cb47ba71956b868df5f4375e98503e",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Take a series off your Want to Read list if it's already there, or add it to the list if it isn't, and let the connected scrobbling service know in the background.",
+        "G1": "A series already on the list isn't added a second time.",
+        "H1": "Someone who can't be identified as a signed-in user is turned away as unauthorized.",
+        "H2": "Someone who may not see the series is told it doesn't exist.",
+        "H3": "If the change can't be saved, the user is told the list update failed."
+      }
+    },
+    "click-wanttoreadcomponent-updatefilter": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any user who passes the privacy check can filter the list, so a role that shouldn't see someone's list may still get through."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "bb619fb4e25f67537e17c9197661a7f4862088f4dbf6a0bd0b6d3c2881ab5ce3",
+      "lines": {
+        "A": "Users who pass the profile privacy check.",
+        "B": "When the user applies a filter on the Want to Read page, the list reloads, but only for the first load and when a filter is actually provided.",
+        "G1": "A shared privacy check applies, and the request is refused as a bad request when it fails.",
+        "G2": "Only users who pass the profile privacy check may start it."
+      }
+    },
+    "screen-opens-want-to-read": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user can open this page, so someone who shouldn't see a Want to Read list may still reach it."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "34acebae9549f905314919d489f38cb0b2c93e11bd872c4576855aac54620c1a",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Open the Want to Read page to see the series on a user's Want to Read list.",
+        "G1": "A shared privacy check applies, and the request is refused as a bad request when it fails."
+      }
+    }
+  },
+  "version": 1
+}

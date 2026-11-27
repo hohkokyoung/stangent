@@ -1,0 +1,186 @@
+{
+  "contract": "test-words",
+  "flows": {
+    "click-seriespreviewdrawercomponent-togglewanttoread": {
+      "answers": [
+        {
+          "answer": "none",
+          "kind": 2,
+          "looked": [
+            {
+              "at": "UI/Web/src/app/_single-module/series-preview-drawer/series-preview-drawer.component.ts:117",
+              "quote": "this.actionService.removeMultipleSeriesFromWantToReadList([this.seriesId()]);"
+            },
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:125",
+              "quote": "if (!unitOfWork.HasChanges()) return Ok();"
+            }
+          ],
+          "text": "The preview always sends exactly one series, and an empty list simply changes nothing and returns without saving."
+        },
+        {
+          "answer": "none",
+          "kind": 4,
+          "looked": [
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:113",
+              "quote": "var user = await unitOfWork.UserRepository.GetUserByUsernameAsync(Username!,"
+            },
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:121",
+              "quote": "user.WantToRead = user.WantToRead"
+            }
+          ],
+          "text": "Every user has their own Want to Read list and only ever changes their own, so there is no role that should be kept out."
+        },
+        {
+          "answer": "case",
+          "kind": 6,
+          "looked": [
+            {
+              "at": "UI/Web/src/app/_single-module/series-preview-drawer/series-preview-drawer.component.html:102",
+              "quote": "(click)=\"toggleWantToRead()\""
+            },
+            {
+              "at": "UI/Web/src/app/_single-module/series-preview-drawer/series-preview-drawer.component.ts:122",
+              "quote": "this.wantToRead.update(x => !x);"
+            },
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:121",
+              "quote": "user.WantToRead = user.WantToRead"
+            }
+          ],
+          "text": "Clicking the star several times quickly sends add and remove requests at once, and if they finish out of order the saved list may disagree with what the star shows.",
+          "why": "toggleWantToRead flips the local wantToRead signal immediately and fires the add/remove call without waiting or disabling the button, so concurrent AddSeries/RemoveSeries requests can commit in any order."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "3ce6f6b571475c2ec997a39f0ad89cddb5cb47ba71956b868df5f4375e98503e",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Take a series off your Want to Read list from the series preview, or add it if it isn't there yet, and the change is shared with linked tracking services in the background.",
+        "G1": "A series already on the user's Want to Read list isn't added a second time.",
+        "H1": "If the signed-in account can't be found, the request is refused as not signed in and nothing changes.",
+        "H2": "When adding, if the user may not see any of the chosen series, the app answers that it was not found and nothing is added.",
+        "H3": "If saving the list change fails, the user gets a message that the list could not be updated."
+      }
+    },
+    "click-wanttoreadcomponent-updatefilter": {
+      "answers": [
+        {
+          "answer": "none",
+          "kind": 2,
+          "looked": [
+            {
+              "at": "Kavita.Models/DTOs/Filtering/v2/Requests/SeriesFilterV2Dto.cs:20",
+              "quote": "public string? Name { get; set; }"
+            },
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:52",
+              "quote": "var pagedList = await unitOfWork.SeriesRepository.GetWantToReadDtosForUserAsync(wantToReadForUser, userParams, seriesFilterDto, ct);"
+            }
+          ],
+          "text": "The filter's name and context only shape a read-only listing and are never saved, so empty or long values can't harm anything."
+        },
+        {
+          "answer": "none",
+          "kind": 4,
+          "looked": [
+            {
+              "at": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:44",
+              "quote": "if (user.GetUserId() == userId)"
+            },
+            {
+              "at": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:51",
+              "quote": "if (requestedUser == null || !requestedUser.UserPreferences.SocialPreferences.ShareProfile)"
+            }
+          ],
+          "text": "Each user filters their own list, and another user's list only when that user shares their profile, so no role needs to be kept out."
+        },
+        {
+          "answer": "handled",
+          "kind": 5,
+          "looked": [
+            {
+              "at": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:51",
+              "quote": "if (requestedUser == null || !requestedUser.UserPreferences.SocialPreferences.ShareProfile)"
+            },
+            {
+              "at": "Kavita.Models/DTOs/Filtering/v2/Requests/SeriesFilterV2Dto.cs:16",
+              "quote": "public int Id { get; set; }"
+            }
+          ],
+          "text": "Filtering the list of a user who no longer exists is refused instead of showing anything."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "0fb3546a797f5de6051cbcc7a57a968d1af235c557c1860ee7dd0d521cb62d21",
+      "lines": {
+        "A": "The user themself, or anyone viewing a user who shares their profile.",
+        "B": "Change the filter on the Want to Read page, and the first page of matching series is loaded again.",
+        "G1": "Asking for another user's Want to Read list is refused unless that user shares their profile.",
+        "G2": "Only the list's owner, or someone viewing a user who shares their profile, may filter that list."
+      }
+    },
+    "screen-opens-want-to-read": {
+      "answers": [
+        {
+          "answer": "none",
+          "kind": 2,
+          "looked": [
+            {
+              "at": "Kavita.Models/DTOs/Filtering/v2/Requests/SeriesFilterV2Dto.cs:20",
+              "quote": "public string? Name { get; set; }"
+            },
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:52",
+              "quote": "var pagedList = await unitOfWork.SeriesRepository.GetWantToReadDtosForUserAsync(wantToReadForUser, userParams, seriesFilterDto, ct);"
+            }
+          ],
+          "text": "The filter's name and context only shape a read-only listing and are never saved, so empty or long values can't harm anything."
+        },
+        {
+          "answer": "none",
+          "kind": 4,
+          "looked": [
+            {
+              "at": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:51",
+              "quote": "if (requestedUser == null || !requestedUser.UserPreferences.SocialPreferences.ShareProfile)"
+            },
+            {
+              "at": "Kavita.Server/Controllers/WantToReadController.cs:43",
+              "quote": "var wantToReadForUser = userId ?? UserId;"
+            }
+          ],
+          "text": "Each user sees their own list, and another user's list only when that user shares their profile, so no role needs to be kept out."
+        },
+        {
+          "answer": "handled",
+          "kind": 5,
+          "looked": [
+            {
+              "at": "Kavita.Server/Attributes/ProfilePrivacyAttribute.cs:51",
+              "quote": "if (requestedUser == null || !requestedUser.UserPreferences.SocialPreferences.ShareProfile)"
+            },
+            {
+              "at": "Kavita.Models/DTOs/Filtering/v2/Requests/SeriesFilterV2Dto.cs:16",
+              "quote": "public int Id { get; set; }"
+            }
+          ],
+          "text": "Asking for the list of a user who no longer exists is refused instead of showing anything."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "f4588b32fb5823f4ff3f2856977e7a7ffcb70c278d0a6798d52eb92f5655d7d2",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Open the Want to Read page to see the series on your Want to Read list.",
+        "G1": "Asking for another user's Want to Read list is refused unless that user shares their profile."
+      }
+    }
+  },
+  "version": 2
+}

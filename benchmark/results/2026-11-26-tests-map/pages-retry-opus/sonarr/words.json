@@ -1,0 +1,98 @@
+{
+  "contract": "test-words",
+  "flows": {
+    "click-addnewseriesmodalcontent-handleaddseriespress": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user, not only admins, can add series to the shared library and choose where they are stored."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "a1dfb3d62a93505882cec17583e6c38b6c4714db35a86976e5a473d11db49e53",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Add the chosen series to the library, fetching its details from the online series lookup, and set up default file naming settings if none exist yet.",
+        "G1": "Default file naming settings are created only when none exist, so existing settings aren't overwritten.",
+        "G2": "A series must have a valid series id and can't be added if it's already in the library.",
+        "G3": "The series folder and root folder must be filled in and be valid folder paths.",
+        "G4": "The chosen root folder and quality profile must actually exist.",
+        "G5": "The Add button is turned off while the series is being added.",
+        "H1": "If the series can't be found or the details entered fail the checks, the series isn't added and the user is told what's wrong.",
+        "H2": "If the online series lookup answers with an error other than not found, adding the series fails.",
+        "H3": "If the online series lookup says the series doesn't exist, the user is told it couldn't be found."
+      }
+    },
+    "handler-scenemappingservice-handle": {
+      "cases": [
+        {
+          "fact": "E1.1",
+          "kind": 1,
+          "text": "Scene names already saved may be saved again each time a series is added, leaving duplicates."
+        },
+        {
+          "fact": "E6.1",
+          "kind": 6,
+          "text": "Adding several series quickly may save the same scene names more than once, since nothing checks what's already saved."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "a27dbcac69f35f641a3aca20dcc394183e442d60be7af7752e42f7dc844e45b2",
+      "lines": {
+        "A": "The app itself, in the background, whenever a series is added.",
+        "B": "When a series is added, the app fetches alternate scene names from an online source and saves them."
+      }
+    },
+    "handler-seriesaddedhandler-handle": {
+      "cases": [
+        {
+          "fact": "E6.1",
+          "kind": 6,
+          "text": "If the same series is added twice in quick succession, two background refreshes of it may be queued."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "158b99deebc2d9469fdd4197ed7550daafb09ab7e21eeda6ebad80b28a4c012d",
+      "lines": {
+        "A": "The app itself, in the background, whenever a series is added.",
+        "B": "When a series is added, the app queues a background refresh of that series' details."
+      }
+    },
+    "handler-trackeddownloadservice-handle-3": {
+      "cases": [],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "803b0078081eb7c0c539d4480124bbc5e00f63efe0e5cd5fae408dd0b8d2a2ba",
+      "lines": {
+        "A": "The app itself, in the background, whenever a series is added.",
+        "B": "When a series is added, the app reacts by updating the downloads it is tracking."
+      }
+    },
+    "screen-opens-add-new": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user, not only admins, can run series searches that call the online lookup service."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "e7aba9c586d0a5cec7a26d1d1a413ee133f934bf6dc1780d7f66b04962804d8f",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Search for a new series to add by title using the online series lookup, and set up default file naming settings if none exist yet.",
+        "G1": "Default file naming settings are created only when none exist, so existing settings aren't overwritten.",
+        "H1": "If the online series lookup can't be reached or sends back an unreadable answer, the search fails with an error naming the search term.",
+        "H2": "A search in a language the app doesn't recognise is refused as an invalid language.",
+        "H3": "If the online series lookup answers with an error other than not found, the search is treated as failed.",
+        "H4": "A search term that looks like a file or folder path is refused as an invalid search term."
+      }
+    }
+  },
+  "version": 1
+}

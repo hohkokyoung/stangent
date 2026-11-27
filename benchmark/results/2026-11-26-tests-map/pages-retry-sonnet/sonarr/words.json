@@ -1,0 +1,98 @@
+{
+  "contract": "test-words",
+  "flows": {
+    "click-addnewseriesmodalcontent-handleaddseriespress": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user, whatever their role, can add series to the library, so someone who shouldn't change the library may still do it."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "a1dfb3d62a93505882cec17583e6c38b6c4714db35a86976e5a473d11db49e53",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Add the chosen series to the library by looking it up in the outside series database and saving it, after setting up default naming settings if none exist.",
+        "G1": "Default naming settings are saved only when none exist yet.",
+        "G2": "Before saving, the series must have a valid positive ID and must not already exist in the library.",
+        "G3": "The series path and root folder must be filled in and be valid paths, along with a few other required inputs.",
+        "G4": "The chosen root folder and quality profile must already exist.",
+        "G5": "The Add button is turned off while the add is in progress.",
+        "H1": "If the series can't be found or the details fail the checks, the add is refused with a list of what is wrong.",
+        "H2": "If the series database answers with an error other than not found, the add stops with a communication failure.",
+        "H3": "If the series database says the series doesn't exist, the add is refused with a validation error."
+      }
+    },
+    "handler-scenemappingservice-handle": {
+      "cases": [
+        {
+          "fact": "E1.1",
+          "kind": 1,
+          "text": "Adding the same series again may save the same scene name mappings a second time."
+        },
+        {
+          "fact": "E6.1",
+          "kind": 6,
+          "text": "Two series additions happening close together may save the same mappings twice, since nothing checks for ones already saved."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "a27dbcac69f35f641a3aca20dcc394183e442d60be7af7752e42f7dc844e45b2",
+      "lines": {
+        "A": "The app itself, in the background, whenever a series is added.",
+        "B": "When a series is added, the app fetches scene name mappings from an outside web service and saves them."
+      }
+    },
+    "handler-seriesaddedhandler-handle": {
+      "cases": [
+        {
+          "fact": "E6.1",
+          "kind": 6,
+          "text": "A series added twice quickly may queue two refreshes, doing the same work twice."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "158b99deebc2d9469fdd4197ed7550daafb09ab7e21eeda6ebad80b28a4c012d",
+      "lines": {
+        "A": "The app itself, in the background, when a series is added.",
+        "B": "When a series is added, the app queues a background refresh of that series' information."
+      }
+    },
+    "handler-trackeddownloadservice-handle-3": {
+      "cases": [],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "803b0078081eb7c0c539d4480124bbc5e00f63efe0e5cd5fae408dd0b8d2a2ba",
+      "lines": {
+        "A": "The app itself, in the background, when a series is added.",
+        "B": "When a series is added, the app reacts in the download tracking part of the app."
+      }
+    },
+    "screen-opens-add-new": {
+      "cases": [
+        {
+          "fact": "E4.1",
+          "kind": 4,
+          "text": "Any signed-in user, whatever their role, can search for series to add, so users who shouldn't be adding series can still reach this screen."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "e7aba9c586d0a5cec7a26d1d1a413ee133f934bf6dc1780d7f66b04962804d8f",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Open the Add New Series screen and search the outside series database for a title, setting up default naming settings first if none exist yet.",
+        "G1": "Default naming settings are saved only when none exist yet, so existing ones aren't overwritten.",
+        "H1": "If the series database can't be reached or sends back an unusable answer, the search fails with a message saying it couldn't communicate with or understand the service.",
+        "H2": "A search in a language that isn't recognised is refused as an invalid language.",
+        "H3": "If the series database answers with an error other than not found, the search stops and the failure is reported as a communication problem.",
+        "H4": "A search term that is a valid path is refused as an invalid search term."
+      }
+    }
+  },
+  "version": 1
+}

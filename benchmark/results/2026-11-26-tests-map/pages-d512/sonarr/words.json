@@ -1,0 +1,139 @@
+{
+  "contract": "test-words",
+  "flows": {
+    "click-addnewseriesmodalcontent-handleaddseriespress": {
+      "answers": [],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "9a78f6f4693a32c76f3ea1edbb867e4237c8b1b33652b70fd5bb97b6cc47d6b2",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Add a show found in search to your library with the chosen folder, quality profile and options, fetching its details from the online show database.",
+        "G1": "The default episode naming settings are only created when none exist yet, so they aren't made twice.",
+        "G2": "A show needs a valid show id and can't be added if it is already in the library.",
+        "G3": "A show can't be added without a valid folder path and root folder.",
+        "G4": "A show can't be added to a root folder or with a quality profile that doesn't exist.",
+        "G5": "The Add button is turned off while the show is being added, so it can't be pressed again meanwhile.",
+        "H1": "The show isn't added when its details are invalid or the show can't be found, and the user is shown what is wrong.",
+        "H2": "When the online show database answers with an error other than not found, adding the show fails with an error.",
+        "H3": "When the online show database says the show doesn't exist, the user is told the show could not be found and it isn't added."
+      }
+    },
+    "handler-scenemappingservice-handle": {
+      "answers": [
+        {
+          "answer": "handled",
+          "kind": 1,
+          "looked": [
+            {
+              "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:185",
+              "quote": "if (existingByMappingId.TryGetValue(mapping.MappingId, out var existingMapping))"
+            },
+            {
+              "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:166",
+              "quote": "var existing = _repository.GetAllByType(providerType);"
+            },
+            {
+              "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:199",
+              "quote": "_repository.DeleteMany(toDelete);"
+            }
+          ],
+          "text": "Alternate names already saved are matched by their id and updated instead of being saved a second time, and ones no longer listed are removed."
+        },
+        {
+          "answer": "case",
+          "kind": 6,
+          "looked": [
+            {
+              "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:321",
+              "quote": "if (!_updatedAfterStartup)"
+            },
+            {
+              "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:136",
+              "quote": "_updatedAfterStartup = true;"
+            },
+            {
+              "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:201",
+              "quote": "_repository.InsertMany(toInsert);"
+            },
+            {
+              "at": "src/NzbDrone.Core/Datastore/Migration/230_add_mapping_id_to_scene_mappings.cs:12",
+              "quote": ".AddColumn(\"MappingId\").AsString().Nullable();"
+            }
+          ],
+          "text": "If two shows are added at almost the same moment right after the app starts, both may refresh the alternate names at once and save the same new names twice.",
+          "why": "The _updatedAfterStartup flag is a plain check-then-set with no lock, both runs read the same existing rows before either inserts, and the SceneMappings table has no unique index on MappingId."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "8a056f35d4cb0d1f001cc57ab7b521882b30651becb4a08c43af82c68998b805",
+      "lines": {
+        "A": "The app itself, in the background, when a show is added.",
+        "B": "When a show is added and the alternate show names haven't been refreshed since the app started, the app downloads the latest alternate names and saves them.",
+        "G1": "When saving alternate names, new ones are only inserted and existing ones only updated, so they aren't mixed up."
+      }
+    },
+    "handler-seriesaddedhandler-handle": {
+      "answers": [],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "fc2f233bbff88bdb211035856566b7b2014ae71f9198d486694e0a3a3e3a2fd2",
+      "lines": {
+        "A": "The app itself, in the background, when a show is added.",
+        "B": "When a show is added, the app queues a background refresh of that show's details and episodes.",
+        "G1": "A refresh that is already waiting in the queue for the same show isn't queued a second time."
+      }
+    },
+    "handler-trackeddownloadservice-handle-3": {
+      "answers": [],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "803b0078081eb7c0c539d4480124bbc5e00f63efe0e5cd5fae408dd0b8d2a2ba",
+      "lines": {
+        "A": "The app itself, in the background, when a show is added.",
+        "B": "When a show is added, the app rechecks downloads it is tracking so ones that belong to the new show can be matched to it."
+      }
+    },
+    "screen-opens-add-new": {
+      "answers": [
+        {
+          "answer": "handled",
+          "kind": 5,
+          "looked": [
+            {
+              "at": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:140",
+              "quote": "catch (SeriesNotFoundException)"
+            },
+            {
+              "at": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:120",
+              "quote": "if (lowerTitle.StartsWith(\"tvdb:\") || lowerTitle.StartsWith(\"tvdbid:\"))"
+            },
+            {
+              "at": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:124",
+              "quote": "!int.TryParse(slug, out var tvdbId) || tvdbId <= 0"
+            },
+            {
+              "at": "src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:58",
+              "quote": "if (httpResponse.StatusCode == HttpStatusCode.NotFound)"
+            }
+          ],
+          "text": "Searching for a show id that no longer exists in the online show database just returns no results instead of failing."
+        }
+      ],
+      "dropped": 0,
+      "failed": [],
+      "itemsHash": "0356b009a771d232909052d851eee1f44f4df03988ee0732653c5ecf3241420e",
+      "lines": {
+        "A": "Any signed-in user.",
+        "B": "Search for a new show to add by typing its name or an id, and get matching shows from the online show database.",
+        "G1": "The default episode naming settings are only created when none exist yet, so they aren't made twice.",
+        "H1": "When the online show database can't be reached or sends back an answer the app can't read, the search fails with an error saying the search failed.",
+        "H2": "A search asking for an unknown language is refused as an invalid language.",
+        "H3": "When the online show database answers with an error other than not found, the search fails with an error saying it could not reach the database.",
+        "H4": "A search term that looks like a folder or file path is refused as an invalid search term."
+      }
+    }
+  },
+  "version": 2
+}
