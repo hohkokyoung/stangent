@@ -1,0 +1,28 @@
+{
+  "reader": "stangent-check-reader, claude-sonnet-5-5, effort medium; D532's prompt and ifBroken",
+  "runs": [
+    {
+      "app": "sonarr",
+      "areas": [
+        1,
+        6
+      ],
+      "cap": 1,
+      "calls": 2,
+      "costUsd": 0.705273,
+      "exit": 0
+    },
+    {
+      "app": "kavita",
+      "areas": [
+        2,
+        22
+      ],
+      "cap": 0.5,
+      "calls": 2,
+      "costUsd": 0.245809,
+      "exit": 0
+    }
+  ],
+  "readerTotalUsd": 0.951082
+}

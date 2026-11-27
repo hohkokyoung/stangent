@@ -1,0 +1,78 @@
+{
+ "bar": "6b (D523 (5)): >= 95% of kept read-checks right, >= 80% of read-doesnt right; D138's one fix attempt (D532)",
+ "judge": "one fresh read-only agent per app (D61), Opus 5.5; Sonarr 190k tokens",
+ "sample": "every kept answer (under the caps of 50 and 20 per app); seeds recorded, not used",
+ "sonarr": {
+  "readChecks": {
+   "right": 20,
+   "of": 22,
+   "pct": 90.9
+  },
+  "readDoesnt": {
+   "right": 10,
+   "of": 10,
+   "pct": 100.0
+  },
+  "withoutExtras": {
+   "readChecks": {
+    "right": 18,
+    "of": 20,
+    "pct": 90.0
+   },
+   "readDoesnt": {
+    "right": 9,
+    "of": 9,
+    "pct": 100.0
+   }
+  },
+  "wrong": [
+   "A1-R8.1",
+   "A1-R8.2"
+  ]
+ },
+ "kavita": {
+  "readChecks": {
+   "right": 5,
+   "of": 5,
+   "pct": 100.0
+  },
+  "readDoesnt": {
+   "right": 10,
+   "of": 10,
+   "pct": 100.0
+  },
+  "wrong": []
+ },
+ "both": {
+  "readChecks": {
+   "right": 25,
+   "of": 27,
+   "pct": 92.6
+  },
+  "readDoesnt": {
+   "right": 20,
+   "of": 20,
+   "pct": 100.0
+  },
+  "withoutExtras": {
+   "readChecks": {
+    "right": 23,
+    "of": 25,
+    "pct": 92.0
+   }
+  }
+ },
+ "met": {
+  "readChecks": false,
+  "readDoesnt": true
+ },
+ "vsD531": {
+  "fixed": [
+   "A6-R3.1 and A6-R8.1 (Sonarr, same-setup counts) now doesnt, right",
+   "A2-R6.1 (Kavita, EF tracking) now right"
+  ],
+  "new": [
+   "A1-R8.1 and A1-R8.2 (Sonarr) were doesnt and right in D531; now checks, wrong: the asserted field is set before the save and the repository mock returns its input, so only a null-reference crash would follow (ifBroken: 'returned series would be null')"
+  ]
+ }
+}

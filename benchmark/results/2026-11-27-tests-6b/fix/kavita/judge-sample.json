@@ -1,0 +1,26 @@
+{
+  "app": "kavita",
+  "bar": "6b (D523 (5)), D138's one fix attempt (D532)",
+  "rule": "every kept read-checks up to 50 per app and up to 20 read-doesnt per app; every kept answer is under the caps, so nothing is drawn",
+  "seed": 6532,
+  "seedUsed": false,
+  "checks": [
+    "A2-R1.1",
+    "A2-R3.1",
+    "A2-R5.1",
+    "A2-R7.1",
+    "A22-R5.1"
+  ],
+  "doesnt": [
+    "A2-R2.1",
+    "A2-R4.1",
+    "A2-R4.2",
+    "A2-R6.1",
+    "A22-R1.1",
+    "A22-R2.1",
+    "A22-R3.1",
+    "A22-R4.1",
+    "A22-R5.2",
+    "A22-R6.1"
+  ]
+}
