@@ -2781,3 +2781,10 @@ default); rerun with `--model claude-sonnet-5-5 --effort medium`, Kavita's setti
 are unit tests with mocks (Sonarr's `SeriesService` insert is checked as a call on a mocked repository), which proves the line
 runs and is relied on, not that the data lands; no person has read the tests yet (D525: the developer reads each before merging).
 **Cost:** $0.93.
+
+
+## D538 · Phase 5 closed; bar 6's reread later
+
+**Date:** 2026-11-28. **Who:** the owner ("close phase 5, ill reread later"). **What:** Phase 5 is `done` on its end-of-phase
+report (`phases/5-testing.md`); bar 6's reread of the `pages-d512/` pages (D517) stays open and is no longer a condition of
+closing. What the reread finds is handled as a change to the pages (layer 3 and 5), through D20 if a contract moves. **Cost:** none.
