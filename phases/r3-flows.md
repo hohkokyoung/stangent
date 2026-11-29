@@ -718,3 +718,7 @@ shared flow holding only calls and a D316 declaration stopped being quiet and ga
 flows"; `waits` added, test `A_shared_flow_that_only_declares_a_mutation_is_quiet` (fails without the fix). Two wordings
 corrected (above and D552's list of readers). Noted, not changed: `Same`'s same-file prefix fallback now also looks in
 `handled` (a bare `throw;` could credit a key's bare `throw;` on another line of the file), as it already did for `exits`.
+
+**D20 review cleared, 2026-11-29 (owner: "Yes, clear them"):** phases 5 and 6 read `flows` but never the `call` or `waits`
+step kind (Phase 5's `TestedBy` reads kinds and skips steps with an end; Phase 6 isn't built), so both now consume `flows` 8,
+back to `done` and `planned`. `phases check` passes. Phases r4 and tm stay `needs review` for older changes.
