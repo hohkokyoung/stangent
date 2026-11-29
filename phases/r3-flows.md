@@ -3,7 +3,7 @@ phase: r3
 name: flows
 status: needs review
 consumes: { code-graph: 6 }
-provides: { flows: 7, areas: 1 }
+provides: { flows: 8, areas: 1 }
 ---
 
 # Rebuild layer 3: areas → flows (D154, D156, D170–D180)
@@ -139,6 +139,10 @@ Each is brought to the owner one at a time, with a recommendation; none is appli
   reads a table, D172's order: Sonarr 4, Kavita 3, nopCommerce 4), and nopCommerce reads written as LINQ over a repository's
   `Table` (`_customerRepository.Table.Where(…)`), which layer 2 records as no read, so the shared flow stops at
   `FirstOrDefaultAsync` (a hub) instead of `Customer` (about 5 ends).
+- **R13, ruled 2026-11-29 (owner: "ok lets fix em", on the recommendation; D553): a key exit counts when the flow lists the
+  same throw as `handled`.** D300 (2026-11-14) moved a throw a caller's catch takes from `exits` to `handled`, after the key was
+  frozen. Sonarr's Refresh series: `RefreshSeriesService.cs:83`, `SkyHookProxy.cs:60` and `:64`, caught at
+  `RefreshSeriesService.cs:236`/`:244`; 3 ends and 5 conditions found again. The key isn't edited.
 
 ## Step 2: the key — done 2026-11-09 (15 flows, three approved, one per repo)
 
@@ -699,3 +703,11 @@ and the scorer looks only in `exits`. The other 13 misses are D247's own, unchan
 
 With A and B, D177's items 1–5 pass on Sonarr as at D247. Kavita and nopCommerce weren't rescored here; both causes can reach
 them (D300 everywhere; D306's `waits` steps on Kavita's `wireBulkCallback`). Open: both in `questions.md`.
+
+**Built 2026-11-29 (owner: "ok lets fix em"): D552 (A) and D553 (R13).** Rebuilt on scratch copies and rescored (files
+`after-d552-d553-*.json` in the same folder): Sonarr item 1 → the 2 known `goToPage`, item 2 262 / 275 = 95.3%; Kavita 0
+wrong ✅, 484 / 503 = 96.2%; nopCommerce 0 wrong ✅, 697 / 727 = 95.9%; items 3–5 pass on all three. D177 passes on all
+three again, as at D247. `flows` file version 6 → 7 (phase r3 provides `flows` 8; phases 5 and 6 marked `needs review`
+under D20, though nothing there reads step kinds). The test pinning `FlowFiles.Version` changed 6 → 7, on purpose (D552);
+new asserts pin kind `waits` (`FlowsTests`, `FlowFixesTests`) and R13 (`FlowScoreTests`). Not fresh-checked yet (D61).
+The bench clones themselves weren't rebuilt.

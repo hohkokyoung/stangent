@@ -1,0 +1,355 @@
+{
+  "clone": "<scratch>/sonarr-sim",
+  "commit": "0bffefe7c8b7804068ab0844af218376e58b1acb",
+  "builtFlows": 1604,
+  "bar": {
+    "1_noWrongCertain": {
+      "pass": false,
+      "certainSteps": 88490,
+      "wrong": [
+        "click-history-handlerefreshpress step 1: \"calls useHistory.handleGoToPage\" at frontend/src/Activity/History/History.tsx:102: `goToPage(1);`",
+        "click-history-handletableoptionchange step 1: \"calls useHistory.handleGoToPage\" at frontend/src/Activity/History/History.tsx:95: `goToPage(1);`"
+      ],
+      "wrongCount": 2
+    },
+    "2_found": {
+      "pass": true,
+      "found": 262,
+      "of": 275,
+      "share": 0.9527
+    },
+    "3_reasons": {
+      "pass": true,
+      "problems": 0,
+      "guesses": 15485,
+      "unknowns": 955
+    },
+    "4_byteForByte": {
+      "pass": true,
+      "twoBuildsSame": true,
+      "filesDifferFromDisk": 0
+    },
+    "5_noSilentSkips": {
+      "pass": true,
+      "starts": 2678,
+      "flows": 1604,
+      "skipped": 1874,
+      "silent": 0
+    }
+  },
+  "items": {
+    "checks": {
+      "found": 25,
+      "of": 25,
+      "share": 1
+    },
+    "conditions": {
+      "found": 83,
+      "of": 85,
+      "share": 0.9765
+    },
+    "ends": {
+      "found": 53,
+      "of": 64,
+      "share": 0.8281
+    },
+    "endsLeftOut": {
+      "found": 9,
+      "of": 9,
+      "share": 1
+    },
+    "links": {
+      "found": 43,
+      "of": 45,
+      "share": 0.9556
+    },
+    "steps": {
+      "found": 126,
+      "of": 126,
+      "share": 1
+    }
+  },
+  "flows": [
+    {
+      "key": "sonarr/add-series",
+      "kind": "click",
+      "start": "frontend/src/AddSeries/AddNewSeries/AddNewSeriesModalContent.tsx:367",
+      "built": "click-addnewseriesmodalcontent-handleaddseriespress",
+      "candidates": [
+        "click-addnewseriesmodalcontent-handleaddseriespress"
+      ],
+      "items": {
+        "checks": {
+          "found": 10,
+          "of": 10,
+          "share": 1
+        },
+        "conditions": {
+          "found": 13,
+          "of": 13,
+          "share": 1
+        },
+        "ends": {
+          "found": 11,
+          "of": 12,
+          "share": 0.9167
+        },
+        "links": {
+          "found": 4,
+          "of": 5,
+          "share": 0.8
+        },
+        "steps": {
+          "found": 16,
+          "of": 16,
+          "share": 1
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "src/NzbDrone.Core/Tv/AddSeriesService.cs:159",
+          "code": "var validationResult = _addSeriesValidator.Validate(newSeries);",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "links",
+          "at": "src/NzbDrone.Core/Tv/SeriesAddedHandler.cs:22",
+          "code": "_commandQueueManager.Push(new RefreshSeriesCommand(new List<int> { message.Series.Id }, true));",
+          "note": "link runs-later to Refresh series"
+        }
+      ]
+    },
+    {
+      "key": "sonarr/delete-series",
+      "kind": "click",
+      "start": "frontend/src/Series/Delete/DeleteSeriesModalContent.tsx:143",
+      "built": "click-deleteseriesmodalcontent-handledeleteseriesconfirmed",
+      "candidates": [
+        "click-deleteseriesmodalcontent-handledeleteseriesconfirmed"
+      ],
+      "items": {
+        "checks": {
+          "found": 1,
+          "of": 1,
+          "share": 1
+        },
+        "conditions": {
+          "found": 3,
+          "of": 3,
+          "share": 1
+        },
+        "ends": {
+          "found": 4,
+          "of": 4,
+          "share": 1
+        },
+        "links": {
+          "found": 15,
+          "of": 15,
+          "share": 1
+        },
+        "steps": {
+          "found": 7,
+          "of": 7,
+          "share": 1
+        }
+      },
+      "missed": []
+    },
+    {
+      "key": "sonarr/refresh-series",
+      "kind": "job",
+      "start": "src/NzbDrone.Core/Tv/RefreshSeriesService.cs:218",
+      "built": "job-refreshseriesservice-execute",
+      "candidates": [
+        "job-refreshseriesservice-execute"
+      ],
+      "items": {
+        "conditions": {
+          "found": 40,
+          "of": 40,
+          "share": 1
+        },
+        "ends": {
+          "found": 24,
+          "of": 24,
+          "share": 1
+        },
+        "endsLeftOut": {
+          "found": 3,
+          "of": 3,
+          "share": 1
+        },
+        "links": {
+          "found": 12,
+          "of": 13,
+          "share": 0.9231
+        },
+        "steps": {
+          "found": 38,
+          "of": 38,
+          "share": 1
+        }
+      },
+      "missed": [
+        {
+          "item": "links",
+          "at": "src/NzbDrone.Core/Tv/RefreshSeriesService.cs:200",
+          "code": "_diskScanService.Scan(series);",
+          "note": "link continues to DiskScanService.Scan (series rescan)"
+        }
+      ]
+    },
+    {
+      "key": "sonarr/save-indexer",
+      "kind": "click",
+      "start": "frontend/src/Settings/Indexers/Indexers/EditIndexerModalContent.tsx:313",
+      "built": "click-editindexermodalcontent-handlesavepress",
+      "candidates": [
+        "click-editindexermodalcontent-handlesavepress"
+      ],
+      "items": {
+        "checks": {
+          "found": 14,
+          "of": 14,
+          "share": 1
+        },
+        "conditions": {
+          "found": 17,
+          "of": 18,
+          "share": 0.9444
+        },
+        "ends": {
+          "found": 7,
+          "of": 14,
+          "share": 0.5
+        },
+        "endsLeftOut": {
+          "found": 4,
+          "of": 4,
+          "share": 1
+        },
+        "links": {
+          "found": 12,
+          "of": 12,
+          "share": 1
+        },
+        "steps": {
+          "found": 30,
+          "of": 30,
+          "share": 1
+        }
+      },
+      "missed": [
+        {
+          "item": "conditions",
+          "at": "frontend/src/Settings/useProviderSettings.ts:115",
+          "code": "method: id ? 'PUT' : 'POST',",
+          "note": "on step frontend/src/Settings/useProviderSettings.ts:111"
+        },
+        {
+          "item": "ends",
+          "at": "src/NzbDrone.Core/Indexers/IndexerFactory.cs:163",
+          "code": "_indexerStatusService.RecordSuccess(definition.Id);",
+          "note": "end database: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "src/NzbDrone.Core/Indexers/IndexerFactory.cs:167",
+          "code": "_indexerStatusService.RecordFailure(definition.Id);",
+          "note": "end database: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "src/NzbDrone.Core/ThingiProvider/ProviderFactory.cs:116",
+          "code": "var result = _providerRepository.Insert(definition);",
+          "note": "end database: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "src/Sonarr.Api.V5/Provider/ProviderControllerBase.cs:54",
+          "code": "var definition = _providerFactory.Get(id);",
+          "note": "end database: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Sonarr.Api.V5/Provider/ProviderControllerBase.cs:100",
+          "code": "var existingDefinition = _providerFactory.Find(id);",
+          "note": "end database: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "src/NzbDrone.Core/ThingiProvider/ProviderFactory.cs:124",
+          "code": "_providerRepository.Update(definition);",
+          "note": "end database: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "src/Sonarr.Api.V5/Provider/ProviderControllerBase.cs:54",
+          "code": "var definition = _providerFactory.Get(id);",
+          "note": "end database: built none"
+        }
+      ]
+    },
+    {
+      "key": "sonarr/series-details-opens",
+      "kind": "screen-opens",
+      "start": "frontend/src/App/AppRoutes.tsx:70",
+      "built": "screen-opens-series-titleslug",
+      "candidates": [
+        "screen-opens-series-titleslug",
+        "screen-opens-settings-customformats",
+        "screen-opens-settings-downloadclients"
+      ],
+      "items": {
+        "conditions": {
+          "found": 10,
+          "of": 11,
+          "share": 0.9091
+        },
+        "ends": {
+          "found": 7,
+          "of": 10,
+          "share": 0.7
+        },
+        "endsLeftOut": {
+          "found": 2,
+          "of": 2,
+          "share": 1
+        },
+        "steps": {
+          "found": 35,
+          "of": 35,
+          "share": 1
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "src/NzbDrone.Core/SeriesStats/SeriesStatisticsService.cs:32",
+          "code": "var seasonStatistics = _seriesStatisticsRepository.SeriesStatistics();",
+          "note": "end database: built none"
+        },
+        {
+          "item": "conditions",
+          "at": "frontend/src/Series/Details/SeriesDetailsPage.tsx:46",
+          "code": "if (!series) {",
+          "note": "on step frontend/src/Series/Details/SeriesDetailsPage.tsx:50"
+        },
+        {
+          "item": "ends",
+          "at": "src/Sonarr.Api.V5/Queue/QueueDetailsController.cs:44",
+          "code": "var queue = _queueService.GetQueue();",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Sonarr.Api.V5/Queue/QueueDetailsController.cs:45",
+          "code": "var pending = _pendingReleaseService.GetPendingQueue();",
+          "note": "end unknown: built none"
+        }
+      ]
+    }
+  ]
+}

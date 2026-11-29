@@ -1,7 +1,7 @@
 ---
 phase: 5
 name: testing
-status: done
+status: needs review
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 7, rulings: 2, truth-map: 3, ticket-bundle: 3 }
 provides: { test-map: 2, test-words: 1, test-pick: 1 }
 ---

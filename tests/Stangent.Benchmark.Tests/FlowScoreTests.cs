@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Stangent.Benchmark.Flows;
 
 namespace Stangent.Benchmark.Tests;
@@ -109,5 +110,34 @@ public class FlowScoreTests
             """);
         Assert.True(FlowScore.Imported("requestAction", file, FlowScore.Statement(file, 2)));
         Assert.False(FlowScore.Imported("deleteAction", file, FlowScore.Statement(file, 2)));
+    }
+
+    [Fact]
+    public void A_key_exit_counts_when_the_flow_lists_that_throw_as_handled_with_its_conditions()
+    {
+        // R13 (D553): D300 moves a throw a caller's catch takes from `exits` to `handled`; the key's exit is found there.
+        var key = JsonNode.Parse("""
+            { "exits": [ { "at": "Core/Proxy.cs:60", "code": "throw new SeriesNotFoundException(id);",
+                           "conditions": [ { "at": "Core/Proxy.cs:58", "code": "if (notFound)" } ] } ] }
+            """)!.AsObject();
+        var keyExits = key["exits"]!.AsArray().Select(e => e!.AsObject()).ToList();
+        var step = JsonNode.Parse("""{ "n": 1, "at": "Core/Refresh.cs:69", "code": "_proxy.Get(id);", "kind": "call", "conditions": [] }""")!.AsObject();
+        var throwAt = JsonNode.Parse("""
+            { "at": "Core/Proxy.cs:60", "code": "throw new SeriesNotFoundException(id);", "step": 1, "kind": "throw",
+              "caughtBy": "Core/Refresh.cs:236", "conditions": [ { "at": "Core/Proxy.cs:58", "code": "notFound", "kind": "if" } ] }
+            """)!.AsObject();
+        FlowScore.Built Flow(List<JsonObject> exits, List<JsonObject> handled) => new("job-refresh", "job", new JsonObject(), [step], exits, [], [], handled);
+
+        var asHandled = FlowScore.Items(key, [], keyExits, Flow([], [throwAt]));
+        Assert.Equal(1, (int)asHandled.Counts["ends"]!["found"]!);
+        Assert.Equal(1, (int)asHandled.Counts["conditions"]!["found"]!);
+        Assert.Empty(asHandled.Missed);
+
+        var asExit = FlowScore.Items(key, [], keyExits, Flow([throwAt.DeepClone().AsObject()], []));
+        Assert.Equal(1, (int)asExit.Counts["ends"]!["found"]!);
+
+        var absent = FlowScore.Items(key, [], keyExits, Flow([], []));
+        Assert.Equal(0, (int)absent.Counts["ends"]!["found"]!);
+        Assert.Equal(2, absent.Missed.Count);
     }
 }

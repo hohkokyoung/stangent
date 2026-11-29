@@ -73,3 +73,13 @@
 ## Impact of a change as the FSD sentences it touches (answered 2026-11-29 by D545: the PM's rulings, in the PR review)
 
 - **Impact of a change stated as the FSD sentences it touches (owner, 2026-11-15: "when we wanna add or update new feature, we should check the linkage of fsd and code (which should have the understanding)"; open):** a ticket's change point (graph impact) → the inventory lines it reaches → the FSD sentences layer 5 linked them to ("breaks §4.1 'items stay until removed', touches §4.2's reminders"): the meaning a flow walk lacks (gate 3's "consequences only the code's meaning gives"). Leading answer: build it in layer 6 only after layer 5's gate shows the links are good; it says nothing where the FSD is silent, and it must beat an agent reading code and FSD together. (Layer 6) **Answered 2026-11-29 (owner: "Yes to both"): D545.** Phase 6's review lists the rulings whose linked flow, screen, node or file holds a changed line, from the truth map, not layer 5's links.
+
+## Layer 3's frozen bar on Sonarr (answered 2026-11-29 by D552 and D553: both, as recommended)
+
+- **Layer 3's frozen bar (D177) fails on Sonarr since 2026-11-14 (found 2026-11-29, `phases/r3-flows.md`):** two flows changes
+  built for layer 4, never rescored. (A) **Build a flows fix?** D306's and D316's `waits` steps ("leaves code for later …",
+  "declares POST …") carry step kind `call` though they call nothing, so item 1 counts 118 wrong ✅. Recommended: yes, kind
+  `waits`, a `flows` contract bump; free. (B) **Ruling R13?** D300 (owner's "Yes, handled") moved throws a caller catches from
+  `exits` to `handled`; the key calls 3 of them exits, so item 2 lost 8 items (95.3% → 92.4%). Recommended: count a key exit as
+  found when the flow lists the same throw in `handled` at the same line. Simulated: with both, items 1–5 pass as at D247.
+  After either: rescore Kavita and nopCommerce too.

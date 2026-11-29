@@ -13,3 +13,7 @@ Report: `phases/r3-flows.md`, section "D177 rescored on Sonarr, 2026-11-29".
   today's scorer. A simulation of proposal A, not a build (item 4 fails only because the files were edited by hand).
 - `sim-waits-kind-and-handled.json`: the same, plus Refresh series' `handled` errors copied into its `exits`. A simulation
   of ruling R13, not a scorer change.
+- `after-d552-d553-<repo>.json`: built for real after D552 (flows) and D553 (R13, scorer), on scratch copies of
+  `sonarr-fill`, `kavita` and `nopcommerce` (Sonarr: flows rebuilt on its existing graph; Kavita and nopCommerce: `graph build
+  --full` then `flows build`), each scored against its key. All five items pass on all three (Sonarr's item 1 the 2 known
+  `goToPage`, ruled in step 4).

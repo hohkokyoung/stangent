@@ -2901,3 +2901,30 @@ ignore noisy bots; it goes to `improvements.md` §7, to be built only if a measu
 alarms. **Answers** the open question "impact of a change stated as the FSD sentences it touches" (2026-11-15) through
 the rulings, not layer 5's links (D421 failed its side-by-side). **Cost:** a repo with no rulings gets callers and
 values only; where the FSD is silent nothing business-worded is said.
+
+
+## D552 · A step that only waits has step kind `waits`, not `call` (`flows` v7)
+
+**Date:** 2026-11-29. **Who:** the owner ("ok lets fix em"), on the recommendation, after a free rescore of D177 on Sonarr
+(`phases/r3-flows.md`, "D177 rescored on Sonarr, 2026-11-29"). **What:** the steps that end `waits` (D306's "leaves code
+for later (X) …", D316's "declares POST … sent only when a click … calls `mutate(…)`" and "leaves X to the mutation it sets
+up") are written with step kind `waits`, matching their end, as `push` and `file` steps match theirs. They had kind `call`,
+though nothing on their line runs: D177's item 1 holds every `call` step to naming what it runs there, so Sonarr counted 118
+wrong ✅ (26 + 92) since 2026-11-14. **Why at layer 3:** the steps say true things; only their kind was wrong, and the fix
+belongs where the step is made, not in the scorer. Readers of `kind == "call"` checked: the walker's hubs and endpoint
+bodies never see a `waits` step, `PageSummary`'s "shows" needs a "calls" sentence. **Contract:** `flows` file version 6 → 7
+(`FlowFiles.Version`), phase r3 provides `flows` 8 (the phase files were already one ahead of the file's `version` since
+Phase 5's `testedBy`; left as it is, noted). **Cost:** a reader that counted `waits` steps among calls no longer does.
+
+## D553 · Ruling R13: a key exit counts when the flow lists the same throw as handled
+
+**Date:** 2026-11-29. **Who:** the owner ("ok lets fix em"), on the recommendation, same rescore as D552. **What:** D177's
+scorer counts a key exit as found when the flow has the same throw (same line, by the scorer's `Same`) in `exits` or in
+`handled`, including those of shared flows it merges in (D189); the exit's conditions count as R10 says, on the handled
+entry or a step on the way to it. **Why:** D300 (owner: "Yes, handled", 2026-11-14) moved a throw that a caller's catch
+takes from `exits` to `handled`, on purpose, after the key was frozen (2026-11-09). On Sonarr's Refresh series the three
+throws at `RefreshSeriesService.cs:83`, `SkyHookProxy.cs:60` and `:64` are taken at `RefreshSeriesService.cs:236` and `:244`
+and the job goes on to the next series; the flow still shows each throw, its conditions and where it's caught, so item 2
+lost 3 ends and 5 conditions only because the scorer looked in `exits` alone (95.3% → 92.4%). The key isn't edited.
+**Cost:** a key exit no longer checks that the flow *stops* there, only that it shows the throw; a flow that wrongly called
+a throw handled would still be credited.

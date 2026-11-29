@@ -17,7 +17,7 @@ public static partial class FlowScore
 {
     public const double Bar = 0.95;
 
-    sealed record Built(string Id, string Kind, JsonObject Json, List<JsonObject> Steps, List<JsonObject> Exits, List<JsonObject> Links, List<JsonObject> Checks)
+    internal sealed record Built(string Id, string Kind, JsonObject Json, List<JsonObject> Steps, List<JsonObject> Exits, List<JsonObject> Links, List<JsonObject> Checks, List<JsonObject> Handled)
     {
         public string Start => (string)Json["start"]!["at"]!;
         public IEnumerable<string> Triggers => Json["start"]!["triggers"]!.AsArray().Select(t => (string)t!);
@@ -30,7 +30,7 @@ public static partial class FlowScore
         // In the old order (by file name), so where an area puts a flow changes no score.
         var built = index.OrderBy(f => $"{(string)f!["id"]!}.json", StringComparer.Ordinal).Select(f => (string?)f!["file"] ?? $"{FlowFiles.Folder}/{(string)f["id"]!}.json")
             .Select(p => JsonNode.Parse(File.ReadAllText(Path.Combine(clone, p)))!.AsObject())
-            .Select(j => new Built((string)j["id"]!, (string)j["kind"]!, j, Objects(j["steps"]), Objects(j["exits"]), Objects(j["links"]), Objects(j["checks"])))
+            .Select(j => new Built((string)j["id"]!, (string)j["kind"]!, j, Objects(j["steps"]), Objects(j["exits"]), Objects(j["links"]), Objects(j["checks"]), Objects(j["handled"])))
             .ToList();
         var graph = GraphStore.Load(Path.Combine(clone, ".stangent", "graph.sqlite")) ?? throw new InvalidOperationException("no graph in the clone");
         // The key names an entity ("AppUserProgress"), a built end the table mapping it ("AppUserProgresses"): the graph's own map.
@@ -124,12 +124,16 @@ public static partial class FlowScore
         };
     }
 
-    sealed record ItemResult(JsonObject Counts, JsonArray Missed, int Found);
+    internal sealed record ItemResult(JsonObject Counts, JsonArray Missed, int Found);
 
-    static ItemResult Items(JsonObject key, List<JsonObject> keySteps, List<JsonObject> keyExits, Built? b)
+    internal static ItemResult Items(JsonObject key, List<JsonObject> keySteps, List<JsonObject> keyExits, Built? b)
     {
         var steps = b?.Steps ?? [];
         var exits = b?.Exits ?? [];
+        // R13 (owner, 2026-11-29, D553): a key exit counts when the flow lists the same throw as handled (D300: a catch higher on
+        // the path takes it, so the flow carries on). D300 changed this on purpose after the key was frozen; the flow still shows
+        // the throw at that line, with its conditions and where it's caught.
+        var handled = b?.Handled ?? [];
         var counts = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
         var missed = new JsonArray();
         void Tally(string what, bool found, JsonObject item, string? extra = null)
@@ -180,7 +184,7 @@ public static partial class FlowScore
             // R8 (owner, 2026-11-10): a key item quoting a line with no code on it (`};`) claims nothing the code does: it
             // leaves the count, its conditions with it.
             if (QuotesNothing((string)k["code"]!)) { Tally("quotesNothing", true, k); continue; }
-            var match = exits.Where(e => Same(at, (string)k["code"]!, e)).ToList();
+            var match = exits.Concat(handled).Where(e => Same(at, (string)k["code"]!, e)).ToList();
             // An exit ends its branch (D174): counted with the ends.
             Tally("ends", match.Count > 0, k, "exit");
             // R10 (owner, 2026-11-10): an exit's condition counts when it's on the exit or on a step on the way to it (its
@@ -260,6 +264,7 @@ public static partial class FlowScore
         var exits = b.Exits.Select(Copy).ToList();
         var links = b.Links.Select(Copy).ToList();
         var checks = b.Checks.Select(Copy).ToList();
+        var handled = b.Handled.Select(Copy).ToList();
         var byN = steps.ToDictionary(s => (int)s["n"]!);
         var next = steps.Count == 0 ? 0 : byN.Keys.Max();
         var merged = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -289,6 +294,7 @@ public static partial class FlowScore
                 next = Math.Max(next, (int)st["n"]!);
             }
             foreach (var e in shared.Exits.Select(Copy)) { e["step"] = Moved(e["step"]); exits.Add(e); }
+            foreach (var e in shared.Handled.Select(Copy)) { e["step"] = Moved(e["step"]); handled.Add(e); }
             // D203: a guard that rejects the input in shared code the flow runs is one of the flow's checks.
             checks.AddRange(shared.Checks.Select(Copy));
             foreach (var l in shared.Links.Select(Copy))
@@ -298,7 +304,7 @@ public static partial class FlowScore
                 if (Continues(l)) todo.Enqueue(l);
             }
         }
-        return b with { Steps = steps, Exits = exits, Links = links, Checks = checks };
+        return b with { Steps = steps, Exits = exits, Links = links, Checks = checks, Handled = handled };
 
         static bool Continues(JsonObject l) => (string?)l["kind"] == "continues" && l["flow"] is not null && l["step"] is not null;
     }
