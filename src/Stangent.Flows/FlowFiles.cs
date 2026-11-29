@@ -18,7 +18,9 @@ public static class FlowFiles
     /// <summary>v5 (D316): a request a mutation hook declares where no mutation is started is a <c>waits</c> step, not followed; shared
     /// flows entered so get a <c>--declared</c> walk of their own.</summary>
     /// <summary>v6 (D485 (1), D495, Phase 5 layer 1): each scenario's <c>testedBy</c>, the test classes whose coverage run ran it, or why it isn't measured.</summary>
-    public const int Version = 6;
+    /// <summary>v7 (D552): a step ending <c>waits</c> (D306's "leaves code for later", D316's "declares …" and "leaves X to the
+    /// mutation") has step kind <c>waits</c>, not <c>call</c>: it runs nothing on its line.</summary>
+    public const int Version = 7;
     /// <summary>How many of a scenario's test classes are listed; <c>count</c> always says how many run it.</summary>
     public const int TestsListed = 20;
     public const string Folder = "specs/flows";

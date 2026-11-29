@@ -1,0 +1,404 @@
+{
+  "clone": "<scratch>/kavita-new",
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "builtFlows": 475,
+  "bar": {
+    "1_noWrongCertain": {
+      "pass": true,
+      "certainSteps": 19012,
+      "wrong": [],
+      "wrongCount": 0
+    },
+    "2_found": {
+      "pass": true,
+      "found": 484,
+      "of": 503,
+      "share": 0.9622
+    },
+    "3_reasons": {
+      "pass": true,
+      "problems": 0,
+      "guesses": 752,
+      "unknowns": 115
+    },
+    "4_byteForByte": {
+      "pass": true,
+      "twoBuildsSame": true,
+      "filesDifferFromDisk": 0
+    },
+    "5_noSilentSkips": {
+      "pass": true,
+      "starts": 1305,
+      "flows": 475,
+      "skipped": 947,
+      "silent": 0
+    }
+  },
+  "items": {
+    "checks": {
+      "found": 2,
+      "of": 2,
+      "share": 1
+    },
+    "conditions": {
+      "found": 149,
+      "of": 153,
+      "share": 0.9739
+    },
+    "ends": {
+      "found": 112,
+      "of": 122,
+      "share": 0.918
+    },
+    "endsLeftOut": {
+      "found": 4,
+      "of": 4,
+      "share": 1
+    },
+    "links": {
+      "found": 8,
+      "of": 12,
+      "share": 0.6667
+    },
+    "quotesNothing": {
+      "found": 2,
+      "of": 2,
+      "share": 1
+    },
+    "steps": {
+      "found": 223,
+      "of": 228,
+      "share": 0.9781
+    }
+  },
+  "flows": [
+    {
+      "key": "kavita/login",
+      "kind": "click",
+      "start": "UI/Web/src/app/registration/user-login/user-login.component.html:8",
+      "built": "click-userlogincomponent-login",
+      "candidates": [
+        "click-userlogincomponent-login"
+      ],
+      "items": {
+        "checks": {
+          "found": 2,
+          "of": 2,
+          "share": 1
+        },
+        "conditions": {
+          "found": 37,
+          "of": 38,
+          "share": 0.9737
+        },
+        "ends": {
+          "found": 17,
+          "of": 18,
+          "share": 0.9444
+        },
+        "links": {
+          "found": 0,
+          "of": 2,
+          "share": 0
+        },
+        "steps": {
+          "found": 20,
+          "of": 21,
+          "share": 0.9524
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "UI/Web/src/app/_services/account.service.ts:237",
+          "code": "this.setCurrentUser(user);",
+          "note": "end message: built none"
+        },
+        {
+          "item": "steps",
+          "at": "UI/Web/src/app/registration/user-login/user-login.component.ts:149",
+          "code": "this.toastr.error(err.error);",
+          "note": null
+        },
+        {
+          "item": "conditions",
+          "at": "UI/Web/src/app/registration/user-login/user-login.component.ts:148",
+          "code": "error: (err) => {",
+          "note": "on step UI/Web/src/app/registration/user-login/user-login.component.ts:149"
+        },
+        {
+          "item": "links",
+          "at": "UI/Web/src/app/registration/user-login/user-login.component.ts:144",
+          "code": "this.navService.handleLogin()",
+          "note": "link screen to Home / the page the user came from"
+        },
+        {
+          "item": "links",
+          "at": "UI/Web/src/app/_services/account.service.ts:278",
+          "code": "this.messageHub.createHubConnection(user);",
+          "note": "link message to SignalR hub connection (MessageHubService.createHubConnection) after setCurrentUser"
+        }
+      ]
+    },
+    {
+      "key": "kavita/manga-reader-opens",
+      "kind": "screen-opens",
+      "start": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:747",
+      "built": "screen-opens-library-libraryid-series-seriesid-manga-chapterid",
+      "candidates": [
+        "screen-opens-library-libraryid-series-seriesid-manga-chapterid-list-listid",
+        "screen-opens-library-libraryid-series-seriesid-manga-chapterid"
+      ],
+      "items": {
+        "conditions": {
+          "found": 45,
+          "of": 47,
+          "share": 0.9574
+        },
+        "ends": {
+          "found": 35,
+          "of": 37,
+          "share": 0.9459
+        },
+        "endsLeftOut": {
+          "found": 3,
+          "of": 3,
+          "share": 1
+        },
+        "links": {
+          "found": 2,
+          "of": 3,
+          "share": 0.6667
+        },
+        "quotesNothing": {
+          "found": 1,
+          "of": 1,
+          "share": 1
+        },
+        "steps": {
+          "found": 72,
+          "of": 74,
+          "share": 0.973
+        }
+      },
+      "missed": [
+        {
+          "item": "steps",
+          "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:764",
+          "code": "this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {",
+          "note": null
+        },
+        {
+          "item": "conditions",
+          "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:751",
+          "code": "if (libraryId === null || seriesId === null || chapterId === null) {",
+          "note": "on step UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:764"
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Server/Controllers/ReaderController.cs:214",
+          "code": "var publicationStatus = await unitOfWork.SeriesRepository.GetPublicationStatusAsync(dto.SeriesId, ct);",
+          "note": "end database: built none"
+        },
+        {
+          "item": "steps",
+          "at": "UI/Web/src/app/_services/reader.service.ts:191",
+          "code": "return `${this.baseUrl}reader/image?chapterId=${chapterId}&apiKey=${this.encodedKey}&page=${page}`;",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Server/Controllers/ReaderController.cs:103",
+          "code": "return CachedFile(path, maxAge: TimeSpan.FromHours(1).Seconds);",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "conditions",
+          "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:1250",
+          "code": "}, () => {",
+          "note": "on step UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:1252"
+        },
+        {
+          "item": "links",
+          "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:1252",
+          "code": "this.closeReader();",
+          "note": "link screen to Series detail screen (closeReader)"
+        }
+      ]
+    },
+    {
+      "key": "kavita/scan-libraries-job",
+      "kind": "job",
+      "start": "Kavita.Services/TaskScheduler.cs:175",
+      "built": "job-taskscheduler-enqueuescanlibraries",
+      "candidates": [
+        "job-taskscheduler-enqueuescanlibraries"
+      ],
+      "items": {
+        "conditions": {
+          "found": 6,
+          "of": 6,
+          "share": 1
+        },
+        "ends": {
+          "found": 0,
+          "of": 4,
+          "share": 0
+        },
+        "links": {
+          "found": 2,
+          "of": 3,
+          "share": 0.6667
+        },
+        "steps": {
+          "found": 4,
+          "of": 5,
+          "share": 0.8
+        }
+      },
+      "missed": [
+        {
+          "item": "steps",
+          "at": "Kavita.Services/TaskScheduler.cs:522",
+          "code": "public async Task EnqueueScanLibraries(bool force = false)",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Services/TaskScheduler.cs:529",
+          "code": "var jobs = ScanJobQueue.Read().Jobs;",
+          "note": "end database: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Services/TaskScheduler.cs:538",
+          "code": "ScanJobQueue.Enqueue(() => _scannerService.ScanLibraries(force));",
+          "note": "end database: built none"
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Services/TaskScheduler.cs:542",
+          "code": "delayedJobId = ScanJobQueue.Schedule(() => EnqueueScanLibraries(force), runAt);",
+          "note": "end database: built none"
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Services/TaskScheduler.cs:547",
+          "code": "await _eventHub.SendMessageAsync(MessageFactory.Info, MessageFactory.ScanLibrariesDelayedEvent(runAt.UtcDateTime));",
+          "note": "end message: built push,none"
+        },
+        {
+          "item": "links",
+          "at": "UI/Web/src/app/_services/activity-store.service.ts:137",
+          "code": "case EVENTS.Info:",
+          "note": "link message to ActivityStoreService.ingest handles the Info event and adds an activity entry"
+        }
+      ]
+    },
+    {
+      "key": "kavita/series-detail-opens",
+      "kind": "screen-opens",
+      "start": "UI/Web/src/app/series-detail/_components/series-detail/series-detail.component.ts:544",
+      "built": "screen-opens-library-libraryid-series-seriesid",
+      "candidates": [
+        "screen-opens-library-libraryid-series-seriesid"
+      ],
+      "items": {
+        "conditions": {
+          "found": 42,
+          "of": 43,
+          "share": 0.9767
+        },
+        "ends": {
+          "found": 50,
+          "of": 53,
+          "share": 0.9434
+        },
+        "endsLeftOut": {
+          "found": 1,
+          "of": 1,
+          "share": 1
+        },
+        "links": {
+          "found": 2,
+          "of": 2,
+          "share": 1
+        },
+        "quotesNothing": {
+          "found": 1,
+          "of": 1,
+          "share": 1
+        },
+        "steps": {
+          "found": 114,
+          "of": 115,
+          "share": 0.9913
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "Kavita.Server/Controllers/ScrobblingController.cs:287",
+          "code": "return Ok(await unitOfWork.LibraryRepository.GetAllowsScrobblingBySeriesId(seriesId, ct));",
+          "note": "end database: built unknown,none"
+        },
+        {
+          "item": "steps",
+          "at": "UI/Web/src/app/series-detail/_components/series-detail/series-detail.component.ts:609",
+          "code": "this.loadPageSource.next(true);",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "Kavita.Server/Controllers/WantToReadController.cs:63",
+          "code": "return Ok(await unitOfWork.SeriesRepository.IsSeriesInWantToRead(UserId, seriesId, ct));",
+          "note": "end database: built unknown,none"
+        },
+        {
+          "item": "ends",
+          "at": "UI/Web/src/app/series-detail/_components/series-detail/series-detail.component.ts:688",
+          "code": "this.themeService.setColorScape(this.series().primaryColor, this.series().secondaryColor);",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "conditions",
+          "at": "UI/Web/src/app/series-detail/_components/series-detail/series-detail.component.ts:386",
+          "code": "this.accountService.hasAdminRole() ? this.seriesId() : undefined",
+          "note": "on step UI/Web/src/app/series-detail/_components/series-detail/series-detail.component.ts:385"
+        }
+      ]
+    },
+    {
+      "key": "kavita/want-to-read",
+      "kind": "click",
+      "start": "UI/Web/src/app/series-detail/_components/series-detail/series-detail.component.html:99",
+      "built": "click-seriesdetailcomponent-togglewanttoread",
+      "candidates": [
+        "click-seriesdetailcomponent-togglewanttoread"
+      ],
+      "items": {
+        "conditions": {
+          "found": 19,
+          "of": 19,
+          "share": 1
+        },
+        "ends": {
+          "found": 10,
+          "of": 10,
+          "share": 1
+        },
+        "links": {
+          "found": 2,
+          "of": 2,
+          "share": 1
+        },
+        "steps": {
+          "found": 13,
+          "of": 13,
+          "share": 1
+        }
+      },
+      "missed": []
+    }
+  ]
+}

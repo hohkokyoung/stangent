@@ -631,8 +631,9 @@ public static class PageChart
     /// <summary>D313(4): the line saying what the page's marks mean.</summary>
     public const string Legend = "**How to read this page:** 🟡 guessed: code picked the likeliest target and says why; ❓ can't tell: code couldn't follow it and says why; \"step N\" is the Nth step in that flow's own file, `<flow id>.md` beside this page (or in the folder its link names).";
 
-    /// <summary>D311(2): the step kinds a quiet shared flow may hold: plain calls, package code and filters.</summary>
-    static readonly HashSet<string> QuietKinds = new(["call", "package", "filter"], StringComparer.Ordinal);
+    /// <summary>D311(2): the step kinds a quiet shared flow may hold: plain calls, package code and filters; and (D552) a step that
+    /// only waits (code left for later, a request a mutation hook declares), which runs nothing now.</summary>
+    static readonly HashSet<string> QuietKinds = new(["call", "package", "filter", "waits"], StringComparer.Ordinal);
 
     /// <summary>
     /// D311(2): a shared flow that changes nothing, stops nothing and calls nothing outside, nor does anything it continues into:

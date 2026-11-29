@@ -3,7 +3,7 @@ phase: r3
 name: flows
 status: needs review
 consumes: { code-graph: 6 }
-provides: { flows: 7, areas: 1 }
+provides: { flows: 8, areas: 1 }
 ---
 
 # Rebuild layer 3: areas → flows (D154, D156, D170–D180)
@@ -139,6 +139,10 @@ Each is brought to the owner one at a time, with a recommendation; none is appli
   reads a table, D172's order: Sonarr 4, Kavita 3, nopCommerce 4), and nopCommerce reads written as LINQ over a repository's
   `Table` (`_customerRepository.Table.Where(…)`), which layer 2 records as no read, so the shared flow stops at
   `FirstOrDefaultAsync` (a hub) instead of `Customer` (about 5 ends).
+- **R13, ruled 2026-11-29 (owner: "ok lets fix em", on the recommendation; D553): a key exit counts when the flow lists the
+  same throw as `handled`.** D300 (2026-11-14) moved a throw a caller's catch takes from `exits` to `handled`, after the key was
+  frozen. Sonarr's Refresh series: `RefreshSeriesService.cs:83`, `SkyHookProxy.cs:60` and `:64`, caught at
+  `RefreshSeriesService.cs:236`/`:244`; 3 ends and 5 conditions found again. The key isn't edited.
 
 ## Step 2: the key — done 2026-11-09 (15 flows, three approved, one per repo)
 
@@ -664,3 +668,61 @@ changed (no mutation hooks). Found, not fixed: 16 Sonarr endpoints (provider set
 `SpinnerErrorButton` at `EditIndexerModalContent.tsx:313` has no `ui-event`), so they now read "no start flow calls it" on
 "Elsewhere". Tests: `FlowFixesTests` (declared vs started, `--declared` shared walk), `FlowsTests` (Shop `ShelfEditor.tsx`:
 opening only declares, the Save click sends PUT). `pages verify` passes every area on all three.
+
+## D177 rescored on Sonarr, 2026-11-29 (free): fails on items 1 and 2; the flows changed on purpose, the bar was never rerun
+
+Found while checking D551: `--score-flows` on `~/stangent-bench/sonarr-fill` gives item 1 120 wrong ✅ (of 88,490), item 2
+254 / 275 = 92.4%; items 3–5 pass. Files and method: `benchmark/results/2026-11-29-flows-drift/`.
+
+**Not the clone, the key or the scorer.** The clone is Sonarr `0bffefe7c8` (the key's commit) plus FSD files and an SDK pin, no
+code change. The key is untouched. The scorer last changed with R12 (D247, `8426762`). Stangent at `8426762`, run on a copy
+of the same clone, reproduces D247 exactly: 2 wrong ✅ (the known `goToPage`, ruled a checker limit in step 4), 262 / 275 =
+95.3%. So every point lost came from flows changes since 2026-11-12, and three of them, all built 2026-11-14 for layer 4, account
+for all of it. None of those builds reran D177 (the D310 and D316 sections above report flows and pages, not the bar).
+
+**Item 1: 118 new wrong ✅, all one cause (flows).** Every one is a `waits` step: D306's "leaves code for later (onSuccess) …"
+(26, e.g. `useAddSeries.ts:56`) and D316's "declares POST {base}/api/v5/command, sent only when a click … calls `mutate(…)`"
+(92). The walker writes both with step `kind: "call"`, though neither calls anything; the contract (docs/flows.md v3, v5)
+doesn't name a kind for them. Item 1 holds every `call` step to naming what it runs on its line, so all 118 fail; 118 + the
+2 known = 120. The steps say true things; only their kind is wrong.
+
+**Item 2: 8 items lost, all one cause (a deliberate flows change the bar doesn't know about).** All in Refresh series: the
+three throws `RefreshSeriesService.cs:83` (`throw;`), `SkyHookProxy.cs:60` and `:64` (exits, 3) and their conditions
+(`RefreshSeriesService.cs:73`, `SkyHookProxy.cs:56` and `:58` twice; 5). D300 (owner: "Yes, handled", 2026-11-14) moved a
+throw that a caller's catch takes from `exits` into `handled`, with `caughtBy`; here `RefreshSeriesService.cs:236` and
+`:244` take them, and the job goes on to the next series. The code agrees with D300. The key (2026-11-09) calls them exits,
+and the scorer looks only in `exits`. The other 13 misses are D247's own, unchanged.
+
+**What brings it back, simulated on a copy (not built, not changed in the scorer):**
+- **A, a flows fix:** give `waits` steps the step kind `waits`, matching their end, as `push` and `file` steps match theirs
+  (flows contract bump, docs/flows.md). Item 1 → the 2 known. Readers of `kind == "call"` checked: the walker's own (hubs,
+  endpoint bodies) never sees a `waits` step, and `PageSummary`'s "shows" needs a `calls` sentence. Asked of the owner, not built.
+- **B, a ruling (R13), recommended:** a key exit counts as found when the flow lists the same throw in `handled`, at the same
+  line, with its conditions. D300 changed this behaviour on purpose, and the flow still shows the throw, its conditions and
+  where it's caught. Item 2 → 262 / 275 = 95.3%. The key and the scorer stay as they are until the owner rules.
+
+With A and B, D177's items 1–5 pass on Sonarr as at D247. Kavita and nopCommerce weren't rescored here; both causes can reach
+them (D300 everywhere; D306's `waits` steps on Kavita's `wireBulkCallback`). Open: both in `questions.md`.
+
+**Built 2026-11-29 (owner: "ok lets fix em"): D552 (A) and D553 (R13).** Rebuilt on scratch copies and rescored (files
+`after-d552-d553-*.json` in the same folder): Sonarr item 1 → the 2 known `goToPage`, item 2 262 / 275 = 95.3%; Kavita 0
+wrong ✅, 484 / 503 = 96.2%; nopCommerce 0 wrong ✅, 697 / 727 = 95.9%; items 3–5 pass on all three. D177 stands on all
+three as at D247: Sonarr's item 1 still prints `pass: false` for the 2 `goToPage` steps, ruled a checker limit in step 4. `flows` file version 6 → 7 (phase r3 provides `flows` 8; phases 5 and 6 marked `needs review`
+under D20; neither reads the `call` or `waits` kind: Phase 5's `TestedBy` reads kinds but skips steps with an end). The test pinning `FlowFiles.Version` changed 6 → 7, on purpose (D552);
+new asserts pin kind `waits` (`FlowsTests`, `FlowFixesTests`) and R13 (`FlowScoreTests`). The bench clones themselves weren't rebuilt.
+
+**Fresh check (D61), 2026-11-29 (owner: "Yes, run it"; one fresh agent, ~126K tokens against a 30–50K estimate):** the four
+walker sites complete, no other `waits`-like step left as `call`, no schema enum, R13 counts no item twice and `Expand`'s
+renumbering of `handled` matches `exits`. One real miss, fixed: `PageChart.QuietKinds` (D311(2), layer 4) lacked `waits`, so a
+shared flow holding only calls and a D316 declaration stopped being quiet and gate 1 would have asked for it under "Shared
+flows"; `waits` added, test `A_shared_flow_that_only_declares_a_mutation_is_quiet` (fails without the fix). Two wordings
+corrected (above and D552's list of readers). Noted, not changed: `Same`'s same-file prefix fallback now also looks in
+`handled` (a bare `throw;` could credit a key's bare `throw;` on another line of the file), as it already did for `exits`.
+
+**D20 review cleared, 2026-11-29 (owner: "Yes, clear them"):** phases 5 and 6 read `flows` but never the `call` or `waits`
+step kind (Phase 5's `TestedBy` reads kinds and skips steps with an end; Phase 6 isn't built), so both now consume `flows` 8,
+back to `done` and `planned`. `phases check` passes. Phases r4 and tm stay `needs review` for older changes.
+
+**Bench clones rebuilt, 2026-11-30 (owner: "Yes, rebuild"):** `~/stangent-bench/sonarr-fill` (flows on its graph),
+`kavita` and `nopcommerce` (`graph build --full`, then flows) now hold `flows` v7. Scored in place: the same numbers as the
+scratch copies above (Sonarr 2 known wrong ✅ and 262 / 275; Kavita 0 and 484 / 503; nopCommerce 0 and 697 / 727; items 3–5 pass).

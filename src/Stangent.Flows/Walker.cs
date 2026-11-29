@@ -380,7 +380,7 @@ internal sealed partial class Walker(FlowGraph g, FlowSettings s, Flow flow)
                 Add(parent, new Step
                 {
                     What = $"leaves code for later ({keeper}): it runs only when something calls it afterwards, such as a later click, so it isn't walked here",
-                    At = at, Kind = "call", Conditions = CondsFor(null), End = new End("waits", $"kept by {keeper}, run by a later call"), Depth = depth,
+                    At = at, Kind = "waits", Conditions = CondsFor(null), End = new End("waits", $"kept by {keeper}, run by a later call"), Depth = depth,
                 });
             foreach (var blind in g.BlindByOwner[point].Where(b => b.Line == line && !(opened && b.Reason.EndsWith("URL built at runtime", StringComparison.Ordinal))).OrderBy(b => b.Reason, StringComparer.Ordinal))
             {
@@ -394,7 +394,7 @@ internal sealed partial class Walker(FlowGraph g, FlowSettings s, Flow flow)
                     Add(parent, new Step
                     {
                         What = $"declares {request}, sent only when a click (or other code) calls `mutate(…)`, so not followed here",
-                        At = new At(blind.File, blind.Line, g.Code(blind.File, blind.Line)), Kind = "call", Depth = depth, End = new End("waits", "declared by a mutation hook, sent when `mutate(…)` is called"),
+                        At = new At(blind.File, blind.Line, g.Code(blind.File, blind.Line)), Kind = "waits", Depth = depth, End = new End("waits", "declared by a mutation hook, sent when `mutate(…)` is called"),
                     });
                     continue;
                 }
@@ -636,7 +636,7 @@ internal sealed partial class Walker(FlowGraph g, FlowSettings s, Flow flow)
         {
             Add(parent, new Step
             {
-                What = $"leaves {tnode.Name} to the mutation it sets up: it runs only when a click (or other code) calls `mutate(…)`, so not followed here", At = at, Kind = "call",
+                What = $"leaves {tnode.Name} to the mutation it sets up: it runs only when a click (or other code) calls `mutate(…)`, so not followed here", At = at, Kind = "waits",
                 Conditions = conds, Depth = depth, End = new End("waits", $"declared by {when.Case}, run when `mutate(…)` is called"),
             });
             return;
@@ -940,7 +940,7 @@ internal sealed partial class Walker(FlowGraph g, FlowSettings s, Flow flow)
         var hook = When(http, at)!.Case;
         Add(parent, new Step
         {
-            What = $"declares {request}, sent only when a click (or other code) calls `mutate(…)`, so not followed here", At = at, Kind = "call", Conditions = conds, Depth = depth,
+            What = $"declares {request}, sent only when a click (or other code) calls `mutate(…)`, so not followed here", At = at, Kind = "waits", Conditions = conds, Depth = depth,
             End = new End("waits", $"declared by {hook}, sent when `mutate(…)` is called"),
         });
     }

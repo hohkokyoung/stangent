@@ -1,4 +1,4 @@
-# Flows (contract `flows` v5, rebuild layer 3)
+# Flows (contract `flows` v7, rebuild layer 3)
 
 A **flow** is one thing a person or the system does, laid out by code from the code graph: who starts it, what they
 enter, what's checked, the steps with the conditions around them, where each branch ends, and the flows it leads to.
@@ -33,7 +33,7 @@ order keeps it, the others take `-2`, `-3`; `shared` and `unplaced` are never an
 flow gaining a second user moves files; git shows them as renames. Each area's `page.md` beside its flows is written by
 `areas check`, never by `flows build`.
 
-- `<folder>/<id>.json`: one flow, contract `flows` v6. Committed; the same graph, settings and `areas.yaml` write the same bytes (D176).
+- `<folder>/<id>.json`: one flow, contract `flows` v7. Committed; the same graph, settings and `areas.yaml` write the same bytes (D176).
 - `<folder>/<id>.md`: the same flow as fixed sentences filled in by code (D173), with a generated-file marker. Never read back.
   Its "Links" are relative Markdown links to the linked flow's `.md`, wherever it sits (``→ [`shared-x`](../shared/shared-x.md)``).
 - `specs/flows/index.json`, always here: every flow (`id`, `name`, `kind`, `home`, `file` (its `.json` under the repo), `start`,
@@ -89,6 +89,9 @@ A shared flow entered where no mutation was started, whose walk followed a mutat
 "<point>, where no mutation is started", start "…; entered where no mutation is started, so the requests its mutation hooks declare
 aren't followed (D316)"; the walk a starting call enters is the one it always was. Sonarr's `/series/:titleSlug` opening: 1,231
 steps → 913, requests 31 → 19 (the 12 gone are PUT and DELETE series, DELETE episodeFile, POST manualimport, POST command …).
+
+**v7 (2026-11-29, D552):** a step that ends `waits` (D306's "leaves code for later", D316's "declares …" and "leaves X to the
+mutation it sets up") has step kind `waits`, not `call`: nothing on its line runs. (v6, D485, added each scenario's `testedBy`.)
 
 ## Starts (D171)
 

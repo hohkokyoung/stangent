@@ -63,6 +63,7 @@ public sealed class FlowFixesTests
         var opens = Walk("Screen()");
         var declared = Assert.Single(opens.Steps, st => st.End?.Kind == "waits");
         Assert.Equal("declares POST {base}/api/run, sent only when a click (or other code) calls `mutate(…)`, so not followed here", declared.What);
+        Assert.Equal("waits", declared.Kind);   // D552: it runs nothing on its line, so it isn't a `call`
         Assert.DoesNotContain(opens.Steps, st => st.Kind == "http" || st.Point == P + "RunController.Run()");
         var click = Walk("Click()");
         Assert.Contains(click.Steps, st => st.Kind == "http" && st.Point == endpoint);
@@ -486,5 +487,6 @@ public sealed class FlowFixesTests
         Assert.Equal("leaves code for later (wireBulkCallback): it runs only when something calls it afterwards, such as a later click, so it isn't walked here", wait.What);
         Assert.Equal(12, wait.At.Line);
         Assert.Equal("kept by wireBulkCallback, run by a later call", wait.End!.Detail);
+        Assert.Equal("waits", wait.Kind);   // D552
     }
 }

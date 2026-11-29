@@ -1,0 +1,588 @@
+{
+  "clone": "<scratch>/nopcommerce-new",
+  "commit": "77d112f365e210ebdfa2f9790c8202a0e3b1c74e",
+  "builtFlows": 1381,
+  "bar": {
+    "1_noWrongCertain": {
+      "pass": true,
+      "certainSteps": 100769,
+      "wrong": [],
+      "wrongCount": 0
+    },
+    "2_found": {
+      "pass": true,
+      "found": 697,
+      "of": 727,
+      "share": 0.9587
+    },
+    "3_reasons": {
+      "pass": true,
+      "problems": 0,
+      "guesses": 2417,
+      "unknowns": 223
+    },
+    "4_byteForByte": {
+      "pass": true,
+      "twoBuildsSame": true,
+      "filesDifferFromDisk": 0
+    },
+    "5_noSilentSkips": {
+      "pass": true,
+      "starts": 1417,
+      "flows": 1381,
+      "skipped": 534,
+      "silent": 0
+    }
+  },
+  "items": {
+    "checks": {
+      "found": 50,
+      "of": 60,
+      "share": 0.8333
+    },
+    "conditions": {
+      "found": 349,
+      "of": 355,
+      "share": 0.9831
+    },
+    "ends": {
+      "found": 144,
+      "of": 162,
+      "share": 0.8889
+    },
+    "endsLeftOut": {
+      "found": 40,
+      "of": 40,
+      "share": 1
+    },
+    "links": {
+      "found": 33,
+      "of": 46,
+      "share": 0.7174
+    },
+    "steps": {
+      "found": 204,
+      "of": 210,
+      "share": 0.9714
+    }
+  },
+  "flows": [
+    {
+      "key": "nopcommerce/add-to-cart",
+      "kind": "click",
+      "start": "src/Presentation/Nop.Web/Views/Product/_AddToCart.cshtml:87",
+      "built": "click-cshtml-form-1-11",
+      "candidates": [
+        "click-cshtml-form-1-11"
+      ],
+      "items": {
+        "checks": {
+          "found": 8,
+          "of": 10,
+          "share": 0.8
+        },
+        "conditions": {
+          "found": 48,
+          "of": 50,
+          "share": 0.96
+        },
+        "ends": {
+          "found": 19,
+          "of": 28,
+          "share": 0.6786
+        },
+        "endsLeftOut": {
+          "found": 7,
+          "of": 7,
+          "share": 1
+        },
+        "links": {
+          "found": 2,
+          "of": 15,
+          "share": 0.1333
+        },
+        "steps": {
+          "found": 42,
+          "of": 45,
+          "share": 0.9333
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/Controllers/ShoppingCartController.cs:859",
+          "code": "var quantity = _productAttributeParser.ParseEnteredQuantity(product, form);",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/Controllers/ShoppingCartController.cs:865",
+          "code": "_productAttributeParser.ParseRentalDates(product, form, out var rentalStartDate, out var rentalEndDate);",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "steps",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:153",
+          "code": "$(AjaxCart.topcartselector).html(response.updatetopcartsectionhtml);",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:153",
+          "code": "$(AjaxCart.topcartselector).html(response.updatetopcartsectionhtml);",
+          "note": "end screen: no step there"
+        },
+        {
+          "item": "conditions",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:152",
+          "code": "if (response.updatetopcartsectionhtml) {",
+          "note": "on step src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:153"
+        },
+        {
+          "item": "steps",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:159",
+          "code": "$(AjaxCart.flyoutcartselector).replaceWith(response.updateflyoutcartsectionhtml);",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:159",
+          "code": "$(AjaxCart.flyoutcartselector).replaceWith(response.updateflyoutcartsectionhtml);",
+          "note": "end screen: no step there"
+        },
+        {
+          "item": "conditions",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:158",
+          "code": "if (response.updateflyoutcartsectionhtml) {",
+          "note": "on step src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:159"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:166",
+          "code": "displayPopupNotification(response.message, 'success', true);",
+          "note": "end screen: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:170",
+          "code": "displayBarNotification(response.message, 'success', 3500);",
+          "note": "end screen: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:176",
+          "code": "displayPopupNotification(response.message, 'error', true);",
+          "note": "end screen: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:180",
+          "code": "displayBarNotification(response.message, 'error', 0);",
+          "note": "end screen: built none"
+        },
+        {
+          "item": "steps",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:197",
+          "code": "alert(AjaxCart.localized_data.AjaxCartFailure);",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/wwwroot/js/public.ajaxcart.js:197",
+          "code": "alert(AjaxCart.localized_data.AjaxCartFailure);",
+          "note": "end screen: no step there"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1706",
+          "code": "await _sciRepository.InsertAsync(shoppingCartItem);",
+          "note": "link message to EntityInsertedEvent<ShoppingCartItem> consumer: CustomerEventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1706",
+          "code": "await _sciRepository.InsertAsync(shoppingCartItem);",
+          "note": "link message to EntityInsertedEvent<ShoppingCartItem> consumer: Brevo EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1706",
+          "code": "await _sciRepository.InsertAsync(shoppingCartItem);",
+          "note": "link message to EntityInsertedEvent<ShoppingCartItem> consumer: Omnisend EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1706",
+          "code": "await _sciRepository.InsertAsync(shoppingCartItem);",
+          "note": "link message to EntityInsertedEvent<ShoppingCartItem> consumer: RFQ EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1706",
+          "code": "await _sciRepository.InsertAsync(shoppingCartItem);",
+          "note": "link message to EntityInsertedEvent<ShoppingCartItem> consumer: FacebookPixel EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1706",
+          "code": "await _sciRepository.InsertAsync(shoppingCartItem);",
+          "note": "link message to EntityInsertedEvent<ShoppingCartItem> consumer: GoogleAnalytics EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1648",
+          "code": "await _sciRepository.UpdateAsync(shoppingCartItem);",
+          "note": "link message to EntityUpdatedEvent<ShoppingCartItem> consumer: CustomerEventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1648",
+          "code": "await _sciRepository.UpdateAsync(shoppingCartItem);",
+          "note": "link message to EntityUpdatedEvent<ShoppingCartItem> consumer: Brevo EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1648",
+          "code": "await _sciRepository.UpdateAsync(shoppingCartItem);",
+          "note": "link message to EntityUpdatedEvent<ShoppingCartItem> consumer: Omnisend EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1648",
+          "code": "await _sciRepository.UpdateAsync(shoppingCartItem);",
+          "note": "link message to EntityUpdatedEvent<ShoppingCartItem> consumer: RFQ EventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1648",
+          "code": "await _sciRepository.UpdateAsync(shoppingCartItem);",
+          "note": "link message to EntityUpdatedEvent<ShoppingCartItem> consumer: ModelCacheEventConsumer.HandleEventAsync"
+        },
+        {
+          "item": "links",
+          "at": "src/Presentation/Nop.Web/Controllers/ShoppingCartController.cs:437",
+          "code": "redirect = Url.RouteUrl(NopRouteNames.General.CART)",
+          "note": "link screen to Shopping cart page (the page navigates there when DisplayCartAfterAddingProduct is on)"
+        },
+        {
+          "item": "links",
+          "at": "src/Presentation/Nop.Web/Controllers/ShoppingCartController.cs:798",
+          "code": "redirect = Url.RouteUrl(NopRouteNames.General.HOMEPAGE)",
+          "note": "link screen to Home page (the page navigates there when the product is not found)"
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/ShoppingCartController.cs:794",
+          "code": "if (product == null)",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs:1653",
+          "code": "warnings.AddRange(await GetShoppingCartItemWarningsAsync(customer, shoppingCartType, product,",
+          "note": null
+        }
+      ]
+    },
+    {
+      "key": "nopcommerce/confirm-order",
+      "kind": "click",
+      "start": "src/Presentation/Nop.Web/Views/Checkout/Confirm.cshtml:20",
+      "built": "click-confirm",
+      "candidates": [
+        "click-confirm"
+      ],
+      "items": {
+        "checks": {
+          "found": 7,
+          "of": 11,
+          "share": 0.6364
+        },
+        "conditions": {
+          "found": 134,
+          "of": 134,
+          "share": 1
+        },
+        "ends": {
+          "found": 51,
+          "of": 53,
+          "share": 0.9623
+        },
+        "endsLeftOut": {
+          "found": 12,
+          "of": 12,
+          "share": 1
+        },
+        "links": {
+          "found": 15,
+          "of": 15,
+          "share": 1
+        },
+        "steps": {
+          "found": 63,
+          "of": 63,
+          "share": 1
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "src/Libraries/Nop.Services/Payments/PaymentService.cs:67",
+          "code": "return await paymentMethod.ProcessPaymentAsync(processPaymentRequest);",
+          "note": "end outside-call: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Libraries/Nop.Services/Payments/PaymentService.cs:86",
+          "code": "await paymentMethod.PostProcessPaymentAsync(postProcessPaymentRequest);",
+          "note": "end outside-call: built none"
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Views/Checkout/Confirm.cshtml:26",
+          "code": "if ($('#termsofservice').length > 0) {",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CheckoutController.cs:1281",
+          "code": "if (_orderSettings.CheckoutDisabled)",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CheckoutController.cs:1288",
+          "code": "if (!cart.Any())",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CheckoutController.cs:1294",
+          "code": "if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)",
+          "note": null
+        }
+      ]
+    },
+    {
+      "key": "nopcommerce/product-page-opens",
+      "kind": "screen-opens",
+      "start": "src/Presentation/Nop.Web/Controllers/ProductController.cs:129",
+      "built": "screen-opens-productcontroller-productdetails",
+      "candidates": [
+        "screen-opens-productcontroller-productdetails"
+      ],
+      "items": {
+        "conditions": {
+          "found": 24,
+          "of": 24,
+          "share": 1
+        },
+        "ends": {
+          "found": 17,
+          "of": 20,
+          "share": 0.85
+        },
+        "endsLeftOut": {
+          "found": 12,
+          "of": 12,
+          "share": 1
+        },
+        "links": {
+          "found": 4,
+          "of": 4,
+          "share": 1
+        },
+        "steps": {
+          "found": 29,
+          "of": 29,
+          "share": 1
+        }
+      },
+      "missed": [
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/Controllers/ProductController.cs:158",
+          "code": "var productUrl = await _nopUrlHelper.RouteGenericUrlAsync(parentGroupedProduct);",
+          "note": "end screen: built hub"
+        },
+        {
+          "item": "ends",
+          "at": "src/Libraries/Nop.Services/Catalog/RecentlyViewedProductsService.cs:152",
+          "code": "await AddRecentlyViewedProductsCookieAsync(productIds);",
+          "note": "end unknown: built none"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/Factories/ProductModelFactory.cs:1729",
+          "code": "model.AssociatedProducts.Add(await PrepareProductDetailsModelAsync(associatedProduct, null, true));",
+          "note": "end unknown: built none"
+        }
+      ]
+    },
+    {
+      "key": "nopcommerce/queued-messages-send-task",
+      "kind": "job",
+      "start": "src/Libraries/Nop.Services/Messages/QueuedMessagesSendTask.cs:41",
+      "built": "job-queuedmessagessendtask-executeasync",
+      "candidates": [
+        "job-queuedmessagessendtask-executeasync"
+      ],
+      "items": {
+        "conditions": {
+          "found": 13,
+          "of": 13,
+          "share": 1
+        },
+        "ends": {
+          "found": 11,
+          "of": 11,
+          "share": 1
+        },
+        "endsLeftOut": {
+          "found": 2,
+          "of": 2,
+          "share": 1
+        },
+        "steps": {
+          "found": 17,
+          "of": 17,
+          "share": 1
+        }
+      },
+      "missed": []
+    },
+    {
+      "key": "nopcommerce/register",
+      "kind": "click",
+      "start": "src/Presentation/Nop.Web/Views/Customer/Register.cshtml:18",
+      "built": "click-register",
+      "candidates": [
+        "click-register"
+      ],
+      "items": {
+        "checks": {
+          "found": 35,
+          "of": 39,
+          "share": 0.8974
+        },
+        "conditions": {
+          "found": 130,
+          "of": 134,
+          "share": 0.9701
+        },
+        "ends": {
+          "found": 46,
+          "of": 50,
+          "share": 0.92
+        },
+        "endsLeftOut": {
+          "found": 7,
+          "of": 7,
+          "share": 1
+        },
+        "links": {
+          "found": 12,
+          "of": 12,
+          "share": 1
+        },
+        "steps": {
+          "found": 53,
+          "of": 56,
+          "share": 0.9464
+        }
+      },
+      "missed": [
+        {
+          "item": "steps",
+          "at": "src/Libraries/Nop.Services/Customers/CustomerService.cs:624",
+          "code": "public virtual async Task<Customer> InsertGuestCustomerAsync()",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "src/Libraries/Nop.Services/Customers/CustomerService.cs:624",
+          "code": "public virtual async Task<Customer> InsertGuestCustomerAsync()",
+          "note": "end database: no step there"
+        },
+        {
+          "item": "steps",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1090",
+          "code": "var (vatNumberStatus, _, vatAddress) =",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1090",
+          "code": "var (vatNumberStatus, _, vatAddress) =",
+          "note": "end outside-call: no step there"
+        },
+        {
+          "item": "conditions",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1086",
+          "code": "if (_taxSettings.EuVatEnabled)",
+          "note": "on step src/Presentation/Nop.Web/Controllers/CustomerController.cs:1090"
+        },
+        {
+          "item": "conditions",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1079",
+          "code": "if (registrationResult.Success)",
+          "note": "on step src/Presentation/Nop.Web/Controllers/CustomerController.cs:1090"
+        },
+        {
+          "item": "conditions",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1063",
+          "code": "if (ModelState.IsValid)",
+          "note": "on step src/Presentation/Nop.Web/Controllers/CustomerController.cs:1090"
+        },
+        {
+          "item": "steps",
+          "at": "src/Libraries/Nop.Services/Customers/CustomerRegistrationService.cs:485",
+          "code": "return new RedirectResult(returnUrl);",
+          "note": null
+        },
+        {
+          "item": "ends",
+          "at": "src/Libraries/Nop.Services/Customers/CustomerRegistrationService.cs:485",
+          "code": "return new RedirectResult(returnUrl);",
+          "note": "end screen: no step there"
+        },
+        {
+          "item": "conditions",
+          "at": "src/Libraries/Nop.Services/Customers/CustomerRegistrationService.cs:484",
+          "code": "if (!string.IsNullOrEmpty(returnUrl) && _webHelper.CheckIsLocalUrl(returnUrl))",
+          "note": "on step src/Libraries/Nop.Services/Customers/CustomerRegistrationService.cs:485"
+        },
+        {
+          "item": "ends",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1345",
+          "code": "model = await _customerModelFactory.PrepareRegisterModelAsync(model, true, customerAttributesXml);",
+          "note": "end screen: built none"
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1041",
+          "code": "if (_captchaSettings.Enabled && _captchaSettings.ShowOnRegistrationPage && !captchaValid)",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1048",
+          "code": "if (await _customerService.IsAlreadyExistsVerifiedPhoneNumberAsync(customer, phoneNumber))",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1060",
+          "code": "ValidateRequiredConsents(consents, form);",
+          "note": null
+        },
+        {
+          "item": "checks",
+          "at": "src/Presentation/Nop.Web/Controllers/CustomerController.cs:1036",
+          "code": "var customerAttributeWarnings = await _customerAttributeParser.GetAttributeWarningsAsync(customerAttributesXml);",
+          "note": null
+        }
+      ]
+    }
+  ]
+}

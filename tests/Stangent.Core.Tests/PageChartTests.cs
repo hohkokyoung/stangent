@@ -1117,6 +1117,24 @@ public sealed class PageChartTests : IDisposable
     }
 
     [Fact]
+    public void A_shared_flow_that_only_declares_a_mutation_is_quiet()
+    {
+        // D552: a `waits` step runs nothing now, so a shared flow holding only calls and one stays quiet, as it was while such
+        // steps were written as `call`.
+        var c = Charts(extra: () =>
+        {
+            Flow("sh-declared", "shared", "useSaveSettings, where no mutation is started",
+                [Step(1, null, "call", "runs useApiMutation", "src/useSave.ts:4", "useApiMutation({…})"),
+                 Step(2, 1, "waits", "declares PUT {base}/api/v5/config, sent only when a click (or other code) calls `mutate(…)`, so not followed here", "src/useApi.ts:9", "fetchJson(…)")],
+                placed: false);
+            Flow("click-open", "click", "Open", [Step(1, null, "database", "saves View", "src/Open.cs:4", "_db.Insert(v)")]);
+            index[^1]["links"] = new JsonArray("sh-declared");
+        });
+        Assert.Contains("sh-declared", c.Reached);
+        Assert.Contains("sh-declared", c.Quiet);
+    }
+
+    [Fact]
     public void Shared_flows_that_change_stop_and_call_nothing_outside_are_counted_not_listed()
     {
         var c = Charts(extra: SharedFlows);

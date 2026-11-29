@@ -2,7 +2,7 @@
 phase: 6
 name: pr
 status: in progress
-consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 7, areas: 1, test-map: 2, test-pick: 1, rulings: 2, truth-map: 3, agent-run: 2 }
+consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 8, areas: 1, test-map: 2, test-pick: 1, rulings: 2, truth-map: 3, agent-run: 2 }
 provides: { pr-review: 1 }
 ---
 
