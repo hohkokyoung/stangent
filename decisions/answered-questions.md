@@ -69,3 +69,7 @@
 ## Bar 2 after the rethink (answered 2026-11-26 by D503: yes)
 
 - D502's recommendation: back to `37284cb`'s switch with the warnings pragma, the planting fixed for Sonarr's log-count asserts, the planted half rerun on the saved baseline; a miss leaves the verdicts unconfirmed (D501).
+
+## Impact of a change as the FSD sentences it touches (answered 2026-11-29 by D545: the PM's rulings, in the PR review)
+
+- **Impact of a change stated as the FSD sentences it touches (owner, 2026-11-15: "when we wanna add or update new feature, we should check the linkage of fsd and code (which should have the understanding)"; open):** a ticket's change point (graph impact) → the inventory lines it reaches → the FSD sentences layer 5 linked them to ("breaks §4.1 'items stay until removed', touches §4.2's reminders"): the meaning a flow walk lacks (gate 3's "consequences only the code's meaning gives"). Leading answer: build it in layer 6 only after layer 5's gate shows the links are good; it says nothing where the FSD is silent, and it must beat an agent reading code and FSD together. (Layer 6) **Answered 2026-11-29 (owner: "Yes to both"): D545.** Phase 6's review lists the rulings whose linked flow, screen, node or file holds a changed line, from the truth map, not layer 5's links.

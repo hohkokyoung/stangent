@@ -17,7 +17,7 @@ It's a .NET command-line tool (`stangent`) plus a Claude Code plugin that calls 
 | 7 | Tickets | Pull a Jira ticket, hand the developer everything relevant, draft the reply | **Closed (layer 6, D340):** Phase 3's version kept, plus impact told to the developer's session; **a ticket is now judged against the PM's rulings before any test is written (truth map, done 2026-11-19: 8 of 9 right on Kavita, 9 of 9 after the KAVR-8 fixes)** |
 | 9 | Agents | Fix a bug, or build a feature test-first, with one AI agent per ticket | **Done 2026-11-26 (D343–D484):** bugs fixed from the bug proof's failing test (`/stangent:fix`), features from acceptance tests a developer approves (`/stangent:feature`); code runs every check, on the ticket's own branch, never pushed. Bugs: 11 of 12 clean. Features: 7 of 10 right by the developers' hidden tests across runs; the other three nearly (S5 218 of 221, S10 106 of 108, S7 right once its names are adapted) |
 | 4 | Testing | Which tests run and which check each part of the app, for a PM; tests picked per change | **Phase 5 done (2026-11-28):** layers 1–5 and 6a past their bars; 6b's AI reading shown only as 🟡 "read, not proven" (D534); layer 7, gap tests, built and past bar 5 (D537: 14 of 16 paths got a kept test); bar 6's reread by the owner later |
-| 5 | PR | A review package that's quick for a senior to read and comment on | Not started |
+| 5 | PR | A review package that's quick for a senior to read and comment on | **Planned 2026-11-29 (D539–D545), nothing built:** comments posted on the GitHub PR itself: what the change touches and who else depends on it, the tests it needs and ⚠ on changed critical behaviour no test checks, a flag on any test whose expected value changed, the team's written rules checked; never blocks, never judges correctness |
 | 6 | CI/CD | Deploy on GitHub Actions, easy to watch and retry | Not started |
 | 8 | Dashboard | One place to see spec ↔ code ↔ tests ↔ deploys | Not started |
 | 3 | Demo | Quick clickable prototypes before real code | Not started |
@@ -85,6 +85,11 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 **Example (Sonarr):** `RssParser.cs:200` rejects a feed item with no publish date; switched off, `TorrentRssIndexerFixture`'s `should_record_indexer_failure_if_unsupported_feed` fails ("1 Error(s) were expected but 2 were logged"), so that class checks it.
 **Caveat:** an app that turns every error into the type the test expects hides the switch (2 of 63 on Sonarr); most exits on both apps are run by no test at all, which the PM pages are for.
 **Gap tests (layer 7, D535; bar 5 met, D537):** `stangent tests fill` has an AI write one new test per untested path that code can switch off, on a branch of its own per area; code keeps a test only if it passes today and fails with the path switched off. Example (Kavita): `WantToReadController.cs:78` refuses a user who can't see the series; the new test calls the controller as such a user and fails when line 78's check is switched off. Nothing is pushed; a developer merges the branch. Paths code can't switch off get no test, and say so.
+
+### Phase 6 — The PR review for seniors (D539–D545), planned
+**What it will do:** `stangent pr review` reads a PR's diff, places each changed line on the app's map and posts to the GitHub PR: one summary comment (areas touched, untouched callers, the PM's rulings touched, the tests the change needs) and comments on the changed lines (a test whose expected value changed, a critical path with no real test, a broken rule).
+**Example:** a PR changes a rate in `QualityParser.cs:120` and a test's `0.20m` to `0.30m`; the review says it lands in Add series (critical), that API v3 also calls it, and on the test's line: "expectation changed: confirm the test was wrong, not the code".
+**Caveat:** it points at risk, it never says whether the code is right; the senior still reads the code.
 
 ## How work gets checked (why things take the time they do)
 

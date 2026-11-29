@@ -2788,3 +2788,116 @@ runs and is relied on, not that the data lands; no person has read the tests yet
 **Date:** 2026-11-28. **Who:** the owner ("close phase 5, ill reread later"). **What:** Phase 5 is `done` on its end-of-phase
 report (`phases/5-testing.md`); bar 6's reread of the `pages-d512/` pages (D517) stays open and is no longer a condition of
 closing. What the reread finds is handled as a change to the pages (layer 3 and 5), through D20 if a contract moves. **Cost:** none.
+
+
+## D539 · Phase 6's review lands on the GitHub PR itself: one summary comment and comments on the changed lines; JSON and Markdown kept
+
+**Date:** 2026-11-29. **Who:** the owner, grilling Phase 6 (D22): "comments on the github is better ngl, having the output
+including md and json is nice, but i want it together with the PR because markdown can be a pain in the ass to read if
+the senior has alot to review"; the shape below is my calls, stated to overrule. **What:** `stangent pr review --base
+<ref>` builds contract `pr-review` v1 (JSON, the usual envelope) with a Markdown view (`--format md`); with `--pr <n>
+--post` it posts to that GitHub PR. **My calls:** (1) **one GitHub review in the COMMENT state, never approve or request
+changes**: Stangent never blocks a PR (D438 (2)); (2) **a summary comment** holds what has no one line: the areas and
+flows touched, who depends on it untouched, the tests' pick and what it leaves out, the untested critical behaviours;
+(3) **a comment on the line** for each finding that has a `path:line` on the diff's new side: a standards finding, a
+changed test expectation (D447 (b)); (4) **a re-run on a new push edits the summary in place and never posts the same
+line finding twice** (keyed by kind, rule and the line's text, not its number, so a shift doesn't repost); (5) **access
+through the developer's own `gh` sign-in** (or `GITHUB_TOKEN` in CI), never a token Stangent stores; (6) **posting is the
+person's act:** `--post` is typed by the developer (or set in Phase 7's CI by the team), so Phase 3's "AI drafts, a
+person posts" holds; without it nothing leaves the machine. (7) **No memory of the senior's replies** in Phase 6 (the
+roadmap's "senior comment layer" read as the comments Stangent posts, not a store of replies); a dismissed finding is
+GitHub's own resolved thread. **Why:** a senior with many PRs reads review threads in GitHub, not a file. **Cost:**
+Stangent's first write to an outside service; GitHub's API limits and a fork's read-only token (a PR from a fork can't be
+commented on by CI without care) become Phase 6's problems, not Phase 7's.
+
+
+## D540 · The ⚠ untested-critical comment: only critical flows' paths the diff changes, ❌ or "runs only"
+
+**Date:** 2026-11-29. **Who:** the owner ("yeah crtiical only related to our changes"), on the recommendation; the rest
+my calls. **What:** a ⚠ goes in the summary comment and on the changed line (D539 (3)) when a line the diff changes sits on
+a path (a scenario, check or exit of `test-map`) in a flow the PM ranked **critical** (`tests answer`, directly or through
+its area), and that path is ❌ (no test) or "runs only" (a test runs it and wouldn't notice it breaking). A ⚠ is a
+comment: it never blocks (D438 (2)). **My calls:** (1) only the paths whose lines the diff changes, never the whole flow;
+(2) 🟡 "read, not proven" (D534) is a plain note under the ⚠, not a ⚠; ✅ is counted, not listed ("changed critical
+behaviours: 2, both tested ✅"); (3) **important** paths the diff changes untested are listed in the summary as plain lines,
+no ⚠, no line comment; not-needed ones are counted only; (4) **no rankings, or a flow not ranked:** the summary says so
+("not ranked: no critical behaviours known"), never silence (D111); (5) **Phase 6 shows the pick, it doesn't run tests:**
+the level, the rule that raised it, counts, and what's left out as a count with a collapsed list (D486 (6): Phase 7 runs);
+(6) when coverage or the test map doesn't describe the PR's base, the summary says which is stale and the ⚠ list is marked
+unsure. **Why:** Sonarr has about 3,000 ❌ exits; a ⚠ for important ones would bury the few that matter. **Cost:** an
+untested important path changes with only a plain line; a team that wants more ranks it critical.
+
+
+## D541 · D447 (b) built as four flags on tests that existed at the base
+
+**Date:** 2026-11-29. **Who:** the owner ("Yes, all four"), on the recommendation. **What:** the PR review puts a line
+comment (D539 (3)) on each of these in a test that already existed at the base, whoever wrote the change: (1) a changed
+assert (`Assert.AreEqual(0.20m, gst)` → `0.30m`); (2) a changed test-data row (`[TestCase]`, `[InlineData]`,
+`[TestCaseSource]`/member data rows, a table-driven test's rows); (3) a changed value the assert reads inside the same
+test method (`var expected = 0.20m` above an unchanged assert); (4) an assert deleted, a test deleted, or a test newly
+skipped (`[Ignore]`, `Skip =`, `.skip`, `xit`). The comment names the old and new value and asks the senior to confirm
+the test was wrong, not the code (D447). **My calls:** asserts recognised by Phase 5's assert match (layer 2), free, no
+AI; a changed value the test may read from outside the method (a shared helper, a data file) is flagged "a value this
+test may read changed: check", never dropped (D111); new tests and edits touching none of the four are not flagged.
+**Cost:** a refactor that rewrites asserts without changing meaning gets flagged too; the senior dismisses it.
+
+
+## D542 · The PR's standards check: free linters always, D443's AI check only under a cap
+
+**Date:** 2026-11-29. **Who:** the owner ("sure of course"), on the recommendation. **What:** (1) **always, free:** the
+repo's linters on the changed files (D431's style check) and `DESIGN.md`'s legacy values (D429), each finding a line
+comment; (2) **the AI check (`skills review`, D443) only with a cap** (D126): `--max-cost` on the command or
+`review.maxCost` in `stangent.yaml` for CI; with none, the summary says "rules not checked by AI: no cost limit set"; its
+findings are code-checked as D442 (2) (rule quoted word for word from a committed rule file, pinned packs included, D438;
+a line the diff adds) and posted as line comments, never a block; (3) **no committed rule files:** skipped and said so;
+(4) **a diff over D443's 60,000 characters** is split by folder into several calls under the one cap; files left when the
+cap runs out are listed by name. **About 5 cents per PR** at D445's rate. **Doubt kept:** D445 measured learned rules
+only (Sonarr has no rule files); generic pinned packs may flag much a team doesn't care about, so the phase's bar must
+measure the check with packs on real PRs (D438 (3)).
+
+
+## D543 · An agent-made PR shows its fix run; 2c leaves Phase 6's inputs
+
+**Date:** 2026-11-29. **Who:** the owner ("Yes, go"), on the recommendation. **What:** (1) when Phase 4's fix loop made
+the PR, the summary comment gets a "Made by Stangent's fix agent" section quoted from the run's report, never re-run:
+the ticket, each check and its result, and **the second look's `not-same` answers highlighted** with their reason and
+quoted line (where the agent chose not to change code, the review-worthy part); `testWrong` / `test-disputed` if any. In
+the summary, not line comments: those places are outside the diff. (2) **The fix loop adds a commit trailer**
+`Stangent-Fix: <ticket>` so the review knows an agent made the PR wherever it runs; with the trailer and no report on the
+machine (CI), it says "fix agent's report not available here". (3) **2c dropped from Phase 6's inputs:** D342 cut all of
+it, so there's nothing to consume; the row's "needs review: 2c was cut" is cleared. **Cost:** the trailer is a change
+to Phase 4's loop (`agent-run`'s commit), additive.
+
+
+## D544 · Phase 6's four layers and their bars, frozen before any measuring
+
+**Date:** 2026-11-29. **Who:** the owner ("Yes, agreed"), on the recommendation. **Layers, each passing its bar before
+the next (D494's pattern):** (1) **`stangent pr review`, built by code** (areas and flows touched, untouched dependents,
+the pick, D540's ⚠, D541's four flags, D542 (1)'s linters, D543's fix-run section; JSON + Markdown, nothing posted).
+**Bar 1:** each of D541's four kinds planted into real Sonarr and Kavita commits, 100% flagged; on 20 real past commits
+that edit tests, ≤ 10% of flags wrong by hand check; every ⚠ on those commits true (critical and ❌ or runs-only), by a
+fresh check. Free. (2) **Posting** (`--pr <n> --post`, D539). **Bar 2:** on a private scratch repo of the owner's: posts,
+a second push edits the summary, a line shifted by a rebase isn't reposted, a fork PR is refused with a clear message.
+Free; the repo is created only on the owner's yes, never a public one. (3) **The AI standards check on PRs** (D542 (2))
+with pinned packs. **Bar 3:** on real merged PRs with a pack pinned, ≥ 80% of planted breaks caught and ≤ 10% false
+findings by a blind judge; replaces D438 (3)'s with/without comparison (without rules the reviewer has nothing to cite).
+About $2–4, asked first. (4) **The owner's read** of the posted review on 2–3 real PRs. **Bar 4:** unaided, the owner can
+say what each PR changes and what's risky. **Not measured, by choice:** whether a senior catches more bugs with the
+review (a simulated senior proves little; about $3–5 if wanted later).
+
+
+## D545 · The review's impact section: callers, value paths and the PM's rulings touched; no AI bug-hunting in Phase 6
+
+**Date:** 2026-11-29. **Who:** the owner ("Yes to both"), on the recommendation, after asking "does it do change impact
+analyis? because we have the code graph right". **What:** layer 1's summary comment gets an **impact** section, all by
+code, free: (1) **untouched dependents** from `graph impact` on each changed point, each with the graph's own mark (✅
+proven, 🟡 guess, ❓ blind spot) and its area and rank, grouped by area, at most 10 lines, the rest a count ("+ 187 more
+in 14 areas"); (2) **where a value goes** (`graph value`, D458), only when the diff changes a field, setting or option;
+(3) **the PM's rulings the change touches** (the truth map, `truth-map` v3): each ruling whose linked flow, screen, node
+or file holds a changed line, quoted with its FSD section ("touches ruling 'a series already added is refused', §4.1");
+none said when the repo has no rulings. All three fall under bar 1's fresh check: every listed link real. **Not in Phase
+6:** an AI reviewer hunting bugs. Code can't check a bug claim (D18), so it would be the noisiest part and seniors learn to
+ignore noisy bots; it goes to `improvements.md` §7, to be built only if a measurement shows real bugs with few false
+alarms. **Answers** the open question "impact of a change stated as the FSD sentences it touches" (2026-11-15) through
+the rulings, not layer 5's links (D421 failed its side-by-side). **Cost:** a repo with no rulings gets callers and
+values only; where the FSD is silent nothing business-worded is said.

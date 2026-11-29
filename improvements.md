@@ -88,6 +88,9 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 - The fixer finds the whole cause, not just the place the failing test points at: when the flaw it fixes has a twin (a second validator, the input that also clamps, the state that also needs setting), the fix covers both.  
   *Seen in three gates: D359's and D435's 3 partial fixes of 12 backend bugs, and D441's 3 of 5 screen bugs, the same on both sides each time; skills in the input changed none of them (D435, D441). Recommend: decide how before the next fix-loop measurement; e.g. a step after green that asks where else the same cause lives, checked against the graph.*
 
+- An AI reviewer in the PR review that hunts bugs in the changed code ("line 120 looks wrong"), beside the code-made facts.  
+  *Left out of Phase 6 by D545: code can't check a bug claim (D18), so it would be the noisiest part. Recommend: only after a measurement on past PRs with planted bugs shows real catches with few false alarms (≤ 10%, as D443).*
+
 - `tests fill` doesn't send a throw no input can reach: a `switch` arm the code above it already rules out (Kavita's `StringExtensions.cs:197`, whose regex admits only the units the switch names) goes to "no test written" with that reason, instead of costing the writer a try.  
   *Seen once in bar 5 (D537): the writer gave up on it, rightly; it counted as a miss. Recommend: wait for a second case; the check is narrow (a regex or enum guarding the switch).*
 
