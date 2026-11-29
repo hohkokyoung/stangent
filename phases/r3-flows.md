@@ -722,3 +722,7 @@ corrected (above and D552's list of readers). Noted, not changed: `Same`'s same-
 **D20 review cleared, 2026-11-29 (owner: "Yes, clear them"):** phases 5 and 6 read `flows` but never the `call` or `waits`
 step kind (Phase 5's `TestedBy` reads kinds and skips steps with an end; Phase 6 isn't built), so both now consume `flows` 8,
 back to `done` and `planned`. `phases check` passes. Phases r4 and tm stay `needs review` for older changes.
+
+**Bench clones rebuilt, 2026-11-30 (owner: "Yes, rebuild"):** `~/stangent-bench/sonarr-fill` (flows on its graph),
+`kavita` and `nopcommerce` (`graph build --full`, then flows) now hold `flows` v7. Scored in place: the same numbers as the
+scratch copies above (Sonarr 2 known wrong ✅ and 262 / 275; Kavita 0 and 484 / 503; nopCommerce 0 and 697 / 727; items 3–5 pass).
