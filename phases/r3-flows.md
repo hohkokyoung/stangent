@@ -706,8 +706,15 @@ them (D300 everywhere; D306's `waits` steps on Kavita's `wireBulkCallback`). Ope
 
 **Built 2026-11-29 (owner: "ok lets fix em"): D552 (A) and D553 (R13).** Rebuilt on scratch copies and rescored (files
 `after-d552-d553-*.json` in the same folder): Sonarr item 1 → the 2 known `goToPage`, item 2 262 / 275 = 95.3%; Kavita 0
-wrong ✅, 484 / 503 = 96.2%; nopCommerce 0 wrong ✅, 697 / 727 = 95.9%; items 3–5 pass on all three. D177 passes on all
-three again, as at D247. `flows` file version 6 → 7 (phase r3 provides `flows` 8; phases 5 and 6 marked `needs review`
-under D20, though nothing there reads step kinds). The test pinning `FlowFiles.Version` changed 6 → 7, on purpose (D552);
-new asserts pin kind `waits` (`FlowsTests`, `FlowFixesTests`) and R13 (`FlowScoreTests`). Not fresh-checked yet (D61).
-The bench clones themselves weren't rebuilt.
+wrong ✅, 484 / 503 = 96.2%; nopCommerce 0 wrong ✅, 697 / 727 = 95.9%; items 3–5 pass on all three. D177 stands on all
+three as at D247: Sonarr's item 1 still prints `pass: false` for the 2 `goToPage` steps, ruled a checker limit in step 4. `flows` file version 6 → 7 (phase r3 provides `flows` 8; phases 5 and 6 marked `needs review`
+under D20; neither reads the `call` or `waits` kind: Phase 5's `TestedBy` reads kinds but skips steps with an end). The test pinning `FlowFiles.Version` changed 6 → 7, on purpose (D552);
+new asserts pin kind `waits` (`FlowsTests`, `FlowFixesTests`) and R13 (`FlowScoreTests`). The bench clones themselves weren't rebuilt.
+
+**Fresh check (D61), 2026-11-29 (owner: "Yes, run it"; one fresh agent, ~126K tokens against a 30–50K estimate):** the four
+walker sites complete, no other `waits`-like step left as `call`, no schema enum, R13 counts no item twice and `Expand`'s
+renumbering of `handled` matches `exits`. One real miss, fixed: `PageChart.QuietKinds` (D311(2), layer 4) lacked `waits`, so a
+shared flow holding only calls and a D316 declaration stopped being quiet and gate 1 would have asked for it under "Shared
+flows"; `waits` added, test `A_shared_flow_that_only_declares_a_mutation_is_quiet` (fails without the fix). Two wordings
+corrected (above and D552's list of readers). Noted, not changed: `Same`'s same-file prefix fallback now also looks in
+`handled` (a bare `throw;` could credit a key's bare `throw;` on another line of the file), as it already did for `exits`.

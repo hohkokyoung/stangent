@@ -2912,7 +2912,8 @@ up") are written with step kind `waits`, matching their end, as `push` and `file
 though nothing on their line runs: D177's item 1 holds every `call` step to naming what it runs there, so Sonarr counted 118
 wrong ✅ (26 + 92) since 2026-11-14. **Why at layer 3:** the steps say true things; only their kind was wrong, and the fix
 belongs where the step is made, not in the scorer. Readers of `kind == "call"` checked: the walker's hubs and endpoint
-bodies never see a `waits` step, `PageSummary`'s "shows" needs a "calls" sentence. **Contract:** `flows` file version 6 → 7
+bodies never see a `waits` step, `PageSummary`'s "shows" needs a "calls" sentence; `PageChart.QuietKinds` (D311(2)) takes
+`waits` too, found by the fresh check, so a shared flow that only declares a mutation stays quiet as before. **Contract:** `flows` file version 6 → 7
 (`FlowFiles.Version`), phase r3 provides `flows` 8 (the phase files were already one ahead of the file's `version` since
 Phase 5's `testedBy`; left as it is, noted). **Cost:** a reader that counted `waits` steps among calls no longer does.
 
