@@ -664,3 +664,38 @@ changed (no mutation hooks). Found, not fixed: 16 Sonarr endpoints (provider set
 `SpinnerErrorButton` at `EditIndexerModalContent.tsx:313` has no `ui-event`), so they now read "no start flow calls it" on
 "Elsewhere". Tests: `FlowFixesTests` (declared vs started, `--declared` shared walk), `FlowsTests` (Shop `ShelfEditor.tsx`:
 opening only declares, the Save click sends PUT). `pages verify` passes every area on all three.
+
+## D177 rescored on Sonarr, 2026-11-29 (free): fails on items 1 and 2; the flows changed on purpose, the bar was never rerun
+
+Found while checking D551: `--score-flows` on `~/stangent-bench/sonarr-fill` gives item 1 120 wrong ✅ (of 88,490), item 2
+254 / 275 = 92.4%; items 3–5 pass. Files and method: `benchmark/results/2026-11-29-flows-drift/`.
+
+**Not the clone, the key or the scorer.** The clone is Sonarr `0bffefe7c8` (the key's commit) plus FSD files and an SDK pin, no
+code change. The key is untouched. The scorer last changed with R12 (D247, `8426762`). Stangent at `8426762`, run on a copy
+of the same clone, reproduces D247 exactly: 2 wrong ✅ (the known `goToPage`, ruled a checker limit in step 4), 262 / 275 =
+95.3%. So every point lost came from flows changes since 2026-11-12, and three of them, all built 2026-11-14 for layer 4, account
+for all of it. None of those builds reran D177 (the D310 and D316 sections above report flows and pages, not the bar).
+
+**Item 1: 118 new wrong ✅, all one cause (flows).** Every one is a `waits` step: D306's "leaves code for later (onSuccess) …"
+(26, e.g. `useAddSeries.ts:56`) and D316's "declares POST {base}/api/v5/command, sent only when a click … calls `mutate(…)`"
+(92). The walker writes both with step `kind: "call"`, though neither calls anything; the contract (docs/flows.md v3, v5)
+doesn't name a kind for them. Item 1 holds every `call` step to naming what it runs on its line, so all 118 fail; 118 + the
+2 known = 120. The steps say true things; only their kind is wrong.
+
+**Item 2: 8 items lost, all one cause (a deliberate flows change the bar doesn't know about).** All in Refresh series: the
+three throws `RefreshSeriesService.cs:83` (`throw;`), `SkyHookProxy.cs:60` and `:64` (exits, 3) and their conditions
+(`RefreshSeriesService.cs:73`, `SkyHookProxy.cs:56` and `:58` twice; 5). D300 (owner: "Yes, handled", 2026-11-14) moved a
+throw that a caller's catch takes from `exits` into `handled`, with `caughtBy`; here `RefreshSeriesService.cs:236` and
+`:244` take them, and the job goes on to the next series. The code agrees with D300. The key (2026-11-09) calls them exits,
+and the scorer looks only in `exits`. The other 13 misses are D247's own, unchanged.
+
+**What brings it back, simulated on a copy (not built, not changed in the scorer):**
+- **A, a flows fix:** give `waits` steps the step kind `waits`, matching their end, as `push` and `file` steps match theirs
+  (flows contract bump, docs/flows.md). Item 1 → the 2 known. Readers of `kind == "call"` checked: the walker's own (hubs,
+  endpoint bodies) never sees a `waits` step, and `PageSummary`'s "shows" needs a `calls` sentence. Asked of the owner, not built.
+- **B, a ruling (R13), recommended:** a key exit counts as found when the flow lists the same throw in `handled`, at the same
+  line, with its conditions. D300 changed this behaviour on purpose, and the flow still shows the throw, its conditions and
+  where it's caught. Item 2 → 262 / 275 = 95.3%. The key and the scorer stay as they are until the owner rules.
+
+With A and B, D177's items 1–5 pass on Sonarr as at D247. Kavita and nopCommerce weren't rescored here; both causes can reach
+them (D300 everywhere; D306's `waits` steps on Kavita's `wireBulkCallback`). Open: both in `questions.md`.
