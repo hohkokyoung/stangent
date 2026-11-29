@@ -304,6 +304,7 @@ FixCommands.Add(root);
 FeatureCommands.Add(root);
 FlowCommands.Add(root);
 TestsCommands.Add(root);
+PrCommands.Add(root);
 InventoryCommands.Add(root);
 DesignCommands.Add(root);
 SkillsCommands.Add(root);

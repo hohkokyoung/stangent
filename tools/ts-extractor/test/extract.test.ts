@@ -367,6 +367,28 @@ test("a React button says which handler it runs and what it shows; the handler i
   assert.deepEqual(events, ["Button onPress AddModal.handleAddPress [AddSeriesWithTitle] []", "Button onPress inline [] [Cancel]", "Modal onClose inline [] []"]);
 });
 
+test("an effect that only reads a value a hook returned uses the hook's result, it doesn't call the hook (D551)", () => {
+  const root = project({
+    "src/hooks.ts": "export function useUpdate() { return { isUpdating: false, update: () => 1 }; }\nexport function useEffect(f: () => void, deps: unknown[]) { f(); }",
+    "src/Modal.tsx": [
+      "import { useUpdate, useEffect } from './hooks';",
+      "export function Modal() {",
+      "  const { isUpdating } = useUpdate();",
+      "  useEffect(() => {",
+      "    if (!isUpdating) console.log('closed');",
+      "  }, [isUpdating]);",
+      "  return null;",
+      "}",
+    ].join("\n"),
+  }, { jsx: "preserve" });
+  const lines = extract({ tsconfig: path.join(root, "tsconfig.json"), root, projectId: "p", settings: {} }).lines;
+  const effect = "ts|src/Modal.tsx#Modal.effect1";
+  const hook = (l: { target: string }) => l.target.endsWith("hooks.ts#useUpdate");
+  assert.ok(!lines.some((l) => l.t === "edge" && l.kind === "calls" && l.source === effect && hook(l)), "the effect doesn't call the hook");
+  assert.ok(lines.some((l) => l.t === "edge" && l.kind === "uses" && l.source === effect && hook(l)), "it uses the hook's result");
+  assert.ok(lines.some((l) => l.t === "edge" && l.kind === "calls" && l.source === "ts|src/Modal.tsx#Modal" && hook(l)), "the component calls the hook");
+});
+
 test("an Angular (click) says which method it calls and what the element shows (G5, G6)", () => {
   const root = project({
     "src/stub.d.ts": "declare module '@angular/core' { export function Component(m: object): ClassDecorator; }",

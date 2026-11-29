@@ -418,9 +418,12 @@ function references(ctx: Context, sf: ts.SourceFile) {
         // `const { addSeries } = useAddSeries()` then `addSeries(…)` in a handler: the handler calls the hook (G5).
         // D210: when the returns don't say which function is handed back, the value is whatever `from` returned, not `from`
         // itself: the call site says so (`fromResult`), and a flow shows it as a guess.
+        // D551: only a call of that value (`addSeries(…)`), or a function the hook hands back by name, is a call; a plain read of
+        // a value it returned (`if (!isUpdating) …` in an effect) only uses the hook's result: the hook runs where it's called,
+        // not where its result is read (bar 1 (c) of Phase 6 found `effect1` "calling" `useUpdateSeriesMonitor`).
         const result = resultOf(ctx, symbol);
         const from = result?.id;
-        if (from && from !== ctx.ownerId(n)) out.edge(ctx.ownerId(n), from, "calls");
+        if (from && from !== ctx.ownerId(n)) out.edge(ctx.ownerId(n), from, edgeKind(n) === "calls" || !result!.byValue ? "calls" : "uses");
         if (from && from !== ctx.ownerId(n) && edgeKind(n) === "calls") callSite(ctx, sf, n, from, 0, result!.byValue);
       }
       if (edgeKind(n) === "calls" || (edgeKind(n) === "renders" && !ts.isJsxClosingElement(n.parent)))

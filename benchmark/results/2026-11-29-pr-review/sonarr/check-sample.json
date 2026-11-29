@@ -1,0 +1,710 @@
+{
+ "clone": "~/stangent-bench/sonarr-fill",
+ "base": "0bffefe7c8",
+ "warnings": [
+  {
+   "area": "Settings",
+   "at": null,
+   "flow": "ImportListRootFolderCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+   "flowId": "handler-importlistrootfoldercheck-check",
+   "mark": "none",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/settings/handler-importlistrootfoldercheck-check.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+   "flowId": "job-refreshseriesservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/series-background/job-refreshseriesservice-execute.json"
+  },
+  {
+   "area": "Wanted",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "handleTableOptionChange",
+   "flowId": "click-cutoffunmetcontent-handletableoptionchange",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/wanted/click-cutoffunmetcontent-handletableoptionchange.json"
+  },
+  {
+   "area": "Wanted",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "Unmonitor Selected",
+   "flowId": "click-missingcontent-handletoggleselectedpress",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/wanted/click-missingcontent-handletoggleselectedpress.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:43",
+   "flow": "FileNameBuilder.UpdateMediaInfoIfNeeded",
+   "flowId": "shared-filenamebuilder-updatemediainfoifneeded",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/series-background/shared-filenamebuilder-updatemediainfoifneeded.json"
+  },
+  {
+   "area": "Series",
+   "at": null,
+   "flow": "Grab Release",
+   "flowId": "click-interactivesearchrow-ongrabconfirm",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/series/click-interactivesearchrow-ongrabconfirm.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a Notifications",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "NotificationService.Handle on NzbDrone.Core.Download.UntrackedDownloadCompletedEvent",
+   "flowId": "handler-notificationservice-handle-4",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/nzbdrone-core-notifications/handler-notificationservice-handle-4.json"
+  },
+  {
+   "area": "Wanted",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "Unmonitor Selected",
+   "flowId": "click-cutoffunmetcontent-handletoggleselectedpress",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/wanted/click-cutoffunmetcontent-handletoggleselectedpress.json"
+  },
+  {
+   "area": "Shared",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "ImportDecisionMaker.GetImportDecisions",
+   "flowId": "shared-importdecisionmaker-getimportdecisions",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/shared/shared-importdecisionmaker-getimportdecisions.json"
+  },
+  {
+   "area": "Settings",
+   "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+   "flow": "ImportMechanismCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+   "flowId": "handler-importmechanismcheck-check",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-6f850c5b9c.diff",
+   "flowFile": "specs/areas/settings/handler-importmechanismcheck-check.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": null,
+   "flow": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+   "flowId": "handler-healthcheckservice-handleasync",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/nzbdrone-core-healthcheck/handler-healthcheckservice-handleasync.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "handleIndexerFlagsSelect",
+   "flowId": "click-interactiveimportmodalcontentinner-handleindexerflagsselect",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff",
+   "flowFile": "specs/areas/activity/click-interactiveimportmodalcontentinner-handleindexerflagsselect.json"
+  },
+  {
+   "area": "Series \u203a Library Import",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "Import Series (/add/import/:rootFolderId)",
+   "flowId": "screen-opens-add-import-rootfolderid",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/series-library-import/screen-opens-add-import-rootfolderid.json"
+  },
+  {
+   "area": "Shared",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "FileNameBuilder.BuildFileName",
+   "flowId": "shared-filenamebuilder-buildfilename-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/shared/shared-filenamebuilder-buildfilename-2.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+   "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+   "flowId": "handler-notificationservice-handle-7",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/series-background/handler-notificationservice-handle-7.json"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "Queue (/activity/queue)",
+   "flowId": "screen-opens-activity-queue",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/activity/screen-opens-activity-queue.json"
+  },
+  {
+   "area": "Shared",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "EpisodeFileMovingService.MoveEpisodeFile",
+   "flowId": "shared-episodefilemovingservice-moveepisodefile",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/shared/shared-episodefilemovingservice-moveepisodefile.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "NzbDrone.Core.IndexerSearch.EpisodeSearchCommand",
+   "flowId": "job-episodesearchservice-execute-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/activity/job-episodesearchservice-execute-2.json"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "handleQualitySelect",
+   "flowId": "click-interactiveimportmodalcontentinner-handlequalityselect",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/activity/click-interactiveimportmodalcontentinner-handlequalityselect.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "handleLanguagesSelect",
+   "flowId": "click-interactiveimportmodalcontentinner-handlelanguagesselect",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff",
+   "flowFile": "specs/areas/activity/click-interactiveimportmodalcontentinner-handlelanguagesselect.json"
+  },
+  {
+   "area": "Shared",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:43",
+   "flow": "FileNameBuilder.BuildFileName",
+   "flowId": "shared-filenamebuilder-buildfilename",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/shared/shared-filenamebuilder-buildfilename.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a MediaFiles",
+   "at": "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs:148",
+   "flow": "NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand",
+   "flowId": "job-manualimportservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-64105f98a0.diff",
+   "flowFile": "specs/areas/nzbdrone-core-mediafiles/job-manualimportservice-execute.json"
+  },
+  {
+   "area": "Series \u203a Details",
+   "at": null,
+   "flow": "Page not found (/series/:titleSlug)",
+   "flowId": "screen-opens-series-titleslug",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/series-details/screen-opens-series-titleslug.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:166",
+   "flow": "SceneMappingService.Handle on NzbDrone.Core.Tv.Events.SeriesRefreshStartingEvent",
+   "flowId": "handler-scenemappingservice-handle-3",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff",
+   "flowFile": "specs/areas/series-background/handler-scenemappingservice-handle-3.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+   "flow": "NzbDrone.Core.HealthCheck.CheckHealthCommand",
+   "flowId": "job-healthcheckservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-6f850c5b9c.diff",
+   "flowFile": "specs/areas/nzbdrone-core-healthcheck/job-healthcheckservice-execute.json"
+  },
+  {
+   "area": "Shared",
+   "at": null,
+   "flow": "ImportDecisionMaker.GetImportDecisions",
+   "flowId": "shared-importdecisionmaker-getimportdecisions",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff",
+   "flowFile": "specs/areas/shared/shared-importdecisionmaker-getimportdecisions.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a Notifications",
+   "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+   "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.SeriesRenamedEvent",
+   "flowId": "handler-notificationservice-handle-9",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/nzbdrone-core-notifications/handler-notificationservice-handle-9.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs:148",
+   "flow": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+   "flowId": "job-refreshseriesservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-64105f98a0.diff",
+   "flowFile": "specs/areas/series-background/job-refreshseriesservice-execute.json"
+  },
+  {
+   "area": "Series \u203a Details",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:199",
+   "flow": "Page not found (/series/:titleSlug)",
+   "flowId": "screen-opens-series-titleslug",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/series-details/screen-opens-series-titleslug.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": null,
+   "flow": "NzbDrone.Core.Tv.Commands.MoveSeriesCommand",
+   "flowId": "job-moveseriesservice-execute-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/series-background/job-moveseriesservice-execute-2.json"
+  }
+ ],
+ "dependents": [
+  {
+   "area": "on no flow",
+   "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:30",
+   "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+   "mark": "\ud83d\udfe1",
+   "name": "MonitoringOptionsModalContent",
+   "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent",
+   "rank": null,
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "Wanted",
+   "at": "src/Sonarr.Api.V5/EpisodeFiles/MediaInfoResource.cs:23",
+   "calls": "FormatVideoCodec",
+   "mark": "\u2705",
+   "name": "MediaInfoResourceMapper.ToResource",
+   "point": "Sonarr.Api.V5|M:Sonarr.Api.V5.EpisodeFiles.MediaInfoResourceMapper.ToResource(NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel,System.String)",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/Parser/QualityParser.cs:100",
+   "calls": "GetQualityForExtension",
+   "mark": "\u2705",
+   "name": "QualityParser.ParseQualityName",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Parser.QualityParser.ParseQualityName(System.String)",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Common/Disk/FileSystemLookupService.cs:26",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "FileSystemLookupService.LookupContents",
+   "point": "Sonarr.Common|M:NzbDrone.Common.Disk.FileSystemLookupService.LookupContents(System.String,System.Boolean,System.Boolean)",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Notifications/CustomScript/CustomScript.cs:93",
+   "calls": "FormatAudioCodec",
+   "mark": "\u2705",
+   "name": "CustomScript.OnDownload",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Notifications.CustomScript.CustomScript.OnDownload(NzbDrone.Core.Notifications.DownloadMessage)",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff"
+  },
+  {
+   "area": "Series",
+   "at": "src/Sonarr.Api.V5/SeasonPass/SeasonPassController.cs:21",
+   "calls": "SetEpisodeMonitoredStatus (through IEpisodeMonitoredService.SetEpisodeMonitoredStatus, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "SeasonPassController.UpdateAll",
+   "point": "Sonarr.Api.V5|M:Sonarr.Api.V5.SeasonPass.SeasonPassController.UpdateAll(Sonarr.Api.V5.SeasonPass.SeasonPassResource)",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "Series \u203a Library Import",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:327",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Handle",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Handle(NzbDrone.Core.Tv.Events.SeriesImportedEvent)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:62",
+   "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+   "mark": "\ud83d\udfe1",
+   "name": "MonitoringOptionsModalContent.effect1",
+   "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent.effect1",
+   "rank": null,
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "Series \u203a Index",
+   "at": "frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx:33",
+   "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+   "mark": "\ud83d\udfe1",
+   "name": "SeriesIndexSelectFooter",
+   "point": "ts|frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx#SeriesIndexSelectFooter",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "NzbDrone.Core \u203a DataAugmentation",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:335",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Execute",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Execute(NzbDrone.Core.DataAugmentation.Scene.UpdateSceneMappingCommand)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/Organizer/FileNameBuilder.cs:665",
+   "calls": "FormatVideoCodec",
+   "mark": "\u2705",
+   "name": "FileNameBuilder.AddMediaInfoTokens",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameBuilder.AddMediaInfoTokens(System.Collections.Generic.Dictionary{System.String,System.Func{NzbDrone.Core.Organizer.TokenMatch,System.String}},NzbDrone.Core.MediaFiles.EpisodeFile)",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff"
+  },
+  {
+   "area": "Series",
+   "at": "src/NzbDrone.Core/Download/TorrentClientBase.cs:139",
+   "calls": "AddFromTorrentFile (through TorrentClientBase.AddFromTorrentFile, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "TorrentClientBase.DownloadFromWebUrl",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Download.TorrentClientBase`1.DownloadFromWebUrl(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.Indexers.IIndexer,System.String)",
+   "rank": "critical",
+   "diff": "undo-6f850c5b9c.diff"
+  },
+  {
+   "area": "shared",
+   "at": "src/NzbDrone.Core/Messaging/Events/EventAggregator.cs:53",
+   "calls": "Handle (through IHandle.Handle, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "EventAggregator.PublishEvent",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Messaging.Events.EventAggregator.PublishEvent``1(``0)",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:311",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Handle",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Handle(NzbDrone.Core.Tv.Events.SeriesRefreshStartingEvent)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/NzbDrone.Core/Validation/FolderValidator.cs:11",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "FolderValidator.IsValid",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Validation.FolderValidator.IsValid(FluentValidation.Validators.PropertyValidatorContext)",
+   "rank": null,
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "Series \u203a Add New",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:319",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Handle",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Handle(NzbDrone.Core.Tv.Events.SeriesAddedEvent)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs:35",
+   "calls": "ParallelTask",
+   "mark": "\u2705",
+   "name": "HappyEyeballs.Connect",
+   "point": "Sonarr.Common|M:NzbDrone.Common.Http.HappyEyeballs.HappyEyeballs`1.Connect(System.Net.IPAddress[],System.Threading.CancellationToken)",
+   "rank": null,
+   "diff": "undo-c52f5a3b11.diff"
+  },
+  {
+   "area": "Series \u203a Index",
+   "at": "src/NzbDrone.Core/MediaCover/MediaCoverProxy.cs:33",
+   "calls": "ClearExpired (through ICached.ClearExpired, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "MediaCoverProxy.RegisterUrl",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaCover.MediaCoverProxy.RegisterUrl(System.String)",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff"
+  },
+  {
+   "area": "Wanted",
+   "at": "src/Sonarr.Api.V5/EpisodeFiles/MediaInfoStreamResource.cs:31",
+   "calls": "FormatAudioCodec",
+   "mark": "\u2705",
+   "name": "MediaInfoAudioStreamResourceMapper.ToResource",
+   "point": "Sonarr.Api.V5|M:Sonarr.Api.V5.EpisodeFiles.MediaInfoAudioStreamResourceMapper.ToResource(NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoAudioStreamModel,System.String)",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/AggregationService.cs:41",
+   "calls": "GetMediaInfo (through IVideoFileInfoReader.GetMediaInfo, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "AggregationService.Augment",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.AggregationService.Augment(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.Download.DownloadClientItem)",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff"
+  },
+  {
+   "area": "NzbDrone.Core \u203a MediaFiles",
+   "at": "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs:180",
+   "calls": "CheckEmptyResultForIssue",
+   "mark": "\u2705",
+   "name": "DownloadedEpisodesImportService.ProcessFolder",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.DownloadedEpisodesImportService.ProcessFolder(System.IO.DirectoryInfo,NzbDrone.Core.MediaFiles.EpisodeImport.ImportMode,NzbDrone.Core.Tv.Series,NzbDrone.Core.Download.DownloadClientItem)",
+   "rank": "critical",
+   "diff": "undo-4a56bc32f9.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Subtitles/ExistingSubtitleImporter.cs:32",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "ExistingSubtitleImporter.ProcessFiles",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Subtitles.ExistingSubtitleImporter.ProcessFiles(NzbDrone.Core.Tv.Series,System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String},System.String)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs:90",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "OtherExtraService.ImportFiles",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Others.OtherExtraService.ImportFiles(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,System.Collections.Generic.List{System.String},System.Boolean)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/NzbDrone.Core/Datastore/Migration/Framework/NzbDroneMigrationBase.cs:34",
+   "calls": "MainDbUpgrade (through NzbDroneMigrationBase.MainDbUpgrade, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "NzbDroneMigrationBase.Up",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Datastore.Migration.Framework.NzbDroneMigrationBase.Up",
+   "rank": null,
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "Settings \u203a Media Management",
+   "at": "src/NzbDrone.Common/EnsureThat/EnsureStringExtensions.cs:114",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "EnsureStringExtensions.IsValidPath",
+   "point": "Sonarr.Common|M:NzbDrone.Common.EnsureThat.EnsureStringExtensions.IsValidPath(NzbDrone.Common.EnsureThat.Param{System.String},NzbDrone.Common.Disk.PathValidationType)",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": "src/NzbDrone.Core/HealthCheck/Checks/RootFolderCheck.cs:31",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "RootFolderCheck.Check",
+   "point": "Sonarr.Core|M:NzbDrone.Core.HealthCheck.Checks.RootFolderCheck.Check",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "Series \u203a Library Import",
+   "at": "src/Sonarr.Api.V3/EpisodeFiles/MediaInfoResource.cs:30",
+   "calls": "FormatVideoCodec",
+   "mark": "\u2705",
+   "name": "MediaInfoResourceMapper.ToResource",
+   "point": "Sonarr.Api.V3|M:Sonarr.Api.V3.EpisodeFiles.MediaInfoResourceMapper.ToResource(NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel,System.String)",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/Sonarr.Http/Authentication/AuthenticationService.cs:112",
+   "calls": "ClearExpired (through ICached.ClearExpired, which may reach another implementation)",
+   "mark": "\ud83d\udfe1",
+   "name": "AuthenticationService.RequestPasswordReset",
+   "point": "Sonarr.Http|M:Sonarr.Http.Authentication.AuthenticationService.RequestPasswordReset(Microsoft.AspNetCore.Http.HttpRequest)",
+   "rank": null,
+   "diff": "undo-4ebfc48477.diff"
+  },
+  {
+   "area": "Settings \u203a Media Management",
+   "at": "src/NzbDrone.Core/Organizer/FileNameValidationService.cs:71",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "FileNameValidationService.ValidateAnimeFilename",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameValidationService.ValidateAnimeFilename(NzbDrone.Core.Organizer.SampleResult)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Series",
+   "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:47",
+   "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+   "mark": "\ud83d\udfe1",
+   "name": "MonitoringOptionsModalContent.handleSavePress",
+   "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent.handleSavePress",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff"
+  }
+ ],
+ "rulings": [
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series",
+    "kind": "screen",
+    "title": "Series (/series)"
+   },
+   "quote": "The FSD doesn't mention the button with no label (`handlePress` in the code) on /series. Jump-bar item scrolling the list to a letter.",
+   "ruling": null,
+   "section": "S-0001",
+   "standing": "blank",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-monitoringoptionsmodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /series/:titleSlug. Saves episode monitoring option.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "Sonarr.Api.V3|M:Sonarr.Api.V3.Config.HostConfigController.#ctor(NzbDrone.Core.Configuration.IConfigFileProvider,NzbDrone.Core.Configuration.IConfigService,NzbDrone.Core.Authentication.IUserService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Core.Validation.OidcAuthorityValidator)",
+    "kind": "node",
+    "title": "HostConfigController.ctor"
+   },
+   "quote": "Each log file can grow up to 50 megabytes before a new one is started.",
+   "ruling": null,
+   "section": "S-0017",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "Sonarr.Api.V3|M:Sonarr.Api.V3.Config.HostConfigController.#ctor(NzbDrone.Core.Configuration.IConfigFileProvider,NzbDrone.Core.Configuration.IConfigService,NzbDrone.Core.Authentication.IUserService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Core.Validation.OidcAuthorityValidator)",
+    "kind": "node",
+    "title": "HostConfigController.ctor"
+   },
+   "quote": "Interval: how often an automatic backup is taken, from 1 to 30 days.",
+   "ruling": null,
+   "section": "S-0018",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "Sonarr.Api.V3|M:Sonarr.Api.V3.Config.HostConfigController.#ctor(NzbDrone.Core.Configuration.IConfigFileProvider,NzbDrone.Core.Configuration.IConfigService,NzbDrone.Core.Authentication.IUserService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Core.Validation.OidcAuthorityValidator)",
+    "kind": "node",
+    "title": "HostConfigController.ctor"
+   },
+   "quote": "Retention: how long backups are kept, up to 365 days.",
+   "ruling": null,
+   "section": "S-0018",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff"
+  }
+ ],
+ "totals": {
+  "warnings": 251,
+  "dependents": 71,
+  "rulings": 5
+ }
+}

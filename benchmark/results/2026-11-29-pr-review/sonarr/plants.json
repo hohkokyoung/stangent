@@ -1,0 +1,199 @@
+{
+ "base": "0bffefe7c8",
+ "seed": 6,
+ "available": {
+  "assert-changed": 1792,
+  "data-row-changed": 1689,
+  "expected-changed": 26,
+  "assert-deleted": 6048,
+  "test-deleted": 3488,
+  "skipped": 3472
+ },
+ "plants": [
+  {
+   "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/TorrentClientBaseTests/TorrentClientBaseFixture.cs",
+   "line": 158,
+   "test": "should_blocklist_and_throw_when_user_defined_extension_matched_case_insensitively",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ImportListTests/ImportListItemServiceFixture.cs",
+   "line": 211,
+   "test": "should_insert_new_update_existing_and_delete_missing_based_on_mal_id",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs",
+   "line": 92,
+   "test": "should_not_have_next_airing_for_episode_with_file",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/IndexerTests/NewznabTests/NewznabRequestGeneratorFixture.cs",
+   "line": 469,
+   "test": "should_use_clean_title_and_encode",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+   "line": 97,
+   "test": "get_series_by_id",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "src/NzbDrone.Common.Test/InstrumentationTests/CleanseLogMessageFixture.cs",
+   "line": 59,
+   "test": "should_clean_message",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/OrganizerTests/GetSeasonFolderFixture.cs",
+   "line": 70,
+   "test": "should_not_throw_when_season_has_no_title",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+   "line": 610,
+   "test": "should_not_parse_false_title",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/ReleaseGroupParserFixture.cs",
+   "line": 85,
+   "test": "should_parse_exception_release_group",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "src/NzbDrone.Common.Test/LevenshteinDistanceFixture.cs",
+   "line": 37,
+   "test": "LevenshteinDistanceClean",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs",
+   "line": 80,
+   "test": "should_not_parse_random",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Datastore/WhereBuilderSqliteFixture.cs",
+   "line": 41,
+   "test": "where_equal_variable",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Housekeeping/Housekeepers/CleanupQualityProfileFormatItemsFixture.cs",
+   "line": 93,
+   "test": "should_add_missing_custom_formats",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "src/NzbDrone.Common.Test/CacheTests/CachedFixture.cs",
+   "line": 67,
+   "test": "should_store_null",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+   "line": 112,
+   "test": "update_series_profile_id",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/Blackhole/UsenetBlackholeFixture.cs",
+   "line": 114,
+   "test": "should_return_category",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Datastore/BasicRepositoryFixture.cs",
+   "line": 273,
+   "test": "should_be_able_to_get_single",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+   "line": 514,
+   "test": "should_parse_azerbaijani",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Host.Test/ContainerFixture.cs",
+   "line": 61,
+   "test": "should_be_able_to_resolve_indexers",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "src/Sonarr.Http.Test/Authentication/AuthenticationServiceFixture.cs",
+   "line": 212,
+   "test": "should_reject_a_wrong_value_when_a_reset_token_is_configured",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs",
+   "line": 71,
+   "end": 82,
+   "test": "should_get_stats_for_series",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/DecisionEngineTests/Search/TorrentSeedingSpecificationFixture.cs",
+   "line": 82,
+   "end": 88,
+   "test": "should_return_true_if_seeds_unknown",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs",
+   "line": 100,
+   "end": 104,
+   "test": "should_not_parse_file_name_without_proper_spacing",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs",
+   "line": 123,
+   "end": 135,
+   "test": "should_put_higher_quality_before_lower",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Integration.Test/CorsFixture.cs",
+   "line": 37,
+   "end": 46,
+   "test": "should_have_allow_headers_in_response_when_included_in_the_request",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/TvTests/MoveSeriesServiceFixture.cs",
+   "line": 75,
+   "test": "should_revert_series_path_on_error",
+   "kind": "skipped"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs",
+   "line": 86,
+   "test": "should_only_wildcard_the_episodes_below_one_hundred_of_a_multi_episode_search",
+   "kind": "skipped"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/NotificationTests/NotificationStatusServiceFixture.cs",
+   "line": 50,
+   "test": "should_not_consider_blocked_within_5_minutes_since_initial_failure",
+   "kind": "skipped"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+   "line": 251,
+   "test": "should_handle_ambiguously_named_anime_files_in_batch_release",
+   "kind": "skipped"
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs",
+   "line": 511,
+   "test": "should_put_higher_quality_before_lower_always",
+   "kind": "skipped"
+  }
+ ]
+}

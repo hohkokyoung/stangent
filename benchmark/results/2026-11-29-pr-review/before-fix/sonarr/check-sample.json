@@ -1,0 +1,2812 @@
+{
+ "warnings": [
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "Queue (/activity/queue)",
+   "flowId": "screen-opens-activity-queue",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/activity/screen-opens-activity-queue.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a Notifications",
+   "at": null,
+   "flow": "NotificationService.HandleAsync on NzbDrone.Core.HealthCheck.HealthCheckCompleteEvent",
+   "flowId": "handler-notificationservice-handleasync-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-execute",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/nzbdrone-core-notifications/handler-notificationservice-handleasync-2.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "NzbDrone.Core.IndexerSearch.SeasonSearchCommand",
+   "flowId": "job-seasonsearchservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-ensurestringextensions-isvalidpath",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/activity/job-seasonsearchservice-execute.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "Blocklist (/activity/blocklist)",
+   "flowId": "screen-opens-activity-blocklist",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-parser-parsetitle",
+   "diff": "undo-4cfd439cbd.diff",
+   "flowFile": "specs/areas/activity/screen-opens-activity-blocklist.json"
+  },
+  {
+   "area": "Series \u203a Index",
+   "at": "frontend/src/Series/useSeries.ts:945",
+   "flow": "Series (/series)",
+   "flowId": "screen-opens-series",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff",
+   "flowFile": "specs/areas/series-index/screen-opens-series.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": null,
+   "flow": "ParsingService.GetEpisodes",
+   "flowId": "shared-parsingservice-getepisodes",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/series-background/shared-parsingservice-getepisodes.json"
+  },
+  {
+   "area": "Series \u203a Add New",
+   "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+   "flow": "RestController.TypedCreated on SeriesController",
+   "flowId": "shared-restcontroller-typedcreated--seriescontroller",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/series-add-new/shared-restcontroller-typedcreated--seriescontroller.json"
+  },
+  {
+   "area": "System",
+   "at": null,
+   "flow": "Test All",
+   "flowId": "click-health-handletestalldownloadclientspress",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-execute",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/system/click-health-handletestalldownloadclientspress.json"
+  },
+  {
+   "area": "Settings \u203a Media Management",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "Media Management Settings (/settings/mediamanagement)",
+   "flowId": "screen-opens-settings-mediamanagement",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/settings-media-management/screen-opens-settings-mediamanagement.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "Blocklist (/activity/blocklist)",
+   "flowId": "screen-opens-activity-blocklist",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-parser-parsetitle",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/activity/screen-opens-activity-blocklist.json"
+  },
+  {
+   "area": "Shared",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+   "flow": "FileNameBuilder.BuildFileName",
+   "flowId": "shared-filenamebuilder-buildfilename-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff",
+   "flowFile": "specs/areas/shared/shared-filenamebuilder-buildfilename-2.json"
+  },
+  {
+   "area": "Settings",
+   "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+   "flow": "DownloadClientRemovesCompletedDownloadsCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+   "flowId": "handler-downloadclientremovescompleteddownloadscheck-check",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-6f850c5b9c.diff",
+   "flowFile": "specs/areas/settings/handler-downloadclientremovescompleteddownloadscheck-check.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a MediaFiles",
+   "at": null,
+   "flow": "NzbDrone.Core.MediaFiles.Commands.DeleteSeriesFilesCommand",
+   "flowId": "job-mediafiledeletionservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-ensurestringextensions-isvalidpath",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/nzbdrone-core-mediafiles/job-mediafiledeletionservice-execute.json"
+  },
+  {
+   "area": "Settings",
+   "at": null,
+   "flow": "DownloadClientRootFolderCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+   "flowId": "handler-downloadclientrootfoldercheck-check",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-execute",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/settings/handler-downloadclientrootfoldercheck-check.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "handleSeriesSelect",
+   "flowId": "click-interactiveimportmodalcontentinner-handleseriesselect",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-ensurestringextensions-isvalidpath",
+   "diff": "undo-b0bc052701.diff",
+   "flowFile": "specs/areas/activity/click-interactiveimportmodalcontentinner-handleseriesselect.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs:148",
+   "flow": "NzbDrone.Core.MediaFiles.Commands.RescanSeriesCommand",
+   "flowId": "job-diskscanservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-64105f98a0.diff",
+   "flowFile": "specs/areas/series-background/job-diskscanservice-execute.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a Download",
+   "at": "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs:372",
+   "flow": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+   "flowId": "job-downloadprocessingservice-execute",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-4a56bc32f9.diff",
+   "flowFile": "specs/areas/nzbdrone-core-download/job-downloadprocessingservice-execute.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+   "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+   "flowId": "handler-notificationservice-handle-7",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/series-background/handler-notificationservice-handle-7.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+   "flow": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+   "flowId": "handler-healthcheckservice-handleasync",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-0ad7a31fba.diff",
+   "flowFile": "specs/areas/nzbdrone-core-healthcheck/handler-healthcheckservice-handleasync.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": null,
+   "flow": "EpisodeControllerWithSignalR.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+   "flowId": "handler-episodecontrollerwithsignalr-handle-5",
+   "mark": "none",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodes-episodecontrollerwithsignalr",
+   "diff": "undo-07af80c503.diff",
+   "flowFile": "specs/areas/series-background/handler-episodecontrollerwithsignalr-handle-5.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:43",
+   "flow": "FileNameBuilder.UpdateMediaInfoIfNeeded",
+   "flowId": "shared-filenamebuilder-updatemediainfoifneeded",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/series-background/shared-filenamebuilder-updatemediainfoifneeded.json"
+  },
+  {
+   "area": "Settings \u203a Indexers",
+   "at": null,
+   "flow": "Test All Indexers",
+   "flowId": "click-indexersettings-handletestallindexerspress",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-execute",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/settings-indexers/click-indexersettings-handletestallindexerspress.json"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+   "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+   "flowId": "handler-seriescontroller-handle-6",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/series-background/handler-seriescontroller-handle-6.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": null,
+   "flow": "OidcConfigurationCheck.Check on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+   "flowId": "handler-oidcconfigurationcheck-check",
+   "mark": "none",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-get-2",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/nzbdrone-core-healthcheck/handler-oidcconfigurationcheck-check.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": null,
+   "flow": "HealthCheckService.HandleAsync on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+   "flowId": "handler-healthcheckservice-handleasync-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-execute",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/nzbdrone-core-healthcheck/handler-healthcheckservice-handleasync-2.json"
+  },
+  {
+   "area": "Wanted",
+   "at": null,
+   "flow": "ReleaseSearchService.SeasonSearch",
+   "flowId": "shared-releasesearchservice-seasonsearch",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/wanted/shared-releasesearchservice-seasonsearch.json"
+  },
+  {
+   "area": "Series \u203a Library Import",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:166",
+   "flow": "SceneMappingService.Handle on NzbDrone.Core.Tv.Events.SeriesImportedEvent",
+   "flowId": "handler-scenemappingservice-handle-2",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff",
+   "flowFile": "specs/areas/series-library-import/handler-scenemappingservice-handle-2.json"
+  },
+  {
+   "area": "Shared",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:43",
+   "flow": "EpisodeFileMovingService.MoveEpisodeFile",
+   "flowId": "shared-episodefilemovingservice-moveepisodefile",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff",
+   "flowFile": "specs/areas/shared/shared-episodefilemovingservice-moveepisodefile.json"
+  },
+  {
+   "area": "NzbDrone.Core \u203a Notifications",
+   "at": null,
+   "flow": "NotificationService.Handle on NzbDrone.Core.HealthCheck.HealthCheckFailedEvent",
+   "flowId": "handler-notificationservice-handle-5",
+   "mark": "none",
+   "path": "main path",
+   "rank": "critical",
+   "through": "shared-httpclient-post",
+   "diff": "undo-4ebfc48477.diff",
+   "flowFile": "specs/areas/nzbdrone-core-notifications/handler-notificationservice-handle-5.json"
+  },
+  {
+   "area": "Activity",
+   "at": null,
+   "flow": "Queue (/activity/queue)",
+   "flowId": "screen-opens-activity-queue",
+   "mark": "runs",
+   "path": "main path",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff",
+   "flowFile": "specs/areas/activity/screen-opens-activity-queue.json"
+  }
+ ],
+ "dependents": [
+  {
+   "area": "Series \u203a Add New",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:319",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Handle",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Handle(NzbDrone.Core.Tv.Events.SeriesAddedEvent)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs:35",
+   "calls": "ParallelTask",
+   "mark": "\u2705",
+   "name": "HappyEyeballs.Connect",
+   "point": "Sonarr.Common|M:NzbDrone.Common.Http.HappyEyeballs.HappyEyeballs`1.Connect(System.Net.IPAddress[],System.Threading.CancellationToken)",
+   "rank": null,
+   "diff": "undo-c52f5a3b11.diff"
+  },
+  {
+   "area": "Wanted",
+   "at": "src/Sonarr.Api.V5/EpisodeFiles/MediaInfoResource.cs:23",
+   "calls": "FormatVideoCodec",
+   "mark": "\u2705",
+   "name": "MediaInfoResourceMapper.ToResource",
+   "point": "Sonarr.Api.V5|M:Sonarr.Api.V5.EpisodeFiles.MediaInfoResourceMapper.ToResource(NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel,System.String)",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff"
+  },
+  {
+   "area": "Settings \u203a Media Management",
+   "at": "src/NzbDrone.Core/Organizer/FileNameValidationService.cs:71",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "FileNameValidationService.ValidateAnimeFilename",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameValidationService.ValidateAnimeFilename(NzbDrone.Core.Organizer.SampleResult)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/Organizer/FileNameBuilder.cs:665",
+   "calls": "FormatAudioCodec",
+   "mark": "\u2705",
+   "name": "FileNameBuilder.AddMediaInfoTokens",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameBuilder.AddMediaInfoTokens(System.Collections.Generic.Dictionary{System.String,System.Func{NzbDrone.Core.Organizer.TokenMatch,System.String}},NzbDrone.Core.MediaFiles.EpisodeFile)",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:144",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "ManualImportService.ReprocessItem",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.ReprocessItem(System.String,System.String,System.Int32,System.Nullable{System.Int32},System.Collections.Generic.List{System.Int32},System.String,NzbDrone.Core.Qualities.QualityModel,System.Collections.Generic.List{NzbDrone.Core.Languages.Language},System.Int32,NzbDrone.Core.Parser.Model.ReleaseType)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Series \u203a Index",
+   "at": "frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx:120",
+   "calls": "useUpdateSeriesMonitor",
+   "mark": "\u2705",
+   "name": "SeriesIndexSelectFooter.onMonitoringSavePress",
+   "point": "ts|frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx#SeriesIndexSelectFooter.onMonitoringSavePress",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs:90",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "OtherExtraService.ImportFiles",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Others.OtherExtraService.ImportFiles(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,System.Collections.Generic.List{System.String},System.Boolean)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:311",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Handle",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Handle(NzbDrone.Core.Tv.Events.SeriesRefreshStartingEvent)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:65",
+   "calls": "Execute",
+   "mark": "\u2705",
+   "name": "CommandExecutor.ExecuteCommand",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand``1(``0,NzbDrone.Core.Messaging.Commands.CommandModel)",
+   "rank": null,
+   "diff": "undo-4ebfc48477.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Aggregation/AggregationService.cs:41",
+   "calls": "GetMediaInfo",
+   "mark": "\u2705",
+   "name": "AggregationService.Augment",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.AggregationService.Augment(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.Download.DownloadClientItem)",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff"
+  },
+  {
+   "area": "Series \u203a Library Import",
+   "at": "src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs:327",
+   "calls": "UpdateMappings",
+   "mark": "\u2705",
+   "name": "SceneMappingService.Handle",
+   "point": "Sonarr.Core|M:NzbDrone.Core.DataAugmentation.Scene.SceneMappingService.Handle(NzbDrone.Core.Tv.Events.SeriesImportedEvent)",
+   "rank": "critical",
+   "diff": "undo-526ef5428d.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Tv/SeriesScannedHandler.cs:36",
+   "calls": "SetEpisodeMonitoredStatus",
+   "mark": "\u2705",
+   "name": "SeriesScannedHandler.HandleScanEvents",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesScannedHandler.HandleScanEvents(NzbDrone.Core.Tv.Series)",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/Sonarr.Api.V3/SeasonPass/SeasonPassController.cs:20",
+   "calls": "SetEpisodeMonitoredStatus",
+   "mark": "\u2705",
+   "name": "SeasonPassController.UpdateAll",
+   "point": "Sonarr.Api.V3|M:Sonarr.Api.V3.SeasonPass.SeasonPassController.UpdateAll(Sonarr.Api.V3.SeasonPass.SeasonPassResource)",
+   "rank": null,
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/MediaFiles/ScriptImportDecider.cs:113",
+   "calls": "FormatAudioCodec",
+   "mark": "\u2705",
+   "name": "ImportScriptService.TryImport",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.ImportScriptService.TryImport(System.String,System.String,NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Common.Disk.TransferMode)",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Notifications/Discord/Discord.cs:136",
+   "calls": "FormatAudioCodec",
+   "mark": "\u2705",
+   "name": "Discord.OnDownload",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Notifications.Discord.Discord.OnDownload(NzbDrone.Core.Notifications.DownloadMessage)",
+   "rank": "critical",
+   "diff": "undo-61a73d04f5.diff"
+  },
+  {
+   "area": "shared",
+   "at": "src/NzbDrone.Core/Messaging/Events/EventAggregator.cs:53",
+   "calls": "Handle",
+   "mark": "\u2705",
+   "name": "EventAggregator.PublishEvent",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Messaging.Events.EventAggregator.PublishEvent``1(``0)",
+   "rank": "critical",
+   "diff": "undo-4ebfc48477.diff"
+  },
+  {
+   "area": "on no flow",
+   "at": "src/Sonarr.Http/Authentication/AuthenticationService.cs:237",
+   "calls": "ClearExpired",
+   "mark": "\u2705",
+   "name": "AuthenticationService.IsLockedOut",
+   "point": "Sonarr.Http|M:Sonarr.Http.Authentication.AuthenticationService.IsLockedOut(System.String)",
+   "rank": null,
+   "diff": "undo-4ebfc48477.diff"
+  },
+  {
+   "area": "Series",
+   "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:47",
+   "calls": "useUpdateSeriesMonitor",
+   "mark": "\u2705",
+   "name": "MonitoringOptionsModalContent.handleSavePress",
+   "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent.handleSavePress",
+   "rank": "critical",
+   "diff": "undo-95c42a92b9.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:301",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "ManualImportService.ProcessFile",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.ProcessFile(System.String,System.String,System.String,System.String,NzbDrone.Core.Tv.Series)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Subtitles/SubtitleService.cs:112",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "SubtitleService.ImportFiles",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Subtitles.SubtitleService.ImportFiles(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,System.Collections.Generic.List{System.String},System.Boolean)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Settings \u203a Media Management",
+   "at": "src/NzbDrone.Common/EnsureThat/EnsureStringExtensions.cs:114",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "EnsureStringExtensions.IsValidPath",
+   "point": "Sonarr.Common|M:NzbDrone.Common.EnsureThat.EnsureStringExtensions.IsValidPath(NzbDrone.Common.EnsureThat.Param{System.String},NzbDrone.Common.Disk.PathValidationType)",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:109",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "ImportDecisionMaker.GetDecision",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.ImportDecisionMaker.GetDecision(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.Download.DownloadClientItem,System.Boolean)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Common/Disk/FileSystemLookupService.cs:26",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "FileSystemLookupService.LookupContents",
+   "point": "Sonarr.Common|M:NzbDrone.Common.Disk.FileSystemLookupService.LookupContents(System.String,System.Boolean,System.Boolean)",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "NzbDrone.Core \u203a MediaFiles",
+   "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:489",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "ManualImportService.Execute",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.Execute(NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Series \u203a Background",
+   "at": "src/NzbDrone.Core/Extras/Subtitles/ExistingSubtitleImporter.cs:32",
+   "calls": "ParsePath",
+   "mark": "\u2705",
+   "name": "ExistingSubtitleImporter.ProcessFiles",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Subtitles.ExistingSubtitleImporter.ProcessFiles(NzbDrone.Core.Tv.Series,System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String},System.String)",
+   "rank": "critical",
+   "diff": "undo-b84a621e99.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/Organizer/FileNameBuilder.cs:665",
+   "calls": "FormatVideoCodec",
+   "mark": "\u2705",
+   "name": "FileNameBuilder.AddMediaInfoTokens",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameBuilder.AddMediaInfoTokens(System.Collections.Generic.Dictionary{System.String,System.Func{NzbDrone.Core.Organizer.TokenMatch,System.String}},NzbDrone.Core.MediaFiles.EpisodeFile)",
+   "rank": "critical",
+   "diff": "undo-07af80c503.diff"
+  },
+  {
+   "area": "NzbDrone.Core \u203a HealthCheck",
+   "at": "src/NzbDrone.Core/HealthCheck/Checks/ImportListRootFolderCheck.cs:36",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "ImportListRootFolderCheck.Check",
+   "point": "Sonarr.Core|M:NzbDrone.Core.HealthCheck.Checks.ImportListRootFolderCheck.Check",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  },
+  {
+   "area": "Activity",
+   "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs:183",
+   "calls": "GetMediaInfo",
+   "mark": "\u2705",
+   "name": "VideoFileInfoReader.GetRunTime",
+   "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.MediaInfo.VideoFileInfoReader.GetRunTime(System.String)",
+   "rank": "critical",
+   "diff": "undo-ad661cc76c.diff"
+  },
+  {
+   "area": "Unplaced",
+   "at": "src/NzbDrone.Core/Tv/MoveSeriesService.cs:39",
+   "calls": "IsPathValid",
+   "mark": "\u2705",
+   "name": "MoveSeriesService.MoveSingleSeries",
+   "point": "Sonarr.Core|M:NzbDrone.Core.Tv.MoveSeriesService.MoveSingleSeries(NzbDrone.Core.Tv.Series,System.String,System.String,System.Nullable{System.Int32},System.Nullable{System.Int32})",
+   "rank": "critical",
+   "diff": "undo-b0bc052701.diff"
+  }
+ ],
+ "rulings": [
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series",
+    "kind": "screen",
+    "title": "Series (/series)"
+   },
+   "quote": "The FSD doesn't mention the button with no label (`handlePress` in the code) on /series. Jump-bar item scrolling the list to a letter.",
+   "ruling": null,
+   "section": "S-0001",
+   "standing": "blank",
+   "diff": "undo-95c42a92b9.diff",
+   "commit": "95c42a92b960e44748f43c40d8f2b44fc3e87196"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-monitoringoptionsmodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /series/:titleSlug. Saves episode monitoring option.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-95c42a92b9.diff",
+   "commit": "95c42a92b960e44748f43c40d8f2b44fc3e87196"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/calendar",
+    "kind": "screen",
+    "title": "Calendar (/calendar)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRSS Sync\u201d on /calendar. Triggers an RSS sync.",
+   "ruling": null,
+   "section": "S-0004",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/history",
+    "kind": "screen",
+    "title": "History (/activity/history)"
+   },
+   "quote": "Any history entry can be undone, which restores the episode file that an upgrade replaced.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-missingcontent-handletoggleselectedpress",
+    "kind": "flow",
+    "title": "Unmonitor Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cUnmonitor Selected\u201d on /wanted/missing. Unmonitors selected episodes.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-cutoffunmetcontent-handletoggleselectedpress",
+    "kind": "flow",
+    "title": "Unmonitor Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cUnmonitor Selected\u201d on /wanted/cutoffunmet. Unmonitors selected episodes.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-import-rootfolderid",
+    "kind": "flow",
+    "title": "/add/import/:rootFolderId"
+   },
+   "quote": "The FSD doesn't describe the screen /add/import/:rootFolderId (\u201cImport Series\u201d). Import Series screen for a root folder, matching folders to series.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-settings-mediamanagement",
+    "kind": "flow",
+    "title": "/settings/mediamanagement"
+   },
+   "quote": "Media Management settings screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-wanted-cutoffunmet",
+    "kind": "flow",
+    "title": "/wanted/cutoffunmet"
+   },
+   "quote": "Cutoff Unmet screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/import/:rootFolderId",
+    "kind": "screen",
+    "title": "Import Series (/add/import/:rootFolderId)"
+   },
+   "quote": "The FSD doesn't mention the field with no label (`monitor` in the code) on /add/import/:rootFolderId. Default monitor option for imports.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/mediamanagement",
+    "kind": "screen",
+    "title": "Media Management Settings (/settings/mediamanagement)"
+   },
+   "quote": "The FSD doesn't mention the field \u201cCreate Empty Series Folders\u201d on /settings/mediamanagement. Creates empty series folders.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/cutoffunmet",
+    "kind": "screen",
+    "title": "Cutoff Unmet (/wanted/cutoffunmet)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSearch Selected\u201d on /wanted/cutoffunmet. Searches selected episodes.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-61a73d04f5.diff",
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series",
+    "kind": "screen",
+    "title": "Series (/series)"
+   },
+   "quote": "The FSD doesn't mention the button with no label (`handlePress` in the code) on /series. Jump-bar item scrolling the list to a letter.",
+   "ruling": null,
+   "section": "S-0001",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-new",
+    "kind": "flow",
+    "title": "/add/new"
+   },
+   "quote": "Up to 10 series can be selected from the search results and added together in one step.",
+   "ruling": null,
+   "section": "S-0002",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/new",
+    "kind": "screen",
+    "title": "Add New Series (/add/new)"
+   },
+   "quote": "Add series also offers Season Folder, Start search for cutoff unmet episodes options, not mentioned.",
+   "ruling": null,
+   "section": "S-0002",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/calendar",
+    "kind": "screen",
+    "title": "Calendar (/calendar)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRSS Sync\u201d on /calendar. Triggers an RSS sync.",
+   "ruling": null,
+   "section": "S-0004",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-queuecontent-handlegrabselectedpress",
+    "kind": "flow",
+    "title": "Grab Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cGrab Selected\u201d on /activity/queue. Grabs the selected queue items.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-queuerow-handlegrabpress",
+    "kind": "flow",
+    "title": "Grab"
+   },
+   "quote": "The FSD doesn't mention the button \u201cGrab\u201d on /activity/queue. Grabs a queue item that was not imported.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/history",
+    "kind": "screen",
+    "title": "History (/activity/history)"
+   },
+   "quote": "Any history entry can be undone, which restores the episode file that an upgrade replaced.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/profiles",
+    "kind": "screen",
+    "title": "Profiles (/settings/profiles)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cEdit Delay Profile\u201d on /settings/profiles. Edits a delay profile.",
+   "ruling": null,
+   "section": "S-0012",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/profiles",
+    "kind": "screen",
+    "title": "Profiles (/settings/profiles)"
+   },
+   "quote": "The default delay profile can be given tags like any other.",
+   "ruling": null,
+   "section": "S-0014",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/profiles",
+    "kind": "screen",
+    "title": "Profiles (/settings/profiles)"
+   },
+   "quote": "Delay profiles also have bypass if highest quality and bypass above custom format score options, plus enabling usenet/torrent protocols.",
+   "ruling": null,
+   "section": "S-0014",
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-downloadclientsettings-handletestalldownloadclientspress",
+    "kind": "flow",
+    "title": "Test All Clients"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All Clients\u201d on /settings/downloadclients. Tests all download clients.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editdownloadclientmodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /settings/downloadclients. Saves the client.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editdownloadclientmodalcontent-handletestpress",
+    "kind": "flow",
+    "title": "Testing {name}"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTesting {name}\u201d on /settings/downloadclients. Tests the client.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editimportlistmodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /settings/importlists. Saves the list.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editimportlistmodalcontent-handletestpress",
+    "kind": "flow",
+    "title": "Test"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest\u201d on /settings/importlists. Tests the list.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editindexermodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /settings/indexers. Saves the indexer.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editindexermodalcontent-handletestpress",
+    "kind": "flow",
+    "title": "Testing {name}"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTesting {name}\u201d on /settings/indexers. Tests the indexer.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editmetadatamodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /settings/metadata. Saves the metadata consumer.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editnotificationmodalcontent-handlesavepress",
+    "kind": "flow",
+    "title": "Save"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSave\u201d on /settings/connect. Saves the connection.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-editnotificationmodalcontent-handletestpress",
+    "kind": "flow",
+    "title": "Test"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest\u201d on /settings/connect. Tests the connection.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-health-handletestalldownloadclientspress",
+    "kind": "flow",
+    "title": "Test All"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All\u201d on /system/status. Tests all health checks.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-health-handletestallindexerspress",
+    "kind": "flow",
+    "title": "Test All"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All\u201d on /system/status. Tests all health checks.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-importlistsettings-handletestallimportlistspress",
+    "kind": "flow",
+    "title": "Test All Lists"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All Lists\u201d on /settings/importlists. Tests all lists.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-importseriesfooter-handleimportpress",
+    "kind": "flow",
+    "title": "Import {selectedCount} Series"
+   },
+   "quote": "The FSD doesn't mention the button \u201cImport {selectedCount} Series\u201d on /add/import/:rootFolderId. Imports the selected series.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-indexersettings-handletestallindexerspress",
+    "kind": "flow",
+    "title": "Test All Indexers"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All Indexers\u201d on /settings/indexers. Tests all indexers.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-import-rootfolderid",
+    "kind": "flow",
+    "title": "/add/import/:rootFolderId"
+   },
+   "quote": "The FSD doesn't describe the screen /add/import/:rootFolderId (\u201cImport Series\u201d). Import Series screen for a root folder, matching folders to series.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-system-updates",
+    "kind": "flow",
+    "title": "/system/updates"
+   },
+   "quote": "Updates screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-wanted-cutoffunmet",
+    "kind": "flow",
+    "title": "/wanted/cutoffunmet"
+   },
+   "quote": "Cutoff Unmet screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/import/:rootFolderId",
+    "kind": "screen",
+    "title": "Import Series (/add/import/:rootFolderId)"
+   },
+   "quote": "The FSD doesn't mention the field with no label (`monitor` in the code) on /add/import/:rootFolderId. Default monitor option for imports.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/system/updates",
+    "kind": "screen",
+    "title": "Updates (/system/updates)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cInstall Latest\u201d on /system/updates. Installs the latest update.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/cutoffunmet",
+    "kind": "screen",
+    "title": "Cutoff Unmet (/wanted/cutoffunmet)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSearch Selected\u201d on /wanted/cutoffunmet. Searches selected episodes.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4ebfc48477.diff",
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-settings-mediamanagement",
+    "kind": "flow",
+    "title": "/settings/mediamanagement"
+   },
+   "quote": "Media Management settings screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/mediamanagement",
+    "kind": "screen",
+    "title": "Media Management Settings (/settings/mediamanagement)"
+   },
+   "quote": "The FSD doesn't mention the field \u201cCreate Empty Series Folders\u201d on /settings/mediamanagement. Creates empty series folders.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b84a621e99.diff",
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-queuecontent-handlegrabselectedpress",
+    "kind": "flow",
+    "title": "Grab Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cGrab Selected\u201d on /activity/queue. Grabs the selected queue items.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-6f850c5b9c.diff",
+   "commit": "6f850c5b9ced762dc70bae8a303b2e1aa41c3692"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-queuerow-handlegrabpress",
+    "kind": "flow",
+    "title": "Grab"
+   },
+   "quote": "The FSD doesn't mention the button \u201cGrab\u201d on /activity/queue. Grabs a queue item that was not imported.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-6f850c5b9c.diff",
+   "commit": "6f850c5b9ced762dc70bae8a303b2e1aa41c3692"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-new",
+    "kind": "flow",
+    "title": "/add/new"
+   },
+   "quote": "Up to 10 series can be selected from the search results and added together in one step.",
+   "ruling": null,
+   "section": "S-0002",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/new",
+    "kind": "screen",
+    "title": "Add New Series (/add/new)"
+   },
+   "quote": "Add series also offers Season Folder, Start search for cutoff unmet episodes options, not mentioned.",
+   "ruling": null,
+   "section": "S-0002",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-queuecontent-handlegrabselectedpress",
+    "kind": "flow",
+    "title": "Grab Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cGrab Selected\u201d on /activity/queue. Grabs the selected queue items.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-queuerow-handlegrabpress",
+    "kind": "flow",
+    "title": "Grab"
+   },
+   "quote": "The FSD doesn't mention the button \u201cGrab\u201d on /activity/queue. Grabs a queue item that was not imported.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "Sonarr.Api.V3|M:Sonarr.Api.V3.Config.HostConfigController.#ctor(NzbDrone.Core.Configuration.IConfigFileProvider,NzbDrone.Core.Configuration.IConfigService,NzbDrone.Core.Authentication.IUserService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Core.Validation.OidcAuthorityValidator)",
+    "kind": "node",
+    "title": "HostConfigController.ctor"
+   },
+   "quote": "Each log file can grow up to 50 megabytes before a new one is started.",
+   "ruling": null,
+   "section": "S-0017",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "Sonarr.Api.V3|M:Sonarr.Api.V3.Config.HostConfigController.#ctor(NzbDrone.Core.Configuration.IConfigFileProvider,NzbDrone.Core.Configuration.IConfigService,NzbDrone.Core.Authentication.IUserService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Core.Validation.OidcAuthorityValidator)",
+    "kind": "node",
+    "title": "HostConfigController.ctor"
+   },
+   "quote": "Interval: how often an automatic backup is taken, from 1 to 30 days.",
+   "ruling": null,
+   "section": "S-0018",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "Sonarr.Api.V3|M:Sonarr.Api.V3.Config.HostConfigController.#ctor(NzbDrone.Core.Configuration.IConfigFileProvider,NzbDrone.Core.Configuration.IConfigService,NzbDrone.Core.Authentication.IUserService,NzbDrone.Common.Disk.IDiskProvider,NzbDrone.Core.Validation.OidcAuthorityValidator)",
+    "kind": "node",
+    "title": "HostConfigController.ctor"
+   },
+   "quote": "Retention: how long backups are kept, up to 365 days.",
+   "ruling": null,
+   "section": "S-0018",
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-downloadclientsettings-handletestalldownloadclientspress",
+    "kind": "flow",
+    "title": "Test All Clients"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All Clients\u201d on /settings/downloadclients. Tests all download clients.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-health-handletestalldownloadclientspress",
+    "kind": "flow",
+    "title": "Test All"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All\u201d on /system/status. Tests all health checks.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-health-handletestallindexerspress",
+    "kind": "flow",
+    "title": "Test All"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All\u201d on /system/status. Tests all health checks.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-importlistsettings-handletestallimportlistspress",
+    "kind": "flow",
+    "title": "Test All Lists"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All Lists\u201d on /settings/importlists. Tests all lists.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-indexersettings-handletestallindexerspress",
+    "kind": "flow",
+    "title": "Test All Indexers"
+   },
+   "quote": "The FSD doesn't mention the button \u201cTest All Indexers\u201d on /settings/indexers. Tests all indexers.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-import",
+    "kind": "flow",
+    "title": "/add/import"
+   },
+   "quote": "Import Existing Series screen (select root folder) is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-import-rootfolderid",
+    "kind": "flow",
+    "title": "/add/import/:rootFolderId"
+   },
+   "quote": "The FSD doesn't describe the screen /add/import/:rootFolderId (\u201cImport Series\u201d). Import Series screen for a root folder, matching folders to series.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-settings-mediamanagement",
+    "kind": "flow",
+    "title": "/settings/mediamanagement"
+   },
+   "quote": "Media Management settings screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-system-status",
+    "kind": "flow",
+    "title": "/system/status"
+   },
+   "quote": "System Status screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/import",
+    "kind": "screen",
+    "title": "Import Series (/add/import)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cChoose another folder\u201d on /add/import. Lets the user pick a different import folder.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/import/:rootFolderId",
+    "kind": "screen",
+    "title": "Import Series (/add/import/:rootFolderId)"
+   },
+   "quote": "The FSD doesn't mention the field with no label (`monitor` in the code) on /add/import/:rootFolderId. Default monitor option for imports.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/mediamanagement",
+    "kind": "screen",
+    "title": "Media Management Settings (/settings/mediamanagement)"
+   },
+   "quote": "The FSD doesn't mention the field \u201cCreate Empty Series Folders\u201d on /settings/mediamanagement. Creates empty series folders.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/system/status",
+    "kind": "screen",
+    "title": "Status (/system/status)"
+   },
+   "quote": "The FSD doesn't mention the menu entry with no label (`sonarr.tv` in the code) on /system/status. Link to the Sonarr website.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-b0bc052701.diff",
+   "commit": "b0bc052701c7da17fac978cc9ca6b31389ec9c49"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/history",
+    "kind": "screen",
+    "title": "History (/activity/history)"
+   },
+   "quote": "Any history entry can be undone, which restores the episode file that an upgrade replaced.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-history-handlerefreshpress",
+    "kind": "flow",
+    "title": "Refresh"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/history. Reloads the history list.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-activity-blocklist",
+    "kind": "flow",
+    "title": "/activity/blocklist"
+   },
+   "quote": "Season Pass screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-settings-mediamanagement",
+    "kind": "flow",
+    "title": "/settings/mediamanagement"
+   },
+   "quote": "Media Management settings screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/blocklist",
+    "kind": "screen",
+    "title": "Blocklist (/activity/blocklist)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRemove Selected\u201d on /activity/blocklist. Removes the selected blocklist entries.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/mediamanagement",
+    "kind": "screen",
+    "title": "Media Management Settings (/settings/mediamanagement)"
+   },
+   "quote": "The FSD doesn't mention the field \u201cCreate Empty Series Folders\u201d on /settings/mediamanagement. Creates empty series folders.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-4cfd439cbd.diff",
+   "commit": "4cfd439cbdcfdecb909da408110de492ee1fcb32"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/calendar",
+    "kind": "screen",
+    "title": "Calendar (/calendar)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRSS Sync\u201d on /calendar. Triggers an RSS sync.",
+   "ruling": null,
+   "section": "S-0004",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/history",
+    "kind": "screen",
+    "title": "History (/activity/history)"
+   },
+   "quote": "Any history entry can be undone, which restores the episode file that an upgrade replaced.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-missingcontent-handletoggleselectedpress",
+    "kind": "flow",
+    "title": "Unmonitor Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cUnmonitor Selected\u201d on /wanted/missing. Unmonitors selected episodes.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-cutoffunmetcontent-handletoggleselectedpress",
+    "kind": "flow",
+    "title": "Unmonitor Selected"
+   },
+   "quote": "The FSD doesn't mention the button \u201cUnmonitor Selected\u201d on /wanted/cutoffunmet. Unmonitors selected episodes.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-add-import-rootfolderid",
+    "kind": "flow",
+    "title": "/add/import/:rootFolderId"
+   },
+   "quote": "The FSD doesn't describe the screen /add/import/:rootFolderId (\u201cImport Series\u201d). Import Series screen for a root folder, matching folders to series.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-settings-mediamanagement",
+    "kind": "flow",
+    "title": "/settings/mediamanagement"
+   },
+   "quote": "Media Management settings screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-wanted-cutoffunmet",
+    "kind": "flow",
+    "title": "/wanted/cutoffunmet"
+   },
+   "quote": "Cutoff Unmet screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/add/import/:rootFolderId",
+    "kind": "screen",
+    "title": "Import Series (/add/import/:rootFolderId)"
+   },
+   "quote": "The FSD doesn't mention the field with no label (`monitor` in the code) on /add/import/:rootFolderId. Default monitor option for imports.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/mediamanagement",
+    "kind": "screen",
+    "title": "Media Management Settings (/settings/mediamanagement)"
+   },
+   "quote": "The FSD doesn't mention the field \u201cCreate Empty Series Folders\u201d on /settings/mediamanagement. Creates empty series folders.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/cutoffunmet",
+    "kind": "screen",
+    "title": "Cutoff Unmet (/wanted/cutoffunmet)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSearch Selected\u201d on /wanted/cutoffunmet. Searches selected episodes.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-07af80c503.diff",
+   "commit": "07af80c503659172005cdbcbe7d68f7399fd7324"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The episode list of a series can be exported as a CSV file.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "Deleting a series always deletes its folder and all its files from disk.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/series/:titleSlug",
+    "kind": "screen",
+    "title": "Page not found (/series/:titleSlug)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cOrganize\u201d on /series/:titleSlug. Runs the rename (organize) preview.",
+   "ruling": null,
+   "section": "S-0003",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The user can remove a release from the queue. Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Removing an item from the queue always adds the release to the blocklist.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "Each queue item has a priority (High, Normal or Low) that the user can change to reorder the downloads.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/queue",
+    "kind": "screen",
+    "title": "Queue (/activity/queue)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/queue. Reloads the queue.",
+   "ruling": null,
+   "section": "S-0006",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/history",
+    "kind": "screen",
+    "title": "History (/activity/history)"
+   },
+   "quote": "Any history entry can be undone, which restores the episode file that an upgrade replaced.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "click-history-handlerefreshpress",
+    "kind": "flow",
+    "title": "Refresh"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRefresh\u201d on /activity/history. Reloads the history list.",
+   "ruling": null,
+   "section": "S-0007",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "Search All starts straight away, without asking the user to confirm.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/missing",
+    "kind": "screen",
+    "title": "Missing (/wanted/missing)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cManual Import\u201d on /wanted/missing. Opens manual import.",
+   "ruling": null,
+   "section": "S-0009",
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-activity-blocklist",
+    "kind": "flow",
+    "title": "/activity/blocklist"
+   },
+   "quote": "Season Pass screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-settings-mediamanagement",
+    "kind": "flow",
+    "title": "/settings/mediamanagement"
+   },
+   "quote": "Media Management settings screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "screen-opens-wanted-cutoffunmet",
+    "kind": "flow",
+    "title": "/wanted/cutoffunmet"
+   },
+   "quote": "Cutoff Unmet screen is not described.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/activity/blocklist",
+    "kind": "screen",
+    "title": "Blocklist (/activity/blocklist)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cRemove Selected\u201d on /activity/blocklist. Removes the selected blocklist entries.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/settings/mediamanagement",
+    "kind": "screen",
+    "title": "Media Management Settings (/settings/mediamanagement)"
+   },
+   "quote": "The FSD doesn't mention the field \u201cCreate Empty Series Folders\u201d on /settings/mediamanagement. Creates empty series folders.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  },
+  {
+   "doc": "sonarr-fsd",
+   "link": {
+    "id": "page:tsconfig.json|/wanted/cutoffunmet",
+    "kind": "screen",
+    "title": "Cutoff Unmet (/wanted/cutoffunmet)"
+   },
+   "quote": "The FSD doesn't mention the button \u201cSearch Selected\u201d on /wanted/cutoffunmet. Searches selected episodes.",
+   "ruling": null,
+   "section": null,
+   "standing": "blank",
+   "diff": "undo-ad661cc76c.diff",
+   "commit": "ad661cc76cf097295f88652a4e04258f8e8b0b86"
+  }
+ ],
+ "totals": {
+  "warnings": 489,
+  "dependents": 71,
+  "rulings": 154
+ }
+}

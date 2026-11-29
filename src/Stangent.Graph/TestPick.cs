@@ -23,8 +23,13 @@ public static partial class TestPick
     public const double HubShare = 0.20;
     static readonly StringComparer O = StringComparer.Ordinal;
 
-    /// <summary>One hunk of a diff, both sides: the old side's lines at the base, the new side's at the head, and the text.</summary>
-    public sealed record Hunk(string? OldFile, int OldFrom, int OldCount, string? NewFile, int NewFrom, int NewCount, IReadOnlyList<string> Text);
+    /// <summary>One hunk of a diff, both sides: the old side's lines at the base, the new side's at the head, and the text.
+    /// <see cref="Kinds"/> says, line by line, whether <see cref="Text"/>'s line was removed (<c>-</c>) or added (<c>+</c>).</summary>
+    public sealed record Hunk(string? OldFile, int OldFrom, int OldCount, string? NewFile, int NewFrom, int NewCount, IReadOnlyList<string> Text, IReadOnlyList<char>? Kinds = null);
+
+    /// <summary>A change read from git: both commits (no head: the working tree), its hunks and every file it changes, binary and
+    /// untracked ones included, relative to the stangent root.</summary>
+    public sealed record Change(string BaseSha, string? HeadSha, IReadOnlyList<Hunk> Hunks, IReadOnlyList<string> Files);
 
     /// <summary>Parses <c>git diff -U0 --no-renames</c>: every hunk with both sides' lines and its removed and added text.</summary>
     public static List<Hunk> Parse(string diff)
@@ -33,7 +38,8 @@ public static partial class TestPick
         string? oldFile = null, newFile = null;
         Hunk? open = null;
         var text = new List<string>();
-        void Close() { if (open is not null) result.Add(open with { Text = [.. text] }); open = null; text.Clear(); }
+        var kinds = new List<char>();
+        void Close() { if (open is not null) result.Add(open with { Text = [.. text], Kinds = [.. kinds] }); open = null; text.Clear(); kinds.Clear(); }
         foreach (var line in diff.Split('\n'))
         {
             if (line.StartsWith("diff --git ", StringComparison.Ordinal)) { Close(); oldFile = newFile = null; }
@@ -45,7 +51,7 @@ public static partial class TestPick
                 int N(Group g, int fallback) => g.Success ? int.Parse(g.Value, System.Globalization.CultureInfo.InvariantCulture) : fallback;
                 open = new Hunk(oldFile, N(m.Groups[1], 0), N(m.Groups[2], 1), newFile, N(m.Groups[3], 0), N(m.Groups[4], 1), []);
             }
-            else if (open is not null && (line.StartsWith('+') || line.StartsWith('-'))) text.Add(line[1..]);
+            else if (open is not null && (line.StartsWith('+') || line.StartsWith('-'))) { text.Add(line[1..]); kinds.Add(line[0]); }
         }
         Close();
         return result;
@@ -60,6 +66,13 @@ public static partial class TestPick
 
     /// <summary>The pick for <c>base..head</c> (no head: the working tree), from the graph and coverage at the base.</summary>
     public static JsonObject Run(string root, CodeGraph graph, TestCoverage? coverage, string baseRef, string? headRef)
+    {
+        var c = Read(root, baseRef, headRef);
+        return Pick(root, graph, coverage, c.BaseSha, c.HeadSha, c.Hunks, c.Files);
+    }
+
+    /// <summary>Reads <c>base..head</c> (no head: the working tree, untracked files included) from git.</summary>
+    public static Change Read(string root, string baseRef, string? headRef)
     {
         if (baseRef.StartsWith('-') || baseRef.Contains(' ') || headRef is { } h0 && (h0.StartsWith('-') || h0.Contains(' ')))
             throw new StangentException("usage", "--base and --head take git revisions.", ExitCodes.Usage);
@@ -80,7 +93,7 @@ public static partial class TestPick
         var named = (Git.Run(root, $"-c core.quotePath=false diff --name-only -z --no-renames {range}") ?? "").Split('\0', StringSplitOptions.RemoveEmptyEntries)
             .Select(Mine).OfType<string>();
         var added = headSha is null ? (Git.Run(root, "-c core.quotePath=false ls-files -z --others --exclude-standard") ?? "").Split('\0', StringSplitOptions.RemoveEmptyEntries) : [];
-        return Pick(root, graph, coverage, baseSha, headSha, hunks, [.. named.Concat(added).Distinct(O)]);
+        return new Change(baseSha, headSha, hunks, [.. named.Concat(added).Distinct(O)]);
     }
 
     /// <summary>The pick from hunks already read, plus files changed without hunks (binary, untracked).</summary>

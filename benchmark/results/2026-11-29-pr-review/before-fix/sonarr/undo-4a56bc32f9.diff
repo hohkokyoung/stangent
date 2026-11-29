@@ -1,0 +1,536 @@
+diff --git a/src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs b/src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs
+index d40b1458cb..82fba6d57e 100644
+--- a/src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs
++++ b/src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs
+@@ -1,5 +1,4 @@
+ using System.Collections.Generic;
+-using System.Linq;
+ using FizzWare.NBuilder;
+ using FluentAssertions;
+ using Moq;
+@@ -406,117 +405,6 @@ public void should_block_import_and_publish_manual_interaction_event_for_dangero
+                   .Verify(v => v.PublishEvent(It.IsAny<ManualInteractionRequiredEvent>()), Times.Once());
+         }
+ 
+-        [Test]
+-        public void should_fail_download_when_nothing_was_imported_and_download_client_reports_a_rejected_file()
+-        {
+-            GivenNoFilesToImport();
+-            GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
+-
+-            Mocker.GetMock<IRejectedFileExtensionService>()
+-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+-                  .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
+-
+-            Mocker.GetMock<IRejectedImportService>()
+-                  .Setup(s => s.Process(It.IsAny<TrackedDownload>(), It.IsAny<ImportResult>()))
+-                  .Callback<TrackedDownload, ImportResult>((td, _) => td.Fail())
+-                  .Returns(true);
+-
+-            Subject.Import(_trackedDownload);
+-
+-            _trackedDownload.State.Should().Be(TrackedDownloadState.FailedPending);
+-            _trackedDownload.DownloadItem.CanBeRemoved.Should().BeTrue();
+-        }
+-
+-        [Test]
+-        public void should_block_import_when_download_client_reports_a_rejected_file_that_is_not_failed()
+-        {
+-            GivenNoFilesToImport();
+-            GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
+-
+-            Mocker.GetMock<IRejectedFileExtensionService>()
+-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+-                  .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
+-
+-            Mocker.GetMock<IRejectedImportService>()
+-                  .Setup(s => s.Process(It.IsAny<TrackedDownload>(), It.IsAny<ImportResult>()))
+-                  .Callback<TrackedDownload, ImportResult>((td, ir) => td.Warn(new TrackedDownloadStatusMessage(td.DownloadItem.Title, ir.Errors)))
+-                  .Returns(true);
+-
+-            Subject.Import(_trackedDownload);
+-
+-            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportBlocked);
+-
+-            Mocker.GetMock<IEventAggregator>()
+-                  .Verify(v => v.PublishEvent(It.IsAny<ManualInteractionRequiredEvent>()), Times.Once());
+-        }
+-
+-        [Test]
+-        public void should_warn_when_nothing_was_imported_and_download_client_files_are_not_rejected()
+-        {
+-            GivenNoFilesToImport();
+-            GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.mkv");
+-
+-            Subject.Import(_trackedDownload);
+-
+-            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportPending);
+-            _trackedDownload.Status.Should().Be(TrackedDownloadStatus.Warning);
+-
+-            Mocker.GetMock<IRejectedImportService>()
+-                  .Verify(v => v.Process(It.IsAny<TrackedDownload>(), It.IsAny<ImportResult>()), Times.Never());
+-        }
+-
+-        [Test]
+-        public void should_warn_when_download_client_reports_a_rejected_file_that_is_not_processed()
+-        {
+-            GivenNoFilesToImport();
+-            GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
+-
+-            _trackedDownload.RemoteEpisode.Release = null;
+-
+-            Mocker.GetMock<IRejectedFileExtensionService>()
+-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+-                  .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
+-
+-            Mocker.GetMock<IRejectedImportService>()
+-                  .Setup(s => s.Process(It.IsAny<TrackedDownload>(), It.IsAny<ImportResult>()))
+-                  .Returns(false);
+-
+-            Subject.Import(_trackedDownload);
+-
+-            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportPending);
+-            _trackedDownload.Status.Should().Be(TrackedDownloadStatus.Warning);
+-        }
+-
+-        [Test]
+-        public void should_not_check_download_client_files_when_files_were_imported()
+-        {
+-            Mocker.GetMock<IDownloadedEpisodesImportService>()
+-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+-                  .Returns(new List<ImportResult>
+-                           {
+-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Episode> { _episode1 } }))
+-                           });
+-
+-            Subject.Import(_trackedDownload);
+-
+-            Mocker.GetMock<IDownloadClient>()
+-                  .Verify(v => v.GetFiles(It.IsAny<DownloadClientItem>()), Times.Never());
+-        }
+-
+-        private void GivenNoFilesToImport()
+-        {
+-            Mocker.GetMock<IDownloadedEpisodesImportService>()
+-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+-                  .Returns(new List<ImportResult>());
+-        }
+-
+-        private void GivenDownloadClientFiles(params string[] files)
+-        {
+-            Mocker.GetMock<IDownloadClient>()
+-                  .Setup(v => v.GetFiles(It.IsAny<DownloadClientItem>()))
+-                  .Returns(files.Select(f => new DownloadClientFile { RelativePath = f }).ToList());
+-        }
+-
+         private void AssertNotImported()
+         {
+             Mocker.GetMock<IEventAggregator>()
+diff --git a/src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs b/src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs
+index c45f79fea6..593962eadc 100644
+--- a/src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs
++++ b/src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs
+@@ -380,43 +380,6 @@ public void single_file_torrent_with_folder_should_only_have_first_subfolder()
+             result.OutputPath.FullPath.Should().Be(Path.Combine(torrent.SavePath, "Folder"));
+         }
+ 
+-        [Test]
+-        public void should_return_files_from_torrent_including_files_that_were_not_downloaded()
+-        {
+-            var torrent = new QBittorrentTorrent
+-            {
+-                Hash = "HASH",
+-                Name = _title,
+-                Size = 1000,
+-                Progress = 1.0,
+-                Eta = 0,
+-                State = "uploading",
+-                Label = "",
+-                SavePath = @"C:\Torrents".AsOsAgnostic()
+-            };
+-
+-            var files = new List<QBittorrentTorrentFile>
+-            {
+-                new QBittorrentTorrentFile
+-                {
+-                    Name = "Droned.S01E01/Droned.S01E01.bat"
+-                }
+-            };
+-
+-            GivenTorrents(new List<QBittorrentTorrent> { torrent });
+-            GivenTorrentFiles(torrent.Hash, files);
+-
+-            var item = new DownloadClientItem
+-            {
+-                DownloadId = torrent.Hash
+-            };
+-
+-            var result = Subject.GetFiles(item).ToList();
+-
+-            result.Should().HaveCount(1);
+-            result.First().RelativePath.Should().Be("Droned.S01E01/Droned.S01E01.bat");
+-        }
+-
+         [Test]
+         public void multi_file_torrent_outputpath_should_have_sanitised_name()
+         {
+diff --git a/src/NzbDrone.Core.Test/MediaFiles/DownloadedEpisodesImportServiceFixture.cs b/src/NzbDrone.Core.Test/MediaFiles/DownloadedEpisodesImportServiceFixture.cs
+index fdf0311c49..82e07a1907 100644
+--- a/src/NzbDrone.Core.Test/MediaFiles/DownloadedEpisodesImportServiceFixture.cs
++++ b/src/NzbDrone.Core.Test/MediaFiles/DownloadedEpisodesImportServiceFixture.cs
+@@ -48,8 +48,6 @@ public void Setup()
+                   .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, null, ImportMode.Auto))
+                   .Returns(new List<ImportResult>());
+ 
+-            Mocker.SetConstant<IRejectedFileExtensionService>(Mocker.Resolve<RejectedFileExtensionService>());
+-
+             var downloadItem = Builder<DownloadClientItem>.CreateNew()
+                 .With(v => v.DownloadId = "sab1")
+                 .With(v => v.Status = DownloadItemStatus.Downloading)
+diff --git a/src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs b/src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs
+deleted file mode 100644
+index 4df7fb9de1..0000000000
+--- a/src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs
++++ /dev/null
+@@ -1,73 +0,0 @@
+-using FluentAssertions;
+-using NUnit.Framework;
+-using NzbDrone.Core.Configuration;
+-using NzbDrone.Core.MediaFiles.EpisodeImport;
+-using NzbDrone.Core.Test.Framework;
+-
+-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
+-{
+-    [TestFixture]
+-    public class RejectedFileExtensionServiceFixture : CoreTest<RejectedFileExtensionService>
+-    {
+-        private void GivenUserRejectedExtensions(string extensions)
+-        {
+-            Mocker.GetMock<IConfigService>()
+-                  .SetupGet(s => s.UserRejectedExtensions)
+-                  .Returns(extensions);
+-        }
+-
+-        [Test]
+-        public void should_not_return_rejection_for_media_files()
+-        {
+-            Subject.GetRejection(new[] { @"C:\Test\Droned.S01E01.mkv", @"C:\Test\Droned.S01E01.srt" }).Should().BeNull();
+-        }
+-
+-        [Test]
+-        public void should_not_return_rejection_for_files_without_an_extension()
+-        {
+-            Subject.GetRejection(new[] { @"C:\Test\Droned.S01E01" }).Should().BeNull();
+-        }
+-
+-        [Test]
+-        public void should_return_rejection_for_dangerous_file()
+-        {
+-            var rejection = Subject.GetRejection(new[] { @"C:\Test\Droned.S01E01.mkv", @"C:\Test\Droned.S01E01.lnk" });
+-
+-            rejection.Should().NotBeNull();
+-            rejection.Reason.Should().Be(ImportRejectionReason.DangerousFile);
+-            rejection.Message.Should().Contain(".lnk");
+-        }
+-
+-        [Test]
+-        public void should_return_rejection_for_executable_file()
+-        {
+-            var rejection = Subject.GetRejection(new[] { "Droned.S01E01/Droned.S01E01.bat" });
+-
+-            rejection.Should().NotBeNull();
+-            rejection.Reason.Should().Be(ImportRejectionReason.ExecutableFile);
+-            rejection.Message.Should().Contain(".bat");
+-        }
+-
+-        [TestCase("iso")]
+-        [TestCase(".iso")]
+-        [TestCase("mp3, iso")]
+-        public void should_return_rejection_for_user_defined_extension(string userRejectedExtensions)
+-        {
+-            GivenUserRejectedExtensions(userRejectedExtensions);
+-
+-            var rejection = Subject.GetRejection(new[] { @"C:\Test\Droned.S01E01.ISO" });
+-
+-            rejection.Should().NotBeNull();
+-            rejection.Reason.Should().Be(ImportRejectionReason.UserRejectedExtension);
+-            rejection.Message.Should().Contain(".ISO");
+-        }
+-
+-        [Test]
+-        public void should_not_return_rejection_when_user_defined_extensions_are_not_configured()
+-        {
+-            GivenUserRejectedExtensions(null);
+-
+-            Subject.GetRejection(new[] { @"C:\Test\Droned.S01E01.iso" }).Should().BeNull();
+-        }
+-    }
+-}
+diff --git a/src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs b/src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs
+index 55795e440f..de83d29354 100644
+--- a/src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs
++++ b/src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs
+@@ -378,16 +378,6 @@ public override void RemoveItem(DownloadClientItem item, bool deleteData)
+             Proxy.RemoveTorrent(item.DownloadId.ToLower(), deleteData, Settings);
+         }
+ 
+-        public override IEnumerable<DownloadClientFile> GetFiles(DownloadClientItem item)
+-        {
+-            return Proxy.GetTorrentFiles(item.DownloadId.ToLower(), Settings)
+-                        .Select(f => new DownloadClientFile
+-                        {
+-                            RelativePath = f.Name
+-                        })
+-                        .ToList();
+-        }
+-
+         public override DownloadClientItem GetImportItem(DownloadClientItem item, DownloadClientItem previousImportAttempt)
+         {
+             // On API version >= 2.6.1 this is already set correctly
+diff --git a/src/NzbDrone.Core/Download/CompletedDownloadService.cs b/src/NzbDrone.Core/Download/CompletedDownloadService.cs
+index c1c806b962..264e38c56f 100644
+--- a/src/NzbDrone.Core/Download/CompletedDownloadService.cs
++++ b/src/NzbDrone.Core/Download/CompletedDownloadService.cs
+@@ -36,8 +36,6 @@ public class CompletedDownloadService : ICompletedDownloadService
+         private readonly IEpisodeService _episodeService;
+         private readonly IMediaFileService _mediaFileService;
+         private readonly IRejectedImportService _rejectedImportService;
+-        private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
+-        private readonly IProvideDownloadClient _downloadClientProvider;
+         private readonly Logger _logger;
+ 
+         public CompletedDownloadService(IEventAggregator eventAggregator,
+@@ -50,8 +48,6 @@ public CompletedDownloadService(IEventAggregator eventAggregator,
+                                         IEpisodeService episodeService,
+                                         IMediaFileService mediaFileService,
+                                         IRejectedImportService rejectedImportService,
+-                                        IRejectedFileExtensionService rejectedFileExtensionService,
+-                                        IProvideDownloadClient downloadClientProvider,
+                                         Logger logger)
+         {
+             _eventAggregator = eventAggregator;
+@@ -64,8 +60,6 @@ public CompletedDownloadService(IEventAggregator eventAggregator,
+             _episodeService = episodeService;
+             _mediaFileService = mediaFileService;
+             _rejectedImportService = rejectedImportService;
+-            _rejectedFileExtensionService = rejectedFileExtensionService;
+-            _downloadClientProvider = downloadClientProvider;
+             _logger = logger;
+         }
+ 
+@@ -165,11 +159,6 @@ public void Import(TrackedDownload trackedDownload)
+ 
+             if (importResults.Empty())
+             {
+-                if (ProcessRejectedDownloadClientFiles(trackedDownload))
+-                {
+-                    return;
+-                }
+-
+                 trackedDownload.Warn("No files found are eligible for import in {0}", outputPath);
+ 
+                 return;
+@@ -294,55 +283,6 @@ public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> imp
+             return false;
+         }
+ 
+-        private bool ProcessRejectedDownloadClientFiles(TrackedDownload trackedDownload)
+-        {
+-            var files = GetDownloadClientFiles(trackedDownload);
+-
+-            if (files.Empty())
+-            {
+-                return false;
+-            }
+-
+-            var rejection = _rejectedFileExtensionService.GetRejection(files.Select(f => f.RelativePath));
+-
+-            if (rejection == null)
+-            {
+-                return false;
+-            }
+-
+-            _logger.Debug("Download '{0}' has no files to import, but the download client reports a rejected file: {1}", trackedDownload.DownloadItem.Title, rejection.Message);
+-
+-            var importResult = new ImportResult(new ImportDecision(null, rejection), rejection.Message);
+-
+-            if (!_rejectedImportService.Process(trackedDownload, importResult))
+-            {
+-                return false;
+-            }
+-
+-            if (trackedDownload.State != TrackedDownloadState.FailedPending)
+-            {
+-                SetStateToImportBlocked(trackedDownload);
+-            }
+-
+-            return true;
+-        }
+-
+-        private List<DownloadClientFile> GetDownloadClientFiles(TrackedDownload trackedDownload)
+-        {
+-            try
+-            {
+-                var downloadClient = _downloadClientProvider.Get(trackedDownload.DownloadClient);
+-
+-                return downloadClient.GetFiles(trackedDownload.DownloadItem).ToList();
+-            }
+-            catch (Exception ex)
+-            {
+-                _logger.Debug(ex, "Unable to get files for download '{0}' from download client", trackedDownload.DownloadItem.Title);
+-
+-                return new List<DownloadClientFile>();
+-            }
+-        }
+-
+         private void SetStateToImportBlocked(TrackedDownload trackedDownload)
+         {
+             trackedDownload.State = TrackedDownloadState.ImportBlocked;
+diff --git a/src/NzbDrone.Core/Download/DownloadClientBase.cs b/src/NzbDrone.Core/Download/DownloadClientBase.cs
+index bb07c39337..ed5c365684 100644
+--- a/src/NzbDrone.Core/Download/DownloadClientBase.cs
++++ b/src/NzbDrone.Core/Download/DownloadClientBase.cs
+@@ -99,11 +99,6 @@ public override string ToString()
+         public abstract Task<string> Download(RemoteEpisode remoteEpisode, IIndexer indexer);
+         public abstract IEnumerable<DownloadClientItem> GetItems();
+ 
+-        public virtual IEnumerable<DownloadClientFile> GetFiles(DownloadClientItem item)
+-        {
+-            return Array.Empty<DownloadClientFile>();
+-        }
+-
+         public virtual DownloadClientItem GetImportItem(DownloadClientItem item, DownloadClientItem previousImportAttempt)
+         {
+             return item;
+diff --git a/src/NzbDrone.Core/Download/DownloadClientFile.cs b/src/NzbDrone.Core/Download/DownloadClientFile.cs
+deleted file mode 100644
+index de9fb751de..0000000000
+--- a/src/NzbDrone.Core/Download/DownloadClientFile.cs
++++ /dev/null
+@@ -1,7 +0,0 @@
+-namespace NzbDrone.Core.Download
+-{
+-    public class DownloadClientFile
+-    {
+-        public string RelativePath { get; set; }
+-    }
+-}
+diff --git a/src/NzbDrone.Core/Download/IDownloadClient.cs b/src/NzbDrone.Core/Download/IDownloadClient.cs
+index 2f70e0cf05..34899c5c8b 100644
+--- a/src/NzbDrone.Core/Download/IDownloadClient.cs
++++ b/src/NzbDrone.Core/Download/IDownloadClient.cs
+@@ -11,7 +11,6 @@ public interface IDownloadClient : IProvider
+         DownloadProtocol Protocol { get; }
+         Task<string> Download(RemoteEpisode remoteEpisode, IIndexer indexer);
+         IEnumerable<DownloadClientItem> GetItems();
+-        IEnumerable<DownloadClientFile> GetFiles(DownloadClientItem item);
+         DownloadClientItem GetImportItem(DownloadClientItem item, DownloadClientItem previousImportAttempt);
+         void RemoveItem(DownloadClientItem item, bool deleteData);
+         DownloadClientInfo GetStatus();
+diff --git a/src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs b/src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs
+index cfcba15ff2..a95d9713f0 100644
+--- a/src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs
++++ b/src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs
+@@ -33,7 +33,6 @@ public class DownloadedEpisodesImportService : IDownloadedEpisodesImportService
+         private readonly IDetectSample _detectSample;
+         private readonly IRuntimeInfo _runtimeInfo;
+         private readonly IConfigService _configService;
+-        private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
+         private readonly Logger _logger;
+ 
+         public DownloadedEpisodesImportService(IDiskProvider diskProvider,
+@@ -45,7 +44,6 @@ public DownloadedEpisodesImportService(IDiskProvider diskProvider,
+                                                IDetectSample detectSample,
+                                                IRuntimeInfo runtimeInfo,
+                                                IConfigService configService,
+-                                               IRejectedFileExtensionService rejectedFileExtensionService,
+                                                Logger logger)
+         {
+             _diskProvider = diskProvider;
+@@ -57,7 +55,6 @@ public DownloadedEpisodesImportService(IDiskProvider diskProvider,
+             _detectSample = detectSample;
+             _runtimeInfo = runtimeInfo;
+             _configService = configService;
+-            _rejectedFileExtensionService = rejectedFileExtensionService;
+             _logger = logger;
+         }
+ 
+@@ -369,11 +366,15 @@ private ImportResult RejectionResult(ImportRejectionReason reason, string messag
+         private ImportResult CheckEmptyResultForIssue(string folder)
+         {
+             var files = _diskProvider.GetFiles(folder, true);
+-            var rejection = _rejectedFileExtensionService.GetRejection(files);
+ 
+-            if (rejection != null)
++            if (files.Any(file => FileExtensions.DangerousExtensions.Contains(Path.GetExtension(file))))
+             {
+-                return RejectionResult(rejection.Reason, rejection.Message);
++                return RejectionResult(ImportRejectionReason.DangerousFile, "Caution: Found potentially dangerous file");
++            }
++
++            if (files.Any(file => FileExtensions.ExecutableExtensions.Contains(Path.GetExtension(file))))
++            {
++                return RejectionResult(ImportRejectionReason.ExecutableFile, "Caution: Found executable file");
+             }
+ 
+             if (files.Any(file => FileExtensions.ArchiveExtensions.Contains(Path.GetExtension(file))))
+diff --git a/src/NzbDrone.Core/MediaFiles/EpisodeImport/RejectedFileExtensionService.cs b/src/NzbDrone.Core/MediaFiles/EpisodeImport/RejectedFileExtensionService.cs
+deleted file mode 100644
+index eaf2a9fbff..0000000000
+--- a/src/NzbDrone.Core/MediaFiles/EpisodeImport/RejectedFileExtensionService.cs
++++ /dev/null
+@@ -1,54 +0,0 @@
+-using System;
+-using System.Collections.Generic;
+-using System.IO;
+-using System.Linq;
+-using NzbDrone.Common.Extensions;
+-using NzbDrone.Core.Configuration;
+-
+-namespace NzbDrone.Core.MediaFiles.EpisodeImport;
+-
+-public interface IRejectedFileExtensionService
+-{
+-    ImportRejection GetRejection(IEnumerable<string> files);
+-}
+-
+-public class RejectedFileExtensionService : IRejectedFileExtensionService
+-{
+-    private readonly IConfigService _configService;
+-
+-    public RejectedFileExtensionService(IConfigService configService)
+-    {
+-        _configService = configService;
+-    }
+-
+-    public ImportRejection GetRejection(IEnumerable<string> files)
+-    {
+-        var extensions = files.Select(Path.GetExtension)
+-                              .Where(e => e.IsNotNullOrWhiteSpace())
+-                              .ToHashSet(StringComparer.OrdinalIgnoreCase);
+-
+-        var dangerousExtensions = extensions.Where(FileExtensions.DangerousExtensions.Contains).ToList();
+-
+-        if (dangerousExtensions.Any())
+-        {
+-            return new ImportRejection(ImportRejectionReason.DangerousFile, $"Caution: Found potentially dangerous file with extension: {string.Join(", ", dangerousExtensions)}");
+-        }
+-
+-        var executableExtensions = extensions.Where(FileExtensions.ExecutableExtensions.Contains).ToList();
+-
+-        if (executableExtensions.Any())
+-        {
+-            return new ImportRejection(ImportRejectionReason.ExecutableFile, $"Caution: Found executable file with extension: {string.Join(", ", executableExtensions)}");
+-        }
+-
+-        var userRejectedExtensions = FileExtensions.ParseUserRejectedExtensions(_configService.UserRejectedExtensions);
+-        var rejectedExtensions = extensions.Where(userRejectedExtensions.Contains).ToList();
+-
+-        if (rejectedExtensions.Any())
+-        {
+-            return new ImportRejection(ImportRejectionReason.UserRejectedExtension, $"Caution: Found file with user defined rejected extension: {string.Join(", ", rejectedExtensions)}");
+-        }
+-
+-        return null;
+-    }
+-}

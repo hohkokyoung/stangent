@@ -1,0 +1,347 @@
+{
+ "warnings": [
+  {
+   "i": 0,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'none' matches testedBy; folder matches area"
+  },
+  {
+   "i": 1,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 2,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 3,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 4,
+   "verdict": "TRUE",
+   "why": "VideoFileInfoReader.cs:43 is a flow step inside GetMediaInfo (base lines 42-181), which ad661cc76c changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 5,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 6,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:43 is a flow step inside FormatAudioCodec (base lines 33-154), which 61a73d04f5 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 7,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:43 is a flow step inside FormatAudioCodec (base lines 33-154), which 61a73d04f5 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 8,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 9,
+   "verdict": "TRUE",
+   "why": "TorrentFreeboxDownload.cs:200 is a flow step inside GetDownloadDirectory (base lines 191-215), which 6f850c5b9c changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 10,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 11,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 12,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 13,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:43 is a flow step inside FormatAudioCodec (base lines 33-154), which 61a73d04f5 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 14,
+   "verdict": "TRUE",
+   "why": "CachedDictionary.cs:114 is a flow step inside ClearExpired (base lines 113-118), which 4ebfc48477 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 15,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 16,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:43 is a flow step inside FormatAudioCodec (base lines 33-154), which 61a73d04f5 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 17,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 18,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 19,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 20,
+   "verdict": "TRUE",
+   "why": "VideoFileInfoReader.cs:43 is a flow step inside GetMediaInfo (base lines 42-181), which ad661cc76c changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 21,
+   "verdict": "TRUE",
+   "why": "OtherExtraService.cs:148 is a flow step inside ImportFiles (base lines 91-163), which 64105f98a0 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 22,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 23,
+   "verdict": "TRUE",
+   "why": "SceneMappingService.cs:166 is a flow step inside UpdateMappings (base lines 133-217), which 526ef5428d changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 24,
+   "verdict": "TRUE",
+   "why": "TorrentFreeboxDownload.cs:200 is a flow step inside GetDownloadDirectory (base lines 191-215), which 6f850c5b9c changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 25,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  },
+  {
+   "i": 26,
+   "verdict": "TRUE",
+   "why": "CachedDictionary.cs:114 is a flow step inside ClearExpired (base lines 113-118), which 4ebfc48477 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 27,
+   "verdict": "TRUE",
+   "why": "OtherExtraService.cs:148 is a flow step inside ImportFiles (base lines 91-163), which 64105f98a0 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 28,
+   "verdict": "TRUE",
+   "why": "MediaInfoFormatter.cs:199 is a flow step inside FormatVideoCodec (base lines 157-277), which 07af80c503 changes; main-path testedBy mark 'runs' matches; folder matches area"
+  },
+  {
+   "i": 29,
+   "verdict": "TRUE",
+   "why": "flow step's point is a method the diff changes (null at); main-path mark 'runs' matches testedBy; folder matches area"
+  }
+ ],
+ "dependents": [
+  {
+   "i": 0,
+   "verdict": "TRUE",
+   "why": "MonitoringOptionsModalContent at MonitoringOptionsModalContent.tsx:30 calls useUpdateSeriesMonitor which the diff changes; dependent itself unchanged; area 'on no flow' matches flow-file grep"
+  },
+  {
+   "i": 1,
+   "verdict": "TRUE",
+   "why": "MediaInfoResourceMapper.ToResource at MediaInfoResource.cs:23 calls FormatVideoCodec which the diff changes; dependent itself unchanged; area 'Wanted' matches flow-file grep"
+  },
+  {
+   "i": 2,
+   "verdict": "TRUE",
+   "why": "QualityParser.ParseQualityName at QualityParser.cs:100 calls GetQualityForExtension which the diff changes; dependent itself unchanged; area 'Activity' matches flow-file grep"
+  },
+  {
+   "i": 3,
+   "verdict": "TRUE",
+   "why": "FileSystemLookupService.LookupContents at FileSystemLookupService.cs:26 calls IsPathValid which the diff changes; dependent itself unchanged; area 'Activity' matches flow-file grep"
+  },
+  {
+   "i": 4,
+   "verdict": "TRUE",
+   "why": "CustomScript.OnDownload at CustomScript.cs:93 calls FormatAudioCodec which the diff changes; dependent itself unchanged; area 'Series \u203a Background' matches flow-file grep"
+  },
+  {
+   "i": 5,
+   "verdict": "TRUE",
+   "why": "SeasonPassController.UpdateAll at SeasonPassController.cs:21 calls SetEpisodeMonitoredStatus which the diff changes; dependent itself unchanged; area 'Series' matches flow-file grep"
+  },
+  {
+   "i": 6,
+   "verdict": "TRUE",
+   "why": "SceneMappingService.Handle at SceneMappingService.cs:327 calls UpdateMappings which the diff changes; dependent itself unchanged; area 'Series \u203a Library Import' matches flow-file grep"
+  },
+  {
+   "i": 7,
+   "verdict": "FALSE",
+   "why": "effect1 (MonitoringOptionsModalContent.tsx:62) is a useEffect that only reads isUpdatingSeriesMonitor/updateSeriesMonitorError and calls onModalClose; it makes no call to useUpdateSeriesMonitor or to anything it returns"
+  },
+  {
+   "i": 8,
+   "verdict": "TRUE",
+   "why": "SeriesIndexSelectFooter at SeriesIndexSelectFooter.tsx:33 calls useUpdateSeriesMonitor which the diff changes; dependent itself unchanged; area 'Series \u203a Index' matches flow-file grep"
+  },
+  {
+   "i": 9,
+   "verdict": "TRUE",
+   "why": "SceneMappingService.Execute at SceneMappingService.cs:335 calls UpdateMappings which the diff changes; dependent itself unchanged; area 'NzbDrone.Core \u203a DataAugmentation' matches flow-file grep"
+  },
+  {
+   "i": 10,
+   "verdict": "TRUE",
+   "why": "FileNameBuilder.AddMediaInfoTokens at FileNameBuilder.cs:665 calls FormatVideoCodec which the diff changes; dependent itself unchanged; area 'Activity' matches flow-file grep"
+  },
+  {
+   "i": 11,
+   "verdict": "TRUE",
+   "why": "TorrentClientBase.DownloadFromWebUrl at TorrentClientBase.cs:139 calls AddFromTorrentFile which the diff changes; dependent itself unchanged; area 'Series' matches flow-file grep"
+  },
+  {
+   "i": 12,
+   "verdict": "TRUE",
+   "why": "EventAggregator.PublishEvent at EventAggregator.cs:53 calls Handle which the diff changes; dependent itself unchanged; area 'shared' matches flow-file grep"
+  },
+  {
+   "i": 13,
+   "verdict": "TRUE",
+   "why": "SceneMappingService.Handle at SceneMappingService.cs:311 calls UpdateMappings which the diff changes; dependent itself unchanged; area 'Series \u203a Background' matches flow-file grep"
+  },
+  {
+   "i": 14,
+   "verdict": "TRUE",
+   "why": "FolderValidator.IsValid at FolderValidator.cs:11 calls IsPathValid which the diff changes; dependent itself unchanged; area 'on no flow' matches flow-file grep"
+  },
+  {
+   "i": 15,
+   "verdict": "TRUE",
+   "why": "SceneMappingService.Handle at SceneMappingService.cs:319 calls UpdateMappings which the diff changes; dependent itself unchanged; area 'Series \u203a Add New' matches flow-file grep"
+  },
+  {
+   "i": 16,
+   "verdict": "TRUE",
+   "why": "HappyEyeballs.Connect at HappyEyeballs.cs:35 calls ParallelTask which the diff changes; dependent itself unchanged; area 'on no flow' matches flow-file grep"
+  },
+  {
+   "i": 17,
+   "verdict": "TRUE",
+   "why": "MediaCoverProxy.RegisterUrl at MediaCoverProxy.cs:33 calls ClearExpired which the diff changes; dependent itself unchanged; area 'Series \u203a Index' matches flow-file grep (note: ICached<string> from GetCache is a Cached<T> at runtime, not CachedDictionary; the yellow caveat 'may reach another implementation' covers this)"
+  },
+  {
+   "i": 18,
+   "verdict": "TRUE",
+   "why": "MediaInfoAudioStreamResourceMapper.ToResource at MediaInfoStreamResource.cs:31 calls FormatAudioCodec which the diff changes; dependent itself unchanged; area 'Wanted' matches flow-file grep"
+  },
+  {
+   "i": 19,
+   "verdict": "TRUE",
+   "why": "AggregationService.Augment at AggregationService.cs:41 calls GetMediaInfo which the diff changes; dependent itself unchanged; area 'Activity' matches flow-file grep"
+  },
+  {
+   "i": 20,
+   "verdict": "TRUE",
+   "why": "DownloadedEpisodesImportService.ProcessFolder at DownloadedEpisodesImportService.cs:180 calls CheckEmptyResultForIssue which the diff changes; dependent itself unchanged; area 'NzbDrone.Core \u203a MediaFiles' matches flow-file grep"
+  },
+  {
+   "i": 21,
+   "verdict": "TRUE",
+   "why": "ExistingSubtitleImporter.ProcessFiles at ExistingSubtitleImporter.cs:32 calls ParsePath which the diff changes; dependent itself unchanged; area 'Series \u203a Background' matches flow-file grep"
+  },
+  {
+   "i": 22,
+   "verdict": "TRUE",
+   "why": "OtherExtraService.ImportFiles at OtherExtraService.cs:90 calls ParsePath which the diff changes; dependent itself unchanged; area 'Series \u203a Background' matches flow-file grep"
+  },
+  {
+   "i": 23,
+   "verdict": "TRUE",
+   "why": "NzbDroneMigrationBase.Up at NzbDroneMigrationBase.cs:34 calls MainDbUpgrade which the diff changes; dependent itself unchanged; area 'on no flow' matches flow-file grep"
+  },
+  {
+   "i": 24,
+   "verdict": "TRUE",
+   "why": "EnsureStringExtensions.IsValidPath at EnsureStringExtensions.cs:114 calls IsPathValid which the diff changes; dependent itself unchanged; area 'Settings \u203a Media Management' matches flow-file grep"
+  },
+  {
+   "i": 25,
+   "verdict": "TRUE",
+   "why": "RootFolderCheck.Check at RootFolderCheck.cs:31 calls IsPathValid which the diff changes; dependent itself unchanged; area 'NzbDrone.Core \u203a HealthCheck' matches flow-file grep"
+  },
+  {
+   "i": 26,
+   "verdict": "TRUE",
+   "why": "MediaInfoResourceMapper.ToResource at MediaInfoResource.cs:30 calls FormatVideoCodec which the diff changes; dependent itself unchanged; area 'Series \u203a Library Import' matches flow-file grep"
+  },
+  {
+   "i": 27,
+   "verdict": "TRUE",
+   "why": "AuthenticationService.RequestPasswordReset at AuthenticationService.cs:112 calls ClearExpired which the diff changes; dependent itself unchanged; area 'on no flow' matches flow-file grep (same note: yellow caveat covers Cached<T> vs CachedDictionary)"
+  },
+  {
+   "i": 28,
+   "verdict": "TRUE",
+   "why": "FileNameValidationService.ValidateAnimeFilename at FileNameValidationService.cs:71 calls ParsePath which the diff changes; dependent itself unchanged; area 'Settings \u203a Media Management' matches flow-file grep"
+  },
+  {
+   "i": 29,
+   "verdict": "TRUE",
+   "why": "MonitoringOptionsModalContent.handleSavePress at MonitoringOptionsModalContent.tsx:47 calls useUpdateSeriesMonitor which the diff changes; dependent itself unchanged; area 'Series' matches flow-file grep"
+  }
+ ],
+ "rulings": [
+  {
+   "i": 0,
+   "verdict": "TRUE",
+   "why": "screen-opens-series flow (point page:tsconfig.json|/series) has steps in useSeries.ts:945 inside useUpdateSeriesMonitor, changed at old lines 951-961"
+  },
+  {
+   "i": 1,
+   "verdict": "TRUE",
+   "why": "flow click-monitoringoptionsmodalcontent-handlesavepress has steps in EpisodeMonitoredService.SetEpisodeMonitoredStatus (:32,:39,:49), EpisodeRepository.SetMonitored etc, all changed"
+  },
+  {
+   "i": 2,
+   "verdict": "TRUE",
+   "why": "HostConfigController ctor (HostConfigController.cs:31-134) is changed at old lines 130-131 (BackupFolder rules)"
+  },
+  {
+   "i": 3,
+   "verdict": "TRUE",
+   "why": "HostConfigController ctor (HostConfigController.cs:31-134) is changed at old lines 130-131 (BackupFolder rules)"
+  },
+  {
+   "i": 4,
+   "verdict": "TRUE",
+   "why": "HostConfigController ctor (HostConfigController.cs:31-134) is changed at old lines 130-131 (BackupFolder rules)"
+  }
+ ],
+ "counts": {
+  "warnings": [
+   30,
+   30
+  ],
+  "dependents": [
+   29,
+   30
+  ],
+  "rulings": [
+   5,
+   5
+  ]
+ }
+}

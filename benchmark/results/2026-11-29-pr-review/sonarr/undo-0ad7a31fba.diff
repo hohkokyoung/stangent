@@ -1,0 +1,52 @@
+diff --git a/src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs b/src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs
+index fdeaa3f6af..8091cd8d55 100644
+--- a/src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs
++++ b/src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs
+@@ -10,7 +10,6 @@
+ using NzbDrone.Core.Download;
+ using NzbDrone.Core.Download.Clients.Nzbget;
+ using NzbDrone.Core.Exceptions;
+-using NzbDrone.Core.Localization;
+ using NzbDrone.Core.RemotePathMappings;
+ using NzbDrone.Test.Common;
+ 
+@@ -341,26 +340,6 @@ public void should_report_scriptstatus_failure_as_failed()
+             items.First().Status.Should().Be(DownloadItemStatus.Failed);
+         }
+ 
+-        [Test]
+-        public void should_pass_script_status_to_history_message()
+-        {
+-            Dictionary<string, object> tokens = null;
+-
+-            Mocker.GetMock<ILocalizationService>()
+-                  .Setup(s => s.GetLocalizedString("NzbgetHistoryItemMessage", It.IsAny<Dictionary<string, object>>()))
+-                  .Callback<string, Dictionary<string, object>>((_, t) => tokens = t)
+-                  .Returns("message");
+-
+-            _completed.ScriptStatus = "WARNING";
+-
+-            GivenQueue(null);
+-            GivenHistory(_completed);
+-
+-            Subject.GetItems();
+-
+-            tokens.Should().Contain("scriptStatus", "WARNING");
+-        }
+-
+         [Test]
+         public async Task Download_should_return_unique_id()
+         {
+diff --git a/src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs b/src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs
+index e924503439..196f89a0bc 100644
+--- a/src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs
++++ b/src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs
+@@ -130,7 +130,7 @@ private IEnumerable<DownloadClientItem> GetHistory()
+                     new Dictionary<string, object>
+                     {
+                         { "parStatus", item.ParStatus }, { "unpackStatus", item.UnpackStatus },
+-                        { "moveStatus", item.MoveStatus }, { "scriptStatus", item.ScriptStatus },
++                        { "moveStatus", item.MoveStatus }, { "scriptStaus", item.ScriptStatus },
+                         { "deleteStatus", item.DeleteStatus }, { "markStatus", item.MarkStatus }
+                     });
+                 historyItem.Status = DownloadItemStatus.Completed;

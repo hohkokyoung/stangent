@@ -14,7 +14,11 @@ namespace Stangent.Tickets.Fix;
 /// </summary>
 public static class StyleCheck
 {
-    public sealed record Outcome(string Result, string Summary, string Output);
+    /// <summary><see cref="Added"/>: each problem the change adds, for the PR review's line comments (D542 (1)).</summary>
+    public sealed record Outcome(string Result, string Summary, string Output, IReadOnlyList<Added>? Added = null);
+
+    /// <summary>A problem a linter finds on the changed file that the base didn't have, at its line on the new side.</summary>
+    public sealed record Added(string File, int Line, string Tool, string Rule, string Message);
 
     sealed record Finding(string Tool, string Rule, string Message, int Line)
     {
@@ -40,8 +44,10 @@ public static class StyleCheck
     /// <param name="gitPrefix">The repo's path inside its git root ("" at the root).</param>
     /// <param name="files">Changed files, relative to the repo.</param>
     /// <param name="work">A scratch folder for inputs and reports.</param>
+    /// <param name="format">D481: put the change's own whitespace right with the repo's formatter (the fix loop); the PR review
+    /// passes false, since it only reads.</param>
     public static async Task<Outcome> RunAsync(string checkout, string worktree, string gitPrefix, string baseCommit,
-        IReadOnlyList<string> files, string work, ICommandRunner runner, CancellationToken ct)
+        IReadOnlyList<string> files, string work, ICommandRunner runner, CancellationToken ct, bool format = true)
     {
         if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
         Directory.CreateDirectory(work);
@@ -89,7 +95,7 @@ public static class StyleCheck
                 if (b.Error is not null) { notRun.Add($"dotnet format whitespace for {file} at the base: {b.Error}"); continue; }
                 // D481: the fix's own whitespace, in a file the base had clean, is put right by the repo's formatter, not a
                 // fixer round: with nothing to fix at the base, the formatter can change only the fix's lines.
-                if (a.Findings.Count > 0 && b.Findings.Count == 0
+                if (format && a.Findings.Count > 0 && b.Findings.Count == 0
                     && await DotnetWhitespaceFix(worktree, file, after, Path.Combine(work, $"{++n}"), runner, ct) is { } fixedText)
                 {
                     var again = await DotnetWhitespace(worktree, file, fixedText, Path.Combine(work, $"{++n}"), runner, ct);
@@ -112,9 +118,10 @@ public static class StyleCheck
                 ? new("skipped", "no linter the repo configures covers the changed files", output.ToString())
                 : new("not-checked", $"the repo's linters couldn't run: {notRun[0]}", output.ToString());
         var tail = notRun.Count > 0 ? $"; {notRun.Count} not run" : "";
+        var list = added.Select(x => new Added(x.File, x.F.Line, x.F.Tool, x.F.Rule, x.F.Message)).ToList();
         return added.Count == 0
-            ? new("passed", $"{ran} linter run(s) on the changed files, no problem the fix added{tail}", output.ToString())
-            : new("failed", $"{added.Count} problem(s) the fix added: {added[0].File}:{added[0].F.Line} {added[0].F.Tool} {added[0].F.Rule}: {Short(added[0].F.Message)}{tail}", output.ToString());
+            ? new("passed", $"{ran} linter run(s) on the changed files, no problem the fix added{tail}", output.ToString(), list)
+            : new("failed", $"{added.Count} problem(s) the fix added: {added[0].File}:{added[0].F.Line} {added[0].F.Tool} {added[0].F.Rule}: {Short(added[0].F.Message)}{tail}", output.ToString(), list);
     }
 
     static void Compare(string file, string tool, List<Finding> after, List<Finding> before, List<string> lines, List<(string, Finding)> added)

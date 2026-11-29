@@ -494,6 +494,9 @@ public static partial class FixLoop
         return Step(repo, paths, state, reason);
     }
 
+    /// <summary>D543 (2): the commit trailer naming the ticket the fix agent's commit is for.</summary>
+    public const string Trailer = "Stangent-Fix";
+
     static void CommitEdits(FixPaths paths, JsonObject state, string subject, string detail)
     {
         var prefix = (string?)state["prefix"] ?? "";
@@ -505,7 +508,8 @@ public static partial class FixLoop
             .Select(p => $":(exclude){prefix}{p}"));
         Git.Must(paths.Worktree, [.. specs]);
         if (Git.Run(paths.Worktree, "diff", "--cached", "--quiet").Ok) return;
-        var sha = Git.Commit(paths.Worktree, $"{subject}\n\n{detail}\n\nEdited by stangent-fixer and checked by stangent fix check (D343). Not pushed (D347).");
+        // D543 (2): the trailer tells Phase 6's PR review, wherever it runs, that the fix agent made this commit.
+        var sha = Git.Commit(paths.Worktree, $"{subject}\n\n{detail}\n\nEdited by stangent-fixer and checked by stangent fix check (D343). Not pushed (D347).\n\n{Trailer}: {paths.Key}");
         state["commits"]!.AsArray().Add(sha);
     }
 

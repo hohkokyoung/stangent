@@ -1,0 +1,422 @@
+diff --git a/src/NzbDrone.Common.Test/PathExtensionFixture.cs b/src/NzbDrone.Common.Test/PathExtensionFixture.cs
+index 44880f99b9..870c308661 100644
+--- a/src/NzbDrone.Common.Test/PathExtensionFixture.cs
++++ b/src/NzbDrone.Common.Test/PathExtensionFixture.cs
+@@ -380,9 +380,6 @@ public void IsPathValid_should_be_true(string path)
+         [TestCase(@"C:\ Test\TV\")]
+         [TestCase(@" C:\Test\TV\")]
+         [TestCase(@" C:\Test\TV")]
+-        [TestCase(@"C:\Test.\TV")]
+-        [TestCase(@"C:\Test\TV.")]
+-        [TestCase(@"C:\Test\TV...")]
+ 
+         public void IsPathValid_should_be_false_on_windows(string path)
+         {
+@@ -390,44 +387,6 @@ public void IsPathValid_should_be_false_on_windows(string path)
+             path.IsPathValid(PathValidationType.CurrentOs).Should().BeFalse();
+         }
+ 
+-        [TestCase(@"C:\Test\..\TV")]
+-        [TestCase(@"C:\Test\.\TV")]
+-        [TestCase(@"C:\Test\TV\..")]
+-        [TestCase(@"C:\Test\TV\.")]
+-        [TestCase(@"C:\..\Test\TV")]
+-        [TestCase(@"C:\Test\..\..\..\TV")]
+-        public void IsPathValid_should_be_false_for_path_traversal(string path)
+-        {
+-            path.AsOsAgnostic().IsPathValid(PathValidationType.CurrentOs).Should().BeFalse();
+-        }
+-
+-        [TestCase(@"C:\Test\..\TV")]
+-        [TestCase(@"C:\Test\.\TV")]
+-        [TestCase(@"C:\Test\TV\..")]
+-        public void ContainsPathTraversal_should_be_true(string path)
+-        {
+-            path.AsOsAgnostic().ContainsPathTraversal().Should().BeTrue();
+-        }
+-
+-        [TestCase(@"C:\Test\TV")]
+-        [TestCase(@"C:\Test\.hidden\TV")]
+-        [TestCase(@"C:\Test\..hidden\TV")]
+-        [TestCase(@"C:\Test\Series Title (2010)\Season 1")]
+-        public void ContainsPathTraversal_should_be_false(string path)
+-        {
+-            path.AsOsAgnostic().ContainsPathTraversal().Should().BeFalse();
+-        }
+-
+-        [TestCase(@"/Test/TV\ Shows")]
+-        [TestCase(@"/Test/TV\ Shows/Series Title\ (2010)")]
+-        [TestCase(@"/Test/TV.")]
+-        [TestCase(@"/Test/TV /Season 1")]
+-        public void ContainsPathTraversal_should_be_false_on_unix(string path)
+-        {
+-            PosixOnly();
+-            path.ContainsPathTraversal().Should().BeFalse();
+-        }
+-
+         [TestCase(@"")]
+         [TestCase(@"relative/path")]
+         public void IsPathValid_should_be_false_on_unix(string path)
+diff --git a/src/NzbDrone.Common/Extensions/PathExtensions.cs b/src/NzbDrone.Common/Extensions/PathExtensions.cs
+index c9745e20fd..bbad26f60e 100644
+--- a/src/NzbDrone.Common/Extensions/PathExtensions.cs
++++ b/src/NzbDrone.Common/Extensions/PathExtensions.cs
+@@ -140,10 +140,6 @@ public static bool IsParentPath(this string parentPath, string childPath)
+ 
+         private static readonly Regex WindowsPathWithDriveRegex = new Regex(@"^[a-zA-Z]:\\", RegexOptions.Compiled);
+ 
+-        private static readonly Regex WindowsPathTraversalRegex = new Regex(@"\.(?=[\\/]|$)", RegexOptions.Compiled);
+-
+-        private static readonly Regex PathTraversalRegex = new Regex(@"(?:^|/)\.{1,2}(?=/|$)", RegexOptions.Compiled);
+-
+         public static bool IsPathValid(this string path, PathValidationType validationType)
+         {
+             if (string.IsNullOrWhiteSpace(path) || path.ContainsInvalidPathChars())
+@@ -151,11 +147,6 @@ public static bool IsPathValid(this string path, PathValidationType validationTy
+                 return false;
+             }
+ 
+-            if (path.ContainsPathTraversal())
+-            {
+-                return false;
+-            }
+-
+             // Only check for leading or trailing spaces for path when running on Windows.
+             if (OsInfo.IsWindows)
+             {
+@@ -190,21 +181,6 @@ public static bool IsPathValid(this string path, PathValidationType validationTy
+             return IsPathValidForWindows(path);
+         }
+ 
+-        public static bool ContainsPathTraversal(this string path)
+-        {
+-            if (path.IsNullOrWhiteSpace())
+-            {
+-                return false;
+-            }
+-
+-            if (OsInfo.IsWindows)
+-            {
+-                return WindowsPathTraversalRegex.IsMatch(path);
+-            }
+-
+-            return PathTraversalRegex.IsMatch(path);
+-        }
+-
+         public static bool ContainsInvalidPathChars(this string text)
+         {
+             if (text.IsNullOrWhiteSpace())
+@@ -354,13 +330,6 @@ public static string GetConfigPath(this IAppFolderInfo appFolderInfo)
+             return Path.Combine(GetAppDataPath(appFolderInfo), APP_CONFIG_FILE);
+         }
+ 
+-        public static string GetUiFolder(this IAppFolderInfo appFolderInfo)
+-        {
+-            return BuildInfo.IsDebug
+-                ? Path.GetFullPath(Path.Combine(appFolderInfo.StartUpFolder, "..", "UI"))
+-                : Path.Combine(appFolderInfo.StartUpFolder, "UI");
+-        }
+-
+         public static string GetMediaCoverPath(this IAppFolderInfo appFolderInfo)
+         {
+             return Path.Combine(GetAppDataPath(appFolderInfo), "MediaCover");
+diff --git a/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs b/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+index 56dd3136ac..f57ef279e4 100644
+--- a/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
++++ b/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+@@ -52,6 +52,7 @@ public interface IConfigFileProvider : IHandleAsync<ApplicationStartedEvent>,
+         string SslCertPassword { get; }
+         string UrlBase { get; }
+         string TrustedNetworks { get; }
++        string UiFolder { get; }
+         string InstanceName { get; }
+         bool UpdateAutomatically { get; }
+         UpdateMechanism UpdateMechanism { get; }
+@@ -311,6 +312,8 @@ public string UrlBase
+ 
+         public string TrustedNetworks => _serverOptions.TrustedNetworks ?? GetValue("TrustedNetworks", string.Empty);
+ 
++        public string UiFolder => BuildInfo.IsDebug ? Path.Combine("..", "UI") : "UI";
++
+         public string InstanceName
+         {
+             get
+diff --git a/src/NzbDrone.Core/Configuration/DeploymentInfoProvider.cs b/src/NzbDrone.Core/Configuration/DeploymentInfoProvider.cs
+index c13063694c..382386e177 100644
+--- a/src/NzbDrone.Core/Configuration/DeploymentInfoProvider.cs
++++ b/src/NzbDrone.Core/Configuration/DeploymentInfoProvider.cs
+@@ -30,7 +30,7 @@ public class DeploymentInfoProvider : IDeploymentInfoProvider
+         public DeploymentInfoProvider(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider)
+         {
+             var bin = appFolderInfo.StartUpFolder;
+-            var packageInfoPath = Path.GetFullPath(Path.Combine(bin, "..", "package_info"));
++            var packageInfoPath = Path.Combine(bin, "..", "package_info");
+             var releaseInfoPath = Path.Combine(bin, "release_info");
+ 
+             PackageUpdateMechanism = UpdateMechanism.BuiltIn;
+diff --git a/src/NzbDrone.Core/Validation/Paths/PathValidator.cs b/src/NzbDrone.Core/Validation/Paths/PathValidator.cs
+index 7260436a1a..13da8a937c 100644
+--- a/src/NzbDrone.Core/Validation/Paths/PathValidator.cs
++++ b/src/NzbDrone.Core/Validation/Paths/PathValidator.cs
+@@ -1,7 +1,6 @@
+ using FluentValidation;
+ using FluentValidation.Validators;
+ using NzbDrone.Common.Disk;
+-using NzbDrone.Common.EnvironmentInfo;
+ using NzbDrone.Common.Extensions;
+ 
+ namespace NzbDrone.Core.Validation.Paths
+@@ -12,30 +11,6 @@ public static IRuleBuilderOptions<T, string> IsValidPath<T>(this IRuleBuilder<T,
+         {
+             return ruleBuilder.SetValidator(new PathValidator());
+         }
+-
+-        public static IRuleBuilderOptions<T, string> ContainsNoPathTraversal<T>(this IRuleBuilder<T, string> ruleBuilder)
+-        {
+-            return ruleBuilder.SetValidator(new PathTraversalValidator());
+-        }
+-    }
+-
+-    public class PathTraversalValidator : PropertyValidator
+-    {
+-        protected override string GetDefaultMessageTemplate() => OsInfo.IsWindows
+-            ? "Path '{path}' cannot contain a folder named '.' or '..', or a folder name ending with '.'"
+-            : "Path '{path}' cannot contain a folder named '.' or '..'";
+-
+-        protected override bool IsValid(PropertyValidatorContext context)
+-        {
+-            if (context.PropertyValue == null)
+-            {
+-                return true;
+-            }
+-
+-            context.MessageFormatter.AppendArgument("path", context.PropertyValue.ToString());
+-
+-            return !context.PropertyValue.ToString().ContainsPathTraversal();
+-        }
+     }
+ 
+     public class PathValidator : PropertyValidator
+diff --git a/src/Sonarr.Api.V3/Config/HostConfigController.cs b/src/Sonarr.Api.V3/Config/HostConfigController.cs
+index 819962e81a..b970a9e078 100644
+--- a/src/Sonarr.Api.V3/Config/HostConfigController.cs
++++ b/src/Sonarr.Api.V3/Config/HostConfigController.cs
+@@ -127,7 +127,6 @@ public HostConfigController(IConfigFileProvider configFileProvider,
+             SharedValidator.RuleFor(c => c.Branch).NotEmpty().WithMessage("Branch name is required, 'main' is the default");
+             SharedValidator.RuleFor(c => c.UpdateScriptPath).IsValidPath().When(c => c.UpdateMechanism == UpdateMechanism.Script);
+ 
+-            SharedValidator.RuleFor(c => c.BackupFolder).ContainsNoPathTraversal();
+             SharedValidator.RuleFor(c => c.BackupFolder).IsValidPath().When(c => Path.IsPathRooted(c.BackupFolder));
+             SharedValidator.RuleFor(c => c.BackupInterval).InclusiveBetween(1, 7);
+             SharedValidator.RuleFor(c => c.BackupRetention).InclusiveBetween(1, 90);
+diff --git a/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs b/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs
+index 1f628393b8..388d560a7b 100644
+--- a/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs
++++ b/src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs
+@@ -122,7 +122,6 @@ public GeneralSettingsController(IConfigFileProvider configFileProvider,
+         SharedValidator.RuleFor(c => c.Branch).NotEmpty().WithMessage("Branch name is required, 'main' is the default");
+         SharedValidator.RuleFor(c => c.UpdateScriptPath).IsValidPath().When(c => c.UpdateMechanism == UpdateMechanism.Script);
+ 
+-        SharedValidator.RuleFor(c => c.BackupFolder).ContainsNoPathTraversal();
+         SharedValidator.RuleFor(c => c.BackupFolder).IsValidPath().When(c => Path.IsPathRooted(c.BackupFolder));
+         SharedValidator.RuleFor(c => c.BackupInterval).InclusiveBetween(1, 7);
+         SharedValidator.RuleFor(c => c.BackupRetention).InclusiveBetween(1, 90);
+diff --git a/src/Sonarr.Http/Frontend/Mappers/BrowserConfig.cs b/src/Sonarr.Http/Frontend/Mappers/BrowserConfig.cs
+index 06dc237e31..8b9548dc69 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/BrowserConfig.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/BrowserConfig.cs
+@@ -2,7 +2,6 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+ 
+ namespace Sonarr.Http.Frontend.Mappers
+@@ -10,14 +9,16 @@ namespace Sonarr.Http.Frontend.Mappers
+     public class BrowserConfig : UrlBaseReplacementResourceMapperBase
+     {
+         private readonly IAppFolderInfo _appFolderInfo;
++        private readonly IConfigFileProvider _configFileProvider;
+ 
+         public BrowserConfig(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, IConfigFileProvider configFileProvider, Logger logger)
+             : base(diskProvider, configFileProvider, logger)
+         {
+             _appFolderInfo = appFolderInfo;
++            _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+         protected override string FilePath => Path.Combine(FolderPath, "Content", "browserconfig.xml");
+ 
+         protected override string MapPath(string resourceUrl)
+diff --git a/src/Sonarr.Http/Frontend/Mappers/FaviconMapper.cs b/src/Sonarr.Http/Frontend/Mappers/FaviconMapper.cs
+index 5e7e3a96ec..bb689506d5 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/FaviconMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/FaviconMapper.cs
+@@ -2,21 +2,23 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
++using NzbDrone.Core.Configuration;
+ 
+ namespace Sonarr.Http.Frontend.Mappers
+ {
+     public class FaviconMapper : StaticResourceMapperBase
+     {
+         private readonly IAppFolderInfo _appFolderInfo;
++        private readonly IConfigFileProvider _configFileProvider;
+ 
+-        public FaviconMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, Logger logger)
++        public FaviconMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, IConfigFileProvider configFileProvider, Logger logger)
+             : base(diskProvider, logger)
+         {
+             _appFolderInfo = appFolderInfo;
++            _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+ 
+         protected override string MapPath(string resourceUrl)
+         {
+diff --git a/src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs b/src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs
+index fb5ff31fa5..64362b0f31 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs
+@@ -33,7 +33,7 @@ public IndexHtmlMapper(IAppFolderInfo appFolderInfo,
+             _logger = logger;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+         protected override string HtmlPath => Path.Combine(FolderPath, "index.html");
+ 
+         protected override string MapPath(string resourceUrl)
+diff --git a/src/Sonarr.Http/Frontend/Mappers/LoginHtmlMapper.cs b/src/Sonarr.Http/Frontend/Mappers/LoginHtmlMapper.cs
+index be52092300..1705faa8a0 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/LoginHtmlMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/LoginHtmlMapper.cs
+@@ -4,7 +4,6 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Authentication;
+ using NzbDrone.Core.Configuration;
+ 
+@@ -26,7 +25,7 @@ public LoginHtmlMapper(IAppFolderInfo appFolderInfo,
+             _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+         protected override string HtmlPath => Path.Combine(FolderPath, "login.html");
+ 
+         protected override string MapPath(string resourceUrl)
+diff --git a/src/Sonarr.Http/Frontend/Mappers/LogoutHtmlMapper.cs b/src/Sonarr.Http/Frontend/Mappers/LogoutHtmlMapper.cs
+index 7e4bcbe2a2..de73f1a9e5 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/LogoutHtmlMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/LogoutHtmlMapper.cs
+@@ -4,7 +4,6 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+ 
+ namespace Sonarr.Http.Frontend.Mappers
+@@ -25,7 +24,7 @@ public LogoutHtmlMapper(IAppFolderInfo appFolderInfo,
+             _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+         protected override string HtmlPath => Path.Combine(FolderPath, "logout.html");
+ 
+         protected override string MapPath(string resourceUrl)
+diff --git a/src/Sonarr.Http/Frontend/Mappers/ManifestMapper.cs b/src/Sonarr.Http/Frontend/Mappers/ManifestMapper.cs
+index de4e02ac3b..a533268be4 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/ManifestMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/ManifestMapper.cs
+@@ -2,7 +2,6 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
+ using NzbDrone.Core.Configuration;
+ 
+ namespace Sonarr.Http.Frontend.Mappers
+@@ -21,7 +20,7 @@ public ManifestMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider,
+             _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+         protected override string FilePath => Path.Combine(FolderPath, "Content", "manifest.json");
+ 
+         protected override string MapPath(string resourceUrl)
+diff --git a/src/Sonarr.Http/Frontend/Mappers/RobotsTxtMapper.cs b/src/Sonarr.Http/Frontend/Mappers/RobotsTxtMapper.cs
+index 87c966c5db..9dd9470b85 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/RobotsTxtMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/RobotsTxtMapper.cs
+@@ -2,21 +2,23 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
++using NzbDrone.Core.Configuration;
+ 
+ namespace Sonarr.Http.Frontend.Mappers
+ {
+     public class RobotsTxtMapper : StaticResourceMapperBase
+     {
+         private readonly IAppFolderInfo _appFolderInfo;
++        private readonly IConfigFileProvider _configFileProvider;
+ 
+-        public RobotsTxtMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, Logger logger)
++        public RobotsTxtMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, IConfigFileProvider configFileProvider, Logger logger)
+             : base(diskProvider, logger)
+         {
+             _appFolderInfo = appFolderInfo;
++            _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+ 
+         protected override string MapPath(string resourceUrl)
+         {
+diff --git a/src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs b/src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs
+index 2c3f3468d8..89b61c9e87 100644
+--- a/src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs
++++ b/src/Sonarr.Http/Frontend/Mappers/StaticResourceMapper.cs
+@@ -2,21 +2,23 @@
+ using NLog;
+ using NzbDrone.Common.Disk;
+ using NzbDrone.Common.EnvironmentInfo;
+-using NzbDrone.Common.Extensions;
++using NzbDrone.Core.Configuration;
+ 
+ namespace Sonarr.Http.Frontend.Mappers
+ {
+     public class StaticResourceMapper : StaticResourceMapperBase
+     {
+         private readonly IAppFolderInfo _appFolderInfo;
++        private readonly IConfigFileProvider _configFileProvider;
+ 
+-        public StaticResourceMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, Logger logger)
++        public StaticResourceMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, IConfigFileProvider configFileProvider, Logger logger)
+             : base(diskProvider, logger)
+         {
+             _appFolderInfo = appFolderInfo;
++            _configFileProvider = configFileProvider;
+         }
+ 
+-        protected override string FolderPath => _appFolderInfo.GetUiFolder();
++        protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
+ 
+         protected override string MapPath(string resourceUrl)
+         {

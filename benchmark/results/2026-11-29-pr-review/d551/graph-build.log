@@ -1,0 +1,48 @@
+warning: stangent.yaml still has components, detectors, fsd.findings, which no longer do anything: every feature is on (D381). Take them out.
+stangent: dotnet restore src/Sonarr.sln
+stangent: dotnet restore src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: dotnet restore src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: dotnet restore src/NzbDrone.Common/Sonarr.Common.csproj
+stangent: dotnet restore src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: dotnet restore src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: dotnet restore src/NzbDrone.Core/Sonarr.Core.csproj
+stangent: dotnet restore src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: dotnet restore src/NzbDrone.Host/Sonarr.Host.csproj
+stangent: dotnet restore src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: dotnet restore src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: dotnet restore src/NzbDrone.Mono/Sonarr.Mono.csproj
+stangent: dotnet restore src/NzbDrone.SignalR/Sonarr.SignalR.csproj
+stangent: dotnet restore src/NzbDrone.Test.Common/Sonarr.Test.Common.csproj
+stangent: dotnet restore src/NzbDrone.Test.Dummy/Sonarr.Test.Dummy.csproj
+stangent: dotnet restore src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: dotnet restore src/NzbDrone.Update/Sonarr.Update.csproj
+stangent: dotnet restore src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: dotnet restore src/NzbDrone.Windows/Sonarr.Windows.csproj
+stangent: dotnet restore src/NzbDrone/Sonarr.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: dotnet restore src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: dotnet restore src/Sonarr.Api.V3/Sonarr.Api.V3.csproj
+stangent: dotnet restore src/Sonarr.Api.V5/Sonarr.Api.V5.csproj
+stangent: dotnet restore src/Sonarr.Http.Test/Sonarr.Http.Test.csproj
+stangent: dotnet restore src/Sonarr.Http/Sonarr.Http.csproj
+stangent: dotnet restore src/Sonarr.RuntimePatches/Sonarr.RuntimePatches.csproj
+stangent: loading src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj
+stangent: loading src/NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj
+stangent: loading src/NzbDrone.Common.Test/Sonarr.Common.Test.csproj
+stangent: loading src/NzbDrone.Console/Sonarr.Console.csproj
+stangent: loading src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+stangent: loading src/NzbDrone.Host.Test/Sonarr.Host.Test.csproj
+stangent: loading src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj
+stangent: loading src/NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj
+stangent: loading src/NzbDrone.Mono.Test/Sonarr.Mono.Test.csproj
+stangent: loading src/NzbDrone.Update.Test/Sonarr.Update.Test.csproj
+stangent: loading src/NzbDrone.Windows.Test/Sonarr.Windows.Test.csproj
+stangent: loading src/NzbDrone/Sonarr.csproj
+stangent: loading src/ServiceHelpers/ServiceInstall/ServiceInstall.csproj
+stangent: loading src/ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj
+stangent: loading src/Sonarr.Http.Test/Sonarr.Http.Test.csproj
+stangent: npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive in tsconfig.json
+stangent: extracting tsconfig.json
+{"ok":true,"result":{"blindSpots":326,"commit":"43b67ac479de5c16be9c6b26099d2e19d442031a","crossCheck":{"disagreements":0,"sources":2},"detectors":["aspnetcore-routes","flask-routes","razor-views","microsoft-di","publish-handle","entity-tables","validation","form-fields","constants","template-files","background-jobs","jobs","conditions","menu","on-load","config-keys","http-services","frontend-http","signalr","playwright-specs"],"dirtyFiles":0,"edges":185963,"extractMs":28888,"extracted":29,"frontends":1,"historyLines":7369,"historyMs":1485,"historyStatus":"full","linkMs":666,"loadErrors":[],"loadMs":32036,"loadWarnings":["graph_enums_not_ignored: git doesn't ignore .stangent/graph-enums.json, which every graph build writes since D381; run `stangent init` to add the line to .gitignore"],"nodes":40691,"projects":28,"reused":0,"rootScreens":{"screens":0,"unresolved":0},"routeRender":{"routes":0,"unresolved":0},"totalMs":67870}}

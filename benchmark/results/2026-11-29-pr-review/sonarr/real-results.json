@@ -1,0 +1,4841 @@
+{
+ "base": "0bffefe7c8",
+ "seed": 6,
+ "forward": false,
+ "candidates": 88,
+ "kept": [
+  {
+   "commit": "da7fa1f8d79f64388d9310bd8bbe2371e6d286ed",
+   "subject": "Fixed: Parsing anime partial and multi-season packs with a subgroup prefix",
+   "head": "7e2361ab91a2ab84cd754b55279dffcd0e94a3b6",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:206",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:206",
+     "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Title S01 - 01-12 [1080p]\", \"Title S01\", 1, 12)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:206",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:207",
+     "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Title S01 - 01-02 [1080p]\", \"Title S01\", 1, 2)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:220",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:222",
+     "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Title S01 12 13 [1080p]\", \"Title\", 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:220",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:223",
+     "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Title S03 10 11 [1080p]\", \"Title\", 3)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:220",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:224",
+     "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Title S1 05 [1080p]\", \"Title\", 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:93",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:93",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title S03 - Vol.02 [BD 1080p FLAC]\", \"Series Title\", 3, 2)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:93",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:94",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title S03 Vol.02 [BD 1080p FLAC]\", \"Series Title\", 3, 2)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:93",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:95",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title S03 Part 2 [1080p]\", \"Series Title\", 3, 2)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:116",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:119",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title S01-04 (BD 1080p) [Dual Audio]\", \"Series Title\", new[] { 1, 2, 3, 4 })]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:116",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:120",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title S01-S04 (BD 1080p)\", \"Series Title\", new[] { 1, 2, 3, 4 })]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:130",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:135",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title S02 [1080p]\", 2)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:130",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs:136",
+     "file": "src/NzbDrone.Core.Test/ParserTests/SeasonParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(\"[Group] Series Title 2 S01 [BD 1080p]\", 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    }
+   ],
+   "warnings": [],
+   "dependents": [],
+   "rulings": [],
+   "touches": {
+    "areas": [],
+    "flows": 0,
+    "found": "none"
+   },
+   "summary": "This change touches no flow; no \u26a0; 12 test expectation change(s) to confirm; tests: level 1."
+  },
+  {
+   "commit": "95c42a92b960e44748f43c40d8f2b44fc3e87196",
+   "subject": "Fixed: Slow monitoring changes on series with many episodes",
+   "head": "268c104858f3efa59ed706a962a8fbf362314273",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:81",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:50",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateEpisodes(It.IsAny<List<Episode>>()), Times.Never());",
+     "old": ".Verify(v => v.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:90",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:59",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(l => l.All(e => e.Monitored))));",
+     "old": ".Verify(v => v.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:103",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:62",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifyMonitored(e => !e.HasFile);",
+     "old": ".Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:117",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:71",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifyMonitored(e => e.AirDateUtc.HasValue && e.AirDateUtc.Value.After(DateTime.UtcNow));",
+     "old": ".Verify(v => v.SetEpisodeMonitoredBySeries(_series.Id, MonitorTypes.Missing, 1, 2), Times.Once());",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:179",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:79",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifyNotMonitored(e => e.SeasonNumber == 0);",
+     "old": "VerifySeasonMonitored(2);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:234",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:89",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifySeasonMonitored(n => n.SeasonNumber == 2);",
+     "old": "VerifySeasonMonitored(2);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:249",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:99",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(l => l.All(e => !e.Monitored))));",
+     "old": "VerifySeasonMonitored(2);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:293",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:111",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifySeasonMonitored(n => n.SeasonNumber == 2);",
+     "old": "VerifySeasonNotMonitored(2);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:313",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:121",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(l => l.All(e => !e.Monitored))));",
+     "old": "VerifySeasonNotMonitored(1);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:328",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:131",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifySeasonNotMonitored(n => n.SeasonNumber > 0);",
+     "old": "VerifySeasonMonitored(1);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:329",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:132",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifyNotMonitored(n => n.SeasonNumber > 0);",
+     "old": "VerifySeasonNotMonitored(2);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:364",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:142",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifySeasonMonitored(n => n.SeasonNumber == 1);",
+     "old": "VerifySeasonNotMonitored(0);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:365",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:143",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifyNotMonitored(n => n.AirDateUtc.HasValue && n.AirDateUtc.Value.Before(DateTime.UtcNow.AddDays(-90)));",
+     "old": "VerifySeasonNotMonitored(1);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:366",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:144",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": "VerifyMonitored(n => n.AirDateUtc.HasValue && n.AirDateUtc.Value.After(DateTime.UtcNow.AddDays(-90)));",
+     "old": "VerifySeasonNotMonitored(2);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:413",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:154",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(l => l.Where(predicate).All(e => !e.Monitored))));",
+     "old": "VerifySeasonMonitored(0);",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:419",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:160",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));",
+     "old": ".Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:425",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs:166",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeMonitoredServiceTests/SetEpisodeMontitoredFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));",
+     "old": ".Verify(v => v.UpdateSeries(It.Is<Series>(s => !s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:49",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:49",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_all_regular_episodes_and_unmonitor_specials_for_all",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:118",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:118",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_episodes_within_90_days_and_future_for_recent",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:103",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:103",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_future_and_tba_episodes_for_future",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:90",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:90",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_only_episodes_with_files_for_existing",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:77",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:77",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_only_episodes_without_files_for_missing",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:150",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:150",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_only_first_season_for_first_season",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:163",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:163",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_only_last_season_for_last_season",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:135",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:135",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_monitor_only_pilot_for_pilot",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:176",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:176",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_only_change_specials_for_monitor_specials",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:192",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:192",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_only_change_specials_for_unmonitor_specials",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:208",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:208",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_return_distinct_season_numbers_with_monitored_episodes",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:64",
+     "baseAt": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs:64",
+     "file": "src/NzbDrone.Core.Test/TvTests/EpisodeRepositoryTests/SetEpisodeMonitoredBySeriesFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_unmonitor_everything_for_none",
+     "why": "A test file was deleted with its tests"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "Series",
+     "at": "src/NzbDrone.Core/Tv/EpisodeMonitoredService.cs:54",
+     "flow": "Save",
+     "flowId": "click-monitoringoptionsmodalcontent-handlesavepress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "src/NzbDrone.Core/Tv/EpisodeMonitoredService.cs:54",
+     "flow": "onMonitoringSavePress",
+     "flowId": "click-seriesindexselectfooter-onmonitoringsavepress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Tv/EpisodeMonitoredService.cs:54",
+     "flow": "SeriesScannedHandler.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScanSkippedEvent",
+     "flowId": "handler-seriesscannedhandler-handle",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Tv/EpisodeMonitoredService.cs:54",
+     "flow": "SeriesScannedHandler.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScannedEvent",
+     "flowId": "handler-seriesscannedhandler-handle-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "frontend/src/Series/useSeries.ts:945",
+     "flow": "Series (/series)",
+     "flowId": "screen-opens-series",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "Series",
+     "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:47",
+     "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+     "mark": "\ud83d\udfe1",
+     "name": "MonitoringOptionsModalContent.handleSavePress",
+     "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent.handleSavePress",
+     "rank": "critical"
+    },
+    {
+     "area": "Series",
+     "at": "src/Sonarr.Api.V5/SeasonPass/SeasonPassController.cs:21",
+     "calls": "SetEpisodeMonitoredStatus (through IEpisodeMonitoredService.SetEpisodeMonitoredStatus, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "SeasonPassController.UpdateAll",
+     "point": "Sonarr.Api.V5|M:Sonarr.Api.V5.SeasonPass.SeasonPassController.UpdateAll(Sonarr.Api.V5.SeasonPass.SeasonPassResource)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Tv/SeriesScannedHandler.cs:36",
+     "calls": "SetEpisodeMonitoredStatus (through IEpisodeMonitoredService.SetEpisodeMonitoredStatus, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "SeriesScannedHandler.HandleScanEvents",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesScannedHandler.HandleScanEvents(NzbDrone.Core.Tv.Series)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx:33",
+     "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+     "mark": "\ud83d\udfe1",
+     "name": "SeriesIndexSelectFooter",
+     "point": "ts|frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx#SeriesIndexSelectFooter",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx:120",
+     "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+     "mark": "\ud83d\udfe1",
+     "name": "SeriesIndexSelectFooter.onMonitoringSavePress",
+     "point": "ts|frontend/src/Series/Index/Select/SeriesIndexSelectFooter.tsx#SeriesIndexSelectFooter.onMonitoringSavePress",
+     "rank": "critical"
+    },
+    {
+     "area": "on no flow",
+     "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:30",
+     "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+     "mark": "\ud83d\udfe1",
+     "name": "MonitoringOptionsModalContent",
+     "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent",
+     "rank": null
+    },
+    {
+     "area": "on no flow",
+     "at": "frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx:62",
+     "calls": "useUpdateSeriesMonitor (a hook: the call may be to what it returns)",
+     "mark": "\ud83d\udfe1",
+     "name": "MonitoringOptionsModalContent.effect1",
+     "point": "ts|frontend/src/Series/MonitoringOptions/MonitoringOptionsModalContent.tsx#MonitoringOptionsModalContent.effect1",
+     "rank": null
+    },
+    {
+     "area": "on no flow",
+     "at": "src/Sonarr.Api.V3/SeasonPass/SeasonPassController.cs:20",
+     "calls": "SetEpisodeMonitoredStatus (through IEpisodeMonitoredService.SetEpisodeMonitoredStatus, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "SeasonPassController.UpdateAll",
+     "point": "Sonarr.Api.V3|M:Sonarr.Api.V3.SeasonPass.SeasonPassController.UpdateAll(Sonarr.Api.V3.SeasonPass.SeasonPassResource)",
+     "rank": null
+    }
+   ],
+   "rulings": [
+    {
+     "doc": "sonarr-fsd",
+     "link": {
+      "id": "page:tsconfig.json|/series",
+      "kind": "screen",
+      "title": "Series (/series)"
+     },
+     "quote": "The FSD doesn't mention the button with no label (`handlePress` in the code) on /series. Jump-bar item scrolling the list to a letter.",
+     "ruling": null,
+     "section": "S-0001",
+     "standing": "blank"
+    },
+    {
+     "doc": "sonarr-fsd",
+     "link": {
+      "id": "click-monitoringoptionsmodalcontent-handlesavepress",
+      "kind": "flow",
+      "title": "Save"
+     },
+     "quote": "The FSD doesn't mention the button \u201cSave\u201d on /series/:titleSlug. Saves episode monitoring option.",
+     "ruling": null,
+     "section": "S-0003",
+     "standing": "blank"
+    }
+   ],
+   "touches": {
+    "areas": [
+     {
+      "area": "Series",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-monitoringoptionsmodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Background",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriesscannedhandler-handle",
+        "kind": "handler",
+        "name": "SeriesScannedHandler.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScanSkippedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriesscannedhandler-handle-2",
+        "kind": "handler",
+        "name": "SeriesScannedHandler.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScannedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Index",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-series",
+        "kind": "screen-opens",
+        "name": "Series (/series)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-seriesindexselectfooter-onmonitoringsavepress",
+        "kind": "click",
+        "name": "onMonitoringSavePress",
+        "rank": "critical"
+       }
+      ]
+     }
+    ],
+    "flows": 5,
+    "found": "touched"
+   },
+   "summary": "This change touches 5 flow(s) in 3 area(s); 5 \u26a0 untested critical path(s); 29 test expectation change(s) to confirm; tests: level 2."
+  },
+  {
+   "commit": "4a56bc32f96c1a00a5d32e5d1c3aa27336892bf9",
+   "subject": "New: Fail torrents with rejected file extensions that qBittorrent skipped downloading",
+   "head": "03fe1b41c2c4ae91ed767a33234ef882bfbc43d5",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:407",
+     "baseAt": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:430",
+     "file": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_block_import_when_download_client_reports_a_rejected_file_that_is_not_failed",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:407",
+     "baseAt": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:409",
+     "file": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_fail_download_when_nothing_was_imported_and_download_client_reports_a_rejected_file",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:407",
+     "baseAt": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:490",
+     "file": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_not_check_download_client_files_when_files_were_imported",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:407",
+     "baseAt": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:468",
+     "file": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_warn_when_download_client_reports_a_rejected_file_that_is_not_processed",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:407",
+     "baseAt": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:453",
+     "file": "src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_warn_when_nothing_was_imported_and_download_client_files_are_not_rejected",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs:382",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs:383",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_return_files_from_torrent_including_files_that_were_not_downloaded",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:25",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:25",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_not_return_rejection_for_files_without_an_extension",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:19",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:19",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_not_return_rejection_for_media_files",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:65",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:65",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_not_return_rejection_when_user_defined_extensions_are_not_configured",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:31",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:31",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_return_rejection_for_dangerous_file",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:41",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:41",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_return_rejection_for_executable_file",
+     "why": "A test file was deleted with its tests"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:51",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs:51",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/RejectedFileExtensionServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_return_rejection_for_user_defined_extension",
+     "why": "A test file was deleted with its tests"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs:372",
+     "flow": "NzbDrone.Core.MediaFiles.Commands.DownloadedEpisodesScanCommand",
+     "flowId": "job-downloadedepisodescommandservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Download",
+     "at": "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs:372",
+     "flow": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+     "flowId": "job-downloadprocessingservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "NzbDrone.Core \u203a Download",
+     "at": "src/NzbDrone.Core/Download/DownloadProcessingService.cs:47",
+     "calls": "Import (through ICompletedDownloadService.Import, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "DownloadProcessingService.Execute",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Download.DownloadProcessingService.Execute(NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand)",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": "src/NzbDrone.Core/MediaFiles/DownloadedEpisodesImportService.cs:180",
+     "calls": "CheckEmptyResultForIssue",
+     "mark": "\u2705",
+     "name": "DownloadedEpisodesImportService.ProcessFolder",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.DownloadedEpisodesImportService.ProcessFolder(System.IO.DirectoryInfo,NzbDrone.Core.MediaFiles.EpisodeImport.ImportMode,NzbDrone.Core.Tv.Series,NzbDrone.Core.Download.DownloadClientItem)",
+     "rank": "critical"
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [
+     {
+      "area": "NzbDrone.Core \u203a Download",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-downloadprocessingservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a MediaFiles",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-downloadedepisodescommandservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.DownloadedEpisodesScanCommand",
+        "rank": "critical"
+       }
+      ]
+     }
+    ],
+    "flows": 2,
+    "found": "touched"
+   },
+   "summary": "This change touches 2 flow(s) in 2 area(s); 2 \u26a0 untested critical path(s); 12 test expectation change(s) to confirm; tests: level 1."
+  },
+  {
+   "commit": "61a73d04f5da94db70661dcb97d1fbe9dd0cf6d6",
+   "subject": "Fixed: Parse DTS-HD MA + DTS:X as DTS-X in media info",
+   "head": "b3f16ab9913ca61762350d75d747caaf3e644700",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/MediaFiles/MediaInfo/MediaInfoFormatterTests/FormatAudioCodecFixture.cs:30",
+     "baseAt": "src/NzbDrone.Core.Test/MediaFiles/MediaInfo/MediaInfoFormatterTests/FormatAudioCodecFixture.cs:30",
+     "file": "src/NzbDrone.Core.Test/MediaFiles/MediaInfo/MediaInfoFormatterTests/FormatAudioCodecFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(new[] { \"dts\", \"\", \"DTS-HD MA + DTS:X\" }, \"DTS-X\", \"DTS-X\")]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Search for all Cutoff Unmet episodes",
+     "flowId": "click-cutoffunmetcontent-handlesearchallcutoffunmetconfirmed",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleTableOptionChange",
+     "flowId": "click-cutoffunmetcontent-handletableoptionchange",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Unmonitor Selected",
+     "flowId": "click-cutoffunmetcontent-handletoggleselectedpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Details",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleMonitorEpisodePress",
+     "flowId": "click-episodedetailsmodalcontent-handlemonitorepisodepress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleEpisodesSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleepisodesselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Apply",
+     "flowId": "click-interactiveimportmodalcontentinner-handleimportselectedpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleIndexerFlagsSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleindexerflagsselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleLanguagesSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlelanguagesselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleQualitySelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlequalityselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleReleaseGroupSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlereleasegroupselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleReleaseTypeSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlereleasetypeselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleReprocessItems",
+     "flowId": "click-interactiveimportmodalcontentinner-handlereprocessitems",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleSeasonSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleseasonselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleSeriesSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleseriesselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Search for all missing episodes",
+     "flowId": "click-missingcontent-handlesearchallmissingconfirmed",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleTableOptionChange",
+     "flowId": "click-missingcontent-handletableoptionchange",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Unmonitor Selected",
+     "flowId": "click-missingcontent-handletoggleselectedpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Details",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "handleMonitorEpisodePress",
+     "flowId": "click-seriesdetailsseason-handlemonitorepisodepress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Download.DownloadCompletedEvent",
+     "flowId": "handler-notificationservice-handle",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Download.UntrackedDownloadCompletedEvent",
+     "flowId": "handler-notificationservice-handle-4",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+     "flowId": "handler-notificationservice-handle-8",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NzbDrone.Core.MediaFiles.Commands.RescanSeriesCommand",
+     "flowId": "job-diskscanservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand",
+     "flowId": "job-manualimportservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+     "flowId": "job-refreshseriesservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NzbDrone.Core.MediaFiles.Commands.RenameFilesCommand",
+     "flowId": "job-renameepisodefileservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "NzbDrone.Core.MediaFiles.Commands.RenameSeriesCommand",
+     "flowId": "job-renameepisodefileservice-execute-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "History (/activity/history)",
+     "flowId": "screen-opens-activity-history",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Queue (/activity/queue)",
+     "flowId": "screen-opens-activity-queue",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Library Import",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Import Series (/add/import/:rootFolderId)",
+     "flowId": "screen-opens-add-import-rootfolderid",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Calendar",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Calendar (/calendar)",
+     "flowId": "screen-opens-calendar",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Details",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Page not found (/series/:titleSlug)",
+     "flowId": "screen-opens-series-titleslug",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings \u203a Media Management",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Media Management Settings (/settings/mediamanagement)",
+     "flowId": "screen-opens-settings-mediamanagement",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Cutoff Unmet (/wanted/cutoffunmet)",
+     "flowId": "screen-opens-wanted-cutoffunmet",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "Missing (/wanted/missing)",
+     "flowId": "screen-opens-wanted-missing",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "EpisodeControllerWithSignalR.MapToResource",
+     "flowId": "shared-episodecontrollerwithsignalr-maptoresource",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "EpisodeFileMovingService.MoveEpisodeFile",
+     "flowId": "shared-episodefilemovingservice-moveepisodefile",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "FileNameBuilder.BuildFileName",
+     "flowId": "shared-filenamebuilder-buildfilename",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "FileNameBuilder.BuildFileName",
+     "flowId": "shared-filenamebuilder-buildfilename-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "ImportDecisionMaker.GetImportDecisions",
+     "flowId": "shared-importdecisionmaker-getimportdecisions",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "ImportScriptService.TryImport",
+     "flowId": "shared-importscriptservice-tryimport",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "LocalEpisodeCustomFormatCalculationService.ParseEpisodeCustomFormats",
+     "flowId": "shared-localepisodecustomformatcalculationservice-parseepisodecustomformats",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/MediaFiles/MediaInfo/MediaInfoFormatter.cs:43",
+     "flow": "RestControllerWithSignalR.BroadcastResourceChange",
+     "flowId": "shared-restcontrollerwithsignalr-broadcastresourcechange-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/Organizer/FileNameBuilder.cs:665",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "FileNameBuilder.AddMediaInfoTokens",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameBuilder.AddMediaInfoTokens(System.Collections.Generic.Dictionary{System.String,System.Func{NzbDrone.Core.Organizer.TokenMatch,System.String}},NzbDrone.Core.MediaFiles.EpisodeFile)",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Core/Notifications/Trakt/Trakt.cs:345",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "Trakt.MapAudio",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Notifications.Trakt.Trakt.MapAudio(NzbDrone.Core.MediaFiles.EpisodeFile)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Notifications/CustomScript/CustomScript.cs:93",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "CustomScript.OnDownload",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Notifications.CustomScript.CustomScript.OnDownload(NzbDrone.Core.Notifications.DownloadMessage)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Notifications/Discord/Discord.cs:136",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "Discord.OnDownload",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Notifications.Discord.Discord.OnDownload(NzbDrone.Core.Notifications.DownloadMessage)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/MediaFiles/ScriptImportDecider.cs:113",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "ImportScriptService.TryImport",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.ImportScriptService.TryImport(System.String,System.String,NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Common.Disk.TransferMode)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Library Import",
+     "at": "src/Sonarr.Api.V3/EpisodeFiles/MediaInfoResource.cs:30",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "MediaInfoResourceMapper.ToResource",
+     "point": "Sonarr.Api.V3|M:Sonarr.Api.V3.EpisodeFiles.MediaInfoResourceMapper.ToResource(NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoModel,System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": "src/Sonarr.Api.V5/EpisodeFiles/MediaInfoStreamResource.cs:31",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "MediaInfoAudioStreamResourceMapper.ToResource",
+     "point": "Sonarr.Api.V5|M:Sonarr.Api.V5.EpisodeFiles.MediaInfoAudioStreamResourceMapper.ToResource(NzbDrone.Core.MediaFiles.MediaInfo.MediaInfoAudioStreamModel,System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "on no flow",
+     "at": "src/NzbDrone.Core/Notifications/Webhook/WebhookEpisodeFileMediaInfo.cs:14",
+     "calls": "FormatAudioCodec",
+     "mark": "\u2705",
+     "name": "WebhookEpisodeFileMediaInfo.ctor",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Notifications.Webhook.WebhookEpisodeFileMediaInfo.#ctor(NzbDrone.Core.MediaFiles.EpisodeFile)",
+     "rank": null
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [
+     {
+      "area": "Activity",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleimportselectedpress",
+        "kind": "click",
+        "name": "Apply",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-activity-history",
+        "kind": "screen-opens",
+        "name": "History (/activity/history)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-activity-queue",
+        "kind": "screen-opens",
+        "name": "Queue (/activity/queue)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleepisodesselect",
+        "kind": "click",
+        "name": "handleEpisodesSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleindexerflagsselect",
+        "kind": "click",
+        "name": "handleIndexerFlagsSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlelanguagesselect",
+        "kind": "click",
+        "name": "handleLanguagesSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlequalityselect",
+        "kind": "click",
+        "name": "handleQualitySelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlereleasegroupselect",
+        "kind": "click",
+        "name": "handleReleaseGroupSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlereleasetypeselect",
+        "kind": "click",
+        "name": "handleReleaseTypeSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlereprocessitems",
+        "kind": "click",
+        "name": "handleReprocessItems",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleseasonselect",
+        "kind": "click",
+        "name": "handleSeasonSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleseriesselect",
+        "kind": "click",
+        "name": "handleSeriesSelect",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Calendar",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-calendar",
+        "kind": "screen-opens",
+        "name": "Calendar (/calendar)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Download",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-episodefilemovingservice-moveepisodefile)",
+        "id": "job-downloadprocessingservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a MediaFiles",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-episodefilemovingservice-moveepisodefile)",
+        "id": "job-downloadedepisodescommandservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.DownloadedEpisodesScanCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-renameepisodefileservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.RenameFilesCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-renameepisodefileservice-execute-2",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.RenameSeriesCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-manualimportservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Notifications",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Download.DownloadCompletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-4",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Download.UntrackedDownloadCompletedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Background",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-episodes-episodecontrollerwithsignalr)",
+        "id": "handler-episodecontrollerwithsignalr-handle-2",
+        "kind": "handler",
+        "name": "EpisodeControllerWithSignalR.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodes-episodecontrollerwithsignalr)",
+        "id": "handler-episodecontrollerwithsignalr-handle-5",
+        "kind": "handler",
+        "name": "EpisodeControllerWithSignalR.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-episodes-episodecontrollerwithsignalr)",
+        "id": "handler-episodecontrollerwithsignalr-handle-3",
+        "kind": "handler",
+        "name": "EpisodeControllerWithSignalR.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodes-episodecontrollerwithsignalr)",
+        "id": "handler-episodecontrollerwithsignalr-handle-6",
+        "kind": "handler",
+        "name": "EpisodeControllerWithSignalR.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-episodefiles-episodefilecontroller)",
+        "id": "handler-episodefilecontroller-handle",
+        "kind": "handler",
+        "name": "EpisodeFileController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileAddedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodefiles-episodefilecontroller)",
+        "id": "handler-episodefilecontroller-handle-3",
+        "kind": "handler",
+        "name": "EpisodeFileController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileAddedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-episodefiles-episodefilecontroller)",
+        "id": "handler-episodefilecontroller-handle-2",
+        "kind": "handler",
+        "name": "EpisodeFileController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodefiles-episodefilecontroller)",
+        "id": "handler-episodefilecontroller-handle-4",
+        "kind": "handler",
+        "name": "EpisodeFileController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-8",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-diskscanservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.RescanSeriesCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-refreshseriesservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Details",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-series-titleslug",
+        "kind": "screen-opens",
+        "name": "Page not found (/series/:titleSlug)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-episodedetailsmodalcontent-handlemonitorepisodepress",
+        "kind": "click",
+        "name": "handleMonitorEpisodePress",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-seriesdetailsseason-handlemonitorepisodepress",
+        "kind": "click",
+        "name": "handleMonitorEpisodePress",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Library Import",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-add-import-rootfolderid",
+        "kind": "screen-opens",
+        "name": "Import Series (/add/import/:rootFolderId)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange-2)",
+        "id": "handler-restcontrollerwithsignalr-handle",
+        "kind": "handler",
+        "name": "RestControllerWithSignalR.Handle on NzbDrone.Core.Datastore.Events.ModelEvent<TModel>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange-2",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Media Management",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-settings-mediamanagement",
+        "kind": "screen-opens",
+        "name": "Media Management Settings (/settings/mediamanagement)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-episodefilemovingservice-moveepisodefile",
+        "kind": "shared",
+        "name": "EpisodeFileMovingService.MoveEpisodeFile",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-filenamebuilder-buildfilename",
+        "kind": "shared",
+        "name": "FileNameBuilder.BuildFileName",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-filenamebuilder-buildfilename-2",
+        "kind": "shared",
+        "name": "FileNameBuilder.BuildFileName",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-importdecisionmaker-getimportdecisions",
+        "kind": "shared",
+        "name": "ImportDecisionMaker.GetImportDecisions",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-importscriptservice-tryimport",
+        "kind": "shared",
+        "name": "ImportScriptService.TryImport",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-localepisodecustomformatcalculationservice-parseepisodecustomformats",
+        "kind": "shared",
+        "name": "LocalEpisodeCustomFormatCalculationService.ParseEpisodeCustomFormats",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Wanted",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-wanted-cutoffunmet",
+        "kind": "screen-opens",
+        "name": "Cutoff Unmet (/wanted/cutoffunmet)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-wanted-missing",
+        "kind": "screen-opens",
+        "name": "Missing (/wanted/missing)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-cutoffunmetcontent-handlesearchallcutoffunmetconfirmed",
+        "kind": "click",
+        "name": "Search for all Cutoff Unmet episodes",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-missingcontent-handlesearchallmissingconfirmed",
+        "kind": "click",
+        "name": "Search for all missing episodes",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-cutoffunmetcontent-handletoggleselectedpress",
+        "kind": "click",
+        "name": "Unmonitor Selected",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-missingcontent-handletoggleselectedpress",
+        "kind": "click",
+        "name": "Unmonitor Selected",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-cutoffunmetcontent-handletableoptionchange",
+        "kind": "click",
+        "name": "handleTableOptionChange",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-missingcontent-handletableoptionchange",
+        "kind": "click",
+        "name": "handleTableOptionChange",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-episodecontrollerwithsignalr-maptoresource",
+        "kind": "shared",
+        "name": "EpisodeControllerWithSignalR.MapToResource",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "series-background",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-filenamebuilder-addmediainfotokens",
+        "kind": "shared",
+        "name": "FileNameBuilder.AddMediaInfoTokens",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-mediainfoformatter-formataudiocodec",
+        "kind": "shared",
+        "name": "MediaInfoFormatter.FormatAudioCodec",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-episodes-episodecontrollerwithsignalr",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange on EpisodeControllerWithSignalR",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodes-episodecontrollerwithsignalr",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange on EpisodeControllerWithSignalR",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-episodefiles-episodefilecontroller",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange on EpisodeFileController",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-episodefiles-episodefilecontroller",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange on EpisodeFileController",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-importdecisionmaker-getdecision",
+        "kind": "shared",
+        "name": "ImportDecisionMaker.GetDecision",
+        "rank": "critical"
+       }
+      ]
+     }
+    ],
+    "flows": 60,
+    "found": "touched"
+   },
+   "summary": "This change touches 60 flow(s) in 14 area(s); 42 \u26a0 untested critical path(s); 1 test expectation change(s) to confirm; tests: level 2."
+  },
+  {
+   "commit": "e8cac84c22235d3f3af0f6807f3feff385e55a9f",
+   "subject": "Fix malformed cookie test",
+   "head": "a3e1b0d2d8901a5cfc5ca2503479d42c93fc45cb",
+   "flags": [],
+   "warnings": [],
+   "dependents": [],
+   "rulings": [],
+   "touches": {
+    "areas": [],
+    "flows": 0,
+    "found": "none"
+   },
+   "summary": "This change touches no flow; no \u26a0; tests: level 1."
+  },
+  {
+   "commit": "c52f5a3b11a992bd832137398fb221bb543e04ba",
+   "subject": "Enable Call async methods when in an async method",
+   "head": "f2804e3b8666f87f0fe943490e24e6a829d6e355",
+   "flags": [],
+   "warnings": [],
+   "dependents": [
+    {
+     "area": "on no flow",
+     "at": "src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs:35",
+     "calls": "ParallelTask",
+     "mark": "\u2705",
+     "name": "HappyEyeballs.Connect",
+     "point": "Sonarr.Common|M:NzbDrone.Common.Http.HappyEyeballs.HappyEyeballs`1.Connect(System.Net.IPAddress[],System.Threading.CancellationToken)",
+     "rank": null
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [],
+    "flows": 0,
+    "found": "none"
+   },
+   "summary": "This change touches no flow; no \u26a0; tests: level 2."
+  },
+  {
+   "commit": "4ebfc48477322cab439634da2c91adbbcf9f1815",
+   "subject": "Clear all expired cache entries periodically",
+   "head": "d7892eec08f4d9555b4d32c46cb8d9b92ba24ca3",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs:27",
+     "baseAt": "src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs:31",
+     "file": "src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_clear_expired_items_from_all_caches",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs:27",
+     "baseAt": "src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs:50",
+     "file": "src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_clear_expired_with_dictionary_cache_without_ttl",
+     "why": "A test was deleted"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Caching/ClearExpiredCacheServiceFixture.cs:14",
+     "baseAt": "src/NzbDrone.Core.Test/Caching/ClearExpiredCacheServiceFixture.cs:14",
+     "file": "src/NzbDrone.Core.Test/Caching/ClearExpiredCacheServiceFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_clear_expired_cache_entries",
+     "why": "A test file was deleted with its tests"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "Series \u203a Index",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "onSeasonMonitoredPress",
+     "flowId": "click-seasonpassseason-onseasonmonitoredpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Details",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "handleMonitorSeasonPress",
+     "flowId": "click-seriesdetailsseason-handlemonitorseasonpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Download.DownloadCompletedEvent",
+     "flowId": "handler-notificationservice-handle",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Tv.Events.SeriesAddCompletedEvent",
+     "flowId": "handler-notificationservice-handle-10",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+     "flowId": "handler-notificationservice-handle-11",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Download.EpisodeGrabbedEvent",
+     "flowId": "handler-notificationservice-handle-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Download.ManualInteractionRequiredEvent",
+     "flowId": "handler-notificationservice-handle-3",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.Download.UntrackedDownloadCompletedEvent",
+     "flowId": "handler-notificationservice-handle-4",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+     "flowId": "handler-notificationservice-handle-7",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+     "flowId": "handler-notificationservice-handle-8",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Notifications",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.SeriesRenamedEvent",
+     "flowId": "handler-notificationservice-handle-9",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesBulkEditedEvent",
+     "flowId": "handler-seriescontroller-handle-13",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+     "flowId": "handler-seriescontroller-handle-14",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesEditedEvent",
+     "flowId": "handler-seriescontroller-handle-15",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesBulkEditedEvent",
+     "flowId": "handler-seriescontroller-handle-5",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+     "flowId": "handler-seriescontroller-handle-6",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesEditedEvent",
+     "flowId": "handler-seriescontroller-handle-7",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Jobs",
+     "at": "src/NzbDrone.Core/Jobs/TaskManager.cs:66",
+     "flow": "TaskManager.Handle on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+     "flowId": "handler-taskmanager-handle",
+     "mark": "none",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Caching",
+     "at": "src/NzbDrone.Core/Caching/ClearExpiredCacheService.cs:6",
+     "flow": "NzbDrone.Core.Caching.ClearExpiredCacheCommand",
+     "flowId": "job-clearexpiredcacheservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Library Import",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "Import Series (/add/import/:rootFolderId)",
+     "flowId": "screen-opens-add-import-rootfolderid",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Add New",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "Add New Series (/add/new)",
+     "flowId": "screen-opens-add-new",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Index",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "Series (/series)",
+     "flowId": "screen-opens-series",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Details",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "Page not found (/series/:titleSlug)",
+     "flowId": "screen-opens-series-titleslug",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": null,
+     "flow": "HttpClient.DownloadFile",
+     "flowId": "shared-httpclient-downloadfile",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "HttpClient.DownloadFileAsync",
+     "flowId": "shared-httpclient-downloadfileasync",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "RestController.TypedAccepted on SeriesController",
+     "flowId": "shared-restcontroller-typedaccepted--seriescontroller",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Add New",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "RestController.TypedCreated on SeriesController",
+     "flowId": "shared-restcontroller-typedcreated--seriescontroller",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "RestControllerWithSignalR.BroadcastResourceChange on SeriesController",
+     "flowId": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "RestControllerWithSignalR.BroadcastResourceChange",
+     "flowId": "shared-restcontrollerwithsignalr-broadcastresourcechange-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": null,
+     "flow": "RQbitProxy.GetVersion",
+     "flowId": "shared-rqbitproxy-getversion",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": null,
+     "flow": "SonarrV3Proxy.Execute",
+     "flowId": "shared-sonarrv3proxy-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Common/Cache/CachedDictionary.cs:114",
+     "flow": "useSeries",
+     "flowId": "shared-useseries",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "Series \u203a Index",
+     "at": "src/NzbDrone.Core/MediaCover/MediaCoverProxy.cs:33",
+     "calls": "ClearExpired (through ICached.ClearExpired, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "MediaCoverProxy.RegisterUrl",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaCover.MediaCoverProxy.RegisterUrl(System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Common/Http/Proxy/ManagedWebProxyFactory.cs:22",
+     "calls": "ClearExpired (through ICached.ClearExpired, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "ManagedWebProxyFactory.GetWebProxy",
+     "point": "Sonarr.Common|M:NzbDrone.Common.Http.Proxy.ManagedWebProxyFactory.GetWebProxy(NzbDrone.Common.Http.Proxy.HttpProxySettings)",
+     "rank": "critical"
+    },
+    {
+     "area": "shared",
+     "at": "src/NzbDrone.Core/Messaging/Events/EventAggregator.cs:53",
+     "calls": "Handle (through IHandle.Handle, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "EventAggregator.PublishEvent",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Messaging.Events.EventAggregator.PublishEvent``1(``0)",
+     "rank": "critical"
+    },
+    {
+     "area": "on no flow",
+     "at": "src/Sonarr.Http/Authentication/AuthenticationService.cs:237",
+     "calls": "ClearExpired (through ICached.ClearExpired, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "AuthenticationService.IsLockedOut",
+     "point": "Sonarr.Http|M:Sonarr.Http.Authentication.AuthenticationService.IsLockedOut(System.String)",
+     "rank": null
+    },
+    {
+     "area": "on no flow",
+     "at": "src/Sonarr.Http/Authentication/AuthenticationService.cs:112",
+     "calls": "ClearExpired (through ICached.ClearExpired, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "AuthenticationService.RequestPasswordReset",
+     "point": "Sonarr.Http|M:Sonarr.Http.Authentication.AuthenticationService.RequestPasswordReset(Microsoft.AspNetCore.Http.HttpRequest)",
+     "rank": null
+    },
+    {
+     "area": "on no flow",
+     "at": "src/NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:65",
+     "calls": "Execute (through IExecute.Execute, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "CommandExecutor.ExecuteCommand",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand``1(``0,NzbDrone.Core.Messaging.Commands.CommandModel)",
+     "rank": null
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [
+     {
+      "area": "Activity",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadeventhub-handle-3",
+        "kind": "handler",
+        "name": "DownloadEventHub.Handle on NzbDrone.Core.Download.DownloadFailedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-queuerow-handlegrabpress",
+        "kind": "click",
+        "name": "Grab",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-queuecontent-handlegrabselectedpress",
+        "kind": "click",
+        "name": "Grab Selected",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-useseries)",
+        "id": "screen-opens-activity-history",
+        "kind": "screen-opens",
+        "name": "History (/activity/history)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-2",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Download.EpisodeGrabbedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-episodesearchservice-execute-2",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.EpisodeSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-seasonsearchservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.SeasonSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-executeasync)",
+        "id": "job-rsssyncservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Indexers.RssSyncCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-seriescontroller-mapcoverstolocal)",
+        "id": "screen-opens-activity-queue",
+        "kind": "screen-opens",
+        "name": "Queue (/activity/queue)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-queuerow-handleremovequeueitemmodalconfirmed",
+        "kind": "click",
+        "name": "handleRemoveQueueItemModalConfirmed",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-queuecontent-handleremoveselectedconfirmed",
+        "kind": "click",
+        "name": "handleRemoveSelectedConfirmed",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Calendar",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-useseries)",
+        "id": "screen-opens-calendar",
+        "kind": "screen-opens",
+        "name": "Calendar (/calendar)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Caching",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-clearexpiredcacheservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Caching.ClearExpiredCacheCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a DataAugmentation",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "job-scenemappingservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.DataAugmentation.Scene.UpdateSceneMappingCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Download",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadeventhub-handle",
+        "kind": "handler",
+        "name": "DownloadEventHub.Handle on NzbDrone.Core.Download.DownloadCanBeRemovedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadeventhub-handle-2",
+        "kind": "handler",
+        "name": "DownloadEventHub.Handle on NzbDrone.Core.Download.DownloadCompletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-downloadmonitoringservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.CheckForFinishedDownloadCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-downloadprocessingservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-downloadmonitoringservice-execute-2",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.RefreshMonitoredDownloadsCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a HealthCheck",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-healthcheckservice-handleasync",
+        "kind": "handler",
+        "name": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-healthcheckservice-handleasync-2",
+        "kind": "handler",
+        "name": "HealthCheckService.HandleAsync on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-healthcheckservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.HealthCheck.CheckHealthCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-oidcconfigurationcheck-check",
+        "kind": "handler",
+        "name": "OidcConfigurationCheck.Check on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-proxycheck-check",
+        "kind": "handler",
+        "name": "ProxyCheck.Check on NzbDrone.Core.Configuration.Events.ConfigSavedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-updatecheck-check",
+        "kind": "handler",
+        "name": "UpdateCheck.Check on NzbDrone.Core.Configuration.Events.ConfigFileSavedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Jobs",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-taskmanager-handle",
+        "kind": "handler",
+        "name": "TaskManager.Handle on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a MediaFiles",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-getasync)",
+        "id": "job-manualimportservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Notifications",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Download.DownloadCompletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-3",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Download.ManualInteractionRequiredEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-4",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Download.UntrackedDownloadCompletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-post)",
+        "id": "handler-notificationservice-handle-5",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.HealthCheck.HealthCheckFailedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-post)",
+        "id": "handler-notificationservice-handle-6",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.HealthCheck.HealthCheckRestoredEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-9",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.SeriesRenamedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-post)",
+        "id": "handler-notificationservice-handle-12",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Update.History.Events.UpdateInstalledEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-notificationservice-handleasync",
+        "kind": "handler",
+        "name": "NotificationService.HandleAsync on NzbDrone.Core.Download.DownloadsProcessedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-notificationservice-handleasync-2",
+        "kind": "handler",
+        "name": "NotificationService.HandleAsync on NzbDrone.Core.HealthCheck.HealthCheckCompleteEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-notificationservice-handleasync-4",
+        "kind": "handler",
+        "name": "NotificationService.HandleAsync on NzbDrone.Core.MediaFiles.Events.RenameCompletedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Update",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-installupdateservice-handle",
+        "kind": "handler",
+        "name": "InstallUpdateService.Handle on NzbDrone.Core.Lifecycle.ApplicationStartingEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "job-installupdateservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Update.Commands.ApplicationUpdateCheckCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "job-installupdateservice-execute-2",
+        "kind": "job",
+        "name": "NzbDrone.Core.Update.Commands.ApplicationUpdateCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-interactivesearchrow-ongrabconfirm",
+        "kind": "click",
+        "name": "Grab Release",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontroller-typedaccepted--seriescontroller)",
+        "id": "click-editseriesmodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontroller-typedaccepted--seriescontroller)",
+        "id": "click-editseriesmodalcontent-handlemoveseriespress",
+        "kind": "click",
+        "name": "Yes, Move the Files",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-interactivesearchrow-handlegrabpress",
+        "kind": "click",
+        "name": "handleGrabPress",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Add New",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-add-new",
+        "kind": "screen-opens",
+        "name": "Add New Series (/add/new)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "click-addnewseriesmodalcontent-handleaddseriespress",
+        "kind": "click",
+        "name": "Add {title}",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-scenemappingservice-handle",
+        "kind": "handler",
+        "name": "SceneMappingService.Handle on NzbDrone.Core.Tv.Events.SeriesAddedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontroller-typedcreated--seriescontroller",
+        "kind": "shared",
+        "name": "RestController.TypedCreated on SeriesController",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Background",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-managedhttpdispatcher-getresponseasync)",
+        "id": "handler-extraservice-handle-2",
+        "kind": "handler",
+        "name": "ExtraService.Handle on NzbDrone.Core.MediaCover.MediaCoversUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-managedhttpdispatcher-getresponseasync)",
+        "id": "handler-extraservice-handle-3",
+        "kind": "handler",
+        "name": "ExtraService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFolderCreatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-managedhttpdispatcher-getresponseasync)",
+        "id": "handler-extraservice-handle-5",
+        "kind": "handler",
+        "name": "ExtraService.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScannedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-managedhttpdispatcher-createhttpclient)",
+        "id": "handler-mediacoverservice-handleasync-2",
+        "kind": "handler",
+        "name": "MediaCoverService.HandleAsync on NzbDrone.Core.Tv.Events.SeriesUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-7",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-8",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-10",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Tv.Events.SeriesAddCompletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-notificationservice-handle-11",
+        "kind": "handler",
+        "name": "NotificationService.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-notificationservice-handleasync-3",
+        "kind": "handler",
+        "name": "NotificationService.HandleAsync on NzbDrone.Core.MediaFiles.Events.DeleteCompletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-executerequestasync)",
+        "id": "job-episodesearchservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.CutoffUnmetEpisodeSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-executerequestasync)",
+        "id": "job-episodesearchservice-execute-3",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.MissingEpisodeSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-seriessearchservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.SeriesSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-downloadfileasync)",
+        "id": "job-diskscanservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.RescanSeriesCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-downloadfile)",
+        "id": "job-refreshseriesservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-scenemappingservice-handle-3",
+        "kind": "handler",
+        "name": "SceneMappingService.Handle on NzbDrone.Core.Tv.Events.SeriesRefreshStartingEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaCover.MediaCoversUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-9",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaCover.MediaCoversUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-10",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-2",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeFileDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-11",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-3",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaFiles.Events.EpisodeImportedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriescontroller-handle-14",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriescontroller-handle-6",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesDeletedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriescontroller-handle-15",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesEditedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriescontroller-handle-7",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesEditedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-16",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-8",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-xemservice-handle",
+        "kind": "handler",
+        "name": "XemService.Handle on NzbDrone.Core.Tv.Events.SeriesRefreshStartingEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-xemservice-handle-2",
+        "kind": "handler",
+        "name": "XemService.Handle on NzbDrone.Core.Tv.Events.SeriesUpdatedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-downloadfile",
+        "kind": "shared",
+        "name": "HttpClient.DownloadFile",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-downloadfileasync",
+        "kind": "shared",
+        "name": "HttpClient.DownloadFileAsync",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Details",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontroller-typedaccepted--seriescontroller)",
+        "id": "click-seriesdetails-handlemonitortoggle",
+        "kind": "click",
+        "name": "Monitored",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-series-titleslug",
+        "kind": "screen-opens",
+        "name": "Page not found (/series/:titleSlug)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-seriesdetailsseason-handlemonitorseasonpress",
+        "kind": "click",
+        "name": "handleMonitorSeasonPress",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Index",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-series",
+        "kind": "screen-opens",
+        "name": "Series (/series)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriescontroller-handle-13",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesBulkEditedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-seriescontroller-handle-5",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.Tv.Events.SeriesBulkEditedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontroller-typedaccepted--seriescontroller)",
+        "id": "click-seriesstatuscell-onmonitoredpress",
+        "kind": "click",
+        "name": "onMonitoredPress",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-seasonpassseason-onseasonmonitoredpress",
+        "kind": "click",
+        "name": "onSeasonMonitoredPress",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Library Import",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-add-import-rootfolderid",
+        "kind": "screen-opens",
+        "name": "Import Series (/add/import/:rootFolderId)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "click-importseriesfooter-handleimportpress",
+        "kind": "click",
+        "name": "Import {selectedCount} Series",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "handler-scenemappingservice-handle-2",
+        "kind": "handler",
+        "name": "SceneMappingService.Handle on NzbDrone.Core.Tv.Events.SeriesImportedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadclientcheck-check",
+        "kind": "handler",
+        "name": "DownloadClientCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderAddedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadclientremovescompleteddownloadscheck-check",
+        "kind": "handler",
+        "name": "DownloadClientRemovesCompletedDownloadsCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadclientrootfoldercheck-check",
+        "kind": "handler",
+        "name": "DownloadClientRootFolderCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-downloadclientsortingcheck-check",
+        "kind": "handler",
+        "name": "DownloadClientSortingCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-importmechanismcheck-check",
+        "kind": "handler",
+        "name": "ImportMechanismCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "job-importlistsyncservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.ImportLists.ImportListSyncCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "handler-remotepathmappingcheck-check",
+        "kind": "handler",
+        "name": "RemotePathMappingCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange-2)",
+        "id": "handler-restcontrollerwithsignalr-handle",
+        "kind": "handler",
+        "name": "RestControllerWithSignalR.Handle on NzbDrone.Core.Datastore.Events.ModelEvent<TModel>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-captchainput-handlecaptchachange",
+        "kind": "click",
+        "name": "handleCaptchaChange",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-oauthinput-handlepress",
+        "kind": "click",
+        "name": "handlePress",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-captchainput-handlerefreshpress",
+        "kind": "click",
+        "name": "handleRefreshPress",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-deviceinput-handlerefreshpress",
+        "kind": "click",
+        "name": "handleRefreshPress",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange-2",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Connect",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editnotificationmodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editnotificationmodalcontent-handletestpress",
+        "kind": "click",
+        "name": "Test",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editnotificationmodalcontent-handlefieldchange",
+        "kind": "click",
+        "name": "handleFieldChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Download Clients",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editdownloadclientmodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-downloadclientsettings-handletestalldownloadclientspress",
+        "kind": "click",
+        "name": "Test All Clients",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editdownloadclientmodalcontent-handletestpress",
+        "kind": "click",
+        "name": "Testing {name}",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editdownloadclientmodalcontent-handlefieldchange",
+        "kind": "click",
+        "name": "handleFieldChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a General",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-generalsettings-handleconfirmrestart",
+        "kind": "click",
+        "name": "Restart {appName}",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Import Lists",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editimportlistmodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editimportlistmodalcontent-handletestpress",
+        "kind": "click",
+        "name": "Test",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-importlistsettings-handletestallimportlistspress",
+        "kind": "click",
+        "name": "Test All Lists",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editimportlistmodalcontent-handlefieldchange",
+        "kind": "click",
+        "name": "handleFieldChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Indexers",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editindexermodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-indexersettings-handletestallindexerspress",
+        "kind": "click",
+        "name": "Test All Indexers",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editindexermodalcontent-handletestpress",
+        "kind": "click",
+        "name": "Testing {name}",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editindexermodalcontent-handlefieldchange",
+        "kind": "click",
+        "name": "handleFieldChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Metadata",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editmetadatamodalcontent-handlesavepress",
+        "kind": "click",
+        "name": "Save",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-editmetadatamodalcontent-handlefieldchange",
+        "kind": "click",
+        "name": "handleFieldChange",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Profiles",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-useseries)",
+        "id": "screen-opens-settings-profiles",
+        "kind": "screen-opens",
+        "name": "Profiles (/settings/profiles)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-execute",
+        "kind": "shared",
+        "name": "HttpClient.Execute",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-executeasync",
+        "kind": "shared",
+        "name": "HttpClient.ExecuteAsync",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-executerequestasync",
+        "kind": "shared",
+        "name": "HttpClient.ExecuteRequestAsync",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-get",
+        "kind": "shared",
+        "name": "HttpClient.Get",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-get-2",
+        "kind": "shared",
+        "name": "HttpClient.Get",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-getasync",
+        "kind": "shared",
+        "name": "HttpClient.GetAsync",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpclient-post",
+        "kind": "shared",
+        "name": "HttpClient.Post",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-httpindexerbase-fetchpage",
+        "kind": "shared",
+        "name": "HttpIndexerBase.FetchPage",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-managedhttpdispatcher-getresponseasync",
+        "kind": "shared",
+        "name": "ManagedHttpDispatcher.GetResponseAsync",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-rqbitproxy-getversion",
+        "kind": "shared",
+        "name": "RQbitProxy.GetVersion",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontroller-typedaccepted--seriescontroller",
+        "kind": "shared",
+        "name": "RestController.TypedAccepted on SeriesController",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange on SeriesController",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-sonarrv3proxy-execute",
+        "kind": "shared",
+        "name": "SonarrV3Proxy.Execute",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-useseries",
+        "kind": "shared",
+        "name": "useSeries",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Sonarr.Api.V3 \u203a Series",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-4",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaFiles.Events.SeriesRenamedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Sonarr.Api.V5 \u203a Series",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v5-series-seriescontroller)",
+        "id": "handler-seriescontroller-handle-12",
+        "kind": "handler",
+        "name": "SeriesController.Handle on NzbDrone.Core.MediaFiles.Events.SeriesRenamedEvent",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "System",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-pageheaderactionsmenu-handlerestartpress",
+        "kind": "click",
+        "name": "Restart",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-health-handletestalldownloadclientspress",
+        "kind": "click",
+        "name": "Test All",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-execute)",
+        "id": "click-health-handletestallindexerspress",
+        "kind": "click",
+        "name": "Test All",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-httpclient-get-2)",
+        "id": "screen-opens-system-updates",
+        "kind": "screen-opens",
+        "name": "Updates (/system/updates)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Wanted",
+      "flows": [
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-useseries)",
+        "id": "screen-opens-wanted-cutoffunmet",
+        "kind": "screen-opens",
+        "name": "Cutoff Unmet (/wanted/cutoffunmet)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "runs the changed shared code (shared-seriescontroller-mapcoverstolocal)",
+        "id": "screen-opens-wanted-missing",
+        "kind": "screen-opens",
+        "name": "Missing (/wanted/missing)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-managedhttpdispatcher-createhttpclient",
+        "kind": "shared",
+        "name": "ManagedHttpDispatcher.CreateHttpClient",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-restcontrollerwithsignalr-broadcastresourcechange--sonarr-api-v3-series-seriescontroller",
+        "kind": "shared",
+        "name": "RestControllerWithSignalR.BroadcastResourceChange on SeriesController",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-seriescontroller-mapcoverstolocal",
+        "kind": "shared",
+        "name": "SeriesController.MapCoversToLocal",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-cacheddictionary-clearexpired",
+        "kind": "shared",
+        "name": "CachedDictionary.ClearExpired",
+        "rank": null
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-managedwebproxyfactory-getwebproxy",
+        "kind": "shared",
+        "name": "ManagedWebProxyFactory.GetWebProxy",
+        "rank": null
+       }
+      ]
+     },
+     {
+      "area": "activity",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-managedhttpdispatcher-getclient",
+        "kind": "shared",
+        "name": "ManagedHttpDispatcher.GetClient",
+        "rank": null
+       }
+      ]
+     }
+    ],
+    "flows": 150,
+    "found": "touched"
+   },
+   "summary": "This change touches 150 flow(s) in 31 area(s); 32 \u26a0 untested critical path(s); 3 test expectation change(s) to confirm; tests: level 3."
+  },
+  {
+   "commit": "b84a621e991747360b63e074d06fc7d8b534ef63",
+   "subject": "New: Parsing file names with ambiguous episode numbering",
+   "head": "d4e580ab7794fa380210c4f8260c113f872c3c0e",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "file": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(@\"C:\\Test\\Series Title\\Series Title S02 01.mkv\", 2, 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:37",
+     "file": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(@\"C:\\Test\\Series Title\\Series Title S2 1.mkv\", 2, 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:38",
+     "file": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(@\"C:\\Test\\Series Title\\Series Title S2 10.mkv\", 2, 10)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:39",
+     "file": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(@\"C:\\Test\\Series Title\\S02 01.mkv\", 2, 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:40",
+     "file": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(@\"C:\\Test\\Series Title\\Series Title S02 10.mkv\", 2, 10)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:36",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs:41",
+     "file": "src/NzbDrone.Core.Test/ParserTests/PathParserFixture.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[TestCase(@\"C:\\Test\\Series Title S01 02\\Series Title S02 01 1080p WEB-DL.mkv\", 2, 1)]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleEpisodesSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleepisodesselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleIndexerFlagsSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleindexerflagsselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleLanguagesSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlelanguagesselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleQualitySelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlequalityselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleReleaseGroupSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlereleasegroupselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleReleaseTypeSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handlereleasetypeselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleReprocessItems",
+     "flowId": "click-interactiveimportmodalcontentinner-handlereprocessitems",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleSeasonSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleseasonselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "handleSeriesSelect",
+     "flowId": "click-interactiveimportmodalcontentinner-handleseriesselect",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": null,
+     "flow": "ExistingExtraFileService.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScannedEvent",
+     "flowId": "handler-existingextrafileservice-handle",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": null,
+     "flow": "NzbDrone.Core.MediaFiles.Commands.RescanSeriesCommand",
+     "flowId": "job-diskscanservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": null,
+     "flow": "NzbDrone.Core.MediaFiles.Commands.DownloadedEpisodesScanCommand",
+     "flowId": "job-downloadedepisodescommandservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Download",
+     "at": null,
+     "flow": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+     "flowId": "job-downloadprocessingservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": null,
+     "flow": "NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand",
+     "flowId": "job-manualimportservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": null,
+     "flow": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+     "flowId": "job-refreshseriesservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": null,
+     "flow": "Queue (/activity/queue)",
+     "flowId": "screen-opens-activity-queue",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Details",
+     "at": null,
+     "flow": "Page not found (/series/:titleSlug)",
+     "flowId": "screen-opens-series-titleslug",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings \u203a Media Management",
+     "at": null,
+     "flow": "Media Management Settings (/settings/mediamanagement)",
+     "flowId": "screen-opens-settings-mediamanagement",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Wanted",
+     "at": null,
+     "flow": "Missing (/wanted/missing)",
+     "flowId": "screen-opens-wanted-missing",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": null,
+     "flow": "ImportDecisionMaker.GetImportDecisions",
+     "flowId": "shared-importdecisionmaker-getimportdecisions",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/Parser/Parser.cs:597",
+     "flow": "Parser.ParsePath",
+     "flowId": "shared-parser-parsepath",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:109",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ImportDecisionMaker.GetDecision",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.ImportDecisionMaker.GetDecision(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.Download.DownloadClientItem,System.Boolean)",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:301",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ManualImportService.ProcessFile",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.ProcessFile(System.String,System.String,System.String,System.String,NzbDrone.Core.Tv.Series)",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:144",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ManualImportService.ReprocessItem",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.ReprocessItem(System.String,System.String,System.Int32,System.Nullable{System.Int32},System.Collections.Generic.List{System.Int32},System.String,NzbDrone.Core.Qualities.QualityModel,System.Collections.Generic.List{NzbDrone.Core.Languages.Language},System.Int32,NzbDrone.Core.Parser.Model.ReleaseType)",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a MediaFiles",
+     "at": "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:489",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ManualImportService.Execute",
+     "point": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportService.Execute(NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Extras/Metadata/ExistingMetadataImporter.cs:36",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ExistingMetadataImporter.ProcessFiles",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Metadata.ExistingMetadataImporter.ProcessFiles(NzbDrone.Core.Tv.Series,System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String},System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Extras/Others/ExistingOtherExtraImporter.cs:31",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ExistingOtherExtraImporter.ProcessFiles",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Others.ExistingOtherExtraImporter.ProcessFiles(NzbDrone.Core.Tv.Series,System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String},System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Extras/Subtitles/ExistingSubtitleImporter.cs:32",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "ExistingSubtitleImporter.ProcessFiles",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Subtitles.ExistingSubtitleImporter.ProcessFiles(NzbDrone.Core.Tv.Series,System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String},System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Extras/Others/OtherExtraService.cs:90",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "OtherExtraService.ImportFiles",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Others.OtherExtraService.ImportFiles(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,System.Collections.Generic.List{System.String},System.Boolean)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Extras/Subtitles/SubtitleService.cs:112",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "SubtitleService.ImportFiles",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Extras.Subtitles.SubtitleService.ImportFiles(NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,System.Collections.Generic.List{System.String},System.Boolean)",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings \u203a Media Management",
+     "at": "src/NzbDrone.Core/Organizer/FileNameValidationService.cs:71",
+     "calls": "ParsePath",
+     "mark": "\u2705",
+     "name": "FileNameValidationService.ValidateAnimeFilename",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Organizer.FileNameValidationService.ValidateAnimeFilename(NzbDrone.Core.Organizer.SampleResult)",
+     "rank": "critical"
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [
+     {
+      "area": "Activity",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-activity-queue",
+        "kind": "screen-opens",
+        "name": "Queue (/activity/queue)",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleepisodesselect",
+        "kind": "click",
+        "name": "handleEpisodesSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleindexerflagsselect",
+        "kind": "click",
+        "name": "handleIndexerFlagsSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlelanguagesselect",
+        "kind": "click",
+        "name": "handleLanguagesSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlequalityselect",
+        "kind": "click",
+        "name": "handleQualitySelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlereleasegroupselect",
+        "kind": "click",
+        "name": "handleReleaseGroupSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlereleasetypeselect",
+        "kind": "click",
+        "name": "handleReleaseTypeSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handlereprocessitems",
+        "kind": "click",
+        "name": "handleReprocessItems",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleseasonselect",
+        "kind": "click",
+        "name": "handleSeasonSelect",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactiveimportmodalcontentinner-handleseriesselect",
+        "kind": "click",
+        "name": "handleSeriesSelect",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a Download",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-downloadprocessingservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.ProcessMonitoredDownloadsCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a MediaFiles",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-downloadedepisodescommandservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.DownloadedEpisodesScanCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-manualimportservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.EpisodeImport.Manual.ManualImportCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Background",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-existingextrafileservice-handle",
+        "kind": "handler",
+        "name": "ExistingExtraFileService.Handle on NzbDrone.Core.MediaFiles.Events.SeriesScannedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-diskscanservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.MediaFiles.Commands.RescanSeriesCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-refreshseriesservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Details",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-series-titleslug",
+        "kind": "screen-opens",
+        "name": "Page not found (/series/:titleSlug)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings \u203a Media Management",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-settings-mediamanagement",
+        "kind": "screen-opens",
+        "name": "Media Management Settings (/settings/mediamanagement)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-importdecisionmaker-getimportdecisions",
+        "kind": "shared",
+        "name": "ImportDecisionMaker.GetImportDecisions",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-parser-parsepath",
+        "kind": "shared",
+        "name": "Parser.ParsePath",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Wanted",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "screen-opens-wanted-missing",
+        "kind": "screen-opens",
+        "name": "Missing (/wanted/missing)",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-importdecisionmaker-getdecision",
+        "kind": "shared",
+        "name": "ImportDecisionMaker.GetDecision",
+        "rank": "critical"
+       }
+      ]
+     }
+    ],
+    "flows": 22,
+    "found": "touched"
+   },
+   "summary": "This change touches 22 flow(s) in 9 area(s); 21 \u26a0 untested critical path(s); 6 test expectation change(s) to confirm; tests: level 1."
+  },
+  {
+   "commit": "6f850c5b9ced762dc70bae8a303b2e1aa41c3692",
+   "subject": "Fixed: Importing single files from Freebox",
+   "head": "5282fa25086c96188898f2b960adb271de61c767",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs:160",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs:155",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), _encodedDestinationDirectory, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());",
+     "old": ".Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), $\"{_destinationDirectory}/Droned.S01E01.Pilot.1080p.WEB-DL-DRONE\".EncodeBase64(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs:175",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs:170",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), _encodedDefaultDestinationAndCategory, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());",
+     "old": ".Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), $\"{_defaultDestination}/{_category}/Droned.S01E01.Pilot.1080p.WEB-DL-DRONE\".EncodeBase64(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());",
+     "why": "This test's expectation changed"
+    },
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs:189",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs:184",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/FreeboxDownloadTests/TorrentFreeboxDownloadFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), _encodedDefaultDestination, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());",
+     "old": ".Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), $\"{_defaultDestination}/Droned.S01E01.Pilot.1080p.WEB-DL-DRONE\".EncodeBase64(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());",
+     "why": "This test's expectation changed"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "Series",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "handleGrabPress",
+     "flowId": "click-interactivesearchrow-handlegrabpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "Grab Release",
+     "flowId": "click-interactivesearchrow-ongrabconfirm",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "Grab Selected",
+     "flowId": "click-queuecontent-handlegrabselectedpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "Grab",
+     "flowId": "click-queuerow-handlegrabpress",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "DownloadClientRemovesCompletedDownloadsCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+     "flowId": "handler-downloadclientremovescompleteddownloadscheck-check",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "DownloadClientRootFolderCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+     "flowId": "handler-downloadclientrootfoldercheck-check",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "DownloadClientSortingCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+     "flowId": "handler-downloadclientsortingcheck-check",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a HealthCheck",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+     "flowId": "handler-healthcheckservice-handleasync",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a HealthCheck",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "HealthCheckService.HandleAsync on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+     "flowId": "handler-healthcheckservice-handleasync-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "ImportMechanismCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+     "flowId": "handler-importmechanismcheck-check",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "RemotePathMappingCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+     "flowId": "handler-remotepathmappingcheck-check",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:145",
+     "flow": "NzbDrone.Core.IndexerSearch.CutoffUnmetEpisodeSearchCommand",
+     "flowId": "job-episodesearchservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "NzbDrone.Core.IndexerSearch.EpisodeSearchCommand",
+     "flowId": "job-episodesearchservice-execute-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:145",
+     "flow": "NzbDrone.Core.IndexerSearch.MissingEpisodeSearchCommand",
+     "flowId": "job-episodesearchservice-execute-3",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a HealthCheck",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:200",
+     "flow": "NzbDrone.Core.HealthCheck.CheckHealthCommand",
+     "flowId": "job-healthcheckservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:145",
+     "flow": "NzbDrone.Core.Indexers.RssSyncCommand",
+     "flowId": "job-rsssyncservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Activity",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "NzbDrone.Core.IndexerSearch.SeasonSearchCommand",
+     "flowId": "job-seasonsearchservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Series \u203a Background",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "NzbDrone.Core.IndexerSearch.SeriesSearchCommand",
+     "flowId": "job-seriessearchservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:134",
+     "flow": "TorrentFreeboxDownload.AddFromMagnetLink",
+     "flowId": "shared-torrentfreeboxdownload-addfrommagnetlink",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "Shared",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:190",
+     "flow": "TorrentFreeboxDownload.GetDownloadDirectory",
+     "flowId": "shared-torrentfreeboxdownload-getdownloaddirectory",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "Series",
+     "at": "src/NzbDrone.Core/Download/TorrentClientBase.cs:226",
+     "calls": "AddFromMagnetLink (through TorrentClientBase.AddFromMagnetLink, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "TorrentClientBase.DownloadFromMagnetUrl",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Download.TorrentClientBase`1.DownloadFromMagnetUrl(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.Indexers.IIndexer,System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Series",
+     "at": "src/NzbDrone.Core/Download/TorrentClientBase.cs:139",
+     "calls": "AddFromTorrentFile (through TorrentClientBase.AddFromTorrentFile, which may reach another implementation)",
+     "mark": "\ud83d\udfe1",
+     "name": "TorrentClientBase.DownloadFromWebUrl",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Download.TorrentClientBase`1.DownloadFromWebUrl(NzbDrone.Core.Parser.Model.RemoteEpisode,NzbDrone.Core.Indexers.IIndexer,System.String)",
+     "rank": "critical"
+    },
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:157",
+     "calls": "GetDownloadDirectory",
+     "mark": "\u2705",
+     "name": "TorrentFreeboxDownload.GetStatus",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.FreeboxDownload.TorrentFreeboxDownload.GetStatus",
+     "rank": "critical"
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [
+     {
+      "area": "Activity",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-queuerow-handlegrabpress",
+        "kind": "click",
+        "name": "Grab",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-queuecontent-handlegrabselectedpress",
+        "kind": "click",
+        "name": "Grab Selected",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-episodesearchservice-execute-2",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.EpisodeSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-seasonsearchservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.SeasonSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-rsssyncservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Indexers.RssSyncCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a HealthCheck",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-healthcheckservice-handleasync",
+        "kind": "handler",
+        "name": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-healthcheckservice-handleasync-2",
+        "kind": "handler",
+        "name": "HealthCheckService.HandleAsync on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-healthcheckservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.HealthCheck.CheckHealthCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactivesearchrow-ongrabconfirm",
+        "kind": "click",
+        "name": "Grab Release",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "click-interactivesearchrow-handlegrabpress",
+        "kind": "click",
+        "name": "handleGrabPress",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Series \u203a Background",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-episodesearchservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.CutoffUnmetEpisodeSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-episodesearchservice-execute-3",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.MissingEpisodeSearchCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-seriessearchservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.IndexerSearch.SeriesSearchCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-downloadclientremovescompleteddownloadscheck-check",
+        "kind": "handler",
+        "name": "DownloadClientRemovesCompletedDownloadsCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-downloadclientrootfoldercheck-check",
+        "kind": "handler",
+        "name": "DownloadClientRootFolderCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-downloadclientsortingcheck-check",
+        "kind": "handler",
+        "name": "DownloadClientSortingCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-importmechanismcheck-check",
+        "kind": "handler",
+        "name": "ImportMechanismCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-remotepathmappingcheck-check",
+        "kind": "handler",
+        "name": "RemotePathMappingCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderUpdatedEvent<TProvider>",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Shared",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-torrentfreeboxdownload-addfrommagnetlink",
+        "kind": "shared",
+        "name": "TorrentFreeboxDownload.AddFromMagnetLink",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "shared-torrentfreeboxdownload-getdownloaddirectory",
+        "kind": "shared",
+        "name": "TorrentFreeboxDownload.GetDownloadDirectory",
+        "rank": "critical"
+       }
+      ]
+     }
+    ],
+    "flows": 20,
+    "found": "touched"
+   },
+   "summary": "This change touches 20 flow(s) in 6 area(s); 20 \u26a0 untested critical path(s); 3 test expectation change(s) to confirm; tests: level 2."
+  },
+  {
+   "commit": "0ad7a31fba77417b9f947fe37d052dc5593b2ceb",
+   "subject": "Fix NZBGet history message showing token in message",
+   "head": "c715a4cd6ddade069ad14adaea30be56c195fa0b",
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs:342",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs:344",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/NzbgetTests/NzbgetFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_pass_script_status_to_history_message",
+     "why": "A test was deleted"
+    }
+   ],
+   "warnings": [
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+     "flow": "DownloadClientCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderAddedEvent<TProvider>",
+     "flowId": "handler-downloadclientcheck-check",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a HealthCheck",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+     "flow": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+     "flowId": "handler-healthcheckservice-handleasync",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a HealthCheck",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+     "flow": "HealthCheckService.HandleAsync on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+     "flowId": "handler-healthcheckservice-handleasync-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Download",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+     "flow": "NzbDrone.Core.Download.CheckForFinishedDownloadCommand",
+     "flowId": "job-downloadmonitoringservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a Download",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+     "flow": "NzbDrone.Core.Download.RefreshMonitoredDownloadsCommand",
+     "flowId": "job-downloadmonitoringservice-execute-2",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    },
+    {
+     "area": "NzbDrone.Core \u203a HealthCheck",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:113",
+     "flow": "NzbDrone.Core.HealthCheck.CheckHealthCommand",
+     "flowId": "job-healthcheckservice-execute",
+     "mark": "runs",
+     "path": "main path",
+     "rank": "critical"
+    }
+   ],
+   "dependents": [
+    {
+     "area": "Settings",
+     "at": "src/NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:197",
+     "calls": "GetHistory",
+     "mark": "\u2705",
+     "name": "Nzbget.GetItems",
+     "point": "Sonarr.Core|M:NzbDrone.Core.Download.Clients.Nzbget.Nzbget.GetItems",
+     "rank": "critical"
+    }
+   ],
+   "rulings": [],
+   "touches": {
+    "areas": [
+     {
+      "area": "NzbDrone.Core \u203a Download",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-downloadmonitoringservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.CheckForFinishedDownloadCommand",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-downloadmonitoringservice-execute-2",
+        "kind": "job",
+        "name": "NzbDrone.Core.Download.RefreshMonitoredDownloadsCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "NzbDrone.Core \u203a HealthCheck",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-healthcheckservice-handleasync",
+        "kind": "handler",
+        "name": "HealthCheckService.HandleAsync on NzbDrone.Common.Messaging.IEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-healthcheckservice-handleasync-2",
+        "kind": "handler",
+        "name": "HealthCheckService.HandleAsync on NzbDrone.Core.Lifecycle.ApplicationStartedEvent",
+        "rank": "critical"
+       },
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "job-healthcheckservice-execute",
+        "kind": "job",
+        "name": "NzbDrone.Core.HealthCheck.CheckHealthCommand",
+        "rank": "critical"
+       }
+      ]
+     },
+     {
+      "area": "Settings",
+      "flows": [
+       {
+        "exits": [],
+        "how": "a step changed",
+        "id": "handler-downloadclientcheck-check",
+        "kind": "handler",
+        "name": "DownloadClientCheck.Check on NzbDrone.Core.ThingiProvider.Events.ProviderAddedEvent<TProvider>",
+        "rank": "critical"
+       }
+      ]
+     }
+    ],
+    "flows": 6,
+    "found": "touched"
+   },
+   "summary": "This change touches 6 flow(s) in 3 area(s); 6 \u26a0 untested critical path(s); 1 test expectation change(s) to confirm; tests: level 1."
+  }
+ ],
+ "skipped": [
+  {
+   "commit": "33fb0a4e880a5a5a3dc3d04e26d85b0a22c73552",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "808d483613b423abdfef2a9e0ab43982194d6d96",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "974d5377cb87f0ff7f486b9ce613fea003b3d7ae",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "14771abc54ab66859568b1b34ca43cb4849dff24",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "f91ebd4c072d8027c474ae5208a3480e34d7713e",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "2f9e12a579540ba6d24fb53441dff59b309ac608",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "7b0db46c25f82a4e26a2de75563c2cc1a4e9f73a",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "b4e9ab17919fc167fff1232f370bbe0d3592e0ef",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "edba5ce84cf8016ba9b945396d155f4ab2ead66e",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "c64f4adfc435347da071e2fbd69847c9bb3e64ff",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "fcfdac99d594f5e9b9b1dcaa4097a00a92c84ca7",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "1ef034af35caaa131dd98172b70e2a49938652b1",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "1cd5bc2e6d8c3643803805a7e3167435b3d12347",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "dfc37be76e061d321ef82e88bd4c82da416018d6",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "be26be8ae0c6fae98407067f39ece1203820331e",
+   "why": "doesn't undo cleanly on the base"
+  }
+ ]
+}

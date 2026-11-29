@@ -1,0 +1,396 @@
+{
+ "base": "2d225367f0",
+ "seed": 6,
+ "candidates": 97,
+ "kept": [],
+ "skipped": [
+  {
+   "commit": "c42dfeda028485c547da09ac0ce2546516a5ad60",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "dfac4b5130d31eb2050c92d0a719a41709c0fa06",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "275875ab42276f07213cce68057cbf94083c572b",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "b4e0ea1e8367b301600987ac0268a958950b3fe2",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "b8d421fa3b7c1e10021e0d56b13e9f4a8d2aa923",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "dec65b92620a112bdda2c72cb665a5ec57c99229",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "08bf2a157926b0ea8c372516b3c4f578588dbc4f",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "dd210de21d9ff750adfc0745a9f27c9dcf31c8bc",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "5738014a88476975946464129d80bedcad9595d6",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "717034feb62c30c190f09140933e31519948d80e",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "27573cdfa78043337818d07236761bc69459c279",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "53a7e690a1bc3b12d59020c857fc29dd8a0f4d15",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "4ca21a17e4928cae29e855e00c337f3403d8ee16",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "fefe35a2a59b4ac3017abe8993d0f6ea8dd03a3e",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "36aa5f5c85cd49b13200c15f933f52548082a6e7",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "6d1c7a4ff502b87329fb1f2fb11a5eb46c146547",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "38f0d7efa6aea1c077afb100c050ad5649c39f21",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "fb8bbcfa13fa9f8f778c3b2d79313eee4c64a0b0",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "2c6eddfebbbc645a80b5d99136dbc1324ee8fec9",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "bc8eef1353fb73c93e1779f6f2dfa858771c0c9a",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "58fdaaf9aa269362457f05aa1686c2b46c69d780",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "fc7463a7f4490f4c3beafe6a6ef4f57b509a9c31",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "a610a057c798b5bd5332aa29ed44f76015b4f20c",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "ed516312cbd620ce005471906967d419c1859e25",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "e1f421ccc0c17978aa858b0a9a7fe8cb85a970f5",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "b5bfd341d7cdb093ed5a8f522262a894acbdb2cd",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "dad212bfb96487db431bdc7e2827fa53163ab3ed",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "1a26aaee6da19ff16cbba11c8dc689fe252ef2de",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "16733c1f3889740b1e934a0a2cc7c8103f96c836",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "392150ba7f4a141dec171bf20033098e9d418cea",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "881727bd21d42dee043d91ba7ab06b9427fbbaef",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "988b6f8c8d84314158d27d09c0374e4b3523b999",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "f281a639345cb094c62a74f29730bee9018fbceb",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "ff1021f9dd2fbe79af3debe1a9b36dc83f5fa8c4",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "8d053f05598f42c680ece2be7071df32494c8004",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "08ec529c9ae0ed27ea5119107ce0844b35626f5c",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "14a8f5c1e53d6d963d01725f748a873b9075efdc",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "396f56e3fed71c6ddd518c3d02715de543c1c7cd",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "378d6533e28fb3f8604402f7d22eeccf17468cc0",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "4f7625ea774100f369a0a7b72df75d45f44b8a3f",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "6fa1cf994efe23096f05289dcb7cad91e9430ef3",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "28f082b6532cf60508ddcb614fd87fea95d49671",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "cf13d1733aa19c58ca3e4f7734b815a545557e7d",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "bb745c6a9ac54166e7f01150400d06a57ccc6f98",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "032b8f54b775b784a345d3c7167008ca71a1655b",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "98a2b9d3ed7587fd2825d44a13ac0246deb613a2",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "e18b65b0d81f0e254b9780a72d87e795c3fbf216",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "a7859e1a864f14d327cc2c05538b985928edc076",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "6e6a21e86641c4ce0cc88b69f877c00bd7988913",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "c52ed1f65de28a7df8729634b4c7b1dea726d084",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "aa11ceb17a0c5ac7efab866e159bb615fc2e85ec",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "5dd010b1b803dba106a7f26c446344b8c681db6c",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "43d0d1277fb16f59933e4f0f82cd08bf15b7370d",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "7ce36bfc440caf76c11bbdcabd182a9635464c5a",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "c88a5a2ad2baf9d28683c59c96d13bb7deeb27dc",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "c0bde700ca3810f12bcc74c89da5062a4849a397",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "6f9725be0d9786bc713bbf95e41e9819f70bbd5a",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "f76bbe85d87f43e02f611915a2850ac34b19dfec",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "0f72f63b35faaeb8658853ba0655b29e1ebdd772",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "f7dca3806fdeef51b21163dd9acbd26bbff2f4ea",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "9f29fa593d1fe4e00471425bbc087d59b199da3b",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "e78084114e73a90b6ea8c98b68fa4ca2a33a5ef9",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "8890f0c3e448e7b599a6d5d3909691728587d47b",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "e189984837a39d3be30f2e7c735ffc2ab43546f1",
+   "why": "doesn't undo cleanly on the base"
+  },
+  {
+   "commit": "de651215f540f8dd25512e0575b5a35902730108",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "b40734265b8094f86aba57b73ca94c905808d19d",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "5e556f20b681188ee3f30ed078ac5a463f861c1b",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "e0e04272ffb8af1577aa057c8ddcd19713a5d039",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "8def92ff73ee9c618dcace380a9c4064d2d134ef",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "f5d0ad2ed25809f55bf714893fe3cac9c30353df",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "8043650aa59158265a00fa62d4f5f39d03de97ad",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "a7e1386bad52c4c61ee11a39309a12b4a2acdc86",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "23e91b51d9b84c40b3d4c3f38f764408f5c111b4",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "fca1585e6aee8c4ced4bdaea43dd4996575ad150",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "cdc189afcd86ce518995392dae6c5cae043fd484",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "d6680ae17cc09dcd779f763867c02802eccd9d7d",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "485c6f87a8f6c03bc95eb3eff615ae4e34680de6",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "26ff71f42bb41340e0e96b2d4be57c76491fae11",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "cc3ae7f4723196b46739c24fa66ff453e7f3972d",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "c8bcbc3d5833ee00a313e63b276884804b3490bd",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "a6ccae5849c50e59eb0b4aa585f1822acd8e8529",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "4a57570c5aee9f36fe176d7f14fbc0fcc7640510",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "fe6e640f5d59324a00b6a520a25c95bfbb92362f",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "6137d2a30eb85a24aae166c62245088601b36e17",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "0770bd344e5d6c3ed05ed58b23d7779e56194eb6",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "751f3126814f335dd375b8c455c7b3eaa4d62fd5",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "93dc6534fc1d59124373c6fff0237b33ce41e71f",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "bb52bb544c492c8f4009af6900190eb9225a7dc6",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "dc919307e1ab1186a1af7c056e0a43d9f202dd82",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "e608edea24852cf6d3e92cf5f6104dab11c47591",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "37734554ba5e91f46704f3fb1a3605e5eeb7f99f",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "00d496e7ce7ea0d0a899dd38172aeef409c3e521",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "08c52b42810b8f3460e95f3d3455f4ccbebcc85e",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "5f744fa2fe749df89955c34ded9ae67bd3b064bf",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "bc41b0256ee45bbcef9448a88c333a845ce9342d",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "1aacea0f78989fbd6604716347e54610d30f5a3a",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "dab9a24419cfb73b522b926aad104c0e1d281ab7",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  }
+ ]
+}

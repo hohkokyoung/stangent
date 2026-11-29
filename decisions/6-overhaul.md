@@ -2901,3 +2901,109 @@ ignore noisy bots; it goes to `improvements.md` §7, to be built only if a measu
 alarms. **Answers** the open question "impact of a change stated as the FSD sentences it touches" (2026-11-15) through
 the rulings, not layer 5's links (D421 failed its side-by-side). **Cost:** a repo with no rulings gets callers and
 values only; where the FSD is silent nothing business-worded is said.
+
+
+## D546 · Layer 1 built (`stangent pr review`) and bar 1 frozen before any run
+
+**Date:** 2026-11-29. **Who:** the owner ("go build now"); the build's calls mine, stated to overrule. **Built:**
+`stangent pr review --base <ref> [--head <ref>] [--format md]`, contract `pr-review` v1 (`src/Stangent.Tickets/Review/`):
+touches (flows whose step, start or a step's point is a changed point, exits whose line or condition line the change
+replaces; a start flow continuing into a touched shared flow, one hop as D410), impact (D545), tests (D540), test changes
+(D541, `TestFlags`), linters (D542 (1)), the fix agent's run (D543), line comments with a key for D539 (4), a Markdown view.
+**My calls:** (1) the ⚠'s "changed path" is the main path when a step or the start sits inside a changed method (or runs
+one), an exit when its own line or a condition's line is replaced; (2) a shared flow takes the highest rank of the start
+flows continuing into it (it runs on their behalf); (3) linters run only when the files on disk are the head's (the working
+tree, or a checkout at the head), and never format (StyleCheck gains `format: false` and returns its findings); (4) the
+fix loop's commit gains the trailer `Stangent-Fix: <KEY>` (`FixLoop.Trailer`); (5) the standards section says "not
+checked by AI: layer 3, not built"; (6) `tests pick`'s diff reading is shared (`TestPick.Read`, hunks keep each line's
+`+`/`-`), its output unchanged. **Bar 1 frozen** in `benchmark/pr-review/README.md` (SHA-256 `69fd55ac…`) with
+`bar1.py` (`b7e61ea2…`): (a) up to 5 plants of each of six kinds per app on Sonarr (base `0bffefe7c8`) and Kavita
+(`2d225367f0`), made by code from the test files' text, 100% flagged; (b) 10 real test-editing commits per app undone on
+the base, ≤ 10% of flags wrong by hand check; (c) on the same 20 with every area ranked critical (a stand-in, removed
+after), every ⚠, dependent and ruling true by a fresh agent (≤ 30 each). **Found while sizing:** `expected-changed` has
+few candidates (Sonarr 26, Kavita 2 test methods with `var x = <number>;` read by their assert), so (a) may hold fewer
+than 5 of that kind on Kavita.
+
+
+## D547 · Bar 1 (b, c): Kavita's real commits applied forward, Sonarr makes up the 20
+
+**Date:** 2026-11-29. **Who:** my call (owner's standing "keep going on my calls"), stated to overrule; made before any
+Kavita real-commit result was counted. **Why:** the frozen recipe (undo commits before the base) kept 0 of Kavita's 97
+candidates: 34 don't undo on today's code (Kavita moved `API/` into `Kavita.*` in March 2026, as bar 4 found, D519 (7)),
+63 aren't in the partial history clone (nothing fetched). **What:** as bar 4 did on the owner's call, Kavita takes the
+commits made after its base that modify a test file, applied forward (`bar1.py real --forward --history
+~/stangent-bench/kavita-history`; 8 such commits exist); the rest of the 20 come from Sonarr's next commits in its
+frozen shuffled order (`--skip-kept 10`). Bar numbers unchanged. **Cost:** the 20 lean on Sonarr; Kavita's forward
+commits are newer code than its graph only in what they change, which is the case a PR review meets. **Amended the same day, before any result:** the forward commits' files aren't on disk either (all 8 skipped: the
+history clone is partial, and fetching from GitHub is a download, not done without asking), so **all 20 come from
+Sonarr** (its next 10 in the frozen order); Kavita is measured by part (a) only.
+
+
+## D548 · Bar 1 so far: (a) 57 of 57, (b) 9 of 163 wrong; four general fixes before (c) is checked
+
+**Date:** 2026-11-29. **Who:** my calls, stated to overrule. **Measured (first run, `benchmark/results/2026-11-29-pr-review/before-fix/`):**
+(a) every plant flagged: Sonarr 30 of 30, Kavita 27 of 27 (only 2 `expected-changed` candidates exist there); **met**.
+(b) on Sonarr's 20 undone commits, 163 flags, 9 wrong by hand (5.5% ≤ 10%): **met**. The 9: six `test-deleted` on helper
+methods (`Setup`, `GivenEpisode`: the graph marks every method of a test class as test code) and three `assert-changed` on
+a helper's declaration (`private void VerifySeasonMonitored(int n)` matches the assert pattern). Noise counted right by the
+frozen rule: a refactor splitting an assert over lines shows `→ .Should()`; a deleted test's own asserts were each flagged
+too (folded into the one flag before (b) ran). **Found before (c) was checked**, both against D540/D545's own words, so
+bugs, not bar changes: with every area critical, 489 ⚠ on 20 changes (135 on one cache change), because a start flow
+reaching the change only through shared code got a ⚠ on its main path; and 154 rulings, 97 through screens reached that
+way. **Fixed:** (1) ⚠ only on paths whose own lines the change touches (D540): a flow reaching it through shared code stays
+under `touches`, the shared flow's own paths carry the ⚠; (2) rulings only through flows the change touches directly, and
+past D410's five such flows only through changed points and files, said so (`flowsLeftOut`); (3) `test-deleted` only for a
+method with a test attribute above it; (4) an assert is never a method's declaration. (a) and (b) are re-run on the fixed
+build before (c)'s fresh check; the first run's files are kept.
+
+
+## D549 · Bar 1 (c)'s fresh check: ⚠ 30 of 30, rulings 5 of 5, dependents 21 of 30, not met; D138's one fix attempt made
+
+**Date:** 2026-11-29. **Who:** a fresh Sonnet agent (D61, read-only, ~151K tokens) judged the frozen sample
+(`benchmark/results/2026-11-29-pr-review/before-d548-fix/sonarr/check-verdicts.json`); the fix my call. **Result:**
+every sampled ⚠ true (right flow and area, a step in a changed method, the mark as the flow file says); every ruling true;
+9 of 30 dependents false, all a ✅ the review shouldn't give: 7 reach the changed code only through an interface or base
+method (`SeasonPassController.UpdateAll` calls `IEpisodeMonitoredService`, which may reach another implementation), 2 are
+frontend calls to a hook (`useUpdateSeriesMonitor`) where the code uses what the hook returns. **The fix attempt (D138):**
+a caller reached through dispatch is 🟡 and names the interface ("through `ICached.ClearExpired`, which may reach another
+implementation"); a call to a frontend hook (`use…`) is 🟡 ("a hook: the call may be to what it returns"); a caller with
+any unsure way stays 🟡. Rebuilt; the 20 changes regenerated (same frozen sample: same 30 ⚠, same 30 dependents; the 9
+now 🟡 with their reason). **Left to judge:** one of the hook cases (`effect1`) only reads a field of the hook's result, so
+a strict reader may still call even 🟡 wrong; that's the graph's edge (layer 2), not the review's. The same fresh check
+again is the bar's second and last run (about 150K tokens), asked of the owner first.
+
+
+## D550 · Bar 1 (c) after D549's fix: ⚠ 30 of 30, rulings 5 of 5, dependents 29 of 30; not met, D138's attempt spent
+
+**Date:** 2026-11-29. **Who:** the owner ("Yes, re-check"); a second fresh Sonnet agent (D61, read-only) on the same
+frozen sample, told also to mark a 🟡 false when its stated reason is untrue of the code (stricter than the first run).
+Verdicts in `benchmark/results/2026-11-29-pr-review/sonarr/check-verdicts.json` (the first run's in `before-d548-fix/`).
+**Result:** every ⚠ and ruling true; 29 of 30 dependents true: the 7 interface callers and the other hook case now right
+with their 🟡 reasons; **false:** `MonitoringOptionsModalContent.effect1` (`MonitoringOptionsModalContent.tsx:62`), listed as
+calling `useUpdateSeriesMonitor`: the effect only reads two fields of the hook's result; the hook is called on line 38 in
+the component body. The edge is the code graph's TypeScript extractor's (layer 2), which the review relays. Caveat noted
+true: two `ICached.ClearExpired` callers reach `Cached<T>` at run time, not the changed `CachedDictionary`; "may reach
+another implementation" holds. **Found:** some ⚠ on a main path have no `at` (the changed method is a step's point but no
+step line sits inside it), so they'd get no line comment; a follow-up, not a bar item. **D138:** the dependents list missed
+twice; the owner decides whether it stays (the review can't say "who else depends on it" without it) with its output
+unconfirmed, as D534 kept read checks shown 🟡.
+
+
+## D551 · The review's callers list stays, unconfirmed; the root cause fixed in the TypeScript extractor
+
+**Date:** 2026-11-29. **Who:** the owner ("keep it, and of course i wanna fix that root cause, i always want root cause
+longe term fix"); the fix's shape my call. **What:** (1) D545 (1)'s dependents stay in the review, their output
+unconfirmed (D138's rule for a part the review needs; as D534 kept read checks): bar 1 (c) 29 of 30. (2) **The root
+cause, layer 2:** `tools/ts-extractor/src/extract.ts` wrote a `calls` line from wherever a name taken from a call's result
+was mentioned (`const { isUpdating } = useUpdate()`, then `if (!isUpdating)` in an effect) to the called function, so a
+React effect that only reads a hook's value "called" the hook. Now only a call of that value (`addSeries(…)`) or a
+function the hook hands back by name (D184) is `calls`; a plain read is `uses`. Test added (fails without the fix);
+85 of 85 extractor tests pass. **Ripple:** the code graph's TypeScript lines change (no shape change, `code-graph` stays
+v7), so flows built from it can lose a wrong step; measured by rebuilding a copy of the Sonarr bench clone and
+re-scoring layer 3's frozen bar (D177) and bar 1 (c)'s false item, free. **Standing rule saved:** fix the root cause at its
+layer, long term (owner's memory). **Ripple measured (2026-11-29, free, `benchmark/results/2026-11-29-pr-review/d551/`):** on a copy of the Sonarr clone
+(`~/stangent-bench/sonarr-d551`), the rebuilt graph turns 252 TypeScript `calls` lines into `uses` (`effect1 →
+useUpdateSeriesMonitor` among them); flows 1604 → 1603 (`shared-usependingchangesstore`, reached only through a read, no
+longer a flow); layer 3's frozen bar (D177) scores the same before and after on all five items. **Found, not caused by
+this:** on today's flows items 1 and 2 already fail (120 wrong ✅ steps; found 254 of 275, 92.4% < 95%), where r3 last
+passed (D247, D250); layer 3 has drifted since; a follow-up.

@@ -1,0 +1,100 @@
+diff --git a/src/NzbDrone.Core.Test/ParserTests/DailyEpisodeParserFixture.cs b/src/NzbDrone.Core.Test/ParserTests/DailyEpisodeParserFixture.cs
+index 943d6e6c5a..ca7084fcb4 100644
+--- a/src/NzbDrone.Core.Test/ParserTests/DailyEpisodeParserFixture.cs
++++ b/src/NzbDrone.Core.Test/ParserTests/DailyEpisodeParserFixture.cs
+@@ -91,35 +91,19 @@ public void should_not_accept_ancient_daily_series(string title)
+         [TestCase("{year}.{month}.{day} - A Late Talk Show  - HD TV.mkv")]
+         [TestCase("A Late Talk Show - {year}-{month}-{day} - Larry David, \"Bachelorette\" Ashley Hebert, Pitbull with Ne-Yo")]
+         [TestCase("2020.NZ.{year}.{month}.{day}.PDTV.XviD-C4TV")]
+-        public void should_accept_dates_within_future_limit(string title)
++        public void should_not_accept_future_dates(string title)
+         {
+             var twoDaysFromNow = DateTime.Now.AddDays(2);
+ 
+             var validDate = title.Expand(new { year = twoDaysFromNow.Year, month = twoDaysFromNow.Month.ToString("00"), day = twoDaysFromNow.Day.ToString("00") });
+ 
+-            var result = Parser.Parser.ParseTitle(validDate);
+-
+-            result.Should().NotBeNull();
+-            result.AirDate.Should().NotBeNull();
+-            result.AirDate.Should().Be(twoDaysFromNow.ToString(Episode.AIR_DATE_FORMAT));
+-        }
+-
+-        [TestCase(7)]
+-        [TestCase(14)]
+-        public void should_parse_episodes_released_before_their_air_date(int days)
+-        {
+-            var airDate = DateTime.Today.AddDays(days);
+-            var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Sonarr", airDate);
+-
+-            Parser.Parser.ParseTitle(title).AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
++            Parser.Parser.ParseTitle(validDate).Should().BeNull();
+         }
+ 
+-        [TestCase(15)]
+-        [TestCase(366)]
+-        public void should_not_parse_dates_beyond_future_limit(int days)
++        [Test]
++        public void should_fail_if_episode_is_far_in_future()
+         {
+-            var airDate = DateTime.Today.AddDays(days);
+-            var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Sonarr", airDate);
++            var title = string.Format("{0:yyyy.MM.dd} - A Talk Show - HD TV.mkv", DateTime.Now.AddDays(2));
+ 
+             Parser.Parser.ParseTitle(title).Should().BeNull();
+         }
+diff --git a/src/NzbDrone.Core.Test/ParserTests/ParsingServiceTests/GetEpisodesFixture.cs b/src/NzbDrone.Core.Test/ParserTests/ParsingServiceTests/GetEpisodesFixture.cs
+index fde7c97b8f..aa7ce09d85 100644
+--- a/src/NzbDrone.Core.Test/ParserTests/ParsingServiceTests/GetEpisodesFixture.cs
++++ b/src/NzbDrone.Core.Test/ParserTests/ParsingServiceTests/GetEpisodesFixture.cs
+@@ -65,35 +65,6 @@ private void GivenDailySeries()
+             _series.SeriesType = SeriesTypes.Daily;
+         }
+ 
+-        [TestCase(2)]
+-        [TestCase(7)]
+-        [TestCase(14)]
+-        public void should_match_early_daily_release_to_known_air_date(int days)
+-        {
+-            GivenDailySeries();
+-            var airDate = DateTime.Today.AddDays(days).ToString(Episode.AIR_DATE_FORMAT);
+-            _episodes[0].AirDate = airDate;
+-            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
+-            parsed.Should().NotBeNull();
+-
+-            Mocker.GetMock<IEpisodeService>()
+-                  .Setup(s => s.FindEpisode(_series.Id, airDate, null))
+-                  .Returns(_episodes[0]);
+-
+-            Subject.Map(parsed, _series).Episodes.Should().ContainSingle().Which.Should().Be(_episodes[0]);
+-        }
+-
+-        [Test]
+-        public void should_not_match_early_daily_release_without_matching_episode_metadata()
+-        {
+-            GivenDailySeries();
+-            var airDate = DateTime.Today.AddDays(7).ToString(Episode.AIR_DATE_FORMAT);
+-            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
+-            parsed.Should().NotBeNull();
+-
+-            Subject.Map(parsed, _series).Episodes.Should().BeEmpty();
+-        }
+-
+         private void GivenDailyParseResult()
+         {
+             _parsedEpisodeInfo.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT);
+diff --git a/src/NzbDrone.Core/Parser/Parser.cs b/src/NzbDrone.Core/Parser/Parser.cs
+index 46613d12ec..785ff440bf 100644
+--- a/src/NzbDrone.Core/Parser/Parser.cs
++++ b/src/NzbDrone.Core/Parser/Parser.cs
+@@ -1208,8 +1208,8 @@ private static ParsedEpisodeInfo ParseMatchCollection(MatchCollection matchColle
+                     throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", airYear, airmonth, airday);
+                 }
+ 
+-                // Allow early releases, but reject dates too far in the future (most likely a parse error)
+-                if (airDate > DateTime.Now.AddDays(14).Date)
++                // Check if episode is in the future (most likely a parse error)
++                if (airDate > DateTime.Now.AddDays(1).Date)
+                 {
+                     throw new InvalidDateException("Invalid date found: {0}", airDate);
+                 }

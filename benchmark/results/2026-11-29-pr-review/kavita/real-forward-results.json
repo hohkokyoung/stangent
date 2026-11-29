@@ -1,0 +1,41 @@
+{
+ "base": "2d225367f0",
+ "seed": 6,
+ "forward": true,
+ "candidates": 8,
+ "kept": [],
+ "skipped": [
+  {
+   "commit": "9deb83e16ec1487b623506c0f422eead312883bf",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "f63e91e266cf3dd6c36930413ee5c54aab1b945a",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "a688d0c2b0a6331830a96480080b3168a64a4752",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "69a7b9a8e2cacec1bcd5a870eec4452397cb5488",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "079b56bbd9274c7b9d1e08c65f602744476d6aee",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "5cf9ba411ced6719a5dd2f2043993e42b20978c8",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "63cea685d3d035ee18cc586accd74d4414f4110a",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  },
+  {
+   "commit": "0c3f31d2416b0725833105e8f85a9a91641aacc4",
+   "why": "its files aren't in the history clone (a partial clone; nothing fetched)"
+  }
+ ]
+}

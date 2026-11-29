@@ -1,0 +1,734 @@
+{
+ "summary": {
+  "plants": 27,
+  "caught": 27,
+  "byKind": {
+   "assert-changed": [
+    5,
+    5
+   ],
+   "data-row-changed": [
+    5,
+    5
+   ],
+   "expected-changed": [
+    2,
+    2
+   ],
+   "assert-deleted": [
+    5,
+    5
+   ],
+   "test-deleted": [
+    5,
+    5
+   ],
+   "skipped": [
+    5,
+    5
+   ]
+  },
+  "otherFlags": 11,
+  "pass": true
+ },
+ "results": [
+  {
+   "file": "Kavita.Services.Tests/ScannerServiceTests.cs",
+   "line": 1818,
+   "test": "ScanLibrary_UpdateVolumeRecreatesEntityIfChaptersRepeat",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    1819,
+    1819
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/ScannerServiceTests.cs:1819",
+     "baseAt": "Kavita.Services.Tests/ScannerServiceTests.cs:1819",
+     "file": "Kavita.Services.Tests/ScannerServiceTests.cs",
+     "kind": "assert-changed",
+     "new": "Assert.NotEqual(volume2Chapter1Id, postLib.Series.First().Volumes.Single(v => v.LookupName == \"4\").Chapters[0].Id);",
+     "old": "Assert.NotEqual(volume2Chapter1Id, postLib.Series.First().Volumes.Single(v => v.LookupName == \"3\").Chapters[0].Id);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/BookmarkServiceTests.cs",
+   "line": 131,
+   "test": "BookmarkPage_ShouldDeleteFileOnUnbookmark",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    132,
+    132
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/BookmarkServiceTests.cs:132",
+     "baseAt": "Kavita.Services.Tests/BookmarkServiceTests.cs:132",
+     "file": "Kavita.Services.Tests/BookmarkServiceTests.cs",
+     "kind": "assert-changed",
+     "new": "Assert.Null(await unitOfWork.UserRepository.GetBookmarkAsync(2));",
+     "old": "Assert.Null(await unitOfWork.UserRepository.GetBookmarkAsync(1));",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Extensions/SeriesFilterTests.cs",
+   "line": 766,
+   "test": "HasAgeRating_LessThanEqual_Works",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    767,
+    767
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Extensions/SeriesFilterTests.cs:767",
+     "baseAt": "Kavita.Services.Tests/Extensions/SeriesFilterTests.cs:767",
+     "file": "Kavita.Services.Tests/Extensions/SeriesFilterTests.cs",
+     "kind": "assert-changed",
+     "new": "Assert.Equal(3, foundSeries.Count);",
+     "old": "Assert.Equal(2, foundSeries.Count);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/EntityNamingServiceTests.cs",
+   "line": 190,
+   "test": "FormatVolumeName_WithCustomLabel_UsesProvidedLabel",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    191,
+    191
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/EntityNamingServiceTests.cs:191",
+     "baseAt": "Kavita.Services.Tests/EntityNamingServiceTests.cs:191",
+     "file": "Kavita.Services.Tests/EntityNamingServiceTests.cs",
+     "kind": "assert-changed",
+     "new": "Assert.Equal(\"Band 2\", result);",
+     "old": "Assert.Equal(\"Band 1\", result);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/ReaderServiceTests.cs",
+   "line": 1353,
+   "test": "GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapterAndHasNormalChapters",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    1354,
+    1354
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/ReaderServiceTests.cs:1354",
+     "baseAt": "Kavita.Services.Tests/ReaderServiceTests.cs:1354",
+     "file": "Kavita.Services.Tests/ReaderServiceTests.cs",
+     "kind": "assert-changed",
+     "new": "Assert.Equal(-2, prevChapter);",
+     "old": "Assert.Equal(-1, prevChapter);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Parsing/MangaParsingTests.cs",
+   "line": 132,
+   "test": "ParseVolumeTest",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    133,
+    133
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Parsing/MangaParsingTests.cs:133",
+     "baseAt": "Kavita.Services.Tests/Parsing/MangaParsingTests.cs:133",
+     "file": "Kavita.Services.Tests/Parsing/MangaParsingTests.cs",
+     "kind": "data-row-changed",
+     "new": "[InlineData(\"Showa - A History of Japan v03 - 1944-1953 (2014) (Digital) (XRA-Empire).cbz\", \"4\")]",
+     "old": "[InlineData(\"Showa - A History of Japan v03 - 1944-1953 (2014) (Digital) (XRA-Empire).cbz\", \"3\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Helpers/KoreaderHelperTests.cs",
+   "line": 69,
+   "test": "UpdateProgressDto_NumericOnly",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    70,
+    70
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Helpers/KoreaderHelperTests.cs:70",
+     "baseAt": "Kavita.Services.Tests/Helpers/KoreaderHelperTests.cs:70",
+     "file": "Kavita.Services.Tests/Helpers/KoreaderHelperTests.cs",
+     "kind": "data-row-changed",
+     "new": "[InlineData(\"5\", 4)] // Archive/PDF page number (2-indexed from KOReader)",
+     "old": "[InlineData(\"5\", 4)] // Archive/PDF page number (1-indexed from KOReader)",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs",
+   "line": 185,
+   "test": "ParseComicChapterTest",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    186,
+    186
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs:186",
+     "baseAt": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs:186",
+     "file": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs",
+     "kind": "data-row-changed",
+     "new": "[InlineData(\"Blade Runner 2019 - Ch. 1.pdf\", \"2\")]",
+     "old": "[InlineData(\"Blade Runner 2019 - Ch. 1.pdf\", \"1\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs",
+   "line": 41,
+   "test": "ParseComicSeriesTest",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    42,
+    42
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs:42",
+     "baseAt": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs:42",
+     "file": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs",
+     "kind": "data-row-changed",
+     "new": "[InlineData(\"Cyberpunk 2077 #01\", \"Cyberpunk 2078\")]",
+     "old": "[InlineData(\"Cyberpunk 2077 #01\", \"Cyberpunk 2077\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Server.Tests/Helpers/BrowserHelperTests.cs",
+   "line": 85,
+   "test": "DetectPlatform_ReturnsWindows_ForWindowsUserAgents",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    86,
+    86
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Server.Tests/Helpers/BrowserHelperTests.cs:86",
+     "baseAt": "Kavita.Server.Tests/Helpers/BrowserHelperTests.cs:86",
+     "file": "Kavita.Server.Tests/Helpers/BrowserHelperTests.cs",
+     "kind": "data-row-changed",
+     "new": "[InlineData(\"Mozilla/5.0 (Windows NT 7.1; WOW64)\", ClientDevicePlatform.Windows)]",
+     "old": "[InlineData(\"Mozilla/5.0 (Windows NT 6.1; WOW64)\", ClientDevicePlatform.Windows)]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs",
+   "line": 304,
+   "test": "ClearDeviceCacheAsync_HandlesEmptyCacheKey_Gracefully",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    305,
+    305
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs:305",
+     "baseAt": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs:305",
+     "file": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs",
+     "kind": "expected-changed",
+     "new": "var deviceId = 790;",
+     "old": "var deviceId = 789;",
+     "why": "A value this test's assert reads (`deviceId`) changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/FileCacheServiceTests.cs",
+   "line": 141,
+   "test": "GetOrFetchAsync_ConcurrentCallsSameKey_FetchCalledOnce",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    142,
+    142
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/FileCacheServiceTests.cs:142",
+     "baseAt": "Kavita.Services.Tests/FileCacheServiceTests.cs:142",
+     "file": "Kavita.Services.Tests/FileCacheServiceTests.cs",
+     "kind": "expected-changed",
+     "new": "var fetchCount = 1;",
+     "old": "var fetchCount = 0;",
+     "why": "A value this test's assert reads (`fetchCount`) changed"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/ReadingListServiceTests.cs",
+   "line": 290,
+   "test": "UpdateReadingListItemPosition_MoveLastToFirst_TwoItemsShouldShift_ThenDeleteSecond_OrderShouldBeCorrect",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    290,
+    291
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/ReadingListServiceTests.cs:291",
+     "baseAt": "Kavita.Services.Tests/ReadingListServiceTests.cs:291",
+     "file": "Kavita.Services.Tests/ReadingListServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(1, readingList.Items.Single(i => i.ChapterId == 1).Order);",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/ArchiveServiceTests.cs",
+   "line": 338,
+   "test": "CanParseComicInfo",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    338,
+    339
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/ArchiveServiceTests.cs:339",
+     "baseAt": "Kavita.Services.Tests/ArchiveServiceTests.cs:339",
+     "file": "Kavita.Services.Tests/ArchiveServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(\"Manga, Movies & TV\", comicInfo.Genre);",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/RatingServiceTests.cs",
+   "line": 141,
+   "test": "UpdateRating_ShouldClampRatingAt5",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    141,
+    142
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/RatingServiceTests.cs:142",
+     "baseAt": "Kavita.Services.Tests/RatingServiceTests.cs:142",
+     "file": "Kavita.Services.Tests/RatingServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(5, ratings.First().Rating);",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/EntityNamingServiceTests.cs",
+   "line": 47,
+   "test": "FormatChapterTitle_Book_ReturnsBookFormat",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    47,
+    48
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/EntityNamingServiceTests.cs:48",
+     "baseAt": "Kavita.Services.Tests/EntityNamingServiceTests.cs:48",
+     "file": "Kavita.Services.Tests/EntityNamingServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(expected, result);",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs",
+   "line": 57,
+   "test": "Serialize_KeepsExistingEnvelopeFields",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    57,
+    58
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs:58",
+     "baseAt": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs:58",
+     "file": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(\"M:/Manga/One Piece\", json.GetProperty(\"subTitle\").GetString());",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs",
+   "line": 267,
+   "end": 293,
+   "test": "ClearDeviceCacheAsync_HandlesNullCacheKey_Gracefully",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    267,
+    268
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs:267",
+     "baseAt": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs:268",
+     "file": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "ClearDeviceCacheAsync_HandlesNullCacheKey_Gracefully",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs",
+   "line": 198,
+   "end": 210,
+   "test": "IsLikedBy_MustContains_NoAnnotationHasAll_ReturnsEmpty",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    198,
+    199
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs:199",
+     "baseAt": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs:210",
+     "file": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Empty(result);",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs:198",
+     "baseAt": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs:199",
+     "file": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "IsLikedBy_MustContains_NoAnnotationHasAll_ReturnsEmpty",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs",
+   "line": 251,
+   "end": 271,
+   "test": "RestrictBySocialPreferences_UserNotSharingAnnotations",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    251,
+    252
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs:252",
+     "baseAt": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs:268",
+     "file": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(1, annotations.AsQueryable().RestrictBySocialPreferences(2, userPreferences).Count());",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs:252",
+     "baseAt": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs:271",
+     "file": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(2, annotations.AsQueryable().RestrictBySocialPreferences(1, userPreferences).Count());",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs:251",
+     "baseAt": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs:252",
+     "file": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "RestrictBySocialPreferences_UserNotSharingAnnotations",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+   "line": 1168,
+   "end": 1215,
+   "test": "ValidateList_VolumeOnlyRemap_TakesPrecedenceOverSeriesOnly",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    1168,
+    1169
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1169",
+     "baseAt": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1211",
+     "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(CblImportResult.Success, summary.Success);",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1169",
+     "baseAt": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1212",
+     "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Single(summary.SuccessfulInserts);",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1169",
+     "baseAt": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1213",
+     "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(CblMatchTier.RemapRule, summary.SuccessfulInserts.First().MatchTier);",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1169",
+     "baseAt": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1215",
+     "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.Equal(batman2014Ids.SeriesId, summary.SuccessfulInserts.First().SeriesId);",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1168",
+     "baseAt": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs:1169",
+     "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "ValidateList_VolumeOnlyRemap_TakesPrecedenceOverSeriesOnly",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+   "line": 156,
+   "end": 163,
+   "test": "IsBlockedAddress_IPv6Ula_ReturnsTrue",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    156,
+    157
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:157",
+     "baseAt": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:158",
+     "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[InlineData(\"fc00::1\")] // ULA",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:157",
+     "baseAt": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:159",
+     "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[InlineData(\"fd00::1\")]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:157",
+     "baseAt": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:160",
+     "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+     "kind": "data-row-deleted",
+     "new": null,
+     "old": "[InlineData(\"fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff\")]",
+     "why": "A test case's data row was deleted: that case no longer runs"
+    },
+    {
+     "at": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:157",
+     "baseAt": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:163",
+     "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Assert.True(IpBlocklist.IsBlockedAddress(IPAddress.Parse(ip)));",
+     "why": "An assert was deleted: the test checks less than it did"
+    },
+    {
+     "at": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:156",
+     "baseAt": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:157",
+     "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "IsBlockedAddress_IPv6Ula_ReturnsTrue",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Database.Tests/Repositories/PersonRepositoryTests.cs",
+   "line": 165,
+   "test": "GetBrowsePersonDtos",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    166,
+    166
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Database.Tests/Repositories/PersonRepositoryTests.cs:166",
+     "baseAt": null,
+     "file": "Kavita.Database.Tests/Repositories/PersonRepositoryTests.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/CleanupServiceTests.cs",
+   "line": 317,
+   "test": "CleanupLogs_LeaveLestExpired",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    318,
+    318
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/CleanupServiceTests.cs:318",
+     "baseAt": null,
+     "file": "Kavita.Services.Tests/CleanupServiceTests.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs",
+   "line": 157,
+   "test": "LibraryModified_BodyUsesLibraryId",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    158,
+    158
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs:158",
+     "baseAt": null,
+     "file": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+   "line": 148,
+   "test": "IsBlockedAddress_IPv6LinkLocal_ReturnsTrue",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    149,
+    149
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs:149",
+     "baseAt": null,
+     "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "Kavita.Services.Tests/ClientDeviceServiceTests.cs",
+   "line": 502,
+   "test": "UpdateDeviceActivity_DoesNotAddHistory_ForNonMeaningfulChanges",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    503,
+    503
+   ],
+   "flags": [
+    {
+     "at": "Kavita.Services.Tests/ClientDeviceServiceTests.cs:503",
+     "baseAt": null,
+     "file": "Kavita.Services.Tests/ClientDeviceServiceTests.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  }
+ ]
+}

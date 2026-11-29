@@ -1,0 +1,88 @@
+diff --git a/src/NzbDrone.Core.Test/DecisionEngineTests/RepackSpecificationFixture.cs b/src/NzbDrone.Core.Test/DecisionEngineTests/RepackSpecificationFixture.cs
+index 99f9a6f80b..1ee16e1d1a 100644
+--- a/src/NzbDrone.Core.Test/DecisionEngineTests/RepackSpecificationFixture.cs
++++ b/src/NzbDrone.Core.Test/DecisionEngineTests/RepackSpecificationFixture.cs
+@@ -44,7 +44,10 @@ public void should_return_true_if_it_is_not_a_repack()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeTrue();
+         }
+ 
+         [Test]
+@@ -57,7 +60,10 @@ public void should_return_true_if_there_are_is_no_episode_file()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeTrue();
+         }
+ 
+         [Test]
+@@ -75,7 +81,10 @@ public void should_return_true_if_is_a_repack_for_a_different_quality()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeTrue();
+         }
+ 
+         [Test]
+@@ -93,7 +102,10 @@ public void should_return_true_if_is_a_repack_for_existing_file()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeTrue();
+         }
+ 
+         [Test]
+@@ -111,7 +123,10 @@ public void should_return_false_if_is_a_repack_for_a_different_file()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeFalse();
+         }
+ 
+         [Test]
+@@ -129,7 +144,10 @@ public void should_return_false_if_release_group_for_existing_file_is_unknown()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeFalse();
+         }
+ 
+         [Test]
+@@ -149,7 +167,10 @@ public void should_return_false_if_release_group_for_release_is_unknown()
+                                                       .With(e => e.Episodes = _episodes)
+                                                       .Build();
+ 
+-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
++            Subject.IsSatisfiedBy(remoteEpisode, null)
++                   .Accepted
++                   .Should()
++                   .BeFalse();
+         }
+ 
+         [Test]

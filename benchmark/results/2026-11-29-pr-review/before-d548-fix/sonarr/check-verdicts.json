@@ -1,0 +1,347 @@
+{
+ "warnings": [
+  {
+   "i": 0,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 1,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 2,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 3,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 4,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 5,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 6,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 7,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 8,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 9,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 10,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 11,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 12,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 13,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 14,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 15,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 16,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 17,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 18,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 19,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 20,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 21,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 22,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 23,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 24,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 25,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 26,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 27,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 28,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  },
+  {
+   "i": 29,
+   "verdict": "TRUE",
+   "why": "flow file exists in matching area folder; main-path mark matches testedBy; start/step (or point) lies in a method whose base body overlaps a diff hunk"
+  }
+ ],
+ "dependents": [
+  {
+   "i": 0,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 1,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 2,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 3,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 4,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 5,
+   "verdict": "FALSE",
+   "why": "UpdateAll calls _episodeMonitoredService.SetEpisodeMonitoredStatus through IEpisodeMonitoredService (SeasonPassController.cs); not a direct call to the changed EpisodeMonitoredService method, yet marked check"
+  },
+  {
+   "i": 6,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 7,
+   "verdict": "FALSE",
+   "why": "effect1 (MonitoringOptionsModalContent.tsx:62) only reads isUpdatingSeriesMonitor; the hook is called at line 38 in the component body, not here"
+  },
+  {
+   "i": 8,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 9,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 10,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 11,
+   "verdict": "FALSE",
+   "why": "TorrentClientBase.cs:213 calls the abstract AddFromTorrentFile; the changed method is the TorrentFreeboxDownload override, reached by virtual dispatch, not a direct call"
+  },
+  {
+   "i": 12,
+   "verdict": "FALSE",
+   "why": "EventAggregator.cs:117 handler.Handle(@event) is interface/dynamic dispatch to IHandle<T>; the changed TaskManager.Handle is reached only by guess"
+  },
+  {
+   "i": 13,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 14,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 15,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 16,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 17,
+   "verdict": "FALSE",
+   "why": "MediaCoverProxy.cs:44 _cache.ClearExpired() is on ICached<string> (interface); the changed method is CachedDictionary.ClearExpired, so dispatch is indirect"
+  },
+  {
+   "i": 18,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 19,
+   "verdict": "FALSE",
+   "why": "AggregationService.cs:60 calls _videoFileInfoReader.GetMediaInfo on IVideoFileInfoReader (interface); changed method is VideoFileInfoReader.GetMediaInfo"
+  },
+  {
+   "i": 20,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 21,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 22,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 23,
+   "verdict": "FALSE",
+   "why": "NzbDroneMigrationBase.Up calls abstract MainDbUpgrade; the changed one is the deleted 230 migration's override, virtual dispatch"
+  },
+  {
+   "i": 24,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 25,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 26,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 27,
+   "verdict": "FALSE",
+   "why": "AuthenticationService.cs:119 _resetRequests.ClearExpired() is on ICached<string> (interface); changed method is CachedDictionary.ClearExpired"
+  },
+  {
+   "i": 28,
+   "verdict": "TRUE",
+   "why": "callee changed by diff, dependent unchanged, direct call, area/flow listing matches"
+  },
+  {
+   "i": 29,
+   "verdict": "FALSE",
+   "why": "handleSavePress (MonitoringOptionsModalContent.tsx:47) calls updateSeriesMonitor, the returned mutate function; it does not call useUpdateSeriesMonitor (called at line 38)"
+  }
+ ],
+ "rulings": [
+  {
+   "i": 0,
+   "verdict": "TRUE",
+   "why": "screen-opens-series (point page:tsconfig.json|/series) has a step at useSeries.ts:945 inside changed useUpdateSeriesMonitor (hunk 951-961)"
+  },
+  {
+   "i": 1,
+   "verdict": "TRUE",
+   "why": "flow has a step at useSeries.ts:945 inside changed useUpdateSeriesMonitor, plus steps in changed EpisodeMonitoredService/EpisodeRepository/EpisodeService methods"
+  },
+  {
+   "i": 2,
+   "verdict": "TRUE",
+   "why": "HostConfigController ctor (HostConfigController.cs:31) is changed: hunk @127 removes a line in its body"
+  },
+  {
+   "i": 3,
+   "verdict": "TRUE",
+   "why": "HostConfigController ctor (HostConfigController.cs:31) is changed: hunk @127 removes a line in its body"
+  },
+  {
+   "i": 4,
+   "verdict": "TRUE",
+   "why": "HostConfigController ctor (HostConfigController.cs:31) is changed: hunk @127 removes a line in its body"
+  }
+ ],
+ "counts": {
+  "warnings": [
+   30,
+   30
+  ],
+  "dependents": [
+   21,
+   30
+  ],
+  "rulings": [
+   5,
+   5
+  ]
+ }
+}

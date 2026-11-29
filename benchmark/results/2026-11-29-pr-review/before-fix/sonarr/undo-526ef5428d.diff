@@ -1,0 +1,166 @@
+diff --git a/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs b/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs
+index 9c0bf09b4c..e4671f91b5 100644
+--- a/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs
++++ b/src/NzbDrone.Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs
+@@ -46,10 +46,6 @@ public void Setup()
+ 
+             _provider2 = new Mock<ISceneMappingProvider>();
+             _provider2.Setup(s => s.GetSceneMappings()).Returns(_fakeMappings);
+-
+-            Mocker.GetMock<ISceneMappingRepository>()
+-                  .Setup(c => c.GetAllByType(It.IsAny<string>()))
+-                  .Returns(new List<SceneMapping>());
+         }
+ 
+         private void GivenProviders(IEnumerable<Mock<ISceneMappingProvider>> providers)
+@@ -379,15 +375,15 @@ public void should_pick_best_season()
+         private void AssertNoUpdate()
+         {
+             _provider1.Verify(c => c.GetSceneMappings(), Times.Once());
+-            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.InsertMany(It.IsAny<IList<SceneMapping>>()), Times.Never());
+-            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.UpdateMany(It.IsAny<IList<SceneMapping>>()), Times.Never());
+-            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.DeleteMany(It.IsAny<List<SceneMapping>>()), Times.Never());
++            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.Clear(It.IsAny<string>()), Times.Never());
++            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.InsertMany(_fakeMappings), Times.Never());
+         }
+ 
+         private void AssertMappingUpdated()
+         {
+             _provider1.Verify(c => c.GetSceneMappings(), Times.Once());
+-            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.InsertMany(It.IsAny<IList<SceneMapping>>()), Times.Once());
++            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.Clear(It.IsAny<string>()), Times.Once());
++            Mocker.GetMock<ISceneMappingRepository>().Verify(c => c.InsertMany(_fakeMappings), Times.Once());
+ 
+             foreach (var sceneMapping in _fakeMappings)
+             {
+diff --git a/src/NzbDrone.Core/DataAugmentation/Scene/SceneMapping.cs b/src/NzbDrone.Core/DataAugmentation/Scene/SceneMapping.cs
+index 20c116d65e..52cb211601 100644
+--- a/src/NzbDrone.Core/DataAugmentation/Scene/SceneMapping.cs
++++ b/src/NzbDrone.Core/DataAugmentation/Scene/SceneMapping.cs
+@@ -5,7 +5,6 @@ namespace NzbDrone.Core.DataAugmentation.Scene
+ {
+     public class SceneMapping : ModelBase
+     {
+-        public string MappingId { get; set; }
+         public string Title { get; set; }
+         public string ParseTerm { get; set; }
+ 
+diff --git a/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingRepository.cs b/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingRepository.cs
+index 45d91f3623..92119ec55c 100644
+--- a/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingRepository.cs
++++ b/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingRepository.cs
+@@ -7,7 +7,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
+     public interface ISceneMappingRepository : IBasicRepository<SceneMapping>
+     {
+         List<SceneMapping> FindByTvdbid(int tvdbId);
+-        List<SceneMapping> GetAllByType(string type);
++        void Clear(string type);
+     }
+ 
+     public class SceneMappingRepository : BasicRepository<SceneMapping>, ISceneMappingRepository
+@@ -22,9 +22,9 @@ public List<SceneMapping> FindByTvdbid(int tvdbId)
+             return Query(x => x.TvdbId == tvdbId);
+         }
+ 
+-        public List<SceneMapping> GetAllByType(string type)
++        public void Clear(string type)
+         {
+-            return Query(x => x.Type == type);
++            Delete(s => s.Type == type);
+         }
+     }
+ }
+diff --git a/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs b/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs
+index e0a145760d..ee4c331dec 100644
+--- a/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs
++++ b/src/NzbDrone.Core/DataAugmentation/Scene/SceneMappingService.cs
+@@ -143,7 +143,7 @@ private void UpdateMappings()
+ 
+                     if (mappings.Any())
+                     {
+-                        var providerType = sceneMappingProvider.GetType().Name;
++                        _repository.Clear(sceneMappingProvider.GetType().Name);
+ 
+                         mappings.RemoveAll(sceneMapping =>
+                         {
+@@ -160,45 +160,10 @@ private void UpdateMappings()
+                         foreach (var sceneMapping in mappings)
+                         {
+                             sceneMapping.ParseTerm = sceneMapping.Title.CleanSeriesTitle();
+-                            sceneMapping.Type = providerType;
++                            sceneMapping.Type = sceneMappingProvider.GetType().Name;
+                         }
+ 
+-                        var existing = _repository.GetAllByType(providerType);
+-                        var existingByMappingId = new Dictionary<string, SceneMapping>();
+-
+-                        foreach (var e in existing)
+-                        {
+-                            existingByMappingId[e.MappingId ?? $"{e.Id}"] = e;
+-                        }
+-
+-                        var toInsert = new List<SceneMapping>();
+-                        var toUpdate = new List<SceneMapping>();
+-
+-                        foreach (var mapping in mappings)
+-                        {
+-                            if (mapping.MappingId.IsNullOrWhiteSpace())
+-                            {
+-                                _logger.Warn("Scene mapping with missing MappingId found for: {0} {1}, skipping", mapping.TvdbId, mapping.Title);
+-                                continue;
+-                            }
+-
+-                            if (existingByMappingId.TryGetValue(mapping.MappingId, out var existingMapping))
+-                            {
+-                                mapping.Id = existingMapping.Id;
+-                                toUpdate.Add(mapping);
+-                                existingByMappingId.Remove(mapping.MappingId);
+-                            }
+-                            else
+-                            {
+-                                toInsert.Add(mapping);
+-                            }
+-                        }
+-
+-                        var toDelete = existingByMappingId.Values.ToList();
+-
+-                        _repository.DeleteMany(toDelete);
+-                        _repository.UpdateMany(toUpdate);
+-                        _repository.InsertMany(toInsert);
++                        _repository.InsertMany(mappings.ToList());
+                     }
+                     else
+                     {
+diff --git a/src/NzbDrone.Core/DataAugmentation/Xem/XemProxy.cs b/src/NzbDrone.Core/DataAugmentation/Xem/XemProxy.cs
+index 86796ae8fe..4ebe2ba4b1 100644
+--- a/src/NzbDrone.Core/DataAugmentation/Xem/XemProxy.cs
++++ b/src/NzbDrone.Core/DataAugmentation/Xem/XemProxy.cs
+@@ -101,7 +101,6 @@ public List<SceneMapping> GetSceneTvdbNames()
+ 
+                         result.Add(new SceneMapping
+                                    {
+-                                       MappingId = $"x-{series.Key}_S{seasonNumber}_{n.Key.Replace(' ', '_')}",
+                                        Title = n.Key,
+                                        SearchTerm = n.Key,
+                                        SceneSeasonNumber = seasonNumber,
+diff --git a/src/NzbDrone.Core/Datastore/Migration/230_add_mapping_id_to_scene_mappings.cs b/src/NzbDrone.Core/Datastore/Migration/230_add_mapping_id_to_scene_mappings.cs
+deleted file mode 100644
+index 991e2f541f..0000000000
+--- a/src/NzbDrone.Core/Datastore/Migration/230_add_mapping_id_to_scene_mappings.cs
++++ /dev/null
+@@ -1,15 +0,0 @@
+-using FluentMigrator;
+-using NzbDrone.Core.Datastore.Migration.Framework;
+-
+-namespace NzbDrone.Core.Datastore.Migration
+-{
+-    [Migration(230)]
+-    public class add_mapping_id_to_scene_mappings : NzbDroneMigrationBase
+-    {
+-        protected override void MainDbUpgrade()
+-        {
+-            Alter.Table("SceneMappings")
+-                 .AddColumn("MappingId").AsString().Nullable();
+-        }
+-    }
+-}

@@ -1,0 +1,81 @@
+diff --git a/.editorconfig b/.editorconfig
+index 1b2b58fd63..6d6c3a13f8 100644
+--- a/.editorconfig
++++ b/.editorconfig
+@@ -52,8 +52,6 @@ dotnet_diagnostic.IDE0005.severity = error
+ dotnet_diagnostic.IDE0007.severity = error
+ # Inline variable declaration
+ dotnet_diagnostic.IDE0018.severity = error
+-# Call async methods when in an async method
+-dotnet_diagnostic.CA1849.severity = warning
+ 
+ # Stylecop Rules
+ dotnet_diagnostic.SA0001.severity = none
+diff --git a/src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs b/src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs
+index 58ea2a2961..77ba11f9ed 100644
+--- a/src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs
++++ b/src/NzbDrone.Common/Http/HappyEyeballs/HappyEyeballs.cs
+@@ -131,9 +131,7 @@ private async Task<TSocket> ParallelTask(
+                 await delayCts.CancelAsync().ConfigureAwait(false);
+                 await timeoutTask.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+ 
+-#pragma warning disable CA1849
+                 completedTask = whenAnyDone.Result;
+-#pragma warning restore CA1849
+             }
+             else
+             {
+@@ -167,9 +165,7 @@ private async Task<TSocket> ParallelTask(
+         {
+             if (task.IsCompletedSuccessfully)
+             {
+-#pragma warning disable CA1849
+                 task.Result.Dispose();
+-#pragma warning restore CA1849
+             }
+         }
+ 
+@@ -180,8 +176,6 @@ private async Task<TSocket> ParallelTask(
+             throw new AggregateException(innerExceptions);
+         }
+ 
+-#pragma warning disable CA1849
+         return successTask.Result;
+-#pragma warning restore CA1849
+     }
+ }
+diff --git a/src/NzbDrone.Integration.Test/IntegrationTestBase.cs b/src/NzbDrone.Integration.Test/IntegrationTestBase.cs
+index 58bfdcda57..27ce2ad350 100644
+--- a/src/NzbDrone.Integration.Test/IntegrationTestBase.cs
++++ b/src/NzbDrone.Integration.Test/IntegrationTestBase.cs
+@@ -179,9 +179,10 @@ protected async Task ConnectSignalR()
+ 
+             var cts = new CancellationTokenSource();
+ 
+-            _signalrConnection.Closed += async _ =>
++            _signalrConnection.Closed += e =>
+             {
+-                await cts.CancelAsync();
++                cts.Cancel();
++                return Task.CompletedTask;
+             };
+ 
+             _signalrConnection.On<SignalRMessage>("receiveMessage", (message) =>
+@@ -198,7 +199,7 @@ protected async Task ConnectSignalR()
+                 {
+                     Console.WriteLine("Connecting to signalR");
+ 
+-                    await _signalrConnection.StartAsync(cts.Token);
++                    await _signalrConnection.StartAsync();
+                     connected = true;
+                     break;
+                 }
+@@ -211,7 +212,7 @@ protected async Task ConnectSignalR()
+                 }
+ 
+                 retryCount++;
+-                await Task.Delay(200, cts.Token);
++                Thread.Sleep(200);
+             }
+         }
+ 

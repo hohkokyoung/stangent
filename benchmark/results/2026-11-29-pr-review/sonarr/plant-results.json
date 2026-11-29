@@ -1,0 +1,701 @@
+{
+ "summary": {
+  "plants": 30,
+  "caught": 30,
+  "byKind": {
+   "assert-changed": [
+    5,
+    5
+   ],
+   "data-row-changed": [
+    5,
+    5
+   ],
+   "expected-changed": [
+    5,
+    5
+   ],
+   "assert-deleted": [
+    5,
+    5
+   ],
+   "test-deleted": [
+    5,
+    5
+   ],
+   "skipped": [
+    5,
+    5
+   ]
+  },
+  "otherFlags": 0,
+  "pass": true
+ },
+ "results": [
+  {
+   "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/TorrentClientBaseTests/TorrentClientBaseFixture.cs",
+   "line": 158,
+   "test": "should_blocklist_and_throw_when_user_defined_extension_matched_case_insensitively",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    159,
+    159
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/TorrentClientBaseTests/TorrentClientBaseFixture.cs:159",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/TorrentClientBaseTests/TorrentClientBaseFixture.cs:159",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/TorrentClientBaseTests/TorrentClientBaseFixture.cs",
+     "kind": "assert-changed",
+     "new": "ExceptionVerification.ExpectedWarns(2);",
+     "old": "ExceptionVerification.ExpectedWarns(1);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ImportListTests/ImportListItemServiceFixture.cs",
+   "line": 211,
+   "test": "should_insert_new_update_existing_and_delete_missing_based_on_mal_id",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    212,
+    212
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ImportListTests/ImportListItemServiceFixture.cs:212",
+     "baseAt": "src/NzbDrone.Core.Test/ImportListTests/ImportListItemServiceFixture.cs:212",
+     "file": "src/NzbDrone.Core.Test/ImportListTests/ImportListItemServiceFixture.cs",
+     "kind": "assert-changed",
+     "new": ".Verify(v => v.UpdateMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 2 && s[0].MalId == updatedItem.MalId)), Times.Once());",
+     "old": ".Verify(v => v.UpdateMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].MalId == updatedItem.MalId)), Times.Once());",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs",
+   "line": 92,
+   "test": "should_not_have_next_airing_for_episode_with_file",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    93,
+    93
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs:93",
+     "baseAt": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs:93",
+     "file": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs",
+     "kind": "assert-changed",
+     "new": "stats.Should().HaveCount(2);",
+     "old": "stats.Should().HaveCount(1);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/IndexerTests/NewznabTests/NewznabRequestGeneratorFixture.cs",
+   "line": 469,
+   "test": "should_use_clean_title_and_encode",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    470,
+    470
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/IndexerTests/NewznabTests/NewznabRequestGeneratorFixture.cs:470",
+     "baseAt": "src/NzbDrone.Core.Test/IndexerTests/NewznabTests/NewznabRequestGeneratorFixture.cs:470",
+     "file": "src/NzbDrone.Core.Test/IndexerTests/NewznabTests/NewznabRequestGeneratorFixture.cs",
+     "kind": "assert-changed",
+     "new": "pageTier.Url.Query.Should().NotContain(\"%27\");",
+     "old": "pageTier.Url.Query.Should().NotContain(\"%26\");",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+   "line": 97,
+   "test": "get_series_by_id",
+   "kind": "assert-changed",
+   "caught": true,
+   "expect": [
+    98,
+    98
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs:98",
+     "baseAt": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs:98",
+     "file": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+     "kind": "assert-changed",
+     "new": "result.TvdbId.Should().Be(266190);",
+     "old": "result.TvdbId.Should().Be(266189);",
+     "why": "This test's expectation changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Common.Test/InstrumentationTests/CleanseLogMessageFixture.cs",
+   "line": 59,
+   "test": "should_clean_message",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    60,
+    60
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Common.Test/InstrumentationTests/CleanseLogMessageFixture.cs:60",
+     "baseAt": "src/NzbDrone.Common.Test/InstrumentationTests/CleanseLogMessageFixture.cs:60",
+     "file": "src/NzbDrone.Common.Test/InstrumentationTests/CleanseLogMessageFixture.cs",
+     "kind": "data-row-changed",
+     "new": "[TestCase(@\"\"\"DownloadURL\"\":\"\"https:\\/\\/broadcasthe.net\\/torrents.php?action=download&id=124&authkey=mySecret&torrent_pass=mySecret\"\"\")]",
+     "old": "[TestCase(@\"\"\"DownloadURL\"\":\"\"https:\\/\\/broadcasthe.net\\/torrents.php?action=download&id=123&authkey=mySecret&torrent_pass=mySecret\"\"\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/OrganizerTests/GetSeasonFolderFixture.cs",
+   "line": 70,
+   "test": "should_not_throw_when_season_has_no_title",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    71,
+    71
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/OrganizerTests/GetSeasonFolderFixture.cs:71",
+     "baseAt": "src/NzbDrone.Core.Test/OrganizerTests/GetSeasonFolderFixture.cs:71",
+     "file": "src/NzbDrone.Core.Test/OrganizerTests/GetSeasonFolderFixture.cs",
+     "kind": "data-row-changed",
+     "new": "[TestCase(\"Season {season:1} - {Season Title}\")]",
+     "old": "[TestCase(\"Season {season:00} - {Season Title}\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+   "line": 610,
+   "test": "should_not_parse_false_title",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    611,
+    611
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs:611",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs:611",
+     "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+     "kind": "data-row-changed",
+     "new": "[TestCase(\"Name (2020) - S01E20 - [AAC 3.0].ass\")]",
+     "old": "[TestCase(\"Name (2020) - S01E20 - [AAC 2.0].ass\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/ReleaseGroupParserFixture.cs",
+   "line": 85,
+   "test": "should_parse_exception_release_group",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    86,
+    86
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/ReleaseGroupParserFixture.cs:86",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/ReleaseGroupParserFixture.cs:86",
+     "file": "src/NzbDrone.Core.Test/ParserTests/ReleaseGroupParserFixture.cs",
+     "kind": "data-row-changed",
+     "new": "[TestCase(\"Series Title (2022) - S01E02 - Here Goes Nothing (1080p WEB-DL x265 SAMPA).mkv\", \"SAMPA\")]",
+     "old": "[TestCase(\"Series Title (2021) - S01E02 - Here Goes Nothing (1080p WEB-DL x265 SAMPA).mkv\", \"SAMPA\")]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Common.Test/LevenshteinDistanceFixture.cs",
+   "line": 37,
+   "test": "LevenshteinDistanceClean",
+   "kind": "data-row-changed",
+   "caught": true,
+   "expect": [
+    38,
+    38
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Common.Test/LevenshteinDistanceFixture.cs:38",
+     "baseAt": "src/NzbDrone.Common.Test/LevenshteinDistanceFixture.cs:38",
+     "file": "src/NzbDrone.Common.Test/LevenshteinDistanceFixture.cs",
+     "kind": "data-row-changed",
+     "new": "[TestCase(\"Agents of shield\", \"the shield\", 25)]",
+     "old": "[TestCase(\"Agents of shield\", \"the shield\", 24)]",
+     "why": "A test case's data changed (its inputs or expected value)"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs",
+   "line": 80,
+   "test": "should_not_parse_random",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    81,
+    81
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs:81",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs:81",
+     "file": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs",
+     "kind": "expected-changed",
+     "new": "var repetitions = 501;",
+     "old": "var repetitions = 500;",
+     "why": "A value this test's assert reads (`repetitions`) changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Datastore/WhereBuilderSqliteFixture.cs",
+   "line": 41,
+   "test": "where_equal_variable",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    42,
+    42
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Datastore/WhereBuilderSqliteFixture.cs:42",
+     "baseAt": "src/NzbDrone.Core.Test/Datastore/WhereBuilderSqliteFixture.cs:42",
+     "file": "src/NzbDrone.Core.Test/Datastore/WhereBuilderSqliteFixture.cs",
+     "kind": "expected-changed",
+     "new": "var id = 11;",
+     "old": "var id = 10;",
+     "why": "A value this test's assert reads (`id`) changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Housekeeping/Housekeepers/CleanupQualityProfileFormatItemsFixture.cs",
+   "line": 93,
+   "test": "should_add_missing_custom_formats",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    94,
+    94
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Housekeeping/Housekeepers/CleanupQualityProfileFormatItemsFixture.cs:94",
+     "baseAt": "src/NzbDrone.Core.Test/Housekeeping/Housekeepers/CleanupQualityProfileFormatItemsFixture.cs:94",
+     "file": "src/NzbDrone.Core.Test/Housekeeping/Housekeepers/CleanupQualityProfileFormatItemsFixture.cs",
+     "kind": "expected-changed",
+     "new": "var cutoffFormatScore = 101;",
+     "old": "var cutoffFormatScore = 100;",
+     "why": "A value this test's assert reads (`cutoffFormatScore`) changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Common.Test/CacheTests/CachedFixture.cs",
+   "line": 67,
+   "test": "should_store_null",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    68,
+    68
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Common.Test/CacheTests/CachedFixture.cs:68",
+     "baseAt": "src/NzbDrone.Common.Test/CacheTests/CachedFixture.cs:68",
+     "file": "src/NzbDrone.Common.Test/CacheTests/CachedFixture.cs",
+     "kind": "expected-changed",
+     "new": "var hitCount = 1;",
+     "old": "var hitCount = 0;",
+     "why": "A value this test's assert reads (`hitCount`) changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+   "line": 112,
+   "test": "update_series_profile_id",
+   "kind": "expected-changed",
+   "caught": true,
+   "expect": [
+    113,
+    113
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs:113",
+     "baseAt": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs:113",
+     "file": "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+     "kind": "expected-changed",
+     "new": "var profileId = 2;",
+     "old": "var profileId = 1;",
+     "why": "A value this test's assert reads (`profileId`) changed"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/Blackhole/UsenetBlackholeFixture.cs",
+   "line": 114,
+   "test": "should_return_category",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    114,
+    115
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Download/DownloadClientTests/Blackhole/UsenetBlackholeFixture.cs:115",
+     "baseAt": "src/NzbDrone.Core.Test/Download/DownloadClientTests/Blackhole/UsenetBlackholeFixture.cs:115",
+     "file": "src/NzbDrone.Core.Test/Download/DownloadClientTests/Blackhole/UsenetBlackholeFixture.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "result.Category.Should().NotBeNullOrWhiteSpace();",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/Datastore/BasicRepositoryFixture.cs",
+   "line": 273,
+   "test": "should_be_able_to_get_single",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    273,
+    274
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/Datastore/BasicRepositoryFixture.cs:274",
+     "baseAt": "src/NzbDrone.Core.Test/Datastore/BasicRepositoryFixture.cs:274",
+     "file": "src/NzbDrone.Core.Test/Datastore/BasicRepositoryFixture.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "Subject.Single().Should().BeEquivalentTo(_basicList[0]);",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+   "line": 514,
+   "test": "should_parse_azerbaijani",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    514,
+    515
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs:515",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs:515",
+     "file": "src/NzbDrone.Core.Test/ParserTests/LanguageParserFixture.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "result.Languages.Should().Contain(Language.Azerbaijani);",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Host.Test/ContainerFixture.cs",
+   "line": 61,
+   "test": "should_be_able_to_resolve_indexers",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    61,
+    62
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Host.Test/ContainerFixture.cs:62",
+     "baseAt": "src/NzbDrone.Host.Test/ContainerFixture.cs:62",
+     "file": "src/NzbDrone.Host.Test/ContainerFixture.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": "_container.GetRequiredService<IEnumerable<IIndexer>>().Should().NotBeEmpty();",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "src/Sonarr.Http.Test/Authentication/AuthenticationServiceFixture.cs",
+   "line": 212,
+   "test": "should_reject_a_wrong_value_when_a_reset_token_is_configured",
+   "kind": "assert-deleted",
+   "caught": true,
+   "expect": [
+    212,
+    213
+   ],
+   "flags": [
+    {
+     "at": "src/Sonarr.Http.Test/Authentication/AuthenticationServiceFixture.cs:213",
+     "baseAt": "src/Sonarr.Http.Test/Authentication/AuthenticationServiceFixture.cs:213",
+     "file": "src/Sonarr.Http.Test/Authentication/AuthenticationServiceFixture.cs",
+     "kind": "assert-deleted",
+     "new": null,
+     "old": ".Verify(c => c.Upsert(It.IsAny<string>(), It.IsAny<string>()), Times.Never());",
+     "why": "An assert was deleted: the test checks less than it did"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs",
+   "line": 71,
+   "end": 82,
+   "test": "should_get_stats_for_series",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    71,
+    72
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs:71",
+     "baseAt": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs:72",
+     "file": "src/NzbDrone.Core.Test/SeriesStatsTests/SeriesStatisticsFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_get_stats_for_series",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/DecisionEngineTests/Search/TorrentSeedingSpecificationFixture.cs",
+   "line": 82,
+   "end": 88,
+   "test": "should_return_true_if_seeds_unknown",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    82,
+    83
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/DecisionEngineTests/Search/TorrentSeedingSpecificationFixture.cs:82",
+     "baseAt": "src/NzbDrone.Core.Test/DecisionEngineTests/Search/TorrentSeedingSpecificationFixture.cs:83",
+     "file": "src/NzbDrone.Core.Test/DecisionEngineTests/Search/TorrentSeedingSpecificationFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_return_true_if_seeds_unknown",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs",
+   "line": 100,
+   "end": 104,
+   "test": "should_not_parse_file_name_without_proper_spacing",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    100,
+    101
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs:100",
+     "baseAt": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs:101",
+     "file": "src/NzbDrone.Core.Test/ParserTests/CrapParserFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_not_parse_file_name_without_proper_spacing",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs",
+   "line": 123,
+   "end": 135,
+   "test": "should_put_higher_quality_before_lower",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    123,
+    124
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs:123",
+     "baseAt": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs:124",
+     "file": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_put_higher_quality_before_lower",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Integration.Test/CorsFixture.cs",
+   "line": 37,
+   "end": 46,
+   "test": "should_have_allow_headers_in_response_when_included_in_the_request",
+   "kind": "test-deleted",
+   "caught": true,
+   "expect": [
+    37,
+    38
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Integration.Test/CorsFixture.cs:37",
+     "baseAt": "src/NzbDrone.Integration.Test/CorsFixture.cs:38",
+     "file": "src/NzbDrone.Integration.Test/CorsFixture.cs",
+     "kind": "test-deleted",
+     "new": null,
+     "old": "should_have_allow_headers_in_response_when_included_in_the_request",
+     "why": "A test was deleted"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/TvTests/MoveSeriesServiceFixture.cs",
+   "line": 75,
+   "test": "should_revert_series_path_on_error",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    76,
+    76
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/TvTests/MoveSeriesServiceFixture.cs:76",
+     "baseAt": null,
+     "file": "src/NzbDrone.Core.Test/TvTests/MoveSeriesServiceFixture.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs",
+   "line": 86,
+   "test": "should_only_wildcard_the_episodes_below_one_hundred_of_a_multi_episode_search",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    87,
+    87
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs:87",
+     "baseAt": null,
+     "file": "src/NzbDrone.Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/NotificationTests/NotificationStatusServiceFixture.cs",
+   "line": 50,
+   "test": "should_not_consider_blocked_within_5_minutes_since_initial_failure",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    51,
+    51
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/NotificationTests/NotificationStatusServiceFixture.cs:51",
+     "baseAt": null,
+     "file": "src/NzbDrone.Core.Test/NotificationTests/NotificationStatusServiceFixture.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+   "line": 251,
+   "test": "should_handle_ambiguously_named_anime_files_in_batch_release",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    252,
+    252
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs:252",
+     "baseAt": null,
+     "file": "src/NzbDrone.Core.Test/ParserTests/AbsoluteEpisodeNumberParserFixture.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  },
+  {
+   "file": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs",
+   "line": 511,
+   "test": "should_put_higher_quality_before_lower_always",
+   "kind": "skipped",
+   "caught": true,
+   "expect": [
+    512,
+    512
+   ],
+   "flags": [
+    {
+     "at": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs:512",
+     "baseAt": null,
+     "file": "src/NzbDrone.Core.Test/DecisionEngineTests/PrioritizeDownloadDecisionFixture.cs",
+     "kind": "skipped",
+     "new": "[Ignore(\"planted\")]",
+     "old": null,
+     "why": "A test is newly skipped: it stops running, so it can't fail"
+    }
+   ]
+  }
+ ]
+}

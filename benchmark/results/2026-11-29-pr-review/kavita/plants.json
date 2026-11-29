@@ -1,0 +1,181 @@
+{
+ "base": "2d225367f0",
+ "seed": 6,
+ "available": {
+  "assert-changed": 1373,
+  "data-row-changed": 1046,
+  "expected-changed": 2,
+  "assert-deleted": 4503,
+  "test-deleted": 1790,
+  "skipped": 1784
+ },
+ "plants": [
+  {
+   "file": "Kavita.Services.Tests/ScannerServiceTests.cs",
+   "line": 1818,
+   "test": "ScanLibrary_UpdateVolumeRecreatesEntityIfChaptersRepeat",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/BookmarkServiceTests.cs",
+   "line": 131,
+   "test": "BookmarkPage_ShouldDeleteFileOnUnbookmark",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/Extensions/SeriesFilterTests.cs",
+   "line": 766,
+   "test": "HasAgeRating_LessThanEqual_Works",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/EntityNamingServiceTests.cs",
+   "line": 190,
+   "test": "FormatVolumeName_WithCustomLabel_UsesProvidedLabel",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/ReaderServiceTests.cs",
+   "line": 1353,
+   "test": "GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapterAndHasNormalChapters",
+   "kind": "assert-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/Parsing/MangaParsingTests.cs",
+   "line": 132,
+   "test": "ParseVolumeTest",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/Helpers/KoreaderHelperTests.cs",
+   "line": 69,
+   "test": "UpdateProgressDto_NumericOnly",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs",
+   "line": 185,
+   "test": "ParseComicChapterTest",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/Parsing/ComicParsingTests.cs",
+   "line": 41,
+   "test": "ParseComicSeriesTest",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "Kavita.Server.Tests/Helpers/BrowserHelperTests.cs",
+   "line": 85,
+   "test": "DetectPlatform_ReturnsWindows_ForWindowsUserAgents",
+   "kind": "data-row-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs",
+   "line": 304,
+   "test": "ClearDeviceCacheAsync_HandlesEmptyCacheKey_Gracefully",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/FileCacheServiceTests.cs",
+   "line": 141,
+   "test": "GetOrFetchAsync_ConcurrentCallsSameKey_FetchCalledOnce",
+   "kind": "expected-changed"
+  },
+  {
+   "file": "Kavita.Services.Tests/ReadingListServiceTests.cs",
+   "line": 290,
+   "test": "UpdateReadingListItemPosition_MoveLastToFirst_TwoItemsShouldShift_ThenDeleteSecond_OrderShouldBeCorrect",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/ArchiveServiceTests.cs",
+   "line": 338,
+   "test": "CanParseComicInfo",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/RatingServiceTests.cs",
+   "line": 141,
+   "test": "UpdateRating_ShouldClampRatingAt5",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/EntityNamingServiceTests.cs",
+   "line": 47,
+   "test": "FormatChapterTitle_Book_ReturnsBookFormat",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs",
+   "line": 57,
+   "test": "Serialize_KeepsExistingEnvelopeFields",
+   "kind": "assert-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/DeviceTrackingServiceTests.cs",
+   "line": 267,
+   "end": 293,
+   "test": "ClearDeviceCacheAsync_HandlesNullCacheKey_Gracefully",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/Extensions/AnnotationFilterTests.cs",
+   "line": 198,
+   "end": 210,
+   "test": "IsLikedBy_MustContains_NoAnnotationHasAll_ReturnsEmpty",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "Kavita.Database.Tests/Extensions/QueryableExtensionsTests.cs",
+   "line": 251,
+   "end": 271,
+   "test": "RestrictBySocialPreferences_UserNotSharingAnnotations",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/ReadingLists/CblImportServiceTests.cs",
+   "line": 1168,
+   "end": 1215,
+   "test": "ValidateList_VolumeOnlyRemap_TakesPrecedenceOverSeriesOnly",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+   "line": 156,
+   "end": 163,
+   "test": "IsBlockedAddress_IPv6Ula_ReturnsTrue",
+   "kind": "test-deleted"
+  },
+  {
+   "file": "Kavita.Database.Tests/Repositories/PersonRepositoryTests.cs",
+   "line": 165,
+   "test": "GetBrowsePersonDtos",
+   "kind": "skipped"
+  },
+  {
+   "file": "Kavita.Services.Tests/CleanupServiceTests.cs",
+   "line": 317,
+   "test": "CleanupLogs_LeaveLestExpired",
+   "kind": "skipped"
+  },
+  {
+   "file": "Kavita.Models.Tests/DTOs/SignalR/MessageFactoryTests.cs",
+   "line": 157,
+   "test": "LibraryModified_BodyUsesLibraryId",
+   "kind": "skipped"
+  },
+  {
+   "file": "Kavita.Services.Tests/Helpers/IpBlocklistTests.cs",
+   "line": 148,
+   "test": "IsBlockedAddress_IPv6LinkLocal_ReturnsTrue",
+   "kind": "skipped"
+  },
+  {
+   "file": "Kavita.Services.Tests/ClientDeviceServiceTests.cs",
+   "line": 502,
+   "test": "UpdateDeviceActivity_DoesNotAddHistory_ForNonMeaningfulChanges",
+   "kind": "skipped"
+  }
+ ]
+}

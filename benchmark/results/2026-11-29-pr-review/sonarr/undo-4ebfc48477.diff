@@ -1,0 +1,194 @@
+diff --git a/src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs b/src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs
+index afe0818f7d..29d4516fb6 100644
+--- a/src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs
++++ b/src/NzbDrone.Common.Test/CacheTests/CachedManagerFixture.cs
+@@ -1,6 +1,4 @@
+ using System;
+-using System.Collections.Generic;
+-using System.Threading;
+ using FluentAssertions;
+ using NUnit.Framework;
+ using NzbDrone.Common.Cache;
+@@ -27,36 +25,5 @@ public void multiple_calls_should_get_the_same_cache()
+ 
+             result1.Should().BeSameAs(result2);
+         }
+-
+-        [Test]
+-        public void should_clear_expired_items_from_all_caches()
+-        {
+-            var cache1 = Subject.GetCache<string>(typeof(string), "first");
+-            var cache2 = Subject.GetCache<string>(typeof(string), "second");
+-
+-            cache1.Set("expired", "old", TimeSpan.FromMilliseconds(1));
+-            cache1.Set("fresh", "new", TimeSpan.FromMinutes(30));
+-            cache2.Set("expired", "old", TimeSpan.FromMilliseconds(1));
+-
+-            Thread.Sleep(50);
+-
+-            Subject.ClearExpired();
+-
+-            cache1.Count.Should().Be(1);
+-            cache1.Find("fresh").Should().Be("new");
+-            cache2.Count.Should().Be(0);
+-        }
+-
+-        [Test]
+-        public void should_clear_expired_with_dictionary_cache_without_ttl()
+-        {
+-            var dictionary = Subject.GetCacheDictionary<string>(typeof(string), "dict");
+-
+-            dictionary.Update(new Dictionary<string, string> { { "key", "value" } });
+-
+-            Subject.ClearExpired();
+-
+-            dictionary.Count.Should().Be(1);
+-        }
+     }
+ }
+diff --git a/src/NzbDrone.Common/Cache/CacheManager.cs b/src/NzbDrone.Common/Cache/CacheManager.cs
+index 43ecf15247..7d6bb128f7 100644
+--- a/src/NzbDrone.Common/Cache/CacheManager.cs
++++ b/src/NzbDrone.Common/Cache/CacheManager.cs
+@@ -11,7 +11,6 @@ public interface ICacheManager
+         ICached<T> GetRollingCache<T>(Type host, string name, TimeSpan defaultLifeTime);
+         ICachedDictionary<T> GetCacheDictionary<T>(Type host, string name, Func<IDictionary<string, T>> fetchFunc = null, TimeSpan? lifeTime = null);
+         void Clear();
+-        void ClearExpired();
+         ICollection<ICached> Caches { get; }
+     }
+ 
+@@ -29,14 +28,6 @@ public void Clear()
+             _cache.Clear();
+         }
+ 
+-        public void ClearExpired()
+-        {
+-            foreach (var cache in _cache.Values)
+-            {
+-                cache.ClearExpired();
+-            }
+-        }
+-
+         public ICollection<ICached> Caches => _cache.Values;
+ 
+         public ICached<T> GetCache<T>(Type host)
+diff --git a/src/NzbDrone.Common/Cache/CachedDictionary.cs b/src/NzbDrone.Common/Cache/CachedDictionary.cs
+index db31f5316f..d17e6d809c 100644
+--- a/src/NzbDrone.Common/Cache/CachedDictionary.cs
++++ b/src/NzbDrone.Common/Cache/CachedDictionary.cs
+@@ -111,7 +111,12 @@ public void Clear()
+ 
+         public void ClearExpired()
+         {
+-            if (_ttl.HasValue && IsExpired(_ttl.Value))
++            if (!_ttl.HasValue)
++            {
++                throw new InvalidOperationException("Checking expiry without ttl not possible.");
++            }
++
++            if (IsExpired(_ttl.Value))
+             {
+                 Clear();
+             }
+diff --git a/src/NzbDrone.Core.Test/Caching/ClearExpiredCacheServiceFixture.cs b/src/NzbDrone.Core.Test/Caching/ClearExpiredCacheServiceFixture.cs
+deleted file mode 100644
+index 9b063f5650..0000000000
+--- a/src/NzbDrone.Core.Test/Caching/ClearExpiredCacheServiceFixture.cs
++++ /dev/null
+@@ -1,30 +0,0 @@
+-using System;
+-using System.Threading;
+-using FluentAssertions;
+-using NUnit.Framework;
+-using NzbDrone.Common.Cache;
+-using NzbDrone.Core.Caching;
+-using NzbDrone.Core.Test.Framework;
+-
+-namespace NzbDrone.Core.Test.Caching
+-{
+-    [TestFixture]
+-    public class ClearExpiredCacheServiceFixture : CoreTest<ClearExpiredCacheService>
+-    {
+-        [Test]
+-        public void should_clear_expired_cache_entries()
+-        {
+-            var cache = Mocker.Resolve<ICacheManager>().GetCache<string>(GetType());
+-
+-            cache.Set("expired", "old", TimeSpan.FromMilliseconds(1));
+-            cache.Set("fresh", "new", TimeSpan.FromMinutes(30));
+-
+-            Thread.Sleep(50);
+-
+-            Subject.Execute(new ClearExpiredCacheCommand());
+-
+-            cache.Count.Should().Be(1);
+-            cache.Find("fresh").Should().Be("new");
+-        }
+-    }
+-}
+diff --git a/src/NzbDrone.Core/Caching/ClearExpiredCacheCommand.cs b/src/NzbDrone.Core/Caching/ClearExpiredCacheCommand.cs
+deleted file mode 100644
+index eb6af95247..0000000000
+--- a/src/NzbDrone.Core/Caching/ClearExpiredCacheCommand.cs
++++ /dev/null
+@@ -1,8 +0,0 @@
+-using NzbDrone.Core.Messaging.Commands;
+-
+-namespace NzbDrone.Core.Caching
+-{
+-    public class ClearExpiredCacheCommand : Command
+-    {
+-    }
+-}
+diff --git a/src/NzbDrone.Core/Caching/ClearExpiredCacheService.cs b/src/NzbDrone.Core/Caching/ClearExpiredCacheService.cs
+deleted file mode 100644
+index af0f777600..0000000000
+--- a/src/NzbDrone.Core/Caching/ClearExpiredCacheService.cs
++++ /dev/null
+@@ -1,20 +0,0 @@
+-using NzbDrone.Common.Cache;
+-using NzbDrone.Core.Messaging.Commands;
+-
+-namespace NzbDrone.Core.Caching
+-{
+-    public class ClearExpiredCacheService : IExecute<ClearExpiredCacheCommand>
+-    {
+-        private readonly ICacheManager _cacheManager;
+-
+-        public ClearExpiredCacheService(ICacheManager cacheManager)
+-        {
+-            _cacheManager = cacheManager;
+-        }
+-
+-        public void Execute(ClearExpiredCacheCommand message)
+-        {
+-            _cacheManager.ClearExpired();
+-        }
+-    }
+-}
+diff --git a/src/NzbDrone.Core/Jobs/TaskManager.cs b/src/NzbDrone.Core/Jobs/TaskManager.cs
+index edee44e2a0..85113b39b5 100644
+--- a/src/NzbDrone.Core/Jobs/TaskManager.cs
++++ b/src/NzbDrone.Core/Jobs/TaskManager.cs
+@@ -4,7 +4,6 @@
+ using NLog;
+ using NzbDrone.Common.Cache;
+ using NzbDrone.Core.Backup;
+-using NzbDrone.Core.Caching;
+ using NzbDrone.Core.Configuration;
+ using NzbDrone.Core.Configuration.Events;
+ using NzbDrone.Core.DataAugmentation.Scene;
+@@ -80,12 +79,6 @@ public void Handle(ApplicationStartedEvent message)
+                         TypeName = typeof(MessagingCleanupCommand).FullName
+                     },
+ 
+-                    new ScheduledTask
+-                    {
+-                        Interval = 5,
+-                        TypeName = typeof(ClearExpiredCacheCommand).FullName
+-                    },
+-
+                     new ScheduledTask
+                     {
+                         Interval = 6 * 60,

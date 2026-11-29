@@ -1,14 +1,14 @@
 ---
 phase: 6
 name: pr
-status: planned
+status: in progress
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 7, areas: 1, test-map: 2, test-pick: 1, rulings: 2, truth-map: 3, agent-run: 2 }
 provides: { pr-review: 1 }
 ---
 
 # Phase 6: the PR review for seniors
 
-**Grilled 2026-11-29 (D539–D545).** Status: planned, nothing built.
+**Grilled 2026-11-29 (D539–D545).** Status: layer 1 built (D546, `stangent pr review`, `docs/pr.md`); bar 1 (a) met 57/57, (b) met 0/155 wrong after D548's fixes, (c) ⚠ 30/30 and rulings 5/5 but dependents 29/30 after D549's one fix: not met; the owner kept the dependents unconfirmed and had the root cause fixed in the TypeScript extractor (D551). Next: layer 2, posting.
 
 A senior reviewing a PR sees the diff and nothing else: not which business behaviour it lands in, who else depends on
 it, whether the tests that matter would notice it breaking, whether a test's expectation was bent to pass, or whether

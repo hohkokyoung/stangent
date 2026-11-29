@@ -1,0 +1,73 @@
+diff --git a/src/NzbDrone.Core.Test/Indexers/IndexerFactory/ResolveIndexerFixture.cs b/src/NzbDrone.Core.Test/Indexers/IndexerFactory/ResolveIndexerFixture.cs
+index 9f3d29109b..b3260d93ae 100644
+--- a/src/NzbDrone.Core.Test/Indexers/IndexerFactory/ResolveIndexerFixture.cs
++++ b/src/NzbDrone.Core.Test/Indexers/IndexerFactory/ResolveIndexerFixture.cs
+@@ -5,7 +5,6 @@
+ using NUnit.Framework;
+ using NzbDrone.Core.Indexers;
+ using NzbDrone.Core.Test.Framework;
+-using NzbDrone.Test.Common;
+ 
+ namespace NzbDrone.Core.Test.Indexer
+ {
+@@ -33,13 +32,9 @@ public void should_throw_if_indexer_with_id_cannot_be_found()
+         }
+ 
+         [Test]
+-        public void should_return_null_if_indexer_with_name_cannot_be_found()
++        public void should_throw_if_indexer_with_name_cannot_be_found()
+         {
+-            var result = Subject.ResolveIndexer(null, "Not a Real Client");
+-
+-            result.Should().BeNull();
+-
+-            ExceptionVerification.ExpectedWarns(1);
++            Assert.Throws<ResolveIndexerException>(() => Subject.ResolveIndexer(null, "Not a Real Client"));
+         }
+ 
+         [Test]
+diff --git a/src/NzbDrone.Core/Indexers/IndexerFactory.cs b/src/NzbDrone.Core/Indexers/IndexerFactory.cs
+index 6f7364e916..06719a31e9 100644
+--- a/src/NzbDrone.Core/Indexers/IndexerFactory.cs
++++ b/src/NzbDrone.Core/Indexers/IndexerFactory.cs
+@@ -105,32 +105,30 @@ public IndexerDefinition FindByName(string name)
+         public IndexerDefinition ResolveIndexer(int? id, string name)
+         {
+             var all = All();
+-            var indexerByName = name.IsNullOrWhiteSpace() ? null : all.FirstOrDefault(c => c.Name.EqualsIgnoreCase(name));
+-            var indexerById = id is > 0 ? all.FirstOrDefault(c => c.Id == id.Value) : null;
++            var clientByName = name.IsNullOrWhiteSpace() ? null : all.FirstOrDefault(c => c.Name.EqualsIgnoreCase(name));
++            var clientById = id is > 0 ? all.FirstOrDefault(c => c.Id == id.Value) : null;
+ 
+-            if (id is > 0 && indexerById == null)
++            if (id is > 0 && clientById == null)
+             {
+                 throw new ResolveIndexerException("Indexer with ID '{0}' could not be found", id.Value);
+             }
+ 
+-            if (name.IsNotNullOrWhiteSpace() && indexerByName == null)
++            if (name.IsNotNullOrWhiteSpace() && clientByName == null)
+             {
+-                _logger.Warn("Indexer with name '{0}' could not be found", name);
+-
+-                return null;
++                throw new ResolveIndexerException("Indexer with name '{0}' could not be found", name);
+             }
+ 
+-            if (indexerByName == null && indexerById == null)
++            if (clientByName == null && clientById == null)
+             {
+                 return null;
+             }
+ 
+-            if (indexerByName != null && indexerById != null && indexerByName.Id != indexerById.Id)
++            if (clientByName != null && clientById != null && clientByName.Id != clientById.Id)
+             {
+                 throw new ResolveIndexerException("Indexer with name '{0}' does not match indexer with ID '{1}'", name, id.Value);
+             }
+ 
+-            return indexerById ?? indexerByName;
++            return clientById ?? clientByName;
+         }
+ 
+         private IEnumerable<IIndexer> FilterBlockedIndexers(IEnumerable<IIndexer> indexers)
