@@ -272,6 +272,23 @@ public class PrReviewTests : IDisposable
     }
 
     [Fact]
+    public void A_base_that_moved_on_since_the_branch_left_it_isnt_read_as_the_change()
+    {
+        // D555 (6): as GitHub's PR diff, the change is from the merge base; the base's own later commit isn't shown undone.
+        Base();
+        Git("checkout", "-q", "-b", "feature");
+        Write("tests/App.Tests/OrdersFixture.cs", Fixture.Replace("[TestCase(200, 220)]", "[TestCase(200, 240)]", StringComparison.Ordinal));
+        var head = Commit("feature");
+        Git("checkout", "-q", "--detach", baseSha);
+        Write("src/App/Other.cs", "namespace App;\npublic class Other { }\n");
+        var moved = Commit("main moves on");
+        var r = PrReview.Run(StangentRepo.Discover(root), Graph(baseSha), moved, head);
+        Assert.Equal(baseSha, (string)r["base"]!);
+        Assert.Equal(["tests/App.Tests/OrdersFixture.cs"], r["files"]!.AsArray().Select(f => (string)f!));
+        Assert.Equal(["data-row-changed"], Kinds(r));
+    }
+
+    [Fact]
     public void A_line_on_the_base_moves_to_the_heads_numbering()
     {
         var change = new TestPick.Change("b", "h", [

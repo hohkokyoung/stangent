@@ -1,0 +1,174 @@
+{
+  "ok": true,
+  "result": {
+    "base": "14e9200482d10975ce72b16319c5caa269fc3361",
+    "baseRef": "main",
+    "contract": "pr-review",
+    "files": [
+      "src/App/Tax.cs",
+      "tests/App.Tests/TaxTests.cs"
+    ],
+    "fixRuns": [],
+    "head": "d09d32436ba8c8199728d45855c712f8f3b4bfbc",
+    "impact": {
+      "changedPoints": [
+        {
+          "at": "src/App/Tax.cs:6",
+          "name": "Tax.Rate",
+          "point": "App|M:App.Tax.Rate",
+          "test": false
+        },
+        {
+          "at": "tests/App.Tests/TaxTests.cs:13",
+          "name": "TaxTests.Rate_is_twenty_percent",
+          "point": "App.Tests|M:App.Tests.TaxTests.Rate_is_twenty_percent",
+          "test": true
+        },
+        {
+          "at": "tests/App.Tests/TaxTests.cs:19",
+          "name": "TaxTests.Of_a_hundred_is_twenty",
+          "point": "App.Tests|M:App.Tests.TaxTests.Of_a_hundred_is_twenty",
+          "test": true
+        }
+      ],
+      "dependents": [
+        {
+          "area": "on no flow",
+          "at": "src/App/Tax.cs:8",
+          "calls": "Rate",
+          "mark": "✅",
+          "name": "Tax.Of",
+          "point": "App|M:App.Tax.Of(System.Decimal)",
+          "rank": null
+        }
+      ],
+      "dependentsNote": "unconfirmed: a fresh check found 29 of 30 of these lines true (bar 1, D551); check the code where it matters",
+      "more": 0,
+      "moreAreas": 0,
+      "reach": {
+        "areas": 0,
+        "points": 2
+      },
+      "rulings": {
+        "found": "none",
+        "items": [],
+        "why": "no truth map: the repo has no PM rulings to compare against"
+      },
+      "unsure": [],
+      "values": []
+    },
+    "lineComments": [
+      {
+        "at": "tests/App.Tests/TaxTests.cs:16",
+        "body": "This test's expectation changed. `Assert.Equal(0.20m, Tax.Rate());` → `Assert.Equal(0.30m, Tax.Rate());`. Confirm the test was wrong, not the code (D447).",
+        "key": "test-expectation:2ac65e64e1f1",
+        "kind": "test-expectation"
+      },
+      {
+        "at": "tests/App.Tests/TaxTests.cs:22",
+        "body": "This test's expectation changed. `Assert.Equal(20m, Tax.Of(100m));` → `Assert.Equal(30m, Tax.Of(100m));`. Confirm the test was wrong, not the code (D447).",
+        "key": "test-expectation:b1ca22394f78",
+        "kind": "test-expectation"
+      }
+    ],
+    "linters": {
+      "result": "skipped",
+      "summary": "no linter the repo configures covers the changed files"
+    },
+    "posted": {
+      "head": "d09d32436ba8c8199728d45855c712f8f3b4bfbc",
+      "lineComments": {
+        "already": [
+          {
+            "at": "tests/App.Tests/TaxTests.cs:16",
+            "key": "test-expectation:2ac65e64e1f1"
+          },
+          {
+            "at": "tests/App.Tests/TaxTests.cs:22",
+            "key": "test-expectation:b1ca22394f78"
+          }
+        ],
+        "moved": [],
+        "posted": []
+      },
+      "pr": 1,
+      "repo": "owner/stangent-pr-scratch",
+      "summary": "edited",
+      "url": "https://github.com/owner/stangent-pr-scratch/pull/1#pullrequestreview-6106155530"
+    },
+    "stale": [],
+    "standards": {
+      "checked": false,
+      "why": "rules not checked by AI: the PR review's AI standards check is Phase 6 layer 3, not built yet (D542 (2), D544)"
+    },
+    "summary": "This change touches no flow; no ⚠; 2 test expectation change(s) to confirm; tests: level 3.",
+    "testChanges": [
+      {
+        "at": "tests/App.Tests/TaxTests.cs:16",
+        "baseAt": "tests/App.Tests/TaxTests.cs:16",
+        "file": "tests/App.Tests/TaxTests.cs",
+        "kind": "assert-changed",
+        "new": "Assert.Equal(0.30m, Tax.Rate());",
+        "old": "Assert.Equal(0.20m, Tax.Rate());",
+        "why": "This test's expectation changed"
+      },
+      {
+        "at": "tests/App.Tests/TaxTests.cs:22",
+        "baseAt": "tests/App.Tests/TaxTests.cs:22",
+        "file": "tests/App.Tests/TaxTests.cs",
+        "kind": "assert-changed",
+        "new": "Assert.Equal(30m, Tax.Of(100m));",
+        "old": "Assert.Equal(20m, Tax.Of(100m));",
+        "why": "This test's expectation changed"
+      }
+    ],
+    "tests": {
+      "counts": {
+        "criticalTested": 0,
+        "notNeeded": 0,
+        "unranked": 0
+      },
+      "important": [],
+      "notRanked": "not ranked: no critical behaviours known (the PM ranks areas and flows with `stangent tests answer`)",
+      "notes": [],
+      "pick": {
+        "blindSpots": [],
+        "counts": {
+          "picked": 5,
+          "related": 0,
+          "share": 1,
+          "suite": 5,
+          "targeted": 5
+        },
+        "leftOut": 0,
+        "level": 3,
+        "note": "shown, not run: Phase 7's CI runs the pick, and the full suite on merge or nightly (D486 (5), D540 (5))",
+        "raisedByBlindSpots": false,
+        "ran": false,
+        "related": [],
+        "rules": [
+          {
+            "at": "src/App/Tax.cs:6",
+            "rule": "hub",
+            "why": "Tax.Rate is run by 2 of 2 test classes"
+          }
+        ],
+        "run": "level 3: the full suite",
+        "summary": "Run level 3 (hub): 2 targeted and 0 related test classes, 5 of 5 tests (100%).",
+        "targeted": [
+          "App.Tests.OrdersTests",
+          "App.Tests.TaxTests"
+        ]
+      },
+      "ranked": false,
+      "unsure": false,
+      "warnings": []
+    },
+    "touches": {
+      "areas": [],
+      "flows": 0,
+      "found": "none"
+    },
+    "version": 1
+  }
+}

@@ -1,7 +1,7 @@
 # The PR review (Phase 6)
 
-`phases/6-pr.md` holds the plan; D539–D546 the decisions. Layer 1 is built: the review by code. Posting (layer 2) and the
-AI standards check (layer 3) are not.
+`phases/6-pr.md` holds the plan; D539–D546 and D554–D555 the decisions. Layers 1 and 2 are built: the review by code, and
+posting it to the GitHub PR. The AI standards check (layer 3) is not.
 
 ```bash
 stangent pr review --base main                    # the working tree against main (untracked files included)
@@ -9,7 +9,10 @@ stangent pr review --base main --head HEAD        # two commits
 stangent pr review --base main --format md        # the summary comment and the line comments as Markdown
 ```
 
-The code graph, `.stangent/coverage.json` and the flows should describe the base; the review says which doesn't
+The change is read from where the head left the base (their merge base), as GitHub's PR diff does, so a base that moved on
+since doesn't show its own new commits as the change (D555 (6)). The code graph, `.stangent/coverage.json` and the flows
+should describe the base (with no merge base, as in a shallow clone, the review reads from the base's tip and says so
+under `stale`); the review says which doesn't
 (`stale`), and marks its ⚠ list unsure. Free, no AI, nothing posted, never blocks. It points at risk; it never says whether
 the code is right.
 
@@ -40,6 +43,35 @@ the code is right.
   `not-same` answers from `.stangent/fix/<KEY>/agent-run.json`, or "report not available here".
 - **`lineComments`:** each ⚠, test change and linter finding at its `path:line` on the head's side, with a `key` (kind
   and the finding's text, not its line number) so a re-run never posts it twice (D539 (4)).
+
+## Posting to the PR (layer 2, D539, D555)
+
+```bash
+stangent pr review --base main --head my-branch --pr 12 --post   # the review on PR #12, through your own `gh` sign-in
+```
+
+- **One review in the COMMENT state,** never approve or request changes. Its body is the summary: the Markdown view without
+  its line-comment part, with `<!-- stangent:summary -->` hidden at the top. Each line finding is a comment on its
+  `path:line` on the head side.
+- **A re-run after a push edits the summary in place** (the review's body, `PUT …/reviews/<id>`) and never posts a line
+  finding twice: each comment carries its key hidden in its body (`<!-- stangent:key=test-expectation:3f2a… -->`), and
+  the keys are read back from the comments of Stangent's own reviews on the PR, outdated ones included (a key pasted into a
+  person's comment hides nothing). The key is the finding's kind and
+  text, not its line, so a line moved by a rebase or a push above it isn't posted again. The same finding on two lines takes
+  `~2`, `~3` in file order. New findings go in one more COMMENT review with a one-line body pointing at the summary (GitHub
+  takes line comments only inside a review). A run with nothing new posts nothing and leaves the summary as it was.
+- **A line GitHub can't comment on** (not among the head-side lines of GitHub's own patch for the PR, or a file it shows no
+  patch for) goes in the summary under "Not on a line of the diff", with why.
+- **Refused, nothing posted:** a PR from a fork (`fork_pr`, also when the fork was deleted): a fork's code isn't the repo's
+  own, and in CI its token can't write to the PR; a review of another commit than the PR's head on GitHub
+  (`head_mismatch`: push first); `--post` without `--pr` or `--head`, and `--pr` without `--post` (`usage`).
+- **Access:** `gh api` only, so the developer's own `gh auth login`, or in CI `GH_TOKEN`/`GITHUB_TOKEN`, which gh reads
+  itself (`permissions: pull-requests: write`). Stangent never reads, asks for or stores a token. No `gh`: `gh_missing`.
+- **Which repo:** CI's `GITHUB_REPOSITORY`, else the `origin` remote's github.com address. A stangent root below the git
+  top gets its folder added to each path.
+- The result gains `github`: the repo and PR, `summary` (`posted`, `edited` or `unchanged`), the review's link, and the
+  line comments `added`, `already` there and `moved` to the summary. The GitHub calls sit behind `IGitHubApi`
+  (`GitHubApi.cs`); tests answer from saved GitHub answers in `tests/fixtures/github/`.
 
 ## Bar 1 (D544, D546)
 

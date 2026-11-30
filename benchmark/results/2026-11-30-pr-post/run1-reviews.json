@@ -1,0 +1,14 @@
+[
+  {
+    "id": 6106155530,
+    "user": {
+      "login": "owner",
+      "html_url": "https://github.com/owner"
+    },
+    "body": "<!-- stangent:summary -->\n## Stangent review\n\nThis change touches no flow; no ⚠; 1 test expectation change(s) to confirm; tests: level 3.\n\n_Points at risk; never says whether the code is right, never blocks (D438)._\n\n### What it touches\n\nNo flow runs the changed lines.\n\n\n### Impact: what else depends on it (not changed here)\n\n_unconfirmed: a fresh check found 29 of 30 of these lines true (bar 1, D551); check the code where it matters._\n\n- **on no flow**: ✅ `Tax.Of` (src/App/Tax.cs:8) calls `Rate`\n\nIn all the change reaches 2 point(s) in 0 area(s). ✅ proven call, 🟡 guessed, ❓ the graph can't see.\n\n**The PM's rulings it touches:** none (no truth map).\n\n### Tests\n\nRun level 3 (hub): 2 targeted and 0 related test classes, 4 of 4 tests (100%). Not in the pick: 0 test(s). shown, not run: Phase 7's CI runs the pick, and the full suite on merge or nightly (D486 (5), D540 (5)).\n\nnot ranked: no critical behaviours known (the PM ranks areas and flows with `stangent tests answer`).\n\n\n### Test expectations changed (D447)\n\n1, each on its line below: confirm the test was wrong, not the code.\n\n### Rules\n\nLinters: no linter the repo configures covers the changed files.\nrules not checked by AI: the PR review's AI standards check is Phase 6 layer 3, not built yet (D542 (2), D544).\n\n---\n_Stangent, for head `ce10b75c64`. Line comments from Stangent on this PR: 1. A re-run after a push edits this comment and never posts a line finding twice._\n",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/owner/stangent-pr-scratch/pull/1#pullrequestreview-6106155530",
+    "submitted_at": "2026-11-30T02:17:08Z",
+    "commit_id": "ce10b75c648c5d451bb1a5c4a1fdbd24ed7b0138"
+  }
+]

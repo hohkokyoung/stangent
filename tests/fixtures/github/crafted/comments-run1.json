@@ -1,0 +1,15 @@
+[
+  {
+    "id": 7001, "pull_request_review_id": 9001, "path": "tests/App.Tests/TaxTests.cs",
+    "line": null, "original_line": 9, "side": "RIGHT", "position": null, "original_position": 5,
+    "commit_id": "1111111111111111111111111111111111111111", "original_commit_id": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+    "user": { "login": "owner", "id": 1, "type": "User" },
+    "body": "This test's assert changed. `Assert.Equal(0.20m, Tax.Rate());` → `Assert.Equal(0.30m, Tax.Rate());`. Confirm the test was wrong, not the code (D447).\n\n<!-- stangent:key=test-expectation:aaaaaaaaaaaa -->"
+  },
+  {
+    "id": 7002, "pull_request_review_id": 9002, "path": "src/App/Tax.cs", "line": 7, "side": "RIGHT",
+    "commit_id": "1111111111111111111111111111111111111111", "original_commit_id": "1111111111111111111111111111111111111111",
+    "user": { "login": "senior", "id": 2, "type": "User" },
+    "body": "Why 30?"
+  }
+]

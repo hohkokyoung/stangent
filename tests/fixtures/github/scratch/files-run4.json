@@ -1,0 +1,20 @@
+[
+  {
+    "sha": "87737f0658c6b76a3eecaab2f0a8caa790390520",
+    "filename": "src/App/Tax.cs",
+    "status": "modified",
+    "additions": 1,
+    "deletions": 1,
+    "changes": 2,
+    "patch": "@@ -3,7 +3,7 @@ namespace App;\n /// <summary>The sales tax the shop charges.</summary>\n public static class Tax\n {\n-    public static decimal Rate() => 0.20m;\n+    public static decimal Rate() => 0.30m;\n \n     public static decimal Of(decimal net) => net * Rate();\n }"
+  },
+  {
+    "sha": "2dbfb996ebf382e3d296f13079b733706b3bc328",
+    "filename": "tests/App.Tests/TaxTests.cs",
+    "status": "modified",
+    "additions": 2,
+    "deletions": 2,
+    "changes": 4,
+    "patch": "@@ -13,12 +13,12 @@ public void Rate_is_positive()\n     [Fact]\n     public void Rate_is_twenty_percent()\n     {\n-        Assert.Equal(0.20m, Tax.Rate());\n+        Assert.Equal(0.30m, Tax.Rate());\n     }\n \n     [Fact]\n     public void Of_a_hundred_is_twenty()\n     {\n-        Assert.Equal(20m, Tax.Of(100m));\n+        Assert.Equal(30m, Tax.Of(100m));\n     }\n }"
+  }
+]

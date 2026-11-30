@@ -91,6 +91,12 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 - An AI reviewer in the PR review that hunts bugs in the changed code ("line 120 looks wrong"), beside the code-made facts.  
   *Left out of Phase 6 by D545: code can't check a bug claim (D18), so it would be the noisiest part. Recommend: only after a measurement on past PRs with planted bugs shows real catches with few false alarms (≤ 10%, as D443).*
 
+- `tests pick` reads the change as `base..head`, so a base that moved on since the branch left it shows the base's own new commits as the change, undone, and picks tests for them.  
+  *Found building Phase 6 layer 2: `pr review` now reads from the merge base, as GitHub's PR diff does (D555 (6)); `tests pick` is Phase 5's and wasn't changed. Recommend: the same merge base in `TestPick.Read`'s callers that take a branch, with Phase 5's `test-pick` marked for review (D20).*
+
+- Posting from two accounts: a summary a developer posted can't be edited from CI's token, or the other way round, so the second fails with GitHub's refusal (D555, cost).  
+  *Not met yet. Recommend: when Phase 7's CI posts, find the summary by the posting account (`GET /user`, or the app's bot name in CI) and post a fresh one when the existing one isn't its own.*
+
 - `tests fill` doesn't send a throw no input can reach: a `switch` arm the code above it already rules out (Kavita's `StringExtensions.cs:197`, whose regex admits only the units the switch names) goes to "no test written" with that reason, instead of costing the writer a try.  
   *Seen once in bar 5 (D537): the writer gave up on it, rightly; it counted as a miss. Recommend: wait for a second case; the check is narrow (a regex or enum guarding the switch).*
 

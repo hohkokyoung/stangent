@@ -86,9 +86,10 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 **Caveat:** an app that turns every error into the type the test expects hides the switch (2 of 63 on Sonarr); most exits on both apps are run by no test at all, which the PM pages are for.
 **Gap tests (layer 7, D535; bar 5 met, D537):** `stangent tests fill` has an AI write one new test per untested path that code can switch off, on a branch of its own per area; code keeps a test only if it passes today and fails with the path switched off. Example (Kavita): `WantToReadController.cs:78` refuses a user who can't see the series; the new test calls the controller as such a user and fails when line 78's check is switched off. Nothing is pushed; a developer merges the branch. Paths code can't switch off get no test, and say so.
 
-### Phase 6 — The PR review for seniors (D539–D551), layer 1 built
+### Phase 6 — The PR review for seniors (D539–D556), layers 1 and 2 built
 **What it does:** `stangent pr review` reads a PR's diff, places each changed line on the app's map and posts to the GitHub PR: one summary comment (areas touched, untouched callers, the PM's rulings touched, the tests the change needs) and comments on the changed lines (a test whose expected value changed, a critical path with no real test, a broken rule).
 **Example:** a PR changes a rate in `QualityParser.cs:120` and a test's `0.20m` to `0.30m`; the review says it lands in Add series (critical), that API v3 also calls it, and on the test's line: "expectation changed: confirm the test was wrong, not the code".
+**Posting (layer 2, D555):** `--pr 12 --post` puts it on PR #12 through the developer's own `gh` sign-in. After the next push, a re-run edits the same summary and adds only findings not already there, even when a rebase moved their lines (tried on a private scratch repo, D556). A PR from a fork is refused.
 **Caveat:** it points at risk, it never says whether the code is right; the senior still reads the code.
 
 ## How work gets checked (why things take the time they do)

@@ -31,7 +31,10 @@ public static partial class PrReview
     public static JsonObject Run(StangentRepo repo, CodeGraph graph, string baseRef, string? headRef, Options? options = null)
     {
         var root = repo.Root;
-        var change = TestPick.Read(root, baseRef, headRef);
+        // D555 (6): the change a PR shows is from where its branch left the base (GitHub's three-dot diff), not the base's tip:
+        // a base that moved on since would otherwise show its own new commits as the change, undone.
+        var from = MergeBase(root, baseRef, headRef);
+        var change = TestPick.Read(root, from ?? baseRef, headRef);
         var coverage = TestCoverage.Load(root);
         var pick = TestPick.Pick(root, graph, coverage, change.BaseSha, change.HeadSha, change.Hunks, change.Files);
         var impact = new ImpactAnalyzer(graph);
@@ -40,11 +43,15 @@ public static partial class PrReview
         var flows = FlowIndex.Load(root);
         var touched = Touch(flows, change, points);
         var stale = Stale(change.BaseSha, coverage, flows, graph);
+        // No merge base (a shallow clone, unrelated histories): read from the base's tip, and say so (fresh check).
+        if (from is null && Git.Run(root, $"rev-parse --verify {baseRef}^{{commit}}") is not null)
+            stale.Add($"no merge base of {baseRef} and the head (a shallow clone?): the change is read from {baseRef}'s tip, so commits the base gained since may show as the change, undone");
 
         var result = new JsonObject
         {
             ["contract"] = Contract, ["version"] = Version,
             ["base"] = change.BaseSha, ["head"] = change.HeadSha ?? "working tree",
+            ["baseRef"] = baseRef,
             ["files"] = new JsonArray([.. change.Files.Select(f => (JsonNode)f)]),
             ["stale"] = new JsonArray([.. stale.Select(s => (JsonNode)s)]),
         };
@@ -54,7 +61,7 @@ public static partial class PrReview
         var lineComments = new JsonArray();
         foreach (var w in result["tests"]!["warnings"]!.AsArray().OfType<JsonObject>())
             if ((string?)w["at"] is { } at && NewSide(change, at) is { } newAt)
-                lineComments.Add(Comment("untested-critical", newAt, $"⚠ Critical behaviour changed with no real test: {w["area"]} › {w["flow"]}, \"{w["path"]}\". {MarkWords((string)w["mark"]!)}. Ask for a test, or accept the risk (D540).", (string)w["path"]!));
+                lineComments.Add(Comment("untested-critical", newAt, $"⚠ Critical behaviour changed with no real test: {w["area"]} › {w["flow"]}, \"{w["path"]}\". {MarkWords((string)w["mark"]!)}. Ask for a test, or accept the risk (D540).", $"{w["flowId"]} {w["path"]}"));
         var flags = TestFlags.Find(root, graph, change);
         foreach (var f in flags) lineComments.Add(f.ToComment());
         result["testChanges"] = new JsonArray([.. flags.Select(f => (JsonNode)f.ToJson())]);
@@ -70,6 +77,15 @@ public static partial class PrReview
         result["lineComments"] = lineComments;
         result["summary"] = Summary(result);
         return result;
+    }
+
+    /// <summary>The merge base of <paramref name="baseRef"/> and the head (the working tree: <c>HEAD</c>); null when git has
+    /// none or the refs aren't revisions (<see cref="TestPick.Read"/> then says why).</summary>
+    static string? MergeBase(string root, string baseRef, string? headRef)
+    {
+        static bool Bad(string r) => r.Length == 0 || r.StartsWith('-') || r.Contains(' ');
+        if (Bad(baseRef) || headRef is { } h && Bad(h)) return null;
+        return Git.Run(root, $"merge-base {baseRef} {headRef ?? "HEAD"}")?.Trim() is { Length: >= 40 } sha ? sha : null;
     }
 
     // ---- changed points ---------------------------------------------------------------------------------------------------

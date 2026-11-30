@@ -1,0 +1,41 @@
+{
+  "url": "https://api.github.com/repos/owner/scratch/pulls/1",
+  "id": 2001,
+  "html_url": "https://github.com/owner/scratch/pull/1",
+  "number": 1,
+  "state": "open",
+  "title": "Tax at 30%",
+  "user": {
+    "login": "owner",
+    "id": 1,
+    "type": "User"
+  },
+  "head": {
+    "label": "unknown repository",
+    "ref": "tax",
+    "sha": "1111111111111111111111111111111111111111",
+    "user": {
+      "login": "stranger",
+      "id": 3,
+      "type": "User"
+    },
+    "repo": null
+  },
+  "base": {
+    "label": "owner:main",
+    "ref": "main",
+    "sha": "0000000000000000000000000000000000000000",
+    "user": {
+      "login": "owner",
+      "id": 1,
+      "type": "User"
+    },
+    "repo": {
+      "id": 500,
+      "name": "scratch",
+      "full_name": "owner/scratch",
+      "private": true,
+      "fork": false
+    }
+  }
+}
