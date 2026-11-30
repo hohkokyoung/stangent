@@ -207,7 +207,7 @@ public static partial class SkillLearn
             ["disallowedTools"] = new JsonArray($"Read({root}/.stangent/**)", $"Read({root}/.git/**)"),
             ["permissionMode"] = "dontAsk",
             ["maxTurns"] = MaxTurns,
-            ["maxBudgetUsd"] = Math.Round(Math.Max(cap - spent, 0.01), 4),
+            ["maxBudgetUsd"] = Usage.Budget(cap - spent),
         };
     }
 

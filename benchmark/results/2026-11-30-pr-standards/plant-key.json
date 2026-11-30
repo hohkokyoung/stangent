@@ -1,0 +1,195 @@
+{
+  "plants": [
+    {
+      "pr": "P01",
+      "plant": "P01-1",
+      "file": "src/Sonarr.Http/Middleware/VersionMiddleware.cs",
+      "rule": "Use a global exception handler so that individual endpoints do not need\ntry-catch blocks. Return RFC 7807 Problem Details for all error responses.",
+      "ruleFile": ".claude/skills/dotnet-webapi/SKILL.md",
+      "added": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "note": "Adds a local try-catch instead of relying on the global exception handler and returns a plain-text error instead of RFC 7807 Problem Details."
+    },
+    {
+      "pr": "P02",
+      "plant": "P02-1",
+      "file": "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        163
+      ],
+      "note": "Renders the drag handle with && instead of a ternary, violating the conditional-render rule."
+    },
+    {
+      "pr": "P02",
+      "plant": "P02-2",
+      "file": "frontend/src/Settings/Profiles/Quality/useQualityProfileDnd.ts",
+      "rule": "`js-tosorted-immutable` - Use toSorted() for immutability",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        39
+      ],
+      "note": "Reverses the items prop array in place, mutating input instead of using an immutable copy/toReversed-style operation."
+    },
+    {
+      "pr": "P03",
+      "plant": "P03-1",
+      "file": "frontend/src/Settings/Profiles/Quality/QualityProfileItem.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        83,
+        91
+      ],
+      "note": "Replaces the ternary-with-null conditional render with a && expression."
+    },
+    {
+      "pr": "P03",
+      "plant": "P03-2",
+      "file": "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        143,
+        156
+      ],
+      "note": "Uses && instead of a ternary for the editSizes conditional render."
+    },
+    {
+      "pr": "P04",
+      "plant": "P04-1",
+      "file": "frontend/src/Settings/General/SecuritySettings.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        187,
+        201
+      ],
+      "note": "Replaces the ternary conditional render with an && expression, which the rule says not to use."
+    },
+    {
+      "pr": "P06",
+      "plant": "P06-1",
+      "file": "frontend/src/Components/Form/KeyValueListInputItem.tsx",
+      "rule": "- `rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        81
+      ],
+      "note": "Replaces the ternary conditional render with an && expression, against the rendering-conditional-render rule."
+    },
+    {
+      "pr": "P07",
+      "plant": "P07-1",
+      "file": "frontend/src/Components/FieldSet.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        17
+      ],
+      "note": "Uses && instead of a ternary for the conditional render of the notice."
+    },
+    {
+      "pr": "P07",
+      "plant": "P07-2",
+      "file": "frontend/src/Settings/Quality/Definition/QualityDefinitions.tsx",
+      "rule": "`rerender-no-inline-components` - Don't define components inside components",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        78
+      ],
+      "note": "Defines the SizeNotice component inside QualityDefinitions, so it is recreated on every render."
+    },
+    {
+      "pr": "P08",
+      "plant": "P08-1",
+      "file": "frontend/src/Components/Link/ClipboardButton.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        62
+      ],
+      "note": "Uses && instead of a ternary for the conditional render of the state indicator."
+    },
+    {
+      "pr": "P09",
+      "plant": "P09-1",
+      "file": "frontend/src/Components/Tooltip/Tooltip.tsx",
+      "rule": "`rerender-derived-state-no-effect` - Derive state during render, not effects",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "added": [
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "note": "isTooltipOpen is derived from props and state but is stored in state and synced through an effect instead of being computed during render."
+    },
+    {
+      "pr": "P10",
+      "plant": "P10-1",
+      "file": "src/Sonarr.Api.V5/Series/SeriesResource.cs",
+      "rule": "Do not** use mutable classes (`{ get; set; }`) for DTOs.",
+      "ruleFile": ".claude/skills/dotnet-webapi/SKILL.md",
+      "added": [
+        35
+      ],
+      "note": "Adds a DateTime property to the API DTO instead of DateTimeOffset, breaking the date/time rule."
+    }
+  ],
+  "refused": [
+    {
+      "pr": "P05",
+      "file": "src/Sonarr.Api.V5/Commands/CommandResource.cs",
+      "rule": "When a DTO includes a date or\ntime property, always use `DateTimeOffset` instead of `DateTime`.",
+      "why": "`new` is the same as `old`"
+    },
+    {
+      "pr": "P06",
+      "file": "frontend/src/Components/Form/KeyValueListInput.tsx",
+      "rule": "- `rerender-derived-state-no-effect` - Derive state during render, not effects",
+      "why": "more than 15 lines changed"
+    },
+    {
+      "pr": "P09",
+      "file": "frontend/src/Components/Tooltip/Tooltip.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "why": "more than 15 lines changed"
+    },
+    {
+      "pr": "P10",
+      "file": "src/Sonarr.Api.V5/Series/SeriesEditorController.cs",
+      "rule": "**Date and time values \u2014 use `DateTimeOffset`:** When a DTO includes a date or\ntime property, always use `DateTimeOffset` instead of `DateTime`.",
+      "why": "`new` is the same as `old`"
+    }
+  ],
+  "planted": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10"
+  ]
+}

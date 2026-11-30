@@ -1,0 +1,29 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": true,
+  "from": "de3bb2d4edc8495b9c598705ac8297b3772b2c99",
+  "head": "7f20710e6d279fa33495fa3303e9da6acbd1f5d6",
+  "key": "b49a28da339e0057629decb720aa200de6ee13b8498a40c375ad5def2298dc02",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 5352,
+      "files": [
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItem.tsx",
+        "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx",
+        "frontend/src/Settings/Profiles/Quality/useQualityProfileDnd.ts"
+      ],
+      "n": 1,
+      "result": "checked"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "done"
+}

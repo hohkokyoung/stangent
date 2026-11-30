@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bar 3 planter output (benchmark only, D558)",
+  "type": "object",
+  "required": ["plants"],
+  "additionalProperties": false,
+  "properties": {
+    "plants": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["rule", "ruleFile", "file", "old", "new", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "type": "string", "minLength": 20 },
+          "ruleFile": { "type": "string", "minLength": 1 },
+          "file": { "type": "string", "minLength": 1 },
+          "old": { "type": "string", "minLength": 1 },
+          "new": { "type": "string" },
+          "note": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

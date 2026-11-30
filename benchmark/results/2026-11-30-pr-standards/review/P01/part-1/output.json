@@ -1,0 +1,1 @@
+{"findings":[{"rule":"Return RFC 7807 Problem Details for all error responses.","at":"src/Sonarr.Http/Middleware/VersionMiddleware.cs:40","code":"await context.Response.WriteAsync(\"Internal server error\");","why":"The new catch block writes a plain-text 500 body instead of an RFC 7807 Problem Details response."}]}

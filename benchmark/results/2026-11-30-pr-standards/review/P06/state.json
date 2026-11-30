@@ -1,0 +1,45 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": true,
+  "from": "830cba4b658e0359f2f0e1b98c30fda8bdbb0173",
+  "head": "ad82f788713a251693b0850f1e6bf75bc5c911e5",
+  "key": "de5ef07db5bf8782cec4e64845821f53fa21f8cf3e2f45bd3ad418c260dda470",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 19959,
+      "files": [
+        "frontend/src/Components/Form/AutoSuggestInput.tsx",
+        "frontend/src/Components/Form/CaptchaInput.tsx",
+        "frontend/src/Components/Form/CheckInput.tsx",
+        "frontend/src/Components/Form/FormInput.tsx",
+        "frontend/src/Components/Form/FormInputHelpText.tsx",
+        "frontend/src/Components/Form/FormLabel.tsx",
+        "frontend/src/Components/Form/FormRow.tsx",
+        "frontend/src/Components/Form/FormRowContext.tsx",
+        "frontend/src/Components/Form/KeyValueListInput.tsx",
+        "frontend/src/Components/Form/KeyValueListInputItem.tsx",
+        "frontend/src/Components/Form/OAuthInput.tsx",
+        "frontend/src/Components/Form/TextArea.tsx",
+        "frontend/src/Components/Form/TextInput.tsx",
+        "frontend/src/Components/Form/Select/EnhancedSelectInput.tsx",
+        "frontend/src/Components/Form/Select/IndexerSelectInput.tsx",
+        "frontend/src/Components/Form/Select/UMaskInput.tsx",
+        "frontend/src/Components/Form/Tag/DeviceInput.tsx",
+        "frontend/src/Components/Form/Tag/TagInput.tsx",
+        "frontend/src/Components/Modal/ModalHeader.tsx"
+      ],
+      "n": 1,
+      "result": "checked"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "done"
+}

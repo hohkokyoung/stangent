@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "src/Sonarr.Http/Middleware/VersionMiddleware.cs:40",
+      "code": "await context.Response.WriteAsync(\"Internal server error\");",
+      "rule": "Return RFC 7807 Problem Details for all error responses.",
+      "ruleFile": ".claude/skills/dotnet-webapi/SKILL.md",
+      "why": "The new catch block writes a plain-text 500 body instead of an RFC 7807 Problem Details response."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 17554,
+    "calls": 1,
+    "costUsd": 0.07509,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 6796,
+    "outputTokens": 487,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

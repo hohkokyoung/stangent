@@ -1,0 +1,95 @@
+{
+  "tip": "0bffefe7c8",
+  "prs": [
+    {
+      "commit": "0bffefe7c8b7804068ab0844af218376e58b1acb",
+      "subject": "Version header missing from API error responses",
+      "chars": 2152,
+      "api": true,
+      "front": false,
+      "date": "2026-10-18",
+      "id": "P01"
+    },
+    {
+      "commit": "0eaa157ce55482247a8a567d1b132438406510d9",
+      "subject": "Fixed: Dragging quality groups dropping in the wrong position",
+      "chars": 4671,
+      "api": false,
+      "front": true,
+      "date": "2026-10-18",
+      "id": "P02"
+    },
+    {
+      "commit": "61ececdda101776320f4fe9824c74bc13db6dbf6",
+      "subject": "Improve quality group appearance when editing groups",
+      "chars": 3354,
+      "api": false,
+      "front": true,
+      "date": "2026-10-18",
+      "id": "P03"
+    },
+    {
+      "commit": "c9bc5785c90902b3e62e7ccf8eb54c259a15391f",
+      "subject": "Fix option key for Disabled For Localhost",
+      "chars": 545,
+      "api": false,
+      "front": true,
+      "date": "2026-10-18",
+      "id": "P04"
+    },
+    {
+      "commit": "b949ab09716649d25cb187553c4e91cff31d0cb7",
+      "subject": "Ignore command body when deserializing command resource",
+      "chars": 1393,
+      "api": true,
+      "front": false,
+      "date": "2026-10-18",
+      "id": "P05"
+    },
+    {
+      "commit": "44c93b9a80780eb87465ecfabe210902d535c32a",
+      "subject": "Improve form labels and modal headings for screen readers",
+      "chars": 19694,
+      "api": false,
+      "front": true,
+      "date": "2026-10-18",
+      "id": "P06"
+    },
+    {
+      "commit": "2b39049ee6e16e1b326792009ea4b985e29adf48",
+      "subject": "Size restrictions have moved to Quality Profiles",
+      "chars": 4029,
+      "api": false,
+      "front": true,
+      "date": "2026-10-16",
+      "id": "P07"
+    },
+    {
+      "commit": "2cc618889aee209118fe25117371434ae2cd8cff",
+      "subject": "Improve copied indicator for copy buttons with a label",
+      "chars": 2961,
+      "api": false,
+      "front": true,
+      "date": "2026-10-16",
+      "id": "P08"
+    },
+    {
+      "commit": "70cb3609e624db578e72d5f3ff393081def45f34",
+      "subject": "Tooltip arrow colors matching tooltip",
+      "chars": 3417,
+      "api": false,
+      "front": true,
+      "date": "2026-10-16",
+      "id": "P09"
+    },
+    {
+      "commit": "234326c2ad9df88e2413f2c8505039d0f242a4c0",
+      "subject": "New: Update series path after files have been moved",
+      "chars": 73322,
+      "api": true,
+      "front": true,
+      "date": "2026-10-14",
+      "id": "P10"
+    }
+  ]
+}

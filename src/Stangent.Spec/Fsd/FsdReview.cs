@@ -182,7 +182,7 @@ public static partial class FsdReview
             ["disallowedTools"] = new JsonArray($"Read({root}/.stangent/**)", $"Read({root}/.git/**)", $"Read({root}/specs/**)", $"Read({root}/stangent.yaml)"),
             ["permissionMode"] = "dontAsk",
             ["maxTurns"] = cap.Turns,
-            ["maxBudgetUsd"] = Math.Round(Math.Max(cap.Usd - spent, 0.01), 4),
+            ["maxBudgetUsd"] = Usage.Budget(cap.Usd - spent),
             // The commit the checks hold the evidence to: the driver's worktree is made at it, so a moved HEAD changes nothing.
             ["commit"] = (string?)state?["commit"],
         };

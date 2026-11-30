@@ -10,6 +10,12 @@ public sealed record Usage(string? Model, int Calls, long InputTokens, long Outp
 {
     public static readonly Usage None = new(null, 0, 0, 0, 0, 0, 0, 0);
 
+    /// <summary>What one AI call may spend (its <c>maxBudgetUsd</c>) when <paramref name="leftUsd"/> is left: rounded down to
+    /// $0.0001, never up, so the driver's cost guard never sees a call able to spend more than is left and stops it (bar 3's
+    /// P10, D559); at least $0.01, which the guard stops when that's more than is left. Decimal, so 0.29 stays 0.29.</summary>
+    public static double Budget(double leftUsd) =>
+        Math.Max(0.01, (double)(Math.Floor((decimal)Math.Max(leftUsd, 0) * 10000m) / 10000m));
+
     /// <summary>The settings the driver ran the call with (D161), from the <c>stangent_run</c> block it adds to Claude Code's
     /// result. Null when no driver said: an in-session run, a hand run, or a record from before D161.</summary>
     public RunSettings? Run { get; init; }

@@ -12,7 +12,7 @@ namespace Stangent.Tickets.Review;
 /// phases keep. What it touches (areas and flows), its impact (untouched callers, where a changed value goes, the PM's rulings
 /// it touches), the tests (<c>tests pick</c>'s level, ⚠ on a changed path of a critical flow no test checks), changed test
 /// expectations (D447 (b)), the repo's linters, and the fix agent's run when one made it. Contract <c>pr-review</c> v1; a
-/// Markdown view; nothing posted (layer 2), no AI (the standards check is layer 3). It points at risk; it never says whether
+/// Markdown view; posted by layer 2 (<see cref="PrPost"/>); the AI standards check under a cap is layer 3 (<see cref="PrStandards"/>). It points at risk; it never says whether
 /// the code is right and never blocks.
 /// </summary>
 public static partial class PrReview
@@ -25,8 +25,9 @@ public static partial class PrReview
     public const int ValuePlaces = 10;
     static readonly StringComparer O = StringComparer.Ordinal;
 
-    /// <summary>Inputs that aren't the repo's own files: the linters' runner, so tests can stand in for node and dotnet.</summary>
-    public sealed record Options(ICommandRunner? Runner = null);
+    /// <summary>Inputs that aren't the repo's own files: the linters' runner, so tests can stand in for node and dotnet; the AI
+    /// standards check's cap (<c>--max-cost</c>; else <c>review.maxCost</c>, D542 (2)).</summary>
+    public sealed record Options(ICommandRunner? Runner = null, string? MaxCost = null);
 
     public static JsonObject Run(StangentRepo repo, CodeGraph graph, string baseRef, string? headRef, Options? options = null)
     {
@@ -68,14 +69,12 @@ public static partial class PrReview
         var lint = Linters(root, change, options?.Runner);
         foreach (var f in lint.Findings) lineComments.Add(Comment("linter", f.At, $"{f.Tool} {f.Rule}: {f.Message} (a problem this change adds; the repo's own linter, D542).", $"{f.Tool} {f.Rule} {f.Message}"));
         result["linters"] = new JsonObject { ["result"] = lint.Result, ["summary"] = lint.Summary };
-        result["standards"] = new JsonObject
-        {
-            ["checked"] = false,
-            ["why"] = "rules not checked by AI: the PR review's AI standards check is Phase 6 layer 3, not built yet (D542 (2), D544)",
-        };
+        result["standards"] = PrStandards.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, lineComments, out var next);
         result["fixRuns"] = FixRuns.Find(root, change);
         result["lineComments"] = lineComments;
         result["summary"] = Summary(result);
+        // D557: the AI check under way: the reviewer's step for plugin/scripts/pr-review-run.sh.
+        if (next is not null) result["next"] = next;
         return result;
     }
 

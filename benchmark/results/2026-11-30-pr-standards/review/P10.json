@@ -1,0 +1,17 @@
+{
+  "exit": 5,
+  "standards": {
+    "cap": 0.6,
+    "checked": false,
+    "parts": 2,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "16741c173ac9f425a104a6059b925bd84aa2f0d0",
+    "why": "rules being checked by AI (part 2 of 2): plugin/scripts/pr-review-run.sh runs the reviewer, then `stangent pr review` again shows its findings"
+  },
+  "lineComments": []
+}

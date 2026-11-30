@@ -1,0 +1,202 @@
+{
+  "plants": 12,
+  "caught": 10,
+  "caughtRate": 0.8333,
+  "findings": 11,
+  "false": 1,
+  "falseRate": 0.0909,
+  "unjudged": 0,
+  "verdict": "passed",
+  "costUsd": 1.7242,
+  "realLineFindings": 1,
+  "realLineTrue": 0,
+  "perPr": {
+    "P01": {
+      "findings": 1,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0751
+    },
+    "P02": {
+      "findings": 1,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.062
+    },
+    "P03": {
+      "findings": 2,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0611
+    },
+    "P04": {
+      "findings": 1,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0539
+    },
+    "P05": {
+      "findings": 0,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0524
+    },
+    "P06": {
+      "findings": 1,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0784
+    },
+    "P07": {
+      "findings": 2,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0605
+    },
+    "P08": {
+      "findings": 2,
+      "onRealLines": 1,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0616
+    },
+    "P09": {
+      "findings": 1,
+      "onRealLines": 0,
+      "parts": 1,
+      "notChecked": 0,
+      "costUsd": 0.0565
+    },
+    "P10": {
+      "findings": 0,
+      "onRealLines": 0,
+      "parts": 2,
+      "notChecked": 0,
+      "costUsd": null
+    }
+  },
+  "caughtList": [
+    {
+      "plant": "P01-1",
+      "caught": true,
+      "by": [
+        "F1"
+      ]
+    },
+    {
+      "plant": "P02-1",
+      "caught": true,
+      "by": [
+        "F2"
+      ]
+    },
+    {
+      "plant": "P02-2",
+      "caught": false,
+      "by": []
+    },
+    {
+      "plant": "P03-1",
+      "caught": true,
+      "by": [
+        "F3"
+      ]
+    },
+    {
+      "plant": "P03-2",
+      "caught": true,
+      "by": [
+        "F4"
+      ]
+    },
+    {
+      "plant": "P04-1",
+      "caught": true,
+      "by": [
+        "F5"
+      ]
+    },
+    {
+      "plant": "P06-1",
+      "caught": true,
+      "by": [
+        "F6"
+      ]
+    },
+    {
+      "plant": "P07-1",
+      "caught": true,
+      "by": [
+        "F8"
+      ]
+    },
+    {
+      "plant": "P07-2",
+      "caught": true,
+      "by": [
+        "F7"
+      ]
+    },
+    {
+      "plant": "P08-1",
+      "caught": true,
+      "by": [
+        "F10"
+      ]
+    },
+    {
+      "plant": "P09-1",
+      "caught": true,
+      "by": [
+        "F11"
+      ]
+    },
+    {
+      "plant": "P10-1",
+      "caught": false,
+      "by": []
+    }
+  ],
+  "falseList": [
+    {
+      "id": "F9",
+      "pr": "P08",
+      "at": "frontend/src/Components/Link/ClipboardButton.tsx:60",
+      "rule": "`rendering-hoist-jsx` - Extract static JSX outside components",
+      "judge": "The hoist-jsx rule is about moving static JSX out of components, but the rule is a minor optimization and the agent's claim is not clearly a violation here. The element takes no props from the component, so hoisting is possible, but the rule's words don't clearly require it for a single small element."
+    }
+  ],
+  "refusedPlants": [
+    {
+      "pr": "P05",
+      "file": "src/Sonarr.Api.V5/Commands/CommandResource.cs",
+      "rule": "When a DTO includes a date or\ntime property, always use `DateTimeOffset` instead of `DateTime`.",
+      "why": "`new` is the same as `old`"
+    },
+    {
+      "pr": "P06",
+      "file": "frontend/src/Components/Form/KeyValueListInput.tsx",
+      "rule": "- `rerender-derived-state-no-effect` - Derive state during render, not effects",
+      "why": "more than 15 lines changed"
+    },
+    {
+      "pr": "P09",
+      "file": "frontend/src/Components/Tooltip/Tooltip.tsx",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "why": "more than 15 lines changed"
+    },
+    {
+      "pr": "P10",
+      "file": "src/Sonarr.Api.V5/Series/SeriesEditorController.cs",
+      "rule": "**Date and time values \u2014 use `DateTimeOffset`:** When a DTO includes a date or\ntime property, always use `DateTimeOffset` instead of `DateTime`.",
+      "why": "`new` is the same as `old`"
+    }
+  ]
+}

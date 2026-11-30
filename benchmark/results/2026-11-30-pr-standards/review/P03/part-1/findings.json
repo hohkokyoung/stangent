@@ -1,0 +1,37 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Settings/Profiles/Quality/QualityProfileItem.tsx:83",
+      "code": "{mode === 'editGroups' && !groupId && (",
+      "rule": "Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The change swaps an existing ternary (`? ... : null`) for a `&&` conditional render, which the rendering-conditional-render rule says to avoid."
+    },
+    {
+      "at": "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx:143",
+      "code": "{mode === 'editSizes' && (",
+      "rule": "Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The change swaps an existing ternary (`? ... : null`) for a `&&` conditional render, which the rendering-conditional-render rule says to avoid."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 13524,
+    "calls": 1,
+    "costUsd": 0.061073,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 6857,
+    "outputTokens": 604,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

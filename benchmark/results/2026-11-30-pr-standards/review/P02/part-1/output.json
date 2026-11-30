@@ -1,0 +1,1 @@
+{"findings":[{"rule":"`rendering-conditional-render` - Use ternary, not && for conditionals","at":"frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx:163","code":"{mode !== 'editSizes' && (","why":"The change replaces a ternary conditional render with an && conditional render, which the rule says not to use."}]}

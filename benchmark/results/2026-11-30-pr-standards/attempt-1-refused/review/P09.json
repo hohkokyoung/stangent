@@ -1,0 +1,6 @@
+{
+  "error": true,
+  "exit": 125,
+  "out": "",
+  "err": "estimate: at least 1 AI calls, about $0.01 (18 earlier `pr review-check` calls in this repo, average $0.0056)\nerror\tpr review\tYour organization has disabled Claude subscription access for Claude Code \u00b7 Use an Anthropic API key instead, or ask your admin to enable access \n"
+}

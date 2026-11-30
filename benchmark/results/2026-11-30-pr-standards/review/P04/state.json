@@ -1,0 +1,27 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": true,
+  "from": "85fe583c490c410416319882c6996f0cfc7e493e",
+  "head": "555ed3b4ba4ea960e3b92eef909abd5ce001dcc4",
+  "key": "403c42e5dbe27031dcb7ecb2198f7bc93a5aa0348fb02a0bb4fe1a2aac71dd74",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 1093,
+      "files": [
+        "frontend/src/Settings/General/SecuritySettings.tsx"
+      ],
+      "n": 1,
+      "result": "checked"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "done"
+}

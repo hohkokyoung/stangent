@@ -1,0 +1,61 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 2,
+  "done": false,
+  "from": "16741c173ac9f425a104a6059b925bd84aa2f0d0",
+  "head": "8f172f0579bbd3024b385ad469aa11a222fee867",
+  "key": "ac298d132c426a3c0f4c22d651b9614f3071fdf0d19096456b077a6c3ce522d8",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 58696,
+      "files": [
+        "frontend/src/Series/Details/SeriesDetails.tsx",
+        "frontend/src/Series/Details/SeriesDetailsPath.module.css",
+        "frontend/src/Series/Details/SeriesDetailsPath.tsx",
+        "frontend/src/Series/Edit/EditSeriesModalContent.tsx",
+        "frontend/src/Series/Index/Table/SeriesIndexRow.module.css",
+        "frontend/src/Series/Index/Table/SeriesIndexRow.tsx",
+        "frontend/src/Series/Series.ts",
+        "frontend/src/Series/SeriesMovePending.tsx",
+        "src/NzbDrone.Core.Test/ImportListTests/ImportListSyncServiceFixture.cs",
+        "src/NzbDrone.Core.Test/TvTests/MoveSeriesServiceFixture.cs",
+        "src/NzbDrone.Core.Test/TvTests/SeriesServiceTests/ClearStalePendingPathFixture.cs",
+        "src/NzbDrone.Core.Test/TvTests/SeriesServiceTests/UpdateMultipleSeriesFixture.cs",
+        "src/NzbDrone.Core.Test/TvTests/SeriesServiceTests/UpdateSingleSeriesFixture.cs",
+        "src/NzbDrone.Core/Datastore/Migration/234_add_pending_path_to_series.cs",
+        "src/NzbDrone.Core/ImportLists/ImportListSyncService.cs",
+        "src/NzbDrone.Core/Localization/Core/en.json",
+        "src/NzbDrone.Core/Tv/MoveSeriesService.cs",
+        "src/NzbDrone.Core/Tv/Series.cs",
+        "src/NzbDrone.Core/Tv/SeriesService.cs",
+        "src/NzbDrone.Integration.Test/ApiTests/SeriesFixture.cs",
+        "src/NzbDrone.Integration.Test/Client/SeriesClient.cs",
+        "src/NzbDrone.Integration.Test/IntegrationTestBase.cs"
+      ],
+      "n": 1,
+      "result": "checked"
+    },
+    {
+      "chars": 14682,
+      "files": [
+        "src/Sonarr.Api.V3/Series/SeriesController.cs",
+        "src/Sonarr.Api.V3/Series/SeriesEditorController.cs",
+        "src/Sonarr.Api.V3/Series/SeriesResource.cs",
+        "src/Sonarr.Api.V5/Series/SeriesController.cs",
+        "src/Sonarr.Api.V5/Series/SeriesEditorController.cs",
+        "src/Sonarr.Api.V5/Series/SeriesResource.cs"
+      ],
+      "n": 2,
+      "result": "prepared"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "prepared"
+}

@@ -1,0 +1,34 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.0616,
+    "dropped": [],
+    "findings": 2,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "3e2220eda2fa1b8424c0f5d2680e8c599e5e1bd0",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 2 finding(s), each on its line ($0.06)"
+  },
+  "lineComments": [
+    {
+      "at": "frontend/src/Components/Link/ClipboardButton.tsx:60",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"`rendering-hoist-jsx` - Extract static JSX outside components\". The clipboard icon element is fully static but is created inside the component on every render instead of being hoisted to module level. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:c2703749f651",
+      "kind": "standards"
+    },
+    {
+      "at": "frontend/src/Components/Link/ClipboardButton.tsx:62",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"`rendering-conditional-render` - Use ternary, not && for conditionals\". The conditional rendering of the state indicator uses && instead of a ternary. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:89b0b7fdb76d",
+      "kind": "standards"
+    }
+  ]
+}

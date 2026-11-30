@@ -1,0 +1,37 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Settings/Quality/Definition/QualityDefinitions.tsx:68",
+      "code": "const SizeNotice = () => (",
+      "rule": "`rerender-no-inline-components` - Don't define components inside components",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "SizeNotice is defined as a component inside the QualityDefinitions component body, so it is recreated on every render."
+    },
+    {
+      "at": "frontend/src/Components/FieldSet.tsx:17",
+      "code": "{notice && <div className={styles.notice}>{notice}</div>}",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The conditional render uses && instead of a ternary, unlike the legend line above."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 13612,
+    "calls": 1,
+    "costUsd": 0.060485,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 5328,
+    "outputTokens": 510,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

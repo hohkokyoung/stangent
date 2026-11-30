@@ -1,0 +1,1 @@
+{"findings":[{"rule":"Use ternary, not && for conditionals","at":"frontend/src/Components/Form/KeyValueListInputItem.tsx:81","code":"{!isNew && (","why":"The change replaces an existing ternary (`isNew ? null : (...)`) with an `&&` conditional render, which the rendering-conditional-render rule says to avoid."}]}

@@ -1,0 +1,34 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.0605,
+    "dropped": [],
+    "findings": 2,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "8025a69642069624916af7ebc9b09d345d3428f6",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 2 finding(s), each on its line ($0.06)"
+  },
+  "lineComments": [
+    {
+      "at": "frontend/src/Settings/Quality/Definition/QualityDefinitions.tsx:68",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"`rerender-no-inline-components` - Don't define components inside components\". SizeNotice is defined as a component inside the QualityDefinitions component body, so it is recreated on every render. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:6ffa6400dda7",
+      "kind": "standards"
+    },
+    {
+      "at": "frontend/src/Components/FieldSet.tsx:17",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"`rendering-conditional-render` - Use ternary, not && for conditionals\". The conditional render uses && instead of a ternary, unlike the legend line above. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:7a49977a88af",
+      "kind": "standards"
+    }
+  ]
+}

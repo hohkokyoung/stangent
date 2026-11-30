@@ -34,7 +34,7 @@ public static partial class FixLoop
     /// <summary>The look's cap: its own $0.50 for both its attempts, never more than what's left of the ticket's or slice's cap.</summary>
     static double LookLeft(JsonObject state) => Math.Min(LookUsd - ((double?)state["look"]?["spent"] ?? 0), Left(state));
 
-    static double LookBudget(JsonObject state) => Math.Round(Math.Max(0.01, LookLeft(state)), 4);
+    static double LookBudget(JsonObject state) => Usage.Budget(LookLeft(state));
 
     static int LookSlice(JsonObject state) => IsFeature(state) ? (int?)state["slice"] ?? 1 : 0;
 

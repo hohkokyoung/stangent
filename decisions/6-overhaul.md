@@ -3094,3 +3094,65 @@ no demonstrable bug. Of its four risks, three fixed the same day: keys are read 
 base (a shallow clone) says so under `stale` instead of falling back silently. The fourth (a summary posted from another
 account can't be edited) stays in `improvements.md`. Full suite 2262 of 2262; a fifth live run on PR #1 wrote nothing
 (`unchanged`, 2 already there).
+
+## D557 · Layer 3 built: `pr review --max-cost` checks the PR against the base's committed rules by AI
+
+**Date:** 2026-11-30. **Who:** my calls under D542 (2) and the go-ahead for layer 3, stated to overrule. **Built:**
+`PrStandards` (`src/Stangent.Tickets/Review/PrStandards.cs`), the CLI's `pr review --max-cost` and `pr review-check`,
+`review.maxCost` in `stangent.yaml`, the driver `plugin/scripts/pr-review-run.sh`; D443's reviewer and check reused
+(`SkillReview.Begin`, `SkillReview.CheckWith`, new: the rules passed in); 14 unit and driver tests, no AI. **My calls:**
+(1) **D60's three parts, as every paid step:** `pr review` with a cap prepares and returns the reviewer's step (`next`); the
+driver runs `stangent-skill-reviewer` read-only in a throwaway worktree of the head; `pr review-check` checks each part's
+answer (one retry per part) and moves to the next part; a later `pr review` of the same change (base, head, diff and rules
+hashed) folds the kept findings in as `lineComments` of kind `standards`, keyed by rule file, rule and the quoted code, so
+`PrPost` posts them unchanged and a re-run never reposts one. No C# code calls Claude (as before). (2) **The rules are the
+base's** (the merge base's committed rule files, read with git): a PR is checked against the rules the team had when it
+started, never against words it writes itself; a PR that edits a rule file says so (`rulesChanged`). The rules are saved with
+the run and the check reads that copy, so the reviewer and the check see the same words. (3) **The cap:** `--max-cost`, else
+`review.maxCost`; `none` is each call's own cap with no total (D126's explicit choice). Each part's call gets at most $0.50
+(a part can be a full 60,000-character diff with a pack beside it, more than the fix loop's $0.30), never more than what's
+left; when the cap runs out, the parts left are named file by file (`notChecked`). (4) **Not checked, said why:** no cap
+("no cost limit set"), no committed rule files at the base, no `--head` (the reviewer reads a commit), nothing added; a file
+whose own diff is over 60,000 characters is named, never cut. (5) **The split (D542 (4)):** files that add lines, in path
+order, grouped by folder; neighbouring folders share a part while they fit; a folder too big is split between its files.
+(6) **The driver** prints the final review (JSON or Markdown, posted with `--pr N --post`); without any cap it runs the free
+review only, with no call. `pr-review` stays v1: `standards` gains fields (additive), nothing else consumes it.
+**Cost:** each PR with a cap pays for one reviewer call per part (about 5 cents with learned rules, D542; more with packs,
+measured by bar 3); the folded findings depend on `.stangent/pr/standards/` still holding the run (a fresh CI checkout runs
+the driver, which prepares and checks in one go). **Fresh check (D61, 2026-11-30):** a Sonnet agent, read-only (~137K tokens), found no wrong result on the main path
+(the stale-run guard, the split, the code check, a root below the git top all held) and six edges, all fixed the same day
+before any paid run, each with a test: a call the driver stops after (cap, limit, error) now has its cost recorded unchecked
+(`pr review-check --record-only`), so a re-run doesn't see the whole cap left; no retry once the cap is spent, and a cap below
+a cent is refused; a raised cap on the same change takes up the parts the old one left; a second check of a checked part keeps
+its stage; in `bar3.py` a plant's lines come from where its edit was applied (not the first match of its text), and a review's
+cost from the driver's own ledger.
+
+## D558 · Bar 3 frozen before any paid run: Sonarr's last 10 PRs, two packs pinned, planted breaks, a blind judge
+
+**Date:** 2026-11-30. **Who:** my calls under D544 (3), stated to overrule. **What:** `benchmark/pr-review/bar3.md`
+(SHA-256 `dfa101e0…`), harness `bar3.py`, frozen before any paid run (a dry run with a fake `claude` ran first, free).
+Sonarr's 10 newest PRs back from `0bffefe7c8` that change API or frontend source (one over 60,000 characters, so the split runs
+live; 3 touch the API, 8 the frontend), picked by code; `dotnet-webapi` and `react-best-practices` pinned with `skills add` and
+committed on each PR's parent; one planter call per PR plants two pack-rule breaks in files the PR changes, checked by code;
+the product's driver reviews each (`--max-cost 0.6`); caught = a kept finding on a planted line quoting the same rule unit;
+every kept finding to a blind judge. **Bar:** caught ≥ 80%, false ≤ 10% of all kept findings. **Found while setting up:**
+Sonarr now commits an `AGENTS.md` (GitHub guardrails for agents), so the product reads it as a rule file too; plants use the
+packs only. **Cost:** about $3, the cap asked of the owner before the run. **Doubt kept:** planted breaks from a model are a
+model's idea of a slip; ten small PRs are a small sample for a false rate.
+
+## D559 · Bar 3 met: 10 of 12 plants caught, 1 of 11 findings false, $1.72; a budget rounding bug fixed at its root
+
+**Date:** 2026-11-30. **Who:** the run on the owner's cap ("Yes, $5"); the fix my call (root cause, per the owner's standing
+rule). **Result:** `benchmark/results/2026-11-30-pr-standards/` (`score.md`): caught 10 of 12 (83%; bar ≥ 80%), judged false 1
+of 11 kept findings (9%; bar ≤ 10%), $1.72 of $5. The planter proposed 16 plants (two asked per PR), code refused 4, 12 kept. One finding on a real (unplanted)
+line, judged false (P08, `rendering-hoist-jsx` on a single small element). Attempt 1 was refused by Claude Code for the CLI's
+login ($0 real; `attempt-1-refused/`); a fresh `claude auth login` on the same Pro account fixed it. **Missed:** P02-2 (an
+in-place reverse under `js-tosorted-immutable`; the reviewer read P02 and didn't flag it) and P10-1, which no reviewer saw:
+P10 split into 2 parts, part 1 spent $0.147535 of $0.60, part 2 was handed $0.4525 (what was left, rounded to the nearest
+$0.0001, so up) and the driver's cost guard stopped it as able to spend more than the $0.452465 left. **Fix (not a bar
+attempt; the bar passed as run):** every AI step's `maxBudgetUsd` now goes through `Usage.Budget`, rounded down to $0.0001 in
+decimal, at least $0.01; 15 sites in Spec and Tickets had rounded to nearest ($0.0001, or the cent for the bug proof and
+acceptance tests), and the fix loop's `Left` rounded before it; `TestFill.Left` already floored to the cent and stays. Test
+`The_next_parts_budget_is_never_more_than_what_is_left` (P10's numbers) failed before, passes after. **Cost of the fix:** a
+call may get up to $0.0001 less than is left. **Doubt kept:** both rates sit one plant or one finding from the line (9 of 12
+would fail, 2 of 11 false would fail); ten small PRs; the plants are a model's idea of a slip.

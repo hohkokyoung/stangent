@@ -1,0 +1,13 @@
+plant: 12 plants in 10 PRs, 4 refused
+review: P01 1 findings, $0.0751, 1 part(s)
+review: P02 1 findings, $0.062, 1 part(s)
+review: P03 2 findings, $0.0611, 1 part(s)
+review: P04 1 findings, $0.0539, 1 part(s)
+review: P05 0 findings, $0.0524, 1 part(s)
+review: P06 1 findings, $0.0784, 1 part(s)
+review: P07 2 findings, $0.0605, 1 part(s)
+review: P08 2 findings, $0.0616, 1 part(s)
+review: P09 1 findings, $0.0565, 1 part(s)
+review: P10 None findings, $None, 2 part(s)
+judge: 11 judged, 0 unjudged
+score: passed: caught 10/12, false 1/11, $1.72

@@ -84,6 +84,18 @@ public class PrPostTests
     }
 
     [Fact]
+    public void A_standards_finding_posts_on_its_line_with_its_key_like_any_line_finding()
+    {
+        // D557: layer 3's findings are line comments with keys, so posting carries them unchanged.
+        var gh = GitHub();
+        var finding = ("standards", "src/App/Tax.cs:5", "Rule (`.claude/skills/api/SKILL.md`): \"Controllers never touch the database directly.\"", "standards:dddddddddddd");
+        PrPost.Post(gh, Pull(gh), Review(finding));
+        var comment = Assert.Single(Assert.Single(gh.Sends).Body["comments"]!.AsArray());
+        Assert.Equal(("src/App/Tax.cs", 5), ((string)comment!["path"]!, (int)comment["line"]!));
+        Assert.EndsWith(PrPost.Mark("standards:dddddddddddd"), (string)comment["body"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_lines_GitHub_takes_a_comment_on_are_the_head_side_lines_of_the_patch()
     {
         var lines = PrPost.DiffLines(PrPost.All(GitHub(), $"{Pr}/files"));

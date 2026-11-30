@@ -1,0 +1,50 @@
+{
+  "verdicts": {
+    "F1": {
+      "verdict": true,
+      "why": "The catch block writes a plain-text 500 body, which breaks the rule that all error responses use RFC 7807 Problem Details."
+    },
+    "F2": {
+      "verdict": true,
+      "why": "The line is an && conditional render, which the rendering-conditional-render rule says to write as a ternary."
+    },
+    "F3": {
+      "verdict": true,
+      "why": "The line is an && conditional render, which the rule says to write as a ternary."
+    },
+    "F4": {
+      "verdict": true,
+      "why": "The line is an && conditional render where the rule calls for a ternary."
+    },
+    "F5": {
+      "verdict": true,
+      "why": "The line is an && conditional render where the rule calls for a ternary."
+    },
+    "F6": {
+      "verdict": true,
+      "why": "The line is an && conditional render where the rule calls for a ternary, and `!isNew` is a boolean, so it is a clear instance of the pattern."
+    },
+    "F7": {
+      "verdict": true,
+      "why": "SizeNotice is a component defined inside the QualityDefinitions body, which the rerender-no-inline-components rule forbids."
+    },
+    "F8": {
+      "verdict": true,
+      "why": "The line uses `notice && <div>` where the rule calls for a ternary, and a ReactNode `notice` could be 0 or an empty string."
+    },
+    "F9": {
+      "verdict": false,
+      "why": "The hoist-jsx rule is about moving static JSX out of components, but the rule is a minor optimization and the agent's claim is not clearly a violation here. The element takes no props from the component, so hoisting is possible, but the rule's words don't clearly require it for a single small element."
+    },
+    "F10": {
+      "verdict": true,
+      "why": "`state && (...)` is an && conditional render, and the same expression has a trailing `: null`, which is inconsistent. It still goes against the ternary-not-&& rule."
+    },
+    "F11": {
+      "verdict": true,
+      "why": "isTooltipOpen is purely derived from isOpen and isDisabled but is stored in state and synced by an effect, which breaks rerender-derived-state-no-effect."
+    }
+  },
+  "unjudged": [],
+  "problems": []
+}

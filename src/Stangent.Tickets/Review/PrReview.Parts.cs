@@ -85,6 +85,7 @@ public static partial class PrReview
         parts.Add(warnings == 0 ? "no ⚠" : $"{warnings} ⚠ untested critical path(s)");
         if (flags > 0) parts.Add($"{flags} test expectation change(s) to confirm");
         if (level is not null) parts.Add($"tests: level {level}");
+        if ((bool?)r["standards"]?["checked"] == true) parts.Add((int?)r["standards"]?["findings"] is > 0 and var n ? $"{n} rule finding(s) by AI" : "no rule finding by AI");
         return "This change " + string.Join("; ", parts) + ".";
     }
 

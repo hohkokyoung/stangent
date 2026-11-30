@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Settings/General/SecuritySettings.tsx:187",
+      "code": "{authenticationEnabled && (",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The change replaces an existing ternary (`? ... : null`) with a `&&` conditional render, which the rule says to avoid."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 12389,
+    "calls": 1,
+    "costUsd": 0.053863,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 3719,
+    "outputTokens": 337,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

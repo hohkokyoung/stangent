@@ -1,0 +1,30 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": false,
+  "from": "8025a69642069624916af7ebc9b09d345d3428f6",
+  "head": "001b36f169d301866cbb63d1ab9dda986cf410fe",
+  "key": "f6de3c93ce3de4031607f57a8c076892e0195a8704e71cb219361244811ca9fc",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 4030,
+      "files": [
+        "frontend/src/Components/FieldSet.module.css",
+        "frontend/src/Components/FieldSet.tsx",
+        "frontend/src/Settings/Quality/Definition/QualityDefinitions.tsx",
+        "src/NzbDrone.Core/Localization/Core/en.json"
+      ],
+      "n": 1,
+      "result": "prepared"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "prepared"
+}

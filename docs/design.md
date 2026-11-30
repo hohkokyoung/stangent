@@ -128,7 +128,7 @@ plugin/scripts/skills-review-run.sh --diff change.diff --max-cost 0.3       # pa
 **D443's gate passed (D445), so it's the fix loop's `standards` check (D446, `docs/fix.md`): after every code check passes,
 the same reviewer and the same code check run on the fixer's change in its worktree, and a kept finding goes back to the
 fixer naming the rule and `path:line`; a repo with no committed rule files skips it.** It also serves Phase 6's review
-(D438), where findings go to a senior and never block. `skills review` takes a git unified diff (at most 60,000 characters, at least one added line) and the repo's committed rule
+(D438; `pr review --max-cost`, D557; bar 3 met, D559), where findings go to a senior and never block. `skills review` takes a git unified diff (at most 60,000 characters, at least one added line) and the repo's committed rule
 files: the standing files, every skill's `SKILL.md` (pinned packs included, since the reviewer writes no code) and
 `DESIGN.md`, tracked only. `stangent-skill-reviewer` (Read, Grep, Glob, 20 turns, in a throwaway worktree of HEAD, so the
 change must be committed) reports each added line that breaks a rule: the rule's words, `path:line` on the diff's new side,

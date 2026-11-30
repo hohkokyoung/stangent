@@ -172,6 +172,18 @@ public static partial class SkillReview
     public static string PreviousPath(string dir) => Path.Combine(dir, "previous-" + OutputFile);
     public static string FeedbackPath(string dir) => Path.Combine(dir, "feedback.md");
 
+    /// <summary>A call's cost added to the review's state with no check: a call the driver stopped after (a cap, a limit, an
+    /// error), so a later run counts what it spent (fresh check, D557).</summary>
+    public static void Record(string dir, Usage usage)
+    {
+        if (PageRun.LoadJson(Path.Combine(dir, "state.json")) is not JsonObject state) return;
+        state["usage"] = Usage.FromJson(state["usage"]).Add(usage).ToJson();
+        Save(dir, state);
+    }
+
+    /// <summary>The stage a review prepared in <paramref name="dir"/> is at (prepared, retry, checked, failed).</summary>
+    public static string? Stage(string dir) => (string?)(PageRun.LoadJson(Path.Combine(dir, "state.json")) as JsonObject)?["stage"];
+
     internal static string Input(List<RuleFile> rules, List<DiffFile> files)
     {
         var sb = new StringBuilder("# Instructions\n\n").Append(AiStep.Instructions(Instructions));
@@ -193,13 +205,23 @@ public static partial class SkillReview
         return sb.ToString();
     }
 
-    static RunStep Next(string root, string dir, string status) => new(status, "review", Reviewer,
+    /// <summary>The reviewer's step for a review prepared in <paramref name="dir"/>: its input, where it writes, its schema.</summary>
+    public static RunStep Next(string root, string dir, string status) => new(status, "review", Reviewer,
         $"Input: {Rel(root, Path.Combine(dir, InputFile))}\nWrite your JSON to: {Rel(root, Path.Combine(dir, OutputFile))}",
         Rel(root, Path.Combine(dir, OutputFile)), Schema: OutputSchema);
 
     static void MoveStage(string root, JsonObject state, string to, string reason) =>
         StateChanges.Apply(root, state, StateKinds.SkillReviewRun, (string?)state["id"] ?? StandaloneId, to,
-            StateActor.Code((string?)state["id"] is { } id && id != StandaloneId ? "stangent fix standards" : "stangent skills review"), reason);
+            StateActor.Code(Actor((string?)state["id"])), reason);
+
+    /// <summary>Who runs a review, by its id: <c>review</c> (<c>skills review</c>), <c>pr/&lt;n&gt;</c> (a PR review's part,
+    /// D542), <c>fix/&lt;KEY&gt;</c> (the fix loop's standards check).</summary>
+    static string Actor(string? id) => id switch
+    {
+        null or StandaloneId => "stangent skills review",
+        _ when id.StartsWith("pr/", StringComparison.Ordinal) => "stangent pr review",
+        _ => "stangent fix standards",
+    };
 
     static void Save(string dir, JsonObject state) => Quotes.WriteAtomic(Path.Combine(dir, "state.json"), CanonicalJson.Serialize(state));
 
@@ -218,7 +240,7 @@ public static partial class SkillReview
             ["disallowedTools"] = new JsonArray($"Read({root}/.stangent/**)", $"Read({root}/.git/**)"),
             ["permissionMode"] = "dontAsk",
             ["maxTurns"] = MaxTurns,
-            ["maxBudgetUsd"] = Math.Round(Math.Max(cap - spent, 0.01), 4),
+            ["maxBudgetUsd"] = Usage.Budget(cap - spent),
         };
     }
 
@@ -231,7 +253,13 @@ public static partial class SkillReview
 
     /// <summary>The check of a review prepared by <see cref="Begin"/> in <paramref name="dir"/>, its rules read from
     /// <paramref name="rulesRoot"/> (the folder the change was made in) and its state history under <paramref name="stateRoot"/>.</summary>
-    public static (JsonObject Result, RunStep Step) CheckIn(string stateRoot, string rulesRoot, string dir, Usage? usage)
+    public static (JsonObject Result, RunStep Step) CheckIn(string stateRoot, string rulesRoot, string dir, Usage? usage) =>
+        CheckWith(stateRoot, () => Rules(rulesRoot), dir, usage);
+
+    /// <summary>The check of a review prepared by <see cref="Begin"/> in <paramref name="dir"/> against the rule files
+    /// <paramref name="rules"/> gives (a PR review's: the base's, read from git, D542).
+    /// <paramref name="allowRetry"/> false (no money left for one) makes this check the last, as after the retry.</summary>
+    public static (JsonObject Result, RunStep Step) CheckWith(string stateRoot, Func<List<RuleFile>> rules, string dir, Usage? usage, bool allowRetry = true)
     {
         var root = stateRoot;
         var state = PageRun.LoadJson(Path.Combine(dir, "state.json")) as JsonObject
@@ -255,20 +283,20 @@ public static partial class SkillReview
         var dropped = new List<string>();
         if (errors.Count == 0)
         {
-            var rules = Rules(rulesRoot);
+            var ruleFiles = rules();
             var files = ParseDiff(File.ReadAllText(Path.Combine(dir, "change.diff")));
             var n = 0;
             foreach (var f in output!["findings"]!.AsArray().OfType<JsonObject>())
             {
                 n++;
-                var (finding, why) = CheckOne((string)f["rule"]!, (string)f["at"]!, (string)f["code"]!, Flat((string)f["why"]!), rules, files);
+                var (finding, why) = CheckOne((string)f["rule"]!, (string)f["at"]!, (string)f["code"]!, Flat((string)f["why"]!), ruleFiles, files);
                 if (finding is not null) { kept.Add(finding); continue; }
                 problems.Add($"finding {n}: {why}");
                 dropped.Add($"finding {n} (`{(string)f["at"]!}`): {why}");
             }
         }
 
-        if (problems.Count > 0 && (bool?)state["retryUsed"] != true)
+        if (problems.Count > 0 && (bool?)state["retryUsed"] != true && allowRetry)
         {
             state["retryUsed"] = true;
             MoveStage(root, state, "retry", "the code check failed");

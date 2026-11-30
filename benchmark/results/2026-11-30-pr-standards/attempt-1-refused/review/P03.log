@@ -1,0 +1,2 @@
+estimate: at least 1 AI calls, about $0.01 (12 earlier `pr review-check` calls in this repo, average $0.0083)
+error	pr review	Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access 

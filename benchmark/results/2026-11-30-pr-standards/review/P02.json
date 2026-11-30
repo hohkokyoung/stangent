@@ -1,0 +1,28 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.062,
+    "dropped": [],
+    "findings": 1,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "de3bb2d4edc8495b9c598705ac8297b3772b2c99",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 1 finding(s), each on its line ($0.06)"
+  },
+  "lineComments": [
+    {
+      "at": "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx:163",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"`rendering-conditional-render` - Use ternary, not && for conditionals\". The change replaces a ternary conditional render with an && conditional render, which the rule says not to use. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:8985065eea17",
+      "kind": "standards"
+    }
+  ]
+}

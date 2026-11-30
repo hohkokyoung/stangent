@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx:163",
+      "code": "{mode !== 'editSizes' && (",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The change replaces a ternary conditional render with an && conditional render, which the rule says not to use."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 14157,
+    "calls": 1,
+    "costUsd": 0.061965,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 4390,
+    "outputTokens": 440,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

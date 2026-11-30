@@ -1,0 +1,28 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.0565,
+    "dropped": [],
+    "findings": 1,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "926409e905d25b99b0d0cab8fddccb97f7518808",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 1 finding(s), each on its line ($0.06)"
+  },
+  "lineComments": [
+    {
+      "at": "frontend/src/Components/Tooltip/Tooltip.tsx:62",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"Derive state during render, not effects\". isTooltipOpen is derived from isOpen and isDisabled, but the change stores it in state and syncs it through an effect instead of computing it during render. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:735a7b51a401",
+      "kind": "standards"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+estimate: at least 2 AI calls, about $0.05 (28 earlier `pr review-check` calls in this repo, average $0.0236)
+usage: allowed_warning, seven_day window 92% used, resets 2026-12-01T16:00:00Z
+prepared	pr review	Part 1 checked: The change breaks none of the rules (0 findings dropped by the code check). Next, part 2 of 2.
+stopped	pr review	cap_reached
+spent: 1 AI calls, $0.15 of $0.6
+STOPPED (cap_reached): --max-cost $0.6: $0.45 is left and the next call could take $0.45
+Whatever finished is kept and a step cut short records nothing. To resume, run the same command again:
+  /Users/hohkokyoung/Projects/stangent/.claude/worktrees/vibrant-varahamihira-b244a6/plugin/scripts/pr-review-run.sh --base 16741c173ac9f425a104a6059b925bd84aa2f0d0 --head 8f172f0579bbd3024b385ad469aa11a222fee867 --max-cost 0.6000 

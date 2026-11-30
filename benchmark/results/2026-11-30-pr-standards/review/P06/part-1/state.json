@@ -1,0 +1,26 @@
+{
+  "addedLines": 152,
+  "capChosen": "usd",
+  "capUsd": 0.5,
+  "id": "pr/1",
+  "retryUsed": false,
+  "ruleFiles": 3,
+  "stage": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 18430,
+    "calls": 1,
+    "costUsd": 0.078417,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 4361,
+    "outputTokens": 376,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

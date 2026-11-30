@@ -216,7 +216,7 @@ public static partial class FlowWords
         return new JsonObject
         {
             ["tools"] = "", ["permissionMode"] = "dontAsk", ["maxTurns"] = MaxTurns,
-            ["maxBudgetUsd"] = Math.Round(Math.Max(cap - spent, 0.01), 4),
+            ["maxBudgetUsd"] = Usage.Budget(cap - spent),
         };
     }
 

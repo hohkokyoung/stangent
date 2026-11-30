@@ -1,0 +1,28 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": false,
+  "from": "52e7757b5f313748acc114e75250df14f1cfd9ab",
+  "head": "4ed0668ff9f7d04cfa21100b5149b4ac9466abad",
+  "key": "7a0c3f3504c748164afca0cacd3f10889ff15660a00bbba3043f047a909940b5",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 1394,
+      "files": [
+        "src/Sonarr.Api.V3/Commands/CommandResource.cs",
+        "src/Sonarr.Api.V5/Commands/CommandResource.cs"
+      ],
+      "n": 1,
+      "result": "prepared"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "prepared"
+}

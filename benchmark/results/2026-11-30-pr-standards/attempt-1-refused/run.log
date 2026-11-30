@@ -1,0 +1,25 @@
+setup: /Users/hohkokyoung/stangent-bench/sonarr-pr3 at 0bffefe7c8, packs dotnet-webapi, react-best-practices in /Users/hohkokyoung/Projects/stangent/.claude/worktrees/vibrant-varahamihira-b244a6/benchmark/results/2026-11-30-pr-standards/packs
+pick: 10 PRs, 3 touch the API, 8 the frontend, 1 over 60000 characters
+build: bases and PRs made
+setup: /Users/hohkokyoung/stangent-bench/sonarr-pr3 at 0bffefe7c8, packs dotnet-webapi, react-best-practices in /Users/hohkokyoung/stangent-bench/sonarr-pr3-packs
+plant-P01: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P02: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P03: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P04: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P05: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P06: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P07: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P08: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P09: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant-P10: no structured answer (success): Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+plant: 0 plants in 10 PRs, 0 refused
+review: P01 gave no review (exit 125); the whole cap counted
+review: P02 gave no review (exit 125); the whole cap counted
+review: P03 gave no review (exit 125); the whole cap counted
+review: P04 gave no review (exit 125); the whole cap counted
+review: P05 gave no review (exit 125); the whole cap counted
+review: P06 gave no review (exit 125); the whole cap counted
+review: P07 gave no review (exit 125); the whole cap counted
+review: P08 gave no review (exit 125); the whole cap counted
+review: P09 gave no review (exit 125); the whole cap counted
+stopped: $5.00 spent of the $5.00 cap

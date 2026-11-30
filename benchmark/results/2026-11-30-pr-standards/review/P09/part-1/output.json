@@ -1,0 +1,1 @@
+{"findings":[{"rule":"Derive state during render, not effects","at":"frontend/src/Components/Tooltip/Tooltip.tsx:62","code":"React.useEffect(() => {","why":"isTooltipOpen is derived from isOpen and isDisabled, but the change stores it in state and syncs it through an effect instead of computing it during render."}]}

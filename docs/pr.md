@@ -1,7 +1,7 @@
 # The PR review (Phase 6)
 
-`phases/6-pr.md` holds the plan; D539–D546 and D554–D555 the decisions. Layers 1 and 2 are built: the review by code, and
-posting it to the GitHub PR. The AI standards check (layer 3) is not.
+`phases/6-pr.md` holds the plan; D539–D546, D554–D555 and D557 the decisions. Layers 1–3 are built: the review by code,
+posting it to the GitHub PR, and the AI standards check under a cost cap.
 
 ```bash
 stangent pr review --base main                    # the working tree against main (untracked files included)
@@ -38,10 +38,11 @@ the code is right.
   flagged.
 - **`linters` (D542 (1)):** the fix loop's style check (D431, D429) on the changed files, only reading, only when the files
   on disk are the head's.
-- **`standards`:** "not checked by AI" until layer 3.
+- **`standards` (layer 3, D542 (2), D557):** the repo's committed rules checked by AI under a cap, below; without one,
+  "rules not checked by AI: no cost limit set".
 - **`fixRuns` (D543):** for each `Stangent-Fix: <KEY>` trailer in the range, the fix agent's checks and the second look's
   `not-same` answers from `.stangent/fix/<KEY>/agent-run.json`, or "report not available here".
-- **`lineComments`:** each ⚠, test change and linter finding at its `path:line` on the head's side, with a `key` (kind
+- **`lineComments`:** each ⚠, test change, linter and standards finding at its `path:line` on the head's side, with a `key` (kind
   and the finding's text, not its line number) so a re-run never posts it twice (D539 (4)).
 
 ## Posting to the PR (layer 2, D539, D555)
@@ -72,6 +73,37 @@ stangent pr review --base main --head my-branch --pr 12 --post   # the review on
 - The result gains `github`: the repo and PR, `summary` (`posted`, `edited` or `unchanged`), the review's link, and the
   line comments `added`, `already` there and `moved` to the summary. The GitHub calls sit behind `IGitHubApi`
   (`GitHubApi.cs`); tests answer from saved GitHub answers in `tests/fixtures/github/`.
+
+## The AI standards check (layer 3, D542 (2), D557)
+
+```bash
+plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5             # the review, the rules checked by AI
+plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5 --pr 12 --post
+```
+
+- **Only under a cap (D126):** `--max-cost` (dollars, or `none` for each call's own cap with no total), else `review.maxCost`
+  in `stangent.yaml` (for CI). Without either, `standards` says "rules not checked by AI: no cost limit set" and nothing is
+  spent. Also not checked, and said: no committed rule files at the base; no `--head` (the reviewer reads a commit); a change
+  that adds no line.
+- **The rules are the base's:** every rule file committed at the merge base (`CLAUDE.md`, `.claude/CLAUDE.md`, `AGENTS.md`,
+  each `.claude/skills/<folder>/SKILL.md`, pinned packs included (D438), `DESIGN.md`), read with git. A PR is never checked
+  against rules it writes itself; one that edits a rule file says so (`rulesChanged`).
+- **Big changes are split by folder** into parts of at most 60,000 characters (neighbouring folders share a part while they
+  fit); a single file over that is named, never cut. Each part is one reviewer call of at most $0.50, never more than what's
+  left; the parts left when the cap runs out are named file by file (`notChecked`).
+- **D60's three parts:** `stangent pr review --max-cost` prepares (`.stangent/pr/standards/`) and returns the reviewer's step
+  as `next`; the driver runs `stangent-skill-reviewer` (Read, Grep, Glob, 20 turns) in a throwaway worktree of the head;
+  `stangent pr review-check --usage <result>` keeps a finding only if its rule is quoted word for word (whitespace, backticks
+  and asterisks aside, at least 20 characters) from one of the base's rule files and its line is one the change adds holding
+  the quoted code (D442 (2), D443), with one retry per part, then moves to the next part. `stangent pr review` again, for the
+  same change (base, head, diff and rules), folds the kept findings in as `standards` line comments, keyed by rule file, rule
+  and quoted code, so posting carries them unchanged and a re-run never posts one twice. The driver does all of it and prints
+  the final review.
+- **Never a block:** each comment says it is the AI's reading of a committed rule, checked by code for the quote and the line,
+  for a senior to decide.
+
+`standards` holds `checked`, `ruleFiles`, `rulesFrom`, `rulesChanged`, `cap`, `parts`, `findings`, `dropped` (what the code
+check dropped, and why), `notChecked`, `costUsd` and `why` (the line the summary shows).
 
 ## Bar 1 (D544, D546)
 

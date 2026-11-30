@@ -1,0 +1,4 @@
+estimate: at least 1 AI calls, about $0.02 (23 earlier `pr review-check` calls in this repo, average $0.0153)
+usage: allowed_warning, seven_day window 91% used, resets 2026-12-01T16:00:00Z
+checked	pr review	Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): no added line breaks one ($0.05)
+spent: 1 AI calls, $0.05 of $0.6

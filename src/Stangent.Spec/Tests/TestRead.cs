@@ -402,7 +402,7 @@ public static partial class TestRead
         var cap = (double?)state?["capUsd"] ?? DefaultUsd;
         var spent = state is null ? 0 : Usage.FromJson(state["usage"]).CostUsd;
         limits["maxTurns"] = MaxTurns;
-        limits["maxBudgetUsd"] = Math.Round(Math.Max(cap - spent, 0.01), 4);
+        limits["maxBudgetUsd"] = Usage.Budget(cap - spent);
         return limits;
     }
 

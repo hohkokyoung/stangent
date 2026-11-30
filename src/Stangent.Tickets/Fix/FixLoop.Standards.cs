@@ -30,7 +30,7 @@ public static partial class FixLoop
     static double CallsUsd(JsonObject state) => state["calls"]!.AsArray().Sum(c => (double)c!["costUsd"]!) + ReviewsUsd(state) + LooksUsd(state);
 
     /// <summary>The reviewer's cap: its own $0.30 (D443), never more than what's left of the ticket's or slice's cap.</summary>
-    static double ReviewBudget(JsonObject state) => Math.Round(Math.Max(0.01, Math.Min(SkillReview.DefaultUsd, Left(state))), 4);
+    static double ReviewBudget(JsonObject state) => Usage.Budget(Math.Min(SkillReview.DefaultUsd, Left(state)));
 
     static CheckResult NotChecked(string why, string output = "") => new("standards", "not-checked", why, output);
 

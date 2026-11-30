@@ -1,0 +1,28 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": true,
+  "from": "3e2220eda2fa1b8424c0f5d2680e8c599e5e1bd0",
+  "head": "31359c59573d1c9abbe720576b51d66b6b10df8d",
+  "key": "f1896b87cd8ee734554adbb675f2d4d65cbb9042aaf97bff543473f473e865a1",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 2963,
+      "files": [
+        "frontend/src/Components/Link/ClipboardButton.module.css",
+        "frontend/src/Components/Link/ClipboardButton.tsx"
+      ],
+      "n": 1,
+      "result": "checked"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "done"
+}

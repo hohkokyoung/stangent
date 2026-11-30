@@ -256,9 +256,9 @@ public static partial class FixLoop
 
     static double Spent(JsonObject state) => (double)state["proofCostUsd"]! + CallsUsd(state);
 
-    static double Left(JsonObject state) => Math.Round(IsFeature(state)
+    static double Left(JsonObject state) => IsFeature(state)
         ? Math.Min((double)state["capUsd"]! - Spent(state), SliceLeft(state))
-        : (double)state["capUsd"]! - Spent(state), 4);
+        : (double)state["capUsd"]! - Spent(state);
 
     static void WriteInput(StangentRepo repo, FixPaths paths, JsonObject state, string? retry)
     {
@@ -349,7 +349,7 @@ public static partial class FixLoop
     static int CallTurns(JsonObject state) => (int)state["callTurns"]!;
 
     /// <summary>A call's cap: its own $1, never more than what's left of the ticket's $3 (D348).</summary>
-    static double CallBudget(JsonObject state) => Math.Round(Math.Max(0.01, Math.Min((double)state["callUsd"]!, Left(state))), 4);
+    static double CallBudget(JsonObject state) => Usage.Budget(Math.Min((double)state["callUsd"]!, Left(state)));
 
     /// <summary>The proof's test target as the worktree's copy of the proof has it (the repo's path moved there).</summary>
     static TestTarget? Target(FixPaths paths, JsonObject state)

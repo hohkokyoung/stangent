@@ -1,0 +1,28 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": true,
+  "from": "926409e905d25b99b0d0cab8fddccb97f7518808",
+  "head": "43aebb1f06a6c2131ad454246e6412c99e312413",
+  "key": "708d8924bafe48100dd4c69415924387641b16ac4ba6edd3ca47c63726f1809d",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 2302,
+      "files": [
+        "frontend/src/Components/Tooltip/Tooltip.module.css",
+        "frontend/src/Components/Tooltip/Tooltip.tsx"
+      ],
+      "n": 1,
+      "result": "checked"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "done"
+}

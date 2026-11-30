@@ -27,7 +27,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/fix.md` | The fix loop: one fix agent per bug on its own branch, the five checks, caps, the report (Phase 4). |
 | `docs/design.md` | The design system (`DESIGN.md`, tokens, the page) and project skills: what agents get, the style check, the `ui-design` skill, the allow-list, skills learned from the code, checking a change against them (D424, D429–D432, D439, D442, D443). |
 | `docs/tests.md` | Phase 5: `stangent tests coverage` and which tests run each part of the app. |
-| `docs/pr.md` | Phase 6: `stangent pr review`, what a change touches and what's risky, for a senior (D539–D546). |
+| `docs/pr.md` | Phase 6: `stangent pr review`, what a change touches and what's risky, for a senior (D539–D546); posting (D555); the AI standards check (D557). |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
 ## How to work here
@@ -93,6 +93,7 @@ stangent skills add ui-design && stangent skills check   # D432: three pinned de
 plugin/scripts/skills-learn-run.sh --max-cost 2              # D439: skills learned from the code, each rule's cited lines checked; then the developer reads and commits
 plugin/scripts/skills-review-run.sh --diff F --max-cost 0.3  # D443: a committed change checked against the repo's rule files; findings checked by code
 stangent pr review --base main --format md                 # Phase 6: what a change touches, its impact, tests, ⚠, changed test expectations (D539–D546)
+plugin/scripts/pr-review-run.sh --base main --head B --max-cost 0.5   # Phase 6 layer 3: plus the base's committed rules checked by AI, findings on their lines (D557); --pr N --post posts
 ```
 
 Python analysis needs `python3` (3.9 or newer), as frontends need Node: without it, `python_missing` in `loadErrors` and the rest still builds. The extractor is `tools/py-extractor/stangent_py_extract.py`, one standard-library file, copied beside the stangent assemblies (`py-extractor/`); `STANGENT_PY_EXTRACTOR` points elsewhere. It only parses: an app's code is never imported or run.

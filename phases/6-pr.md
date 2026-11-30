@@ -8,7 +8,7 @@ provides: { pr-review: 1 }
 
 # Phase 6: the PR review for seniors
 
-**Grilled 2026-11-29 (D539–D545).** Status: layer 1 built (D546, `stangent pr review`, `docs/pr.md`); bar 1 (a) met 57/57, (b) met 0/155 wrong after D548's fixes, (c) ⚠ 30/30 and rulings 5/5 but dependents 29/30 after D549's one fix: not met; the owner kept the dependents unconfirmed and had the root cause fixed in the TypeScript extractor (D551). Layer 2 built (D555, `--pr <n> --post`); bar 2 frozen (D554) and met (D556) on the private `stangent-pr-scratch`, the fork refusal on saved answers. Next: layer 3, the AI standards check (paid, asked first).
+**Grilled 2026-11-29 (D539–D545).** Status: layer 1 built (D546, `stangent pr review`, `docs/pr.md`); bar 1 (a) met 57/57, (b) met 0/155 wrong after D548's fixes, (c) ⚠ 30/30 and rulings 5/5 but dependents 29/30 after D549's one fix: not met; the owner kept the dependents unconfirmed and had the root cause fixed in the TypeScript extractor (D551). Layer 2 built (D555, `--pr <n> --post`); bar 2 frozen (D554) and met (D556) on the private `stangent-pr-scratch`, the fork refusal on saved answers. Layer 3 built (D557: `--max-cost`, the AI standards check against the base's committed rule files, split by folder); bar 3 frozen (D558) and met (D559: 10 of 12 plants caught, 1 of 11 findings false, $1.72 on Sonarr); its one product miss, a call budget rounded up, fixed at the root for every step. Next: layer 4, the owner's read of the posted review on 2–3 real PRs (free).
 
 A senior reviewing a PR sees the diff and nothing else: not which business behaviour it lands in, who else depends on
 it, whether the tests that matter would notice it breaking, whether a test's expectation was bent to pass, or whether

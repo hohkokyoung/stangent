@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Components/Form/KeyValueListInputItem.tsx:81",
+      "code": "{!isNew && (",
+      "rule": "Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The change replaces an existing ternary (`isNew ? null : (...)`) with an `&&` conditional render, which the rendering-conditional-render rule says to avoid."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 18430,
+    "calls": 1,
+    "costUsd": 0.078417,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 4361,
+    "outputTokens": 376,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

@@ -539,7 +539,7 @@ public static class TicketPoints
             ["disallowedTools"] = new JsonArray($"Read({root}/.stangent/**)", $"Read({root}/.git/**)"),
             ["permissionMode"] = "dontAsk",
             ["maxTurns"] = cap.Turns,
-            ["maxBudgetUsd"] = Math.Round(Math.Max(cap.Usd - spent, 0.01), 4),
+            ["maxBudgetUsd"] = Usage.Budget(cap.Usd - spent),
         };
     }
 

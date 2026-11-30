@@ -208,7 +208,7 @@ public static partial class AcceptanceTests
         {
             ["allowedTools"] = new JsonArray([.. tools.Distinct().Select(x => (JsonNode)x)]),
             ["permissionMode"] = "dontAsk", ["maxTurns"] = Math.Max(1, budget.Turns - turns),
-            ["maxBudgetUsd"] = Math.Max(0.01, Math.Round(budget.Usd - spent, 2)), ["multiTurn"] = true,
+            ["maxBudgetUsd"] = Usage.Budget(budget.Usd - spent), ["multiTurn"] = true,
         };
     }
 

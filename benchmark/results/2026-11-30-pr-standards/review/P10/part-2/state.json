@@ -1,0 +1,18 @@
+{
+  "addedLines": 17,
+  "capChosen": "usd",
+  "capUsd": 0.4525,
+  "id": "pr/2",
+  "retryUsed": false,
+  "ruleFiles": 3,
+  "stage": "prepared",
+  "usage": {
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "calls": 0,
+    "costUsd": 0,
+    "inputTokens": 0,
+    "ms": 0,
+    "outputTokens": 0
+  }
+}

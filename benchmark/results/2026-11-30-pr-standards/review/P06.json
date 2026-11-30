@@ -1,0 +1,28 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.0784,
+    "dropped": [],
+    "findings": 1,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "830cba4b658e0359f2f0e1b98c30fda8bdbb0173",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 1 finding(s), each on its line ($0.08)"
+  },
+  "lineComments": [
+    {
+      "at": "frontend/src/Components/Form/KeyValueListInputItem.tsx:81",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"Use ternary, not && for conditionals\". The change replaces an existing ternary (`isNew ? null : (...)`) with an `&&` conditional render, which the rendering-conditional-render rule says to avoid. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:515563fc58b8",
+      "kind": "standards"
+    }
+  ]
+}

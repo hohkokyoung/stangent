@@ -1,0 +1,28 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.0751,
+    "dropped": [],
+    "findings": 1,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "f36aa8fc6ffb425a33788b5ce8b22b61b58e6f14",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 1 finding(s), each on its line ($0.08)"
+  },
+  "lineComments": [
+    {
+      "at": "src/Sonarr.Http/Middleware/VersionMiddleware.cs:40",
+      "body": "Rule (`.claude/skills/dotnet-webapi/SKILL.md`): \"Return RFC 7807 Problem Details for all error responses.\". The new catch block writes a plain-text 500 body instead of an RFC 7807 Problem Details response. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:287caa23bed5",
+      "kind": "standards"
+    }
+  ]
+}

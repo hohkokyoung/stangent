@@ -1,0 +1,37 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Components/Link/ClipboardButton.tsx:60",
+      "code": "const clipboardIcon = <Icon name={icons.CLIPBOARD} aria-hidden={true} />;",
+      "rule": "`rendering-hoist-jsx` - Extract static JSX outside components",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The clipboard icon element is fully static but is created inside the component on every render instead of being hoisted to module level."
+    },
+    {
+      "at": "frontend/src/Components/Link/ClipboardButton.tsx:62",
+      "code": "const stateIndicator = state && (",
+      "rule": "`rendering-conditional-render` - Use ternary, not && for conditionals",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "The conditional rendering of the state indicator uses && instead of a ternary."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 13229,
+    "calls": 1,
+    "costUsd": 0.061643,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 7799,
+    "outputTokens": 779,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

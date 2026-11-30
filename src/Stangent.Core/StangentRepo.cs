@@ -32,6 +32,8 @@ public sealed class StangentConfig
     public FlowsConfig Flows { get; set; } = new();
     /// <summary>Phase 5 (D490 (1), D524): how the repo starts what its tests need, confirmed once by a developer (D73).</summary>
     public TestsConfig Tests { get; set; } = new();
+    /// <summary>Phase 6, the PR review (D542 (2)): the AI standards check's cost cap for CI.</summary>
+    public ReviewConfig Review { get; set; } = new();
     /// <summary>Settings from before D381 that a stangent.yaml still holds (<c>components:</c>, <c>detectors:</c>, <c>history.enabled</c>, …): read, ignored
     /// and named in a warning, since every feature is now on. Never written.</summary>
     [YamlIgnore] public List<string> RemovedSettings { get; } = [];
@@ -51,6 +53,13 @@ public sealed class StangentConfig
         public List<string> IntegrationProjects { get; set; } = [];
         /// <summary>D426: the test writer's cap, as the reproducer's (30 turns, $1).</summary>
         public ProveBudgetConfig TestBudget { get; set; } = new();
+    }
+
+    public sealed class ReviewConfig
+    {
+        /// <summary>D542 (2), D126: the cap in dollars for <c>pr review</c>'s AI standards check when <c>--max-cost</c> isn't
+        /// given (a CI run), or <c>none</c> for each review call's own cap. Unset: the rules aren't checked by AI.</summary>
+        public string? MaxCost { get; set; }
     }
 
     public sealed class StoreConfig

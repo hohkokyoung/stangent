@@ -1,0 +1,34 @@
+{
+  "exit": 0,
+  "standards": {
+    "cap": 0.6,
+    "checked": true,
+    "costUsd": 0.0611,
+    "dropped": [],
+    "findings": 2,
+    "notChecked": [],
+    "parts": 1,
+    "ruleFiles": [
+      "AGENTS.md",
+      ".claude/skills/dotnet-webapi/SKILL.md",
+      ".claude/skills/react-best-practices/SKILL.md"
+    ],
+    "rulesChanged": [],
+    "rulesFrom": "31c0f81bc2a360f07f1628a0cb49197dab98708f",
+    "why": "Rules checked by AI against the base's 3 rule file(s) (`AGENTS.md`, `.claude/skills/dotnet-webapi/SKILL.md`, `.claude/skills/react-best-practices/SKILL.md`): 2 finding(s), each on its line ($0.06)"
+  },
+  "lineComments": [
+    {
+      "at": "frontend/src/Settings/Profiles/Quality/QualityProfileItem.tsx:83",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"Use ternary, not && for conditionals\". The change swaps an existing ternary (`? ... : null`) for a `&&` conditional render, which the rendering-conditional-render rule says to avoid. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:4212689cbc7c",
+      "kind": "standards"
+    },
+    {
+      "at": "frontend/src/Settings/Profiles/Quality/QualityProfileItemGroup.tsx:143",
+      "body": "Rule (`.claude/skills/react-best-practices/SKILL.md`): \"Use ternary, not && for conditionals\". The change swaps an existing ternary (`? ... : null`) for a `&&` conditional render, which the rendering-conditional-render rule says to avoid. (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+      "key": "standards:8e41832e6be7",
+      "kind": "standards"
+    }
+  ]
+}

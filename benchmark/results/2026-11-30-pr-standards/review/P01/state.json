@@ -1,0 +1,28 @@
+{
+  "capChosen": "usd",
+  "capUsd": 0.6,
+  "current": 1,
+  "done": true,
+  "from": "f36aa8fc6ffb425a33788b5ce8b22b61b58e6f14",
+  "head": "e4ed3aa49c5b1d0727e77ae28c8d94cbf6350b3e",
+  "key": "f87d3bae871057db7402b9eb5bad3e5a2f8ab579b373c556da2fe3cae4c3347e",
+  "notChecked": [],
+  "parts": [
+    {
+      "chars": 2457,
+      "files": [
+        "src/NzbDrone.Integration.Test/GenericApiFixture.cs",
+        "src/Sonarr.Http/Middleware/VersionMiddleware.cs"
+      ],
+      "n": 1,
+      "result": "checked"
+    }
+  ],
+  "ruleFiles": [
+    "AGENTS.md",
+    ".claude/skills/dotnet-webapi/SKILL.md",
+    ".claude/skills/react-best-practices/SKILL.md"
+  ],
+  "rulesChanged": [],
+  "step": "done"
+}

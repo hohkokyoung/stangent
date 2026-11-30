@@ -1,0 +1,30 @@
+{
+  "dropped": [],
+  "findings": [
+    {
+      "at": "frontend/src/Components/Tooltip/Tooltip.tsx:62",
+      "code": "React.useEffect(() => {",
+      "rule": "Derive state during render, not effects",
+      "ruleFile": ".claude/skills/react-best-practices/SKILL.md",
+      "why": "isTooltipOpen is derived from isOpen and isDisabled, but the change stores it in state and syncs it through an effect instead of computing it during render."
+    }
+  ],
+  "run": "checked",
+  "usage": {
+    "cacheReadTokens": 4667,
+    "cacheWriteTokens": 13014,
+    "calls": 1,
+    "costUsd": 0.056533,
+    "inputTokens": 2,
+    "model": "claude-sonnet-5-5",
+    "ms": 4097,
+    "outputTokens": 354,
+    "settings": {
+      "agent": "stangent-skill-reviewer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}
