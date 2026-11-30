@@ -8,7 +8,7 @@ provides: { pr-review: 1 }
 
 # Phase 6: the PR review for seniors
 
-**Grilled 2026-11-29 (D539–D545).** Status: layer 1 built (D546, `stangent pr review`, `docs/pr.md`); bar 1 (a) met 57/57, (b) met 0/155 wrong after D548's fixes, (c) ⚠ 30/30 and rulings 5/5 but dependents 29/30 after D549's one fix: not met; the owner kept the dependents unconfirmed and had the root cause fixed in the TypeScript extractor (D551). Next: layer 2, posting.
+**Grilled 2026-11-29 (D539–D545).** Status: layer 1 built (D546, `stangent pr review`, `docs/pr.md`); bar 1 (a) met 57/57, (b) met 0/155 wrong after D548's fixes, (c) ⚠ 30/30 and rulings 5/5 but dependents 29/30 after D549's one fix: not met; the owner kept the dependents unconfirmed and had the root cause fixed in the TypeScript extractor (D551). Layer 2 built (D555, `--pr <n> --post`); bar 2 frozen (D554) and met (D556) on the private `stangent-pr-scratch`, the fork refusal on saved answers. Next: layer 3, the AI standards check (paid, asked first).
 
 A senior reviewing a PR sees the diff and nothing else: not which business behaviour it lands in, who else depends on
 it, whether the tests that matter would notice it breaking, whether a test's expectation was bent to pass, or whether
@@ -44,9 +44,10 @@ whether the code is correct, and it never blocks a PR (D438 (2)).
 - **Standards findings** (D542 (2), D442, D443): the AI check under `--max-cost` or `review.maxCost`, every finding
   quoting a committed rule word for word (pinned packs included, D438) and a line the diff adds, checked by code.
 
-**Posting (D539):** the developer's `gh` sign-in or CI's `GITHUB_TOKEN`, never a stored token; a re-run edits the
-summary in place and never posts a line finding twice (keyed by kind, rule and the line's text); nothing leaves the
-machine without `--post`. No store of the senior's replies: a dismissed finding is a resolved GitHub thread.
+**Posting (D539, built D555):** the developer's `gh` sign-in or CI's `GITHUB_TOKEN`, never a stored token; the summary is
+the body of Stangent's first review, and a re-run edits it in place and never posts a line finding twice (keyed by kind and
+the finding's text, hidden in each comment); a finding off the PR's diff goes in the summary; a fork's PR is refused; nothing
+leaves the machine without `--post`. No store of the senior's replies: a dismissed finding is a resolved GitHub thread.
 
 Example (the GST case, D447): a PR changes `QualityParser.cs:120` and a test's `0.20m` to `0.30m`. The summary says it
 lands in Series › Add series (critical), that API v3's `PUT /series` and Manual import also call the method, and that

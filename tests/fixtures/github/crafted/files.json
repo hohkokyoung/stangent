@@ -1,0 +1,11 @@
+[
+  {
+    "sha": "aaaa", "filename": "src/App/Tax.cs", "status": "modified", "additions": 1, "deletions": 1, "changes": 2,
+    "patch": "@@ -3,7 +3,7 @@ namespace App;\n public static class Tax\n {\n     // the rate\n-    public static decimal Rate() => 0.20m;\n+    public static decimal Rate() => 0.30m;\n \n     public static decimal Of(decimal net) => net * Rate();\n }"
+  },
+  {
+    "sha": "bbbb", "filename": "tests/App.Tests/TaxTests.cs", "status": "modified", "additions": 2, "deletions": 2, "changes": 4,
+    "patch": "@@ -6,9 +6,9 @@ public class TaxTests\n     [Fact]\n     public void Rate_is_twenty_percent()\n     {\n-        Assert.Equal(0.20m, Tax.Rate());\n+        Assert.Equal(0.30m, Tax.Rate());\n     }\n \n     [Fact]\n@@ -20,4 +20,4 @@ public class TaxTests\n     public void Of_hundred()\n     {\n-        Assert.Equal(20m, Tax.Of(100m));\n+        Assert.Equal(30m, Tax.Of(100m));\n     }"
+  },
+  { "sha": "cccc", "filename": "docs/logo.png", "status": "modified", "additions": 0, "deletions": 0, "changes": 0 }
+]

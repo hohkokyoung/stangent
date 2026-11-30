@@ -1,0 +1,14 @@
+[
+  {
+    "id": 9001, "node_id": "PRR_1", "user": { "login": "owner", "id": 1, "type": "User" },
+    "body": "<!-- stangent:summary -->\n## Stangent review\n\nThis change touches no flow; no ⚠.\n",
+    "state": "COMMENTED", "html_url": "https://github.com/owner/scratch/pull/1#pullrequestreview-9001",
+    "commit_id": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f", "submitted_at": "2026-11-30T01:00:00Z"
+  },
+  {
+    "id": 9002, "node_id": "PRR_2", "user": { "login": "senior", "id": 2, "type": "User" },
+    "body": "Looks risky, see the summary.", "state": "COMMENTED",
+    "html_url": "https://github.com/owner/scratch/pull/1#pullrequestreview-9002",
+    "commit_id": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f", "submitted_at": "2026-11-30T01:05:00Z"
+  }
+]

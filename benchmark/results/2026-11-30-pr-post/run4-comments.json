@@ -1,0 +1,42 @@
+[
+  {
+    "pull_request_review_id": 6106155530,
+    "id": 4734368634,
+    "path": "tests/App.Tests/TaxTests.cs",
+    "commit_id": "d09d32436ba8c8199728d45855c712f8f3b4bfbc",
+    "original_commit_id": "ce10b75c648c5d451bb1a5c4a1fdbd24ed7b0138",
+    "user": {
+      "login": "owner",
+      "html_url": "https://github.com/owner"
+    },
+    "body": "This test's expectation changed. `Assert.Equal(0.20m, Tax.Rate());` → `Assert.Equal(0.30m, Tax.Rate());`. Confirm the test was wrong, not the code (D447).\n\n<!-- stangent:key=test-expectation:2ac65e64e1f1 -->",
+    "created_at": "2026-11-30T02:17:08Z",
+    "updated_at": "2026-11-30T02:17:08Z",
+    "html_url": "https://github.com/owner/stangent-pr-scratch/pull/1#discussion_r4734368634",
+    "line": 16,
+    "original_line": 10,
+    "side": "RIGHT",
+    "original_position": 5,
+    "position": 5
+  },
+  {
+    "pull_request_review_id": 6106157176,
+    "id": 4734369971,
+    "path": "tests/App.Tests/TaxTests.cs",
+    "commit_id": "d09d32436ba8c8199728d45855c712f8f3b4bfbc",
+    "original_commit_id": "31e1d14404c72363f04eeb787a9d7e8452ac5ef8",
+    "user": {
+      "login": "owner",
+      "html_url": "https://github.com/owner"
+    },
+    "body": "This test's expectation changed. `Assert.Equal(20m, Tax.Of(100m));` → `Assert.Equal(30m, Tax.Of(100m));`. Confirm the test was wrong, not the code (D447).\n\n<!-- stangent:key=test-expectation:b1ca22394f78 -->",
+    "created_at": "2026-11-30T02:17:27Z",
+    "updated_at": "2026-11-30T02:17:27Z",
+    "html_url": "https://github.com/owner/stangent-pr-scratch/pull/1#discussion_r4734369971",
+    "line": 22,
+    "original_line": 16,
+    "side": "RIGHT",
+    "original_position": 12,
+    "position": 12
+  }
+]

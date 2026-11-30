@@ -88,8 +88,10 @@ public static partial class PrReview
         return "This change " + string.Join("; ", parts) + ".";
     }
 
-    /// <summary>The summary comment (D539 (2)) and, below it, the line comments as they'd be posted (D539 (3)).</summary>
-    public static string Markdown(JsonObject r)
+    /// <summary>The summary comment (D539 (2)) and, below it, the line comments as they'd be posted (D539 (3)); without them
+    /// (<paramref name="lineComments"/> false) it is the body the posting step puts on the PR, the line comments going on their
+    /// lines (D555).</summary>
+    public static string Markdown(JsonObject r, bool lineComments = true)
     {
         var md = new StringBuilder();
         md.Append("## Stangent review\n\n").Append((string?)r["summary"]).Append("\n\n");
@@ -169,7 +171,7 @@ public static partial class PrReview
         }
 
         var comments = r["lineComments"]!.AsArray().OfType<JsonObject>().ToList();
-        if (comments.Count > 0)
+        if (lineComments && comments.Count > 0)
         {
             md.Append("---\n\n### Line comments\n\n");
             foreach (var c in comments) md.Append($"- `{c["at"]}`: {c["body"]}\n");

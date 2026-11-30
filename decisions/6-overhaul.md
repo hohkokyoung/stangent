@@ -3035,3 +3035,62 @@ and the job goes on to the next series; the flow still shows each throw, its con
 lost 3 ends and 5 conditions only because the scorer looked in `exits` alone (95.3% → 92.4%). The key isn't edited.
 **Cost:** a key exit no longer checks that the flow *stops* there, only that it shows the throw; a flow that wrongly called
 a throw handled would still be credited.
+
+## D554 · Bar 2 (posting) frozen before any posting code or run
+
+**Date:** 2026-11-30. **Who:** my calls under the owner's yes to a private scratch repo (2026-11-30, "Yes, new session"),
+stated to overrule. **What:** `benchmark/pr-review/bar2.md` (SHA-256 `2da3d55d…`), frozen before the posting code was
+written: on `stangent-pr-scratch` (private, the owner's account, a tiny C# app with a test project; Stangent's own files
+built locally, never pushed), four runs of `pr review --pr <n> --post`: (a) run 1 posts one `COMMENTED` review whose body is
+the summary, a line comment per finding on a diff line at its head-side `path:line`, a finding off the diff in the summary;
+(b) a second push edits the same review's body, reposts nothing, posts the new finding once; a third run with nothing new
+posts nothing; (c) a rebase that moves run 1's flagged line: no second comment for it, the count unchanged; (d) a fork PR
+refused (`fork_pr`, non-zero exit, a message naming the fork, no write), **checked with saved API answers** (run 1's PR
+answer with its head repo changed, and removed as for a deleted fork), because a real fork PR needs a second account.
+**Fail:** D138's one fix attempt, then the same runs on a fresh PR. **Cost:** (d) proves the refusal's logic on GitHub's
+answer shape, not a live fork.
+
+## D555 · Layer 2 built: `pr review --pr <n> --post` posts the review to the GitHub PR
+
+**Date:** 2026-11-30. **Who:** my calls under D539 and the owner's go-ahead for layer 2, stated to overrule. **Built:**
+`PrPost` and `IGitHubApi`/`GhApi` (`src/Stangent.Tickets/Review/`), the CLI's `--pr` and `--post`; 15 unit tests on saved
+GitHub answers (`tests/fixtures/github/`: crafted ones, and the scratch repo's real ones). **My calls:** (1) **the summary is
+the body of Stangent's first review** (COMMENT, `<!-- stangent:summary -->` hidden at its top), edited in place with
+`PUT …/reviews/<id>`; new line findings on a re-run go in one more COMMENT review with a one-line body pointing at it
+(`<!-- stangent:more -->`), since GitHub takes line comments only inside a review; never a second summary. The PUT is
+skipped when the body is unchanged; the footer counts Stangent's comments on the PR, so a run with nothing new writes
+nothing. (2) **keys** are layer 1's (kind and the finding's text), hidden as `<!-- stangent:key=… -->` and read back from
+every review comment on the PR, outdated ones included; the same key twice in one review takes `~2`, `~3` in file order;
+the ⚠'s key gains its flow's id (layer 1 keyed it by the path's name alone, and every flow has a "main path"). (3) **"in the
+diff"** is the head-side lines (added and context) of GitHub's own patch for the PR (`pulls/<n>/files`), never Stangent's
+diff; a finding elsewhere, or in a file GitHub shows no patch for, goes in the summary under "Not on a line of the diff",
+with why. (4) **a fork's PR is refused before any work** (`fork_pr`, exit 1): the head repo isn't the base repo, or it's
+gone. (5) **access is `gh api` only**: the developer's `gh auth login`, or in CI `GH_TOKEN`/`GITHUB_TOKEN`, which gh reads
+itself; no HTTP client of Stangent's own, no token read or stored; no `gh` is `gh_missing`. (6) **the review reads the
+change from the merge base** of `--base` and the head (GitHub's three-dot diff), so a base that moved on since doesn't show
+its own new commits as the change, undone; the result gains `baseRef` (additive: `pr-review` stays v1, nothing consumes it
+yet). `tests pick` keeps reading `base..head` (Phase 5's; noted as a follow-up). (7) **`--pr` without `--post` is refused**
+(no dry run that reads GitHub either: nothing leaves the machine without `--post`); `--post` needs `--head`, and the head
+must be the PR's head on GitHub (`head_mismatch`: push first). (8) **the repo** is CI's `GITHUB_REPOSITORY`, else the
+`origin` remote's github.com address; a stangent root below the git top gets its folder added to each path; github.com only.
+(9) the result gains `github` (what was posted, edited, already there, moved); not `posted`, a name the state module's scan
+keeps for lifecycles (D114). **Cost:** a re-run after a push with new findings adds a small review each time; a summary
+posted from another account (a developer's, then CI's) can't be edited by the other and fails with GitHub's own refusal.
+
+## D556 · Bar 2 met: posts, edits, a rebase reposts nothing; the fork refusal on saved answers
+
+**Date:** 2026-11-30. **Who:** measured by code against the frozen bar (D554); the reading mine. **Where:** the private
+`stangent-pr-scratch`, PR #1 (`benchmark/results/2026-11-30-pr-post/`). **Result:** (a) run 1 posted one COMMENTED review
+with the summary as its body and the one finding on `TaxTests.cs:10`, side RIGHT: **met**; (b) run 2, after a push, edited
+the same review's body (same id, new head and count), didn't repost run 1's comment, posted the new one once; run 3 wrote
+nothing: **met**; (c) after a rebase moved the finding from line 10 to 16, run 4 posted nothing and the PR kept 2 Stangent
+comments (GitHub itself moved them to 16 and 22): **met**; (d) run 1's real PR answer with its head repo another owner's,
+and removed, refused with `fork_pr`, exit 1, a message naming the fork and saying nothing was posted, no write: **met on saved
+answers; not a live fork** (that needs a second account). **Not met live, unit-tested only:** a finding off the diff moved
+to the summary (the scratch app has no flows, so no ⚠ fell off the diff). **Fresh check (D61):** a Sonnet agent, read-only (~110K tokens), found every D539 requirement met in the code, each bar
+verdict borne out by GitHub's saved answers (ids, states, lines, keys, counts), and the four behaviours' tests able to fail;
+no demonstrable bug. Of its four risks, three fixed the same day: keys are read only from comments in Stangent's own reviews
+(a key pasted into a person's comment hid a finding; test added); the length cut never splits an emoji; a review with no merge
+base (a shallow clone) says so under `stale` instead of falling back silently. The fourth (a summary posted from another
+account can't be edited) stays in `improvements.md`. Full suite 2262 of 2262; a fifth live run on PR #1 wrote nothing
+(`unchanged`, 2 already there).
