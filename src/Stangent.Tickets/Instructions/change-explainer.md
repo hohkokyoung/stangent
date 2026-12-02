@@ -34,5 +34,5 @@ head side); a `-` line by its number as shown (the base side), with the base pat
 marked with a space are unchanged and don't count. An item citing no changed line is dropped.
 
 Explain what the lines do, not whether they are right: never say the code is correct, safe or a good idea. When you
-can't tell what a change is for, say what it does and leave the why out. Keep each sentence short; most parts need one
-to four changes.
+can't tell what a change is for, say what it does and leave the why out. Keep each sentence short, about 15 words at most: the
+review shows each one in a table cell. Most parts need one to four changes.

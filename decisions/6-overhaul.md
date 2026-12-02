@@ -3489,3 +3489,25 @@ hold, where each PR's files differ (on a real repo coverage is recorded on `main
 (each scratch PR has its own base). The first attempt failed before any call: `env -i` dropped `USER`, so headless Claude
 found no login ($0). Found on reading them, fixed with tests (no repost): the footer named a commit written as `abc^` as if
 it were a branch (now only a branch is named); "(0 checked)" when no other open PR merges into the same branch (now said so).
+
+## D569 · The review as tables: what changed, what could break, how it was made folded away
+
+**Date:** 2026-12-02. **Who:** the owner, on reading the reposted scratch PRs ("can we make it table form … this setup
+notes part also dunno why it exist from a blind eye, Where it runs section also abit confusing … too wordy rather than
+presentable"), "Yes, build it" on a mock-up of #3; the details my calls. **What:** (1) the top line short: "**2 things to
+check.** Worst: 🔴 …" (the breakdown goes, the tables show it); (2) **Where it runs** is no longer a section: one "Runs in:"
+line under the top line naming the flows the change touches directly, nothing when none is known; (3) **What changed** a
+table, Before | After | Where; (4) **What could break** a table, marker | Risk | Who notices | Where, rows ⚖️ (PM rules),
+🔀 (other open PRs), 🔴, 🟠, ⚪, 📄 (spec rulings), the code map's callers one line under it; (5) **Tests** one line plus any ⚠
+and changed expectations; (6) **Setup notes** fold into a closed "How this review was made" box at the bottom, with
+"Reviewed against"; a ⚠ that matters stays one line under the top; (7) the explainer asked for table-length sentences.
+Full sentences and every cite stay in the JSON; a table cell shows the first cite and "+N". **Why:** a reviewer scans it in
+seconds; the setup notes are about Stangent, not the change. **Cost:** a cell is shorter than the sentence it came from.
+**Built (2026-12-02):** `PrReview.Markdown` rewritten to that shape (`Summary`, `RunsIn`, the two tables with `Cell` and
+`Where`, `Legend`, `RiskRow`, `OtherPrsNote`, the `HowMade` box), the ⚠ line naming files by name; `change-explainer.md` asks
+for sentences of about 15 words. Rendered on #5's saved run ($0, not reposted). **Tests changed for this decision's purpose,
+with the owner's yes, said here:** the layout's wording in 25 tests across `PrReviewCleanupTests` (the top line, Where it
+runs → "Runs in", the tables' rows instead of bullets, Also → "Code map:", the box instead of "### Setup notes", its section
+helper ending at the box), `PrReviewTests` (order and callers), `PrExplainTests` (the tables, the ⚖️ row, the worst),
+`PrStandardsTests` (the worst instead of the breakdown) and `PrMapTests` (file names in the ⚠ line); each says so in a
+comment. Pr* tests 149/149.

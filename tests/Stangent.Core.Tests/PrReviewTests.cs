@@ -207,19 +207,19 @@ public class PrReviewTests : IDisposable
             Assert.True(i >= 0, $"no {heading} in:\n{md}");
             return i;
         }
-        Assert.True(At("### What changed") < At("### Where it runs"));
-        Assert.True(At("### Where it runs") < At("### What could break"));
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.True(At("Runs in:") < At("### What changed"));
+        Assert.True(At("### What changed") < At("### What could break"));
         Assert.True(At("### What could break") < At("### Tests"));
-        Assert.True(At("### Tests") < At("### Setup notes"));
+        Assert.True(At("### Tests") < At(PrReview.HowMade));
         // Where it runs: the flow by name, in words.
         Assert.Contains("the click **Check out**", md, StringComparison.Ordinal);
-        // What could break: sentences, each tagged with where it comes from.
-        Assert.Contains("3 places outside this change call the changed code", md, StringComparison.Ordinal);
-        Assert.Contains("*(code map, proven link)*", md, StringComparison.Ordinal);
-        Assert.Contains("*(code map, guessed link)*", md, StringComparison.Ordinal);
+        // What could break: the code map's callers in one line, a guessed one marked.
+        Assert.Contains("Code map: called directly from", md, StringComparison.Ordinal);
+        Assert.Contains("(guessed)", md, StringComparison.Ordinal);
         Assert.Contains("Tests to run:", md, StringComparison.Ordinal);
         // The housekeeping is at the bottom: what Stangent couldn't do or isn't sure of.
-        Assert.True(md.IndexOf("Unsure", StringComparison.Ordinal) > At("### Setup notes"));
+        Assert.True(md.IndexOf("Unsure", StringComparison.Ordinal) > At(PrReview.HowMade));
         // No internal words in anything posted: the summary or a line comment.
         var posted = new[] { md }.Concat(r["lineComments"]!.AsArray().Select(c => (string)c!["body"]!)).ToList();
         foreach (var text in posted)
@@ -272,7 +272,7 @@ public class PrReviewTests : IDisposable
         var repo = Base();
         Write("src/App/Orders.cs", Orders.Replace("1.1m", "1.2m", StringComparison.Ordinal));
         var md = PrReview.Markdown(PrReview.Run(repo, Graph("0123456789abcdef0123456789abcdef01234567"), baseSha, null));
-        var notes = md[md.IndexOf("### Setup notes", StringComparison.Ordinal)..];
+        var notes = md[md.IndexOf(PrReview.HowMade, StringComparison.Ordinal)..];
         Assert.DoesNotContain("none of it is about the change", notes, StringComparison.Ordinal);
         // D565 (3) changed the wording on purpose: a map at a commit the repo doesn't have says so, and what it may throw off.
         Assert.Contains("⚠ Unsure: the code map was built at 0123456789, a commit this repo doesn't have", notes, StringComparison.Ordinal);
@@ -429,7 +429,8 @@ public class PrReviewTests : IDisposable
         Assert.True((bool)risks.Single(k => ((string)k["text"]!).StartsWith("Callers catching", StringComparison.Ordinal))["onCriticalFlow"]!);
         var md = PrReview.Markdown(r);
         Assert.True(md.IndexOf("Callers catching", StringComparison.Ordinal) < md.IndexOf("The new class", StringComparison.Ordinal));
-        Assert.Contains("Callers catching the old error miss the new one. *(AI's reading; on a flow the PM ranked critical)*", md, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.Contains("Callers catching the old error miss the new one. (on a flow the PM ranked critical) |", md, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -449,7 +450,7 @@ public class PrReviewTests : IDisposable
         Write("src/App/Orders.cs", Orders.Replace("1.1m", "1.2m", StringComparison.Ordinal));
         var none = Review(repo);
         Assert.Empty(none["tests"]!["testFiles"]!.AsArray());
-        Assert.Contains("Tests added: none.", PrReview.Markdown(none), StringComparison.Ordinal);
+        Assert.Contains("Added: none", PrReview.Markdown(none), StringComparison.Ordinal);
     }
     // ---- which cites are on a critical flow's changed lines (D563 (2); the fresh check's findings) ----------------------
 

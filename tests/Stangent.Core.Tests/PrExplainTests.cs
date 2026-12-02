@@ -179,12 +179,12 @@ public sealed class PrExplainTests : IDisposable
         Assert.Null(final["next"]);
 
         var md = PrReview.Markdown(final);
-        Assert.Contains("**Before:** Asking for the series count always answered zero.", md, StringComparison.Ordinal);
-        Assert.Contains("**After:** It answers the number of series stored.", md, StringComparison.Ordinal);
-        Assert.Contains("`src/Api/SeriesController.cs:5`", md, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.Contains("| Asking for the series count always answered zero. | It answers the number of series stored. | `SeriesController.cs:5` |", md, StringComparison.Ordinal);
         Assert.Contains("every sentence tied to a changed line", md, StringComparison.Ordinal);
         Assert.Contains("1 dropped", md, StringComparison.Ordinal);
-        Assert.Contains("A large library makes each count read the whole table. *(AI's reading)*", md, StringComparison.Ordinal);
+        Assert.Contains("| A large library makes each count read the whole table. |", md, StringComparison.Ordinal);
+        Assert.Contains("the AI's reading", md, StringComparison.Ordinal);
         Assert.True(md.IndexOf("### What changed", StringComparison.Ordinal) < md.IndexOf("### What could break", StringComparison.Ordinal));
     }
 
@@ -293,7 +293,7 @@ public sealed class PrExplainTests : IDisposable
         var head = Head();
         var md = PrReview.Markdown(Review(repo, head, "1"));
         Assert.Contains("### What changed\n\nNot explained yet: the AI's explanation was still under way (part 1 of 1)", md, StringComparison.Ordinal);
-        Assert.DoesNotContain("plugin/scripts", md[..md.IndexOf("### Setup notes", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.DoesNotContain("plugin/scripts", md[..md.IndexOf(PrReview.HowMade, StringComparison.Ordinal)], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -410,7 +410,8 @@ public sealed class PrExplainTests : IDisposable
         var kept = Assert.Single(r["explain"]!["risks"]!.AsArray())!;
         Assert.Equal("data", (string)kept["impact"]!);
         Assert.Equal("Operators see wrong totals.", (string)kept["who"]!);
-        Assert.Contains("**Data lost or wrong:** A large library makes each count read the whole table. *(AI's reading)* Operators see wrong totals.", PrReview.Markdown(r), StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.Contains("| 🔴 | A large library makes each count read the whole table. | Operators see wrong totals. | `SeriesController.cs:5` |", PrReview.Markdown(r), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -524,9 +525,9 @@ public sealed class PrExplainTests : IDisposable
         // D567: first in What could break, and the worst in the top line.
         var md = PrReview.Markdown(final);
         var section = md[md.IndexOf("### What could break", StringComparison.Ordinal)..];
-        Assert.StartsWith("### What could break\n\n- ⚖️ **Goes against the PM's rule** \"Counting series never reads the database; the count is kept in memory.\"", section, StringComparison.Ordinal);
-        Assert.Contains("1 PM rule(s) the change seems to go against", (string)final["summary"]!, StringComparison.Ordinal);
-        Assert.Contains("Worst: goes against the PM's rule", (string)final["summary"]!, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.StartsWith("### What could break\n\n| | Risk | Who notices | Where |\n|---|---|---|---|\n| ⚖️ | Goes against the PM's rule \"Counting series never reads the database; the count is kept in memory.\"", section, StringComparison.Ordinal);
+        Assert.Contains("Worst: ⚖️ goes against the PM's rule", (string)final["summary"]!, StringComparison.Ordinal);
     }
 
     [Fact]

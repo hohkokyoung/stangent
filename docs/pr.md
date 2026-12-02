@@ -40,30 +40,23 @@ map moves to the new `main` when the next review runs; open PRs are reviewed aga
 merge). The final "safe together" test is GitHub's: turn on "require branches to be up to date before merging" or the merge
 queue in the branch's protection rules, so a PR is tested on the latest `main` before it goes in. Stangent never blocks.
 
-**How it reads (D561 (4), D563):** a reader who doesn't know Stangent's words can follow it, worst first. The Markdown (and
-the posted summary) opens with one line of what's worth checking and the worst one, tagged by source: "3 things worth
-checking (2 risk(s) named by AI, 1 test expectation change(s)). Worst: a failed import deletes the file it was importing
-(AI's reading: data lost or wrong)." It counts the AI's risks that aren't cosmetic, critical behaviours changed with no real
-test, changed test expectations, rule findings by AI, linter findings and spec rulings; the worst is picked in that order of
-harm (a data risk on a critical flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on a critical
-flow, a broken risk, then the rest), never by flow counts. With nothing found: "Nothing found worth checking". Just under
-it, one ⚠ line when `main` changed the PR's own files since an input was made, naming the files and the sections it may
-throw off (the code map: **What could break** and **Tests**; coverage: **Tests**; the flows: **Where it runs** and
-**Tests**); the details stay in the setup notes.
-Then **What changed** (the explanation, or why there's none: "not explained: no cost limit set"); **Where it runs** (only
-the flows the change touches itself, by name in words: "the click **Check out**", "the background job **Refresh monitored
-downloads**"; the flows reaching it only through shared code as one count, with how many the PM ranked critical; "Not
-placed on any flow of the app the code map knows; that doesn't mean nothing runs it" when none); **What could break** (the
-AI's risks ranked, `data` then `broken`, a risk on a critical flow first within its kind, each as "**Data lost or wrong:**
-… *(AI's reading)* who notices (cites)"; the spec's rulings it touches; then **Also**: cosmetic risks, the direct callers
-(listed when three or fewer, else one line "N places outside this change call the changed code directly, in …"), and
-callers the code map may miss; value chains and the reach count stay in the JSON); **Tests** ("Tests added: none." or
-"Tests added or edited: `a`", a fact from the diff; "Tests to run: 9 of 6,258, the ones that run the changed code" when
-known, "not known" going to the setup notes; the ⚠ lines; changed expectations); **Rules** only when a linter or the rules
-check found something; **Setup notes** (⚠ Unsure, one line per input made at another commit; how the explanation went and what it
-dropped, its cost only in the JSON; rules not checked or checked clean; not ranked; no truth map; nothing when the linters
-didn't run only because the checkout is at another commit); and one footer: "Stangent points at risk; it never says whether the
-code is right and never blocks." Cites are grouped by file: (`src/App/Orders.cs:3, 12`, `src/App/Queue.cs:4`). No decision numbers, "points in areas",
+**How it reads (D561 (4), D563, D569):** a reader who doesn't know Stangent's words can scan it in seconds, worst first.
+The top line is the count and the worst one, its marker and first sentence: "**2 things to check.** Worst: 🔴 a failed
+import deletes the file it was importing." It counts the AI's risks that aren't cosmetic, the PM's rules the change seems to
+go against, critical behaviours changed with no real test, changed test expectations, rule and linter findings, spec rulings
+and other open PRs on the same code; the worst is picked in that order of harm (⚖️ a PM rule, a data risk on a critical
+flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on a critical flow, a broken risk, then the rest).
+Under it, "Runs in: the click **Save**, the background job **Refresh monitored downloads**; 3 more through shared code" when
+a flow is known (nothing when none is), and one ⚠ line when `main` changed the PR's own files since an input was made (file
+names, and the sections it may throw off). Then **What changed**, a table (Before | After | Where, the first cite and "+N");
+**What could break**, a table (marker | Risk | Who notices | Where): ⚖️ the PM's rules, 🔀 other open PRs, 🔴 data, 🟠
+broken, ⚪ cosmetic, 📄 spec rulings, with a one-line legend of where each comes from, and the code map's callers one line
+under it ("Code map: called directly from …", or "N places … in …"); **Tests**, one line ("Added: none · To run: 9 of 6,258,
+the ones that run the changed code") and any ⚠ critical behaviour with no real test and changed expectations; **Rules** only
+when a linter or the rules check found something; and a closed **How this review was made** box: ⚠ Unsure details, how the
+explanation went, rules checked clean, not ranked, no truth map, other open PRs not checked or none, "Reviewed against
+`main` at X". One footer: "Stangent points at risk; it never says whether the code is right and never blocks." Full
+sentences and every cite stay in the JSON. No decision numbers, "points in areas",
 "level 2" or "blind spot" in anything posted, line comments included.
 
 **Other open PRs on the same code (D564 (2), D566).** When posting (`--pr N --post`), the review reads the other open PRs

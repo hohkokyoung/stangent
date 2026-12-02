@@ -189,7 +189,8 @@ public sealed class PrStandardsTests : IDisposable
         Assert.Equal("src/Api/SeriesController.cs:5", (string)comment["at"]!);
         Assert.StartsWith("standards:", (string)comment["key"]!, StringComparison.Ordinal);
         Assert.Contains(RuleText, (string)comment["body"]!, StringComparison.Ordinal);
-        Assert.Contains("1 rule finding(s) by AI", (string)final["summary"]!, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.Contains("Worst: a rule finding at `src/Api/SeriesController.cs:5`", (string)final["summary"]!, StringComparison.Ordinal);
         Assert.Contains("Rules checked by AI against the base's 1 rule file(s)", PrReview.Markdown(final), StringComparison.Ordinal);
 
         // The same change again: the same key (a re-post finds it, D555), and no new spending.

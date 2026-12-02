@@ -340,7 +340,8 @@ public class PrMapTests : IDisposable
         Assert.Equal(["map", "flows"], input["inputs"]!.AsArray().Select(x => (string)x!));
         Assert.Equal(["src/App/Orders.cs"], input["files"]!.AsArray().Select(x => (string)x!));
         var warn = PrReview.StaleWarning(inputs)!;
-        Assert.StartsWith("⚠ `main` changed `src/App/Orders.cs` since this PR started", warn, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.StartsWith("⚠ `main` changed `Orders.cs` since this PR started", warn, StringComparison.Ordinal);
         Assert.Contains("**Where it runs**", warn, StringComparison.Ordinal);
         Assert.Contains("**What could break**", warn, StringComparison.Ordinal);
         Assert.Contains("rebase", warn, StringComparison.Ordinal);
@@ -381,7 +382,8 @@ public class PrMapTests : IDisposable
         Assert.DoesNotContain("rebase", line, StringComparison.Ordinal);
         Assert.Equal("elsewhere", (string?)inputs.Single()!["when"]);
         var warn = PrReview.StaleWarning(inputs)!;
-        Assert.StartsWith("⚠ Test coverage was made on a commit not on `main`, where `src/App/Orders.cs` differs, so **Tests** may be off.", warn, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.StartsWith("⚠ Test coverage was made on a commit not on `main`, where `Orders.cs` differs, so **Tests** may be off.", warn, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -395,7 +397,8 @@ public class PrMapTests : IDisposable
         var (lines, inputs) = PrReview.Stale(root, start, "main", files, [new("map", tip)]);
         Assert.Contains("`src/App/F1.cs`, `src/App/F2.cs`, `src/App/F3.cs` and 2 more files", Assert.Single(lines), StringComparison.Ordinal);
         Assert.Equal(5, inputs.Single()!["files"]!.AsArray().Count);
-        Assert.Contains("`src/App/F1.cs`, `src/App/F2.cs`, `src/App/F3.cs` and 2 more files", PrReview.StaleWarning(inputs)!, StringComparison.Ordinal);
+        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
+        Assert.Contains("`F1.cs`, `F2.cs`, `F3.cs` and 2 more files", PrReview.StaleWarning(inputs)!, StringComparison.Ordinal);
     }
 
     [Fact]
