@@ -3483,3 +3483,9 @@ method `ICleanupService.CleanupWantToRead` and has no steps, so no change to the
 23 job flows are so; Sonarr's, 1 of 38 with no steps, none through an interface): a flows-layer gap (rebuild layer 3), left
 for its own fix, not bridged here; (3) a reworded log line: nothing worth checking, right. The map was built in the
 checkout at the base in 174 s, its 475 flows identical to the repo's own.
+**Reposted (2026-12-02, the owner's cap "$0.40"; $0.25 spent):** scratch #3–#5 in the D564 shape. Each says "Reviewed against …
+at …" and has one ⚠, a true one: the bench's coverage was recorded at `0bffefe7c8`, a later Sonarr commit the bases don't
+hold, where each PR's files differ (on a real repo coverage is recorded on `main`). No other open PR into the same branch
+(each scratch PR has its own base). The first attempt failed before any call: `env -i` dropped `USER`, so headless Claude
+found no login ($0). Found on reading them, fixed with tests (no repost): the footer named a commit written as `abc^` as if
+it were a branch (now only a branch is named); "(0 checked)" when no other open PR merges into the same branch (now said so).

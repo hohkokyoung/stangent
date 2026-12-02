@@ -70,8 +70,9 @@ public static partial class PrReview
             // D565 (2): the `main` the change is laid on: the map's commit, named by the base when it is the base's tip.
             ["reviewedAgainst"] = graph.Commit.Length == 0 ? null : new JsonObject
             {
+                // Named only when the base is a branch (`main`, `origin/main`), not a commit however written (`abc123^`).
                 ["ref"] = Git.Run(root, $"rev-parse --verify --quiet {baseRef}^{{commit}}")?.Trim() == graph.Commit
-                    && !graph.Commit.StartsWith(baseRef, StringComparison.OrdinalIgnoreCase) ? baseRef : null,
+                    && Git.Run(root, $"rev-parse --symbolic-full-name {baseRef}")?.Trim() is { } full && full.StartsWith("refs/", StringComparison.Ordinal) ? baseRef : null,
                 ["commit"] = graph.Commit,
             },
         };

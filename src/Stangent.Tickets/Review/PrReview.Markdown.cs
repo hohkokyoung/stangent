@@ -209,7 +209,11 @@ public static partial class PrReview
         if (others is null) return;
         var prs = others["prs"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         if ((bool?)others["checkedPrs"] != true) { setup.Add($"Other open PRs not checked: {(string?)others["why"]}."); return; }
-        if (prs.Count == 0) { setup.Add($"No other open PR changes this code or code next to it ({(int?)others["checked"] ?? 0} checked)."); return; }
+        if (prs.Count == 0)
+        {
+            setup.Add((int?)others["checked"] is > 0 and var n ? $"No other open PR changes this code or code next to it ({n} checked)." : "No other open PR merges into the same branch.");
+            return;
+        }
         md.Append("### Other open PRs\n\n");
         foreach (var p in prs)
         {

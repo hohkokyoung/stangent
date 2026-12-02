@@ -387,6 +387,9 @@ public sealed class PrReviewCleanupTests
         var none = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject { ["checkedPrs"] = true, ["checked"] = 4, ["prs"] = Arr() }));
         Assert.DoesNotContain("### Other open PRs", none, StringComparison.Ordinal);
         Assert.Contains("No other open PR changes this code or code next to it (4 checked).", Section(none, "### Setup notes"), StringComparison.Ordinal);
+        // None to compare with (every open PR merges into another branch): said plainly, not "0 checked" (scratch reposts).
+        var zero = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject { ["checkedPrs"] = true, ["checked"] = 0, ["prs"] = Arr() }));
+        Assert.Contains("No other open PR merges into the same branch.", Section(zero, "### Setup notes"), StringComparison.Ordinal);
         var not = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject { ["checkedPrs"] = false, ["why"] = "only when posting to a PR (--pr N --post)", ["prs"] = Arr() }));
         Assert.Contains("Other open PRs not checked: only when posting to a PR (--pr N --post).", Section(not, "### Setup notes"), StringComparison.Ordinal);
     }

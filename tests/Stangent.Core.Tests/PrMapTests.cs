@@ -482,5 +482,7 @@ public class PrMapTests : IDisposable
         var bySha = PrReview.Run(repo, new CodeGraph { Commit = tip }, tip[..10], head);
         Assert.Null((string?)bySha["reviewedAgainst"]!["ref"]);
         Assert.Contains($"Reviewed against the code at {tip[..10]}.", PrReview.Markdown(bySha), StringComparison.Ordinal);
+        // A commit written another way (the bench's `<head>^`) names no branch either (scratch reposts, 2026-12-02).
+        Assert.Null((string?)PrReview.Run(repo, new CodeGraph { Commit = tip }, "main~0", head)["reviewedAgainst"]!["ref"]);
     }
 }
