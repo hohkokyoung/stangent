@@ -38,6 +38,10 @@ public static partial class TestFlags
 
     static readonly StringComparer O = StringComparer.Ordinal;
 
+    /// <summary>Test code: a code file the code map marks as tests, or one whose path reads as tests (D563 (1): "Tests added").</summary>
+    public static bool IsTestFile(string path, IReadOnlySet<string> graphTestFiles) =>
+        CodeRx().IsMatch(path) && (graphTestFiles.Contains(path) || TestPathRx().IsMatch(path));
+
     public static List<Flag> Find(string root, CodeGraph graph, TestPick.Change change)
     {
         var impact = new ImpactAnalyzer(graph);
@@ -49,7 +53,7 @@ public static partial class TestFlags
             // Only a test that existed at the base: a file with no old side is new, never flagged.
             if (file.All(h => h.OldFile is null)) continue;
             if (!CodeRx().IsMatch(oldFile)) { if (DataBesideTestsRx().IsMatch(oldFile)) flags.Add(DataFile(file.First())); continue; }
-            if (!testFiles.Contains(oldFile) && !TestPathRx().IsMatch(oldFile)) continue;
+            if (!IsTestFile(oldFile, testFiles)) continue;
             var baseText = Git(root, change.BaseSha, oldFile);
             var baseLines = baseText?.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n') ?? [];
             var removedAll = new HashSet<int>();

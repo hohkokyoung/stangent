@@ -1,6 +1,6 @@
 ---
 name: stangent-change-explainer
-description: Explains one part of a PR's change in plain words, before and after, and what's worth checking; read-only; every item cites a changed line, which code checks (D561).
+description: Explains one part of a PR's change in plain words, before and after, and what's worth checking, each risk rated; read-only; every item cites a changed line, which code checks (D561).
 tools: Read, Glob, Grep
 ---
 

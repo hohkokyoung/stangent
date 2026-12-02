@@ -62,7 +62,13 @@ public static partial class PrReview
         // D561: what the change does, before → after, by AI under the cap; first, so a cap that runs out has explained it.
         var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()));
         result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, context, out var explainNext);
+        // D563 (2): each risk on a changed line of a flow the PM ranked critical is lifted within its kind.
+        MarkCritical(result["explain"] as JsonObject, change, CriticalLines(map, flows, change, points, touched));
         result["tests"] = Tests(pick, map, flows, touched, stale.Count > 0);
+        // D563 (1): the test files the change adds or edits, a fact from the diff ("Tests added: none").
+        var graphTests = graph.AllNodes.Where(n => n.IsTest && n.File is not null).Select(n => n.File!).ToHashSet(O);
+        result["tests"]!["testFiles"] = new JsonArray([.. change.Hunks.Select(h => h.NewFile).OfType<string>().Distinct(O)
+            .Where(f => TestFlags.IsTestFile(f, graphTests)).Order(O).Select(f => (JsonNode)f)]);
         var lineComments = new JsonArray();
         foreach (var w in result["tests"]!["warnings"]!.AsArray().OfType<JsonObject>())
             if ((string?)w["at"] is { } at && NewSide(change, at) is { } newAt)
@@ -149,19 +155,83 @@ public static partial class PrReview
         catch (StangentException) { return null; }
     }
 
+    /// <summary>The start of each <see cref="Stale"/> line for an input made at another commit, so the review's ⚠ line can say
+    /// which sections it undercuts (D563 (1)).</summary>
+    internal const string StaleMap = "the code map was built at ", StaleCoverage = "test coverage was recorded at ", StaleFlows = "the app's flows were built at ";
+
     /// <summary>D540 (6): what doesn't describe the PR's base, so its ⚠ list is unsure; each says which parts of the review it may
     /// throw off (bar 4's retry, D561: a note that said only which commit read as housekeeping).</summary>
     static List<string> Stale(string baseSha, TestCoverage? coverage, FlowIndex flows, CodeGraph graph)
     {
         var stale = new List<string>();
         if (graph.Commit.Length > 0 && graph.Commit != baseSha)
-            stale.Add($"the code map was built at {Short(graph.Commit)}, not at this change's base {Short(baseSha)}: who calls the changed code, where its values go and which tests run it may be off");
+            stale.Add($"{StaleMap}{Short(graph.Commit)}, not at this change's base {Short(baseSha)}: who calls the changed code, where its values go and which tests run it may be off");
         if (coverage is null) stale.Add("no test coverage recorded (.stangent/coverage.json; `stangent tests coverage` at the base makes it): which tests run the changed code is a guess from the code map");
         else if (coverage.Commit.Length > 0 && coverage.Commit != baseSha)
-            stale.Add($"test coverage was recorded at {Short(coverage.Commit)}, not at this change's base {Short(baseSha)}: which tests run the changed code may be off");
+            stale.Add($"{StaleCoverage}{Short(coverage.Commit)}, not at this change's base {Short(baseSha)}: which tests run the changed code may be off");
         if (flows.Exists && flows.Commit is { Length: > 0 } fc && fc != baseSha)
-            stale.Add($"the app's flows were built at {Short(fc)}, not at this change's base {Short(baseSha)}: where it runs may be off");
+            stale.Add($"{StaleFlows}{Short(fc)}, not at this change's base {Short(baseSha)}: where it runs may be off");
         return stale;
+    }
+
+    /// <summary>D563 (2): the changed lines, each side apart, on a flow the PM ranked critical that the change touches itself
+    /// (not through shared code; a shared flow takes the highest rank of the flows that run it, as in the tests' ⚠).</summary>
+    static (HashSet<string> Old, HashSet<string> New) CriticalLines(TestPages.TestMap? map, FlowIndex index, TestPick.Change change, List<Point> points, List<Touched> touched)
+    {
+        var ranks = new Ranks(map, index);
+        return CriticalLines([.. touched.Where(t => t.Through is null && ranks.Of(t.Flow.Id) == TestPages.Critical)], change, points);
+    }
+
+    /// <summary>The changed lines of <paramref name="critical"/>'s flows: the hunks over a changed point the flow runs (its
+    /// start, a step) and over its changed exit and condition lines; the base side as <c>OldFile:l</c>, the head side as
+    /// <c>NewFile:l</c>. A pure insertion is inside a point only when it comes after one of its lines but its last (fresh
+    /// check: lines added after a method's closing line aren't that method's).</summary>
+    internal static (HashSet<string> Old, HashSet<string> New) CriticalLines(IReadOnlyList<Touched> critical, TestPick.Change change, IReadOnlyList<Point> points)
+    {
+        var old = new HashSet<string>(O);
+        var @new = new HashSet<string>(O);
+        void AddHunk(TestPick.Hunk h)
+        {
+            if (h.OldFile is not null) for (var l = h.OldFrom; l < h.OldFrom + h.OldCount; l++) old.Add($"{h.OldFile}:{l}");
+            if (h.NewFile is not null) for (var l = h.NewFrom; l < h.NewFrom + h.NewCount; l++) @new.Add($"{h.NewFile}:{l}");
+        }
+        static bool Over(TestPick.Hunk h, Node n)
+        {
+            var end = Math.Max(n.Line, n.EndLine);
+            return h.OldCount == 0
+                ? n.Line <= h.OldFrom && h.OldFrom < end
+                : h.OldFrom <= end && n.Line <= h.OldFrom + h.OldCount - 1;
+        }
+        bool InSpan(Point p, string? at) => Split(at) is { } x && p.Node.File == x.File && p.Node.Line <= x.Line && x.Line <= Math.Max(p.Node.Line, p.Node.EndLine);
+        foreach (var t in critical)
+        {
+            var f = t.Flow;
+            foreach (var p in points.Where(p => p.Node.Id == f.Point || InSpan(p, f.StartAt) || f.Steps.Any(s => s.Point == p.Node.Id || InSpan(p, s.At))))
+                foreach (var h in change.Hunks.Where(h => h.OldFile == p.Node.File && Over(h, p.Node)))
+                    AddHunk(h);
+            foreach (var at in t.Exits.SelectMany(e => e.ConditionAts.Prepend(e.At)))
+                if (Split(at) is { } x)
+                    foreach (var h in change.Hunks.Where(h => h.OldFile == x.File && h.OldCount > 0 && h.OldFrom <= x.Line && x.Line < h.OldFrom + h.OldCount))
+                        AddHunk(h);
+        }
+        return (old, @new);
+    }
+
+    /// <summary>Whether a cite is one of the critical lines, read on the side the change shows it: a line the change adds by
+    /// its head-side number, else a line it removes by its base-side number (a cite carries no side; an added line wins, as the
+    /// explainer is told to cite <c>+</c> lines by their head number).</summary>
+    internal static bool OnCritical(string cite, TestPick.Change change, (HashSet<string> Old, HashSet<string> New) critical)
+    {
+        if (Split(cite) is not { } x) return false;
+        var added = change.Hunks.Any(h => h.NewFile == x.File && h.NewCount > 0 && h.NewFrom <= x.Line && x.Line < h.NewFrom + h.NewCount);
+        return added ? critical.New.Contains(cite) : critical.Old.Contains(cite);
+    }
+
+    /// <summary>Each of the AI's risks that cites a critical line gets <c>onCriticalFlow</c> (D563 (2)).</summary>
+    static void MarkCritical(JsonObject? explain, TestPick.Change change, (HashSet<string> Old, HashSet<string> New) critical)
+    {
+        foreach (var k in explain?["risks"]?.AsArray().OfType<JsonObject>() ?? [])
+            k["onCriticalFlow"] = (k["cites"]?.AsArray() ?? []).Any(c => (string?)c is { } at && OnCritical(at, change, critical));
     }
 
     static string Short(string sha) => sha.Length > 10 ? sha[..10] : sha;

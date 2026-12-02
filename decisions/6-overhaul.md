@@ -3272,3 +3272,52 @@ from a ticket). **Next, the owner's call (in `questions.md`):** cut the noise (c
 each by who is hurt and how, code sorts and folds the low ones and the map's lines; a change to the AI's output, a small
 paid rerun). Phase 6's end-of-phase report waits on that call.
 
+## D563 · The PR review cleaned up and its risks ranked, in one change
+
+**Date:** 2026-12-02. **Who:** the owner ("Yes, both") on D562's question; the shape below my calls, stated to overrule.
+**What:** (1) **The cleanup, code, free:** the top line leads with the count of things worth checking and the worst one
+(tagged), not flow counts, and never "runs in no known flow"; one ⚠ line just below it when an input was made at another
+commit, naming the sections it undercuts (the details stay in the setup notes); **Where it runs** lists only flows the change
+touches directly, the ones reached through shared code as a count; **What could break** drops the value chains and the
+"N other pieces of code" count from the Markdown (kept in the JSON), and the direct callers become one line when there are
+more than three; the italic disclaimers go, the review's one "points at risk, never says the code is right" line moves to the
+footer; **Rules** shows only when a rule or linter is hit (a clean check is one setup note); cites grouped by file, one file
+and its line numbers per item; **"Tests added: none"** when the change adds or edits no test file (a fact code checks), never
+"no test touches this" while the map is out of date. (2) **The ranking:** the explainer's contract goes to
+`change-explainer-output` v2: each risk gains `impact` (`data`: data lost or wrong; `broken`: a feature stops working;
+`cosmetic`) and `who` (one plain sentence: who notices and how), checked for presence by code, never for truth; code sorts
+`data`, then `broken`, a risk citing a line on a flow the PM ranked critical lifted within its kind, and folds `cosmetic`
+risks and the code map's lines into a short **Also** list. The run's key gains the contract version so a v1 run is never
+folded as v2. **Cost:** a rating is the AI's judgement and shown as such; a paid rerun on scratch #3–#5 (about $0.30, the cap
+asked first) and the senior's read again (one Sonnet agent, ~90K tokens). Then Phase 6's end-of-phase report.
+**Built (2026-12-02, my calls under the owner's yes, stated to overrule):** (a) **Top line** (`PrReview.Summary`): "N thing(s)
+worth checking (breakdown). Worst: … (tag)." counting non-cosmetic AI risks, critical behaviours with no real test, changed
+test expectations, rule findings by AI, linter findings and spec rulings; the worst by harm: data risk on a critical flow,
+data risk, ⚠ critical behaviour with no real test, broken risk on a critical flow, broken risk, test expectation, rule
+finding, linter finding, ruling. Nothing found: "Nothing found worth checking" (and "the change wasn't read by AI" when it
+wasn't). (b) **The ⚠ line** comes from the stale notes' prefixes, now shared constants (`StaleMap`, `StaleCoverage`,
+`StaleFlows`); no coverage at all and no merge base stay setup notes only. (c) **Where it runs:** flows with no `through`;
+the rest one line, with how many are ranked critical. (d) **What could break:** a risk with no rating sorts after broken;
+zero callers is still one line in **Also** ("Nothing outside this change calls the changed code directly"). (e) **Footer:**
+`---` then one line; posting (`PrPost.SummaryBody`) puts "Not on a line of the diff" above it and its own head line after,
+under the same rule. (f) **Tests:** `tests.testFiles` from the diff's new sides (`TestFlags.IsTestFile`: a code file the
+graph marks as tests or on a test path); "Tests to run: not known …" moves to the setup notes, and with no coverage and no
+test class linked it is now "not known" too, never "0 test class(es)" (found looking at a rendered review). (g) **Ranking:**
+`change-explainer-output.v2.json` (v1 kept), `impact` and `who` required and kept (who flattened); the run key is
+`Hash(OutputSchema, from, head, diff)`; `onCriticalFlow` marked in `PrReview.Run` from the hunks over a directly touched
+critical flow's changed points (both sides) and over its changed exit and condition lines. **Tests changed for this
+decision's purpose, said here:** `PrExplainTests`' `Risk` helper now gives `impact` and `who`, which the v2 contract requires.
+New: `PrReviewCleanupTests` (16, rendering), three in `PrExplainTests` (an unrated risk retried, impact and who kept, a v1
+run prepared again), three in `PrReviewTests` (a risk on the critical Check out flow's exit marked and ranked first, one
+elsewhere not; `testFiles`; "not known" with no coverage), one in `PrPostTests` (one rule, the footer last).
+**Fresh check (D61, 2026-12-02):** a Sonnet agent, read-only (~124K tokens), found no hard bug and the spec followed;
+fixed the same day with tests: a cite was matched against both sides of the diff at once, so an added line could match a
+replaced base line of a critical method with the same number (now read on the side the change shows it, an added line
+first, `PrReview.OnCritical`); lines added just after a critical method's last line counted as that method's (now only an
+insertion before its last line); "the code map were made" (singular now); "No risk named by AI" above a cosmetic one listed
+under Also ("The AI named only cosmetic ones"); "through the shared code above" with nothing above; the posting's own line
+ran into the footer's paragraph; a review cut at GitHub's limit lost the footer. Kept, said: a shared flow takes the highest
+rank of the flows that run it (as the tests' ⚠ already did), so a risk on its lines counts as on a critical flow. Left,
+noted: `ChangedPoints` (layer 1) still reads a pure insertion just after a method's last line as a change to that method, so
+the flow it's on shows as touched; a cite carries no side, so a line number both added and removed in one file is read as
+the added one.

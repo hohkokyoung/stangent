@@ -164,7 +164,10 @@ public static partial class PrPost
     public static string SummaryBody(JsonObject review, Plan plan, Pull pull, int onPrAfter)
     {
         var md = new StringBuilder(SummaryMark).Append('\n');
-        md.Append(PrReview.Markdown(review, lineComments: false));
+        // D563 (1): the review ends in its footer; what couldn't go on a line goes above it, the posting's own words after it.
+        var view = PrReview.Markdown(review, lineComments: false);
+        var footer = view.LastIndexOf("---\n\n" + PrReview.Footer, StringComparison.Ordinal);
+        md.Append(footer >= 0 ? view[..footer] : view);
         if (plan.Moved.Count > 0)
         {
             md.Append("### Not on a line of the diff\n\n");
@@ -172,15 +175,16 @@ public static partial class PrPost
             foreach (var f in plan.Moved) md.Append($"- `{f.At}` ({f.Why}): {f.Body}\n");
             md.Append('\n');
         }
-        var foot = $"---\n_Stangent, for head `{Short(pull.HeadSha)}`. Line comments from Stangent on this PR: {onPrAfter}" +
+        if (footer >= 0) md.Append(view[footer..]).Append('\n');
+        var foot = $"_Stangent, for head `{Short(pull.HeadSha)}`. Line comments from Stangent on this PR: {onPrAfter}" +
             (plan.Moved.Count > 0 ? $"; {plan.Moved.Count} above, off the diff" : "") +
             ". A re-run after a push edits this comment and never posts a line finding twice._\n";
         var text = md.ToString();
         if (text.Length + foot.Length > BodyLimit)
         {
-            var cut = BodyLimit - foot.Length - 200;
+            var cut = BodyLimit - foot.Length - 400;   // room for the cut note, the rule and the footer
             if (char.IsLowSurrogate(text[cut])) cut--;   // never split an emoji (🟡, ⚠) in two
-            text = text[..cut] + "\n\n… _cut at GitHub's length limit: the whole review is `stangent pr review --format md`._\n\n";
+            text = text[..cut] + "\n\n… _cut at GitHub's length limit: the whole review is `stangent pr review --format md`._\n\n---\n\n" + PrReview.Footer + "\n\n";
         }
         return text + foot;
     }

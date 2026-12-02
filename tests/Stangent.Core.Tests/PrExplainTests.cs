@@ -76,8 +76,9 @@ public sealed class PrExplainTests : IDisposable
     static JsonObject Change(string before, string after, params string[] cites) =>
         new() { ["before"] = before, ["after"] = after, ["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]) };
 
+    /// <summary>A risk as the v2 contract has it (D563 (2)): rated by impact, with who notices.</summary>
     static JsonObject Risk(string text, params string[] cites) =>
-        new() { ["text"] = text, ["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]) };
+        new() { ["text"] = text, ["impact"] = "broken", ["who"] = "Users with a large library wait.", ["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]) };
 
     void Answer(int part, JsonObject[] changes, params JsonObject[] risks) =>
         File.WriteAllText(Path.Combine(PrExplain.RunDir(root), $"part-{part}", "output.json"),
@@ -376,5 +377,59 @@ public sealed class PrExplainTests : IDisposable
         Assert.Equal(new Dictionary<int, string> { [4] = "gone" }, files[0].Removed);
         Assert.True(files[1].Deleted);
         Assert.Equal(new Dictionary<int, string> { [1] = "one", [2] = "two" }, files[1].Removed);
+    }
+    [Fact]
+    public void A_risk_with_no_impact_rating_gets_a_retry()
+    {
+        // D563 (2): v2 rates every risk; a missing rating is a broken answer, not a risk shown unranked.
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        var unrated = Risk("A large library makes each count read the whole table.", "src/Api/SeriesController.cs:5");
+        unrated.Remove("impact");
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")], unrated);
+        var retry = PrExplain.Check(repo, Cost(0.01));
+        Assert.Equal("retry", (string)retry["run"]!);
+        Assert.Contains(retry["problems"]!.AsArray(), p => ((string)p!).Contains("impact", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Each_risks_impact_and_who_are_kept_in_the_review()
+    {
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        var risk = Risk("A large library makes each count read the whole table.", "src/Api/SeriesController.cs:5");
+        risk["impact"] = "data";
+        risk["who"] = "Operators   see\n wrong totals.";
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")], risk);
+        Assert.Equal("checked", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        var r = Review(repo, head, "1");
+        var kept = Assert.Single(r["explain"]!["risks"]!.AsArray())!;
+        Assert.Equal("data", (string)kept["impact"]!);
+        Assert.Equal("Operators see wrong totals.", (string)kept["who"]!);
+        Assert.Contains("**Data lost or wrong:** A large library makes each count read the whole table. *(AI's reading)* Operators see wrong totals.", PrReview.Markdown(r), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_run_made_to_the_first_contract_is_prepared_again_never_folded()
+    {
+        // D563 (2): a v1 run's risks have no rating; its key (no contract in it) never matches, so the change is explained again.
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")]);
+        Assert.Equal("checked", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        var path = Path.Combine(PrExplain.RunDir(root), "state.json");
+        var state = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var diff = File.ReadAllText(Path.Combine(PrExplain.RunDir(root), "change.diff"));
+        state["key"] = CanonicalJson.Hash(string.Join('\0', [baseSha, head, diff]));
+        File.WriteAllText(path, state.ToJsonString());
+
+        var r = Review(repo, head, "1");
+        Assert.False((bool)r["explain"]!["explained"]!);
+        Assert.StartsWith("being explained by AI (part 1 of 1)", (string)r["explain"]!["why"]!, StringComparison.Ordinal);
+        Assert.Equal(PrExplain.Agent, (string)r["next"]!["agent"]!);
+        Assert.False(File.Exists(Path.Combine(PrExplain.RunDir(root), "part-1", "result.json")));
     }
 }

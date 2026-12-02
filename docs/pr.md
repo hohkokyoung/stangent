@@ -1,6 +1,6 @@
 # The PR review (Phase 6)
 
-`phases/6-pr.md` holds the plan; D539–D546, D554–D555, D557 and D561 the decisions. Layers 1–3 are built: the review by
+`phases/6-pr.md` holds the plan; D539–D546, D554–D555, D557, D561 and D563 the decisions. Layers 1–3 are built: the review by
 code, posting it to the GitHub PR, and the AI standards check under a cost cap. Layer 4's fix (D561) adds what the change
 does, before → after, explained by AI under the same cap, and writes the whole review in plain words.
 
@@ -17,17 +17,29 @@ under `stale`); the review says which doesn't
 (`stale`), and marks its ⚠ list unsure. Free, no AI, nothing posted, never blocks. It points at risk; it never says whether
 the code is right.
 
-**How it reads (D561 (4)):** a reader who doesn't know Stangent's words can follow it. The Markdown (and the posted summary)
-goes: **What changed** (the explanation, or why there's none: "not explained: no cost limit set"); **Where it runs** (each
-flow by name in words: "the click **Check out**", "the background job **Refresh monitored downloads**", a job's or event's
-code name split into words); **What could break** (the AI's risks and the code map's links as sentences, each tagged
-*(AI's reading)*, *(code map, proven link)* or *(code map, guessed link)*, D561 (6); the spec's rulings it touches); **Tests**
-("Tests to run: 9 of 6,258, the ones that run the changed code", no level numbers; "not known" when the code map or
-coverage was made at another commit and no test could be tied, "none" only when they're up to date; the ⚠ lines; changed
-expectations);
-**Rules** only when a linter or the AI found something; and **Setup notes** at the bottom: ⚠ Unsure (an input built at
-another commit, each saying which parts above it may throw off), linters not run, rules not checked, not ranked, no truth
-map. The map should be built from `main` only, never with a PR in it; the PR is read as a diff on top. No decision numbers, "points in areas",
+**How it reads (D561 (4), D563):** a reader who doesn't know Stangent's words can follow it, worst first. The Markdown (and
+the posted summary) opens with one line of what's worth checking and the worst one, tagged by source: "3 things worth
+checking (2 risk(s) named by AI, 1 test expectation change(s)). Worst: a failed import deletes the file it was importing
+(AI's reading: data lost or wrong)." It counts the AI's risks that aren't cosmetic, critical behaviours changed with no real
+test, changed test expectations, rule findings by AI, linter findings and spec rulings; the worst is picked in that order of
+harm (a data risk on a critical flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on a critical
+flow, a broken risk, then the rest), never by flow counts. With nothing found: "Nothing found worth checking". Just under
+it, one ⚠ line when an input was made at another commit, naming the sections it may throw off (the code map: **What could
+break** and **Tests**; coverage: **Tests**; the flows: **Where it runs** and **Tests**); the details stay in the setup notes.
+Then **What changed** (the explanation, or why there's none: "not explained: no cost limit set"); **Where it runs** (only
+the flows the change touches itself, by name in words: "the click **Check out**", "the background job **Refresh monitored
+downloads**"; the flows reaching it only through shared code as one count, with how many the PM ranked critical; "Not
+placed on any flow of the app the code map knows; that doesn't mean nothing runs it" when none); **What could break** (the
+AI's risks ranked, `data` then `broken`, a risk on a critical flow first within its kind, each as "**Data lost or wrong:**
+… *(AI's reading)* who notices (cites)"; the spec's rulings it touches; then **Also**: cosmetic risks, the direct callers
+(listed when three or fewer, else one line "N places outside this change call the changed code directly, in …"), and
+callers the code map may miss; value chains and the reach count stay in the JSON); **Tests** ("Tests added: none." or
+"Tests added or edited: `a`", a fact from the diff; "Tests to run: 9 of 6,258, the ones that run the changed code" when
+known, "not known" going to the setup notes; the ⚠ lines; changed expectations); **Rules** only when a linter or the rules
+check found something; **Setup notes** (⚠ Unsure, how the explanation went and what it dropped, linters not run, rules not
+checked or checked clean, not ranked, no truth map); and one footer: "Stangent points at risk; it never says whether the
+code is right and never blocks." Cites are grouped by file: (`src/App/Orders.cs:3, 12`, `src/App/Queue.cs:4`). The map should
+be built from `main` only, never with a PR in it; the PR is read as a diff on top. No decision numbers, "points in areas",
 "level 2" or "blind spot" in anything posted, line comments included.
 
 ## What it holds (contract `pr-review` v1)
@@ -43,7 +55,8 @@ map. The map should be built from `main` only, never with a PR in it; the PR is 
 - **`tests` (D540):** the pick as `tests pick` makes it (level, rules, counts, what's left out; shown, never run), then each
   changed path of a ranked flow: ⚠ `warnings` for a **critical** flow's path that is ❌ or runs only; `notes` for 🟡 read
   or not measured; `important` untested paths listed plain; ✅ counted. A shared flow takes the highest rank of the start
-  flows continuing into it. With no rankings, `notRanked` says so.
+  flows continuing into it. With no rankings, `notRanked` says so. `testFiles` (D563): the code files the change adds or
+  edits that are tests (the code map's test files, or a test path), for "Tests added".
 - **`testChanges` (D541, D447 (b)):** in a test file that existed at the base, `assert-changed`, `data-row-changed`
   (`[TestCase]`, `[InlineData]`, `[DataRow]`, `TestCaseData`, object-array rows, `parametrize`, `.each`),
   `expected-changed` (a value an unchanged assert of the same test reads), `assert-deleted`, `test-deleted`, `skipped`
@@ -138,8 +151,9 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5   # 
   `stangent-change-explainer` (Read, Grep, Glob, 20 turns, at most $0.30 a part, never more than what's left) in a throwaway
   worktree of the head; `stangent pr explain-check --usage <result>` checks it. One retry per part while money is left; then
   the next part, or the files left are named (`notExplained`).
-- **The code check:** the answer matches `change-explainer-output.v1.json` (`changes: [{before, after, cites}]`, `risks:
-  [{text, cites}]`, before and after both present); every item cites at least one `path:line` the change adds or removes
+- **The code check:** the answer matches `change-explainer-output.v2.json` (`changes: [{before, after, cites}]`, `risks:
+  [{text, impact, who, cites}]`, before and after both present; `impact` is `data`, `broken` or `cosmetic`, and `who` one
+  sentence on who notices and how, D563, checked for presence, never for truth; v1 is kept); every item cites at least one `path:line` the change adds or removes
   (a removed line under the file's base path when it was renamed). A cite that isn't one is trimmed from its item; an item
   left with none is dropped and said (`dropped`). Nothing checks that the words are true: the section says it's the AI's
   reading, every sentence tied to a changed line, and never whether the code is right (D438). A senior still reads the code.
@@ -147,9 +161,16 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5   # 
   less than a cent left, neither hands out a step: the run closes, naming the files left ("the cap ran out"). A review made
   while the explanation is under way says "Not explained yet".
 
-`explain` holds `explained`, `cap`, `parts`, `changes`, `risks`, `dropped`, `notExplained`, `costUsd` and `why` (the line
-the review shows). Its own output contract, not a field on `skill-reviewer-output`, which the fix loop shares (D446, D20).
-`pr-review` stays v1 (additive). Runs in `.stangent/pr/explain-history.jsonl` (`pr-explain-run`: prepared, retry,
+- **Ranked (D563):** after the explanation is folded in, `pr review` marks each risk `onCriticalFlow` when one of its cites
+  is a changed line on a flow the PM ranked critical that the change touches itself (the hunks over that flow's changed
+  methods, both sides, and over its changed exit and condition lines; a shared flow takes the highest rank of the flows that
+  run it). A cite carries no side, so it is read as the change shows it: a line the change adds by its head-side number,
+  else a line it removes by its base-side number. The run's key holds the output contract, so a run made
+  to v1 is prepared again, never folded as v2.
+
+`explain` holds `explained`, `cap`, `parts`, `changes`, `risks` (each with `impact`, `who` and `onCriticalFlow`), `dropped`,
+`notExplained`, `costUsd` and `why` (a setup note). Its own output contract, not a field on `skill-reviewer-output`, which the
+fix loop shares (D446, D20). `pr-review` stays v1 (additive). Runs in `.stangent/pr/explain-history.jsonl` (`pr-explain-run`: prepared, retry,
 checked, failed). `.stangent/pr/` is among the folders `stangent init` git-ignores.
 
 ## Bar 1 (D544, D546)

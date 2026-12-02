@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Stangent.Graph;
+using Stangent.Spec.Pages;
 using Stangent.Tickets.Review;
 
 namespace Stangent.Core.Tests;
@@ -254,6 +255,18 @@ public class PrReviewTests : IDisposable
     }
 
     [Fact]
+    public void With_no_coverage_and_no_test_class_linked_what_to_run_is_not_known_not_zero()
+    {
+        // D563 (1): "0 test class(es)" read as untested; it only means nothing is known.
+        var pick = new JsonObject { ["level"] = 1, ["counts"] = new JsonObject { ["picked"] = 0, ["suite"] = 0 }, ["targeted"] = new JsonArray() };
+        var none = PrReview.TestsToRun(pick, []);
+        Assert.StartsWith("Tests to run: not known", none, StringComparison.Ordinal);
+        Assert.DoesNotContain("0 test class", none, StringComparison.Ordinal);
+        pick["targeted"] = new JsonArray("App.Tests.OrdersFixture");
+        Assert.StartsWith("Tests to run: 1 test class(es) the code map links to the change", PrReview.TestsToRun(pick, []), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_out_of_date_input_says_which_parts_of_the_review_it_may_throw_off()
     {
         var repo = Base();
@@ -388,5 +401,108 @@ public class PrReviewTests : IDisposable
         Assert.Equal("SONB-7", (string)run["key"]!);
         Assert.Equal("missing", (string)run["report"]!);
         Assert.Contains("fix agent's report not available here", PrReview.Markdown(r), StringComparison.Ordinal);
+    }
+    [Fact]
+    public void A_risk_citing_a_changed_line_of_a_critical_flow_is_marked_and_ranked_first()
+    {
+        // D563 (2): line 6 is the critical Check out flow's exit (and inside Total, on its main path); Other.cs is on no flow.
+        var repo = Base();
+        Git("checkout", "-q", "-b", "pr");
+        Write("src/App/Orders.cs", Orders.Replace("if (o == null) throw new ArgumentNullException();", "if (o is null) throw new ArgumentException(\"order\");", StringComparison.Ordinal));
+        Write("src/App/Other.cs", "namespace App;\npublic class Other { }\n");
+        var head = Commit("pr");
+        Git("checkout", "-q", baseSha);
+        var options = new PrReview.Options(MaxCost: "1");
+        PrReview.Run(repo, Graph(baseSha), baseSha, head, options);
+        JsonObject Risk(string text, string cite) => new() { ["text"] = text, ["impact"] = "broken", ["who"] = "Shoppers see an error.", ["cites"] = new JsonArray(cite) };
+        File.WriteAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "output.json"), new JsonObject
+        {
+            ["changes"] = new JsonArray(new JsonObject { ["before"] = "A missing order threw.", ["after"] = "It throws another error.", ["cites"] = new JsonArray("src/App/Orders.cs:6") }),
+            ["risks"] = new JsonArray(Risk("The new class may clash with another.", "src/App/Other.cs:2"), Risk("Callers catching the old error miss the new one.", "src/App/Orders.cs:6")),
+        }.ToJsonString());
+        Assert.Equal("checked", (string)PrExplain.Check(repo, new Usage("claude-sonnet-5-5", 1, 1000, 100, 0, 0, 0.02, 1000))["run"]!);
+
+        var r = PrReview.Run(repo, Graph(baseSha), baseSha, head, options);
+        var risks = r["explain"]!["risks"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.False((bool)risks.Single(k => ((string)k["text"]!).StartsWith("The new class", StringComparison.Ordinal))["onCriticalFlow"]!);
+        Assert.True((bool)risks.Single(k => ((string)k["text"]!).StartsWith("Callers catching", StringComparison.Ordinal))["onCriticalFlow"]!);
+        var md = PrReview.Markdown(r);
+        Assert.True(md.IndexOf("Callers catching", StringComparison.Ordinal) < md.IndexOf("The new class", StringComparison.Ordinal));
+        Assert.Contains("Callers catching the old error miss the new one. *(AI's reading; on a flow the PM ranked critical)*", md, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_test_files_the_change_adds_or_edits_are_listed_and_nothing_else()
+    {
+        // D563 (1): "Tests added" is a fact from the diff: code files that are tests, by the code map or by their path.
+        var repo = Base();
+        Git("checkout", "-q", "-b", "pr");
+        Write("tests/App.Tests/OrdersFixture.cs", Fixture.Replace("[TestCase(200, 220)]", "[TestCase(200, 240)]", StringComparison.Ordinal));
+        Write("tests/App.Tests/NewFixture.cs", "namespace App.Tests;\npublic class NewFixture { }\n");
+        Write("tests/App.Tests/cases.json", "{ \"rate\": 0.3 }\n");
+        Write("src/App/Orders.cs", Orders.Replace("1.1m", "1.2m", StringComparison.Ordinal));
+        var head = Commit("pr");
+        Git("checkout", "-q", baseSha);
+        Assert.Equal(["tests/App.Tests/NewFixture.cs", "tests/App.Tests/OrdersFixture.cs"], Review(repo, head)["tests"]!["testFiles"]!.AsArray().Select(f => (string)f!));
+
+        Write("src/App/Orders.cs", Orders.Replace("1.1m", "1.2m", StringComparison.Ordinal));
+        var none = Review(repo);
+        Assert.Empty(none["tests"]!["testFiles"]!.AsArray());
+        Assert.Contains("Tests added: none.", PrReview.Markdown(none), StringComparison.Ordinal);
+    }
+    // ---- which cites are on a critical flow's changed lines (D563 (2); the fresh check's findings) ----------------------
+
+    /// <summary>A critical flow whose step runs P (a.cs 10–20, base numbering) and whose one exit has a condition at a.cs:30.</summary>
+    static (List<PrReview.Touched> Flows, List<PrReview.Point> Points) CriticalFlow(params int[] changedExitLines)
+    {
+        var p = new PrReview.Point(new Node("P", NodeKind.Method, "A.P", "A", "a.cs", 10, 20), new HashSet<int>());
+        var exit = new PrReview.FlowIndex.Exit(1, "a.cs:31", ["a.cs:30"]);
+        var flow = new PrReview.FlowIndex.Flow("f", "F", "click", "s", null, "a.cs:12", [("a.cs:12", "P")], [exit], []);
+        return ([new PrReview.Touched(flow, true, changedExitLines.Length > 0 ? [exit] : [], null)], [p]);
+    }
+
+    static bool On(TestPick.Change change, string cite, bool exitChanged = false)
+    {
+        var (flows, points) = CriticalFlow(exitChanged ? [30] : []);
+        return PrReview.OnCritical(cite, change, PrReview.CriticalLines(flows, change, points));
+    }
+
+    [Fact]
+    public void A_cite_is_read_on_the_side_the_change_shows_it()
+    {
+        // Fourteen lines added after base line 5 (head 6–19), then base 18–19 inside P replaced by head 32–33.
+        var change = new TestPick.Change("b", "h", [
+            new TestPick.Hunk("a.cs", 5, 0, "a.cs", 6, 14, [.. Enumerable.Repeat("x", 14)], [.. Enumerable.Repeat('+', 14)]),
+            new TestPick.Hunk("a.cs", 18, 2, "a.cs", 32, 2, ["o1", "o2", "n1", "n2"], ['-', '-', '+', '+']),
+        ], ["a.cs"]);
+        Assert.True(On(change, "a.cs:32"));    // the head side of P's replaced lines
+        // An added line outside P whose number is also a replaced base line of P: read on the head side, as the change shows it.
+        Assert.False(On(change, "a.cs:18"));
+        Assert.False(On(change, "a.cs:12"));
+    }
+
+    [Fact]
+    public void A_deleted_line_of_a_critical_method_is_on_its_flow()
+    {
+        var change = new TestPick.Change("b", "h", [new TestPick.Hunk("a.cs", 14, 2, "a.cs", 13, 0, ["o1", "o2"], ['-', '-'])], ["a.cs"]);
+        Assert.True(On(change, "a.cs:14"));
+        Assert.True(On(change, "a.cs:15"));
+    }
+
+    [Fact]
+    public void Lines_added_after_a_critical_method_ends_are_not_on_its_flow_but_inside_it_they_are()
+    {
+        var after = new TestPick.Change("b", "h", [new TestPick.Hunk("a.cs", 20, 0, "a.cs", 21, 5, [.. Enumerable.Repeat("x", 5)], [.. Enumerable.Repeat('+', 5)])], ["a.cs"]);
+        Assert.False(On(after, "a.cs:22"));
+        var inside = new TestPick.Change("b", "h", [new TestPick.Hunk("a.cs", 15, 0, "a.cs", 16, 2, ["x", "y"], ['+', '+'])], ["a.cs"]);
+        Assert.True(On(inside, "a.cs:16"));
+    }
+
+    [Fact]
+    public void A_changed_exit_condition_of_a_critical_flow_is_on_it()
+    {
+        var change = new TestPick.Change("b", "h", [new TestPick.Hunk("a.cs", 30, 1, "a.cs", 30, 1, ["o", "n"], ['-', '+'])], ["a.cs"]);
+        Assert.True(On(change, "a.cs:30", exitChanged: true));
+        Assert.False(On(change, "a.cs:30"));   // the same line, the exit not among the flow's changed ones
     }
 }

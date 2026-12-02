@@ -24,7 +24,8 @@ namespace Stangent.Tickets.Review;
 public static partial class PrExplain
 {
     public const string Agent = "stangent-change-explainer";
-    public const string OutputSchema = "change-explainer-output.v1.json";
+    /// <summary>D563 (2): v2, each risk rated by <c>impact</c> and <c>who</c> notices; v1 is kept for runs made before.</summary>
+    public const string OutputSchema = "change-explainer-output.v2.json";
     /// <summary>The <c>stangent pr</c> command that checks this step's answers; the driver reads it from the step.</summary>
     public const string CheckCommand = "explain-check";
     /// <summary>Each part's call: at most this, never more than what's left of the cap. It reads a part of the change and a
@@ -141,7 +142,8 @@ public static partial class PrExplain
         AiPolicy.EnsureAllowed(repo.Config, "pr review --max-cost");
         var root = repo.Root;
         var diff = FixGit.Must(root, "diff", "--relative", "--no-color", "--no-ext-diff", from, head);
-        var key = CanonicalJson.Hash(string.Join('\0', [from, head, diff]));
+        // The contract is in the key (D563 (2)): a run made to another contract is prepared again, never folded as this one.
+        var key = CanonicalJson.Hash(string.Join('\0', [OutputSchema, from, head, diff]));
         var dir = RunDir(root);
         var state = PageRun.LoadJson(Path.Combine(dir, StateFile)) as JsonObject;
         if ((string?)state?["key"] != key)
@@ -413,7 +415,10 @@ public static partial class PrExplain
                         dropped.Add($"risk {i} (\"{Clip(Flat((string)r["text"]!))}\"): cites no line the change adds or removes");
                         continue;
                     }
-                    risks.Add(new JsonObject { ["text"] = Flat((string)r["text"]!), ["cites"] = cites });
+                    risks.Add(new JsonObject
+                    {
+                        ["text"] = Flat((string)r["text"]!), ["impact"] = (string)r["impact"]!, ["who"] = Flat((string)r["who"]!), ["cites"] = cites,
+                    });
                 }
             }
 

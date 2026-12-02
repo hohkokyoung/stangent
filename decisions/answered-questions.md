@@ -83,3 +83,15 @@
   `exits` to `handled`; the key calls 3 of them exits, so item 2 lost 8 items (95.3% → 92.4%). Recommended: count a key exit as
   found when the flow lists the same throw in `handled` at the same line. Simulated: with both, items 1–5 pass as at D247.
   After either: rescore Kavita and nopCommerce too.
+
+## The PR review's cleanup and a risk ranking (answered 2026-12-02 by D563: both, in one change)
+
+- **The PR review's cleanup and a risk ranking (D562, 2026-12-02):** bar 4 is met, but a senior's read calls about half of
+  each review noise, and the owner finds the risks hard to rank. Recommended, in one change: (1) free, code: cut the code
+  map's value chains and big counts, list only flows the change touches directly (the rest as a count), one ⚠ line near the
+  top saying what it undercuts, Rules only when something is found, one file and line range per item, no boilerplate,
+  "Tests added: none" when the diff adds no test (a fact code checks; never "no tests touch this" while the map is out of
+  date); (2) the AI rates each risk by who is hurt and how (data lost or wrong, a feature stops working, cosmetic) with a
+  one-line reason, tagged as its reading; code puts the worst first, lifts risks on flows the PM ranked critical, and folds
+  cosmetic ones and the map's lines into a short "also" list. **Cost:** (2) changes the explainer's output contract (a v2)
+  and needs a small paid rerun on #3–#5 (about $0.30); a rating is the AI's judgement, unchecked by code.

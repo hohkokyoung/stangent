@@ -15,7 +15,12 @@ Write two lists:
 2. `risks`: each one plain sentence on a way the change could break something a user or the business relies on,
    worth a senior's look: an edge it may not handle, a caller it may surprise, a value it may get wrong. Use the code
    map's callers to say why one matters. No style advice, no "add tests", nothing a compiler would catch. None is a
-   valid answer.
+   valid answer. Rate each one, so the review can put the worst first:
+   - `impact`: the harm if it happens. `data`: data is lost, saved wrong or shown to the wrong person. `broken`: a
+     feature stops working or fails with an error. `cosmetic`: something looks or reads wrong, nothing is lost and
+     nothing stops. When torn between two, pick the lesser unless the lines show the worse.
+   - `who`: one plain sentence on who would notice and how. Example: "Users with a large library see the queue
+     empty after each refresh."
 
 Every item has `cites`: the changed lines it rests on, as `path:line`. A `+` line is cited by its number as shown (the
 head side); a `-` line by its number as shown (the base side), with the base path when a file was renamed. Lines

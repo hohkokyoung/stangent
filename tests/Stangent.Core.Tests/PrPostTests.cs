@@ -131,6 +131,41 @@ public class PrPostTests
     }
 
     [Fact]
+    public void The_posted_summary_ends_in_one_footer_with_what_couldnt_go_on_a_line_above_it()
+    {
+        // D563 (1): the review's one "points at risk" line closes it; the posting adds its own words after, under one rule.
+        var gh = GitHub();
+        PrPost.Post(gh, Pull(gh), Review(RateAssert, OfAssert, OffDiff));
+        var summary = (string)Assert.Single(gh.Sends).Body["body"]!;
+        Assert.Single(summary.Split('\n'), l => l == "---");
+        var footer = summary.IndexOf(PrReview.Footer, StringComparison.Ordinal);
+        Assert.True(summary.IndexOf("### Not on a line of the diff", StringComparison.Ordinal) < footer);
+        Assert.True(footer < summary.IndexOf("Line comments from Stangent on this PR", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_posting_line_is_its_own_paragraph_under_the_footer()
+    {
+        var gh = GitHub();
+        PrPost.Post(gh, Pull(gh), Review(RateAssert));
+        Assert.Contains(PrReview.Footer + "\n\n_Stangent, for head", (string)Assert.Single(gh.Sends).Body["body"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_review_cut_at_githubs_limit_keeps_one_rule_and_the_footer()
+    {
+        var review = Review(RateAssert);
+        review["stale"] = new JsonArray([.. Enumerable.Range(0, 400).Select(i => (JsonNode)$"the code map was built at {i:D10}, not at this change's base: {new string('x', 200)}")]);
+        var gh = GitHub();
+        PrPost.Post(gh, Pull(gh), review);
+        var summary = (string)Assert.Single(gh.Sends).Body["body"]!;
+        Assert.True(summary.Length <= PrPost.BodyLimit);
+        Assert.Contains("cut at GitHub's length limit", summary, StringComparison.Ordinal);
+        Assert.Single(summary.Split('\n'), l => l == "---");
+        Assert.Contains(PrReview.Footer, summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_rerun_after_a_push_edits_the_summary_in_place_and_never_posts_a_finding_twice()
     {
         var gh = GitHub(comments: "comments-run1.json", reviews: "reviews-run1.json");
