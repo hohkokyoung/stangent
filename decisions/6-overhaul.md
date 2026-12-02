@@ -3321,3 +3321,35 @@ rank of the flows that run it (as the tests' ⚠ already did), so a risk on its 
 noted: `ChangedPoints` (layer 1) still reads a pure insertion just after a method's last line as a change to that method, so
 the flow it's on shows as touched; a cite carries no side, so a line number both added and removed in one file is read as
 the added one.
+
+## D568 · A flow that starts at an interface method starts in what implements it
+
+**Date:** 2026-12-02. **Who:** my call, stated to overrule (asked for by the session that found the gap in D567's Kavita test).
+**What:** in the flows layer (rebuild layer 3), a start with no code of its own, an interface or abstract member, is walked
+the way a call to it is (D172 step 7) and a shared flow's start already was (D189): one implementation is the first step
+"runs X", certain, walked into; several are one 🟡 branch each ("one of N: …; which one runs depends on the X the call is
+made on at run time"). A start with code of its own, a virtual method with a body included, still starts in it. Example:
+Kavita's `RecurringJob.AddOrUpdate<ICleanupService>(RemoveFromWantToReadTaskId, x => x.CleanupWantToRead(…))` gives the job
+`job-icleanupservice-cleanupwanttoread`, which started at `ICleanupService.CleanupWantToRead` and had no steps; now its step 1
+is "runs CleanupService.CleanupWantToRead" (`Kavita.Services/CleanupService.cs:332`), then 122 more.
+**Why:** D567's Kavita test: a change to `CleanupService.CleanupWantToRead` touched no flow, because the PR review finds a
+flow through its steps' points and the job flow had none, so the PM's rule on that job never reached the explainer. The cause
+was the walk, not the review: `Walker.Root` read only the start's own lines. The rule is the one calls already follow, so
+nothing new to choose: always cross, 🟡 when there are several.
+**Built (2026-12-02):** `Walker.Root` crosses when `FlowGraph.HasBody` says the start has no code and `Runs` names something
+else; `RunsAtRoot` is `RootShared`'s loop, now shared (the start's receiver is the implementation's own class). Tests first,
+`JobStartTests` (5): one implementation certain and walked into, two as 🟡 branches, an abstract method's override, a start
+with its own code unchanged, the written files passing `flows check`; the three new-behaviour tests fail with the fix off.
+58 flow tests pass (`FlowsTests`, `ReceiverTests`, `FlowFixesTests`, `FlowLinksTests`, `FlowLayoutTests`, `AreasTests`,
+`JobStartTests`). **No contract bump:** `flows` v7's shape is unchanged; job flows only gain steps.
+**Measured (copies of the benches, the benches themselves untouched):** Kavita, job flows with no steps 19 of 23 → 0 of 23;
+flows 475 → 503 (28 new shared flows the jobs now continue into; 6 shared flows moved to `shared/` as a job now reaches them
+too; no job changed folder); `flows check` ok. Sonarr: 1 of 38 → 1 of 38 (`UnknownCommandExecutor.Execute`, which has code
+of its own); a build with the fix off writes the same bytes as with it on; `flows check` ok.
+**Fresh check (D61, 2026-12-02):** a Sonnet agent, read-only (~88K tokens): no real problems; the receiver, loops, guesses,
+the PR review's match on `CleanupService.CleanupWantToRead` and the docs all right. Doubtful, left and said: `HasBody` doesn't
+count `navigate`, `send`, `creates-one-of` or `file-change` facts, and reads code only for C#, so a TypeScript method with an
+override whose own code is only such lines would start in the override (needs a TypeScript `dispatches-to` edge; none seen).
+Known gap, in `docs/flows.md`: "code of its own" is read from the declaration's lines, so an interface written on one line
+(`interface I { void M(); }`) reads as code and isn't crossed.
+**Cost:** a job registered on an interface with several implementations shows every one as 🟡; more shared flows to read.

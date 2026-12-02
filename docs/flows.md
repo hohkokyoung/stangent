@@ -103,6 +103,11 @@ mutation it sets up") has step kind `waits`, not `call`: nothing on its line run
 | `handler` | each event handler (`handle` facts) that isn't a job: the flows a sent message links to (D173) | `Handler on Event` |
 | `shared` | each hub and depth stop a flow continues into (D189): the point a `continues` link names, walked once; a call written to an interface walks its implementations at the root, one branch each (🟡 when several); built transitively, so a shared flow's own stops get theirs; one per receiving class when its code makes a virtual call on `this` (D310) | the point; `<point> on <class>` |
 
+A start with no code of its own, an interface or abstract member (Kavita's `RecurringJob.AddOrUpdate<ICleanupService>(…, x =>
+x.CleanupWantToRead(…))` registers `ICleanupService.CleanupWantToRead`), starts in what implements it, as a call to it would
+(D568): one implementation is the first step "runs CleanupService.CleanupWantToRead", certain, walked into; several are one 🟡
+branch each ("one of N: …"). A start that has code of its own, a virtual method with a body included, still starts in it.
+
 Not a flow, and said so in `index.json`'s `skipped`: a button with no handler, an inline or prop handler, a handler not on the
 map, a click that reaches no server call, save, message or queued work ("screen behaviour only", D171), a screen whose opening
 reaches none ("display only", D176 item 5), and on-load code no route's screen reaches.
@@ -309,3 +314,5 @@ type is one of its implementations; a stream condition names the gating operator
 - Removing `areas.yaml` moves flows back to `specs/flows/`; the area pages stay until removed by hand.
 - Flow files are large on big repos (Sonarr ~160 MB, nopCommerce ~196 MB with the Markdown), shared flows about a third of Sonarr's.
 - Angular templates' child components have no call-site lines, so a screen's children are reached only through code.
+- "Code of its own" (`FlowGraph.WrittenBody`) is read from the member's declaration lines, not its column: an interface written on
+  one line (`interface I { void M(); }`) reads as code, so a start there isn't crossed to its implementation (D568).
