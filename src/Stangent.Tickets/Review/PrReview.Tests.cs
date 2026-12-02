@@ -45,7 +45,7 @@ public static partial class PrReview
                         tested++;
                         break;
                     case TestPages.Critical:
-                        item["why"] = p.Mark == "read" ? "🟡 read, not proven: a test was read as checking it, never seen failing (D534)" : $"not measured: {p.Why ?? "no coverage"}";
+                        item["why"] = p.Mark == "read" ? "🟡 read, not proven: a test was read as checking it, never seen failing" : $"not measured: {p.Why ?? "no coverage"}";
                         notes.Add(item);
                         break;
                     case TestPages.Important when p.Mark != "checks":

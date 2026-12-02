@@ -1,0 +1,380 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json.Nodes;
+using Stangent.Graph;
+using Stangent.Spec.Pages;
+using Stangent.Tickets.Review;
+
+namespace Stangent.Core.Tests;
+
+/// <summary>D561 (1)–(3): the PR review's "what changed, before → after", written by an AI and checked by code. No cap, no call
+/// (D126); the change read from both sides, numbered; every item cites a line the change adds or removes, else it is dropped
+/// and said, with one retry; the explainer runs before the rules check, under the same cap. No AI: the explainer's answers
+/// are written by the test.</summary>
+public sealed class PrExplainTests : IDisposable
+{
+    readonly string root = Directory.CreateTempSubdirectory("stangent-prexplain-").FullName;
+    const string Skill = "---\nname: api\ndescription: \"Use when changing src/Api/\"\n---\n\n# Api\n\n1. Controllers never touch the database directly; they go through a service.\n";
+    const string Controller = "namespace Api;\npublic class SeriesController\n{\n    public Series Get(int id) => _service.Get(id);\n    public int Count() => 0;\n}\n";
+    string baseSha = "";
+
+    public void Dispose()
+    {
+        try { Directory.Delete(root, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+
+    void Git(params string[] args)
+    {
+        var psi = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = Process.Start(psi)!;
+        p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        Assert.True(p.ExitCode == 0, $"git {string.Join(' ', args)}: {p.StandardError.ReadToEnd()}");
+    }
+
+    void Write(string rel, string text)
+    {
+        var path = Path.Combine(root, rel);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+    }
+
+    string Commit(string message)
+    {
+        Git("add", "-A");
+        Git("-c", "user.name=Dev", "-c", "user.email=dev@example.com", "commit", "-q", "-m", message);
+        return Stangent.Graph.Git.Head(root);
+    }
+
+    StangentRepo Base(bool rules = false)
+    {
+        Git("init", "-q");
+        Write("stangent.yaml", "version: 1\n");
+        Write(".gitignore", ".stangent/\n");
+        Write("src/Api/SeriesController.cs", Controller);
+        if (rules) Write(".claude/skills/api/SKILL.md", Skill);
+        baseSha = Commit("base");
+        return StangentRepo.Discover(root);
+    }
+
+    /// <summary>The PR: base line 5 (<c>Count() => 0</c>) replaced by new line 5 (a database count), committed on a branch;
+    /// the checkout goes back to the base, as a CI checkout of the target would be.</summary>
+    string Head(Action? more = null)
+    {
+        Git("checkout", "-q", "-b", "pr");
+        Write("src/Api/SeriesController.cs", Controller.Replace("public int Count() => 0;", "public int Count() => _db.Series.Count();", StringComparison.Ordinal));
+        more?.Invoke();
+        var head = Commit("pr");
+        Git("checkout", "-q", baseSha);
+        return head;
+    }
+
+    JsonObject Review(StangentRepo repo, string? head, string? maxCost = null) =>
+        PrReview.Run(repo, new CodeGraph { Commit = baseSha }, baseSha, head, new PrReview.Options(MaxCost: maxCost));
+
+    static JsonObject Change(string before, string after, params string[] cites) =>
+        new() { ["before"] = before, ["after"] = after, ["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]) };
+
+    static JsonObject Risk(string text, params string[] cites) =>
+        new() { ["text"] = text, ["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]) };
+
+    void Answer(int part, JsonObject[] changes, params JsonObject[] risks) =>
+        File.WriteAllText(Path.Combine(PrExplain.RunDir(root), $"part-{part}", "output.json"),
+            new JsonObject
+            {
+                ["changes"] = new JsonArray([.. changes.Select(c => c.DeepClone())]),
+                ["risks"] = new JsonArray([.. risks.Select(r => r.DeepClone())]),
+            }.ToJsonString());
+
+    static Usage Cost(double usd) => new("claude-sonnet-5-5", 1, 1000, 100, 0, 0, usd, 1000);
+
+    static string Big(string ns)
+    {
+        var sb = new StringBuilder($"namespace {ns};\npublic class Big\n{{\n");
+        for (var i = 0; i < 700; i++) sb.Append($"    public int Value{i:D4}() => {i} + 1000000 * {i} - 2;\n");
+        return sb.Append("}\n").ToString();
+    }
+
+    [Fact]
+    public void No_cost_limit_set_says_not_explained_and_prepares_nothing()
+    {
+        var repo = Base();
+        var head = Head();
+        var r = Review(repo, head);
+        Assert.False((bool)r["explain"]!["explained"]!);
+        Assert.Equal("not explained: no cost limit set (--max-cost, or review.maxCost in stangent.yaml)", (string)r["explain"]!["why"]!);
+        Assert.Null(r["next"]);
+        Assert.False(Directory.Exists(PrExplain.RunDir(root)));
+        var md = PrReview.Markdown(r);
+        Assert.Contains("### What changed\n\nNot explained: no cost limit set", md, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_working_tree_is_not_explained_the_explainer_reads_a_commit()
+    {
+        var repo = Base();
+        Write("src/Api/SeriesController.cs", Controller.Replace("=> 0;", "=> 1;", StringComparison.Ordinal));
+        var r = Review(repo, null, "1");
+        Assert.StartsWith("not explained: the explainer reads a commit", (string)r["explain"]!["why"]!, StringComparison.Ordinal);
+        Assert.Null(r["next"]);
+    }
+
+    [Fact]
+    public void With_a_cap_the_explainer_comes_before_the_rules_check_and_reads_both_sides_numbered()
+    {
+        var repo = Base(rules: true);
+        var head = Head();
+        var r = Review(repo, head, "1");
+        var next = r["next"]!.AsObject();
+        Assert.Equal("review", (string)next["action"]!);
+        Assert.Equal(PrExplain.Agent, (string)next["agent"]!);
+        Assert.Equal("explain-check", (string)next["check"]!);
+        Assert.Equal(head, (string)next["commit"]!);
+        Assert.Equal(PrExplain.PartUsd, (double)next["limits"]!["maxBudgetUsd"]!, 4);
+        Assert.Contains("Input: .stangent/pr/explain/part-1/input.md", (string)next["prompt"]!, StringComparison.Ordinal);
+        Assert.False((bool)r["explain"]!["explained"]!);
+        Assert.StartsWith("being explained by AI (part 1 of 1)", (string)r["explain"]!["why"]!, StringComparison.Ordinal);
+        // The rules check is prepared too, and waits for the explanation.
+        Assert.StartsWith("rules being checked by AI", (string)r["standards"]!["why"]!, StringComparison.Ordinal);
+
+        var input = File.ReadAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "input.md"));
+        Assert.Contains("# Instructions", input, StringComparison.Ordinal);
+        Assert.Contains("-     5      public int Count() => 0;", input, StringComparison.Ordinal);   // removed: the base's number
+        Assert.Contains("+     5      public int Count() => _db.Series.Count();", input, StringComparison.Ordinal);   // added: the head's
+        Assert.Contains("change-explainer-output", input, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_item_citing_no_changed_line_is_dropped_and_said_after_one_retry()
+    {
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        var good = Change("Asking for the series count always answered zero.", "It answers the number of series stored.", "src/Api/SeriesController.cs:5");
+        var bad = Change("Getting a series by id read it from the service.", "It still does.", "src/Api/SeriesController.cs:4");
+        Answer(1, [good, bad], Risk("A large library makes each count read the whole table.", "src/Api/SeriesController.cs:5"));
+        var retry = PrExplain.Check(repo, Cost(0.03));
+        Assert.Equal("retry", (string)retry["run"]!);
+        Assert.Contains(retry["problems"]!.AsArray(), p => ((string)p!).Contains("change 2 cites no line the change adds or removes", StringComparison.Ordinal));
+        Assert.Contains("Your previous attempt:", (string)retry["next"]!["prompt"]!, StringComparison.Ordinal);
+        Assert.Equal("explain-check", (string)retry["next"]!["check"]!);
+
+        Answer(1, [good, bad], Risk("A large library makes each count read the whole table.", "src/Api/SeriesController.cs:5"));
+        var done = PrExplain.Check(repo, Cost(0.02));
+        Assert.Equal("checked", (string)done["run"]!);
+        Assert.Equal("none", (string)done["next"]!["action"]!);
+
+        var final = Review(repo, head, "1");
+        var ex = final["explain"]!.AsObject();
+        Assert.True((bool)ex["explained"]!);
+        var kept = Assert.Single(ex["changes"]!.AsArray());
+        Assert.Equal("It answers the number of series stored.", (string)kept!["after"]!);
+        Assert.Single(ex["risks"]!.AsArray());
+        Assert.Contains("cites no line the change adds or removes", (string)Assert.Single(ex["dropped"]!.AsArray())!, StringComparison.Ordinal);
+        Assert.Equal(0.05, (double)ex["costUsd"]!, 3);
+        Assert.Null(final["next"]);
+
+        var md = PrReview.Markdown(final);
+        Assert.Contains("**Before:** Asking for the series count always answered zero.", md, StringComparison.Ordinal);
+        Assert.Contains("**After:** It answers the number of series stored.", md, StringComparison.Ordinal);
+        Assert.Contains("`src/Api/SeriesController.cs:5`", md, StringComparison.Ordinal);
+        Assert.Contains("every sentence tied to a changed line", md, StringComparison.Ordinal);
+        Assert.Contains("1 dropped", md, StringComparison.Ordinal);
+        Assert.Contains("A large library makes each count read the whole table. *(AI's reading)*", md, StringComparison.Ordinal);
+        Assert.True(md.IndexOf("### What changed", StringComparison.Ordinal) < md.IndexOf("### What could break", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_cite_not_on_a_changed_line_is_trimmed_from_an_item_that_has_one()
+    {
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5", "src/Api/SeriesController.cs:2")]);
+        Assert.Equal("checked", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        var kept = Assert.Single(Review(repo, head, "1")["explain"]!["changes"]!.AsArray());
+        Assert.Equal(["src/Api/SeriesController.cs:5"], kept!["cites"]!.AsArray().Select(c => (string)c!));
+    }
+
+    [Fact]
+    public void A_removed_line_is_cited_by_its_base_side_number()
+    {
+        var repo = Base();
+        // The base's lines 4 and 5 go; nothing is added in their place, so line 4 exists only on the base side.
+        var head = Head(() => Write("src/Api/SeriesController.cs", "namespace Api;\npublic class SeriesController\n{\n}\n"));
+        Review(repo, head, "1");
+        Answer(1, [Change("You could get a series by id here.", "That way is gone.", "src/Api/SeriesController.cs:4")]);
+        Assert.Equal("checked", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        Assert.Single(Review(repo, head, "1")["explain"]!["changes"]!.AsArray());
+    }
+
+    [Fact]
+    public void A_deleted_file_is_explained_too()
+    {
+        var repo = Base();
+        Write("src/Api/Old.cs", "namespace Api;\npublic class Old { }\n");
+        baseSha = Commit("old");
+        var head = Head(() => File.Delete(Path.Combine(root, "src/Api/Old.cs")));
+        Review(repo, head, "1");
+        var input = File.ReadAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "input.md"));
+        Assert.Contains("`src/Api/Old.cs` (deleted)", input, StringComparison.Ordinal);
+        Answer(1, [Change("Old existed.", "It's removed.", "src/Api/Old.cs:2")]);
+        Assert.Equal("checked", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        Assert.Single(Review(repo, head, "1")["explain"]!["changes"]!.AsArray());
+    }
+
+    [Fact]
+    public void An_answer_that_never_parses_fails_its_part_and_the_review_says_so()
+    {
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        File.WriteAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "output.json"), "{\"changes\": [{\"before\": \"x\"}]}");
+        Assert.Equal("retry", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        File.WriteAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "output.json"), "not json");
+        Assert.Equal("failed", (string)PrExplain.Check(repo, Cost(0.01))["run"]!);
+        var ex = Review(repo, head, "1")["explain"]!.AsObject();
+        Assert.False((bool)ex["explained"]!);
+        Assert.StartsWith("not explained: the explainer gave no usable answer", (string)ex["why"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_explanation_and_the_rules_check_share_one_cap()
+    {
+        var repo = Base(rules: true);
+        var head = Head();
+        Review(repo, head, "0.5");
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")]);
+        PrExplain.Check(repo, Cost(0.3));
+        // The next review hands the rules reviewer what's left of the one cap.
+        var r = Review(repo, head, "0.5");
+        var next = r["next"]!.AsObject();
+        Assert.Equal("stangent-skill-reviewer", (string)next["agent"]!);
+        Assert.Equal(0.2, (double)next["limits"]!["maxBudgetUsd"]!, 4);
+        Assert.Null(next["check"]);   // the rules reviewer's check is the default, `pr review-check`
+    }
+
+    [Fact]
+    public void When_the_cap_runs_out_the_files_left_are_named()
+    {
+        var repo = Base();
+        var head = Head(() => { Write("src/One/Big.cs", Big("One")); Write("src/Two/Big.cs", Big("Two")); });
+        var r = Review(repo, head, "0.1");
+        Assert.True((int)r["explain"]!["parts"]! >= 2);
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")]);
+        var after = PrExplain.Check(repo, Cost(0.12));
+        Assert.Equal("checked", (string)after["run"]!);
+        var ex = Review(repo, head, "0.1")["explain"]!.AsObject();
+        Assert.True((bool)ex["explained"]!);
+        var left = ex["notExplained"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.NotEmpty(left);
+        Assert.All(left, n => Assert.Contains("ran out before its part", (string)n["why"]!, StringComparison.Ordinal));
+        Assert.Contains("not explained", PrReview.Markdown(Review(repo, head, "0.1")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_stopped_calls_cost_is_recorded_so_a_rerun_has_less_left()
+    {
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "0.5");
+        PrExplain.Record(repo, Cost(0.25));
+        Assert.Equal(0.05, (double)Review(repo, head, "0.5")["next"]!["limits"]!["maxBudgetUsd"]!, 4);
+    }
+
+    [Fact]
+    public void Under_way_the_review_says_so_in_plain_words()
+    {
+        var repo = Base();
+        var head = Head();
+        var md = PrReview.Markdown(Review(repo, head, "1"));
+        Assert.Contains("### What changed\n\nNot explained yet: the AI's explanation was still under way (part 1 of 1)", md, StringComparison.Ordinal);
+        Assert.DoesNotContain("plugin/scripts", md[..md.IndexOf("### Setup notes", StringComparison.Ordinal)], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Less_than_a_cent_left_hands_out_no_step_and_says_the_cap_ran_out()
+    {
+        // Fresh check (D561): a call's cost floors at a cent, so a step handed out with less left would overshoot the cap.
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "0.3");
+        PrExplain.Record(repo, Cost(0.295));
+        var r = Review(repo, head, "0.3");
+        Assert.Null(r["next"]);
+        var ex = r["explain"]!.AsObject();
+        Assert.Contains("ran out", (string)ex["notExplained"]![0]!["why"]!, StringComparison.Ordinal);
+        Assert.Contains("the cap ($0.3) ran out", (string)ex["why"]!, StringComparison.Ordinal);
+        Assert.DoesNotContain("no usable answer", (string)ex["why"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_rules_check_hands_out_no_step_when_the_explanation_left_less_than_a_cent()
+    {
+        var repo = Base(rules: true);
+        var head = Head();
+        Review(repo, head, "0.5");
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")]);
+        PrExplain.Check(repo, Cost(0.495));
+        var r = Review(repo, head, "0.5");
+        Assert.Null(r["next"]);
+        var std = r["standards"]!.AsObject();
+        Assert.Contains("ran out", (string)std["notChecked"]![0]!["why"]!, StringComparison.Ordinal);
+        Assert.Contains("the cap ($0.5) ran out", (string)std["why"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_second_check_after_a_crash_still_counts_the_calls_cost()
+    {
+        // Fresh check (D561): the part saved as checked, the run's own save lost; the driver runs the part again and pays.
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")]);
+        PrExplain.Check(repo, Cost(0.02));
+        var path = Path.Combine(PrExplain.RunDir(root), "state.json");
+        var state = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        state["done"] = false;
+        state["step"] = "prepared";
+        state["parts"]![0]!["result"] = "prepared";
+        File.WriteAllText(path, state.ToJsonString());
+        PrExplain.Check(repo, Cost(0.05));
+        var ex = Review(repo, head, "1")["explain"]!.AsObject();
+        Assert.True((bool)ex["explained"]!);
+        Assert.Equal(0.07, (double)ex["costUsd"]!, 3);
+    }
+
+    [Fact]
+    public void The_change_is_read_from_both_sides()
+    {
+        const string diff = """
+            diff --git a/x.cs b/y.cs
+            similarity index 80%
+            rename from x.cs
+            rename to y.cs
+            --- a/x.cs
+            +++ b/y.cs
+            @@ -3,3 +3,4 @@ class X
+             keep
+            -gone
+            +came
+            +also
+             tail
+            diff --git a/z.cs b/z.cs
+            deleted file mode 100644
+            --- a/z.cs
+            +++ /dev/null
+            @@ -1,2 +0,0 @@
+            -one
+            -two
+            """;
+        var files = PrExplain.Parse(diff);
+        Assert.Equal(["y.cs", "z.cs"], files.Select(f => f.Path));
+        Assert.Equal("x.cs", files[0].OldPath);
+        Assert.Equal(new Dictionary<int, string> { [4] = "came", [5] = "also" }, files[0].Added);
+        Assert.Equal(new Dictionary<int, string> { [4] = "gone" }, files[0].Removed);
+        Assert.True(files[1].Deleted);
+        Assert.Equal(new Dictionary<int, string> { [1] = "one", [2] = "two" }, files[1].Removed);
+    }
+}

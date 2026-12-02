@@ -1,7 +1,8 @@
 # The PR review (Phase 6)
 
-`phases/6-pr.md` holds the plan; D539–D546, D554–D555 and D557 the decisions. Layers 1–3 are built: the review by code,
-posting it to the GitHub PR, and the AI standards check under a cost cap.
+`phases/6-pr.md` holds the plan; D539–D546, D554–D555, D557 and D561 the decisions. Layers 1–3 are built: the review by
+code, posting it to the GitHub PR, and the AI standards check under a cost cap. Layer 4's fix (D561) adds what the change
+does, before → after, explained by AI under the same cap, and writes the whole review in plain words.
 
 ```bash
 stangent pr review --base main                    # the working tree against main (untracked files included)
@@ -15,6 +16,16 @@ should describe the base (with no merge base, as in a shallow clone, the review 
 under `stale`); the review says which doesn't
 (`stale`), and marks its ⚠ list unsure. Free, no AI, nothing posted, never blocks. It points at risk; it never says whether
 the code is right.
+
+**How it reads (D561 (4)):** a reader who doesn't know Stangent's words can follow it. The Markdown (and the posted summary)
+goes: **What changed** (the explanation, or why there's none: "not explained: no cost limit set"); **Where it runs** (each
+flow by name in words: "the click **Check out**", "the background job **Refresh monitored downloads**", a job's or event's
+code name split into words); **What could break** (the AI's risks and the code map's links as sentences, each tagged
+*(AI's reading)*, *(code map, proven link)* or *(code map, guessed link)*, D561 (6); the spec's rulings it touches); **Tests**
+("Tests to run: 9 of 6,258, the ones that run the changed code", no level numbers; the ⚠ lines; changed expectations);
+**Rules** only when a linter or the AI found something; and **Setup notes** at the bottom: ⚠ Unsure (inputs built at
+another commit), linters not run, rules not checked, not ranked, no truth map. No decision numbers, "points in areas",
+"level 2" or "blind spot" in anything posted, line comments included.
 
 ## What it holds (contract `pr-review` v1)
 
@@ -38,6 +49,8 @@ the code is right.
   flagged.
 - **`linters` (D542 (1)):** the fix loop's style check (D431, D429) on the changed files, only reading, only when the files
   on disk are the head's.
+- **`explain` (D561):** what the change does, before → after, and what's worth checking, by AI under a cap, below; without
+  one, "not explained: no cost limit set".
 - **`standards` (layer 3, D542 (2), D557):** the repo's committed rules checked by AI under a cap, below; without one,
   "rules not checked by AI: no cost limit set".
 - **`fixRuns` (D543):** for each `Stangent-Fix: <KEY>` trailer in the range, the fix agent's checks and the second look's
@@ -104,6 +117,37 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5 --pr
 
 `standards` holds `checked`, `ruleFiles`, `rulesFrom`, `rulesChanged`, `cap`, `parts`, `findings`, `dropped` (what the code
 check dropped, and why), `notChecked`, `costUsd` and `why` (the line the summary shows).
+
+## What changed, before → after (D561)
+
+```bash
+plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5   # explained, then the rules checked, one cap
+```
+
+- **Why:** code knows which lines changed, not what that means for a user or the business (D560), so an AI says it and code
+  checks it (D18). Under the same cap as the rules check (`--max-cost`, else `review.maxCost`), and run first, so a cap that
+  runs out has explained the change. Not explained, and said: no cap; no `--head` (the explainer reads a commit); no changed
+  line; every changed file over 60,000 characters.
+- **D60's three parts:** `stangent pr review --max-cost` prepares (`.stangent/pr/explain/`) the change from the merge base,
+  both sides numbered (`+` lines by their head-side number, `-` lines by their base-side number, deleted and renamed files
+  included), split by folder as the rules check is, with the code map's flows and callers in plain lines; `next` is the
+  explainer's step (`check: explain-check`) while it's under way, then the rules reviewer's. The driver runs
+  `stangent-change-explainer` (Read, Grep, Glob, 20 turns, at most $0.30 a part, never more than what's left) in a throwaway
+  worktree of the head; `stangent pr explain-check --usage <result>` checks it. One retry per part while money is left; then
+  the next part, or the files left are named (`notExplained`).
+- **The code check:** the answer matches `change-explainer-output.v1.json` (`changes: [{before, after, cites}]`, `risks:
+  [{text, cites}]`, before and after both present); every item cites at least one `path:line` the change adds or removes
+  (a removed line under the file's base path when it was renamed). A cite that isn't one is trimmed from its item; an item
+  left with none is dropped and said (`dropped`). Nothing checks that the words are true: the section says it's the AI's
+  reading, every sentence tied to a changed line, and never whether the code is right (D438). A senior still reads the code.
+- **One cap:** the explanation and the rules check of the same change (base and head) count each other's spending. With
+  less than a cent left, neither hands out a step: the run closes, naming the files left ("the cap ran out"). A review made
+  while the explanation is under way says "Not explained yet".
+
+`explain` holds `explained`, `cap`, `parts`, `changes`, `risks`, `dropped`, `notExplained`, `costUsd` and `why` (the line
+the review shows). Its own output contract, not a field on `skill-reviewer-output`, which the fix loop shares (D446, D20).
+`pr-review` stays v1 (additive). Runs in `.stangent/pr/explain-history.jsonl` (`pr-explain-run`: prepared, retry,
+checked, failed). `.stangent/pr/` is among the folders `stangent init` git-ignores.
 
 ## Bar 1 (D544, D546)
 

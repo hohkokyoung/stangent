@@ -33,7 +33,7 @@ public static class StateKinds
     public const string TraceDecision = "trace-decision", FindingSeverity = "finding-severity",
         Proof = "proof", ProofConfirmation = "proof-confirmation", DraftPosted = "draft-posted",
         PageRun = "page-run", PageCorrection = "page-correction", TicketStep = "ticket-step",
-        FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", TestsWordsRun = "tests-words-run", TestsReadRun = "tests-read-run", TestsFillRun = "tests-fill-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run",
+        FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", TestsWordsRun = "tests-words-run", TestsReadRun = "tests-read-run", TestsFillRun = "tests-fill-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run", PrExplainRun = "pr-explain-run",
         FixRun = "fix-run", AcceptanceTests = "acceptance-tests", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
 
     // Committed state gets committed history; run state in .stangent/ gets history beside it, ignored the same way.
@@ -151,6 +151,10 @@ public static class StateKinds
         // D442, D443: one `skills review` AI run checking a change against the repo's rule files; one retry at most; a new
         // `skills review` prepares it again from nothing.
         new(SkillReviewRun, ".stangent/skills/review-history.jsonl", ["prepared"],
+            [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
+        // D561: one part of a PR's change explained by AI (`pr review --max-cost`); one retry at most; a new change prepares
+        // it again from nothing.
+        new(PrExplainRun, ".stangent/pr/explain-history.jsonl", ["prepared"],
             [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
 
         // D343, D350: one ticket's fix loop. Code ends it; `fix start --replace` (a person's command) starts it again from any end.

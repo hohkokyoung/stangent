@@ -265,7 +265,12 @@ public static partial class SkillReview
         var state = PageRun.LoadJson(Path.Combine(dir, "state.json")) as JsonObject
             ?? throw new StangentException("not_prepared", "No review run: run `stangent skills review --diff <file> --max-cost <usd>` first.", ExitCodes.Usage);
         var stage = (string?)state["stage"];
-        if (stage is "checked" or "failed") return (new JsonObject { ["run"] = stage }, new RunStep("current", "none"));
+        if (stage is "checked" or "failed")
+        {
+            // A second call for a review already checked (a crash before its caller saved) still cost money (fresh check, D561).
+            if (usage is not null) { state["usage"] = Usage.FromJson(state["usage"]).Add(usage).ToJson(); Save(dir, state); }
+            return (new JsonObject { ["run"] = stage }, new RunStep("current", "none"));
+        }
         var outPath = Path.Combine(dir, OutputFile);
         if (stage == "retry" && usage is null && !File.Exists(outPath))
             throw new StangentException("no_output", $"The retry has no answer yet ({Rel(root, outPath)}). Run the reviewer with the retry's prompt, or pass --usage for a call that returned nothing.", ExitCodes.Usage);

@@ -83,6 +83,19 @@ public sealed class PrStandardsTests : IDisposable
 
     static Usage Cost(double usd) => new("claude-sonnet-5-5", 1, 1000, 100, 0, 0, usd, 1000);
 
+    /// <summary>D561 (3): with a cap, the change is explained before the rules are checked, under the same cap. These tests are
+    /// about the rules check, so the explainer answers "nothing to explain" at no cost, and the rules reviewer's step is next.</summary>
+    void NothingToExplain(StangentRepo repo)
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            var state = JsonNode.Parse(File.ReadAllText(Path.Combine(PrExplain.RunDir(root), "state.json")))!;
+            if ((bool)state["done"]!) return;
+            File.WriteAllText(Path.Combine(PrExplain.RunDir(root), $"part-{state["current"]}", "output.json"), "{\"changes\":[],\"risks\":[]}");
+            PrExplain.Check(repo, null);
+        }
+    }
+
     [Fact]
     public void No_cost_limit_set_says_so_and_prepares_nothing()
     {
@@ -104,7 +117,8 @@ public sealed class PrStandardsTests : IDisposable
         var head = Head();
         var r = Review(repo, head, "1");
         Assert.StartsWith("rules not checked by AI: no committed rule files at the base", (string)r["standards"]!["why"]!, StringComparison.Ordinal);
-        Assert.Null(r["next"]);
+        // D561 (3): the cap still explains the change; no rules reviewer's step.
+        Assert.NotEqual("stangent-skill-reviewer", (string?)r["next"]?["agent"]);
     }
 
     [Fact]
@@ -132,7 +146,9 @@ public sealed class PrStandardsTests : IDisposable
         var repo = Base("version: 1\nreview:\n  maxCost: 0.5\n");
         var head = Head();
 
-        // Prepared: the reviewer's step, for a worktree of the head, under the part's cap.
+        // Prepared: the reviewer's step, for a worktree of the head, under the part's cap, once the change is explained (D561 (3)).
+        Review(repo, head);
+        NothingToExplain(repo);
         var r = Review(repo, head);
         Assert.False((bool)r["standards"]!["checked"]!);
         Assert.StartsWith("rules being checked by AI (part 1 of 1)", (string)r["standards"]!["why"]!, StringComparison.Ordinal);
@@ -316,6 +332,7 @@ public sealed class PrStandardsTests : IDisposable
         var repo = Base();
         var head = Head();
         Review(repo, head, "0.5");
+        NothingToExplain(repo);
         PrStandards.Record(repo, Cost(0.3));
         var again = Review(repo, head, "0.5");
         Assert.Equal(0.2, (double)again["next"]!["limits"]!["maxBudgetUsd"]!, 3);
@@ -342,6 +359,25 @@ public sealed class PrStandardsTests : IDisposable
     }
 
     [Fact]
+    public void A_second_check_after_a_crash_still_counts_the_calls_cost()
+    {
+        // Fresh check (D561): a second call for a part already checked cost money; its usage was dropped.
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        NothingToExplain(repo);
+        Answer(1, Finding("src/Api/SeriesController.cs:5", "_db.Series.Count()"));
+        PrStandards.Check(repo, Cost(0.02));
+        var path = Path.Combine(PrStandards.RunDir(root), "state.json");
+        var state = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        state["done"] = false;
+        state["parts"]![0]!["result"] = "prepared";
+        File.WriteAllText(path, state.ToJsonString());
+        PrStandards.Check(repo, Cost(0.05));
+        Assert.Equal(0.07, (double)Review(repo, head, "1")["standards"]!["costUsd"]!, 3);
+    }
+
+    [Fact]
     public void A_raised_cap_takes_up_the_parts_the_old_one_left()
     {
         var repo = Base();
@@ -353,6 +389,7 @@ public sealed class PrStandardsTests : IDisposable
         }
         var head = Head(() => { Write("src/One/Big.cs", Big("One")); Write("src/Two/Big.cs", Big("Two")); });
         Review(repo, head, "0.1");
+        NothingToExplain(repo);
         Answer(1);
         PrStandards.Check(repo, Cost(0.12));
         Assert.NotEmpty(Review(repo, head, "0.1")["standards"]!["notChecked"]!.AsArray());

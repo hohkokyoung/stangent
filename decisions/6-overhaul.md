@@ -3156,3 +3156,79 @@ acceptance tests), and the fix loop's `Left` rounded before it; `TestFill.Left` 
 `The_next_parts_budget_is_never_more_than_what_is_left` (P10's numbers) failed before, passes after. **Cost of the fix:** a
 call may get up to $0.0001 less than is left. **Doubt kept:** both rates sit one plant or one finding from the line (9 of 12
 would fail, 2 of 11 false would fail); ten small PRs; the plants are a model's idea of a slip.
+
+## D560 · Bar 4 not met on the first read: the review says where a change lands, never what it does
+
+**Date:** 2026-11-30. **Who:** the owner's read (bar 4, D544 (4)). **Setup:** three real Sonarr commits not in bar 3 replayed
+as PRs #2–#4 on the private `stangent-pr-scratch` (branches `read/N-base|head`), neutral titles, reviewed free from
+`~/stangent-bench/sonarr` (flows, coverage, truth map built at the tip, ~100 commits later, said as ⚠ Unsure) with
+`GITHUB_REPOSITORY` set (that clone's `origin` is the real Sonarr). **Result:** on #2 (`adf53108f0`, downloads the client no
+longer has stop being tracked) the owner, in his words: "i know the method it touched, but … it feels very unreadable … idk
+what the code does, what does the change do, like a before and after in terms of business logic, the what else depends on it
+also hard to read … idk what these all means". #3 and #4 not read: same shape. **Why it fails:** (1) "What it touches" names
+code (`CheckForFinishedDownloadCommand: a step changed`), not behaviour before and after; (2) impact is a call line in code
+words; (3) internal words a reader can't use: points, areas, level 2, blind spot, D-numbers, Phase 7, and housekeeping
+(linters not run, rules not checked, ⚠ Unsure) above the content. **Next:** D138's one fix attempt at the root cause; its
+shape asked of the owner first.
+
+## D561 · Bar 4's fix: an AI "what changed, before → after" section checked by code, and the review in plain words
+
+**Date:** 2026-11-30. **Who:** the owner ("Yes, add it") on the AI section; the rest my calls under D138, stated here.
+**Why:** D560: code knows which lines changed, not what they mean for the business, so the review said where and never what.
+1. **`pr explain`, a new AI step** (agent `stangent-change-explainer`, writer pattern of `AiStep.cs`): per part of D557's
+   split, it reads the part's diff and the flows the change touches, and writes `changes: [{before, after, cites}]` and
+   `risks: [{text, cites}]` in plain words. Example (PR #2): before "a download deleted in the download client stays
+   in Sonarr's queue", after "each queue refresh drops downloads the client no longer has", cites
+   `TrackedDownloadService.cs:236`, `DownloadMonitoringService.cs:97`; worth checking "if the client briefly returns an empty
+   list, its downloads drop from the queue" (`DownloadMonitoringService.cs:97`).
+2. **Code checks (D18):** every item cites at least one line the PR adds (head side) or removes (base side), as `path:line`;
+   an item with none is dropped and said; before and after both present; one retry with what to fix; shown as "by AI, every
+   sentence tied to a changed line". It points at risk; it never says the code is right (D438).
+3. **Same run, same cap:** `pr-review-run.sh` runs it before the rules check, under the same `--max-cost`, budgets through
+   `Usage.Budget` (D559). Its own output contract, not a field on `skill-reviewer-output`: that contract is the fix loop's
+   too (D446) and a change would ripple (D20). Cost: a second call per part, a few cents.
+4. **Plain words (free, code):** the review opens with "What changed" (or "not explained: no `--max-cost`"); where it lands
+   by flow name in words ("the background job Refresh monitored downloads: a step changed"); impact as sentences ("Also runs
+   this, not changed here: … (guessed link)"); tests as "Tests to run: 9 of 6,258"; no D-numbers, no "points in areas",
+   no "level 2" or "blind spot" in the posted text; ⚠ Unsure, linters not run and rules not checked go to "Setup notes" at the
+   bottom.
+5. **Bar 4's retry (D138's one attempt):** the owner reads PRs #3 and #4 (not read yet) and one new real Sonarr PR in place
+   of #2 (its answer now known), same test: unaided, say what each changes and what's risky.
+**Cost kept:** the explanation is a model's reading, checked only for pointing at changed lines, not for being right; the
+senior still reads the code.
+6. **One risk list, not two (owner, 2026-11-30: "yup"):** the AI's "worth checking" and the map's impact merge into one
+   section, **What could break**, each line tagged by source: *(AI's reading)* or *(code map, proven/guessed link)*. The
+   explainer is given the map's callers so it can say why one matters. Map lines say in plain words how far the change
+   reaches, e.g. "Only one place in the app runs the new cleanup: the queue refresh (`DownloadMonitoringService.cs:97`)",
+   not "nothing else calls it". Cost: the AI-or-fact line is a tag, not a section; a fast skim can miss it.
+**Built (2026-12-02, my calls under the go-ahead, stated to overrule):** `PrExplain` (`src/Stangent.Tickets/Review/PrExplain.cs`),
+agent `plugin/agents/stangent-change-explainer.md`, instructions `change-explainer.md`, contract `change-explainer-output.v1`,
+`stangent pr explain-check` (with `--record-only`), state kind `pr-explain-run`; the Markdown rewritten
+(`PrReview.Markdown.cs`); the driver runs each step's agent with its own check. (a) **Read-only in the head's worktree, not a
+file-only writer:** an explanation of behaviour needs what a changed method is for (its callers, its class), so the explainer
+gets the rules reviewer's tools (Read, Grep, Glob, 20 turns) and the same driver path; the "writer pattern" kept is the input
+file, the schema and the one retry. (b) **The change from both sides:** `+` lines numbered on the head side, `-` lines on the
+base side (a renamed file's removed lines under its base path), deleted files included (a removal is a change to explain);
+split by D557's folder split. (c) **The check:** a cite that isn't a changed line is trimmed from its item; an item left with
+none is dropped and said; a retry only for a dropped item or a broken answer, not for a trimmed cite; a run whose every part
+failed says "failed". (d) **Money:** at most $0.30 a part (as D443's reviewer), never more than what's left; the two steps of
+the same change (base and head) count each other's spending against the one cap. (e) **Order:** `pr review`'s `next` is the
+explainer's while it's under way, then the reviewer's; the driver asks `pr review` again once after the explanation's check.
+(f) **Plain words:** flows as "the click **X**", "the background job **Refresh monitored downloads**" (a job's or event's code
+name split into words), "opening the screen **X**"; callers as "N places outside this change call the changed code directly",
+each tagged *(code map, proven/guessed link)*; tests as "Tests to run: 9 of 6,258, the ones that run the changed code"; D-numbers
+taken out of line comments too (`(D447)`, `(D540)`, `(D541)`, `D542`, `(D555)`); the setup notes hold ⚠ Unsure, linters not
+run, rules not checked, not ranked and no truth map. **Tests changed for this decision's purpose, said here:** three
+`PrStandardsTests` assumed a capped `pr review` hands out the rules reviewer's step first; they now let the explainer answer
+"nothing to explain" at no cost first (`NothingToExplain`), their numbers unchanged; `No_committed_rule_files…` now expects no
+rules reviewer's step instead of no step; `PrReviewTests` expects the D447 line comment without its number. New:
+`PrExplainTests` (16), a plain-words test, a driver test, one in `PrStandardsTests`. **Fresh check (D61, 2026-12-02):** a
+Sonnet agent, read-only (~124K tokens), found the line numbering, the shared cap's budgets, the driver's order and the state
+pick-up right, and three problems, all fixed the same day with tests before any paid run: with less than a cent left of the
+one cap a step was still handed out at a cent (a call's budget floors there), so both `Section`s now close the run instead,
+saying "the cap ran out" (not "no usable answer"); a second call for a part already checked after a crash had its cost
+dropped, in `PrExplain.Check` and in D443's `SkillReview.CheckWith` (older, shared by the fix loop), now counted; "(D410)"
+still reached the setup notes. Also taken: a review made mid-run says "Not explained yet: … still under way" instead of
+naming the driver script. Left, said: git-quoted non-ASCII paths aren't decoded and `diff.noprefix` isn't handled (as in
+D443's parser): such a cite is retried, then dropped. **Found by the full suite:** `stangent init`'s `.gitignore` lines never
+had `.stangent/pr/` (since layer 1), so a repo set up by `init` could commit its PR runs; added (the new run history lives there).

@@ -168,7 +168,7 @@ public static partial class PrPost
         if (plan.Moved.Count > 0)
         {
             md.Append("### Not on a line of the diff\n\n");
-            md.Append("GitHub takes a line comment only on a line the PR's diff shows, so these are here instead (D555):\n\n");
+            md.Append("GitHub takes a line comment only on a line the PR's diff shows, so these are here instead:\n\n");
             foreach (var f in plan.Moved) md.Append($"- `{f.At}` ({f.Why}): {f.Body}\n");
             md.Append('\n');
         }

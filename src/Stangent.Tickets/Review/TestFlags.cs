@@ -31,7 +31,7 @@ public static partial class TestFlags
                 (null, { } n) => $" Added: `{Clip(n)}`.",
                 _ => "",
             };
-            var ask = Kind == "may-read" ? "Check whether a test's expectation moved with it (D541)." : "Confirm the test was wrong, not the code (D447).";
+            var ask = Kind == "may-read" ? "Check whether a test's expectation moved with it." : "Confirm the test was wrong, not the code.";
             return PrReview.Comment("test-expectation", At, $"{Why}.{change} {ask}", $"{Kind} {File} {Old} {New}");
         }
     }

@@ -93,7 +93,7 @@ stangent skills add ui-design && stangent skills check   # D432: three pinned de
 plugin/scripts/skills-learn-run.sh --max-cost 2              # D439: skills learned from the code, each rule's cited lines checked; then the developer reads and commits
 plugin/scripts/skills-review-run.sh --diff F --max-cost 0.3  # D443: a committed change checked against the repo's rule files; findings checked by code
 stangent pr review --base main --format md                 # Phase 6: what a change touches, its impact, tests, ⚠, changed test expectations (D539–D546)
-plugin/scripts/pr-review-run.sh --base main --head B --max-cost 0.5   # Phase 6 layer 3: plus the base's committed rules checked by AI, findings on their lines (D557); --pr N --post posts
+plugin/scripts/pr-review-run.sh --base main --head B --max-cost 0.5   # Phase 6: plus what changed, before → after, by AI (D561), then the base's committed rules checked by AI (D557), one cap; --pr N --post posts
 ```
 
 Python analysis needs `python3` (3.9 or newer), as frontends need Node: without it, `python_missing` in `loadErrors` and the rest still builds. The extractor is `tools/py-extractor/stangent_py_extract.py`, one standard-library file, copied beside the stangent assemblies (`py-extractor/`); `STANGENT_PY_EXTRACTOR` points elsewhere. It only parses: an app's code is never imported or run.

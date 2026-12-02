@@ -17,8 +17,8 @@ static class PrCommands
         var formatOption = new Option<string>("--format") { Description = "json (default) or md (the summary comment and the line comments as Markdown).", DefaultValueFactory = _ => "json" };
         var prOption = new Option<int?>("--pr") { Description = "The GitHub PR to post to, with --post (D539)." };
         var postOption = new Option<bool>("--post") { Description = "Post the review to the PR given by --pr: one review in the COMMENT state, the summary as its body, a comment on each finding's line; a re-run edits the summary and never posts a finding twice. Through your own `gh` sign-in (in CI, GITHUB_TOKEN); never approves, never blocks. Without it nothing leaves the machine." };
-        var costOption = new Option<string?>("--max-cost") { Description = "The cap in dollars for the AI standards check (D542 (2)), or `none` for each review call's own cap; else review.maxCost in stangent.yaml. Without either the rules aren't checked by AI. With one, this prepares the check (the result's `next`), plugin/scripts/pr-review-run.sh runs the reviewer and `pr review-check`, and a later `pr review` of the same change shows the findings as line comments." };
-        var review = new Command("review", "What a change touches and what's risky, built by code (D539–D545): the areas and flows its lines sit on; its impact (untouched callers, where a changed value goes, the PM's rulings it touches); the tests it needs (`tests pick`, shown, not run) and ⚠ on each changed path of a critical flow no test checks; a flag on every changed test expectation (D447); the repo's linters; the fix agent's run when one made it; with a cost cap, the repo's committed rules checked by AI (D542 (2), D557). Contract pr-review v1. Free without a cap; never blocks; posts to a GitHub PR only with --pr <n> --post (D555).") { baseOption, headOption, formatOption, prOption, postOption, costOption };
+        var costOption = new Option<string?>("--max-cost") { Description = "The cap in dollars for the AI steps: the change explained, before → after (D561), then the standards check (D542 (2)); or `none` for each call's own cap; else review.maxCost in stangent.yaml. Without either the change isn't explained and the rules aren't checked by AI. With one, this prepares both (the result's `next`, the explainer's first), plugin/scripts/pr-review-run.sh runs each agent and its check (`pr explain-check`, `pr review-check`), and a later `pr review` of the same change shows the words under \"What changed\" and the findings as line comments." };
+        var review = new Command("review", "What a change touches and what's risky, built by code (D539–D545): the areas and flows its lines sit on; its impact (untouched callers, where a changed value goes, the PM's rulings it touches); the tests it needs (`tests pick`, shown, not run) and ⚠ on each changed path of a critical flow no test checks; a flag on every changed test expectation (D447); the repo's linters; the fix agent's run when one made it; with a cost cap, what the change does, before → after, explained by AI with every sentence tied to a changed line (D561), then the repo's committed rules checked by AI (D542 (2), D557), one cap for both. Contract pr-review v1. Free without a cap; never blocks; posts to a GitHub PR only with --pr <n> --post (D555).") { baseOption, headOption, formatOption, prOption, postOption, costOption };
         review.SetAction(p => Cli.Run(p, "pr review", ctx =>
             {
                 var number = p.GetValue(prOption);
@@ -54,6 +54,21 @@ static class PrCommands
             return result;
         }));
         pr.Subcommands.Add(check);
+
+        var explainUsage = new Option<string?>("--usage") { Description = "Claude Code's JSON result of the explainer's call just made: its tokens and cost count against the cap." };
+        var explainRecordOnly = new Option<bool>("--record-only") { Description = "Only add the call's cost to the run, with no check: for a call the driver stopped after (a cap, a limit, an error)." };
+        var explain = new Command("explain-check", "Check the AI explainer's answer on the current part of the PR's change (D561): every before → after and every thing worth checking cites a line the change adds or removes, else it is dropped and said. One retry per part; then the next part while the cap lasts. `stangent pr review` again shows the kept words under \"What changed\".") { explainUsage, explainRecordOnly };
+        explain.SetAction(p => Cli.Run(p, "pr explain-check", ctx =>
+        {
+            var spent = SpecCommands.ReadUsage(ctx, p.GetValue(explainUsage));
+            if (p.GetValue(explainRecordOnly))
+                return PrExplain.Record(ctx.Repo, spent ?? throw new StangentException("usage", "--record-only needs --usage <the call's JSON result>.", ExitCodes.Usage));
+            var result = PrExplain.Check(ctx.Repo, spent);
+            if ((string?)result["run"] == "retry")
+                throw new CheckFailed("check_failed", "pr explain: some items failed the code check; the explainer gets one retry with the errors.", result);
+            return result;
+        }));
+        pr.Subcommands.Add(explain);
     }
 
     static string Posted(JsonNode? posted) => posted is null ? "" :

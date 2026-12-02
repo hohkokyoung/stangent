@@ -182,7 +182,9 @@ public static class PrStandards
             state = Prepare(root, dir, key, diff, from, head, budget, rules, parts, left, files.Where(f => IsRuleFile(f.Path)).Select(f => f.Path).ToList());
         }
         else Recap(root, dir, state!, budget);
-        if ((bool?)state!["done"] == true) return Fold(dir, state, lineComments);
+        // Less than a cent left (the explanation counted): no step, since a call's budget floors at a cent (fresh check, D561).
+        if ((bool?)state!["done"] != true && Left(dir, state) < 0.01) Close(dir, state, (int)state["current"]! - 1);
+        if ((bool?)state["done"] == true) return Fold(dir, state, lineComments);
         next = Step(repo, dir, state, (string?)state["step"] ?? "prepared");
         var section = Base(state, false);
         section["parts"] = state["parts"]!.AsArray().Count;
@@ -279,9 +281,21 @@ public static class PrStandards
     static Usage Spent(string dir, JsonObject state) =>
         state["parts"]!.AsArray().OfType<JsonObject>().Select(p => PartUsage(dir, (int)p["n"]!)).Aggregate(Usage.None, (a, b) => a.Add(b));
 
-    /// <summary>What's left of the cap; with <c>none</c>, no total.</summary>
+    /// <summary>What's left of the cap, the change's explanation counted (one cap for both, D561 (3)); with <c>none</c>, no
+    /// total.</summary>
     static double Left(string dir, JsonObject state) =>
-        (double?)state["capUsd"] is { } cap ? cap - Spent(dir, state).CostUsd : double.MaxValue;
+        (double?)state["capUsd"] is { } cap
+            ? cap - Spent(dir, state).CostUsd - PrExplain.SpentOn(Path.GetDirectoryName(dir)!, (string)state["from"]!, (string)state["head"]!)
+            : double.MaxValue;
+
+    /// <summary>What the rules check of this change (<paramref name="from"/> to <paramref name="head"/>) has spent, for the
+    /// explanation's share of the same cap; nothing when the run in <paramref name="prDir"/> is for another change.</summary>
+    public static double SpentOn(string prDir, string from, string head)
+    {
+        var dir = Path.Combine(prDir, "standards");
+        return PageRun.LoadJson(Path.Combine(dir, StateFile)) is JsonObject s && (string?)s["from"] == from && (string?)s["head"] == head
+            ? Spent(dir, s).CostUsd : 0;
+    }
 
     static double PartCap(string dir, JsonObject state) => Usage.Budget(Math.Min(PartUsd, Left(dir, state)));
 
@@ -364,7 +378,14 @@ public static class PrStandards
             o["next"] = Step(repo, dir, state, "prepared");
             return o;
         }
-        foreach (var p in parts.Where(p => (int)p["n"]! > n))
+        Close(dir, state, n);
+        return Done(dir, state);
+    }
+
+    /// <summary>The run ends after part <paramref name="n"/>: the parts after it not yet checked are named, the cap spent.</summary>
+    static void Close(string dir, JsonObject state, int n)
+    {
+        foreach (var p in state["parts"]!.AsArray().OfType<JsonObject>().Where(p => (int)p["n"]! > n && (string?)p["result"] is not ("checked" or "failed")))
         {
             p["result"] = "not-checked";
             foreach (var f in p["files"]!.AsArray())
@@ -373,7 +394,6 @@ public static class PrStandards
         state["done"] = true;
         state["step"] = "done";
         Save(dir, state);
-        return Done(dir, state);
     }
 
     /// <summary><c>pr review-check --usage F --record-only</c>: the cost of a call the driver stopped after, added to the current
@@ -427,7 +447,7 @@ public static class PrStandards
         var findings = Findings(dir, state);
         foreach (var f in findings)
             lineComments.Add(PrReview.Comment(Kind, (string)f["at"]!,
-                $"Rule (`{f["ruleFile"]}`): \"{f["rule"]}\". {f["why"]} (The AI's reading of a committed rule; code checked the quote and the line, D542. A senior decides.)",
+                $"Rule (`{f["ruleFile"]}`): \"{f["rule"]}\". {f["why"]} (The AI's reading of a committed rule; code checked the quote and the line. A senior decides.)",
                 $"{f["ruleFile"]} {f["rule"]} {f["code"]}"));
         var parts = state["parts"]!.AsArray().OfType<JsonObject>().ToList();
         var anyChecked = parts.Any(p => (string?)p["result"] == "checked");
@@ -452,7 +472,9 @@ public static class PrStandards
         var notChecked = state["notChecked"]!.AsArray().Count + parts.Where(p => (string?)p["result"] == "failed").Sum(p => p["files"]!.AsArray().Count);
         var dropped = Dropped(dir, state).Count;
         if (!parts.Any(p => (string?)p["result"] == "checked"))
-            return $"rules not checked by AI: the reviewer gave no usable answer ({notChecked} file(s) not checked)";
+            return parts.Any(p => (string?)p["result"] == "failed")
+                ? $"rules not checked by AI: the reviewer gave no usable answer ({notChecked} file(s) not checked)"
+                : $"rules not checked by AI: the cap (${state["capUsd"]}) ran out before any part was checked ({notChecked} file(s) not checked)";
         var sb = new StringBuilder($"Rules checked by AI against the base's {state["ruleFiles"]!.AsArray().Count} rule file(s) ({string.Join(", ", rules)})");
         sb.Append(found == 0 ? ": no added line breaks one" : $": {found} finding(s), each on its line");
         if (dropped > 0) sb.Append($"; {dropped} dropped by the code check (rule not quoted word for word, or not an added line)");

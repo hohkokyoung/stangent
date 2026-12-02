@@ -81,6 +81,42 @@ public sealed class PrReviewDriverTests : IDisposable
     }
 
     [Fact]
+    public void With_a_cap_the_explainer_runs_first_then_the_rules_reviewer_each_checked_by_its_own_command()
+    {
+        // D561 (3): one run, one cap: the change explained (checked by `pr explain-check`), then the rules (`pr review-check`).
+        if (OperatingSystem.IsWindows()) return;
+        var root = "/" + rig.RealPath(repo);
+        Directory.CreateDirectory(Path.Combine(repo, ".stangent/pr/explain/part-1"));
+        File.WriteAllText(Path.Combine(repo, ".stangent/pr/explain/part-1/input.md"), "THE-CHANGE-BOTH-SIDES");
+        const string limits = """{"root":"ROOT","tools":"Read,Grep,Glob","allowedTools":["Read(ROOT/**)"],"disallowedTools":["Read(ROOT/.stangent/**)"],"permissionMode":"dontAsk","maxTurns":20,"maxBudgetUsd":LIMIT}""";
+        var explain = ("""{"ok":true,"result":{"contract":"pr-review","explain":{"explained":false,"cap":0.5,"parts":1},"standards":{"checked":false,"cap":0.5,"parts":1},"next":{"action":"review","agent":"stangent-change-explainer","check":"explain-check","prompt":"Input: .stangent/pr/explain/part-1/input.md\nWrite your JSON to: .stangent/pr/explain/part-1/output.json","output":".stangent/pr/explain/part-1/output.json","schema":"change-explainer-output.v1.json","commit":"HEAD_SHA","part":1,"limits":""" + limits.Replace("LIMIT", "0.3", StringComparison.Ordinal) + "}}}")
+            .Replace("ROOT", root, StringComparison.Ordinal).Replace("HEAD_SHA", head, StringComparison.Ordinal);
+        var rules = ("""{"ok":true,"result":{"contract":"pr-review","explain":{"explained":true},"standards":{"checked":false,"cap":0.5,"parts":1},"next":{"action":"review","agent":"stangent-skill-reviewer","prompt":"Input: .stangent/pr/standards/part-1/input.md\nWrite your JSON to: .stangent/pr/standards/part-1/output.json","output":".stangent/pr/standards/part-1/output.json","schema":"skill-reviewer-output.v1.json","commit":"HEAD_SHA","part":1,"limits":""" + limits.Replace("LIMIT", "0.2", StringComparison.Ordinal) + "}}}")
+            .Replace("ROOT", root, StringComparison.Ordinal).Replace("HEAD_SHA", head, StringComparison.Ordinal);
+        const string done = """{"ok":true,"result":{"run":"checked","next":{"action":"none"},"summary":"done"}}""";
+        rig.Stangent($$"""
+            "pr review --base main --head "*) n=$(cat "$FAKE_DIR/reviews" 2>/dev/null || echo 0); echo $((n + 1)) >"$FAKE_DIR/reviews"
+              case $n in 0) echo '{{explain}}' ;; 1) echo '{{rules}}' ;; *) echo '{{Final}}' ;; esac ;;
+            "pr explain-check --usage "*) echo '{{done}}' ;;
+            "pr review-check --usage "*) echo '{{done}}' ;;
+            """);
+        var run = rig.RunIn(repo, Path.Combine(DriverRig.RepoRoot, Driver), "--base", "main", "--head", head, "--max-cost", "0.5");
+        Assert.Equal(0, run.Exit);
+        var claude = rig.ClaudeCalls();
+        Assert.Equal(2, claude.Count);
+        Assert.Contains("--max-budget-usd 0.3", claude[0]);
+        Assert.Contains("stangent-change-explainer", claude[0]);
+        Assert.Contains("--max-budget-usd 0.2", claude[1]);
+        Assert.Contains("stangent-skill-reviewer", claude[1]);
+        Assert.Contains("THE-CHANGE-BOTH-SIDES", rig.ClaudeStdin);
+        var calls = rig.StangentCalls().Where(c => c.StartsWith("stangent pr ", StringComparison.Ordinal)).ToList();
+        Assert.Equal(["review", "explain-check", "review", "review-check", "review"], calls.Select(c => c.Split(' ')[2]));
+        Assert.Contains("FINAL-REVIEW", run.Out);
+        Assert.Contains(rig.StangentCalls(), c => c.StartsWith("stangent ai settings stangent-change-explainer", StringComparison.Ordinal));
+        Assert.Contains(rig.StangentCalls(), c => c.StartsWith("stangent ai settings stangent-skill-reviewer", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_cap_from_stangent_yaml_is_the_hard_stop_when_no_flag_is_given()
     {
         if (OperatingSystem.IsWindows()) return;

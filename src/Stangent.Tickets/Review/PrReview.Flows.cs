@@ -140,6 +140,7 @@ public static partial class PrReview
                 {
                     ["id"] = t.Flow.Id, ["name"] = t.Flow.Name, ["kind"] = t.Flow.Kind, ["rank"] = ranks.Of(t.Flow.Id) is { Length: > 0 } r ? r : null,
                     ["how"] = t.Through is { } via ? $"runs the changed shared code ({via})" : t.Main ? "a step changed" : "an exit changed",
+                    ["through"] = t.Through is { } through ? (index.ById.TryGetValue(through, out var tf) ? tf.Name : through) : null,
                     ["exits"] = new JsonArray([.. t.Exits.Select(e => (JsonNode)(e.At ?? $"exit {e.N}"))]),
                 })]),
             })]),
@@ -281,7 +282,7 @@ public static partial class PrReview
             }
         }
         var result = new JsonObject { ["found"] = items.Count == 0 ? "none-touched" : "touched", ["items"] = items };
-        if (tooMany) result["flowsLeftOut"] = $"the change sits in {own} flows, over {TruthList.MaxFlows}: shared too widely to tell which screen, so only rulings on the changed code and files are listed (D410)";
+        if (tooMany) result["flowsLeftOut"] = $"the change sits in {own} flows, over {TruthList.MaxFlows}: shared too widely to tell which screen, so only rulings on the changed code and files are listed";
         return result;
     }
 

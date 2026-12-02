@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Phase 6 layer 3 (D542 (2), D557): the PR review with the repo's committed rules checked by AI, through headless Claude Code.
+# Phase 6 (D542 (2), D557, D561): the PR review with its AI steps, through headless Claude Code.
 #   stangent pr review --base B --head H [--max-cost C] → the free review; with a cap (the flag, STANGENT_MAX_COST or
-#   review.maxCost in stangent.yaml) it also prepares the standards check: the base's rule files and the change from the merge
-#   base, split by folder into parts → stangent-skill-reviewer on each part (Read, Grep, Glob only, in a throwaway git worktree
-#   of the head) → stangent pr review-check (one retry per part; the next part while the cap lasts) → stangent pr review again,
-#   which folds the kept findings in as line comments (and with --pr N --post posts it all, D555). The logic lives in
-#   `stangent pr review*`; this only runs the agent. Without a cap the review is the free one, saying the rules weren't checked.
+#   review.maxCost in stangent.yaml) it also prepares two AI steps on the change from the merge base, split by folder into
+#   parts, under the one cap: first stangent-change-explainer (what the change does, before → after, checked by
+#   `stangent pr explain-check`), then stangent-skill-reviewer against the base's rule files (`stangent pr review-check`).
+#   Each agent runs read-only (Read, Grep, Glob) in a throwaway git worktree of the head; one retry per part; the next part
+#   while the cap lasts. Then stangent pr review again folds both in (and with --pr N --post posts it all, D555). The logic
+#   lives in `stangent pr *`; this only runs the agents. Without a cap the review is the free one, saying neither ran.
 #
 # usage: pr-review-run.sh --base REF --head REF [--max-cost USD|none] [--pr N --post] [--format json|md] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E]
 # --max-cost (T.2): the hard stop, see cost-guard.sh; `stangent pr review` caps each reviewer call at what's left of it too.
@@ -51,7 +52,8 @@ done
 MAXCOST="${MAXCOST:-${STANGENT_MAX_COST:-}}"
 
 export STANGENT="${STANGENT:-stangent}" CLAUDE="${CLAUDE:-claude}" MODEL EFFORT
-AGENT=stangent-skill-reviewer
+AGENT=""
+CHECK=""
 
 stop_if_no_envelope() {
   jq -e 'type == "object" and has("ok")' <<<"$1" >/dev/null 2>&1 && return 0
@@ -95,7 +97,7 @@ review() {
     input+="# $label"$'\n\n'"$(cat "$f")"$'\n\n'
   done < <(jq -r '.result.next.prompt' <<<"$step" | grep -E ': \.stangent/' | grep -v '^Write' | sed -E 's/^(.*): (\.stangent\/.*)$/\1\t\2/')
   mkdir -p .stangent/pr/transcripts
-  transcript="$PWD/.stangent/pr/transcripts/standards-$(date +%Y%m%d-%H%M%S)-part$(jq -r '.result.next.part' <<<"$step").jsonl"
+  transcript="$PWD/.stangent/pr/transcripts/${CHECK%-check}-$(date +%Y%m%d-%H%M%S)-part$(jq -r '.result.next.part' <<<"$step").jsonl"
   rm -f "$out"
   (
     trap 'git worktree remove --force "'"$tmp"'/repo" >/dev/null 2>&1; rm -rf "'"$tmp"'"' EXIT INT TERM
@@ -104,7 +106,7 @@ review() {
       --setting-sources "" --settings "$REVIEW_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
       --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
       --json-schema "$schema" --output-format stream-json --verbose \
-      --append-system-prompt "You are one of stangent's AI steps: the stangent-skill-reviewer. Your prompt holds your instructions, the repo's rule files, the change with its added lines numbered, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output.") \
+      --append-system-prompt "$(system_prompt)") \
       >"$transcript" 2>"$usage.err" || true
   )
   cp "$transcript" "$usage.raw" 2>/dev/null || true
@@ -114,12 +116,34 @@ review() {
   fi
 }
 
+system_prompt() {
+  case "$AGENT" in
+    stangent-change-explainer) printf '%s' "You are one of stangent's AI steps: the stangent-change-explainer. Your prompt holds your instructions, what the code map knows about where the change runs and who calls it, the change with its lines numbered on both sides, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output." ;;
+    *) printf '%s' "You are one of stangent's AI steps: the $AGENT. Your prompt holds your instructions, the repo's rule files, the change with its added lines numbered, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output." ;;
+  esac
+}
+
+# The step's agent and the command that checks its answer (the rules reviewer's is `pr review-check`); the agent's model and
+# effort when it changes.
+take_step() {
+  local agent
+  agent="$(jq -r '.result.next.agent' <<<"$step")"
+  CHECK="$(jq -r '.result.next.check // "review-check"' <<<"$step")"
+  [ "$agent" != "$AGENT" ] || return 0
+  AGENT="$agent"
+  if ! ai_settings "$AGENT"; then
+    printf 'error\tpr review\tsettings\t%s\n' "$AI_SETTINGS_ERROR" >&2
+    exit 125
+  fi
+  export AI_MODEL AI_EFFORT
+}
+
 # A call the run stops after still cost money: its cost goes on the run unchecked, so a re-run doesn't think it has the whole
 # cap left (fresh check, D557).
 record_spent() {
   jq -e '.type == "result"' "$1" >/dev/null 2>&1 || return 0
   stamp_usage "$1" "$AGENT" agentic
-  $STANGENT pr review-check --usage "$1" --record-only >/dev/null 2>&1 || true
+  $STANGENT pr "$CHECK" --usage "$1" --record-only >/dev/null 2>&1 || true
 }
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -127,40 +151,41 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 125
 fi
 
-# The free review first; with a cap it also prepares the check (or picks up one under way for the same change).
+# The free review first; with a cap it also prepares the AI steps (or picks up ones under way for the same change).
 args=(pr review --base "$BASE" --head "$HEAD")
 [ -z "$MAXCOST" ] || args+=(--max-cost "$MAXCOST")
-step="$($STANGENT "${args[@]}" || true)"
-stop_if_no_envelope "$step"
-if jq -e '.ok == false' <<<"$step" >/dev/null 2>&1; then
-  printf 'refused\tpr review\t%s\n' "$(jq -r '.error.message // .error.code' <<<"$step")" >&2
-  printf '%s\n' "$step"
-  exit 1
-fi
-action="$(jq -r '.result.next.action // "none"' <<<"$step")"
+prepare() {
+  step="$($STANGENT "${args[@]}" || true)"
+  stop_if_no_envelope "$step"
+  if jq -e '.ok == false' <<<"$step" >/dev/null 2>&1; then
+    printf 'refused\tpr review\t%s\n' "$(jq -r '.error.message // .error.code' <<<"$step")" >&2
+    printf '%s\n' "$step"
+    exit 1
+  fi
+  action="$(jq -r '.result.next.action // "none"' <<<"$step")"
+}
+prepare
 if [ "$action" != review ]; then
-  printf 'free\tpr review\t%s\n' "$(jq -r '.result.standards.why // empty' <<<"$step")" >&2
+  printf 'free\tpr review\t%s\n' "$(jq -r '[.result.explain.why, .result.standards.why] | map(select(. != null)) | join("; ")' <<<"$step")" >&2
   [ -n "$ESTIMATE" ] && exit 0
   final "$MAXCOST"
   exit $?
 fi
 
-# The cap the CLI chose: the flag, or review.maxCost.
-CAP="$(jq -r '.result.standards.cap | tostring' <<<"$step")"
+# The cap the CLI chose: the flag, or review.maxCost; one for both steps.
+CAP="$(jq -r '(.result.explain.cap // .result.standards.cap) | tostring' <<<"$step")"
 guard_init "$CAP" "$STOPUSAGE" 1 "$TYPED"
-guard_estimate "pr review-check" "$(jq -r '.result.standards.parts // 1' <<<"$step")"
+guard_estimate "pr review-check" "$(jq -r '[(.result.explain.parts // 0), (.result.standards.parts // 0), 1] | (.[0] + .[1]) as $n | if $n > 0 then $n else 1 end' <<<"$step")"
 [ -z "$ESTIMATE" ] || exit 0
-if ! ai_settings "$AGENT"; then
-  printf 'error\tpr review\tsettings\t%s\n' "$AI_SETTINGS_ERROR" >&2
-  exit 125
-fi
-export AI_MODEL AI_EFFORT REVIEW_SETTINGS
+export REVIEW_SETTINGS
 REVIEW_SETTINGS="$(guard_read_only_settings '{"autoMemoryEnabled":false}')"
 
 usage="$(mktemp)"
 stopped=""
 guard_app_before
+explained=""
 while [ "$action" = review ]; do
+  take_step
   own="$(jq -r '.result.next.limits.maxBudgetUsd // empty' <<<"$step")"
   if ! guard_before_call "$own"; then guard_stopped_line "pr review" >&2; stopped=1; break; fi
   review "$step" "$usage"
@@ -174,10 +199,22 @@ while [ "$action" = review ]; do
     exit 125
   fi
   stamp_usage "$usage" "$AGENT" agentic
-  step="$($STANGENT pr review-check --usage "$usage" || true)"
+  checked="$CHECK"
+  step="$($STANGENT pr "$CHECK" --usage "$usage" || true)"
   stop_if_no_envelope "$step"
-  printf '%s\tpr review\t%s\n' "$(jq -r '.result.run // .error.code' <<<"$step")" "$(jq -r '.result.summary // .error.message // empty' <<<"$step")" >&2
+  printf '%s\tpr %s\t%s\n' "$(jq -r '.result.run // .error.code' <<<"$step")" "${CHECK%-check}" "$(jq -r '.result.summary // .error.message // empty' <<<"$step")" >&2
   action="$(jq -r '.result.next.action // "none"' <<<"$step")"
+  # The explanation done: the rules check is next, when there is one (once: a step still the explainer's is an error).
+  if [ "$action" != review ] && [ "$checked" = explain-check ] && [ -z "$explained" ]; then
+    explained=1
+    prepare
+    if [ "$action" = review ] && [ "$(jq -r '.result.next.check // "review-check"' <<<"$step")" = explain-check ]; then
+      printf 'error\tpr review\tthe explanation is still under way after its check\n' >&2
+      rm -f "$usage" "$usage.raw" "$usage.err"
+      guard_app_after
+      exit 125
+    fi
+  fi
 done
 guard_app_after
 rm -f "$usage" "$usage.raw" "$usage.err"

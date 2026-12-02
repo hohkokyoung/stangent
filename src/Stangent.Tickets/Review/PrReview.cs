@@ -12,7 +12,8 @@ namespace Stangent.Tickets.Review;
 /// phases keep. What it touches (areas and flows), its impact (untouched callers, where a changed value goes, the PM's rulings
 /// it touches), the tests (<c>tests pick</c>'s level, ⚠ on a changed path of a critical flow no test checks), changed test
 /// expectations (D447 (b)), the repo's linters, and the fix agent's run when one made it. Contract <c>pr-review</c> v1; a
-/// Markdown view; posted by layer 2 (<see cref="PrPost"/>); the AI standards check under a cap is layer 3 (<see cref="PrStandards"/>). It points at risk; it never says whether
+/// Markdown view; posted by layer 2 (<see cref="PrPost"/>); the AI standards check under a cap is layer 3 (<see cref="PrStandards"/>);
+/// what the change does, before → after, by AI under the same cap is D561 (<see cref="PrExplain"/>). It points at risk; it never says whether
 /// the code is right and never blocks.
 /// </summary>
 public static partial class PrReview
@@ -58,23 +59,26 @@ public static partial class PrReview
         };
         result["touches"] = Touches(map, flows, touched);
         result["impact"] = Impact(graph, impact, flows, map, points, touched, root, change.Files);
+        // D561: what the change does, before → after, by AI under the cap; first, so a cap that runs out has explained it.
+        var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()));
+        result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, context, out var explainNext);
         result["tests"] = Tests(pick, map, flows, touched, stale.Count > 0);
         var lineComments = new JsonArray();
         foreach (var w in result["tests"]!["warnings"]!.AsArray().OfType<JsonObject>())
             if ((string?)w["at"] is { } at && NewSide(change, at) is { } newAt)
-                lineComments.Add(Comment("untested-critical", newAt, $"⚠ Critical behaviour changed with no real test: {w["area"]} › {w["flow"]}, \"{w["path"]}\". {MarkWords((string)w["mark"]!)}. Ask for a test, or accept the risk (D540).", $"{w["flowId"]} {w["path"]}"));
+                lineComments.Add(Comment("untested-critical", newAt, $"⚠ Critical behaviour changed with no real test: {w["area"]} › {w["flow"]}, \"{w["path"]}\". {MarkWords((string)w["mark"]!)}. Ask for a test, or accept the risk.", $"{w["flowId"]} {w["path"]}"));
         var flags = TestFlags.Find(root, graph, change);
         foreach (var f in flags) lineComments.Add(f.ToComment());
         result["testChanges"] = new JsonArray([.. flags.Select(f => (JsonNode)f.ToJson())]);
         var lint = Linters(root, change, options?.Runner);
-        foreach (var f in lint.Findings) lineComments.Add(Comment("linter", f.At, $"{f.Tool} {f.Rule}: {f.Message} (a problem this change adds; the repo's own linter, D542).", $"{f.Tool} {f.Rule} {f.Message}"));
+        foreach (var f in lint.Findings) lineComments.Add(Comment("linter", f.At, $"{f.Tool} {f.Rule}: {f.Message} (a problem this change adds, found by the repo's own linter).", $"{f.Tool} {f.Rule} {f.Message}"));
         result["linters"] = new JsonObject { ["result"] = lint.Result, ["summary"] = lint.Summary };
         result["standards"] = PrStandards.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, lineComments, out var next);
         result["fixRuns"] = FixRuns.Find(root, change);
         result["lineComments"] = lineComments;
         result["summary"] = Summary(result);
-        // D557: the AI check under way: the reviewer's step for plugin/scripts/pr-review-run.sh.
-        if (next is not null) result["next"] = next;
+        // D557, D561: an AI step under way, for plugin/scripts/pr-review-run.sh: the explainer's first, then the rules reviewer's.
+        if ((explainNext ?? next) is { } first) result["next"] = first;
         return result;
     }
 

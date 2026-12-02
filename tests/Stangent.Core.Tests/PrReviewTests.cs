@@ -193,6 +193,43 @@ public class PrReviewTests : IDisposable
     }
 
     [Fact]
+    public void The_review_reads_in_plain_words_what_changed_first_and_setup_notes_last()
+    {
+        // D560, D561 (4): a reader who doesn't know Stangent's own words can follow it.
+        var repo = Base();
+        Write("src/App/Orders.cs", Orders.Replace("if (o == null) throw new ArgumentNullException();", "if (o is null) throw new ArgumentException(\"order\");", StringComparison.Ordinal));
+        var r = Review(repo);
+        var md = PrReview.Markdown(r);
+        int At(string heading)
+        {
+            var i = md.IndexOf(heading, StringComparison.Ordinal);
+            Assert.True(i >= 0, $"no {heading} in:\n{md}");
+            return i;
+        }
+        Assert.True(At("### What changed") < At("### Where it runs"));
+        Assert.True(At("### Where it runs") < At("### What could break"));
+        Assert.True(At("### What could break") < At("### Tests"));
+        Assert.True(At("### Tests") < At("### Setup notes"));
+        // Where it runs: the flow by name, in words.
+        Assert.Contains("the click **Check out**", md, StringComparison.Ordinal);
+        // What could break: sentences, each tagged with where it comes from.
+        Assert.Contains("3 places outside this change call the changed code", md, StringComparison.Ordinal);
+        Assert.Contains("*(code map, proven link)*", md, StringComparison.Ordinal);
+        Assert.Contains("*(code map, guessed link)*", md, StringComparison.Ordinal);
+        Assert.Contains("Tests to run:", md, StringComparison.Ordinal);
+        // The housekeeping is at the bottom: what Stangent couldn't do or isn't sure of.
+        Assert.True(md.IndexOf("Unsure", StringComparison.Ordinal) > At("### Setup notes"));
+        // No internal words in anything posted: the summary or a line comment.
+        var posted = new[] { md }.Concat(r["lineComments"]!.AsArray().Select(c => (string)c!["body"]!)).ToList();
+        foreach (var text in posted)
+        {
+            Assert.DoesNotMatch(@"\bD\d{2,4}\b", text);
+            foreach (var word in new[] { "level 1", "level 2", "level 3", "blind spot", "point(s)", "Phase 7", "area(s)" })
+                Assert.DoesNotContain(word, text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
     public void Without_rankings_nothing_warns_and_the_review_says_so()
     {
         var repo = Base(ranked: false);
@@ -217,7 +254,8 @@ public class PrReviewTests : IDisposable
         Assert.Equal("var expected = 0.20m;", (string)gst["old"]!);
         Assert.Equal("var expected = 0.30m;", (string)gst["new"]!);
         Assert.Equal("tests/App.Tests/OrdersFixture.cs:14", (string)gst["at"]!);
-        Assert.Contains(r["lineComments"]!.AsArray(), c => ((string)c!["body"]!).Contains("Confirm the test was wrong, not the code (D447)", StringComparison.Ordinal));
+        // D561 (4) took the decision number out of the posted words on purpose.
+        Assert.Contains(r["lineComments"]!.AsArray(), c => ((string)c!["body"]!).Contains("Confirm the test was wrong, not the code.", StringComparison.Ordinal));
     }
 
     [Fact]
