@@ -78,6 +78,11 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 
 ## 7. Engineering discipline
 
+- When a change touches shared code, a separate agent writes regression tests for the behaviours it may affect, never
+  touching production code (from an outside write-up on AI-assisted PR governance, D564).  
+  *Today the review only points at the gap ("critical behaviour changed with no real test"). It writes code, so it needs its
+  own design and checks. Recommend: decide after Phase 7.*
+
 - Every requirement is traced to a test. The build fails if a scenario has no test, or a test names no scenario.  
   *Tests carrying ids in target projects are decided for Phase 5 (D10). Not done for Stangent's own code. Recommend: decide with Phase 5.*
 - The test suite is strong: a 90% coverage floor, tests against real tools (git, pandoc, Office files) and end-to-end ingest tests.  

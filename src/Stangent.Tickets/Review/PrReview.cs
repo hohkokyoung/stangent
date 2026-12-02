@@ -28,7 +28,12 @@ public static partial class PrReview
 
     /// <summary>Inputs that aren't the repo's own files: the linters' runner, so tests can stand in for node and dotnet; the AI
     /// standards check's cap (<c>--max-cost</c>; else <c>review.maxCost</c>, D542 (2)).</summary>
-    public sealed record Options(ICommandRunner? Runner = null, string? MaxCost = null);
+    /// <summary><paramref name="MapRoot"/>: the checkout holding the map (D565, <see cref="PrMap"/>), whose flows the review reads;
+    /// else the repo's own.
+    /// <paramref name="OtherPrs"/>: the other open PRs to compare with (D564 (2); the CLI's read them from GitHub when posting);
+    /// null, not checked, and <paramref name="OtherPrsWhy"/> says why.</summary>
+    public sealed record Options(ICommandRunner? Runner = null, string? MaxCost = null, string? MapRoot = null,
+        Func<IReadOnlyList<PrOthers.Other>>? OtherPrs = null, string? OtherPrsWhy = null);
 
     public static JsonObject Run(StangentRepo repo, CodeGraph graph, string baseRef, string? headRef, Options? options = null)
     {
@@ -42,9 +47,14 @@ public static partial class PrReview
         var impact = new ImpactAnalyzer(graph);
         var points = ChangedPoints(impact, graph, change);
         var map = TryMap(root);
-        var flows = FlowIndex.Load(root);
+        // D565: the flows come with the map, from its checkout of the base's tip; the PM's decisions stay the repo's own.
+        var flows = FlowIndex.Load(options?.MapRoot ?? root);
         var touched = Touch(flows, change, points);
-        var stale = Stale(change.BaseSha, coverage, flows, graph);
+        // D565 (3): an input at another commit matters only when the PR's own files differ there (both sides of a rename).
+        var prFiles = change.Files.Concat(change.Hunks.SelectMany(h => new[] { h.OldFile, h.NewFile }).OfType<string>()).Distinct(O).ToList();
+        var (stale, staleInputs) = Stale(root, change.BaseSha, baseRef, prFiles,
+            [new("map", graph.Commit), new("flows", flows.Exists ? flows.Commit ?? "" : ""), new("coverage", coverage?.Commit ?? "")]);
+        if (coverage is null) stale.Add("no test coverage recorded (.stangent/coverage.json; `stangent tests coverage` on the base makes it): which tests run the changed code is a guess from the code map");
         // No merge base (a shallow clone, unrelated histories): read from the base's tip, and say so (fresh check).
         if (from is null && Git.Run(root, $"rev-parse --verify {baseRef}^{{commit}}") is not null)
             stale.Add($"no merge base of {baseRef} and the head (a shallow clone?): the change is read from {baseRef}'s tip, so commits the base gained since may show as the change, undone");
@@ -56,11 +66,29 @@ public static partial class PrReview
             ["baseRef"] = baseRef,
             ["files"] = new JsonArray([.. change.Files.Select(f => (JsonNode)f)]),
             ["stale"] = new JsonArray([.. stale.Select(s => (JsonNode)s)]),
+            ["staleInputs"] = staleInputs,
+            // D565 (2): the `main` the change is laid on: the map's commit, named by the base when it is the base's tip.
+            ["reviewedAgainst"] = graph.Commit.Length == 0 ? null : new JsonObject
+            {
+                ["ref"] = Git.Run(root, $"rev-parse --verify --quiet {baseRef}^{{commit}}")?.Trim() == graph.Commit
+                    && !graph.Commit.StartsWith(baseRef, StringComparison.OrdinalIgnoreCase) ? baseRef : null,
+                ["commit"] = graph.Commit,
+            },
         };
         result["touches"] = Touches(map, flows, touched);
         result["impact"] = Impact(graph, impact, flows, map, points, touched, root, change.Files);
+        // D564 (2), D566: other open PRs on the same code, from the map and their diffs; named here only.
+        var added = change.Hunks.SelectMany(h => h.Text.Where((_, i) => h.Kinds is { } k && i < k.Count && k[i] == '+')).ToList();
+        // A GitHub failure here never fails the review: the section says it couldn't read them (fresh check).
+        IReadOnlyList<PrOthers.Other>? others = null;
+        var othersWhy = options?.OtherPrsWhy ?? "only when posting to a PR (--pr N --post)";
+        try { others = options?.OtherPrs?.Invoke(); }
+        catch (StangentException e) { othersWhy = $"couldn't read them from GitHub ({e.Message.Split(". ")[0].TrimEnd('.')})"; }
+        result["otherPrs"] = PrOthers.Section(graph, points, prFilesForOthers(), added, others, othersWhy, PrOthers.Shifter(root, graph.Commit));
+        List<string> prFilesForOthers() => [.. change.Hunks.Select(h => h.OldFile).OfType<string>().Concat(change.Files).Distinct(O)];
         // D561: what the change does, before → after, by AI under the cap; first, so a cap that runs out has explained it.
-        var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()));
+        var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()),
+            Rules(result["impact"]!["rulings"] as JsonObject));
         result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, context, out var explainNext);
         // D563 (2): each risk on a changed line of a flow the PM ranked critical is lifted within its kind.
         MarkCritical(result["explain"] as JsonObject, change, CriticalLines(map, flows, change, points, touched));
@@ -86,6 +114,30 @@ public static partial class PrReview
         // D557, D561: an AI step under way, for plugin/scripts/pr-review-run.sh: the explainer's first, then the rules reviewer's.
         if ((explainNext ?? next) is { } first) result["next"] = first;
         return result;
+    }
+
+    /// <summary>At most this many rules go to the explainer (fresh check: a change on many flows listed every ruling).</summary>
+    internal const int MaxRules = 20;
+
+    /// <summary>D564 (3): the PM's rulings the change touches that state a rule to check it against: the PM's own sentence, else
+    /// the document's words only when the PM ruled them right (`fsd-right`, `code-wrong`, `agree`, `confirmed`). A "code right",
+    /// "accepted", "restated" or "keep" ruling with no PM words has none: its quote is the document's words the PM rejected
+    /// (fresh check: Kavita's "The On Deck row shows up to 50 series.", ruled wrong, would have read as the rule). Not ruled
+    /// yet, put off, "not a match", "no difference": none. Numbered R1, R2, … for the explainer, at most <see cref="MaxRules"/>.</summary>
+    internal static List<PrExplain.Rule> Rules(JsonObject? rulings)
+    {
+        var rules = new List<PrExplain.Rule>();
+        foreach (var i in rulings?["items"]?.AsArray().OfType<JsonObject>() ?? [])
+        {
+            if (rules.Count == MaxRules) break;
+            var ruling = (string?)i["ruling"];
+            if (ruling is null or "" or "not-a-match" or "defer" or "not-a-difference") continue;
+            var text = (string?)i["pmWords"] is { Length: > 0 } pm ? pm
+                : ruling is "fsd-right" or "code-wrong" or "agree" or "confirmed" ? (string?)i["quote"] : null;
+            if (text is not { Length: > 0 } || rules.Any(r => r.Text == text)) continue;
+            rules.Add(new PrExplain.Rule($"R{rules.Count + 1}", text, RulingWords(ruling), (string?)i["doc"], (string?)i["section"]));
+        }
+        return rules;
     }
 
     /// <summary>The merge base of <paramref name="baseRef"/> and the head (the working tree: <c>HEAD</c>); null when git has
@@ -155,24 +207,73 @@ public static partial class PrReview
         catch (StangentException) { return null; }
     }
 
-    /// <summary>The start of each <see cref="Stale"/> line for an input made at another commit, so the review's ⚠ line can say
-    /// which sections it undercuts (D563 (1)).</summary>
+    /// <summary>The start of a <see cref="Stale"/> line for an input made at a commit the repo doesn't have, or (coverage)
+    /// before the PR's files last changed.</summary>
     internal const string StaleMap = "the code map was built at ", StaleCoverage = "test coverage was recorded at ", StaleFlows = "the app's flows were built at ";
 
-    /// <summary>D540 (6): what doesn't describe the PR's base, so its ⚠ list is unsure; each says which parts of the review it may
-    /// throw off (bar 4's retry, D561: a note that said only which commit read as housekeeping).</summary>
-    static List<string> Stale(string baseSha, TestCoverage? coverage, FlowIndex flows, CodeGraph graph)
+    /// <summary>An input the review reads that was made at a commit: <c>map</c> (the code graph), <c>flows</c>, <c>coverage</c>.</summary>
+    internal sealed record Input(string Name, string Commit);
+
+    static readonly Dictionary<string, (string Noun, string Prefix, string[] Sections, string Off)> Inputs = new(O)
     {
-        var stale = new List<string>();
-        if (graph.Commit.Length > 0 && graph.Commit != baseSha)
-            stale.Add($"{StaleMap}{Short(graph.Commit)}, not at this change's base {Short(baseSha)}: who calls the changed code, where its values go and which tests run it may be off");
-        if (coverage is null) stale.Add("no test coverage recorded (.stangent/coverage.json; `stangent tests coverage` at the base makes it): which tests run the changed code is a guess from the code map");
-        else if (coverage.Commit.Length > 0 && coverage.Commit != baseSha)
-            stale.Add($"{StaleCoverage}{Short(coverage.Commit)}, not at this change's base {Short(baseSha)}: which tests run the changed code may be off");
-        if (flows.Exists && flows.Commit is { Length: > 0 } fc && fc != baseSha)
-            stale.Add($"{StaleFlows}{Short(fc)}, not at this change's base {Short(baseSha)}: where it runs may be off");
-        return stale;
+        ["map"] = ("the code map", StaleMap, ["What could break", "Tests"], "who calls the changed code and which tests run it"),
+        ["flows"] = ("the app's flows", StaleFlows, ["Where it runs", "Tests"], "where it runs"),
+        ["coverage"] = ("test coverage", StaleCoverage, ["Tests"], "which tests run it"),
+    };
+
+    /// <summary>D565 (3): an input made at another commit than where the PR started (<paramref name="from"/>, its merge base)
+    /// matters only when the PR's own files differ between the two. Inputs at the same commit go in one line. Each line says
+    /// what may be off and, when <c>main</c> moved on over the PR's files, to rebase; <c>staleInputs</c> keeps the same as data
+    /// for the review's ⚠ line: <c>inputs</c>, <c>commit</c>, <c>files</c>, <c>when</c> (<c>ahead</c>: the input is of a later
+    /// <c>main</c>; <c>before</c>: recorded before the files last changed; <c>unknown</c>: a commit the repo doesn't have).</summary>
+    internal static (List<string> Lines, JsonArray Inputs) Stale(string root, string from, string baseRef, IReadOnlyCollection<string> prFiles, IEnumerable<Input> inputs)
+    {
+        var lines = new List<string>();
+        var data = new JsonArray();
+        foreach (var group in inputs.Where(i => i.Commit.Length > 0 && i.Commit != from).GroupBy(i => i.Commit, O))
+        {
+            var names = group.Select(i => i.Name).Distinct(O).ToList();
+            var nouns = And([.. names.Select(n => Inputs[n].Noun)]);
+            var off = And([.. names.Select(n => Inputs[n].Off)]);
+            var commit = group.Key;
+            if (Git.Run(root, $"cat-file -e {commit}^{{commit}}") is null)
+            {
+                lines.Add($"{Inputs[names[0]].Prefix}{Short(commit)}, a commit this repo doesn't have{(names.Count > 1 ? $" ({nouns})" : "")}: {off} may be off");
+                data.Add(StaleInput(names, commit, [], "unknown"));
+                continue;
+            }
+            // As TestPick reads the PR's files: unquoted, relative to the stangent root (fresh check: `Données.cs`, `mono/app/`).
+            var differ = Git.Run(root, $"-c core.quotePath=false diff --name-only -z --no-renames --relative {from} {commit}")?.Split('\0', StringSplitOptions.RemoveEmptyEntries).ToHashSet(O) ?? [];
+            var files = prFiles.Where(differ.Contains).Distinct(O).Order(O).ToList();
+            if (files.Count == 0) continue;
+            var named = Files(files);
+            var again = names.Contains("coverage") ? $" (`stangent tests coverage` on `{baseRef}` records it again)" : "";
+            // before: made before the PR started; ahead: on the base, after it (rebasing helps); elsewhere: off the base (it can't).
+            var when = Git.Run(root, $"merge-base --is-ancestor {commit} {from}") is not null ? "before"
+                : Git.Run(root, $"merge-base --is-ancestor {commit} {baseRef}") is not null ? "ahead" : "elsewhere";
+            lines.Add(when switch
+            {
+                "before" => $"{Inputs[names[0]].Prefix}{Short(commit)}, before {named} last changed{(names.Count > 1 ? $" ({nouns})" : "")}: {off} may be off{again}",
+                "ahead" => $"`{baseRef}` changed {named} since this PR started ({nouns} {(names.Count == 1 && names[0] != "flows" ? "is" : "are")} of `{baseRef}` at {Short(commit)}): {off} may be off until the PR is rebased; rebase and the review reruns",
+                _ => $"{Inputs[names[0]].Prefix}{Short(commit)}, a commit not on `{baseRef}`, where {named} {(files.Count == 1 ? "differs" : "differ")}{(names.Count > 1 ? $" ({nouns})" : "")}: {off} may be off{again}",
+            });
+            data.Add(StaleInput(names, commit, files, when, baseRef));
+        }
+        return (lines, data);
     }
+
+    static JsonObject StaleInput(List<string> names, string commit, List<string> files, string when, string? baseRef = null) => new()
+    {
+        ["inputs"] = new JsonArray([.. names.Select(n => (JsonNode)n)]), ["commit"] = commit,
+        ["files"] = new JsonArray([.. files.Select(f => (JsonNode)f)]), ["when"] = when, ["baseRef"] = baseRef,
+    };
+
+    /// <summary>Files named in a ⚠: three, then a count of the rest (the JSON keeps them all).</summary>
+    internal static string Files(IReadOnlyList<string> files) =>
+        files.Count <= 3 ? And([.. files.Select(f => $"`{f}`")]) : $"{string.Join(", ", files.Take(3).Select(f => $"`{f}`"))} and {files.Count - 3} more files";
+
+    /// <summary>The noun and the review's sections an input feeds, for the ⚠ line.</summary>
+    internal static (string Noun, string[] Sections) InputWords(string name) => Inputs.TryGetValue(name, out var x) ? (x.Noun, x.Sections) : (name, []);
 
     /// <summary>D563 (2): the changed lines, each side apart, on a flow the PM ranked critical that the change touches itself
     /// (not through shared code; a shared flow takes the highest rank of the flows that run it, as in the tests' ⚠).</summary>

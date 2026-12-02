@@ -277,6 +277,8 @@ public static partial class PrReview
                     ["doc"] = doc, ["section"] = (string?)e["key"]?["section"],
                     ["quote"] = (string?)e["key"]?["quote"] ?? (e["notes"] as JsonArray)?.Select(n => (string?)n).FirstOrDefault(),
                     ["ruling"] = (string?)e["ruling"], ["standing"] = (string?)e["standing"],
+                    // The PM's own sentence for it, when they gave one (D417): the rule the explainer checks against (D564 (3)).
+                    ["pmWords"] = (string?)e["statement"] ?? (string?)e["pmNote"],
                     ["link"] = new JsonObject { ["kind"] = kind, ["id"] = id, ["title"] = (string?)e["link"]?["title"] },
                 });
             }

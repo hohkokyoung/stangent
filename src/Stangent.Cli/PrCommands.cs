@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Text.Json.Nodes;
 using Stangent.Core;
+using Stangent.Flows;
 using Stangent.Graph;
 using Stangent.Tickets.Review;
 
@@ -12,7 +13,7 @@ static class PrCommands
         var pr = new Command("pr", "Phase 6: the review of a change for a senior (D539–D545).");
         root.Subcommands.Add(pr);
 
-        var baseOption = new Option<string>("--base") { Description = "The commit the change starts from (the PR's target); the review reads the change from where the head left it (the merge base, as GitHub's PR diff does). The graph, coverage and flows should describe it.", Required = true };
+        var baseOption = new Option<string>("--base") { Description = "The branch the change merges into (main, origin/main). The review reads the change from where the head left it (the merge base, as GitHub's PR diff does) and lays it on the one map of this branch's tip, built or moved there first in a checkout outside the repo (D565; STANGENT_MAP_DIR, else ~/.stangent/maps/).", Required = true };
         var headOption = new Option<string?>("--head") { Description = "The commit the change ends at (default: the working tree, untracked files included). With --post, the PR's pushed head." };
         var formatOption = new Option<string>("--format") { Description = "json (default) or md (the summary comment and the line comments as Markdown).", DefaultValueFactory = _ => "json" };
         var prOption = new Option<int?>("--pr") { Description = "The GitHub PR to post to, with --post (D539)." };
@@ -26,15 +27,19 @@ static class PrCommands
                 var head = p.GetValue(headOption);
                 if (post && number is null) throw new StangentException("usage", "--post needs --pr <n>: the PR to post to.", ExitCodes.Usage);
                 if (number is not null && !post) throw new StangentException("usage", "--pr is for posting: add --post to post to the PR. Without it nothing leaves the machine; `--format md` shows the review here.", ExitCodes.Usage);
-                var options = new PrReview.Options(MaxCost: p.GetValue(costOption));
-                if (!post) return PrReview.Run(ctx.Repo, Cli.LoadGraph(ctx), p.GetValue(baseOption)!, head, options);
+                var baseRef = p.GetValue(baseOption)!;
+                if (!post) return Review(ctx.Repo, baseRef, head, p.GetValue(costOption));
                 if (head is null) throw new StangentException("usage", "--post needs --head: GitHub reviews a pushed commit, not the working tree.", ExitCodes.Usage);
                 if (number <= 0) throw new StangentException("usage", "--pr takes the PR's number.", ExitCodes.Usage);
                 var api = new GhApi();
                 // The PR first: a fork's is refused before any work (D555 (4)).
-                var pull = PrPost.Open(api, PrPost.Repo(ctx.Repo.Root, Environment.GetEnvironmentVariable("GITHUB_REPOSITORY")), number!.Value);
-                var result = PrReview.Run(ctx.Repo, Cli.LoadGraph(ctx), p.GetValue(baseOption)!, head, options);
-                result["github"] = PrPost.Post(api, pull, result, Git.Run(ctx.Repo.Root, "rev-parse --show-prefix")?.Trim() ?? "");
+                var slug = PrPost.Repo(ctx.Repo.Root, Environment.GetEnvironmentVariable("GITHUB_REPOSITORY"));
+                var pull = PrPost.Open(api, slug, number!.Value);
+                var prefix = Git.Run(ctx.Repo.Root, "rev-parse --show-prefix")?.Trim() ?? "";
+                // D564 (2), D566: the other open PRs into the same base, read only; this review names overlaps, never posts on theirs.
+                var result = Review(ctx.Repo, baseRef, head, p.GetValue(costOption),
+                    () => PrOthers.FromGitHub(api, slug, number.Value, pull.BaseRef.Length > 0 ? pull.BaseRef : PrOthers.BranchOf(baseRef), prefix));
+                result["github"] = PrPost.Post(api, pull, result, prefix);
                 return result;
             },
             p.GetValue(formatOption) == "md" ? r => PrReview.Markdown(r!.AsObject()) + Posted(r!["github"]) : null));
@@ -69,6 +74,23 @@ static class PrCommands
             return result;
         }));
         pr.Subcommands.Add(explain);
+    }
+
+    /// <summary>D565: the review against the one map, of the base's tip (`main` as it is now), made or moved there first.</summary>
+    static JsonObject Review(StangentRepo repo, string baseRef, string? head, string? maxCost, Func<IReadOnlyList<PrOthers.Other>>? others = null)
+    {
+        // Held through the review: another review can't move the checkout while this one reads its flows (fresh check).
+        using var map = PrMap.Ensure(repo, baseRef, BuildMap, Console.Error);
+        return PrReview.Run(repo, map.Graph, baseRef, head, new PrReview.Options(MaxCost: maxCost, MapRoot: map.Root, OtherPrs: others));
+    }
+
+    /// <summary>`graph build`, then `flows build`, in the map's checkout (D565): the graph starts from the one already there.</summary>
+    static CodeGraph BuildMap(StangentRepo checkout, TextWriter log)
+    {
+        var (graph, _) = GraphBuilder.BuildAsync(checkout, new BuildOptions(Restore: true, Full: false, Log: log)).GetAwaiter().GetResult();
+        var set = FlowBuilder.Build(graph, checkout.Root, new FlowSettings { OutsideLibraries = [.. checkout.Config.Flows.OutsideLibraries] });
+        FlowFiles.Write(checkout.Root, set, AreaLayout.For(graph, checkout.Root, set));
+        return graph;
     }
 
     static string Posted(JsonNode? posted) => posted is null ? "" :

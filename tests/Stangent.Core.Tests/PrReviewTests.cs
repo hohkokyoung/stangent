@@ -274,8 +274,9 @@ public class PrReviewTests : IDisposable
         var md = PrReview.Markdown(PrReview.Run(repo, Graph("0123456789abcdef0123456789abcdef01234567"), baseSha, null));
         var notes = md[md.IndexOf("### Setup notes", StringComparison.Ordinal)..];
         Assert.DoesNotContain("none of it is about the change", notes, StringComparison.Ordinal);
-        Assert.Contains("⚠ Unsure: the code map was built at 0123456789, not at this change's base", notes, StringComparison.Ordinal);
-        Assert.Contains("who calls the changed code, where its values go and which tests run it may be off", notes, StringComparison.Ordinal);
+        // D565 (3) changed the wording on purpose: a map at a commit the repo doesn't have says so, and what it may throw off.
+        Assert.Contains("⚠ Unsure: the code map was built at 0123456789, a commit this repo doesn't have", notes, StringComparison.Ordinal);
+        Assert.Contains("who calls the changed code and which tests run it may be off", notes, StringComparison.Ordinal);
     }
 
     [Fact]

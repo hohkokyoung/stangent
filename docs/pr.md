@@ -1,6 +1,6 @@
 # The PR review (Phase 6)
 
-`phases/6-pr.md` holds the plan; D539–D546, D554–D555, D557, D561 and D563 the decisions. Layers 1–3 are built: the review by
+`phases/6-pr.md` holds the plan; D539–D546, D554–D555, D557, D561, D563 and D564–D565 the decisions. Layers 1–3 are built: the review by
 code, posting it to the GitHub PR, and the AI standards check under a cost cap. Layer 4's fix (D561) adds what the change
 does, before → after, explained by AI under the same cap, and writes the whole review in plain words.
 
@@ -11,11 +11,34 @@ stangent pr review --base main --format md        # the summary comment and the 
 ```
 
 The change is read from where the head left the base (their merge base), as GitHub's PR diff does, so a base that moved on
-since doesn't show its own new commits as the change (D555 (6)). The code graph, `.stangent/coverage.json` and the flows
-should describe the base (with no merge base, as in a shallow clone, the review reads from the base's tip and says so
-under `stale`); the review says which doesn't
-(`stale`), and marks its ⚠ list unsure. Free, no AI, nothing posted, never blocks. It points at risk; it never says whether
-the code is right.
+since doesn't show its own new commits as the change (D555 (6)). With no merge base, as in a shallow clone, the review reads
+from the base's tip and says so under `stale`. Free, no AI, nothing posted, never blocks. It points at risk; it never says
+whether the code is right.
+
+**One map, of `main` as it is now (D565, amending D564 (1)).** `--base` names the branch the PR merges into. The review lays
+the PR on the map (the code graph and the flows built from it) of that branch's tip, never on a map of where the PR started,
+and never with a PR in it. Example: Alice's PR started Monday; Bob merged a new caller of her method on Tuesday; her review
+on Wednesday uses Tuesday's `main`, so it lists Bob's caller, which is what merging her PR will hit. The map lives in a
+checkout of the tip kept outside the repo, `~/.stangent/maps/<repo>/checkout` (`STANGENT_MAP_DIR` points elsewhere), a
+detached `git worktree` with its own `.stangent/graph.sqlite` and flows; the repo's own graph is never replaced. Each review
+checks the map's commit: the same tip reuses it; a tip that moved moves the checkout there and builds again, reading only the
+projects that changed (`graph build`, then `flows build`). The first build starts from the repo's own graph when there is
+one. Settings the tip doesn't track or the repo edited for this machine (`stangent.yaml`, `global.json`, `specs/areas.yaml`)
+are copied in; the repo's top-level `node_modules` is linked. One review at a time per maps folder (a lock, held until the review ends). The map is reused only when its
+graph, its flows and a stamp of the tip and the settings all match; a setting changed or reverted in the repo is put right
+in the checkout and builds the map again. A stangent root below the git top is the same folder in the checkout. The PM's
+decisions (rankings, rulings) and `.stangent/coverage.json` are still read from the repo. The review says "Reviewed against
+`main` at X" just above the footer (`reviewedAgainst`).
+
+**A ⚠ only when it matters (D565 (3)).** For each input made at a commit (the map, the flows, coverage), a ⚠ only when the
+PR's own files differ between where the PR started and that commit (`staleInputs`: `inputs`, `commit`, `files`, `when`).
+`main` moved on over them (`ahead`): "`main` changed `TrackedDownloadService.cs` since this PR started … rebase and the
+review reruns". Coverage recorded before they last changed (`before`): which tests run them may be off. Made on a commit the
+base doesn't hold (`elsewhere`), where rebasing can't help: no rebase advice. A commit the repo doesn't have (`unknown`).
+Three files are named, then a count; the JSON keeps them all. A PR whose files `main` didn't touch gets no ⚠, however far `main` moved. After each merge the
+map moves to the new `main` when the next review runs; open PRs are reviewed again by running it (Phase 7: CI on every
+merge). The final "safe together" test is GitHub's: turn on "require branches to be up to date before merging" or the merge
+queue in the branch's protection rules, so a PR is tested on the latest `main` before it goes in. Stangent never blocks.
 
 **How it reads (D561 (4), D563):** a reader who doesn't know Stangent's words can follow it, worst first. The Markdown (and
 the posted summary) opens with one line of what's worth checking and the worst one, tagged by source: "3 things worth
@@ -24,8 +47,9 @@ checking (2 risk(s) named by AI, 1 test expectation change(s)). Worst: a failed 
 test, changed test expectations, rule findings by AI, linter findings and spec rulings; the worst is picked in that order of
 harm (a data risk on a critical flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on a critical
 flow, a broken risk, then the rest), never by flow counts. With nothing found: "Nothing found worth checking". Just under
-it, one ⚠ line when an input was made at another commit, naming the sections it may throw off (the code map: **What could
-break** and **Tests**; coverage: **Tests**; the flows: **Where it runs** and **Tests**); the details stay in the setup notes.
+it, one ⚠ line when `main` changed the PR's own files since an input was made, naming the files and the sections it may
+throw off (the code map: **What could break** and **Tests**; coverage: **Tests**; the flows: **Where it runs** and
+**Tests**); the details stay in the setup notes.
 Then **What changed** (the explanation, or why there's none: "not explained: no cost limit set"); **Where it runs** (only
 the flows the change touches itself, by name in words: "the click **Check out**", "the background job **Refresh monitored
 downloads**"; the flows reaching it only through shared code as one count, with how many the PM ranked critical; "Not
@@ -36,11 +60,21 @@ AI's risks ranked, `data` then `broken`, a risk on a critical flow first within 
 callers the code map may miss; value chains and the reach count stay in the JSON); **Tests** ("Tests added: none." or
 "Tests added or edited: `a`", a fact from the diff; "Tests to run: 9 of 6,258, the ones that run the changed code" when
 known, "not known" going to the setup notes; the ⚠ lines; changed expectations); **Rules** only when a linter or the rules
-check found something; **Setup notes** (⚠ Unsure, how the explanation went and what it dropped, linters not run, rules not
-checked or checked clean, not ranked, no truth map); and one footer: "Stangent points at risk; it never says whether the
-code is right and never blocks." Cites are grouped by file: (`src/App/Orders.cs:3, 12`, `src/App/Queue.cs:4`). The map should
-be built from `main` only, never with a PR in it; the PR is read as a diff on top. No decision numbers, "points in areas",
+check found something; **Setup notes** (⚠ Unsure, one line per input made at another commit; how the explanation went and what it
+dropped, its cost only in the JSON; rules not checked or checked clean; not ranked; no truth map; nothing when the linters
+didn't run only because the checkout is at another commit); and one footer: "Stangent points at risk; it never says whether the
+code is right and never blocks." Cites are grouped by file: (`src/App/Orders.cs:3, 12`, `src/App/Queue.cs:4`). No decision numbers, "points in areas",
 "level 2" or "blind spot" in anything posted, line comments included.
+
+**Other open PRs on the same code (D564 (2), D566).** When posting (`--pr N --post`), the review reads the other open PRs
+into the same base branch (the 30 most recently updated, their files and patches, through the same `gh` sign-in, reading
+only) and lists those that change the same method as this PR, a direct caller of it, or code it calls directly (from the
+map and their diffs), or add a call to it the map can't see yet (read from the added lines by name, guessed), or edit other
+lines of the same file. Their lines are moved from their base (`base.sha`) to the map's commit by git first.
+Calls are guessed only from added lines of app code (not tests or docs), never from a declaration or a short or common name.
+A GitHub failure here leaves the section "not checked", never the review. One line each, strongest overlap, the title in a
+code span: "#14 `Fix queue` also changes `RemoveCompleted`, which this PR changes: merge one, then review the other again." Nothing is posted on the other PR: its own review lists this one when it
+runs. A local review (no `--pr`) says "Other open PRs not checked".
 
 ## What it holds (contract `pr-review` v1)
 
@@ -69,6 +103,10 @@ be built from `main` only, never with a PR in it; the PR is read as a diff on to
   one, "not explained: no cost limit set".
 - **`standards` (layer 3, D542 (2), D557):** the repo's committed rules checked by AI under a cap, below; without one,
   "rules not checked by AI: no cost limit set".
+- **`otherPrs` (D564 (2), D566):** `checkedPrs`, `checked` (how many were read), `prs` (each `number`, `title`, `draft`,
+  `overlaps` strongest first: `kind` `same`/`calls`/`calledBy`/`addsCall`/`weAddCall`/`sameFile`, `theirs`, `ours`, `at`,
+  `guessed`; and `words`), or `why` when not checked.
+- **`staleInputs`, `reviewedAgainst` (D565):** above.
 - **`fixRuns` (D543):** for each `Stangent-Fix: <KEY>` trailer in the range, the fix agent's checks and the second look's
   `not-same` answers from `.stangent/fix/<KEY>/agent-run.json`, or "report not available here".
 - **`lineComments`:** each ⚠, test change, linter and standards finding at its `path:line` on the head's side, with a `key` (kind
@@ -151,12 +189,22 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5   # 
   `stangent-change-explainer` (Read, Grep, Glob, 20 turns, at most $0.30 a part, never more than what's left) in a throwaway
   worktree of the head; `stangent pr explain-check --usage <result>` checks it. One retry per part while money is left; then
   the next part, or the files left are named (`notExplained`).
-- **The code check:** the answer matches `change-explainer-output.v2.json` (`changes: [{before, after, cites}]`, `risks:
+- **The code check:** the answer matches `change-explainer-output.v3.json` (`changes: [{before, after, cites}]`, `risks:
   [{text, impact, who, cites}]`, before and after both present; `impact` is `data`, `broken` or `cosmetic`, and `who` one
-  sentence on who notices and how, D563, checked for presence, never for truth; v1 is kept); every item cites at least one `path:line` the change adds or removes
+  sentence on who notices and how, D563, checked for presence, never for truth; `rules: [{rule, quote, text, cites}]`,
+  D564 (3), below; v1 and v2 are kept); every item cites at least one `path:line` the change adds or removes
   (a removed line under the file's base path when it was renamed). A cite that isn't one is trimmed from its item; an item
   left with none is dropped and said (`dropped`). Nothing checks that the words are true: the section says it's the AI's
   reading, every sentence tied to a changed line, and never whether the code is right (D438). A senior still reads the code.
+- **The PM's rules (D564 (3), D567):** the explainer's input lists the PM's rulings the change touches (the review's
+  `impact.rulings`, D545) that state a rule: the PM's own sentence, else the document's words the ruling keeps; not ruled,
+  put off, "not a match", the document ruled wrong, or a "keep" with no PM words give none. Numbered R1, R2, …, with how the
+  PM ruled and the section. The explainer lists each one the change seems to go against, quoting it and citing a changed
+  line; code keeps an item only when it names a rule it was given, its quote is in that rule word for word (spacing and
+  curly quotes aside), and it cites a changed line; else it is dropped and said, with the one retry. Kept ones are
+  `explain.rules` and come first in **What could break**, above every 🔴: "⚖️ **Goes against the PM's rule** "…" (S-0003):
+  … *(AI's reading of the PM's rules)*", and are the worst in the top line. The rules given are part of the run's key, so a
+  ruling made since prepares the run again. Nothing checks that the change really goes against the rule.
 - **One cap:** the explanation and the rules check of the same change (base and head) count each other's spending. With
   less than a cent left, neither hands out a step: the run closes, naming the files left ("the cap ran out"). A review made
   while the explanation is under way says "Not explained yet".

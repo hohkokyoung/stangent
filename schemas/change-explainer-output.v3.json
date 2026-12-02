@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:change-explainer-output:v3",
+  "title": "What stangent-change-explainer returns (D561, D563, D564 (3))",
+  "description": "A PR's change in plain words for a senior who hasn't read the code: what the app did before and does after, and what is worth checking, each risk rated by the harm it would do and who would notice, and each of the PM's rules the change seems to go against. Every item cites at least one line the change adds (head side) or removes (base side) as path:line. Code drops an item that cites no changed line; it never checks that the words are right. A rule item must name a rule it was given and quote that rule word for word; code drops one that doesn't.",
+  "type": "object",
+  "required": [
+    "changes",
+    "risks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "changes": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "before",
+          "after",
+          "cites"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "before": {
+            "description": "What the app did before the change, as a user or the business would see it, in one or two plain sentences.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "after": {
+            "description": "What it does after the change, in the same terms.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "cites": {
+            "description": "The changed lines this rests on: path:line, a `+` line by its head-side number or a `-` line by its base-side number, as the change shows them.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[^:\\s][^:]*:[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "impact",
+          "who",
+          "cites"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "One plain sentence: a way the change could break something a user or the business relies on, worth a senior's look.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "impact": {
+            "description": "The harm if it happens: data (data lost, wrong or leaked), broken (a feature stops working or errors), cosmetic (looks or reads wrong; nothing lost, nothing stops).",
+            "type": "string",
+            "enum": [
+              "data",
+              "broken",
+              "cosmetic"
+            ]
+          },
+          "who": {
+            "description": "One plain sentence: who would notice and how (\"Users see the queue empty after a refresh\").",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "cites": {
+            "description": "The changed lines the risk sits on, as in a change's cites.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[^:\\s][^:]*:[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "description": "Each of the PM's rules (given in the input as R1, R2, …) the change seems to go against. Empty when it goes against none; most changes go against none.",
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "quote",
+          "text",
+          "cites"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rule": {
+            "description": "The rule's id as given: R1, R2, …",
+            "type": "string",
+            "pattern": "^R[0-9]+$"
+          },
+          "quote": {
+            "description": "The words of the rule the change goes against, copied word for word from the rule as given (a part of it is fine).",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 400
+          },
+          "text": {
+            "description": "One plain sentence: what the change now does that goes against the rule.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "cites": {
+            "description": "The changed lines the risk sits on, as in a change's cites.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[^:\\s][^:]*:[0-9]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

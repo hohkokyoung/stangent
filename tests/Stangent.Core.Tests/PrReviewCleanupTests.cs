@@ -132,30 +132,40 @@ public sealed class PrReviewCleanupTests
         Assert.Contains("Worst: an import may delete the file", (string)data["summary"]!, StringComparison.Ordinal);
     }
 
+    /// <summary>D565 (3) changed this test on purpose: the ⚠ comes from <c>staleInputs</c>, which holds an input only when
+    /// `main` changed the PR's own files, and it names them and says to rebase (it said "made at another commit" before).</summary>
+    static JsonObject Ahead(params string[] inputs) => new()
+    {
+        ["inputs"] = new JsonArray([.. inputs.Select(i => (JsonNode)i)]), ["commit"] = "0bffefe7c8aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        ["files"] = Arr("src/Queue/TrackedDownloadService.cs"), ["when"] = "ahead", ["baseRef"] = "main",
+    };
+
     [Fact]
     public void One_warning_line_under_the_top_line_names_the_sections_an_out_of_date_input_undercuts()
     {
-        var r = Review(r => r["stale"] = Arr(
-            "the code map was built at 0bffefe7c8, not at this change's base 2ce652eb11: who calls the changed code, where its values go and which tests run it may be off",
-            "the app's flows were built at 0bffefe7c8, not at this change's base 2ce652eb11: where it runs may be off"));
+        const string note = "`main` changed `src/Queue/TrackedDownloadService.cs` since this PR started (the code map and the app's flows are of `main` at 0bffefe7c8): who calls the changed code and which tests run it and where it runs may be off until the PR is rebased; rebase and the review reruns";
+        var r = Review(r => { r["stale"] = Arr(note); r["staleInputs"] = Arr(Ahead("map", "flows")); });
         var md = PrReview.Markdown(r);
         var top = Top(md);
         Assert.Single(top.Split('\n'), l => l.StartsWith('⚠'));
         var warn = top.Split('\n').Single(l => l.StartsWith('⚠'));
-        Assert.Contains("the code map and the app's flows", warn, StringComparison.Ordinal);
-        Assert.Contains("another commit", warn, StringComparison.Ordinal);
+        Assert.Contains("`main` changed `src/Queue/TrackedDownloadService.cs` since this PR started", warn, StringComparison.Ordinal);
+        Assert.Contains("rebase", warn, StringComparison.Ordinal);
         Assert.Contains("**Where it runs**", warn, StringComparison.Ordinal);
         Assert.Contains("**What could break**", warn, StringComparison.Ordinal);
         Assert.Contains("**Tests**", warn, StringComparison.Ordinal);
         Assert.True(top.IndexOf((string)r["summary"]!, StringComparison.Ordinal) < top.IndexOf('⚠'));
         // The details stay in the setup notes.
-        Assert.Contains("⚠ Unsure: the code map was built at 0bffefe7c8", Section(md, "### Setup notes"), StringComparison.Ordinal);
+        Assert.Contains("⚠ Unsure: `main` changed `src/Queue/TrackedDownloadService.cs`", Section(md, "### Setup notes"), StringComparison.Ordinal);
 
-        // Only the flows out of date: only the section they feed.
-        var flows = PrReview.Markdown(Review(r => r["stale"] = Arr("the app's flows were built at 0bffefe7c8, not at this change's base 2ce652eb11: where it runs may be off")));
+        // Only the flows out of date: only the sections they feed.
+        var flows = PrReview.Markdown(Review(r => r["staleInputs"] = Arr(Ahead("flows"))));
         var only = Top(flows).Split('\n').Single(l => l.StartsWith('⚠'));
         Assert.Contains("**Where it runs**", only, StringComparison.Ordinal);
         Assert.DoesNotContain("**What could break**", only, StringComparison.Ordinal);
+
+        // A setup note alone (an input at another commit with none of the PR's files changed there never gets one): no ⚠ up top.
+        Assert.DoesNotContain("⚠", Top(PrReview.Markdown(Review(r => r["stale"] = Arr(note)))), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -325,13 +335,77 @@ public sealed class PrReviewCleanupTests
     // ---- the fresh check's findings (D61, 2026-12-02) -------------------------------------------------------------------
 
     [Fact]
+    public void Linters_not_run_only_because_the_checkout_is_elsewhere_is_no_setup_note()
+    {
+        // D564 (1): a note about Stangent's own setup, not the change; kept in the JSON.
+        var md = PrReview.Markdown(Review(r => r["linters"] = new JsonObject { ["result"] = "not-run", ["summary"] = "linters not run: the checkout isn't at the head commit" }));
+        Assert.DoesNotContain("linters not run", md, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Linters: no linter configured.", PrReview.Markdown(Review()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_review_says_which_main_it_was_laid_on_just_above_the_footer()
+    {
+        var md = PrReview.Markdown(Review(r => r["reviewedAgainst"] = new JsonObject { ["ref"] = "main", ["commit"] = "0bffefe7c8aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }));
+        Assert.Contains("Reviewed against `main` at 0bffefe7c8.\n\n---\n\n" + PrReview.Footer, md, StringComparison.Ordinal);
+        var unnamed = PrReview.Markdown(Review(r => r["reviewedAgainst"] = new JsonObject { ["ref"] = null, ["commit"] = "0bffefe7c8aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }));
+        Assert.Contains("Reviewed against the code at 0bffefe7c8.", unnamed, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Other_open_prs_on_the_same_code_get_their_own_section_and_count_in_the_top_line()
+    {
+        // D564 (2), D566.
+        var r = Review(r => r["otherPrs"] = new JsonObject
+        {
+            ["checkedPrs"] = true, ["checked"] = 4,
+            ["prs"] = Arr(new JsonObject
+            {
+                ["number"] = 14, ["title"] = "Fix queue", ["draft"] = false,
+                ["overlaps"] = Arr(new JsonObject { ["kind"] = "same", ["theirs"] = "RemoveCompleted", ["ours"] = "RemoveCompleted" }),
+                ["words"] = "#14 *Fix queue* also changes `RemoveCompleted`, which this PR changes: merge one, then review the other again.",
+            }),
+        });
+        r["summary"] = PrReview.Summary(r);
+        var md = PrReview.Markdown(r);
+        Assert.Contains("1 other open PR(s) on the same code", (string)r["summary"]!, StringComparison.Ordinal);
+        var section = Section(md, "### Other open PRs");
+        Assert.Contains("#14 *Fix queue* also changes `RemoveCompleted`", section, StringComparison.Ordinal);
+        Assert.True(md.IndexOf("### What could break", StringComparison.Ordinal) < md.IndexOf("### Other open PRs", StringComparison.Ordinal));
+        Assert.True(md.IndexOf("### Other open PRs", StringComparison.Ordinal) < md.IndexOf("### Tests", StringComparison.Ordinal));
+
+        Assert.Contains("*(code map and their diff)*", section, StringComparison.Ordinal);
+        // A file-only overlap uses neither the map nor its lines (fresh check).
+        var file = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject
+        {
+            ["checkedPrs"] = true, ["checked"] = 1,
+            ["prs"] = Arr(new JsonObject { ["number"] = 15, ["overlaps"] = Arr(new JsonObject { ["kind"] = "sameFile", ["at"] = "src/A.cs" }), ["words"] = "#15 also edits `src/A.cs` (other lines): merge one, then review the other again." }),
+        }));
+        Assert.Contains("again. *(their diff)*", Section(file, "### Other open PRs"), StringComparison.Ordinal);
+
+        // None found, or not checked: one setup note, no section.
+        var none = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject { ["checkedPrs"] = true, ["checked"] = 4, ["prs"] = Arr() }));
+        Assert.DoesNotContain("### Other open PRs", none, StringComparison.Ordinal);
+        Assert.Contains("No other open PR changes this code or code next to it (4 checked).", Section(none, "### Setup notes"), StringComparison.Ordinal);
+        var not = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject { ["checkedPrs"] = false, ["why"] = "only when posting to a PR (--pr N --post)", ["prs"] = Arr() }));
+        Assert.Contains("Other open PRs not checked: only when posting to a PR (--pr N --post).", Section(not, "### Setup notes"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void One_input_made_at_another_commit_reads_in_the_singular()
     {
-        var map = Top(PrReview.Markdown(Review(r => r["stale"] = Arr("the code map was built at 0bffefe7c8, not at this change's base 2ce652eb11: who calls the changed code may be off"))));
-        Assert.Contains("⚠ the code map was made at another commit", map, StringComparison.Ordinal);
-        var flows = Top(PrReview.Markdown(Review(r => r["stale"] = Arr("the app's flows were built at 0bffefe7c8, not at this change's base 2ce652eb11: where it runs may be off"))));
-        Assert.Contains("⚠ the app's flows were made at another commit", flows, StringComparison.Ordinal);
-        Assert.Null(PrReview.StaleWarning(Arr("no merge base of main and the head (a shallow clone?): the change is read from main's tip")));
+        // D565 (3) changed this test on purpose: the inputs come from `staleInputs` and the wording names the commit's case.
+        static JsonObject At(string input, string when) => new()
+        {
+            ["inputs"] = Arr(input), ["commit"] = "0bffefe7c8", ["files"] = Arr("src/A.cs"), ["when"] = when,
+        };
+        var map = Top(PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("map", "unknown")))));
+        Assert.Contains("⚠ The code map was made at a commit this repo doesn't have", map, StringComparison.Ordinal);
+        var flows = Top(PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("flows", "unknown")))));
+        Assert.Contains("⚠ The app's flows were made at a commit this repo doesn't have", flows, StringComparison.Ordinal);
+        var coverage = Top(PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("coverage", "before")))));
+        Assert.Contains("⚠ Test coverage was made before `src/A.cs` last changed, so **Tests** may be off.", coverage, StringComparison.Ordinal);
+        Assert.Null(PrReview.StaleWarning(Arr()));
     }
 
     [Fact]
@@ -368,5 +442,17 @@ public sealed class PrReviewCleanupTests
             Risk("An import may delete the file.", "data", "Users lose it.", "src/App/Queue.cs:9"),
             Critical(Risk("An order may lose its lines.", "data", "Shoppers lose items.", "src/App/Orders.cs:12"))));
         Assert.Contains("Worst: an order may lose its lines", (string)data["summary"]!, StringComparison.Ordinal);
+    }
+    [Fact]
+    public void Each_risks_severity_shows_at_a_glance_as_a_coloured_marker()
+    {
+        // The owner's read of the repost (2026-12-02): "i didnt see it": the bold kind read as part of the sentence.
+        var section = Section(PrReview.Markdown(Review(r => r["explain"]!["risks"] = Arr(
+            Risk("The poster may load twice.", "cosmetic", "Users see a flicker.", "src/App/Queue.cs:4"),
+            Risk("The chip can't be turned off.", "broken", "Users can't hide deleted items.", "src/App/Queue.cs:9"),
+            Risk("A failed import deletes the file.", "data", "Users lose the episode file.", "src/App/Orders.cs:12")))), "### What could break");
+        Assert.Contains("- 🔴 **Data lost or wrong:** A failed import deletes the file.", section, StringComparison.Ordinal);
+        Assert.Contains("- 🟠 **A feature stops working:** The chip can't be turned off.", section, StringComparison.Ordinal);
+        Assert.Contains("- ⚪ **Cosmetic:** The poster may load twice.", section, StringComparison.Ordinal);
     }
 }

@@ -22,6 +22,13 @@ Write two lists:
    - `who`: one plain sentence on who would notice and how. Example: "Users with a large library see the queue
      empty after each refresh."
 
+3. `rules`: each of the PM's rules listed below (R1, R2, …) that the change seems to go against: the app would now do
+   something the rule says it doesn't, or stop doing what it says it does. `rule` is its id; `quote` copies the words of
+   the rule it breaks **word for word** from the rule as given (a part of it is fine; never reword it); `text` is one plain
+   sentence on what the change now does against it. Example: R2 "finished downloads stay in the queue for 30 days",
+   text "Each queue refresh now removes finished downloads at once". Only a clear conflict on the changed lines; a
+   change that keeps to a rule, or one you can't tell, is not listed. Most changes go against none: then `rules` is empty.
+
 Every item has `cites`: the changed lines it rests on, as `path:line`. A `+` line is cited by its number as shown (the
 head side); a `-` line by its number as shown (the base side), with the base path when a file was renamed. Lines
 marked with a space are unchanged and don't count. An item citing no changed line is dropped.

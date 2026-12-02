@@ -3321,3 +3321,165 @@ rank of the flows that run it (as the tests' ⚠ already did), so a risk on its 
 noted: `ChangedPoints` (layer 1) still reads a pure insertion just after a method's last line as a change to that method, so
 the flow it's on shows as touched; a cite carries no side, so a line number both added and removed in one file is read as
 the added one.
+**Reposted (2026-12-02, the owner's cap "$0.30", then "just repost all 3"):** scratch #3–#5 in the D563 shape, $0.25;
+#3 went a cent over its $0.10 share ($0.11: the explainer's $0.07 left the rules reviewer too little, and its call ran past
+its budget; not chased yet) and its rules check gave no usable answer. Then, on the owner's read ("i didnt see it": the bold
+kind read as part of the sentence), each risk gained a coloured marker (🔴 data, 🟠 broken, ⚪ cosmetic, with a test) and all
+three were reposted, #5 first from its saved run, #3 and #4 fresh ($0.07; $0.32 in all): one run folder per repo means a
+repost of another PR re-pays (D561's open item). #3's fresh run rated its risks differently from the first (the deep-merge
+risk from 🔴 to not raised; "Deleted can't be turned off" now the worst): the AI's rating varies between runs. The owner's
+read then turned to the setup notes (D564) before answering whether the worst risk shows at a glance.
+
+## D564 · A PR is safe before it merges: the review checked against the base it merges into, other open PRs and the PM's rules
+
+**Date:** 2026-12-02. **Who:** the owner, on reading the reposted setup notes ("why is it unsure for everything? cant we make
+sure it's at least certain"; "pr should be safe, not something we check again later when it's merged"; then, given an
+outside write-up on AI-assisted PR governance, "if we have something … similar … i think its good"; "of course i prefer if we
+have truth map considered because business logic consideration into the PR is important"); the split my recommendation,
+"okay lets do it" (in a new session). **Why:** three ⚠ Unsure lines on every scratch PR said one thing (the bench's map,
+coverage and flows were built ~100 commits later); on a real repo the map is `main`'s tip and a PR starts a few commits back,
+so the ⚠ would fire on nearly every PR and be ignored. And a PR reviewed alone can be right about its base and wrong once
+another PR merges first (#6 adds a call to `Orders.Total`; #7, reviewed before, changes it). **Kept:** the code map, flows
+and coverage stay the review's evidence (the write-up's point: dependencies from static analysis, not AI alone); they are
+what the PM's ranking, the untested-critical ⚠ and the truth map reach a change through. On the Sonarr bench those never
+showed (no PM rankings, no rulings), so the map is judged on a repo where they can (Kavita). **Decided, Phase 6, before the
+end-of-phase report:** (1) **The map as of the base:** built only from merged code (`main`), once per `main` commit and reused
+by every PR on that base; a review uses the map at its exact base, building it when missing (free), never an older one; it
+says "Reviewed against `main` at X". Coverage, which needs the whole suite, is recorded on `main` and warns only when the PR's
+own files changed since. The setup notes trimmed: one line for an input at another commit, no "linters not run" when only the
+checkout is elsewhere, no cost in the explainer's line (kept in the JSON). (2) **Cross-PR impact:** each review lists other
+open PRs that change the same code or code that calls it or that it calls, from the map and their diffs ("#6 (open) adds a
+call to `Orders.Total`, which this PR changes: merge one, then re-review the other"); free. (3) **The PM's rules checked:**
+the explainer is given the truth-map rulings the change touches and says when the change seems to go against one, quoting
+the rule and citing a changed line; code checks the quote and the line (as D557); same cap; tested on Kavita's real rulings.
+**Safety before merge** comes from GitHub's own "require branches to be up to date" or merge queue (the docs say how and
+why); Stangent never blocks (a required check of its own passes once a current review is posted, whatever it found).
+**Phase 7:** CI runs the picked tests per PR, the merge queue on `main` + PR, and builds the map on each merge. **Later
+(`improvements.md`):** AI-written regression tests for behaviours a shared change affects. **Cost:** a map build per `main`
+commit (minutes on a Sonarr-sized repo; cached in CI); (3) a few more lines in the explainer's input; Kavita scratch PRs, a
+small paid run, the cap asked first.
+
+## D565 · One map, of `main` as it is now: a PR is laid on top of today's code, never on a map of where it started
+
+**Date:** 2026-12-02. **Who:** the owner, "Yes, record B", after asking why old maps are kept at all ("i thought the
+reconciliation happens after every merge"); the build calls below mine, stated to overrule. **Amends D564 (1).**
+**What:** (1) **One map** (the code graph and the flows built from it), of the base ref's tip: `main` as it is now. Never one
+per PR or per starting point, and old ones aren't kept. When the base's tip has moved, the map moves to it (an incremental
+build: only projects that changed are read again). (2) A PR's change is laid on top as a diff from where its branch left
+`main` (its merge base, as GitHub shows it, as today); it never goes into the map, so a rejected PR leaves nothing behind.
+The review says "Reviewed against `main` at X". (3) **⚠ only when it matters:** for each input made at a commit (the map,
+coverage, flows), a ⚠ only when the PR's own files differ between where the PR started and that commit, naming them: "main
+changed `TrackedDownloadService.cs` since this PR started: rebase and the review reruns". A PR whose files `main` didn't
+touch gets no ⚠, however far `main` moved. (4) **After each merge** the map moves to the new `main` and open PRs are
+reviewed again: in Phase 6 by running the review again (it moves the map first); in Phase 7 by CI on every merge. The final
+"safe together" test is GitHub's merge queue or "require branches to be up to date", not Stangent. **Why (the owner's
+reasoning):** reconciliation happens after every merge, so a map of where a PR started is never the one that matters; and
+today's map is the better one: Alice's PR started Monday, Bob merged a new caller of her method Tuesday; Monday's map says
+"1 place calls it", today's says "2, including Bob's", which is what merging her PR will hit. **Cost:** a PR whose files
+`main` changed since it started is reviewed with lines that may not match until it rebases (the ⚠ says so).
+**My calls (to overrule):** (a) the map lives in a checkout of the base's tip kept outside the repo,
+`~/.stangent/maps/<repo>/checkout` (`STANGENT_MAP_DIR` points elsewhere; the telemetry folder's precedent), a detached
+`git worktree` of the repo with its own `.stangent/graph.sqlite` and flows, reused and moved from tip to tip; outside the
+repo so no scan of the repo ever reads its projects twice. (b) Settings the tip doesn't track (`stangent.yaml`,
+`specs/areas.yaml`, `.stangent/graph-enums.json`) are copied in from the repo, as bench clones keep them untracked. (c) The
+PM's decisions (rankings, rulings) and coverage are still read from the repo. (d) On the bench a scratch PR's base ref is
+its own commit (`head^`), so the map moves there; that is the same rule, not a special case.
+**Built (2026-12-02, piece 1 of D564 as D565 amends it):** `PrMap` (`src/Stangent.Tickets/Review/PrMap.cs`): `Ensure` makes or
+moves the checkout (`git worktree add --detach`, then `checkout --force --detach` to a new tip), copies the settings in, starts
+the first build from the repo's own graph and enum facts, links `node_modules`, locks the maps folder, and reuses a map whose
+graph and flows are of the tip; `stangent pr review` builds there (`graph build`, then `flows build`) and reads the flows from
+it (`Options.MapRoot`). `PrReview.Stale` keeps an input only when the PR's own files (both sides of a rename) differ between
+its merge base and the input's commit: `before` (made before they last changed), `ahead` (on the base, after the PR started:
+"rebase and the review reruns"), `elsewhere` (on a commit the base doesn't hold: no rebase advice), `unknown`; inputs at one
+commit in one line; three files named, then a count. New JSON: `staleInputs`, `reviewedAgainst`; "Reviewed against `main` at
+X" above the footer; no setup note when the linters didn't run only because the checkout is elsewhere; the explainer's cost
+only in `costUsd`. **Timed on the Sonarr bench (free):** a whole review, map included, 93 s the first time (restoring every
+project in the new checkout), 70–78 s when the map moves one commit forward, one back, or 89 forward. **Found on that run,
+fixed with tests:** coverage recorded at a later commit the base doesn't hold read "`base` changed … rebase" (now
+`elsewhere`, no rebase advice); a ⚠ naming seven files (now three and a count). **Tests changed for this decision's purpose,
+said here:** `PrReviewCleanupTests.One_warning_line…` and `One_input_made_at_another_commit…` feed `staleInputs` and expect
+the new wording; `PrReviewTests.An_out_of_date_input…` expects "a commit this repo doesn't have". New: `PrMapTests` (16), two
+in `PrReviewCleanupTests`, one assertion in `PrExplainTests`. **Fresh check (D61, 2026-12-02):** a Sonnet agent, read-only (~95K tokens), found the ⚠'s cases and advice right and
+the checkout handling weak; fixed the same day with tests: a stangent root below the git top (`mono/app/`) built the map at
+the checkout's top (now the same folder in the checkout, settings and the ⚠'s file list relative to it); the lock was let go
+before the review read the checkout's flows, so another review could move it mid-read (now held until the review ends); a map
+whose flows were missing counted as current (now graph, flows and a stamp of the tip and the settings must all match); a
+setting edited then reverted in the repo stayed in the checkout, and a changed setting didn't rebuild (now put back to the
+tip's and the map built again); non-ASCII names were quoted by git and never matched (now unquoted); a maps folder shared by
+two repos clashed (now one folder per repo under it, and a checkout of another repo is made again). Left, said: the real
+build path (`graph build` and `flows build` in the checkout) is tested only on the bench; a `global.json` above a stangent
+root below the git top isn't carried in; an uncommitted edit to a setting in the developer's checkout is carried in (it is
+the tool's setting, not the app's code). Found on the way: macOS's `/var` and `/private/var` (now git's absolute paths).
+
+## D566 · Other open PRs on the same code are named only in the review being made, never posted on theirs
+
+**Date:** 2026-12-02. **Who:** the owner, "Only Alice's review", on D564 (2). **What:** when another open PR changes the same
+code as this one, or code that calls it or that it calls, only this PR's review says so ("Bob's PR #14 (open) also changes
+`RemoveCompleted`: merge one, then re-review the other"). Stangent posts nothing on the other PR: it writes only on the PR it
+was asked to review. **Why:** Bob's own review lists Alice's PR the same way when it runs (after each merge it runs again,
+D565 (4)); writing on PRs nobody asked about is noise and harder to control. **Cost:** Bob hears only when his own review
+next runs.
+**Built (2026-12-02, piece 2 of D564; my calls, stated to overrule):** `PrOthers` (`src/Stangent.Tickets/Review/PrOthers.cs`),
+`otherPrs` in the review. (a) **Read only when posting** (`--pr N --post`): the open PRs into the same base branch
+(`origin/main` asks for `main`; a commit as the base, every open PR), the 30 most recently updated, each one's files and
+patches through the same `gh` sign-in, never written to; a local review says "Other open PRs not checked: only when posting
+to a PR", keeping "without --post nothing leaves the machine". (b) **Overlaps, strongest first:** `same` (they change a method
+this PR changes), `calls` (they change a direct caller of it), `calledBy` (they change code it calls directly), from the map
+at the base's tip and their patches' base-side lines; `addsCall` and `weAddCall`, a call one side adds that the map can't see
+yet, read from the added lines by the method's name followed by `(`, marked guessed, never for names under four letters or
+common ones (`Handle`, `Run`, `Get`); `sameFile` (other lines of a file this PR changes), weakest. (c) **Words:** one line per
+PR, its strongest overlap, "merge one, then review the other again", in a section **Other open PRs** after **What could
+break**, only when there are any; counted in the top line ("1 other open PR(s) on the same code") and last in the worst
+order; none found or not checked is one setup note. New tests: `PrOthersTests` (9), one in `PrMapTests`, one in
+`PrReviewCleanupTests`. Not yet run against GitHub: the scratch reposts will (posting asked first).
+**Fresh check (D61, 2026-12-02):** a Sonnet agent, read-only (~94K tokens), found the GitHub use read-only, this PR left
+out, the patch arithmetic and the call directions right; fixed the same day with tests: another PR's lines are against its
+own base, so on a moved `main` they named the wrong method (now moved to the map's commit by git from its `base.sha`, a line
+the base changed since matching nothing; a base this clone lacks leaves them as they are); a GitHub failure while reading
+them failed the whole posted review (now "Other open PRs not checked: couldn't read them from GitHub (…)"); a PR's files
+were read only to 100 (now every page) and files GitHub shows no lines for went unsaid (now "N of its files GitHub doesn't
+show line by line"); the base branch came from `--base` (now the PR's own base from GitHub); a declaration, a test or a doc
+line read as a new call (now only app code files, a call after a dot, `new`, an operator, `return` or `await`, never a
+declaration); another PR's title could mention a person or link an issue here (now in a code span); every line was tagged
+"code map and their diff" (a file-only overlap now "their diff", a guessed call "their diff, guessed"). Left, said: a
+same-named method on another type still matches by text (marked guessed); a method added just after another's last line
+reads as a change to that one (as the review reads its own change, layer 1). **Test changed for this decision's purpose,
+said here:** `PrOthersTests.Open_prs_into_the_same_base…`'s saved GitHub answer is now keyed by page (`&page=1`).
+
+## D567 · A change that seems to go against a PM ruling is the first thing the review lists
+
+**Date:** 2026-12-02. **Who:** the owner, "Always first", on D564 (3). **What:** when the explainer says the change seems to
+go against one of the PM's rulings it touches, quoting the rule and citing a changed line (both checked by code), that line
+comes first in **What could break**, above every 🔴 data risk, marked ⚖️, and it is the worst thing in the review's top line.
+Example: "⚖️ Goes against the PM's rule "finished downloads stay in the queue for 30 days": line 97 now removes them at
+once." **Why:** the owner: business rules matter most in a PR, and the PM decided this one on purpose. **Cost:** an AI that
+misreads a rule puts a wrong line at the very top; code checks only that the quote and the line are real.
+**Built (2026-12-02, piece 3 of D564 with D567; my calls, stated to overrule):** `change-explainer-output` v3 (v2 kept): an
+optional `rules: [{rule, quote, text, cites}]`; `PrExplain.Context` gains `Rules` (R1, R2, …: the words, how the PM ruled,
+the doc and section), from `PrReview.Rules` over the review's `impact.rulings`: the PM's own sentence (`statement`, else
+`pmNote`, now carried as `pmWords`), else the document's words when the ruling keeps them as the rule; none for not ruled,
+put off, "not a match", "no difference", the document ruled wrong, or a "keep" with no PM words (its note is Stangent's,
+not a rule). `change-explainer.md` gains a third list. The check (`PrExplain.Check`): a named rule it was given, a quote word
+for word in that rule (spacing and curly quotes made plain, case kept), a changed line; else dropped and said, with the one
+retry. Folded as `explain.rules`; the run's key includes the rules given. Markdown: ⚖️ lines first in **What could break**,
+rank above every data risk in the top line ("1 PM rule(s) the change seems to go against"; "Worst: goes against the PM's
+rule …"). **No contract bump for `pr-review`:** `explain.rules` is a new field. New tests: four in `PrExplainTests`. Not yet
+run by an AI: the Kavita scratch PRs will be (cap asked first).
+**Fresh check (D61, 2026-12-02):** a Sonnet agent, read-only (~102K tokens), found the key, the check's drops and the order
+right and one bug: a "code right" ruling's quote is the document's words the PM rejected (Kavita's "The On Deck row shows up
+to 50 series."), yet it went to the explainer as the rule. Fixed: the document's words are a rule only when the PM ruled them
+right (`fsd-right`, `code-wrong`, `agree`, `confirmed`); otherwise only the PM's own sentence is. **Test changed, with the
+owner's yes ("Yes, change it"):** `PrExplainTests.Rulings()`'s example rule was a `code-right` entry; now `fsd-right`, the
+same check. Also fixed with tests: a quote must be whole words, at least three ("the", or "ever" inside "never", passed);
+the run's line said every drop was "no changed line cited" (now "dropped by the code check"); at most 20 rules go to the
+explainer. Kept, said: the ⚖️ line reads "Goes against the PM's rule", as the owner's example did, tagged as the AI's
+reading.
+**Tested on Kavita (2026-12-02, the owner's cap "$0.60"; $0.10 spent, three local reviews of planted branches off
+`9989939`, nothing posted):** (1) the password minimum lowered to 4 got "⚖️ Goes against the PM's rule "A new password must
+be at least 8 characters long." (S-0025)", first in **What could break** and the worst in the top line, right; (2) the Want to
+Read cleanup no longer checking read progress got a 🔴 risk from the AI but no ⚖️ line: the PM's restated rule on that job
+never reached the explainer, because the job's flow (`job-icleanupservice-cleanupwanttoread`) starts at the interface
+method `ICleanupService.CleanupWantToRead` and has no steps, so no change to the implementation touches it (19 of Kavita's
+23 job flows are so; Sonarr's, 1 of 38 with no steps, none through an interface): a flows-layer gap (rebuild layer 3), left
+for its own fix, not bridged here; (3) a reworded log line: nothing worth checking, right. The map was built in the
+checkout at the base in 174 s, its 475 flows identical to the repo's own.

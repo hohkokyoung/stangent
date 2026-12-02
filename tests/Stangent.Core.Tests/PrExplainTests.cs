@@ -174,6 +174,8 @@ public sealed class PrExplainTests : IDisposable
         Assert.Single(ex["risks"]!.AsArray());
         Assert.Contains("cites no line the change adds or removes", (string)Assert.Single(ex["dropped"]!.AsArray())!, StringComparison.Ordinal);
         Assert.Equal(0.05, (double)ex["costUsd"]!, 3);
+        // D564 (1): the cost stays in the JSON, never in the review's words.
+        Assert.DoesNotContain("$", (string)ex["why"]!, StringComparison.Ordinal);
         Assert.Null(final["next"]);
 
         var md = PrReview.Markdown(final);
@@ -431,5 +433,165 @@ public sealed class PrExplainTests : IDisposable
         Assert.StartsWith("being explained by AI (part 1 of 1)", (string)r["explain"]!["why"]!, StringComparison.Ordinal);
         Assert.Equal(PrExplain.Agent, (string)r["next"]!["agent"]!);
         Assert.False(File.Exists(Path.Combine(PrExplain.RunDir(root), "part-1", "result.json")));
+    }
+
+    // ---- the PM's rulings checked (D564 (3), D567) ---------------------------------------------------------------------------
+
+    /// <summary>A truth map whose rulings link to the controller the PR changes: one ruled (the rule), one unruled and one kept
+    /// with no PM words (neither is a rule to check against).</summary>
+    void Rulings()
+    {
+        static JsonObject Entry(string? quote, string? ruling, string? statement = null) => new()
+        {
+            ["key"] = new JsonObject { ["section"] = "S-0003", ["quote"] = quote }, ["ruling"] = ruling, ["statement"] = statement, ["standing"] = "ruled",
+            ["link"] = new JsonObject { ["kind"] = "file", ["id"] = "src/Api/SeriesController.cs", ["title"] = "SeriesController.cs" },
+        };
+        Write("specs/fsd/doc/truth-map.json", new JsonObject
+        {
+            ["doc"] = "doc",
+            ["sections"] = new JsonArray(new JsonObject
+            {
+                ["entries"] = new JsonArray(
+                    // Changed with the owner's yes (2026-12-02, D567's fresh check): a "code-right" ruling's quote is the document's
+                    // rejected words, never a rule; "fsd-right" keeps the document's words as the rule.
+                    Entry("Counting series never reads the database; the count is kept in memory.", "fsd-right"),
+                    Entry("The series list is sorted by name.", null),
+                    Entry(null, "keep")),
+            }),
+            ["undocumented"] = new JsonArray(),
+        }.ToJsonString());
+    }
+
+    void AnswerRules(int part, params JsonObject[] rules) =>
+        File.WriteAllText(Path.Combine(PrExplain.RunDir(root), $"part-{part}", "output.json"),
+            new JsonObject
+            {
+                ["changes"] = new JsonArray(Change("Asking for the series count always answered zero.", "It counts the series in the database.", "src/Api/SeriesController.cs:5")),
+                ["risks"] = new JsonArray(),
+                ["rules"] = new JsonArray([.. rules.Select(r => r.DeepClone())]),
+            }.ToJsonString());
+
+    static JsonObject Against(string rule, string quote, string text, params string[] cites) =>
+        new() { ["rule"] = rule, ["quote"] = quote, ["text"] = text, ["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]) };
+
+    [Fact]
+    public void The_pms_rulings_the_change_touches_go_into_the_explainers_input_and_only_ruled_ones()
+    {
+        var repo = Base();
+        Rulings();
+        Commit("rulings");
+        baseSha = Stangent.Graph.Git.Head(root);
+        var head = Head();
+        Review(repo, head, "1");
+        var input = File.ReadAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "input.md"));
+        Assert.Contains("# The PM's rules this change touches", input, StringComparison.Ordinal);
+        Assert.Contains("R1", input, StringComparison.Ordinal);
+        Assert.Contains("Counting series never reads the database; the count is kept in memory.", input, StringComparison.Ordinal);
+        Assert.DoesNotContain("sorted by name", input, StringComparison.Ordinal);
+        Assert.Contains("change-explainer-output:v3", input, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Going_against_a_rule_is_kept_only_quoting_it_word_for_word_on_a_changed_line_and_comes_first()
+    {
+        var repo = Base();
+        Rulings();
+        Commit("rulings");
+        baseSha = Stangent.Graph.Git.Head(root);
+        var head = Head();
+        Review(repo, head, "1");
+        var good = Against("R1", "never reads the database", "The count now reads the database on every call.", "src/Api/SeriesController.cs:5");
+        var paraphrase = Against("R1", "doesn't use the database", "Same, in other words.", "src/Api/SeriesController.cs:5");
+        var unknown = Against("R9", "never reads the database", "A rule it wasn't given.", "src/Api/SeriesController.cs:5");
+        var offLine = Against("R1", "the count is kept in memory", "Cites an unchanged line.", "src/Api/SeriesController.cs:4");
+        AnswerRules(1, good, paraphrase, unknown, offLine);
+        var retry = PrExplain.Check(repo, Cost(0.03));
+        Assert.Equal("retry", (string)retry["run"]!);
+        var problems = retry["problems"]!.AsArray().Select(p => (string)p!).ToList();
+        Assert.Contains(problems, p => p.Contains("rule 2", StringComparison.Ordinal) && p.Contains("word for word", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("rule 3", StringComparison.Ordinal) && p.Contains("R9", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("rule 4", StringComparison.Ordinal) && p.Contains("cites no line", StringComparison.Ordinal));
+        AnswerRules(1, good, paraphrase, unknown, offLine);
+        Assert.Equal("checked", (string)PrExplain.Check(repo, Cost(0.02))["run"]!);
+
+        var final = Review(repo, head, "1");
+        var kept = Assert.IsType<JsonObject>(Assert.Single(final["explain"]!["rules"]!.AsArray()));
+        Assert.Equal("never reads the database", (string?)kept["quote"]);
+        Assert.Equal("Counting series never reads the database; the count is kept in memory.", (string?)kept["rule"]);
+        Assert.Equal("S-0003", (string?)kept["section"]);
+        Assert.Equal(3, final["explain"]!["dropped"]!.AsArray().Count);
+
+        // D567: first in What could break, and the worst in the top line.
+        var md = PrReview.Markdown(final);
+        var section = md[md.IndexOf("### What could break", StringComparison.Ordinal)..];
+        Assert.StartsWith("### What could break\n\n- ⚖️ **Goes against the PM's rule** \"Counting series never reads the database; the count is kept in memory.\"", section, StringComparison.Ordinal);
+        Assert.Contains("1 PM rule(s) the change seems to go against", (string)final["summary"]!, StringComparison.Ordinal);
+        Assert.Contains("Worst: goes against the PM's rule", (string)final["summary"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void With_no_ruling_touched_the_input_says_so()
+    {
+        var repo = Base();
+        var head = Head();
+        Review(repo, head, "1");
+        var input = File.ReadAllText(Path.Combine(PrExplain.RunDir(root), "part-1", "input.md"));
+        Assert.Contains("No ruling of the PM's touches this change: leave `rules` empty.", input, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_rule_is_the_pms_own_words_else_the_documents_words_the_pm_kept()
+    {
+        static JsonObject Item(string? quote, string? ruling, string? pm = null) =>
+            new() { ["quote"] = quote, ["ruling"] = ruling, ["pmWords"] = pm, ["section"] = "S-1", ["doc"] = "doc" };
+        var rules = PrReview.Rules(new JsonObject
+        {
+            ["items"] = new JsonArray(
+                Item("Old words.", "restated", "Finished downloads stay in the queue for 30 days."),
+                Item("A new password must be at least 8 characters long.", "fsd-right"),
+                Item("The document was wrong here.", "fsd-wrong"),
+                Item("Shows scrobbling status.", "keep"),
+                Item("Not ruled yet.", null),
+                Item("A new password must be at least 8 characters long.", "code-right")),
+        });
+        Assert.Equal(["Finished downloads stay in the queue for 30 days.", "A new password must be at least 8 characters long."], rules.Select(r => r.Text));
+        Assert.Equal(["R1", "R2"], rules.Select(r => r.Id));
+    }
+
+    // ---- the fresh check's findings on the PM's rules (D61, 2026-12-02) -----------------------------------------------------
+
+    [Fact]
+    public void A_rule_quote_is_whole_words_and_at_least_three_of_them()
+    {
+        var repo = Base();
+        Rulings();
+        Commit("rulings");
+        baseSha = Stangent.Graph.Git.Head(root);
+        var head = Head();
+        Review(repo, head, "1");
+        var tooShort = Against("R1", "the database", "Two words only.", "src/Api/SeriesController.cs:5");
+        var midWord = Against("R1", "ver reads the", "Starts inside a word.", "src/Api/SeriesController.cs:5");
+        AnswerRules(1, tooShort, midWord);
+        var problems = PrExplain.Check(repo, Cost(0.03))["problems"]!.AsArray().Select(p => (string)p!).ToList();
+        Assert.Contains(problems, p => p.Contains("rule 1", StringComparison.Ordinal) && p.Contains("at least three words", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("rule 2", StringComparison.Ordinal) && p.Contains("word for word", StringComparison.Ordinal));
+        AnswerRules(1, tooShort, midWord);
+        PrExplain.Check(repo, Cost(0.02));
+        var ex = Review(repo, head, "1")["explain"]!;
+        Assert.Empty(ex["rules"]!.AsArray());
+        // The run's own line says they were dropped by the check, not that they cited no changed line (they did).
+        Assert.Contains("2 dropped by the code check", (string)ex["why"]!, StringComparison.Ordinal);
+        Assert.DoesNotContain("no changed line cited", (string)ex["why"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void At_most_twenty_rules_are_given_to_the_explainer()
+    {
+        var items = new JsonArray([.. Enumerable.Range(1, 25).Select(i => (JsonNode)new JsonObject
+        {
+            ["quote"] = $"Rule number {i} holds for every series.", ["ruling"] = "fsd-right", ["section"] = $"S-{i}", ["doc"] = "doc",
+        })]);
+        Assert.Equal(PrReview.MaxRules, PrReview.Rules(new JsonObject { ["items"] = items }).Count);
+        Assert.Equal(20, PrReview.MaxRules);
     }
 }

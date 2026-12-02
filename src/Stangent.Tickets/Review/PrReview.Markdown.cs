@@ -47,6 +47,8 @@ public static partial class PrReview
     static List<Worth> WorthChecking(JsonObject r)
     {
         var all = new List<Worth>();
+        foreach (var a in Against(r))
+            all.Add(new Worth(-1, $"goes against the PM's rule \"{a["rule"]}\": {a["text"]}", "AI's reading of the PM's rules"));
         foreach (var k in RankedRisks(r))
         {
             var impact = (string?)k["impact"];
@@ -65,6 +67,8 @@ public static partial class PrReview
             all.Add(new Worth(8, $"a linter finding at `{c["at"]}`", "the repo's linter"));
         foreach (var i in r["impact"]?["rulings"]?["items"]?.AsArray().OfType<JsonObject>() ?? [])
             all.Add(new Worth(9, $"the spec says \"{i["quote"]}\"", "spec"));
+        foreach (var p in OtherPrs(r))
+            all.Add(new Worth(10, $"another open PR, #{p["number"]}, changes {(((string?)p["overlaps"]![0]!["kind"]) == "sameFile" ? "the same file" : "related code")}", "open PRs"));
         return [.. all.Select((w, i) => (w, i)).OrderBy(x => x.w.Rank).ThenBy(x => x.i).Select(x => x.w)];
     }
 
@@ -73,20 +77,24 @@ public static partial class PrReview
     /// wrong)."</summary>
     internal static string Summary(JsonObject r)
     {
+        var against = Against(r).Count;
         var risks = RankedRisks(r).Count;
         var warnings = r["tests"]?["warnings"]?.AsArray().Count ?? 0;
         var flags = r["testChanges"]?.AsArray().Count ?? 0;
         var rules = (bool?)r["standards"]?["checked"] == true ? (int?)r["standards"]?["findings"] ?? 0 : 0;
         var linters = r["lineComments"]?.AsArray().OfType<JsonObject>().Count(c => (string?)c["kind"] == "linter") ?? 0;
         var rulings = r["impact"]?["rulings"]?["items"]?.AsArray().Count ?? 0;
+        var others = OtherPrs(r).Count;
         var parts = new List<string>();
+        if (against > 0) parts.Add($"{against} PM rule(s) the change seems to go against");
         if (risks > 0) parts.Add($"{risks} risk(s) named by AI");
         if (warnings > 0) parts.Add($"{warnings} critical behaviour(s) changed with no real test");
         if (flags > 0) parts.Add($"{flags} test expectation change(s)");
         if (rules > 0) parts.Add($"{rules} rule finding(s) by AI");
         if (linters > 0) parts.Add($"{linters} linter finding(s)");
         if (rulings > 0) parts.Add($"{rulings} spec ruling(s) to keep to");
-        var total = risks + warnings + flags + rules + linters + rulings;
+        if (others > 0) parts.Add($"{others} other open PR(s) on the same code");
+        var total = against + risks + warnings + flags + rules + linters + rulings + others;
         if (total == 0)
             return (bool?)r["explain"]?["explained"] == true ? "Nothing found worth checking." : "Nothing found worth checking (the change wasn't read by AI).";
         var worst = WorthChecking(r).FirstOrDefault();
@@ -96,18 +104,29 @@ public static partial class PrReview
 
     /// <summary>D563 (1): one ⚠ line under the top line when an input was made at another commit, naming the sections it may
     /// throw off; the details stay in the setup notes. Null when none was.</summary>
-    internal static string? StaleWarning(JsonArray? stale)
+    internal static string? StaleWarning(JsonArray? staleInputs)
     {
-        var lines = stale?.Select(s => (string?)s ?? "").ToList() ?? [];
-        bool Has(string prefix) => lines.Any(l => l.StartsWith(prefix, StringComparison.Ordinal));
-        var names = new List<string>();
-        var sections = new HashSet<string>(StringComparer.Ordinal);
-        if (Has(StaleMap)) { names.Add("the code map"); sections.UnionWith(["What could break", "Tests"]); }
-        if (Has(StaleCoverage)) { names.Add("test coverage"); sections.Add("Tests"); }
-        if (Has(StaleFlows)) { names.Add("the app's flows"); sections.UnionWith(["Where it runs", "Tests"]); }
-        if (names.Count == 0) return null;
-        var ordered = new[] { "Where it runs", "What could break", "Tests" }.Where(sections.Contains).Select(x => $"**{x}**").ToList();
-        return $"⚠ {And(names)} {(names.Count == 1 && names[0] != "the app's flows" ? "was" : "were")} made at another commit than this change's base, so {And(ordered)} may be off; the setup notes say how.";
+        // D565 (3): from `staleInputs`, which holds an input only when the PR's own files differ at its commit.
+        var sentences = new List<string>();
+        foreach (var s in staleInputs?.OfType<JsonObject>() ?? [])
+        {
+            var names = s["inputs"]?.AsArray().Select(x => (string?)x ?? "").ToList() ?? [];
+            if (names.Count == 0) continue;
+            var nouns = And([.. names.Select(n => InputWords(n).Noun)]);
+            var sections = names.SelectMany(n => InputWords(n).Sections).ToHashSet(StringComparer.Ordinal);
+            var ordered = And([.. new[] { "Where it runs", "What could break", "Tests" }.Where(sections.Contains).Select(x => $"**{x}**")]);
+            var list = (s["files"]?.AsArray() ?? []).Select(f => (string?)f ?? "").ToList();
+            var files = Files(list);
+            var plural = names.Count > 1 || names[0] == "flows";
+            sentences.Add((string?)s["when"] switch
+            {
+                "ahead" => $"`{(string?)s["baseRef"] ?? "main"}` changed {files} since this PR started, so {ordered} may be off: rebase and the review reruns.",
+                "before" => $"{Capital(nouns)} {(plural ? "were" : "was")} made before {files} last changed, so {ordered} may be off.",
+                "elsewhere" => $"{Capital(nouns)} {(plural ? "were" : "was")} made on a commit not on `{(string?)s["baseRef"] ?? "main"}`, where {files} {(list.Count == 1 ? "differs" : "differ")}, so {ordered} may be off.",
+                _ => $"{Capital(nouns)} {(plural ? "were" : "was")} made at a commit this repo doesn't have, so {ordered} may be off.",
+            });
+        }
+        return sentences.Count == 0 ? null : "⚠ " + string.Join(" ", sentences.Distinct(StringComparer.Ordinal));
     }
 
     static string And(List<string> items) => items.Count <= 1 ? string.Concat(items) : $"{string.Join(", ", items[..^1])} and {items[^1]}";
@@ -124,13 +143,14 @@ public static partial class PrReview
         var md = new StringBuilder();
         var setup = new List<string>();
         md.Append("## Stangent review\n\n").Append((string?)r["summary"]).Append('\n');
-        if (StaleWarning(r["stale"] as JsonArray) is { } warn) md.Append('\n').Append(warn).Append('\n');
+        if (StaleWarning(r["staleInputs"] as JsonArray) is { } warn) md.Append('\n').Append(warn).Append('\n');
         md.Append('\n');
         foreach (var s in r["stale"]?.AsArray() ?? []) setup.Add($"⚠ Unsure: {(string?)s}");
 
         WhatChanged(md, r["explain"] as JsonObject, setup);
         WhereItRuns(md, r["touches"] as JsonObject, setup);
         WhatCouldBreak(md, r, setup);
+        OtherPrsPart(md, r["otherPrs"] as JsonObject, setup);
         TestsPart(md, r, setup);
 
         // D563 (1): Rules only when a linter or the rules check found something; a clean check is a setup note.
@@ -145,7 +165,8 @@ public static partial class PrReview
             if (rulesFound) md.Append((string?)standards!["why"]).Append(".\n");
             md.Append('\n');
         }
-        if (!lintFound && (string?)linters?["summary"] is { Length: > 0 } ls)
+        // D564 (1): no note when the linters didn't run only because the checkout is at another commit (kept in the JSON).
+        if (!lintFound && (string?)linters?["result"] != "not-run" && (string?)linters?["summary"] is { Length: > 0 } ls)
             setup.Add((ls.StartsWith("linter", StringComparison.OrdinalIgnoreCase) ? Capital(ls) : $"Linters: {ls}").TrimEnd('.') + ".");
         if (!rulesFound && (string?)standards?["why"] is { Length: > 0 } sw) setup.Add(sw.TrimEnd('.') + ".");
 
@@ -164,6 +185,9 @@ public static partial class PrReview
             foreach (var s in setup) md.Append("- ").Append(s).Append('\n');
             md.Append('\n');
         }
+        // D565 (2): the `main` the change was laid on.
+        if ((string?)r["reviewedAgainst"]?["commit"] is { Length: > 0 } against)
+            md.Append((string?)r["reviewedAgainst"]?["ref"] is { } refName ? $"Reviewed against `{refName}` at {Short(against)}.\n\n" : $"Reviewed against the code at {Short(against)}.\n\n");
         md.Append("---\n\n").Append(Footer).Append('\n');
 
         var comments = r["lineComments"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
@@ -173,6 +197,27 @@ public static partial class PrReview
             foreach (var c in comments) md.Append($"- `{c["at"]}`: {c["body"]}\n");
         }
         return md.ToString();
+    }
+
+    static List<JsonObject> Against(JsonObject r) => r["explain"]?["rules"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+
+    static List<JsonObject> OtherPrs(JsonObject r) => r["otherPrs"]?["prs"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+
+    /// <summary>D564 (2), D566: other open PRs on the same code, strongest first, only when there are any; else a setup note.</summary>
+    static void OtherPrsPart(StringBuilder md, JsonObject? others, List<string> setup)
+    {
+        if (others is null) return;
+        var prs = others["prs"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+        if ((bool?)others["checkedPrs"] != true) { setup.Add($"Other open PRs not checked: {(string?)others["why"]}."); return; }
+        if (prs.Count == 0) { setup.Add($"No other open PR changes this code or code next to it ({(int?)others["checked"] ?? 0} checked)."); return; }
+        md.Append("### Other open PRs\n\n");
+        foreach (var p in prs)
+        {
+            var kind = (string?)p["overlaps"]?[0]?["kind"];
+            var source = kind == "sameFile" ? "their diff" : kind is "addsCall" or "weAddCall" ? "their diff, guessed" : "code map and their diff";
+            md.Append("- ").Append((string?)p["words"]).Append($" *({source})*\n");
+        }
+        md.Append('\n');
     }
 
     static void WhatChanged(StringBuilder md, JsonObject? explain, List<string> setup)
@@ -232,6 +277,10 @@ public static partial class PrReview
         md.Append("### What could break\n\n");
         var explained = (bool?)r["explain"]?["explained"] == true;
         var risks = RankedRisks(r);
+        // D567: a change that seems to go against a PM ruling comes first, above every data risk.
+        var against = Against(r);
+        foreach (var a in against)
+            md.Append($"- ⚖️ **Goes against the PM's rule** \"{a["rule"]}\"{(a["section"] is { } sec ? $" ({sec})" : "")}: {a["text"]} *(AI's reading of the PM's rules)* {Cites(a["cites"])}\n");
         foreach (var k in risks) md.Append("- ").Append(RiskLine(k)).Append('\n');
 
         var impact = r["impact"] as JsonObject;
@@ -242,7 +291,7 @@ public static partial class PrReview
         if ((string?)rulings?["found"] == "none" && (string?)rulings["why"] is { } none) setup.Add(Capital(none) + ".");
         if ((string?)rulings?["flowsLeftOut"] is { } leftOut) setup.Add($"Spec rulings: {leftOut}.");
         var cosmetic = r["explain"]?["risks"]?.AsArray().OfType<JsonObject>().Where(k => (string?)k["impact"] == "cosmetic").ToList() ?? [];
-        if (risks.Count == 0 && items.Count == 0)
+        if (risks.Count == 0 && items.Count == 0 && against.Count == 0)
             md.Append(!explained ? "No risk named: the change wasn't read by AI.\n"
                 : cosmetic.Count > 0 ? "The AI named only cosmetic ones, under **Also**.\n" : "No risk named by AI.\n");
 
@@ -276,12 +325,14 @@ public static partial class PrReview
         md.Append('\n');
     }
 
-    /// <summary>"**Data lost or wrong:** A failed import deletes the file. *(AI's reading)* Users lose the episode file.
+    /// <summary>"🔴 **Data lost or wrong:** A failed import deletes the file. *(AI's reading)* Users lose the episode file.
     /// (`src/App/Import.cs:12`)"</summary>
     static string RiskLine(JsonObject k)
     {
         var sb = new StringBuilder();
-        if (ImpactWords((string?)k["impact"]) is { Length: > 0 } words) sb.Append($"**{words}:** ");
+        // A coloured marker so the severity shows at a glance (the owner's read of the repost: the bold kind alone went unseen).
+        var marker = (string?)k["impact"] switch { "data" => "🔴 ", "broken" => "🟠 ", "cosmetic" => "⚪ ", _ => "" };
+        if (ImpactWords((string?)k["impact"]) is { Length: > 0 } words) sb.Append($"{marker}**{words}:** ");
         sb.Append((string?)k["text"]).Append((bool?)k["onCriticalFlow"] == true ? " *(AI's reading; on a flow the PM ranked critical)*" : " *(AI's reading)*");
         if ((string?)k["who"] is { Length: > 0 } who) sb.Append(' ').Append(who);
         return sb.Append(' ').Append(Cites(k["cites"])).ToString();
@@ -382,7 +433,7 @@ public static partial class PrReview
         ? ", on no known flow"
         : $", in {d["area"]}{(d["rank"] is { } rank ? $", ranked {rank}" : "")}";
 
-    static string RulingWords(string? ruling) => ruling switch
+    internal static string RulingWords(string? ruling) => ruling switch
     {
         null or "" => "the PM hasn't ruled on it yet",
         "agree" or "code-right" => "the PM ruled the code right",

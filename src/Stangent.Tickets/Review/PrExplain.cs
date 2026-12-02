@@ -25,7 +25,7 @@ public static partial class PrExplain
 {
     public const string Agent = "stangent-change-explainer";
     /// <summary>D563 (2): v2, each risk rated by <c>impact</c> and <c>who</c> notices; v1 is kept for runs made before.</summary>
-    public const string OutputSchema = "change-explainer-output.v2.json";
+    public const string OutputSchema = "change-explainer-output.v3.json";
     /// <summary>The <c>stangent pr</c> command that checks this step's answers; the driver reads it from the step.</summary>
     public const string CheckCommand = "explain-check";
     /// <summary>Each part's call: at most this, never more than what's left of the cap. It reads a part of the change and a
@@ -42,7 +42,11 @@ public static partial class PrExplain
 
     /// <summary>What the code map knows, in plain lines, for the explainer to read: where the change runs (flows by name) and
     /// who calls the changed code, not changed here (D561 (6): so it can say why a caller matters).</summary>
-    public sealed record Context(IReadOnlyList<string> Runs, IReadOnlyList<string> Callers);
+    public sealed record Context(IReadOnlyList<string> Runs, IReadOnlyList<string> Callers, IReadOnlyList<Rule>? Rules = null);
+
+    /// <summary>D564 (3): one of the PM's rulings the change touches, as a rule to check it against: its id in the input (R1, …),
+    /// the rule's words (the PM's own sentence, else the document's words the PM ruled on), how the PM ruled, where it is.</summary>
+    public sealed record Rule(string Id, string Text, string Ruling, string? Doc, string? Section);
 
     // ---- the change, both sides -------------------------------------------------------------------------------------------
 
@@ -143,7 +147,8 @@ public static partial class PrExplain
         var root = repo.Root;
         var diff = FixGit.Must(root, "diff", "--relative", "--no-color", "--no-ext-diff", from, head);
         // The contract is in the key (D563 (2)): a run made to another contract is prepared again, never folded as this one.
-        var key = CanonicalJson.Hash(string.Join('\0', [OutputSchema, from, head, diff]));
+        // D564 (3): the rules given are in the key too, so a ruling made since prepares the run again.
+        var key = CanonicalJson.Hash(string.Join('\0', [OutputSchema, from, head, diff, RulesJson(context.Rules ?? []).ToJsonString()]));
         var dir = RunDir(root);
         var state = PageRun.LoadJson(Path.Combine(dir, StateFile)) as JsonObject;
         if ((string?)state?["key"] != key)
@@ -185,6 +190,7 @@ public static partial class PrExplain
         {
             ["runs"] = new JsonArray([.. context.Runs.Select(r => (JsonNode)r)]),
             ["callers"] = new JsonArray([.. context.Callers.Select(c => (JsonNode)c)]),
+            ["rules"] = RulesJson(context.Rules ?? []),
         }));
         var state = new JsonObject
         {
@@ -247,8 +253,14 @@ public static partial class PrExplain
     }
 
     static Context LoadContext(string dir) => PageRun.LoadJson(Path.Combine(dir, ContextFile)) is JsonObject c
-        ? new Context([.. (c["runs"] as JsonArray ?? []).Select(x => (string)x!)], [.. (c["callers"] as JsonArray ?? []).Select(x => (string)x!)])
+        ? new Context([.. (c["runs"] as JsonArray ?? []).Select(x => (string)x!)], [.. (c["callers"] as JsonArray ?? []).Select(x => (string)x!)],
+            [.. (c["rules"] as JsonArray ?? []).OfType<JsonObject>().Select(r => new Rule((string)r["id"]!, (string)r["text"]!, (string?)r["ruling"] ?? "", (string?)r["doc"], (string?)r["section"]))])
         : new Context([], []);
+
+    static JsonArray RulesJson(IReadOnlyList<Rule> rules) => new([.. rules.Select(r => (JsonNode)new JsonObject
+    {
+        ["id"] = r.Id, ["text"] = r.Text, ["ruling"] = r.Ruling, ["doc"] = r.Doc, ["section"] = r.Section,
+    })]);
 
     internal static string Input(Context context, List<ChangedFile> files)
     {
@@ -259,6 +271,10 @@ public static partial class PrExplain
         sb.Append("\n# What else calls the changed code (from the code map, not changed here)\n\n");
         if (context.Callers.Count == 0) sb.Append("Nothing found outside the change.\n");
         foreach (var c in context.Callers) sb.Append("- ").Append(c).Append('\n');
+        sb.Append("\n# The PM's rules this change touches\n\n");
+        if ((context.Rules ?? []).Count == 0) sb.Append("No ruling of the PM's touches this change: leave `rules` empty.\n");
+        foreach (var r in context.Rules ?? [])
+            sb.Append($"- **{r.Id}**{(r.Section is null ? "" : $" ({r.Section}{(r.Doc is null ? "" : $", {r.Doc}")})")}: \"{r.Text}\" ({r.Ruling})\n");
         sb.Append("\n# The change\n\nEach file's lines: `+` added, numbered on the head side; `-` removed, numbered on the base side; ` ` unchanged, numbered on the head side.\n\n");
         foreach (var f in files)
         {
@@ -386,6 +402,7 @@ public static partial class PrExplain
             var dropped = new List<string>();
             var changes = new JsonArray();
             var risks = new JsonArray();
+            var rules = new JsonArray();
             if (errors.Count == 0)
             {
                 var changed = Changed(Parse(File.ReadAllText(Path.Combine(pdir, ChangeFile))));
@@ -420,6 +437,49 @@ public static partial class PrExplain
                         ["text"] = Flat((string)r["text"]!), ["impact"] = (string)r["impact"]!, ["who"] = Flat((string)r["who"]!), ["cites"] = cites,
                     });
                 }
+                // D564 (3): a rule it goes against names a rule it was given and quotes it word for word (as D557's rules
+                // check), on a changed line.
+                var given = (LoadContext(dir).Rules ?? []).ToDictionary(x => x.Id, StringComparer.Ordinal);
+                i = 0;
+                foreach (var r in output["rules"]?.AsArray().OfType<JsonObject>() ?? [])
+                {
+                    i++;
+                    var id = (string)r["rule"]!;
+                    var quote = Flat((string)r["quote"]!);
+                    var label = $"rule {i} (\"{Clip(quote)}\")";
+                    if (!given.TryGetValue(id, out var rule))
+                    {
+                        problems.Add($"rule {i} names {id}, which isn't one of the rules given ({(given.Count == 0 ? "none were" : string.Join(", ", given.Keys))})");
+                        dropped.Add($"{label}: names {id}, a rule it wasn't given");
+                        continue;
+                    }
+                    // Whole words, at least three (fresh check: "the", or "ever" inside "never", passed as a quote).
+                    if (Words(quote).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length < 3)
+                    {
+                        problems.Add($"rule {i} quotes \"{Clip(quote)}\": quote at least three words of {id}, the part the change goes against");
+                        dropped.Add($"{label}: fewer than three words of {id}");
+                        continue;
+                    }
+                    if (!Regex.IsMatch(Words(rule.Text), $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(Words(quote))}(?![\p{{L}}\p{{N}}])"))
+                    {
+                        problems.Add($"rule {i} quotes \"{Clip(quote)}\", which isn't word for word in {id}: copy its words exactly");
+                        dropped.Add($"{label}: not word for word in {id}");
+                        continue;
+                    }
+                    var (cites, bad) = Cites(r["cites"]!.AsArray(), changed);
+                    notes.AddRange(bad.Select(b => $"rule {i}: {b}"));
+                    if (cites.Count == 0)
+                    {
+                        problems.Add($"rule {i} cites no line the change adds or removes: {string.Join(", ", bad)}");
+                        dropped.Add($"{label}: cites no line the change adds or removes");
+                        continue;
+                    }
+                    rules.Add(new JsonObject
+                    {
+                        ["id"] = id, ["rule"] = rule.Text, ["quote"] = quote, ["text"] = Flat((string)r["text"]!),
+                        ["ruling"] = rule.Ruling, ["doc"] = rule.Doc, ["section"] = rule.Section, ["cites"] = cites,
+                    });
+                }
             }
 
             // A retry only while money is left for it (as the rules check, D557's fresh check).
@@ -448,7 +508,7 @@ public static partial class PrExplain
             stage = errors.Count > 0 ? "failed" : "checked";
             Quotes.WriteAtomic(Path.Combine(pdir, ResultFile), CanonicalJson.Serialize(new JsonObject
             {
-                ["run"] = stage, ["changes"] = changes, ["risks"] = risks,
+                ["run"] = stage, ["changes"] = changes, ["risks"] = risks, ["rules"] = rules,
                 ["dropped"] = new JsonArray([.. dropped.Select(d => (JsonNode)d)]),
             }));
             MoveStage(root, ps, stage, stage == "failed" ? "no usable answer" : $"{changes.Count} change(s) and {risks.Count} risk(s) kept, {dropped.Count} dropped");
@@ -548,15 +608,22 @@ public static partial class PrExplain
     }
 
     static string Flat(string text) => Regex.Replace(text.Trim(), @"\s+", " ");
+
+    /// <summary>Text compared word for word: spacing and curly quotes made plain, nothing else (case and words kept).</summary>
+    static string Words(string text) => Flat(text.Replace('\u2018', '\'').Replace('\u2019', '\'').Replace('\u201C', '"').Replace('\u201D', '"'));
     static string Clip(string s) => s.Length > 80 ? s[..80] + "…" : s;
 
     // ---- folding the run into the review ----------------------------------------------------------------------------------
 
+    static List<JsonObject> KeptRules(string dir, JsonObject state) =>
+        [.. Results(dir, state).SelectMany(r => r["rules"]?.AsArray().OfType<JsonObject>() ?? [])];
+
+    static List<JsonObject> Results(string dir, JsonObject state) => [.. state["parts"]!.AsArray().OfType<JsonObject>()
+        .Select(p => PageRun.LoadJson(Path.Combine(PartDir(dir, (int)p["n"]!), ResultFile)) as JsonObject).OfType<JsonObject>()];
+
     static (List<JsonObject> Changes, List<JsonObject> Risks, List<string> Dropped) Kept(string dir, JsonObject state)
     {
-        var results = state["parts"]!.AsArray().OfType<JsonObject>()
-            .Select(p => PageRun.LoadJson(Path.Combine(PartDir(dir, (int)p["n"]!), ResultFile)) as JsonObject)
-            .OfType<JsonObject>().ToList();
+        var results = Results(dir, state);
         return ([.. results.SelectMany(r => r["changes"]!.AsArray().OfType<JsonObject>())],
             [.. results.SelectMany(r => r["risks"]!.AsArray().OfType<JsonObject>())],
             [.. results.SelectMany(r => r["dropped"]!.AsArray().Select(d => (string)d!))]);
@@ -585,6 +652,7 @@ public static partial class PrExplain
         section["by"] = "AI";
         section["changes"] = new JsonArray([.. changes.Select(c => (JsonNode)c.DeepClone())]);
         section["risks"] = new JsonArray([.. risks.Select(r => (JsonNode)r.DeepClone())]);
+        section["rules"] = new JsonArray([.. KeptRules(dir, state).Select(r => (JsonNode)r.DeepClone())]);
         section["dropped"] = new JsonArray([.. dropped.Select(d => (JsonNode)d)]);
         section["notExplained"] = NotExplainedFiles(state);
         section["parts"] = parts.Count;
@@ -602,12 +670,13 @@ public static partial class PrExplain
             return parts.Any(p => (string?)p["result"] == "failed")
                 ? $"not explained: the explainer gave no usable answer ({left.Count} file(s) not explained)"
                 : $"not explained: the cap (${state["capUsd"]}) ran out before any part was explained ({left.Count} file(s) not explained)";
-        var sb = new StringBuilder($"Explained by AI: {changes.Count} change(s) and {risks.Count} thing(s) worth checking, every sentence tied to a changed line");
-        if (dropped.Count > 0) sb.Append($"; {dropped.Count} dropped by the code check (no changed line cited)");
+        var against = KeptRules(dir, state).Count;
+        var sb = new StringBuilder($"Explained by AI: {changes.Count} change(s) and {risks.Count} thing(s) worth checking{(against > 0 ? $", {against} PM rule(s) it seems to go against" : "")}, every sentence tied to a changed line");
+        // Fresh check: a rule is also dropped for its quote, so the reason isn't always a missing changed line.
+        if (dropped.Count > 0) sb.Append($"; {dropped.Count} dropped by the code check");
         if (left.Count > 0) sb.Append($"; {left.Count} file(s) not explained: {string.Join(", ", left.Select(n => $"`{n["file"]}` ({n["why"]})"))}");
-        sb.Append($" (${Math.Round(Spent(dir, state).CostUsd, 2).ToString(CultureInfo.InvariantCulture)}");
-        if (parts.Count > 1) sb.Append($", {parts.Count} parts by folder");
-        sb.Append(')');
+        // D564 (1): no cost in the review's words; it stays in the JSON (`costUsd`).
+        if (parts.Count > 1) sb.Append($" ({parts.Count} parts by folder)");
         return sb.ToString();
     }
 }
