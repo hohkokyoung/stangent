@@ -3249,3 +3249,26 @@ only and the PR is read as a diff on top; the bench's map was a later `main` tha
 noted not built:** on a real repo the map is `main`'s tip while a PR starts a few commits back, so the ⚠ would fire on nearly
 every PR; it should fire only when the PR's own files differ between the map's commit and the base. And one run folder per
 repo re-pays when one machine reviews several PRs in turn (CI, one checkout per PR, doesn't).
+
+## D562 · Bar 4 met on the retry: the owner can say what each PR changes and what's risky; a senior's read says half is noise
+
+**Date:** 2026-12-02. **Who:** the owner's read of scratch PRs #3, #4 and #5 as posted after D561 (bar 4, D544 (4)), in their
+words: "i know what each does" and, asked whether he can tell what's risky in each from the reviews alone, "yeah i can tell".
+**Result:** bar 4 met; D138's one fix attempt (D561) worked. Layer 4's four bars are all met. **A senior's read (asked by
+the owner: "a separate agent acting as a senior dev … what is necessary or some are just bloat or confusing"):** one Sonnet
+agent, read-only, no Stangent background (~87K tokens), read each PR's diff and the posted review. It would want the review
+on its PRs, trimmed: **What changed** is the best section (every before → after matched its diff) and the **AI's risks**
+caught real issues faster than it would have (#3: the new deep merge joins a saved list onto the default `['deleted']`, so the
+Deleted chip can't be turned off; #4: the new validator runs only on single-series edits, so bulk edit loses the server's
+reset). About half of each review is noise or misleading: the code map's value chains ("… and 180 more") and big counts
+("4,083 other pieces of code"); **Where it runs** ("No known flow of the app runs the changed lines" on #3, a change to the
+poster screen, repeated in the top line; six click flows reached only through shared code on #4); **Tests** that no reader can
+act on ("all 6,258", "not known"); the same three ⚠ Unsure lines on every PR, buried at the bottom though they undercut the
+sections above; boilerplate (the italic disclaimers, "no added line breaks one ($0)") and 4–7 `path:line` cites per item.
+The AI also slipped (#5: a null-check risk overstated, a motive the diff doesn't show) and missed some (#3: duplicated
+columns from the same merge). **The owner also asked:** risks are hard to rank, nothing says which is critical; and why they
+aren't fixed (they are old Sonarr PRs, replayed only to test the review; the review never fixes code, the fix loop does,
+from a ticket). **Next, the owner's call (in `questions.md`):** cut the noise (code, free) and rank the risks (the AI rates
+each by who is hurt and how, code sorts and folds the low ones and the map's lines; a change to the AI's output, a small
+paid rerun). Phase 6's end-of-phase report waits on that call.
+
