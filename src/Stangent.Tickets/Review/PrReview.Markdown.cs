@@ -66,7 +66,7 @@ public static partial class PrReview
 
         if (setup.Count > 0)
         {
-            md.Append("### Setup notes\n\n_What Stangent couldn't do or isn't sure of here; none of it is about the change itself._\n\n");
+            md.Append("### Setup notes\n\n_What Stangent couldn't do or isn't sure of here. An input made at another commit can throw off the parts above it names._\n\n");
             foreach (var s in setup) md.Append("- ").Append(s).Append('\n');
             md.Append('\n');
         }
@@ -162,7 +162,7 @@ public static partial class PrReview
         md.Append("### Tests\n\n");
         var tests = r["tests"] as JsonObject;
         var pick = tests?["pick"] as JsonObject;
-        md.Append(TestsToRun(pick)).Append(" Shown here, not run.\n\n");
+        md.Append(TestsToRun(pick, r["stale"] as JsonArray)).Append(" Shown here, not run.\n\n");
         if ((string?)tests?["notRanked"] is { } nr) setup.Add(Capital(nr) + ".");
         foreach (var w in tests?["warnings"]?.AsArray().OfType<JsonObject>() ?? [])
             md.Append($"- ⚠ **Critical behaviour changed with no real test:** {w["area"]} › {w["flow"]}: \"{w["path"]}\" ({w["at"]}), {MarkWords((string)w["mark"]!)}{((bool?)w["unsure"] == true ? " (unsure: the inputs are out of date, see the setup notes)" : "")}\n");
@@ -174,8 +174,10 @@ public static partial class PrReview
         md.Append(flags == 0 ? "No test's expected result changed.\n\n" : $"**Tests whose expected result changed:** {flags}, each on its line: confirm the test was wrong, not the code.\n\n");
     }
 
-    /// <summary>The pick in words: how many tests, and why that many, with no level numbers.</summary>
-    static string TestsToRun(JsonObject? pick)
+    /// <summary>The pick in words: how many tests, and why that many, with no level numbers. No test tied to the change is
+    /// "not known" when the code map or coverage is out of date for it, and "none" only when they are up to date (bar 4's
+    /// retry, D561: "0 of 6,258 … more than usual" read as untested).</summary>
+    internal static string TestsToRun(JsonObject? pick, JsonArray? stale)
     {
         var counts = pick?["counts"] as JsonObject;
         if (counts is null) return "Tests to run: not known.";
@@ -192,6 +194,14 @@ public static partial class PrReview
         {
             var why = pick["rules"]?.AsArray().OfType<JsonObject>().Select(x => (string?)x["why"]).OfType<string>().Distinct(StringComparer.Ordinal).ToList() ?? [];
             return $"Tests to run: all {N(suite)}, because the change sits on code much of the app runs{(why.Count > 0 ? $" ({string.Join("; ", why)})" : "")}.";
+        }
+        if (picked == 0)
+        {
+            var outOfDate = (pick["blindSpots"]?.AsArray().OfType<JsonObject>() ?? []).Any(b => ((string?)b["why"] ?? "").Contains("another commit", StringComparison.Ordinal) || ((string?)b["why"] ?? "").Contains("doesn't know yet", StringComparison.Ordinal))
+                || (stale ?? []).Any(s => ((string?)s ?? "") is var t && (t.Contains("code map", StringComparison.Ordinal) || t.Contains("coverage", StringComparison.Ordinal)));
+            if (outOfDate) return "Tests to run: not known. No test could be tied to the changed code, because the code map and test coverage were made at another commit and these files changed since (see the setup notes).";
+            if ((bool?)pick["raisedByBlindSpots"] == true) return "Tests to run: not known. No test could be tied to the changed code, and the code map can't see every caller of it.";
+            return "Tests to run: none. No test in the suite runs the changed code or the code that calls it.";
         }
         var sb = new StringBuilder($"Tests to run: {N(picked)} of {N(suite)}, the ones that run the changed code");
         if (level >= 2) sb.Append(" and the code that calls it");

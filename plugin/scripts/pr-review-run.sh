@@ -49,6 +49,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$BASE" ] && [ -n "$HEAD" ] || usage
+# Posting needs the PR's number, checked before anything is spent (bar 4's retry: `--pr ""` paid, then the final review refused).
+if [ -n "$POST" ] || [ -n "$PR" ]; then
+  [ -n "$POST" ] && [[ "$PR" =~ ^[1-9][0-9]*$ ]] || { printf 'usage\tpr review\t--post and --pr <number> go together\n' >&2; usage; }
+fi
 MAXCOST="${MAXCOST:-${STANGENT_MAX_COST:-}}"
 
 export STANGENT="${STANGENT:-stangent}" CLAUDE="${CLAUDE:-claude}" MODEL EFFORT

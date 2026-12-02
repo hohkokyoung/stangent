@@ -117,6 +117,23 @@ public sealed class PrReviewDriverTests : IDisposable
     }
 
     [Fact]
+    public void Posting_without_a_PR_number_is_refused_before_any_call()
+    {
+        // Bar 4's retry (D561): `--pr ""` paid for both AI steps, then the final review refused `--post` without `--pr`.
+        if (OperatingSystem.IsWindows()) return;
+        Fake();
+        foreach (var pr in new[] { "", "five" })
+        {
+            var run = rig.RunIn(repo, Path.Combine(DriverRig.RepoRoot, Driver), "--base", "main", "--head", head, "--max-cost", "0.5", "--pr", pr, "--post");
+            Assert.Equal(2, run.Exit);
+        }
+        var bare = rig.RunIn(repo, Path.Combine(DriverRig.RepoRoot, Driver), "--base", "main", "--head", head, "--max-cost", "0.5", "--post");
+        Assert.Equal(2, bare.Exit);
+        Assert.Empty(rig.ClaudeCalls());
+        Assert.DoesNotContain(rig.StangentCalls(), c => c.StartsWith("stangent pr ", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_cap_from_stangent_yaml_is_the_hard_stop_when_no_flag_is_given()
     {
         if (OperatingSystem.IsWindows()) return;

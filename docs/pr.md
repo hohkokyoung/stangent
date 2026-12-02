@@ -22,9 +22,12 @@ goes: **What changed** (the explanation, or why there's none: "not explained: no
 flow by name in words: "the click **Check out**", "the background job **Refresh monitored downloads**", a job's or event's
 code name split into words); **What could break** (the AI's risks and the code map's links as sentences, each tagged
 *(AI's reading)*, *(code map, proven link)* or *(code map, guessed link)*, D561 (6); the spec's rulings it touches); **Tests**
-("Tests to run: 9 of 6,258, the ones that run the changed code", no level numbers; the ⚠ lines; changed expectations);
-**Rules** only when a linter or the AI found something; and **Setup notes** at the bottom: ⚠ Unsure (inputs built at
-another commit), linters not run, rules not checked, not ranked, no truth map. No decision numbers, "points in areas",
+("Tests to run: 9 of 6,258, the ones that run the changed code", no level numbers; "not known" when the code map or
+coverage was made at another commit and no test could be tied, "none" only when they're up to date; the ⚠ lines; changed
+expectations);
+**Rules** only when a linter or the AI found something; and **Setup notes** at the bottom: ⚠ Unsure (an input built at
+another commit, each saying which parts above it may throw off), linters not run, rules not checked, not ranked, no truth
+map. The map should be built from `main` only, never with a PR in it; the PR is read as a diff on top. No decision numbers, "points in areas",
 "level 2" or "blind spot" in anything posted, line comments included.
 
 ## What it holds (contract `pr-review` v1)

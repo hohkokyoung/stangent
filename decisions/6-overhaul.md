@@ -3232,3 +3232,20 @@ still reached the setup notes. Also taken: a review made mid-run says "Not expla
 naming the driver script. Left, said: git-quoted non-ASCII paths aren't decoded and `diff.noprefix` isn't handled (as in
 D443's parser): such a cite is retried, then dropped. **Found by the full suite:** `stangent init`'s `.gitignore` lines never
 had `.stangent/pr/` (since layer 1), so a repo set up by `init` could commit its PR runs; added (the new run history lives there).
+**Bar 4's retry posted (2026-12-02, the owner's cap "$1" for all three, `--max-cost 0.33` each):** scratch PRs #3 and #4
+reposted (summaries edited in place) and #5 opened, a real Sonarr commit not in bar 3 (`read/4-base|head`, title "Layer 4
+read: PR 4"); each explained (4 changes, 3–4 risks) and rules-checked (no finding); $0.27 in all. Found on the way: the
+driver took `--pr ""` with `--post`, paid both steps ($0.05), and only the final review refused; it now refuses `--post`
+without a PR number before any call (driver test). **Then, on the owner's first questions (2026-12-02):** "Tests to run: 0 of
+6,258 … more than usual" read as untested; it meant the bench's code map and coverage, made at a later Sonarr commit
+(`0bffefe7c8`, 7–97 commits after these bases, these changes already merged in), couldn't tie a test to files changed since.
+Now "Tests to run: not known … made at another commit" when the map or coverage is out of date and no test is tied, and
+"none" only when they're up to date; each ⚠ Unsure line says what it may throw off ("who calls the changed code, where its
+values go and which tests run it may be off"), and the setup notes no longer say "none of it is about the change" (both with
+tests). Reposted #3–#5: the saved AI runs were not reused, since one run folder per repo keeps only the last change, so it
+paid again ($0.12; $0.39 of the $1 in all) and the explanations are new answers. **The owner asked** whether the graph is
+rebuilt with the PR in it (a rejected PR would then leak into later prompts): no, by design the map is built from `main`
+only and the PR is read as a diff on top; the bench's map was a later `main` that already held these changes. **Open,
+noted not built:** on a real repo the map is `main`'s tip while a PR starts a few commits back, so the ⚠ would fire on nearly
+every PR; it should fire only when the PR's own files differ between the map's commit and the base. And one run folder per
+repo re-pays when one machine reviews several PRs in turn (CI, one checkout per PR, doesn't).

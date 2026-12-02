@@ -229,6 +229,42 @@ public class PrReviewTests : IDisposable
         }
     }
 
+    static JsonObject Pick(int picked, bool raised, params string[] blindSpots) => new()
+    {
+        ["level"] = raised ? 2 : 1, ["raisedByBlindSpots"] = raised,
+        ["counts"] = new JsonObject { ["picked"] = picked, ["suite"] = 6258 },
+        ["blindSpots"] = new JsonArray([.. blindSpots.Select(b => (JsonNode)new JsonObject { ["why"] = b, ["at"] = "src/A.cs" })]),
+    };
+
+    [Fact]
+    public void Tests_to_run_says_not_known_when_the_map_is_out_of_date_for_the_changed_files()
+    {
+        // Bar 4's retry (D561): "0 of 6,258 … more than usual" read as no test covering the change; it meant the code map
+        // and coverage, made at a later commit, couldn't tie any test to files changed since.
+        var stale = PrReview.TestsToRun(Pick(0, true, "the graph was built at another commit and this file changed since (A.cs)"), []);
+        Assert.StartsWith("Tests to run: not known", stale, StringComparison.Ordinal);
+        Assert.Contains("made at another commit", stale, StringComparison.Ordinal);
+        Assert.DoesNotContain("0 of", stale, StringComparison.Ordinal);
+        Assert.DoesNotContain("more than usual", stale, StringComparison.Ordinal);
+        // The review's own inputs out of date, with no blind spot named: still not known.
+        Assert.StartsWith("Tests to run: not known", PrReview.TestsToRun(Pick(0, false), [JsonValue.Create("coverage was recorded at abc, not the base def")]), StringComparison.Ordinal);
+        // Up to date and nothing found: said as a fact, plainly.
+        Assert.StartsWith("Tests to run: none. No test in the suite runs the changed code", PrReview.TestsToRun(Pick(0, false), []), StringComparison.Ordinal);
+        Assert.StartsWith("Tests to run: 9 of 6,258", PrReview.TestsToRun(Pick(9, false), []), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_out_of_date_input_says_which_parts_of_the_review_it_may_throw_off()
+    {
+        var repo = Base();
+        Write("src/App/Orders.cs", Orders.Replace("1.1m", "1.2m", StringComparison.Ordinal));
+        var md = PrReview.Markdown(PrReview.Run(repo, Graph("0123456789abcdef0123456789abcdef01234567"), baseSha, null));
+        var notes = md[md.IndexOf("### Setup notes", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("none of it is about the change", notes, StringComparison.Ordinal);
+        Assert.Contains("⚠ Unsure: the code map was built at 0123456789, not at this change's base", notes, StringComparison.Ordinal);
+        Assert.Contains("who calls the changed code, where its values go and which tests run it may be off", notes, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Without_rankings_nothing_warns_and_the_review_says_so()
     {

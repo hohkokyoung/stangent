@@ -149,14 +149,18 @@ public static partial class PrReview
         catch (StangentException) { return null; }
     }
 
-    /// <summary>D540 (6): what doesn't describe the PR's base, so its ⚠ list is unsure.</summary>
+    /// <summary>D540 (6): what doesn't describe the PR's base, so its ⚠ list is unsure; each says which parts of the review it may
+    /// throw off (bar 4's retry, D561: a note that said only which commit read as housekeeping).</summary>
     static List<string> Stale(string baseSha, TestCoverage? coverage, FlowIndex flows, CodeGraph graph)
     {
         var stale = new List<string>();
-        if (graph.Commit.Length > 0 && graph.Commit != baseSha) stale.Add($"the code graph was built at {Short(graph.Commit)}, not the base {Short(baseSha)}");
-        if (coverage is null) stale.Add("no .stangent/coverage.json: run `stangent tests coverage` at the base");
-        else if (coverage.Commit.Length > 0 && coverage.Commit != baseSha) stale.Add($"coverage was recorded at {Short(coverage.Commit)}, not the base {Short(baseSha)}");
-        if (flows.Exists && flows.Commit is { Length: > 0 } fc && fc != baseSha) stale.Add($"the flows were built at {Short(fc)}, not the base {Short(baseSha)}");
+        if (graph.Commit.Length > 0 && graph.Commit != baseSha)
+            stale.Add($"the code map was built at {Short(graph.Commit)}, not at this change's base {Short(baseSha)}: who calls the changed code, where its values go and which tests run it may be off");
+        if (coverage is null) stale.Add("no test coverage recorded (.stangent/coverage.json; `stangent tests coverage` at the base makes it): which tests run the changed code is a guess from the code map");
+        else if (coverage.Commit.Length > 0 && coverage.Commit != baseSha)
+            stale.Add($"test coverage was recorded at {Short(coverage.Commit)}, not at this change's base {Short(baseSha)}: which tests run the changed code may be off");
+        if (flows.Exists && flows.Commit is { Length: > 0 } fc && fc != baseSha)
+            stale.Add($"the app's flows were built at {Short(fc)}, not at this change's base {Short(baseSha)}: where it runs may be off");
         return stale;
     }
 
