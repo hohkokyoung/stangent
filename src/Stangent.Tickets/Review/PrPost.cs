@@ -83,6 +83,8 @@ public static partial class PrPost
         var onPr = All(api, $"{at}/comments").Where(c => (long?)c["pull_request_review_id"] is { } id && mine.Contains(id))
             .SelectMany(c => Keys((string?)c["body"] ?? "")).ToHashSet(O);
         var plan = Planned(review, diff, onPr, prefix);
+        // D571: the PR's files view, so each cited line in the review's tables links to it.
+        review["diffLink"] = new JsonObject { ["url"] = $"{pull.Url.TrimEnd('/')}/files", ["prefix"] = prefix };
         var body = SummaryBody(review, plan, pull, onPr.Count + plan.Post.Count);
 
         var comments = new JsonArray([.. plan.Post.Select(f => (JsonNode)new JsonObject

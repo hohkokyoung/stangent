@@ -3523,3 +3523,14 @@ up top is now only for the code map and the flows; the details stay in the close
 purpose, with the owner's yes:** `PrMapTests.Coverage_recorded_before…` and `An_input_made_on_a_commit_off_the_base…` now
 expect no ⚠ line for coverage; `PrReviewCleanupTests.One_input_made_at_another_commit…` expects the note on the Tests line.
 New: `Out_of_date_coverage_is_a_note_on_the_tests_to_run…`. Pr* 150/150.
+
+## D571 · Every cited line in the tables, each a link into the PR's diff
+
+**Date:** 2026-12-02. **Who:** the owner, on the reposted tables' "`seriesOptionsStore.ts:5` +3": "what this means?", then
+"Yes, all as links". **What:** a table's Where lists every line the row rests on, grouped by file name ("`Orders.cs` 3,
+12<br>`Queue.cs` 4"); when posted, each line is a link to that line in the PR's files view (GitHub's `#diff-<sha256 of the path
+from the repo's top>R12`, `L` for a removed line), so a reader can check what the AI points at in one click. `citeSides` in
+the review records each cite's side (a line the change adds by its head number, else one it removes); posting sets
+`diffLink` (the PR's files view and the stangent root's folder). **Tests changed for this decision's purpose, with the
+owner's yes:** the Where cells in `PrReviewCleanupTests` (two) and `PrExplainTests` (two). New: the links' test, `citeSides`
+in `PrExplainTests`, `diffLink` in `PrPostTests`. Pr* 151/151.

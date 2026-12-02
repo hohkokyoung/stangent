@@ -153,7 +153,7 @@ public static partial class PrReview
         md.Append('\n');
         foreach (var s in r["stale"]?.AsArray() ?? []) setup.Add($"⚠ Unsure: {(string?)s}");
 
-        WhatChanged(md, r["explain"] as JsonObject, setup);
+        WhatChanged(md, r["explain"] as JsonObject, setup, r);
         WhatCouldBreak(md, r, setup);
         TestsPart(md, r, setup);
 
@@ -230,16 +230,36 @@ public static partial class PrReview
     /// <summary>A table cell: one line, its pipes escaped.</summary>
     static string Cell(string? text) => Regex.Replace(text ?? "", @"\s+", " ").Trim().Replace("|", "\\|");
 
-    /// <summary>A table's Where: the first cite as file name and line, "+N" for the rest (every cite stays in the JSON).</summary>
-    static string Where(JsonNode? cites)
+    /// <summary>D571: a table's Where: every cited line, grouped by file name ("`Orders.cs` 3, 12<br>`Queue.cs` 4"); when the
+    /// review is posted (<c>diffLink</c>), each line links to its side of the PR's diff in GitHub's files view
+    /// (<c>#diff-&lt;sha256 of the path from the repo's top&gt;R12</c>, <c>L</c> for a removed line, from <c>citeSides</c>).</summary>
+    static string Where(JsonNode? cites, JsonObject r)
     {
         var all = cites?.AsArray().Select(c => (string?)c).OfType<string>().ToList() ?? [];
         if (all.Count == 0) return "—";
-        var first = Split(all[0]) is { } x ? $"{Path.GetFileName(x.File)}:{x.Line}" : all[0];
-        return $"`{first}`{(all.Count > 1 ? $" +{all.Count - 1}" : "")}";
+        var url = (string?)r["diffLink"]?["url"];
+        var prefix = (string?)r["diffLink"]?["prefix"] ?? "";
+        var byFile = new List<(string File, SortedSet<int> Lines)>();
+        var odd = new List<string>();
+        foreach (var c in all)
+        {
+            if (Split(c) is not { } x) { if (!odd.Contains(c)) odd.Add(c); continue; }
+            var entry = byFile.FirstOrDefault(f => f.File == x.File);
+            if (entry.File is null) { entry = (x.File, []); byFile.Add(entry); }
+            entry.Lines.Add(x.Line);
+        }
+        string Line(string file, int line)
+        {
+            if (url is null) return line.ToString(CultureInfo.InvariantCulture);
+            var side = (string?)r["citeSides"]?[$"{file}:{line}"] ?? "R";
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(prefix + file))).ToLowerInvariant();
+            return $"[{line}]({url}#diff-{hash}{side}{line})";
+        }
+        var parts = byFile.Select(f => $"`{Path.GetFileName(f.File)}` {string.Join(", ", f.Lines.Select(l => Line(f.File, l)))}").Concat(odd.Select(o => $"`{o}`"));
+        return string.Join("<br>", parts);
     }
 
-    static void WhatChanged(StringBuilder md, JsonObject? explain, List<string> setup)
+    static void WhatChanged(StringBuilder md, JsonObject? explain, List<string> setup, JsonObject r)
     {
         md.Append("### What changed\n\n");
         if (explain is null) { md.Append("Not explained.\n\n"); return; }
@@ -258,7 +278,7 @@ public static partial class PrReview
         // D569 (3): a table, one row a change.
         md.Append("| Before | After | Where |\n|---|---|---|\n");
         foreach (var c in changes)
-            md.Append($"| {Cell((string?)c["before"])} | {Cell((string?)c["after"])} | {Where(c["cites"])} |\n");
+            md.Append($"| {Cell((string?)c["before"])} | {Cell((string?)c["after"])} | {Where(c["cites"], r)} |\n");
         md.Append('\n');
     }
 
@@ -289,7 +309,7 @@ public static partial class PrReview
         var rows = new List<string>();
         // D567: a change that seems to go against a PM ruling comes first, above every data risk.
         foreach (var a in Against(r))
-            rows.Add($"| ⚖️ | Goes against the PM's rule \"{Cell((string?)a["rule"])}\"{(a["section"] is { } sec ? $" ({sec})" : "")}: {Cell((string?)a["text"])} | The PM | {Where(a["cites"])} |");
+            rows.Add($"| ⚖️ | Goes against the PM's rule \"{Cell((string?)a["rule"])}\"{(a["section"] is { } sec ? $" ({sec})" : "")}: {Cell((string?)a["text"])} | The PM | {Where(a["cites"], r)} |");
         // D566: other open PRs on the same code.
         foreach (var p in OtherPrs(r))
         {
@@ -297,9 +317,9 @@ public static partial class PrReview
             rows.Add($"| 🔀 | {Cell(((string?)p["words"] ?? "").Replace(": merge one, then review the other again.", ""))} | Whoever merges second: review again after the first | {(at.Length > 0 ? $"`{at}`" : "—")} |");
         }
         var risks = RankedRisks(r);
-        foreach (var k in risks) rows.Add(RiskRow(k));
+        foreach (var k in risks) rows.Add(RiskRow(k, r));
         var cosmetic = r["explain"]?["risks"]?.AsArray().OfType<JsonObject>().Where(k => (string?)k["impact"] == "cosmetic").ToList() ?? [];
-        foreach (var k in cosmetic) rows.Add(RiskRow(k));
+        foreach (var k in cosmetic) rows.Add(RiskRow(k, r));
         var impact = r["impact"] as JsonObject;
         var rulings = impact?["rulings"] as JsonObject;
         var items = rulings?["items"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
@@ -353,12 +373,12 @@ public static partial class PrReview
     }
 
     /// <summary>"| 🔴 | A failed import deletes the file | Users lose the episode file | `Import.cs:12` |"</summary>
-    static string RiskRow(JsonObject k)
+    static string RiskRow(JsonObject k, JsonObject r)
     {
         var marker = Marker((string?)k["impact"]) is { Length: > 0 } m ? m : "•";
         var critical = (bool?)k["onCriticalFlow"] == true ? " (on a flow the PM ranked critical)" : "";
         var who = Cell((string?)k["who"]) is { Length: > 0 } w ? w : "—";
-        return $"| {marker} | {Cell((string?)k["text"])}{critical} | {who} | {Where(k["cites"])} |";
+        return $"| {marker} | {Cell((string?)k["text"])}{critical} | {who} | {Where(k["cites"], r)} |";
     }
 
     /// <summary>"🔴 **Data lost or wrong:** A failed import deletes the file. *(AI's reading)* Users lose the episode file.

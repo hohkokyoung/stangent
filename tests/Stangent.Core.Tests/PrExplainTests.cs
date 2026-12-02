@@ -180,7 +180,10 @@ public sealed class PrExplainTests : IDisposable
 
         var md = PrReview.Markdown(final);
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
-        Assert.Contains("| Asking for the series count always answered zero. | It answers the number of series stored. | `SeriesController.cs:5` |", md, StringComparison.Ordinal);
+        // D571 changed this on purpose (the owner's "Yes, all as links"): every cited line, grouped by file.
+        Assert.Contains("| Asking for the series count always answered zero. | It answers the number of series stored. | `SeriesController.cs` 5 |", md, StringComparison.Ordinal);
+        // Each cite's side of the diff, for the links when posted: line 5 is added (head side).
+        Assert.Equal("R", (string?)final["citeSides"]!["src/Api/SeriesController.cs:5"]);
         Assert.Contains("every sentence tied to a changed line", md, StringComparison.Ordinal);
         Assert.Contains("1 dropped", md, StringComparison.Ordinal);
         Assert.Contains("| A large library makes each count read the whole table. |", md, StringComparison.Ordinal);
@@ -411,7 +414,8 @@ public sealed class PrExplainTests : IDisposable
         Assert.Equal("data", (string)kept["impact"]!);
         Assert.Equal("Operators see wrong totals.", (string)kept["who"]!);
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
-        Assert.Contains("| 🔴 | A large library makes each count read the whole table. | Operators see wrong totals. | `SeriesController.cs:5` |", PrReview.Markdown(r), StringComparison.Ordinal);
+        // D571 changed this on purpose (the owner's "Yes, all as links"): every cited line, grouped by file.
+        Assert.Contains("| 🔴 | A large library makes each count read the whole table. | Operators see wrong totals. | `SeriesController.cs` 5 |", PrReview.Markdown(r), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -49,7 +49,8 @@ flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on 
 Under it, "Runs in: the click **Save**, the background job **Refresh monitored downloads**; 3 more through shared code" when
 a flow is known (nothing when none is), and one ⚠ line when `main` changed the PR's own files since the code map or flows were made
 (file names, and the sections it may throw off); out-of-date coverage is a note on the Tests line instead ("(may be off:
-the test record is from another version of these files)", D570). Then **What changed**, a table (Before | After | Where, the first cite and "+N");
+the test record is from another version of these files)", D570). Then **What changed**, a table (Before | After | Where: every cited line grouped by file name, "`Orders.cs` 3, 12";
+posted, each line a link to its side of the PR's diff, D571);
 **What could break**, a table (marker | Risk | Who notices | Where): ⚖️ the PM's rules, 🔀 other open PRs, 🔴 data, 🟠
 broken, ⚪ cosmetic, 📄 spec rulings, with a one-line legend of where each comes from, and the code map's callers one line
 under it ("Code map: called directly from …", or "N places … in …"); **Tests**, one line ("Added: none · To run: 9 of 6,258,

@@ -89,7 +89,10 @@ public class PrPostTests
         // D557: layer 3's findings are line comments with keys, so posting carries them unchanged.
         var gh = GitHub();
         var finding = ("standards", "src/App/Tax.cs:5", "Rule (`.claude/skills/api/SKILL.md`): \"Controllers never touch the database directly.\"", "standards:dddddddddddd");
-        PrPost.Post(gh, Pull(gh), Review(finding));
+        var review = Review(finding);
+        PrPost.Post(gh, Pull(gh), review);
+        // D571: posting gives the review the PR's files view, so each cited line in its tables links there.
+        Assert.EndsWith("/pull/1/files", (string)review["diffLink"]!["url"]!, StringComparison.Ordinal);
         var comment = Assert.Single(Assert.Single(gh.Sends).Body["comments"]!.AsArray());
         Assert.Equal(("src/App/Tax.cs", 5), ((string)comment!["path"]!, (int)comment["line"]!));
         Assert.EndsWith(PrPost.Mark("standards:dddddddddddd"), (string)comment["body"]!, StringComparison.Ordinal);

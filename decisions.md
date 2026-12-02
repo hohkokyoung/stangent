@@ -606,3 +606,4 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
 - D567 · **A change against a PM ruling listed first (2026-12-02, owner "Always first"):** the explainer's "goes against the PM's rule" line (quote and line checked by code) tops **What could break** and the review's top line, marked ⚖️
 - D569 · **The review as tables (2026-12-02, owner "Yes, build it"):** short top line, "Runs in:" instead of a Where it runs section, What changed and What could break as tables, setup notes folded into "How this review was made"
 - D570 · **Out-of-date coverage a note on "To run" (2026-12-02, owner "Yes, do that"):** "(may be off: the test record is from another version of these files)" on the Tests line; the ⚠ line up top only for the map and flows
+- D571 · **Every cited line, each a link (2026-12-02, owner "Yes, all as links"):** Where lists all lines grouped by file; posted, each links to its side of the PR diff

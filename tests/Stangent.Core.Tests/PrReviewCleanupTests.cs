@@ -237,7 +237,8 @@ public sealed class PrReviewCleanupTests
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
         Assert.True(At("The chip can't be turned off.") < At("The poster may load twice."));
         // Each row: its marker, the risk, who notices, where; the legend says they are the AI's reading.
-        Assert.Contains("| 🔴 | A failed import deletes the file. | Users lose the episode file. | `Orders.cs:12` |", section, StringComparison.Ordinal);
+        // D571 changed this on purpose (the owner's "Yes, all as links"): every cited line, grouped by file.
+        Assert.Contains("| 🔴 | A failed import deletes the file. | Users lose the episode file. | `Orders.cs` 12 |", section, StringComparison.Ordinal);
         Assert.Contains("the AI's reading", section, StringComparison.Ordinal);
         Assert.Contains("on a flow the PM ranked critical", section, StringComparison.Ordinal);
     }
@@ -314,8 +315,23 @@ public sealed class PrReviewCleanupTests
             ["cites"] = Arr("src/App/Orders.cs:12", "src/App/Queue.cs:4", "src/App/Orders.cs:3", "src/App/Orders.cs:12"),
         })));
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
-        // The table shows the first cite and a count; every cite stays in the JSON.
-        Assert.Contains("| Old. | New. | `Orders.cs:12` +3 |", md, StringComparison.Ordinal);
+        // D571 changed this on purpose (the owner's "Yes, all as links"): every cited line, grouped by file.
+        Assert.Contains("| Old. | New. | `Orders.cs` 3, 12<br>`Queue.cs` 4 |", md, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void When_posted_each_cited_line_links_to_its_side_of_the_prs_diff()
+    {
+        // D571: GitHub's files view anchors a line as #diff-<sha256 of the path from the repo's top>R<head line> or L<base line>.
+        static string Hash(string path) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(path))).ToLowerInvariant();
+        var md = PrReview.Markdown(Review(r =>
+        {
+            r["explain"]!["changes"] = Arr(new JsonObject { ["before"] = "Old.", ["after"] = "New.", ["cites"] = Arr("src/App/Orders.cs:12", "src/App/Queue.cs:4") });
+            r["diffLink"] = new JsonObject { ["url"] = "https://github.com/o/r/pull/3/files", ["prefix"] = "app/" };
+            r["citeSides"] = new JsonObject { ["src/App/Orders.cs:12"] = "R", ["src/App/Queue.cs:4"] = "L" };
+        }));
+        Assert.Contains($"`Orders.cs` [12](https://github.com/o/r/pull/3/files#diff-{Hash("app/src/App/Orders.cs")}R12)", md, StringComparison.Ordinal);
+        Assert.Contains($"`Queue.cs` [4](https://github.com/o/r/pull/3/files#diff-{Hash("app/src/App/Queue.cs")}L4)", md, StringComparison.Ordinal);
     }
 
     [Fact]

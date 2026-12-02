@@ -93,6 +93,8 @@ public static partial class PrReview
         result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, context, out var explainNext);
         // D563 (2): each risk on a changed line of a flow the PM ranked critical is lifted within its kind.
         MarkCritical(result["explain"] as JsonObject, change, CriticalLines(map, flows, change, points, touched));
+        // D571: each cite's side of the diff (R: a line the change adds, by its head number; L: one it removes), for the links.
+        result["citeSides"] = CiteSides(result["explain"] as JsonObject, change);
         result["tests"] = Tests(pick, map, flows, touched, stale.Count > 0);
         // D563 (1): the test files the change adds or edits, a fact from the diff ("Tests added: none").
         var graphTests = graph.AllNodes.Where(n => n.IsTest && n.File is not null).Select(n => n.File!).ToHashSet(O);
@@ -327,6 +329,17 @@ public static partial class PrReview
         if (Split(cite) is not { } x) return false;
         var added = change.Hunks.Any(h => h.NewFile == x.File && h.NewCount > 0 && h.NewFrom <= x.Line && x.Line < h.NewFrom + h.NewCount);
         return added ? critical.New.Contains(cite) : critical.Old.Contains(cite);
+    }
+
+    static JsonObject CiteSides(JsonObject? explain, TestPick.Change change)
+    {
+        var sides = new JsonObject();
+        var cites = new[] { "changes", "risks", "rules" }.SelectMany(k => explain?[k]?.AsArray().OfType<JsonObject>() ?? [])
+            .SelectMany(i => i["cites"]?.AsArray().Select(c => (string?)c).OfType<string>() ?? []).Distinct(O);
+        foreach (var c in cites)
+            if (Split(c) is { } x)
+                sides[c] = change.Hunks.Any(h => h.NewFile == x.File && h.NewCount > 0 && h.NewFrom <= x.Line && x.Line < h.NewFrom + h.NewCount) ? "R" : "L";
+        return sides;
     }
 
     /// <summary>Each of the AI's risks that cites a critical line gets <c>onCriticalFlow</c> (D563 (2)).</summary>
