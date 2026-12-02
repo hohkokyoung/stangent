@@ -356,10 +356,9 @@ public class PrMapTests : IDisposable
         var start = Commit("Orders.cs changes after coverage was recorded");
         var (lines, inputs) = PrReview.Stale(root, start, "main", ["src/App/Orders.cs"], [new("coverage", recorded)]);
         Assert.StartsWith($"{PrReview.StaleCoverage}{recorded[..10]}, before `src/App/Orders.cs` last changed", Assert.Single(lines), StringComparison.Ordinal);
-        var warn = PrReview.StaleWarning(inputs)!;
-        Assert.Contains("**Tests**", warn, StringComparison.Ordinal);
-        Assert.DoesNotContain("**What could break**", warn, StringComparison.Ordinal);
-        Assert.DoesNotContain("rebase", warn, StringComparison.Ordinal);
+        // D570 changed this on purpose (the owner's "Yes, do that"): out-of-date coverage only throws off "To run", so it is a
+        // note on that line, never a ⚠ line up top.
+        Assert.Null(PrReview.StaleWarning(inputs));
 
         // Recorded before the PR started, but on files the PR doesn't change: nothing.
         Assert.Empty(PrReview.Stale(root, start, "main", ["src/App/Api.cs"], [new("coverage", recorded)]).Lines);
@@ -381,9 +380,9 @@ public class PrMapTests : IDisposable
         Assert.StartsWith($"{PrReview.StaleCoverage}{other[..10]}, a commit not on `main`, where `src/App/Orders.cs` differs", line, StringComparison.Ordinal);
         Assert.DoesNotContain("rebase", line, StringComparison.Ordinal);
         Assert.Equal("elsewhere", (string?)inputs.Single()!["when"]);
-        var warn = PrReview.StaleWarning(inputs)!;
-        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
-        Assert.StartsWith("⚠ Test coverage was made on a commit not on `main`, where `Orders.cs` differs, so **Tests** may be off.", warn, StringComparison.Ordinal);
+        // D570 changed this on purpose (the owner's "Yes, do that"): out-of-date coverage only throws off "To run", so it is a
+        // note on that line, never a ⚠ line up top.
+        Assert.Null(PrReview.StaleWarning(inputs));
     }
 
     [Fact]

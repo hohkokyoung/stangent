@@ -47,8 +47,9 @@ go against, critical behaviours changed with no real test, changed test expectat
 and other open PRs on the same code; the worst is picked in that order of harm (⚖️ a PM rule, a data risk on a critical
 flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on a critical flow, a broken risk, then the rest).
 Under it, "Runs in: the click **Save**, the background job **Refresh monitored downloads**; 3 more through shared code" when
-a flow is known (nothing when none is), and one ⚠ line when `main` changed the PR's own files since an input was made (file
-names, and the sections it may throw off). Then **What changed**, a table (Before | After | Where, the first cite and "+N");
+a flow is known (nothing when none is), and one ⚠ line when `main` changed the PR's own files since the code map or flows were made
+(file names, and the sections it may throw off); out-of-date coverage is a note on the Tests line instead ("(may be off:
+the test record is from another version of these files)", D570). Then **What changed**, a table (Before | After | Where, the first cite and "+N");
 **What could break**, a table (marker | Risk | Who notices | Where): ⚖️ the PM's rules, 🔀 other open PRs, 🔴 data, 🟠
 broken, ⚪ cosmetic, 📄 spec rulings, with a one-line legend of where each comes from, and the code map's callers one line
 under it ("Code map: called directly from …", or "N places … in …"); **Tests**, one line ("Added: none · To run: 9 of 6,258,

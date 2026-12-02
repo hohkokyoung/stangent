@@ -112,7 +112,8 @@ public static partial class PrReview
         var sentences = new List<string>();
         foreach (var s in staleInputs?.OfType<JsonObject>() ?? [])
         {
-            var names = s["inputs"]?.AsArray().Select(x => (string?)x ?? "").ToList() ?? [];
+            // D570: coverage only throws off "To run", so it is a note there, never a line up top.
+            var names = s["inputs"]?.AsArray().Select(x => (string?)x ?? "").Where(n => n != "coverage").ToList() ?? [];
             if (names.Count == 0) continue;
             var nouns = And([.. names.Select(n => InputWords(n).Noun)]);
             var sections = names.SelectMany(n => InputWords(n).Sections).ToHashSet(StringComparer.Ordinal);
@@ -383,7 +384,13 @@ public static partial class PrReview
         md.Append(files.Count == 0 ? "Added: none" : $"Added or edited: {string.Join(", ", files)}");
         var toRun = TestsToRun(tests?["pick"] as JsonObject, r["stale"] as JsonArray);
         if (toRun.StartsWith("Tests to run: not known", StringComparison.Ordinal)) { setup.Add(toRun); md.Append('.'); }
-        else md.Append(" · ").Append(Capital(toRun["Tests ".Length..]));
+        else
+        {
+            var run = Capital(toRun["Tests ".Length..]).TrimEnd('.');
+            // D570: when coverage was recorded on another version of the PR's files, the number may be off: said right here.
+            var coverageOff = (r["staleInputs"] as JsonArray ?? []).OfType<JsonObject>().Any(x => x["inputs"]?.AsArray().Any(i => (string?)i == "coverage") == true);
+            md.Append(" · ").Append(run).Append(coverageOff ? " (may be off: the test record is from another version of these files)." : ".");
+        }
         md.Append("\n\n");
         if ((string?)tests?["notRanked"] is { } nr) setup.Add(Capital(nr) + ".");
         var listed = false;

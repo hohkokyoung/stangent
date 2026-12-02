@@ -419,10 +419,27 @@ public sealed class PrReviewCleanupTests
         Assert.Contains("⚠ The code map was made at a commit this repo doesn't have", map, StringComparison.Ordinal);
         var flows = Top(PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("flows", "unknown")))));
         Assert.Contains("⚠ The app's flows were made at a commit this repo doesn't have", flows, StringComparison.Ordinal);
-        var coverage = Top(PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("coverage", "before")))));
-        // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
-        Assert.Contains("⚠ Test coverage was made before `A.cs` last changed, so **Tests** may be off.", coverage, StringComparison.Ordinal);
+        // D570 changed this on purpose (the owner's "Yes, do that"): out-of-date coverage only throws off "To run", so it is a
+        // note on that line, never a ⚠ line up top.
+        var coverage = PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("coverage", "before"))));
+        Assert.DoesNotContain("⚠", Top(coverage), StringComparison.Ordinal);
+        Assert.Contains("(may be off: the test record is from another version of these files)", Section(coverage, "### Tests"), StringComparison.Ordinal);
         Assert.Null(PrReview.StaleWarning(Arr()));
+    }
+
+    [Fact]
+    public void Out_of_date_coverage_is_a_note_on_the_tests_to_run_never_a_warning_up_top()
+    {
+        // D570: the owner on the ⚠ line "Test coverage was made on a commit not on …": "this part doesnt speak to me".
+        var md = PrReview.Markdown(Review(r =>
+        {
+            r["staleInputs"] = Arr(new JsonObject { ["inputs"] = Arr("coverage"), ["commit"] = "0bffefe7c8", ["files"] = Arr("src/A.cs"), ["when"] = "elsewhere", ["baseRef"] = "main" });
+            r["tests"]!["pick"] = new JsonObject { ["level"] = 1, ["counts"] = new JsonObject { ["picked"] = 9, ["suite"] = 6258 } };
+        }));
+        Assert.DoesNotContain("⚠", Top(md), StringComparison.Ordinal);
+        Assert.Contains("To run: 9 of 6,258, the ones that run the changed code (may be off: the test record is from another version of these files).", Section(md, "### Tests"), StringComparison.Ordinal);
+        // No note when coverage is up to date for the PR's files.
+        Assert.DoesNotContain("may be off", Section(PrReview.Markdown(Review(r => r["tests"]!["pick"] = new JsonObject { ["level"] = 1, ["counts"] = new JsonObject { ["picked"] = 9, ["suite"] = 6258 } })), "### Tests"), StringComparison.Ordinal);
     }
 
     [Fact]

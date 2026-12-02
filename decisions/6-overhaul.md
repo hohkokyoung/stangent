@@ -3511,3 +3511,15 @@ runs → "Runs in", the tables' rows instead of bullets, Also → "Code map:", t
 helper ending at the box), `PrReviewTests` (order and callers), `PrExplainTests` (the tables, the ⚖️ row, the worst),
 `PrStandardsTests` (the worst instead of the breakdown) and `PrMapTests` (file names in the ⚠ line); each says so in a
 comment. Pr* tests 149/149.
+
+## D570 · Out-of-date test coverage is a note on "To run", never a warning up top
+
+**Date:** 2026-12-02. **Who:** the owner, on the reposted #3's line "⚠ Test coverage was made on a commit not on `2ce652eb11^`,
+where useOptionsStore.ts, … and 4 more files differ, so Tests may be off": "this part doesnt speak to me what is it", then
+"Yes, do that" on the proposal. **What:** coverage (the record of which tests run which lines) only throws off the "To run"
+number, so when it was recorded on another version of the PR's files the Tests line says so right there: "To run: 9 of
+6,258, the ones that run the changed code (may be off: the test record is from another version of these files)." The ⚠ line
+up top is now only for the code map and the flows; the details stay in the closed box. **Tests changed for this decision's
+purpose, with the owner's yes:** `PrMapTests.Coverage_recorded_before…` and `An_input_made_on_a_commit_off_the_base…` now
+expect no ⚠ line for coverage; `PrReviewCleanupTests.One_input_made_at_another_commit…` expects the note on the Tests line.
+New: `Out_of_date_coverage_is_a_note_on_the_tests_to_run…`. Pr* 150/150.
