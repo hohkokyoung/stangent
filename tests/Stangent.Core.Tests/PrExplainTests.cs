@@ -176,7 +176,9 @@ public sealed class PrExplainTests : IDisposable
         Assert.Equal(0.05, (double)ex["costUsd"]!, 3);
         // D564 (1): the cost stays in the JSON, never in the review's words.
         Assert.DoesNotContain("$", (string)ex["why"]!, StringComparison.Ordinal);
-        Assert.Null(final["next"]);
+        // D574 changed this on purpose (the owner's "i want that second agent"): once explained, the blind second reader is
+        // next, not nothing.
+        Assert.Equal(PrExplain.Reader.Agent, (string?)final["next"]?["agent"]);
 
         var md = PrReview.Markdown(final);
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
@@ -253,6 +255,11 @@ public sealed class PrExplainTests : IDisposable
         Review(repo, head, "0.5");
         Answer(1, [Change("Zero.", "The stored count.", "src/Api/SeriesController.cs:5")]);
         PrExplain.Check(repo, Cost(0.3));
+        // D574 changed this on purpose (the owner's "i want that second agent"): the blind second reader comes before the
+        // rules check; here it names no risk at no cost, so nothing is disputed and no check runs.
+        Review(repo, head, "0.5");
+        File.WriteAllText(Path.Combine(PrExplain.RunDir(root, PrExplain.Reader), "part-1", "output.json"), "{\"risks\":[]}");
+        PrExplain.Check(PrExplain.Reader, repo, null);
         // The next review hands the rules reviewer what's left of the one cap.
         var r = Review(repo, head, "0.5");
         var next = r["next"]!.AsObject();

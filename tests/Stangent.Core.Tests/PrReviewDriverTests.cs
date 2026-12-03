@@ -117,6 +117,63 @@ public sealed class PrReviewDriverTests : IDisposable
     }
 
     [Fact]
+    public void The_second_reader_and_the_check_run_between_the_explainer_and_the_rules_each_checked_by_its_own_command()
+    {
+        // D574: explain → a blind second reading → "prove it" on the disputed risks → the rules, one cap, each its own check.
+        if (OperatingSystem.IsWindows()) return;
+        var root = "/" + rig.RealPath(repo);
+        foreach (var (dir, text) in new[] { ("explain", "FIRST-INPUT"), ("read", "SECOND-INPUT"), ("prove", "PROVE-INPUT") })
+        {
+            Directory.CreateDirectory(Path.Combine(repo, $".stangent/pr/{dir}/part-1"));
+            File.WriteAllText(Path.Combine(repo, $".stangent/pr/{dir}/part-1/input.md"), text);
+        }
+        const string limits = """{"root":"ROOT","tools":"Read,Grep,Glob","allowedTools":["Read(ROOT/**)"],"disallowedTools":["Read(ROOT/.stangent/**)"],"permissionMode":"dontAsk","maxTurns":20,"maxBudgetUsd":0.1}""";
+        string Step(string agent, string check, string dir) => ("""{"ok":true,"result":{"contract":"pr-review","explain":{"explained":false,"cap":0.5,"parts":1},"standards":{"checked":false,"cap":0.5,"parts":1},"next":{"action":"review","agent":"AGENT",CHECK"prompt":"Input: .stangent/pr/DIR/part-1/input.md\nWrite your JSON to: .stangent/pr/DIR/part-1/output.json","output":".stangent/pr/DIR/part-1/output.json","schema":"risk-reader-output.v1.json","commit":"HEAD_SHA","part":1,"limits":""" + limits + "}}}")
+            .Replace("AGENT", agent, StringComparison.Ordinal).Replace("CHECK", check.Length == 0 ? "" : $"\"check\":\"{check}\",", StringComparison.Ordinal)
+            .Replace("DIR", dir, StringComparison.Ordinal).Replace("ROOT", root, StringComparison.Ordinal).Replace("HEAD_SHA", head, StringComparison.Ordinal);
+        const string done = """{"ok":true,"result":{"run":"checked","next":{"action":"none"},"summary":"done"}}""";
+        rig.Stangent($$"""
+            "pr review --base main --head "*) n=$(cat "$FAKE_DIR/reviews" 2>/dev/null || echo 0); echo $((n + 1)) >"$FAKE_DIR/reviews"
+              case $n in 0) echo '{{Step("stangent-change-explainer", "explain-check", "explain")}}' ;; 1) echo '{{Step("stangent-risk-reader", "read-check", "read")}}' ;; 2) echo '{{Step("stangent-risk-prover", "prove-check", "prove")}}' ;; 3) echo '{{Step("stangent-skill-reviewer", "", "standards")}}' ;; *) echo '{{Final}}' ;; esac ;;
+            "pr explain-check --usage "*|"pr read-check --usage "*|"pr prove-check --usage "*|"pr review-check --usage "*) echo '{{done}}' ;;
+            """);
+        var run = rig.RunIn(repo, Path.Combine(DriverRig.RepoRoot, Driver), "--base", "main", "--head", head, "--max-cost", "0.5");
+        Assert.Equal(0, run.Exit);
+        var claude = rig.ClaudeCalls();
+        Assert.Equal(4, claude.Count);
+        Assert.Contains("stangent-change-explainer", claude[0]);
+        Assert.Contains("stangent-risk-reader", claude[1]);
+        Assert.Contains("stangent-risk-prover", claude[2]);
+        Assert.Contains("stangent-skill-reviewer", claude[3]);
+        var calls = rig.StangentCalls().Where(c => c.StartsWith("stangent pr ", StringComparison.Ordinal)).ToList();
+        Assert.Equal(["review", "explain-check", "review", "read-check", "review", "prove-check", "review", "review-check", "review"], calls.Select(c => c.Split(' ')[2]));
+        Assert.Contains("FINAL-REVIEW", run.Out);
+        foreach (var agent in new[] { "stangent-risk-reader", "stangent-risk-prover" })
+            Assert.Contains(rig.StangentCalls(), c => c.StartsWith($"stangent ai settings {agent}", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_step_handed_out_again_after_its_own_check_stops_the_run()
+    {
+        // D574: each step's check is followed by one fresh `pr review`; the same step again means its run never finished.
+        if (OperatingSystem.IsWindows()) return;
+        var root = "/" + rig.RealPath(repo);
+        Directory.CreateDirectory(Path.Combine(repo, ".stangent/pr/read/part-1"));
+        File.WriteAllText(Path.Combine(repo, ".stangent/pr/read/part-1/input.md"), "SECOND-INPUT");
+        var step = """{"ok":true,"result":{"contract":"pr-review","explain":{"explained":true,"cap":0.5,"parts":1},"next":{"action":"review","agent":"stangent-risk-reader","check":"read-check","prompt":"Input: .stangent/pr/read/part-1/input.md\nWrite your JSON to: .stangent/pr/read/part-1/output.json","output":".stangent/pr/read/part-1/output.json","schema":"risk-reader-output.v1.json","commit":"HEAD_SHA","part":1,"limits":{"root":"ROOT","tools":"Read,Grep,Glob","allowedTools":["Read(ROOT/**)"],"disallowedTools":[],"permissionMode":"dontAsk","maxTurns":20,"maxBudgetUsd":0.1}}}}"""
+            .Replace("ROOT", root, StringComparison.Ordinal).Replace("HEAD_SHA", head, StringComparison.Ordinal);
+        const string done = """{"ok":true,"result":{"run":"checked","next":{"action":"none"},"summary":"done"}}""";
+        rig.Stangent($$"""
+            "pr review --base main --head "*) echo '{{step}}' ;;
+            "pr read-check --usage "*) echo '{{done}}' ;;
+            """);
+        var run = rig.RunIn(repo, Path.Combine(DriverRig.RepoRoot, Driver), "--base", "main", "--head", head, "--max-cost", "0.5");
+        Assert.Equal(125, run.Exit);
+        Assert.Single(rig.ClaudeCalls());
+        Assert.Contains("the read step is still under way after its check", run.Err);
+    }
+
+    [Fact]
     public void Posting_without_a_PR_number_is_refused_before_any_call()
     {
         // Bar 4's retry (D561): `--pr ""` paid for both AI steps, then the final review refused `--post` without `--pr`.

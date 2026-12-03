@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:risk-prover-output:v1",
+  "title": "What stangent-risk-prover returns (D574)",
+  "description": "One verdict per disputed risk it was given (P1, P2, …): confirmed (the change breaks it this way; its own rating), wrong (it doesn't, or the code before the change did the same), or cant-tell. A confirmed or wrong verdict quotes the lines that prove it, each one line copied word for word at its path:line: the head's file, or a line the change removes by its base-side number. Code checks every quote and treats a verdict with no quote that checks as unproven.",
+  "type": "object",
+  "required": [
+    "verdicts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "risk",
+          "verdict",
+          "why",
+          "quotes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "risk": {
+            "description": "The id of the risk as given (P1, P2, …).",
+            "type": "string",
+            "pattern": "^P[0-9]+$"
+          },
+          "verdict": {
+            "description": "confirmed: the change does break it, as the lines quoted show; wrong: it doesn't, or the code before the change already did the same; cant-tell: the code doesn't settle it.",
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "wrong",
+              "cant-tell"
+            ]
+          },
+          "impact": {
+            "description": "Required when confirmed: your own rating of the harm. data (data lost, wrong or leaked), broken (a feature stops working or errors), cosmetic (looks or reads wrong; nothing lost, nothing stops).",
+            "type": "string",
+            "enum": [
+              "data",
+              "broken",
+              "cosmetic"
+            ]
+          },
+          "why": {
+            "description": "One plain sentence: how it breaks (confirmed), why it doesn't (wrong), or what is missing to tell (cant-tell).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "quotes": {
+            "description": "The lines that prove the verdict: none for cant-tell, at least one otherwise.",
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "pattern": "^[^:\\s][^:]*:[0-9]+$",
+                  "description": "path:line: a line of the head's file, or a line the change removes by its base-side number."
+                },
+                "text": {
+                  "description": "That line's code, copied word for word (a part of it is fine, never reworded).",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

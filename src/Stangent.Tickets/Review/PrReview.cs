@@ -91,6 +91,9 @@ public static partial class PrReview
         var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()),
             Rules(result["impact"]!["rulings"] as JsonObject));
         result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, context, out var explainNext);
+        // D574: once explained, a blind second reader on the same input; once read, the two risk lists compared by the lines
+        // they cite and a "prove it" check on each they disagree on; then the review's risks are the merged list.
+        var secondNext = SecondReading(repo, change, options?.MaxCost, context, result);
         // D563 (2): each risk on a changed line of a flow the PM ranked critical is lifted within its kind.
         MarkCritical(result["explain"] as JsonObject, change, CriticalLines(map, flows, change, points, touched));
         // D571: each cite's side of the diff (R: a line the change adds, by its head number; L: one it removes), for the links.
@@ -115,8 +118,40 @@ public static partial class PrReview
         result["lineComments"] = lineComments;
         result["summary"] = Summary(result);
         // D557, D561: an AI step under way, for plugin/scripts/pr-review-run.sh: the explainer's first, then the rules reviewer's.
-        if ((explainNext ?? next) is { } first) result["next"] = first;
+        if ((explainNext ?? secondNext ?? next) is { } first) result["next"] = first;
         return result;
+    }
+
+    /// <summary>D574: the second reading (<c>secondRead</c>) and the check (<c>proof</c>), each only once the step before it is
+    /// done; the next AI step when one is under way. The explainer's own risks stay as they were until the second reader's are
+    /// in; from then on <c>explain.risks</c> is the merged list (who found each, and its check), and <c>explain.ruledOut</c>
+    /// what the check proved wrong.</summary>
+    static JsonObject? SecondReading(StangentRepo repo, TestPick.Change change, string? maxCost, PrExplain.Context context, JsonObject result)
+    {
+        if (result["explain"] is not JsonObject explain || (bool?)explain["explained"] != true || change.HeadSha is null) return null;
+        var read = PrExplain.Read(repo, change.BaseSha, change.HeadSha, maxCost, context, out var readNext);
+        result["secondRead"] = read;
+        if (readNext is not null || (bool?)read["read"] != true) return readNext;
+        var first = explain["risks"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+        var second = read["risks"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+        var unread = (read["notRead"] as JsonArray ?? []).OfType<JsonObject>().Select(n => (string)n["file"]!).ToHashSet(O);
+        var pairs = PrRisks.Compare(first, second, c => Split(c) is { } x
+            && change.Hunks.Any(h => h.NewFile == x.File && h.NewCount > 0 && h.NewFrom <= x.Line && x.Line < h.NewFrom + h.NewCount) ? 'R' : 'L', unread);
+        var disputed = PrRisks.Disputed(pairs);
+        JsonObject? proveNext = null;
+        JsonObject proof = disputed.Count == 0
+            ? new JsonObject { ["checked"] = false, ["why"] = "nothing to check: the two readers named the same risks at the same ratings, none data or broken" }
+            : PrExplain.Prove(repo, change.BaseSha, change.HeadSha, maxCost, context, disputed, out proveNext);
+        result["proof"] = proof;
+        read["compared"] = new JsonObject
+        {
+            ["both"] = pairs.Count(p => p.Both && !p.RatedApart),
+            ["bothRatedApart"] = pairs.Count(p => p.RatedApart),
+            ["firstOnly"] = pairs.Count(p => p.Second is null),
+            ["secondOnly"] = pairs.Count(p => p.First is null),
+        };
+        PrRisks.Apply(explain, pairs, proveNext is null ? proof : null);
+        return proveNext;
     }
 
     /// <summary>At most this many rules go to the explainer (fresh check: a change on many flows listed every ruling).</summary>
@@ -334,7 +369,7 @@ public static partial class PrReview
     static JsonObject CiteSides(JsonObject? explain, TestPick.Change change)
     {
         var sides = new JsonObject();
-        var cites = new[] { "changes", "risks", "rules" }.SelectMany(k => explain?[k]?.AsArray().OfType<JsonObject>() ?? [])
+        var cites = new[] { "changes", "risks", "rules", "ruledOut" }.SelectMany(k => explain?[k]?.AsArray().OfType<JsonObject>() ?? [])
             .SelectMany(i => i["cites"]?.AsArray().Select(c => (string?)c).OfType<string>() ?? []).Distinct(O);
         foreach (var c in cites)
             if (Split(c) is { } x)

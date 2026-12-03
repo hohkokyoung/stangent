@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Phase 6 (D542 (2), D557, D561): the PR review with its AI steps, through headless Claude Code.
+# Phase 6 (D542 (2), D557, D561, D574): the PR review with its AI steps, through headless Claude Code.
 #   stangent pr review --base B --head H [--max-cost C] → the free review; with a cap (the flag, STANGENT_MAX_COST or
 #   review.maxCost in stangent.yaml) it also prepares two AI steps on the change from the merge base, split by folder into
 #   parts, under the one cap: first stangent-change-explainer (what the change does, before → after, checked by
-#   `stangent pr explain-check`), then stangent-skill-reviewer against the base's rule files (`stangent pr review-check`).
+#   `stangent pr explain-check`), then stangent-risk-reader, a blind second reading of the risks (`stangent pr read-check`),
+#   then stangent-risk-prover on the risks the two disagree on (`stangent pr prove-check`, only when they do), then
+#   stangent-skill-reviewer against the base's rule files (`stangent pr review-check`).
 #   Each agent runs read-only (Read, Grep, Glob) in a throwaway git worktree of the head; one retry per part; the next part
 #   while the cap lasts. Then stangent pr review again folds both in (and with --pr N --post posts it all, D555). The logic
 #   lives in `stangent pr *`; this only runs the agents. Without a cap the review is the free one, saying neither ran.
@@ -122,7 +124,8 @@ review() {
 
 system_prompt() {
   case "$AGENT" in
-    stangent-change-explainer) printf '%s' "You are one of stangent's AI steps: the stangent-change-explainer. Your prompt holds your instructions, what the code map knows about where the change runs and who calls it, the change with its lines numbered on both sides, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output." ;;
+    stangent-change-explainer|stangent-risk-reader) printf '%s' "You are one of stangent's AI steps: the $AGENT. Your prompt holds your instructions, what the code map knows about where the change runs and who calls it, the change with its lines numbered on both sides, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output." ;;
+    stangent-risk-prover) printf '%s' "You are one of stangent's AI steps: the stangent-risk-prover. Your prompt holds your instructions, the risks to check, what the code map knows about who calls the changed code, the change with its lines numbered on both sides, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output." ;;
     *) printf '%s' "You are one of stangent's AI steps: the $AGENT. Your prompt holds your instructions, the repo's rule files, the change with its added lines numbered, and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output." ;;
   esac
 }
@@ -179,7 +182,8 @@ fi
 # The cap the CLI chose: the flag, or review.maxCost; one for both steps.
 CAP="$(jq -r '(.result.explain.cap // .result.standards.cap) | tostring' <<<"$step")"
 guard_init "$CAP" "$STOPUSAGE" 1 "$TYPED"
-guard_estimate "pr review-check" "$(jq -r '[(.result.explain.parts // 0), (.result.standards.parts // 0), 1] | (.[0] + .[1]) as $n | if $n > 0 then $n else 1 end' <<<"$step")"
+# The explainer's parts again for the second reader and at most again for the check (D574), then the rules check's.
+guard_estimate "pr review-check" "$(jq -r '[(.result.explain.parts // 0), (.result.standards.parts // 0), 1] | (3 * .[0] + .[1]) as $n | if $n > 0 then $n else 1 end' <<<"$step")"
 [ -z "$ESTIMATE" ] || exit 0
 export REVIEW_SETTINGS
 REVIEW_SETTINGS="$(guard_read_only_settings '{"autoMemoryEnabled":false}')"
@@ -187,7 +191,7 @@ REVIEW_SETTINGS="$(guard_read_only_settings '{"autoMemoryEnabled":false}')"
 usage="$(mktemp)"
 stopped=""
 guard_app_before
-explained=""
+after=" "
 while [ "$action" = review ]; do
   take_step
   own="$(jq -r '.result.next.limits.maxBudgetUsd // empty' <<<"$step")"
@@ -208,12 +212,13 @@ while [ "$action" = review ]; do
   stop_if_no_envelope "$step"
   printf '%s\tpr %s\t%s\n' "$(jq -r '.result.run // .error.code' <<<"$step")" "${CHECK%-check}" "$(jq -r '.result.summary // .error.message // empty' <<<"$step")" >&2
   action="$(jq -r '.result.next.action // "none"' <<<"$step")"
-  # The explanation done: the rules check is next, when there is one (once: a step still the explainer's is an error).
-  if [ "$action" != review ] && [ "$checked" = explain-check ] && [ -z "$explained" ]; then
-    explained=1
+  # A step done (the explanation, the second reading, the check): the review hands out the next, when there is one. Once
+  # per step: a step handed out again after its own check is an error.
+  if [ "$action" != review ] && [ "$checked" != review-check ] && [[ "$after" != *" $checked "* ]]; then
+    after+="$checked "
     prepare
-    if [ "$action" = review ] && [ "$(jq -r '.result.next.check // "review-check"' <<<"$step")" = explain-check ]; then
-      printf 'error\tpr review\tthe explanation is still under way after its check\n' >&2
+    if [ "$action" = review ] && [[ "$after" == *" $(jq -r '.result.next.check // "review-check"' <<<"$step") "* ]]; then
+      printf 'error\tpr review\tthe %s step is still under way after its check\n' "${checked%-check}" >&2
       rm -f "$usage" "$usage.raw" "$usage.err"
       guard_app_after
       exit 125

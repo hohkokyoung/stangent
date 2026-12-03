@@ -17,10 +17,11 @@ public static partial class PrReview
     sealed record Worth(int Rank, string Text, string Tag, string Marker = "");
 
     /// <summary>The AI's risks the review ranks (D563 (2)): not cosmetic, data first, then broken, a risk on a critical flow
-    /// first within its kind; a risk with no rating last.</summary>
+    /// first within its kind; a risk with no rating last.
+    /// D574: a risk both readers named, or the check confirmed, comes before one shown unconfirmed.</summary>
     static List<JsonObject> RankedRisks(JsonObject r) =>
         [.. (r["explain"]?["risks"]?.AsArray().OfType<JsonObject>() ?? []).Where(k => (string?)k["impact"] != "cosmetic")
-            .Select((k, i) => (k, i)).OrderBy(x => RiskRank(x.k)).ThenBy(x => x.i).Select(x => x.k)];
+            .Select((k, i) => (k, i)).OrderBy(x => PrRisks.Unconfirmed(x.k)).ThenBy(x => RiskRank(x.k)).ThenBy(x => x.i).Select(x => x.k)];
 
     static int RiskRank(JsonObject k)
     {
@@ -52,8 +53,10 @@ public static partial class PrReview
         foreach (var k in RankedRisks(r))
         {
             var impact = (string?)k["impact"];
-            all.Add(new Worth(RiskRank(k), (string?)k["text"] ?? "",
-                impact is "data" or "broken" ? $"AI's reading: {ImpactWords(impact).ToLowerInvariant()}" : "AI's reading", Marker(impact)));
+            // D574: an unconfirmed risk ranks after the sure ones' kinds and says so.
+            var unsure = PrRisks.Unconfirmed(k);
+            all.Add(new Worth(RiskRank(k) + (unsure ? 5 : 0), (string?)k["text"] ?? "",
+                (impact is "data" or "broken" ? $"AI's reading: {ImpactWords(impact).ToLowerInvariant()}" : "AI's reading") + (unsure ? ", unconfirmed" : ""), Marker(impact)));
         }
         foreach (var w in r["tests"]?["warnings"]?.AsArray().OfType<JsonObject>() ?? [])
             all.Add(new Worth(2, $"a critical behaviour changed with no real test: {w["area"]} › {w["flow"]}", "the PM's ranking and the tests", "⚠"));
@@ -91,7 +94,7 @@ public static partial class PrReview
         // D569 (1): the count and the worst, its first sentence; the tables below show the rest.
         var worst = WorthChecking(r).FirstOrDefault();
         var line = $"{total} {(total == 1 ? "thing" : "things")} to check.";
-        return worst is null ? line : $"{line} Worst: {(worst.Marker.Length > 0 ? worst.Marker + " " : "")}{Lower(FirstSentence(worst.Text))}.";
+        return worst is null ? line : $"{line} Worst: {(worst.Marker.Length > 0 ? worst.Marker + " " : "")}{Lower(FirstSentence(worst.Text))}{(worst.Tag.EndsWith(", unconfirmed", StringComparison.Ordinal) ? " (unconfirmed)" : "")}.";
     }
 
     /// <summary>A text's first sentence, without its full stop.</summary>
@@ -318,7 +321,7 @@ public static partial class PrReview
         }
         var risks = RankedRisks(r);
         foreach (var k in risks) rows.Add(RiskRow(k, r));
-        var cosmetic = r["explain"]?["risks"]?.AsArray().OfType<JsonObject>().Where(k => (string?)k["impact"] == "cosmetic").ToList() ?? [];
+        var cosmetic = r["explain"]?["risks"]?.AsArray().OfType<JsonObject>().Where(k => (string?)k["impact"] == "cosmetic").OrderBy(PrRisks.Unconfirmed).ToList() ?? [];
         foreach (var k in cosmetic) rows.Add(RiskRow(k, r));
         var impact = r["impact"] as JsonObject;
         var rulings = impact?["rulings"] as JsonObject;
@@ -338,6 +341,7 @@ public static partial class PrReview
             // D573: where each row comes from is in the box, not under the table.
             setup.Add($"What could break: {Legend(rows)[5..^6]}.");
         }
+        SecondReadingNotes(r, setup);
 
         // The code map's callers: one line under the table.
         var deps = impact?["dependents"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
@@ -362,6 +366,19 @@ public static partial class PrReview
         md.Append('\n');
     }
 
+    /// <summary>D574: in the box, how the second reading went and what the check proved wrong, each with its lines.</summary>
+    static void SecondReadingNotes(JsonObject r, List<string> setup)
+    {
+        if (r["secondRead"] is not JsonObject read) return;
+        var line = Capital(((string?)read["why"] ?? "").TrimEnd('.'));
+        if (read["compared"] is JsonObject c)
+            line += $". Compared by the lines they cite: {c["both"]} named by both at the same rating, {c["bothRatedApart"]} by both rated differently, {c["firstOnly"]} by the first reader only, {c["secondOnly"]} by the second only";
+        setup.Add(line + ".");
+        if (r["proof"] is JsonObject proof && (string?)proof["why"] is { } why) setup.Add($"Prove-it check: {Lower(why.TrimEnd('.'))}.");
+        foreach (var k in r["explain"]?["ruledOut"]?.AsArray().OfType<JsonObject>() ?? [])
+            setup.Add($"Ruled out by the check: {Cell((string?)k["text"])} ({Lower(Cell((string?)k["checkWhy"]).TrimEnd('.'))}) {Where(k["cites"], r).Replace("<br>", ", ", StringComparison.Ordinal)}.");
+    }
+
     /// <summary>One line under the table saying where each marker's rows come from, only for the markers shown.</summary>
     static string Legend(List<string> rows)
     {
@@ -380,7 +397,23 @@ public static partial class PrReview
         var marker = Marker((string?)k["impact"]) is { Length: > 0 } m ? m : "•";
         var critical = (bool?)k["onCriticalFlow"] == true ? " (on a flow the PM ranked critical)" : "";
         var who = Cell((string?)k["who"]) is { Length: > 0 } w ? w : "—";
-        return $"| {marker} | {Cell((string?)k["text"])}{critical} | {who} | {Where(k["cites"], r)} |";
+        return $"| {marker} | {Cell((string?)k["text"])}{critical}{Found(k)} | {who} | {Where(k["cites"], r)} |";
+    }
+
+    /// <summary>D574: who found a risk and what the check said, after its words: "*(both readers)*", "*(confirmed: …)*",
+    /// "*(unconfirmed: …)*". Nothing when there was no second reading.</summary>
+    static string Found(JsonObject k)
+    {
+        var why = Lower(Cell((string?)k["checkWhy"]).TrimEnd('.'));
+        var ratings = k["ratings"]?.AsArray().Select(x => Marker((string?)x)).ToList();
+        var named = ratings is { Count: 2 } ? $"the readers rated it {ratings[0]} and {ratings[1]}" : (string?)k["found"] == "both" ? "both readers named it" : "one reader named it";
+        return (string?)k["check"] switch
+        {
+            "confirmed" => $" *(confirmed by a check: {why})*",
+            "cant-tell" => $" *(unconfirmed: {named}; the check couldn't tell: {why})*",
+            "not-checked" => $" *(unconfirmed: {named}; not checked: {why})*",
+            _ => (string?)k["found"] == "both" ? " *(both readers)*" : "",
+        };
     }
 
     /// <summary>"🔴 **Data lost or wrong:** A failed import deletes the file. *(AI's reading)* Users lose the episode file.

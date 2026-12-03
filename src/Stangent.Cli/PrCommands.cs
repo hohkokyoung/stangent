@@ -74,6 +74,29 @@ static class PrCommands
             return result;
         }));
         pr.Subcommands.Add(explain);
+
+        // D574: the blind second reader's risks and the "prove it" check's verdicts, each checked the same way.
+        foreach (var (role, about) in new[]
+        {
+            (PrExplain.Reader, "Check the blind second reader's answer on the current part of the PR's change (D574 (1)): every risk cites a line the change adds or removes, else it is dropped and said. One retry per part; then the next part while the cap lasts. `stangent pr review` again compares its risks with the explainer's."),
+            (PrExplain.Prover, "Check the \"prove it\" answer on the current part's disputed risks (D574 (3)): every risk gets one verdict; a confirmed one has its own rating; a confirmed or wrong one quotes at least one line word for word at its path:line (the head's file, or a line the change removes), else it is dropped and the risk stays unproven. One retry per part."),
+        })
+        {
+            var roleUsage = new Option<string?>("--usage") { Description = $"Claude Code's JSON result of the {role.Agent} call just made: its tokens and cost count against the cap." };
+            var roleRecordOnly = new Option<bool>("--record-only") { Description = "Only add the call's cost to the run, with no check: for a call the driver stopped after (a cap, a limit, an error)." };
+            var command = new Command(role.CheckCommand, about) { roleUsage, roleRecordOnly };
+            command.SetAction(p => Cli.Run(p, $"pr {role.CheckCommand}", ctx =>
+            {
+                var spent = SpecCommands.ReadUsage(ctx, p.GetValue(roleUsage));
+                if (p.GetValue(roleRecordOnly))
+                    return PrExplain.Record(role, ctx.Repo, spent ?? throw new StangentException("usage", "--record-only needs --usage <the call's JSON result>.", ExitCodes.Usage));
+                var result = PrExplain.Check(role, ctx.Repo, spent);
+                if ((string?)result["run"] == "retry")
+                    throw new CheckFailed("check_failed", $"pr {role.Name}: some items failed the code check; {role.Who} gets one retry with the errors.", result);
+                return result;
+            }));
+            pr.Subcommands.Add(command);
+        }
     }
 
     /// <summary>D565: the review against the one map, of the base's tip (`main` as it is now), made or moved there first.</summary>

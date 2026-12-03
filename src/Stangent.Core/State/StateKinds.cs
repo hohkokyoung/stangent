@@ -33,7 +33,7 @@ public static class StateKinds
     public const string TraceDecision = "trace-decision", FindingSeverity = "finding-severity",
         Proof = "proof", ProofConfirmation = "proof-confirmation", DraftPosted = "draft-posted",
         PageRun = "page-run", PageCorrection = "page-correction", TicketStep = "ticket-step",
-        FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", TestsWordsRun = "tests-words-run", TestsReadRun = "tests-read-run", TestsFillRun = "tests-fill-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run", PrExplainRun = "pr-explain-run",
+        FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", TestsWordsRun = "tests-words-run", TestsReadRun = "tests-read-run", TestsFillRun = "tests-fill-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run", PrExplainRun = "pr-explain-run", PrReadRun = "pr-read-run", PrProveRun = "pr-prove-run",
         FixRun = "fix-run", AcceptanceTests = "acceptance-tests", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
 
     // Committed state gets committed history; run state in .stangent/ gets history beside it, ignored the same way.
@@ -155,6 +155,12 @@ public static class StateKinds
         // D561: one part of a PR's change explained by AI (`pr review --max-cost`); one retry at most; a new change prepares
         // it again from nothing.
         new(PrExplainRun, ".stangent/pr/explain-history.jsonl", ["prepared"],
+            [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
+        // D574: the blind second reader's risks on one part of a PR's change, and the "prove it" check on one part's disputed
+        // risks; one retry each at most; a new change (or new disputed risks) prepares them again from nothing.
+        new(PrReadRun, ".stangent/pr/read-history.jsonl", ["prepared"],
+            [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
+        new(PrProveRun, ".stangent/pr/prove-history.jsonl", ["prepared"],
             [.. Each(Code, "prepared", "retry", "checked", "failed"), .. Each(Code, "retry", "checked", "failed")], Field: "stage"),
 
         // D343, D350: one ticket's fix loop. Code ends it; `fix start --replace` (a person's command) starts it again from any end.

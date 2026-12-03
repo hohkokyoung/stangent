@@ -2,7 +2,8 @@
 
 `phases/6-pr.md` holds the plan; D539–D546, D554–D555, D557, D561, D563 and D564–D565 the decisions. Layers 1–3 are built: the review by
 code, posting it to the GitHub PR, and the AI standards check under a cost cap. Layer 4's fix (D561) adds what the change
-does, before → after, explained by AI under the same cap, and writes the whole review in plain words.
+does, before → after, explained by AI under the same cap, and writes the whole review in plain words. D574 adds a blind
+second reader of the risks, the two lists compared by code, and a "prove it" check on the ones they disagree on.
 
 ```bash
 stangent pr review --base main                    # the working tree against main (untracked files included)
@@ -214,6 +215,52 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5   # 
 `notExplained`, `costUsd` and `why` (a setup note). Its own output contract, not a field on `skill-reviewer-output`, which the
 fix loop shares (D446, D20). `pr-review` stays v1 (additive). Runs in `.stangent/pr/explain-history.jsonl` (`pr-explain-run`: prepared, retry,
 checked, failed). `.stangent/pr/` is among the folders `stangent init` git-ignores.
+
+## A second reader and "prove it" (D574)
+
+One AI reading the risks rated them unreliably (D572: a real bug at ⚪, a probably-wrong one at 🔴, real bugs missed), so
+two more AI steps run after the explanation, under the same cap, through the same driver, each prepared and checked by the
+CLI as the explainer is (`PrExplain`'s engine serves all three roles: `PrExplain.Explainer`, `Reader`, `Prover`).
+
+- **The blind second reader** (`stangent-risk-reader`, `risk-reader.md`, contract `risk-reader-output.v1`, `pr read-check`):
+  the explainer's input exactly (the change both sides numbered, where it runs, the callers, the PM's rules), never the
+  explainer's answer; it writes only `risks`, each with `impact`, `who` and `cites`, checked like the explainer's (a cite
+  that isn't a changed line trimmed, a risk left with none dropped, one retry). Prepared by the first `pr review` after the
+  explanation is done; folded as `secondRead`.
+- **Compared by code (`PrRisks.Compare`):** two risks are one when one cites a line at most 3 lines (`PrRisks.Near`) from a
+  line the other cites, in the same file; closest first (an exact shared line first), each risk in one pair at most. Same
+  rating: **found by both**. **Sent to the check** (ids P1, P2, …): named by one reader only; by both at **any** different
+  rating (the owner's pick, 2026-12-03: ⚪ against 🟠 is scratch #3's real bug); or by both as 🔴 or 🟠 (the fix attempt
+  after the first measure: two readers of one input can be wrong together, #4 and #5). Only agreed ⚪ risks skip it, and a
+  first reader's risk in a file the second never reached (shown unconfirmed). `secondRead.compared` counts each kind.
+- **"Prove it"** (`stangent-risk-prover`, `risk-prover.md`, contract `risk-prover-output.v1`, `pr prove-check`): one call per
+  part holding disputed risks (a risk goes to the part of its first cite's file; the part gets every file its risks cite).
+  It sees each risk's words and lines, never who named it or how it was rated, and answers `confirmed` (with its own
+  `impact`), `wrong` (a risk the old code already had is "not new", answered wrong) or `cant-tell`, quoting lines. Code checks
+  every quote: one line, word for word (spacing and curly quotes made plain) at its `path:line` in the head's file (`git
+  show <head>:./path`) or a line the change removes (its base-side number), at least six characters or the whole line; a
+  quote that fails is trimmed; a confirmed or wrong verdict left with none is dropped (its risk stays unproven); every risk
+  given needs one verdict; one retry. The disputed risks are part of the run's key. Folded as `proof`; kept answers in
+  `proof.verdicts` (`risk`, `answer`, `impact`, `why`, `quotes`), unanswered ids in `proof.unanswered`.
+- **The merged list (`PrRisks.Apply`):** once the second reading is in, `explain.risks` is every pair's risk (the first
+  reader's words when both named it, every line either cited), each with `found` (`both`, `first`, `second`) and, when
+  disputed, `id` and `check`: `confirmed` (the check's rating), `cant-tell` or `not-checked` (shown at the higher of two
+  ratings, with `ratings`); `checkWhy`, `checkQuotes`. A risk the check proved wrong moves to `explain.ruledOut`. Until the
+  second reader's risks are in, `explain.risks` is the explainer's as before.
+- **In the review:** sure risks (found by both, confirmed, or with no second reading) come before unconfirmed ones, each
+  kind worst first; a row says *(both readers)*, *(confirmed by a check: how it breaks)* or *(unconfirmed: … )*; the top
+  line's worst is a sure one when there is one, else it says "(unconfirmed)". The closed box says how the second reading
+  went, what the check found, and each ruled-out risk with why and its lines.
+- **Money and order:** explain → read → prove (only when something is disputed) → the rules check; each step's spending
+  counts against the one cap (`PrExplain.SpentOn` sums the three for the rules check, and each counts the others and the
+  rules check's). The driver asks `pr review` again after each step's check, once per step, and stops (exit 125) if a step
+  is handed out again after its own check. Runs in `.stangent/pr/read-history.jsonl` (`pr-read-run`) and
+  `prove-history.jsonl` (`pr-prove-run`).
+- **Measured (D574, `benchmark/results/2026-12-03-pr-second-read/`):** scratch #3 and #5 met, #4 not on the bar's words (its
+  🔴 now ⚪, confirmed as a narrower claim); bar 3's planted PRs P01–P09 ruled out 9 risks, none real; P10 unmeasured. Size
+  the cap for four AI steps: a $0.30 share was too small for a two-part PR.
+- **Cost kept:** about two more calls per PR; a check can still be wrong, so a wrong verdict needs a quote that holds, and
+  the ruled-out risks stay visible in the box.
 
 ## Bar 1 (D544, D546)
 

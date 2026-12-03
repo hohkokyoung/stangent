@@ -85,7 +85,8 @@ attempt on a failed bar.
 ## End-of-phase report
 
 Written 2026-12-02, after the owner's read of the table reviews ("looks good", D571) and a senior's read (D572, D573).
-Every layer is built and past its bar or settled by the owner. The phase closes on the owner's word.
+Every layer is built and past its bar or settled by the owner. The phase closes on the owner's word. Updated 2026-12-03 with
+D574, the last step: a blind second reader and a "prove it" check on the risks.
 
 ### 1. What was built
 
@@ -115,6 +116,12 @@ word and on a changed line, listed first (⚖️, `explain.rules`).
 tables; every cited line a link into the PR's diff (`citeSides`, `diffLink`); a Tests line; the tool's own context in a
 closed "How this review was made" box. Docs: `docs/pr.md`.
 
+**Risks read twice and proven (D574).** After the explanation, `stangent-risk-reader` reads the same input blind and writes
+its own risks; code pairs the two lists by the lines they cite; `stangent-risk-prover` answers each risk named by one reader,
+rated differently, or rated 🔴/🟠 by both, as confirmed (its own rating), wrong or can't tell, every quote checked word for
+word at its line. Sure risks first, each row saying who found it; ruled-out ones in the closed box. One cap, one driver
+(`pr read-check`, `pr prove-check`).
+
 ### 2. Benchmark results
 
 Measured on Sonarr and Kavita only (no PM rulings or rankings on Sonarr; Kavita has the PM's rulings).
@@ -127,19 +134,23 @@ Measured on Sonarr and Kavita only (no PM rulings or rankings on Sonarr; Kavita 
 | 4 (D560–D562) | failed first ("says where, not what"); met on the retry: the owner can say what each PR changes and what's risky |
 | D564 on Kavita | the PM's password rule broken: caught (⚖️ first); a log-only change: clean; the Want to Read rule broken: missed, its job flow stopped at an interface (fixed by D568, not re-run); $0.10 |
 | Reads | the owner: "looks good" (D571); a senior: the layout and What changed help, the risks' severity isn't reliable yet (D572) |
+| D574 | scratch #3 (the Deleted bug ≥ 🟠) and #5 (null series "not new") met; #4 not on the bar's words (its 🔴 now ⚪, confirmed as a narrower claim); bar 3's P01–P09: 9 risks ruled out, none real; P10 unmeasured; $2.63 |
 
 The map: Sonarr 93 s the first time, 70–78 s when `main` moved 1 to 89 commits, 8 s reused; Kavita 174 s the first time.
 Reposts of scratch #3–#5 cost $0.11–$0.25 each round.
 
 ### 3. Decisions made or changed
 
-D539–D573 in [`decisions.md`](../decisions.md). Changed on the way: D564 (1) by D565 (one map of `main` now, not one per
+D539–D574 in [`decisions.md`](../decisions.md). Changed on the way: D564 (1) by D565 (one map of `main` now, not one per
 starting point); D569 (2) and D570 by D573 (the tool's context in the closed box).
 
 ### 4. Known gaps
 
-- **The AI's risk severity is not reliable** (D572): a real bug rated ⚪, a wrong one 🔴, some real bugs missed. Measured
-  follow-up (D573 (2)).
+- **The AI's risk severity is better, not settled** (D572, D574): with the second reader and the check, #3's bug ends 🟠 and
+  #5's false risk is ruled out, but #4's risk came back worded differently and was confirmed at ⚪, not ruled out; the
+  wording and ratings vary between runs. Bar 3's P10 is unmeasured and P01–P10 weren't re-run after the fix.
+- **The rules check comes last on the one cap** (D574's fresh check): the three AI steps before it can leave it nothing on a
+  small cap; size the cap for four steps.
 - **The PM's rules on background jobs** reach the explainer only once D568 (on local `main`) is merged here; the Want to
   Read plant is not re-run.
 - **Other open PRs** were never compared against real overlapping PRs: the scratch PRs each have their own base. Their
@@ -155,13 +166,15 @@ starting point); D569 (2) and D570 by D573 (the tool's context in the closed box
 ### 5. Impact on other phases
 
 `pr-review` stays v1: new fields only (`staleInputs`, `reviewedAgainst`, `otherPrs`, `citeSides`, `diffLink`,
-`explain.rules`). `change-explainer-output` v3 is Phase 6's own. No other phase consumes `pr-review` yet; Phase 7 will.
+`explain.rules`; D574: `secondRead`, `proof`, `explain.ruledOut`, and `found`, `check`, `id`, `ratings` on each risk).
+`change-explainer-output` v3, `risk-reader-output` v1 and `risk-prover-output` v1 are Phase 6's own. No other phase consumes `pr-review` yet; Phase 7 will.
 `stangent phases check`: Phase 6 consumes no stale contract.
 
 ### 6. Follow-ups
 
 - **Phase 7 (CI):** the review on every push; the map built and cached on each merge to `main` and open PRs reviewed again;
   the picked tests run per PR; GitHub's merge queue or "require branches to be up to date" (D564, D565).
-- **Grading the AI's risks (D573 (2)):** a set of PRs with known real bugs, then a measured change to how risks are rated.
+- **Grading the AI's risks further:** a larger set of PRs with known real bugs than #3–#5 (D573 (2)); D574's second reader and
+  check are the first measured step.
 - **Merge `main` (D568) into this branch** and re-run the Kavita Want to Read plant (a small paid run, cap asked first).
 - Later (`improvements.md`): AI-written regression tests for behaviours a shared change affects.

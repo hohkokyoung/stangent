@@ -3581,3 +3581,54 @@ scratch #3–#5 against D572's senior read: #3's "a saved list can never drop De
 planted rule breaks (D558) no real risk is dropped as wrong. **Why:** the senior read (D572): severity unreliable, real bugs
 missed; a blind reader can find what the first missed, the prove-it check settles what comparing can't. **Cost:** two more
 AI calls per PR at most (a few cents); building and measuring about $0.30–0.50, the cap asked first.
+**"Rated far apart" (2026-12-03, my call, stated to overrule):** any different rating is disputed, not only 🔴 against ⚪.
+The owner asked "wdym" on the question; I explained it with scratch #3's case (the first reader ⚪, the second 🟠, the real bug)
+and took my recommendation: the check is one call per part that already holds the one-reader risks, so a few more lines cost
+almost nothing, and two steps apart would leave #3's bug at ⚪. **The check's calls:** one per part holding disputed risks,
+each risk answered and checked on its own, so D574's "two more AI calls per PR at most" holds for a one-part PR.
+**Built (2026-12-03, my calls under the owner's go-ahead, stated to overrule):** (a) **One engine, three roles:** `PrExplain`'s
+run (parts by folder, one retry, the one cap, the CLI prepares and checks) now takes a `Role`: `Explainer` (as before),
+`Reader` (`stangent-risk-reader`, `risk-reader.md`, `risk-reader-output.v1`, `pr read-check`, state kind `pr-read-run`) and
+`Prover` (`stangent-risk-prover`, `risk-prover.md`, `risk-prover-output.v1`, `pr prove-check`, `pr-prove-run`); both agents
+read-only in a worktree of the head, as the explainer. (b) **The reader** gets the explainer's input file built the same way
+with its own instructions, never the explainer's answer; it writes only `risks`. (c) **Compared by code** (`PrRisks.Compare`):
+one risk when a cite of each is at most 3 lines apart in the same file on the same side of the diff, closest first, each risk
+paired once; same rating "found by both"; one reader, or any rating apart, disputed (P1, …). (d) **The check** sees each
+disputed risk's words and lines only; answers confirmed (own rating), wrong ("not new" included) or can't tell; every quote
+one line, whole words, at least six characters, word for word at its `path:line` in the head's file or a removed line; a
+verdict left with no quote that holds is dropped and its risk stays unproven, never hidden; every risk needs a verdict; one
+retry. (e) **Merged** (`PrRisks.Apply`): `explain.risks` carries `found` and `check`; confirmed takes the check's rating;
+wrong goes to `explain.ruledOut` and the closed box with why and its lines; can't tell and not checked show "unconfirmed" at
+the higher of two ratings. Sure risks are listed before unconfirmed ones; the top line's worst is a sure one, or says
+"(unconfirmed)". (f) **Order and money:** explain → read → prove (only when something is disputed) → the rules check; each
+counts the others' spending against the one cap; the driver asks `pr review` again after each step's check, once per step,
+and stops if a step comes back after its own check. **Tests changed for this decision's purpose, said here:** `PrStandardsTests`'
+`NothingToExplain` helper also lets the second reader answer "no risk" at no cost (four call sites pass the head and cap);
+`PrExplainTests`: after the explanation the next step is the reader's, not none, and the shared-cap test lets the reader answer
+first. Two tests found the checker's kept answer written under the field name `verdict`, which `StateChangesTests` reserves
+for lifecycles; adding an exception there was refused by the session's safety check, so the code stores it as `answer`
+instead and the test is unchanged. New: `PrSecondReadTests` (16), two driver tests. **Fresh check (D61, 2026-12-03):** a
+Sonnet agent, read-only (~123K tokens), found no serious bug (no loop, double charge or lost verdict) and six weak spots; five
+fixed the same day with tests: a run prepared again for the same change forgot what it had spent (now carried,
+`carriedUsd`); a blank quote of a blank line, and a part of a word, held as proof (now whole words, six characters); a
+removed line and an added line were paired by their numbers (now the same side only); a first reader's risk in a file the
+second reader never reached went to the check as "one reader" (now shown unconfirmed, "the second reader didn't reach its
+file", not sent); two readers' different words for one risk lost the second's (kept as `secondText`). **Left, said:** the rules
+check gets only what the three AI steps leave of the cap, so a small cap can skip it ("less than a cent"); size the cap for
+four steps.
+**Measured (2026-12-03, the owner's cap "$2.75", then "$3.35" with the fix; about $2.63 spent; `benchmark/results/2026-12-03-pr-second-read/`):**
+round 1, scratch #3–#5 locally: #3 met (the Deleted bug rated 🔴 and 🟠 by the two readers, confirmed 🟠 with the cause);
+#4 and #5 not met, both for one reason: both readers named the risk at the same rating (#4 🔴, #5 🟠), so nothing checked
+it. **The fix attempt (D138's one), the owner's "Check agreed 🔴/🟠 too":** a risk both readers rate `data` or `broken` goes
+to the check as well; only agreed cosmetic ones skip it (`PrRisks.Pair.Disputed`; `RatedApart` counts the rating disputes);
+an agreed risk the check can't settle says "both readers named it". **Tests changed for this purpose, said here:** the
+pairing test's agreed pair and the found-by-both test's ratings are now cosmetic; new: an agreed 🔴 still checked. Round 2:
+#5 met (ruled wrong, "not new: the old code already dereferenced `RemoteEpisode.Series.Id`"); #3 met again; #4 not met on
+the bar's words: the explainer worded the risk differently this run, both readers rated it ⚪, the check confirmed a narrower
+claim at ⚪ ("any non-empty season type is accepted on a series with no files"), so it is no longer 🔴 but is not "wrong or
+unconfirmed". On #3 the check also ruled out a "missed bug" from the senior's read (the single select writing a string over
+the array): Sonarr's select becomes a multi-select for an array value, so the check was right. Bar 3's planted PRs (round 1
+build, $0.20 each): P01–P09 ruled out 9 risks, 2 on planted lines, none a real risk on reading the code (three spot-checked);
+P10 unmeasured (the second reader ran out of its share, nothing compared, $0.02 over), and P01–P10 not re-run with the fix.
+Found on the way: the bench `sonarr-pr3`'s `global.json` pinned an SDK not installed (relaxed locally, as the other bench);
+a $0.30 share is too small for a two-part PR's four steps.

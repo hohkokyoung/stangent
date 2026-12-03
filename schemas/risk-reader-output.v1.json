@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:risk-reader-output:v1",
+  "title": "What stangent-risk-reader returns (D574)",
+  "description": "A second, blind reading of a PR's change: the ways it could break something a user or the business relies on, each rated by the harm it would do and who would notice, as the explainer rates its own (change-explainer-output v3), which this reader never sees. Every risk cites at least one line the change adds (head side) or removes (base side) as path:line; code drops one that cites none. Code then compares the two lists by the lines they cite.",
+  "type": "object",
+  "required": [
+    "risks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "risks": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "impact",
+          "who",
+          "cites"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "One plain sentence: a way the change could break something a user or the business relies on, worth a senior's look.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "impact": {
+            "description": "The harm if it happens: data (data lost, wrong or leaked), broken (a feature stops working or errors), cosmetic (looks or reads wrong; nothing lost, nothing stops).",
+            "type": "string",
+            "enum": [
+              "data",
+              "broken",
+              "cosmetic"
+            ]
+          },
+          "who": {
+            "description": "One plain sentence: who would notice and how (\"Users see the queue empty after a refresh\").",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "cites": {
+            "description": "The changed lines the risk sits on, as in a change's cites.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[^:\\s][^:]*:[0-9]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
