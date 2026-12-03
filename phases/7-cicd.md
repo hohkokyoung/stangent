@@ -8,7 +8,7 @@ provides: { ci-recipe: 1 }
 
 # Phase 7: Stangent in CI
 
-**Grilled 2026-12-03 (D576–D589).** Status: layers and bars agreed and frozen (D590), widened by D591–D593 (what CI keeps current). Nothing built; next: layer 1.
+**Grilled 2026-12-03 (D576–D589).** Status: layers and bars agreed and frozen (D590), widened by D591–D593 (what CI keeps current). **Layer 1 built and past bar 1 (D594):** `stangent ci tests`, `ci prepare`, `ci main`, `plugin/scripts/ci-review-run.sh` (`docs/ci.md`); fresh-checked, its fixes made, a Sonarr smoke run's counts bug fixed; repos on Microsoft.Testing.Platform run their test command alone (D595). Next: layer 2, the reusable workflows.
 
 Phase 6 made a review a senior reads on the PR, but someone has to run it, and nothing runs the tests it picks. Phase 7
 runs Stangent on every push and every merge, on GitHub Actions, with no person starting it. It doesn't deploy the app:
@@ -51,10 +51,11 @@ The YAML stays thin (D24): every step is a command that runs the same locally.
 - **`stangent ci tests --base main`:** builds the map, picks, runs the picked tests (`dotnet test` with a filter made from
   the pick's classes and graph cases; the full suite at level 3), and exits 1 when they fail. On failure, with `--pr N
   --post`, posts or edits the one failing-tests line (D579).
-- **`stangent ci review --base main --pr N --post`:** builds the map and the flows, rebuilds the truth map from them (D591), and runs `pr review` with the repo's
+- **The review job, `plugin/scripts/ci-review-run.sh --base main --head SHA --pr N`** (as built: a driver, since its AI steps
+  run through headless Claude Code, D60; first `stangent ci prepare`): builds the map and the flows, rebuilds the truth map from them (D591), and runs `pr review` with the repo's
   `review.maxCost`. A push whose diff from its merge base matches the one under the posted summary keeps that summary's AI
   sections and spends nothing (D581 (2)); CI keeps no state, so the AI sections are read back from the posted summary.
-- **`stangent ci main`:** builds the map of `main`, runs the full suite plain, reviews every open PR again (free part only,
+- **`stangent ci main`** (the full suite is the other merge job, `stangent ci tests --full`): reviews every open PR again (free part only,
   as above), rebuilds every code-made saved file and pushes branch `stangent/saved` and opens or updates one PR when any
   differ (D588, D591, D592; see "What CI keeps current" below).
 - **In every `ci` command:** one summary line written to the job summary when GitHub provides one, printed otherwise

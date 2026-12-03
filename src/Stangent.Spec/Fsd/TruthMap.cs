@@ -74,7 +74,9 @@ public static partial class TruthMap
     }
 
     /// <summary><c>fsd rulings-check &lt;doc&gt;</c>: the checks, then the truth map's two files. Problems write nothing.</summary>
-    public static JsonObject Check(StangentRepo repo, string doc, out bool ok)
+    /// <param name="flowsRoot">Where the flows linked entries are read from (default the repo's own): Phase 7's review links the
+    /// rulings to the flows built fresh with the map of `main` (D591), in the map's checkout.</param>
+    public static JsonObject Check(StangentRepo repo, string doc, out bool ok, string? flowsRoot = null)
     {
         var root = repo.Root;
         var path = Rulings.PathFor(root, doc);
@@ -157,7 +159,7 @@ public static partial class TruthMap
         ok = problems.Count == 0;
         if (!ok) return report;
 
-        var map = Build(root, doc, file, document, entries, blame, counts, linkCounts, CanonicalJson.Hash(yaml));
+        var map = Build(flowsRoot ?? root, doc, file, document, entries, blame, counts, linkCounts, CanonicalJson.Hash(yaml));
         var errors = SchemaRegistry.Embedded.Validate(Schema, map.ToJsonString());
         if (errors.Count > 0) throw new StangentException("bad_truth_map", $"truth-map.json doesn't match its contract: {errors[0]}");
         Quotes.WriteAtomic(JsonPath(root, doc), CanonicalJson.Serialize(map));
@@ -165,6 +167,12 @@ public static partial class TruthMap
         var view = TruthView.Write(root, doc, map);
         report["truthMap"] = Rel(root, JsonPath(root, doc));
         report["view"] = view;
+        // D591 (3): a ruling linked to a flow the flows no longer hold (renamed or removed by a merge): listed for a person to re-link.
+        var ids = ((PageRun.LoadJson(Path.Combine(flowsRoot ?? root, FlowFiles.IndexFile)) as JsonObject)?["flows"]?.AsArray().OfType<JsonObject>() ?? [])
+            .Select(f => (string?)f["id"]).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        if (ids.Count > 0)
+            report["flowsGone"] = new JsonArray([.. entries.Where(x => x.Entry.Link.Kind == "flow" && !ids.Contains(x.Entry.Link.Id))
+                .Select(x => (JsonNode)$"{x.Entry.Describe()} is linked to flow `{x.Entry.Link.Id}`, which no longer exists")]);
         return report;
     }
 

@@ -3917,3 +3917,50 @@ words: `tests-words-run.sh --max-cost 0.2`". (3) `plugin/ci/spec.yml`'s paid ref
 move; they're read by people and agents as rules, not as line evidence, so CI leaves them. (5) The recipe checks out full
 history (`fetch-depth: 0`) so the map's history lines work (D42). **Cost:** words and verdicts go stale between a team's
 own runs; the PM sees the code's labels or "not measured since" until someone runs the named command.
+
+## D594 · Phase 7 layer 1 built: `stangent ci`, the review driver, kept AI sections, "tested by" kept; bar 1 met
+
+**Date:** 2026-12-03. **Who:** built on the owner's "Build it here"; the picks below are mine, under the standing rule.
+**What:** (1) `tests pick` reads from the merge base (D586; `baseRef`, `fromMergeBase`, `test-pick` v1 additive). (2) `stangent ci
+tests` (the pick from the map of the base, run with `ci.testCommand` and a VSTest filter joined with `tickets.testFilter`;
+`--full` for the merge run; counts from TRX files; the failing line posted and edited, D579). (3) The review job is a driver,
+`plugin/scripts/ci-review-run.sh`, not a `ci review` command, since its AI steps run through headless Claude Code (D60): first
+`stangent ci prepare` (the map, the truth maps against fresh flows, D591, the kept AI sections). (4) `stangent ci main` (each
+saved file rebuilt by its own command, one PR on `stangent/saved`, closed when nothing differs, re-reviews free). (5) Kept AI
+sections (D581 (2)): gzip'd in a hidden comment of the posted summary, keyed by a hash of the diff from the merge base.
+(6) D585 by the posting account's login. (7) Without coverage `flows build` keeps a saved `testedBy` while its files are
+unchanged since the saved flows' commit (D592 (2)). (8) `rulings-check` lists `flowsGone` (D591 (3)). (9) Exit 6 for a Stangent
+fault in `ci` and the driver (D584 (4)). **Fresh check** (Sonnet, ~137K tokens): two bugs fixed (a PR that can't be posted to
+stopped the tests before any ran; an unexpected pick error crashed instead of running the full suite) and four risks fixed
+(a filter that ran no test passed green: now the full suite; a feed warning beside a real failure was retried: now only when
+no test ran; writes to GitHub were retried after a timeout: now only on a "busy" answer; a stale bot PR was never closed);
+nested classes named both ways. Left as known gaps: the key's line numbers (merging `main` into the PR over the same file pays
+again), the explainer's context moving under kept words, Microsoft.Testing.Platform projects. **The smoke run on Sonarr found
+one more** (a pick of a comment-only change, 283 classes at level 1): printed output is kept to its last 20,000 characters, so
+counts read from it covered 42 tests; fixed at the cause, counts from the runner's TRX files (4,069 counted after). **Bar 1:**
+(a) `A_base_that_moved_on…`; (b) the map-only replay on this build, Sonarr 32/32 at 35.8%, Kavita 2/2
+(`benchmark/results/2026-12-03-tests-pick-map-only/layer1-*.json`); (c) failing tests run only the test command and post the
+line; (d) the retry tests, failing tests never retried; (e) kept sections: the posted summary read back gives the same review
+and the same summary, $0, the same diff as another commit has the same key, a new diff prepares the AI again. Met.
+**Cost:** none paid. (The two scratch worktrees were removed by the owner on 2026-12-04.)
+
+## D595 · `ci tests` on Microsoft.Testing.Platform: the test command alone, never a false red
+
+**Date:** 2026-12-04. **Who:** owner "Yes, fix it"; the shape below is my call.
+**Why:** tried on Stangent's own repo (global.json `"test": { "runner": "Microsoft.Testing.Platform" }`): `dotnet test` with
+VSTest's `--filter` or its TRX logger ran **zero** tests and exited 5. `ci tests` read any exit but 0 as failing tests, and its
+"filter ran no test" fallback needed exit 0, so every PR on such a repo went red with no failing test named and the review never
+ran. Worse than the known gap docs/ci.md listed.
+**What:** (1) global.json's `test.runner` naming Microsoft.Testing.Platform → the test command alone, no filter, no TRX logger,
+no `tickets.testFilter`: the full suite, said so in `why`. Its own filter is worded per test library (xUnit's `--filter-class`,
+others differ): not written yet. (2) Any run that counted no test and named no failing one, whatever its exit code, falls back:
+a picked filter to the full suite as before; then, still none with VSTest's arguments added (the platform switched on in a
+project file), the test command alone. A build that failed (`Build FAILED`, `: error CS1002:`) is red for its own reason: no
+second run. A failing test named with no totals line ran: never run again (D584 (3)). (3) Counts and failing names read from
+the platform's output too (`total: / failed: / succeeded:`, `failed Ns.Fixture.Test (12ms)`), checked against a real xUnit v3
+run. (4) `ci tests --full` no longer needs `--base`, as docs/ci.md already showed.
+**Checked:** 4 new tests, CiJobTests 20/20; the real command on a scratch xUnit v3 project on the platform: the test command
+alone, 3 tests, 2 failing named, exit 1.
+**Cost:** a repo on the platform runs its full suite on every PR (Stangent's own: about 11 minutes) until its filter is written;
+a run that counts nothing for another reason pays up to two more runs. `tickets.testFilter` is VSTest's syntax wherever Stangent
+uses it (tickets' proof, coverage, switch-off): the same gap there, not fixed here.

@@ -64,11 +64,27 @@ public static partial class TestPick
         return path == "/dev/null" ? null : path.StartsWith(prefix, StringComparison.Ordinal) ? path[prefix.Length..] : path;
     }
 
-    /// <summary>The pick for <c>base..head</c> (no head: the working tree), from the graph and coverage at the base.</summary>
+    /// <summary>The pick for the change from where the head left <paramref name="baseRef"/> (their merge base) to the head (no
+    /// head: the working tree), from the graph and coverage at the base. D586: like <c>pr review</c> (D555 (6)), so a base that
+    /// moved on since the branch left it doesn't show its own new commits as the change, undone, and pick tests for them. No
+    /// merge base (a shallow clone, unrelated histories): read from the base's tip, and <c>fromMergeBase</c> says so.</summary>
     public static JsonObject Run(string root, CodeGraph graph, TestCoverage? coverage, string baseRef, string? headRef)
     {
-        var c = Read(root, baseRef, headRef);
-        return Pick(root, graph, coverage, c.BaseSha, c.HeadSha, c.Hunks, c.Files);
+        var from = MergeBase(root, baseRef, headRef);
+        var c = Read(root, from ?? baseRef, headRef);
+        var result = Pick(root, graph, coverage, c.BaseSha, c.HeadSha, c.Hunks, c.Files);
+        result["baseRef"] = baseRef;
+        result["fromMergeBase"] = from is not null;
+        return result;
+    }
+
+    /// <summary>The merge base of <paramref name="baseRef"/> and the head (the working tree: <c>HEAD</c>); null when git has
+    /// none or the refs aren't revisions (<see cref="Read"/> then says why).</summary>
+    public static string? MergeBase(string root, string baseRef, string? headRef)
+    {
+        static bool Bad(string r) => r.Length == 0 || r.StartsWith('-') || r.Contains(' ');
+        if (Bad(baseRef) || headRef is { } h && Bad(h)) return null;
+        return Git.Run(root, $"merge-base {baseRef} {headRef ?? "HEAD"}")?.Trim() is { Length: >= 40 } sha ? sha : null;
     }
 
     /// <summary>Reads <c>base..head</c> (no head: the working tree, untracked files included) from git.</summary>

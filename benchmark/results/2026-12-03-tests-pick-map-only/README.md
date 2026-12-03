@@ -13,3 +13,9 @@ with each clone's `.stangent/coverage.json` moved aside; the broken tests are th
 Bar 4's words (≥ 95% picked, mean share ≤ 50%) are met on Sonarr. Without coverage the "hub by share" rule (run by 20%+ of
 the test classes) can't fire, which is why Kavita's first case drops from the full suite to level 1. The graph's test cases
 are counted by whole class, as a CI run of the pick would run them. Same 13 cases as bar 4, so the same small sample.
+
+## Phase 7 bar 1 (b): again on layer 1's build (D586)
+
+The same replay on the build that reads a change from the merge base (`tests pick --base`, D586), coverage moved aside:
+Sonarr 32 of 32 at 35.8%, Kavita forward 1 of 1 at 32.9%, Kavita undo 1 of 1 (full suite). Unchanged: each case is picked
+with `--base` its own parent, so the merge base is the base. Files `layer1-*.json`.

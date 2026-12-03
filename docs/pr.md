@@ -71,6 +71,13 @@ A GitHub failure here leaves the section "not checked", never the review. One li
 code span: "#14 `Fix queue` also changes `RemoveCompleted`, which this PR changes: merge one, then review the other again." Nothing is posted on the other PR: its own review lists this one when it
 runs. A local review (no `--pr`) says "Other open PRs not checked".
 
+**Kept AI sections and two accounts (Phase 7, D581 (2), D585; `docs/ci.md`).** The posted summary carries its AI sections
+in one hidden comment with the change's key (`changeKey`: a hash of its diff from the merge base). Posting first reads the
+posting account's own summary back into `.stangent/pr/kept.json`; a review whose key matches keeps those sections (`kept`
+says so) and prepares no AI step, so a Re-run or a re-review of the same change spends nothing. Each account edits only its
+own summary and posts one beside another's (`github-actions[bot]` in Actions, else `gh api user`, or
+`STANGENT_GITHUB_LOGIN`).
+
 ## What it holds (contract `pr-review` v1)
 
 - **`touches`:** the areas and flows the change lands in. A flow is touched when its start or a step sits inside a changed

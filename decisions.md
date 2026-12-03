@@ -630,3 +630,5 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
 - D591 · **Truth map rebuilt in CI (2026-12-03, owner "yes"):** every run rebuilds it from the fresh flows before the review; the bot PR carries it and lists rulings whose flow vanished
 - D592 · **One bot PR for every code-made saved file (2026-12-03, my call):** flows, areas, truth map and view, test pages, inventory; "tested by" kept while its files hash the same; what needs a person listed
 - D593 · **CI never pays to rewrite AI words or reruns slow checks (2026-12-03, my call):** the bot PR says what went stale and the command to refresh it; spec.yml's paid refresh retired; full history checked out
+- D594 · **Phase 7 layer 1 built (2026-12-03):** `stangent ci tests|prepare|main`, `ci-review-run.sh`, kept AI sections, "tested by" kept; fresh check's 2 bugs and 4 risks fixed, a smoke run's counts bug fixed; bar 1 met
+- D595 · **`ci tests` on Microsoft.Testing.Platform (2026-12-04, owner "Yes, fix it"):** the test command alone, the full suite, never a false red; any run that counted no test falls back; its counts and failing names read; `--full` needs no `--base`

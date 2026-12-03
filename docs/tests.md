@@ -97,6 +97,11 @@ stangent tests pick --base main              # the working tree against main (un
 stangent tests pick --base main --head HEAD  # two commits
 ```
 
+**From the merge base (D586, Phase 7):** the change is read from where the head left `--base` (`git merge-base`), as `pr
+review` does, so a `main` that moved on since the branch left it doesn't show its own new commits as the change, undone, and
+pick tests for them. `base` is then the merge base; `baseRef` the `--base` given; `fromMergeBase` false when git has none (a
+shallow clone), and then it's read from the base's tip.
+
 The graph and `.stangent/coverage.json` should describe the base: the diff's old side finds the changed points there
 (graph `AtLines`), and coverage's lines are read only for a file whose hash matches the base's text ("measured").
 

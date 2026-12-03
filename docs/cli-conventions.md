@@ -25,6 +25,7 @@ are what callers (other products, Claude Code commands and hooks, CI) can rely o
 | 3 | not found |
 | 4 | AI is switched off for this repo (`ai.enabled: false`, D24) |
 | 5 | drivers only: stopped by `--max-cost` or a usage limit; the same command resumes (T.2, D126) |
+| 6 | `stangent ci` and `ci-review-run.sh` only: Stangent itself failed, not the tests and never what a review found (D584 (4)) |
 
 The drivers in `plugin/scripts/` add to these: 1 means a step was refused or failed and the rest went on (I.10), 2 also means no cost cap was chosen, and 125 means the batch stopped on anything else, such as Claude Code failing.
 

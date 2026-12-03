@@ -66,7 +66,7 @@ public static partial class PrPost
     /// <summary>Posts <paramref name="review"/> (contract <c>pr-review</c>) to the PR and says what it did. <paramref name="prefix"/>
     /// is the stangent root's folder inside the git repo (<c>git rev-parse --show-prefix</c>): the review's paths are below it,
     /// GitHub's from the repo's top.</summary>
-    public static JsonObject Post(IGitHubApi api, Pull pull, JsonObject review, string prefix = "")
+    public static JsonObject Post(IGitHubApi api, Pull pull, JsonObject review, string prefix = "", string? me = null)
     {
         var head = (string?)review["head"] ?? "";
         if (head != pull.HeadSha)
@@ -76,10 +76,11 @@ public static partial class PrPost
         var at = $"repos/{pull.Repo}/pulls/{pull.Number}";
         var diff = DiffLines(All(api, $"{at}/files"));
         var reviews = All(api, $"{at}/reviews").ToList();
-        var summary = reviews.FirstOrDefault(r => ((string?)r["body"] ?? "").Contains(SummaryMark, StringComparison.Ordinal));
+        // D585: with two accounts posting (CI's and a developer's), each edits only its own summary and posts one beside another's.
+        var summary = Summary(reviews, me);
         // Keys count only in comments of Stangent's own reviews: a key pasted into anyone else's comment hides nothing (fresh check).
         var mine = reviews.Where(r => ((string?)r["body"] ?? "") is var b && (b.Contains(SummaryMark, StringComparison.Ordinal) || b.Contains(MoreMark, StringComparison.Ordinal)))
-            .Select(r => (long?)r["id"]).OfType<long>().ToHashSet();
+            .Where(r => By(r, me)).Select(r => (long?)r["id"]).OfType<long>().ToHashSet();
         var onPr = All(api, $"{at}/comments").Where(c => (long?)c["pull_request_review_id"] is { } id && mine.Contains(id))
             .SelectMany(c => Keys((string?)c["body"] ?? "")).ToHashSet(O);
         var plan = Planned(review, diff, onPr, prefix);
@@ -135,6 +136,30 @@ public static partial class PrPost
         };
     }
 
+    /// <summary>Stangent's summary review on the PR posted by <paramref name="me"/> (any account when not known).</summary>
+    public static JsonObject? Summary(IEnumerable<JsonObject> reviews, string? me) =>
+        reviews.FirstOrDefault(r => ((string?)r["body"] ?? "").Contains(SummaryMark, StringComparison.Ordinal) && By(r, me));
+
+    static bool By(JsonObject r, string? me) => me is null || string.Equals((string?)r["user"]?["login"], me, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>D581 (2): the AI sections kept in <paramref name="me"/>'s summary on the PR (<see cref="PrKept"/>), or null.</summary>
+    public static JsonObject? Kept(IGitHubApi api, Pull pull, string? me) =>
+        PrKept.Read((string?)Summary(All(api, $"repos/{pull.Repo}/pulls/{pull.Number}/reviews"), me)?["body"]);
+
+    /// <summary>D585: the account this run posts as: <c>STANGENT_GITHUB_LOGIN</c>, else the signed-in user, asked once; in GitHub
+    /// Actions, when GitHub won't say (its built-in token can't), <c>github-actions[bot]</c>; else null (then any account's summary
+    /// is edited, as before).</summary>
+    public static string? Me(IGitHubApi api, Func<string, string?>? env = null)
+    {
+        env ??= Environment.GetEnvironmentVariable;
+        if (env("STANGENT_GITHUB_LOGIN") is { Length: > 0 } login) return login;
+        string? user = null;
+        try { user = (string?)api.Get("user")["login"]; }
+        catch (StangentException) { }
+        // Actions' built-in token can't ask (`user` is refused for it): what it posts is github-actions[bot]'s.
+        return user ?? (env("GITHUB_ACTIONS") == "true" ? "github-actions[bot]" : null);
+    }
+
     /// <summary>Each line finding of the review, in order: already on the PR (its key read back), postable (its line is on the
     /// head side of the PR's diff), or moved to the summary. A key met twice in one review (the same finding's text on two
     /// lines) takes <c>~2</c>, <c>~3</c>, … in file order, which a line shift doesn't change.</summary>
@@ -181,7 +206,11 @@ public static partial class PrPost
         var foot = $"_Stangent, for head `{Short(pull.HeadSha)}`. Line comments from Stangent on this PR: {onPrAfter}" +
             (plan.Moved.Count > 0 ? $"; {plan.Moved.Count} above, off the diff" : "") +
             ". A re-run after a push edits this comment and never posts a line finding twice._\n";
+        // D581 (2): the AI sections kept, hidden, so a later review of the same change spends nothing; left out when it won't fit.
+        var kept = PrKept.Block(review);
+        if (kept.Length > 0) foot += kept + "\n";
         var text = md.ToString();
+        if (text.Length + foot.Length > BodyLimit && kept.Length > 0) foot = foot[..^(kept.Length + 1)];
         if (text.Length + foot.Length > BodyLimit)
         {
             var cut = BodyLimit - foot.Length - 400;   // room for the cut note, the rule and the footer
@@ -198,7 +227,7 @@ public static partial class PrPost
     {
         for (var page = 1; ; page++)
         {
-            var items = api.Get($"{path}?per_page={PageSize}&page={page}") as JsonArray ?? [];
+            var items = api.Get($"{path}{(path.Contains('?') ? '&' : '?')}per_page={PageSize}&page={page}") as JsonArray ?? [];
             foreach (var x in items.OfType<JsonObject>()) yield return x;
             if (items.Count < PageSize) yield break;
         }

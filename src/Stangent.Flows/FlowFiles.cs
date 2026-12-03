@@ -108,12 +108,21 @@ public static class FlowFiles
     };
 
     /// <summary>D485 (1): the scenario's test line in the Markdown: how many tests reach it, never that one checks it.</summary>
-    internal static string Runs(Scenario sc) => sc.NotMeasured is { } why ? $"tests not measured: {why}" : sc.TestedBy.Count switch
+    internal static string Runs(Scenario sc) => sc.Carried is { } c ? Carried(c) : sc.NotMeasured is { } why ? $"tests not measured: {why}" : sc.TestedBy.Count switch
     {
         0 => "no test runs it",
         1 => "runs in 1 test class",
         var n => $"runs in {n} test classes",
     } + (sc.CheckedBy.Count > 0 ? $", {sc.CheckedBy.Count} check it" + (sc.ReadBy.Count > 0 ? $" ({sc.ReadBy.Select(r => r.Class).Distinct(StringComparer.Ordinal).Count()} by reading the test, not seen failing)" : "") : sc.ChangesChecked > 0 ? $", its changes checked {sc.ChangesChecked} of {sc.Changes}" : "") + (sc.NotMeasured is null && sc.Unmeasured > 0 ? $" ({sc.Unmeasured} of its lines not measured)" : "");
+
+    /// <summary>D592 (2): the test line of a scenario whose saved <c>testedBy</c> was kept.</summary>
+    static string Carried(System.Text.Json.Nodes.JsonObject tb)
+    {
+        var n = (int?)tb["count"] ?? 0;
+        var checks = tb["checks"]?.AsArray().Count ?? 0;
+        return (n switch { 0 => "no test runs it", 1 => "runs in 1 test class", _ => $"runs in {n} test classes" })
+            + (checks > 0 ? $", {checks} check it" : "") + " (as last measured: its code hasn't changed since)";
+    }
 
     /// <summary>D240: when code that certainly runs, runs: a condition read as "only when …" rather than "only if …".</summary>
     internal static string? WhenText(Condition c) => c.Kind switch
@@ -203,7 +212,7 @@ public static class FlowFiles
             {
                 var o = new JsonObject { ["name"] = sc.Name, ["conditions"] = Conditions(sc.Conditions) };
                 if (sc.Exit is not null) o["exit"] = sc.Exit;
-                o["testedBy"] = sc.NotMeasured is { } why
+                o["testedBy"] = sc.Carried is { } carried ? carried.DeepClone() : sc.NotMeasured is { } why
                     ? new JsonObject { ["measured"] = false, ["why"] = why }
                     : new JsonObject
                     {

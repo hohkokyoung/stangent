@@ -435,6 +435,60 @@ public class PrReviewTests : IDisposable
     }
 
     [Fact]
+    public void A_review_of_the_same_change_keeps_the_AI_sections_its_posted_summary_holds_and_prepares_no_AI_step()
+    {
+        // D581 (2), bar 1 (e): GitHub's Re-run on the same push, or a re-review after another PR merged: the change from the
+        // merge base is the same, so the AI sections read back from the posted summary are kept and nothing is spent.
+        var repo = Base();
+        Git("checkout", "-q", "-b", "pr");
+        Write("src/App/Other.cs", "namespace App;\npublic class Other { }\n");
+        var head = Commit("pr");
+        Git("checkout", "-q", baseSha);
+        var key = (string)PrReview.Run(repo, Graph(baseSha), baseSha, head)["changeKey"]!;
+        var kept = new JsonObject
+        {
+            ["key"] = key, ["head"] = head,
+            ["explain"] = new JsonObject
+            {
+                ["explained"] = true, ["cap"] = 1,
+                ["changes"] = new JsonArray(new JsonObject { ["before"] = "No Other class.", ["after"] = "An Other class.", ["cites"] = new JsonArray("src/App/Other.cs:2") }),
+                ["risks"] = new JsonArray(),
+            },
+            ["standards"] = new JsonObject { ["checked"] = true, ["cap"] = 1 },
+            ["standardsComments"] = new JsonArray(new JsonObject { ["kind"] = PrStandards.Kind, ["at"] = "src/App/Other.cs:2", ["body"] = "Rule X.", ["key"] = "standards:abc" }),
+        };
+        var r = PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", Kept: kept));
+        Assert.Null(r["next"]);
+        Assert.NotNull(r["kept"]);
+        Assert.Equal("An Other class.", (string)r["explain"]!["changes"]![0]!["after"]!);
+        Assert.Contains(r["lineComments"]!.AsArray(), c => (string?)c!["key"] == "standards:abc");
+        Assert.False(Directory.Exists(PrExplain.RunDir(root)));   // nothing prepared, nothing paid
+        Assert.Contains("An Other class.", PrReview.Markdown(r), StringComparison.Ordinal);
+        // The whole chain: the summary as posted carries them, read back they give the same review, and the same summary
+        // again, so a Re-run leaves it "unchanged".
+        var pull = new PrPost.Pull("o/r", 12, head, baseSha, "main", "https://github.com/o/r/pull/12");
+        var body = PrPost.SummaryBody(r, new PrPost.Plan([], [], []), pull, 0);
+        var again = PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", Kept: PrKept.Read(body)));
+        Assert.Null(again["next"]);
+        Assert.Equal(r["explain"]!.ToJsonString(), again["explain"]!.ToJsonString());
+        Assert.Equal(body, PrPost.SummaryBody(again, new PrPost.Plan([], [], []), pull, 0));
+        // The same change pushed as another commit (a rebase onto the same base, an amended message): the same key.
+        Git("checkout", "-q", "-b", "pr2", baseSha);
+        Write("src/App/Other.cs", "namespace App;\npublic class Other { }\n");
+        var head2 = Commit("pr, amended");
+        Git("checkout", "-q", baseSha);
+        Assert.NotEqual(head, head2);
+        Assert.Equal(key, (string)PrReview.Run(repo, Graph(baseSha), baseSha, head2)["changeKey"]!);
+        // Free only (a re-review after a merge with nothing kept): no AI step, whatever the cap says.
+        Assert.Null(PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", FreeOnly: true))["next"]);
+        // A new push changes the PR's code: another key, so the AI step is prepared again.
+        kept["key"] = "0000000000000000";
+        var paid = PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", Kept: kept));
+        Assert.NotNull(paid["next"]);
+        Assert.Null(paid["kept"]);
+    }
+
+    [Fact]
     public void The_test_files_the_change_adds_or_edits_are_listed_and_nothing_else()
     {
         // D563 (1): "Tests added" is a fact from the diff: code files that are tests, by the code map or by their path.

@@ -36,10 +36,13 @@ static class PrCommands
                 var slug = PrPost.Repo(ctx.Repo.Root, Environment.GetEnvironmentVariable("GITHUB_REPOSITORY"));
                 var pull = PrPost.Open(api, slug, number!.Value);
                 var prefix = Git.Run(ctx.Repo.Root, "rev-parse --show-prefix")?.Trim() ?? "";
+                // D585: the account posting; D581 (2): the AI sections its summary already holds, for a review of the same change.
+                var me = PrPost.Me(api);
+                PrKept.Save(ctx.Repo.Root, PrPost.Kept(api, pull, me));
                 // D564 (2), D566: the other open PRs into the same base, read only; this review names overlaps, never posts on theirs.
                 var result = Review(ctx.Repo, baseRef, head, p.GetValue(costOption),
                     () => PrOthers.FromGitHub(api, slug, number.Value, pull.BaseRef.Length > 0 ? pull.BaseRef : PrOthers.BranchOf(baseRef), prefix));
-                result["github"] = PrPost.Post(api, pull, result, prefix);
+                result["github"] = PrPost.Post(api, pull, result, prefix, me);
                 return result;
             },
             p.GetValue(formatOption) == "md" ? r => PrReview.Markdown(r!.AsObject()) + Posted(r!["github"]) : null));
@@ -100,15 +103,16 @@ static class PrCommands
     }
 
     /// <summary>D565: the review against the one map, of the base's tip (`main` as it is now), made or moved there first.</summary>
-    static JsonObject Review(StangentRepo repo, string baseRef, string? head, string? maxCost, Func<IReadOnlyList<PrOthers.Other>>? others = null)
+    internal static JsonObject Review(StangentRepo repo, string baseRef, string? head, string? maxCost, Func<IReadOnlyList<PrOthers.Other>>? others = null, bool freeOnly = false)
     {
         // Held through the review: another review can't move the checkout while this one reads its flows (fresh check).
         using var map = PrMap.Ensure(repo, baseRef, BuildMap, Console.Error);
-        return PrReview.Run(repo, map.Graph, baseRef, head, new PrReview.Options(MaxCost: maxCost, MapRoot: map.Root, OtherPrs: others));
+        return PrReview.Run(repo, map.Graph, baseRef, head, new PrReview.Options(MaxCost: maxCost, MapRoot: map.Root, OtherPrs: others,
+            Kept: PrKept.Load(repo.Root), FreeOnly: freeOnly));
     }
 
     /// <summary>`graph build`, then `flows build`, in the map's checkout (D565): the graph starts from the one already there.</summary>
-    static CodeGraph BuildMap(StangentRepo checkout, TextWriter log)
+    internal static CodeGraph BuildMap(StangentRepo checkout, TextWriter log)
     {
         var (graph, _) = GraphBuilder.BuildAsync(checkout, new BuildOptions(Restore: true, Full: false, Log: log)).GetAwaiter().GetResult();
         var set = FlowBuilder.Build(graph, checkout.Root, new FlowSettings { OutsideLibraries = [.. checkout.Config.Flows.OutsideLibraries] });
