@@ -1,7 +1,7 @@
 ---
 phase: 6
 name: pr
-status: in progress
+status: done
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 8, areas: 1, test-map: 2, test-pick: 1, rulings: 2, truth-map: 3, agent-run: 2 }
 provides: { pr-review: 1 }
 ---
@@ -85,8 +85,9 @@ attempt on a failed bar.
 ## End-of-phase report
 
 Written 2026-12-02, after the owner's read of the table reviews ("looks good", D571) and a senior's read (D572, D573).
-Every layer is built and past its bar or settled by the owner. The phase closes on the owner's word. Updated 2026-12-03 with
-D574, the last step: a blind second reader and a "prove it" check on the risks.
+Every layer is built and past its bar or settled by the owner. Updated 2026-12-03 with D574, the last step: a blind second
+reader and a "prove it" check on the risks. **Closed 2026-12-03 by the owner (D575: "Yes, close it"):** D574's misses (#4 on
+the bar's words, P10 unmeasured, P01–P10 not re-run after the fix) are known gaps below, not conditions of closing.
 
 ### 1. What was built
 

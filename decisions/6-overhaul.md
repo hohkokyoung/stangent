@@ -3632,3 +3632,11 @@ build, $0.20 each): P01–P09 ruled out 9 risks, 2 on planted lines, none a real
 P10 unmeasured (the second reader ran out of its share, nothing compared, $0.02 over), and P01–P10 not re-run with the fix.
 Found on the way: the bench `sonarr-pr3`'s `global.json` pinned an SDK not installed (relaxed locally, as the other bench);
 a $0.30 share is too small for a two-part PR's four steps.
+
+## D575 · Phase 6 closes
+
+**Date:** 2026-12-03. **Who:** the owner, "Yes, close it", asked after D574 was built, measured and committed (`45a77a2`).
+**What:** Phase 6 (the PR review for seniors, D539–D574) is done: layers 1–4 past their bars, safe-before-merge (D564–D567)
+and the table layout (D569–D573) read by the owner, D574's second reader and check measured. **Left open, not conditions of
+closing:** D574's bar on #4 (its 🔴 now ⚪, confirmed, not ruled out), bar 3's P10 unmeasured and P01–P10 not re-run after
+the fix; the rest in the end-of-phase report's known gaps. **Next:** Phase 7, CI/CD, grilled when it starts (D22).
