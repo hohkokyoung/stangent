@@ -208,8 +208,9 @@ public class PrReviewTests : IDisposable
             return i;
         }
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
-        Assert.True(At("Runs in:") < At("### What changed"));
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
         Assert.True(At("### What changed") < At("### What could break"));
+        Assert.True(At(PrReview.HowMade) < At("Runs in:"));
         Assert.True(At("### What could break") < At("### Tests"));
         Assert.True(At("### Tests") < At(PrReview.HowMade));
         // Where it runs: the flow by name, in words.

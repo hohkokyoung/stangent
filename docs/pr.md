@@ -46,14 +46,13 @@ import deletes the file it was importing." It counts the AI's risks that aren't 
 go against, critical behaviours changed with no real test, changed test expectations, rule and linter findings, spec rulings
 and other open PRs on the same code; the worst is picked in that order of harm (⚖️ a PM rule, a data risk on a critical
 flow, a data risk, ⚠ a critical behaviour with no real test, a broken risk on a critical flow, a broken risk, then the rest).
-Under it, "Runs in: the click **Save**, the background job **Refresh monitored downloads**; 3 more through shared code" when
-a flow is known (nothing when none is), and one ⚠ line when `main` changed the PR's own files since the code map or flows were made
+Under it, one ⚠ line when `main` changed the PR's own files since the code map or flows were made
 (file names, and the sections it may throw off); out-of-date coverage is a note on the Tests line instead ("(may be off:
 the test record is from another version of these files)", D570). Then **What changed**, a table (Before | After | Where: every cited line grouped by file name, "`Orders.cs` 3, 12";
 posted, each line a link to its side of the PR's diff, D571);
 **What could break**, a table (marker | Risk | Who notices | Where): ⚖️ the PM's rules, 🔀 other open PRs, 🔴 data, 🟠
-broken, ⚪ cosmetic, 📄 spec rulings, with a one-line legend of where each comes from, and the code map's callers one line
-under it ("Code map: called directly from …", or "N places … in …"); **Tests**, one line ("Added: none · To run: 9 of 6,258,
+broken, ⚪ cosmetic, 📄 spec rulings (the code map's callers, "Runs in: the click **Save** …", where each row comes from and a "To run"
+coverage may have got wrong are in the closed box, D573); **Tests**, one line ("Added: none · To run: 9 of 6,258,
 the ones that run the changed code") and any ⚠ critical behaviour with no real test and changed expectations; **Rules** only
 when a linter or the rules check found something; and a closed **How this review was made** box: ⚠ Unsure details, how the
 explanation went, rules checked clean, not ranked, no truth map, other open PRs not checked or none, "Reviewed against

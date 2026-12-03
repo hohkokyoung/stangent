@@ -198,7 +198,9 @@ public sealed class PrReviewCleanupTests
         }));
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
         Assert.DoesNotContain("### Where it runs", md, StringComparison.Ordinal);
-        var where = Top(md).Split('\n').Single(l => l.StartsWith("Runs in:", StringComparison.Ordinal));
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
+        Assert.DoesNotContain("Runs in:", Top(md), StringComparison.Ordinal);
+        var where = Section(md, PrReview.HowMade).Split('\n').Single(l => l.StartsWith("- Runs in:", StringComparison.Ordinal));
         Assert.Contains("**Validate series**", where, StringComparison.Ordinal);
         Assert.DoesNotContain("Save series", where, StringComparison.Ordinal);
         Assert.DoesNotContain("Add series", where, StringComparison.Ordinal);
@@ -239,8 +241,9 @@ public sealed class PrReviewCleanupTests
         // Each row: its marker, the risk, who notices, where; the legend says they are the AI's reading.
         // D571 changed this on purpose (the owner's "Yes, all as links"): every cited line, grouped by file.
         Assert.Contains("| 🔴 | A failed import deletes the file. | Users lose the episode file. | `Orders.cs` 12 |", section, StringComparison.Ordinal);
-        Assert.Contains("the AI's reading", section, StringComparison.Ordinal);
         Assert.Contains("on a flow the PM ranked critical", section, StringComparison.Ordinal);
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
+        Assert.Contains("the AI's reading", Section(md, PrReview.HowMade), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -263,14 +266,16 @@ public sealed class PrReviewCleanupTests
         {
             r["impact"]!["dependents"] = Arr(Dep("App.A.One", "✅", "Orders"), Dep("App.B.Two", "🟡", "Queue"), Dep("App.C.Three", "✅", "Orders"), Dep("App.D.Four", "✅", "on no flow"));
             r["impact"]!["more"] = 6;
-        })), "### What could break");
+        })), PrReview.HowMade);
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
+
         // D569 changed this test on purpose (the owner's "Yes, build it"): the review as tables, a short top line.
         var also = many[many.IndexOf("Code map:", StringComparison.Ordinal)..];
         Assert.Contains("10 places outside this change call the changed code directly", also, StringComparison.Ordinal);
         Assert.DoesNotContain("`A.One`", many, StringComparison.Ordinal);
         Assert.Single(also.Split('\n'), l => l.Contains("places outside this change", StringComparison.Ordinal));
 
-        var few = Section(PrReview.Markdown(Review(r => r["impact"]!["dependents"] = Arr(Dep("App.A.One", "✅", "Orders"), Dep("App.B.Two", "🟡", "Queue")))), "### What could break");
+        var few = Section(PrReview.Markdown(Review(r => r["impact"]!["dependents"] = Arr(Dep("App.A.One", "✅", "Orders"), Dep("App.B.Two", "🟡", "Queue")))), PrReview.HowMade);
         Assert.Contains("`A.One`", few, StringComparison.Ordinal);
         Assert.Contains("`B.Two` (`src/App/Two.cs:3`) (guessed)", few, StringComparison.Ordinal);
     }
@@ -403,7 +408,8 @@ public sealed class PrReviewCleanupTests
         Assert.StartsWith("1 thing to check. Worst: 🔀 another open PR, #14", (string)r["summary"]!, StringComparison.Ordinal);
         var section = Section(md, "### What could break");
         Assert.Contains("| 🔀 | #14 *Fix queue* also changes `RemoveCompleted`, which this PR changes | Whoever merges second", section, StringComparison.Ordinal);
-        Assert.Contains("🔀 the code map and the other PR's diff", section, StringComparison.Ordinal);
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
+        Assert.Contains("🔀 the code map and the other PR's diff", Section(md, PrReview.HowMade), StringComparison.Ordinal);
         // A file-only overlap uses neither the map nor its lines (fresh check).
         var file = PrReview.Markdown(Review(r => r["otherPrs"] = new JsonObject
         {
@@ -439,7 +445,8 @@ public sealed class PrReviewCleanupTests
         // note on that line, never a ⚠ line up top.
         var coverage = PrReview.Markdown(Review(r => r["staleInputs"] = Arr(At("coverage", "before"))));
         Assert.DoesNotContain("⚠", Top(coverage), StringComparison.Ordinal);
-        Assert.Contains("(may be off: the test record is from another version of these files)", Section(coverage, "### Tests"), StringComparison.Ordinal);
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
+        Assert.Contains("(may be off: the test record is from another version of these files)", Section(coverage, PrReview.HowMade), StringComparison.Ordinal);
         Assert.Null(PrReview.StaleWarning(Arr()));
     }
 
@@ -453,7 +460,9 @@ public sealed class PrReviewCleanupTests
             r["tests"]!["pick"] = new JsonObject { ["level"] = 1, ["counts"] = new JsonObject { ["picked"] = 9, ["suite"] = 6258 } };
         }));
         Assert.DoesNotContain("⚠", Top(md), StringComparison.Ordinal);
-        Assert.Contains("To run: 9 of 6,258, the ones that run the changed code (may be off: the test record is from another version of these files).", Section(md, "### Tests"), StringComparison.Ordinal);
+        // D573 changed this on purpose (the owner's "Yes, that plan"): the tool's own context sits in the closed box.
+        Assert.DoesNotContain("To run", Section(md, "### Tests"), StringComparison.Ordinal);
+        Assert.Contains("To run: 9 of 6,258, the ones that run the changed code (may be off: the test record is from another version of these files).", Section(md, PrReview.HowMade), StringComparison.Ordinal);
         // No note when coverage is up to date for the PR's files.
         Assert.DoesNotContain("may be off", Section(PrReview.Markdown(Review(r => r["tests"]!["pick"] = new JsonObject { ["level"] = 1, ["counts"] = new JsonObject { ["picked"] = 9, ["suite"] = 6258 } })), "### Tests"), StringComparison.Ordinal);
     }
@@ -475,8 +484,8 @@ public sealed class PrReviewCleanupTests
         {
             ["found"] = "touched", ["flows"] = 2,
             ["areas"] = Arr(new JsonObject { ["area"] = "Series", ["flows"] = Arr(Flow("Save series", "click", "critical", "Validate series"), Flow("Add series", "click", null, "Validate series")) }),
-        })), "## Stangent review");
-        // D569 changed this test on purpose: one "Runs in" line.
+        })), PrReview.HowMade);
+        // D569 changed this test on purpose: one "Runs in" line; D573: in the box.
         Assert.DoesNotContain("shared code above", where, StringComparison.Ordinal);
         Assert.Contains("Runs in: 2 more through shared code (1 ranked critical).", where, StringComparison.Ordinal);
     }

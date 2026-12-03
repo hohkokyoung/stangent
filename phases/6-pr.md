@@ -81,3 +81,87 @@ attempt on a failed bar.
 - Whether a senior catches more with the review (D544: a simulated senior proves little; ~$3–5 if wanted).
 - Running the picked tests, and a red check that blocks: Phase 7's CI, a team's own rule.
 - Remembering the senior's replies across PRs (D539 (7)).
+
+## End-of-phase report
+
+Written 2026-12-02, after the owner's read of the table reviews ("looks good", D571) and a senior's read (D572, D573).
+Every layer is built and past its bar or settled by the owner. The phase closes on the owner's word.
+
+### 1. What was built
+
+**Layer 1, the review by code (D546–D551).** `stangent pr review --base <branch> [--head <ref>]`, contract `pr-review`
+v1 (JSON) and `--format md`: what the change touches (areas and flows), its impact (direct callers, ✅ proven or 🟡
+guessed; where a changed value goes; the PM's rulings it touches), the tests (`tests pick`'s choice; ⚠ on a changed path
+of a critical flow no test checks), flags on changed test expectations (D447), the repo's linters, the fix agent's run.
+
+**Layer 2, posting (D554–D556).** `--pr <n> --post` through the developer's own `gh`: one COMMENT review, the summary
+edited in place on a re-run, line comments keyed so none is posted twice, a fork PR refused.
+
+**Layer 3, the rules check (D557–D559).** With `--max-cost`, `stangent-skill-reviewer` checks the change against the
+base's committed rule files, split by folder; `pr review-check` keeps a finding only when it quotes a rule word for word on
+an added line.
+
+**Layer 4, what changed and what's risky (D560–D563).** `stangent-change-explainer` writes before → after and risks rated
+`data` / `broken` / `cosmetic` with who notices (`change-explainer-output` v3; v1, v2 kept), every item citing a changed
+line, checked by `pr explain-check`; same cap, run first. `plugin/scripts/pr-review-run.sh` drives both AI steps.
+
+**Safe before merge (D564–D567).** One map, of `main` as it is now (`PrMap`: a checkout outside the repo,
+`~/.stangent/maps/`, moved forward when `main` moves, the PR laid on top as a diff, never in it); a ⚠ only when `main`
+changed the PR's own files (`staleInputs`); other open PRs on the same code, named only in this review, read when posting
+(`PrOthers`, `otherPrs`); the PM's rulings the change touches given to the explainer, a "goes against" line quoted word for
+word and on a changed line, listed first (⚖️, `explain.rules`).
+
+**How it reads (D569–D573).** A short top line (count and the worst); **What changed** and **What could break** as
+tables; every cited line a link into the PR's diff (`citeSides`, `diffLink`); a Tests line; the tool's own context in a
+closed "How this review was made" box. Docs: `docs/pr.md`.
+
+### 2. Benchmark results
+
+Measured on Sonarr and Kavita only (no PM rulings or rankings on Sonarr; Kavita has the PM's rulings).
+
+| Bar | Result |
+|---|---|
+| 1 (D546–D551) | (a) 57/57; (b) 0/155 wrong after D548; (c) ⚠ 30/30, rulings 5/5, direct callers 29/30, kept unconfirmed, root cause fixed in the TypeScript extractor (D551) |
+| 2 (D554, D556) | met on the private `stangent-pr-scratch`: posts, edits, a rebase reposts nothing; fork refused on saved answers |
+| 3 (D558, D559) | 10 of 12 planted rule breaks caught, 1 of 11 findings false, $1.72 on Sonarr |
+| 4 (D560–D562) | failed first ("says where, not what"); met on the retry: the owner can say what each PR changes and what's risky |
+| D564 on Kavita | the PM's password rule broken: caught (⚖️ first); a log-only change: clean; the Want to Read rule broken: missed, its job flow stopped at an interface (fixed by D568, not re-run); $0.10 |
+| Reads | the owner: "looks good" (D571); a senior: the layout and What changed help, the risks' severity isn't reliable yet (D572) |
+
+The map: Sonarr 93 s the first time, 70–78 s when `main` moved 1 to 89 commits, 8 s reused; Kavita 174 s the first time.
+Reposts of scratch #3–#5 cost $0.11–$0.25 each round.
+
+### 3. Decisions made or changed
+
+D539–D573 in [`decisions.md`](../decisions.md). Changed on the way: D564 (1) by D565 (one map of `main` now, not one per
+starting point); D569 (2) and D570 by D573 (the tool's context in the closed box).
+
+### 4. Known gaps
+
+- **The AI's risk severity is not reliable** (D572): a real bug rated ⚪, a wrong one 🔴, some real bugs missed. Measured
+  follow-up (D573 (2)).
+- **The PM's rules on background jobs** reach the explainer only once D568 (on local `main`) is merged here; the Want to
+  Read plant is not re-run.
+- **Other open PRs** were never compared against real overlapping PRs: the scratch PRs each have their own base. Their
+  reading is tested on saved GitHub answers.
+- **⚖️ never posted**: tested locally on Kavita; Sonarr has no rulings.
+- Text-guessed calls match a same-named method on another type (marked guessed); a method added just after another's last
+  line reads as a change to that one (layer 1).
+- One run folder per repo: reviewing several PRs in turn on one machine pays again (CI, one checkout per PR, doesn't).
+- The map's real build path (`graph build`, `flows build` in the checkout) is tested only on the benches; a `global.json`
+  above a stangent root below the git top isn't carried in.
+- The benches' coverage was recorded at a later Sonarr commit, so "To run" is unsure there (said in the box).
+
+### 5. Impact on other phases
+
+`pr-review` stays v1: new fields only (`staleInputs`, `reviewedAgainst`, `otherPrs`, `citeSides`, `diffLink`,
+`explain.rules`). `change-explainer-output` v3 is Phase 6's own. No other phase consumes `pr-review` yet; Phase 7 will.
+`stangent phases check`: Phase 6 consumes no stale contract.
+
+### 6. Follow-ups
+
+- **Phase 7 (CI):** the review on every push; the map built and cached on each merge to `main` and open PRs reviewed again;
+  the picked tests run per PR; GitHub's merge queue or "require branches to be up to date" (D564, D565).
+- **Grading the AI's risks (D573 (2)):** a set of PRs with known real bugs, then a measured change to how risks are rated.
+- **Merge `main` (D568) into this branch** and re-run the Kavita Want to Read plant (a small paid run, cap asked first).
+- Later (`improvements.md`): AI-written regression tests for behaviours a shared change affects.

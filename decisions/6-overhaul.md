@@ -3534,3 +3534,50 @@ the review records each cite's side (a line the change adds by its head number, 
 `diffLink` (the PR's files view and the stangent root's folder). **Tests changed for this decision's purpose, with the
 owner's yes:** the Where cells in `PrReviewCleanupTests` (two) and `PrExplainTests` (two). New: the links' test, `citeSides`
 in `PrExplainTests`, `diffLink` in `PrPostTests`. Pr* 151/151.
+**The owner's read (2026-12-02):** scratch #3–#5 reposted with the tables (D569), the coverage note (D570) and the links
+(D571), $0.11: "looks good". Next, a senior's read (one Sonnet agent, no Stangent background), then Phase 6's end-of-phase
+report.
+
+## D572 · A senior's read of the table reviews: the layout works, the risks' severity doesn't yet
+
+**Date:** 2026-12-02. **Who:** one Sonnet agent, read-only, no Stangent background (~90K tokens), reading scratch #3–#5's
+diffs and their posted reviews (D569–D571), as D562's read did. **Found:** every "What changed" row true to its diff (one
+overstated, #3's "pick several statuses" while the control is still a single select); the top line, the Before/After table,
+"Who notices" and the line links help. But it would not want the review "as it is": the severity is unreliable (#3's real
+bug, a saved list that can never drop Deleted because the deep merge concatenates arrays, sits at ⚪; #4's "validator bypass"
+at 🔴 is probably wrong, the PUT path carries the validator; #5's null-series risk isn't new, the old code dereferenced
+`RemoteEpisode.Series.Id` too); some real problems were missed (#3: the single select writes a string over the array; #4:
+`seasonTypes.length` on undefined; #5: a changed constructor no test was updated for); and the internal lines in the body
+read as noise ("Runs in … 3 more", "Code map: … (guessed) … reflection", the hedged "To run" count, "Not ranked", the
+legend). Its two changes for a yes: ground and rank the risks (the mechanism shown, speculative ones cut, real bugs on top);
+take the tool's own state out of the body. **Next:** the owner's call.
+
+## D573 · The tool's own context goes in the closed box; grading the risks better is a measured follow-up
+
+**Date:** 2026-12-02. **Who:** the owner, "Yes, that plan", on D572. **What:** (1) free, now: the review's body holds only
+findings (the top line, What changed, What could break, the Tests line with what was added, any ⚠ critical behaviour with
+no real test, changed expectations, Rules when hit); "Runs in", the code map's callers, where each row comes from, and a
+"To run" number coverage may have got wrong move into the closed "How this review was made" box (a sure "To run" stays on
+the Tests line). This changes D569 (2) and D570's placement. (2) Later, measured: grading the AI's risks (show how each
+breaks, cut guesses, real bugs on top) needs a set of PRs whose real bugs are known, like bar 3's plants, before any prompt
+change is trusted; a follow-up in `roadmap.md`, not a quick tweak. **Tests changed for this decision's purpose, with the
+owner's yes:** eight in `PrReviewCleanupTests` and `PrReviewTests` now look for those lines in the box.
+
+## D574 · A blind second reader, the two risk lists compared by code, and a "prove it" check on the disagreements
+
+**Date:** 2026-12-03. **Who:** the owner: asked whether a separate unbiased agent reviews the PR, "i want that second agent";
+then proposed it "blind read the pr and truth map … and then have it come up with the risk and compared with the risks we
+have"; then "ok … lets do that also on top of blind + compare" for the prove-it step, "lets do it in a new sess". Phase 6's
+last step, before it closes; it is D573 (2)'s measured follow-up. **What:** (1) a second agent, fresh and blind: the same
+inputs as the explainer (the change numbered both sides, the PM's rulings it touches, the repo's rule files, the code map's
+callers), never the explainer's answer; it writes its own risks, each citing changed lines, rated as the explainer's are;
+(2) code compares the two lists by the changed lines their risks cite: a risk both name is "found by both" and listed first;
+one only one names is "one reader"; (3) a "prove it" check on each disputed risk (one reader only, or rated far apart): it
+reads the code and answers confirmed (how it breaks, its own rating), wrong (why not) or can't tell, quoting the lines that
+prove it, each quote checked word for word by code; confirmed risks keep the check's rating, wrong ones go to the closed box,
+can't-tell ones are shown unconfirmed. Every step under the one cap, through the driver. **Bar, frozen before building:** on
+scratch #3–#5 against D572's senior read: #3's "a saved list can never drop Deleted" (arrays concatenated) ends at least 🟠;
+#4's "other save paths skip the check" ends wrong or unconfirmed; #5's null-series risk ends wrong or not new; and on bar 3's
+planted rule breaks (D558) no real risk is dropped as wrong. **Why:** the senior read (D572): severity unreliable, real bugs
+missed; a blind reader can find what the first missed, the prove-it check settles what comparing can't. **Cost:** two more
+AI calls per PR at most (a few cents); building and measuring about $0.30–0.50, the cap asked first.

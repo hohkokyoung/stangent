@@ -147,8 +147,8 @@ public static partial class PrReview
         var md = new StringBuilder();
         var setup = new List<string>();
         md.Append("## Stangent review\n\n").Append(BoldFirst((string?)r["summary"] ?? "")).Append('\n');
-        // D569 (2): where it runs is one line, only when a flow is known.
-        if (RunsIn(r["touches"] as JsonObject, setup) is { } runs) md.Append('\n').Append(runs).Append('\n');
+        // D573: where it runs is the tool's own context, so it goes in the box (D569 (2) had it up top).
+        if (RunsIn(r["touches"] as JsonObject, setup) is { } runs) setup.Add(runs);
         if (StaleWarning(r["staleInputs"] as JsonArray) is { } warn) md.Append('\n').Append(warn).Append('\n');
         md.Append('\n');
         foreach (var s in r["stale"]?.AsArray() ?? []) setup.Add($"⚠ Unsure: {(string?)s}");
@@ -335,7 +335,8 @@ public static partial class PrReview
         {
             md.Append("| | Risk | Who notices | Where |\n|---|---|---|---|\n");
             foreach (var row in rows) md.Append(row).Append('\n');
-            md.Append('\n').Append(Legend(rows)).Append('\n');
+            // D573: where each row comes from is in the box, not under the table.
+            setup.Add($"What could break: {Legend(rows)[5..^6]}.");
         }
 
         // The code map's callers: one line under the table.
@@ -356,7 +357,8 @@ public static partial class PrReview
                 $"`{ShortName((string)d["name"]!)}`{(d["at"] is { } at ? $" (`{at}`)" : "")}{((string?)d["mark"] == "✅" ? "" : " (guessed)")}")]));
         foreach (var u in impact?["unsure"]?.AsArray().OfType<JsonObject>() ?? [])
             map.Add($"callers of `{ShortName((string?)u["name"] ?? "")}` may be missing (reflection, a name in a string)");
-        if (map.Count > 0) md.Append('\n').Append("Code map: ").Append(string.Join("; ", map)).Append(".\n");
+        // D573: the code map's callers are the tool's context: in the box.
+        if (map.Count > 0) setup.Add("Code map: " + string.Join("; ", map) + ".");
         md.Append('\n');
     }
 
@@ -407,9 +409,11 @@ public static partial class PrReview
         else
         {
             var run = Capital(toRun["Tests ".Length..]).TrimEnd('.');
-            // D570: when coverage was recorded on another version of the PR's files, the number may be off: said right here.
+            // D570, D573: when coverage was recorded on another version of the PR's files the number may be off, so it goes in the
+            // box with that said; the body keeps only what is sure.
             var coverageOff = (r["staleInputs"] as JsonArray ?? []).OfType<JsonObject>().Any(x => x["inputs"]?.AsArray().Any(i => (string?)i == "coverage") == true);
-            md.Append(" · ").Append(run).Append(coverageOff ? " (may be off: the test record is from another version of these files)." : ".");
+            if (coverageOff) { md.Append('.'); setup.Add($"{run} (may be off: the test record is from another version of these files)."); }
+            else md.Append(" · ").Append(run).Append('.');
         }
         md.Append("\n\n");
         if ((string?)tests?["notRanked"] is { } nr) setup.Add(Capital(nr) + ".");
