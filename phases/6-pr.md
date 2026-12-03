@@ -152,7 +152,7 @@ starting point); D569 (2) and D570 by D573 (the tool's context in the closed box
   wording and ratings vary between runs. Bar 3's P10 is unmeasured and P01–P10 weren't re-run after the fix.
 - **The rules check comes last on the one cap** (D574's fresh check): the three AI steps before it can leave it nothing on a
   small cap; size the cap for four steps.
-- **The PM's rules on background jobs** reach the explainer only once D568 (on local `main`) is merged here; the Want to
+- **The PM's rules on background jobs** reach the explainer now that D568 is merged here (2026-12-03); the Kavita Want to
   Read plant is not re-run.
 - **Other open PRs** were never compared against real overlapping PRs: the scratch PRs each have their own base. Their
   reading is tested on saved GitHub answers.
@@ -177,5 +177,5 @@ starting point); D569 (2) and D570 by D573 (the tool's context in the closed box
   the picked tests run per PR; GitHub's merge queue or "require branches to be up to date" (D564, D565).
 - **Grading the AI's risks further:** a larger set of PRs with known real bugs than #3–#5 (D573 (2)); D574's second reader and
   check are the first measured step.
-- **Merge `main` (D568) into this branch** and re-run the Kavita Want to Read plant (a small paid run, cap asked first).
+- **Re-run the Kavita Want to Read plant** now that D568 is merged (a small paid run, cap asked first).
 - Later (`improvements.md`): AI-written regression tests for behaviours a shared change affects.

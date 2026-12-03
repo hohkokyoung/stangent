@@ -81,7 +81,10 @@ internal sealed partial class Walker(FlowGraph g, FlowSettings s, Flow flow)
             Into(item, guard["guard"], 0, [point]);
         }
         if (g.Facts(point, "auth").Any() || g.Facts(point, "endpoint-types").Any()) BeforeAction(point, root, 0, [point]);
-        Visit(point, root, 0, [point]);
+        // D568: a start with no code of its own (a job registered on an interface, `RecurringJob.AddOrUpdate<ICleanupService>(…)`, or an
+        // abstract member) runs what implements it, as a call to it would: one is certain, several are one 🟡 branch each.
+        if (!g.HasBody(point) && Runs(point) is { Count: > 0 } runs && !(runs is [var only] && only == point)) RunsAtRoot(point, runs, null);
+        else Visit(point, root, 0, [point]);
         foreach (var c in shown ?? [])
             if (g.Nodes.ContainsKey(c) && walked.TryAdd(c, root)) Visit(c, root, 0, [point, c]);
     }
@@ -96,6 +99,13 @@ internal sealed partial class Walker(FlowGraph g, FlowSettings s, Flow flow)
         var self = new Receiver(RootReceiver ?? DocIds(point), true);
         var runs = RootReceiver is null ? Runs(point) : Narrow(Runs(point), self.Type);
         if (runs.Count == 1 && runs[0] == point) { Visit(point, root, 0, [point], self); return; }
+        RunsAtRoot(point, runs, self);
+    }
+
+    /// <summary>A start written to an interface or abstract member: each of <paramref name="runs"/> is a step of its own, walked into
+    /// (🟡 "one of N" when several), as a call to <paramref name="point"/> would be (D189, D568).</summary>
+    void RunsAtRoot(string point, List<string> runs, Receiver? self)
+    {
         foreach (var run in runs)
         {
             var node = g.Nodes[run];
