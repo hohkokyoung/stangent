@@ -4154,3 +4154,14 @@ repo, was dropped by GitHub for #9's (one waiting job per group, as `docs/ci.md`
 step moved rather than one added. Readable; noted.
 **Bar 2:** met, 8 of 8, with (g)'s ruling and "tested by" parts unseen on the fork (D601). **Cost:** $0.
 
+## D605 · Phase 7 bar 3 (the paid trial) skipped: the AI review in CI stays unproven on GitHub
+
+**Date:** 2026-12-04. **Who:** the owner, "i think we can just skip this", after asking what bar 3 was for and how the CI
+login works. **What:** bar 3 (D590: on the fork, median of three passing PRs, tests within 15 minutes and the review within 25;
+AI only on new pushes with passing tests; no push over its $1 cap; the trial under $6) is not run. Phase 7 goes on to bar 4.
+**Left unproven, accepted:** the AI review's sections in CI (what changed, the second reading, the proof, the rules check) have
+never run on GitHub; their time on GitHub's runner is unmeasured (the free review posted ~10 minutes after a push, D600); the
+$1 cap in CI and the $0 reuse of kept AI sections on a Re-run or a re-review (D581 (2)) are covered by fakes only (bar 1 (e)).
+A team that adds `CLAUDE_CODE_OAUTH_TOKEN` and `ai.model`/`ai.effort` is the first real run; `docs/ci.md` says what it needs.
+**Cost:** saved: up to $6 of subscription usage.
+
