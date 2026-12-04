@@ -19,7 +19,8 @@ static class PrCommands
         var prOption = new Option<int?>("--pr") { Description = "The GitHub PR to post to, with --post (D539)." };
         var postOption = new Option<bool>("--post") { Description = "Post the review to the PR given by --pr: one review in the COMMENT state, the summary as its body, a comment on each finding's line; a re-run edits the summary and never posts a finding twice. Through your own `gh` sign-in (in CI, GITHUB_TOKEN); never approves, never blocks. Without it nothing leaves the machine." };
         var costOption = new Option<string?>("--max-cost") { Description = "The cap in dollars for the AI steps: the change explained, before → after (D561), then the standards check (D542 (2)); or `none` for each call's own cap; else review.maxCost in stangent.yaml. Without either the change isn't explained and the rules aren't checked by AI. With one, this prepares both (the result's `next`, the explainer's first), plugin/scripts/pr-review-run.sh runs each agent and its check (`pr explain-check`, `pr review-check`), and a later `pr review` of the same change shows the words under \"What changed\" and the findings as line comments." };
-        var review = new Command("review", "What a change touches and what's risky, built by code (D539–D545): the areas and flows its lines sit on; its impact (untouched callers, where a changed value goes, the PM's rulings it touches); the tests it needs (`tests pick`, shown, not run) and ⚠ on each changed path of a critical flow no test checks; a flag on every changed test expectation (D447); the repo's linters; the fix agent's run when one made it; with a cost cap, what the change does, before → after, explained by AI with every sentence tied to a changed line (D561), then the repo's committed rules checked by AI (D542 (2), D557), one cap for both. Contract pr-review v1. Free without a cap; never blocks; posts to a GitHub PR only with --pr <n> --post (D555).") { baseOption, headOption, formatOption, prOption, postOption, costOption };
+        var freeOption = new Option<bool>("--free") { Description = "The free review only: no AI step prepared, whatever --max-cost or review.maxCost say; AI sections the PR's posted summary keeps for the same change are still shown (D597: CI with no Claude login)." };
+        var review = new Command("review", "What a change touches and what's risky, built by code (D539–D545): the areas and flows its lines sit on; its impact (untouched callers, where a changed value goes, the PM's rulings it touches); the tests it needs (`tests pick`, shown, not run) and ⚠ on each changed path of a critical flow no test checks; a flag on every changed test expectation (D447); the repo's linters; the fix agent's run when one made it; with a cost cap, what the change does, before → after, explained by AI with every sentence tied to a changed line (D561), then the repo's committed rules checked by AI (D542 (2), D557), one cap for both. Contract pr-review v1. Free without a cap; never blocks; posts to a GitHub PR only with --pr <n> --post (D555).") { baseOption, headOption, formatOption, prOption, postOption, costOption, freeOption };
         review.SetAction(p => Cli.Run(p, "pr review", ctx =>
             {
                 var number = p.GetValue(prOption);
@@ -28,7 +29,9 @@ static class PrCommands
                 if (post && number is null) throw new StangentException("usage", "--post needs --pr <n>: the PR to post to.", ExitCodes.Usage);
                 if (number is not null && !post) throw new StangentException("usage", "--pr is for posting: add --post to post to the PR. Without it nothing leaves the machine; `--format md` shows the review here.", ExitCodes.Usage);
                 var baseRef = p.GetValue(baseOption)!;
-                if (!post) return Review(ctx.Repo, baseRef, head, p.GetValue(costOption));
+                var free = p.GetValue(freeOption);
+                if (free && p.GetValue(costOption) is not null) throw new StangentException("usage", "--free and --max-cost don't go together: --free prepares no AI step.", ExitCodes.Usage);
+                if (!post) return Review(ctx.Repo, baseRef, head, p.GetValue(costOption), freeOnly: free);
                 if (head is null) throw new StangentException("usage", "--post needs --head: GitHub reviews a pushed commit, not the working tree.", ExitCodes.Usage);
                 if (number <= 0) throw new StangentException("usage", "--pr takes the PR's number.", ExitCodes.Usage);
                 var api = new GhApi();
@@ -41,7 +44,7 @@ static class PrCommands
                 PrKept.Save(ctx.Repo.Root, PrPost.Kept(api, pull, me));
                 // D564 (2), D566: the other open PRs into the same base, read only; this review names overlaps, never posts on theirs.
                 var result = Review(ctx.Repo, baseRef, head, p.GetValue(costOption),
-                    () => PrOthers.FromGitHub(api, slug, number.Value, pull.BaseRef.Length > 0 ? pull.BaseRef : PrOthers.BranchOf(baseRef), prefix));
+                    () => PrOthers.FromGitHub(api, slug, number.Value, pull.BaseRef.Length > 0 ? pull.BaseRef : PrOthers.BranchOf(baseRef), prefix), free);
                 result["github"] = PrPost.Post(api, pull, result, prefix, me);
                 return result;
             },

@@ -3996,3 +3996,20 @@ secret; the bot PR waiting for an admin when `pr / tests` is required: pointed t
 public is now said. Left: the action versions match the repo's own `ci.yml`. Not verifiable here: whether job defaults reach a
 composite's steps (made moot), `job.workflow_sha`'s exact value, the Linux build: the fork (bar 2) shows them.
 
+## D597 · CI's review: free with no Claude login, and never without a cap in dollars
+
+**Date:** 2026-12-04. **Who:** found by the fork trial (bar 2, round 1); the fix is my call under the standing rule.
+**Why:** D596's `pr.yml` passed `--max-cost none` when the project had no Claude login, meaning "the free review". But `none`
+is D126's "no total cap": on the fork the review prepared an AI step and stopped only because no `ai.model` was set; its job
+went red and no review was posted by it. A team that set a model and a login and followed the docs' `max-cost: none` would have
+had every push spend without limit. **What:** (1) `stangent pr review --free`: the free review only, no AI step prepared
+whatever `--max-cost` or `review.maxCost` say (the `FreeOnly` the merge run's re-reviews already use); with `--max-cost`, a
+usage error. (2) `ci-review-run.sh --free` runs it alone (no Claude Code needed); `pr.yml` passes `--free` when the secret is
+empty. (3) CI refuses `none`: `ci-review-run.sh --max-cost none` exits 2, and `ci prepare` refuses `review.maxCost: none`;
+unattended, AI runs only under dollars (bar 3: no push over its cap). On a laptop `none` still means what D126 says. (4)
+`docs/ci.md` says `none` isn't free, and that the AI steps need `ai.model` and `ai.effort`.
+**Also seen in round 1, not changed here:** the merge run's free re-review posts on a PR whose tests are red (D579 says the
+review waits for green); the review's "Tests to run: not known" (no coverage, no linked class) while `ci tests` picked 263
+classes from the same map. Both to settle when bar 2 is scored.
+**Cost:** none. Becomes `v0.1.2`.
+

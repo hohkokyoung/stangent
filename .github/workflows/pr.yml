@@ -21,7 +21,7 @@ on:
         type: string
         default: ""
       max-cost:
-        description: The review's AI cap in dollars, or `none` for the free review only; empty means review.maxCost in stangent.yaml.
+        description: The review's AI cap in dollars; empty means review.maxCost in stangent.yaml. `none` (no total cap) is refused in CI (D597).
         type: string
         default: ""
       dotnet-version:
@@ -139,7 +139,7 @@ jobs:
           args=(--base "$BASE" --head "$HEAD_SHA" --pr "$PR")
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN secret: the free review only, no AI sections."
-            args+=(--max-cost none)
+            args+=(--free)
           elif [ -n "$MAX_COST" ]; then
             args+=(--max-cost "$MAX_COST")
           fi

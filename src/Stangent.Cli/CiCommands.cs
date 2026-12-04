@@ -60,6 +60,9 @@ static class CiCommands
         prepare.SetAction(p => Cli.Run(p, "ci prepare", ctx =>
         {
             var repo = ctx.Repo;
+            // D597: `none` is no total cap (D126). Unattended, every push could spend without limit: CI needs dollars.
+            if (string.Equals(repo.Config.Review.MaxCost?.Trim(), "none", StringComparison.OrdinalIgnoreCase))
+                throw new StangentException("usage", "review.maxCost is `none` (no total cap): CI runs AI only under a cap in dollars. Set review.maxCost to dollars (1 is the default the docs suggest), or leave it unset for the free review.", ExitCodes.Usage);
             using var map = PrMap.Ensure(repo, p.GetValue(prepareBase)!, PrCommands.BuildMap, Console.Error);
             var truth = TruthMaps(repo, map.Root);
             JsonObject? kept = null;

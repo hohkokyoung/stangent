@@ -150,6 +150,8 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5     
 plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5 --pr 12 --post
 ```
 
+- **`--free` (D597):** no AI step prepared whatever the cap says; kept AI sections of the same change still shown. CI uses it
+  with no Claude login.
 - **Only under a cap (D126):** `--max-cost` (dollars, or `none` for each call's own cap with no total), else `review.maxCost`
   in `stangent.yaml` (for CI). Without either, `standards` says "rules not checked by AI: no cost limit set" and nothing is
   spent. Also not checked, and said: no committed rule files at the base; no `--head` (the reviewer reads a commit); a change
