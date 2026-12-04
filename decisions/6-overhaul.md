@@ -4256,3 +4256,237 @@ Stangent's own record of D579's result.
 **Checked:** a merge run with three open PRs (red, green, a person's comment quoting the words without the mark) reviews only
 the last two and says so; CiJobTests pass.
 **Cost:** a PR red at its last push but fixed by the merge waits for its next push to be reviewed.
+
+## D611 · Phase 7b, releases: ticket keys to a release branch and its merge request, before Phase 8
+
+**Date:** 2026-12-05. **Who:** the owner, "sounds good", on my proposal after their own description of how teams deploy:
+`dev → uat → prod/main`, changes bundled per release by Jira ticket, the deploy itself run by the team's DevOps pipeline
+when the release branch changes.
+**What:** a new phase, **7b. Releases**, next to Phase 7 (closed, D607) rather than reopening it, and before Phase 8 (the
+dashboard can then show releases). Its shape, to be grilled when it starts (D22): ticket keys in; each ticket's commits on
+the source branch found by code (key in the commit, branch or PR title), what couldn't be placed listed (D111); what the
+target branch lacks compared by the change itself, not the commit id (`git cherry`); dependencies between tickets from the
+code map (a release ticket calling code a left-out ticket changed; migrations in order), guessed ones marked 🟡; the release
+branch built by cherry-pick or merge, stopping on the first conflict for a person (D18); one MR whose description is the
+release check (flows touched, migrations, config and access changes, untested critical paths, rulings touched; the AI's
+before → after only under a cap, D126); the full suite on the release branch; Jira told after, on the owner's terms.
+Promotion to prod merges the tested branch, never re-picks from dev. **Not changed:** D577, Stangent never deploys an app;
+the team's pipeline does, from the branch.
+**Why:** it reuses Phases 3, 5, 6 and 7, every step but conflict resolution is code, and the dependency check is something
+plain git tools can't give.
+**Cost:** a phase before the dashboard; Phase 8 waits.
+
+## D612 · Phase 7b keeps a record of every release, for the dashboard
+
+**Date:** 2026-12-05. **Who:** the owner, "i also want a proper track record of the deployment … so that we can see it in
+dashbaord in the future"; where and how it's kept my call, stated to overrule.
+**What:** each release 7b makes leaves one record, written by code: the target (`uat`, `prod`), the MR (number, link,
+title, its description: the release check), the tickets in it and those asked for but left out (with why), the commits
+picked, the services it touches, the tests run on the release branch and their result, and the dates (MR opened, merged)
+with who merged it. **Where (my call):** committed in the repo, `specs/releases/<target>/<date>-<MR>.json` plus a Markdown
+twin a person can read, beside the other saved files: which tickets went out is a person's decision, so git keeps it (D7,
+D25), and the dashboard (Phase 8) reads these files. **For 7b's grill:** what a "service" is (a deployable app: from a
+list in `stangent.yaml`, or found from the repo's project and container files); whether the deploy's own result (the team's
+pipeline, D577) is read back from the branch's checks after the merge, or the record stops at "merged"; promotions
+(`uat` → `prod`) pointing to the `uat` record they promote.
+**Why:** the dashboard needs a history it can trust, and every field but the deploy's outcome is already known to Stangent
+when it opens and merges the MR.
+**Cost:** one more file per release in `specs/`, kept by the bot's saved-files PR or the release MR itself (the grill picks).
+
+## D613 · Phase 7b works on GitHub and GitLab, GitHub first, through one code-host layer
+
+**Date:** 2026-12-05. **Who:** the owner, "both yes", to my pick "Both, GitHub first". **What:** (1) 7b opens, edits and
+reads merge requests through one code-host layer, the way `IIssueTracker` stands in front of Jira (D73): GitHub pull
+requests and GitLab merge requests behind it. (2) GitHub is built and tried first, on the public Sonarr fork (no client
+data, D113); GitLab second, inside 7b, tried on a free gitlab.com copy. (3) The documents say "MR" for both. **Why:** the
+owner's own team says "MR"; a GitHub-only 7b couldn't be used there, and GitHub first lets the release flow be tried free
+on what Phases 6 and 7 already post to. **Cost:** a second host to build and keep; Phase 6's review and Phase 7's CI recipe
+stay GitHub-only unless a later decision moves them behind the same layer.
+
+## D614 · A conflict while building a release branch stops, is summarised, and the team chooses
+
+**Date:** 2026-12-05. **Who:** the owner, "when cherry pick, if has conflict, let us choose, and summarize the things";
+the summary's content my call. **What:** (1) On the first conflict the build stops; nothing is pushed and nothing is
+guessed (D18). (2) Stangent writes a summary by code: the ticket and commit being applied, each conflicting file and its
+lines, the target branch's commit(s) that last changed those lines and their tickets, and whether the clash is with a
+ticket in this release, one left out, or work already on the target. (3) The team chooses, per conflict: take the
+ticket's version, keep the target's, drop this ticket from the release (its dependants listed), or resolve by hand and
+continue. Stangent then carries on from where it stopped. (4) A plain-words "what each side does" by AI only under the
+release's cost cap (D126), checked by code like D561's before → after; without a cap, the code summary alone. **Why:**
+resolving a conflict is the one step code can't check, so a person decides, and they decide faster with the facts laid
+out. **Cost:** a release with conflicts needs a person present; no auto-resolve.
+
+## D615 · How a ticket's commits are found on the source branch, and compared with the target
+
+**Date:** 2026-12-05. **Who:** my call, stated to the owner to overrule. **What:** (1) By code, from three places: the key in
+a commit's message or trailer (`PROJ-12`, `Stangent-Fix: PROJ-12`), the branch name a merge commit names
+(`feature/PROJ-12-login`), and the MR whose title or branch holds the key (read through D613's code-host layer, which also
+lists the commits each MR brought). (2) What is picked is the ticket's own commits, not merge commits, in the source
+branch's order: a squashed MR is one commit; a merged MR is the commits it brought. A ticket over several MRs takes all of
+them. (3) Compared by the change, not the commit id (`git cherry`, patch ids): a commit already on the target under another
+id is skipped and named. (4) Listed for a person, never guessed (D111): a commit naming two tickets when only one is in the
+release; a key found nowhere; a ticket some of whose commits are on the target and some not. **Why:** teams name work in
+different places, and the patch-id comparison is the only way to know what a target really lacks after earlier
+cherry-picks. **Cost:** commits that name no ticket at all are invisible to the release unless a person adds them by id.
+
+## D616 · Release branches are built by cherry-pick, not by merging the source branch
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule; the owner's own wording already assumed it ("when cherry
+pick"). **What:** the chosen tickets' commits (D615) are cherry-picked onto the release branch in the source branch's
+order, with `-x` so each new commit names the one it came from. Merging `dev` is never offered. **Why:** merging `dev`
+brings every ticket on it, released or not. **Cost:** cherry-picks give new commit ids, so the compare by change (D615 (3))
+is required everywhere after.
+
+## D617 · Release branches start from the target; one shared branch or one per target, a setting; prod copies what uat tested
+
+**Date:** 2026-12-05. **Who:** the owner, "Yes, allow both", after asking whether uat and prod release branches are
+sometimes separate; my proposal. **What:** (1) A release branch starts as a copy of its target's prod branch when shared,
+or of its own target when separate, never of the source (`dev`): prod can then receive only some of what uat holds (tickets
+A and B approved, C held back). (2) A setting per project, `release.branches: shared | separate`. **Shared:** one branch
+from prod, `release/<date>`, an MR into uat, then the same branch an MR into prod. **Separate:** `release/uat-<date>` and
+`release/prod-<date>`. (3) With separate branches, the prod branch copies the commits from the tested uat release branch
+(its conflict fixes included), never from `dev` again (D611). Stangent compares the two by change (D615 (3)), and the prod
+MR's release check says "same changes as tested on uat", or names each change that differs. **Why:** teams do both;
+what matters is that prod gets only what was tested. **Cost:** a separate prod branch can conflict again, which stops as
+D614 says; a difference is flagged, not blocked.
+
+## D618 · A person starts a release from their own machine; Stangent pushes only the release branch and never merges
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule. **What:** (1) `stangent release` is run by a person (from the
+shell or their Claude Code session), not by CI on its own: a conflict needs them there (D614). (2) Stangent pushes only
+`release/…` branches and opens or edits their MRs. It never pushes to `dev`, `uat` or `prod`, so branch protection on them
+stays as the team has it. A person merges each MR. (3) Its AI steps (the release check's before → after, a conflict's
+plain words) run only under a cost cap the person gives, or `none` for free (D126). **Why:** merging to uat or prod
+starts a deploy (D577); that is a person's call. **Cost:** no unattended releases.
+
+## D619 · The full suite runs on the release branch before its MR opens
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule. **What:** once the branch is built, Stangent runs the project's
+whole test suite on it (`ci tests --full`'s command, locally), and the MR's release check shows the result. Failing tests
+don't stop the MR from opening; they lead its description. On GitHub, Phase 7's PR job also runs on the MR as on any PR.
+**Why:** the release branch is a combination nobody has tested before (some tickets without others); a pick from the map
+can miss a clash between them, the full suite is the plain check. **Cost:** a release waits for the suite (Sonarr about 11
+minutes).
+
+## D620 · The dependency check between tickets, by code, and its blind spots named
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule. **What:** before building, Stangent lays each picked ticket's
+changes on the code map of the source branch and lists, per ticket: (1) a ticket left out (on the source, not on the
+target, not in this release) that changed code a released ticket's changes call or depend on ✅, or are reached only through
+an interface or by a guess 🟡; (2) database migrations: every migration on the source that the target lacks, in order, and
+a released migration whose number comes after a left-out one's; (3) a commit shared by two tickets (D615 (4)). The person
+adds the ticket, drops the one that needs it, or keeps both and says why (recorded, D612). Blind spots, written in the
+release check every time: code reached by reflection, configuration values and feature flags, data in the database, and
+calls between services. **Why:** this is the one check plain git can't give (D611): without it, A is released calling a
+method that only C added, and prod breaks on deploy. **Cost:** 🟡 guesses need a person; what the map can't see is named, not
+checked.
+
+## D621 · Changes on the target that the source lacks are listed in every release check, and a back-merge offered
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule. **What:** every release lists the commits on prod (and on uat)
+that `dev` lacks, by change (a hotfix made straight on prod, a conflict fix made on a release branch). Stangent offers one
+MR bringing them back into `dev`, opened on the person's yes. A revert of a released ticket goes the same way as a
+release: a branch with the revert commits, an MR into the target, a record. **Why:** a fix that lives only on prod is lost
+from the next release's base on `dev`, and the bug comes back later. **Cost:** none until a person says yes.
+
+## D622 · What a "service" is in a release record
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule (D612's open point). **What:** a service is one deployable app.
+They come from a list in `stangent.yaml` (`release.services`: a name and the folders it builds from). Without that list,
+they are found by code from the repo's runnable projects and container files (`Dockerfile`, compose services), and each is
+marked 🟡. A release names the services whose folders its commits touch. **Why:** the dashboard groups releases by service;
+the team knows its services better than a guess. **Cost:** a monorepo with no list gets 🟡 services until someone writes it.
+
+## D623 · The deploy's result is read back into the release record later; promotions point to what they promote
+
+**Date:** 2026-12-05. **Who:** the owner, "Yes, read it back"; the command and promotion links my call. **What:** (1)
+`stangent release status` reads the result of the team's pipeline on the merged commit of each release MR (GitHub checks,
+GitLab pipelines, through D613's layer) and adds it to the record (D612): passed, failed or still running, with its time and
+link. A person runs it, or on GitHub the after-merge CI job (Phase 7's `main.yml`) does. Until then the record says "deploy
+result unknown". (2) Stangent only reads: it never retries, rolls back or starts a deploy (D577). (3) A prod release's record
+names the uat release record it promotes; with separate branches (D617), the comparison's result too. **Why:** the
+dashboard can then show "deployed", not only "merged", and every field stays a fact Stangent read. **Cost:** a team that
+never runs it sees "unknown"; a pipeline that reports nothing on the merged commit stays unknown.
+
+## D624 · After a release, Jira gets a comment and the ticket's status moves, on one yes from a person
+
+**Date:** 2026-12-05. **Who:** the owner, "we tell jira something but also of course we change the status appropriately";
+the mapping and the yes my call. **What:** (1) For each released ticket, a comment written by code from the record (target,
+MR, date, deploy result) and a status move set per target in `stangent.yaml` (`release.jira.status: { uat: "In UAT", prod:
+"Done" }`, the team's own names). A ticket held back gets a comment naming why (D620), and no status move. (2) Both happen
+only after `release status` reads a passed deploy (D623), and only when the person running it says yes to the list shown
+(each ticket, its comment, its status from → to); posted under their own Jira login. A failed or unknown deploy moves
+nothing. (3) A status the ticket's workflow can't reach from where it is is listed, never forced through other steps. (4)
+**Changes D74 for releases only:** until now Stangent wrote comments and nothing else to Jira; a release now also moves the
+status, through Atlassian's MCP transition call (checked when built). Other phases still write no field. **Why:** the
+owner's team moves tickets as they ship; doing it from the record keeps Jira in step with what really deployed. **Cost:**
+one more write Stangent makes in Jira; a team whose workflow differs per project writes the mapping per project.
+
+## D625 · Release records reach the default branch through one standing PR
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule (D612's open point: the bot's PR or the release MR). **What:**
+the record (D612) is written when the release MR opens and updated by `release status`. It goes to the repo's default
+branch (`dev`) on one standing branch and MR, `stangent/releases`, edited in place, as Phase 7's saved files do (D588), and
+merged by a person. It never rides in the release MR. **Why:** the release MR is merged before the deploy's result is known,
+and goes to uat or prod, not where the dashboard reads; one standing MR keeps every record in one place. **Cost:** records
+reach `dev` only when someone merges that MR.
+
+## D626 · No smoke tests in 7b: the team's pipeline runs them, Stangent reads their result
+
+**Date:** 2026-12-05. **Who:** the owner, "Yes, pipeline's job", to my pick. **What:** 7b runs no checks against a live
+uat or prod site. A team that runs smoke tests in its deploy pipeline has their result counted in the deploy result
+`release status` reads back (D623). **Why:** running them would need every environment's address and a login, which is the
+deploy side D577 leaves with the team. **Cost:** a broken live site with no smoke tests in the pipeline is found by people,
+not by Stangent.
+
+## D627 · A dependency finding gives three choices, and says whether the left-out ticket added the code or only changed it
+
+**Date:** 2026-12-05. **Who:** the owner, "either add 15, or hold 14, or take 14 but don't have 15's change, which makes sense
+also no"; the added-or-changed split my call, stated to overrule. **What:** (1) Each finding of D620 (1) offers three
+choices: add the left-out ticket, hold back the ticket that needs it, or release it anyway without the left-out ticket's
+change, with the person's reason kept in the record (D612). This replaces D620's wording "keeps both". (2) Each finding
+says which kind it is. **Added:** the left-out ticket created the code (PROJ-15 added `SendWelcomeEmail()`); releasing
+PROJ-14 without it won't build, and the release check says so before the build. **Changed:** the code is already on the
+target and the left-out ticket only changed it; PROJ-14 then runs on the target's older version, which is often fine, and
+the check names what differs. (3) Stangent never blocks the third choice (D18); a build or suite failure from it leads the
+release check (D619). **Why:** "changed" findings are most of them in practice, and most can ship apart; telling the person
+which kind turns a warning into a decision they can make. **Cost:** none beyond D620.
+
+## D628 · Releasing a ticket without the one it was built on: an AI step rewrites it onto the target's code, and the team decides after
+
+**Date:** 2026-12-05. **Who:** the owner, "sometimes 15 refactors something 14 has changes with, but we don't want to deploy
+the refactor yet, so 14 kinda has to stay the unrefactored version … we will let the skill determine", then "and we decide
+after"; the checks and the cap my call. **What:** (1) D627's third choice, "release PROJ-14 without PROJ-15", means: if
+PROJ-14's commits apply and build on the target as they are, they go as they are; if not (PROJ-14 was written on top of
+PROJ-15's refactor), an AI step rewrites PROJ-14's change onto the target's unrefactored code. (2) Three parts (D60): the
+CLI prepares PROJ-14's change, PROJ-15's change it sat on, and the target's code; an agent (`stangent-release-adapter`)
+writes the rewritten commit on a scratch copy of the release branch; code checks it builds, the full suite passes, the tests
+PROJ-14 added or changed pass, and it touches only PROJ-14's files or the places PROJ-15 moved them from. (3) **The team
+decides after (D18):** the person sees the rewritten change beside PROJ-14's original, and the checks' results, and accepts
+it onto the release branch or rejects it (then holds PROJ-14 back). The commit says it was rewritten and from what; the
+record (D612) and the release check name it. (4) The same rewrite is offered as a fifth choice when a cherry-pick conflicts
+(D614 (3)). (5) Only under the release's cost cap (D126); without one, the choice isn't offered. **Why:** shipping one
+ticket without the refactor it was built on is common, and rewriting it by hand is the slow part of a release; code can
+check the result runs, and a person judges whether it's right. **Cost:** an AI-written commit reaches uat; the checks catch
+what breaks, not what is subtly wrong, which is why the team reads it first.
+
+## D629 · A release runs through a `/stangent:release` skill: the AI recommends at each choice, code copies, the person decides
+
+**Date:** 2026-12-05. **Who:** the owner, "sometimes the choices are not that straightforward … it's based on the commit, I
+think our cherry pick will be a skill right?", then "Yes, that split" to my proposal. **What:** (1) A plugin skill,
+`/stangent:release <KEY>... to <target>`, is how a person runs a release in their Claude Code session; it calls the
+`stangent release` commands (D618), which work alone too. (2) At each choice (a dependency finding, D627; a conflict, D614;
+a rewrite to accept, D628) the AI reads the commits involved and recommends one of the offered choices with a one-line
+reason ("hold PROJ-14 back: it changes 6 places PROJ-15 rewrote"). Code checks the recommendation names an offered choice
+and that every line it cites exists in those commits (D18); one that fails is dropped and the choices shown bare. (3) The
+person picks, the AI's pick or another; the record keeps both (D612). (4) Code does the copying (`git cherry-pick`), the
+build and the tests; the AI never runs git itself. (5) Only under the release's cap (D126); without one, the choices
+without a recommendation. **Why:** the choices depend on what the commits actually do, which the AI can read and code
+can't; the copying has one right answer, which code gets right every time. **Cost:** a recommendation's quality is judged
+by people (layer 6), not by code.
+
+## D630 · Phase 7b's layers and bars frozen
+
+**Date:** 2026-12-05. **Who:** the owner, "Yes, freeze and PR". **What:** `phases/7b-releases.md`'s six layers and its bars
+(1, 1b, 2, 3, 4, 5, 5b, 6) are frozen as written; a later change to a bar is its own decision. The paid bars (5, 5b) and the
+fork and Jira setup for bar 3 are asked first. **Why:** D22, bars set before the build. **Cost:** none.
