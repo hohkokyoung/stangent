@@ -8,7 +8,7 @@ provides: { ci-recipe: 1 }
 
 # Phase 7: Stangent in CI
 
-**Grilled 2026-12-03 (D576–D589).** Status: layers and bars agreed and frozen (D590), widened by D591–D593 (what CI keeps current). **Layer 1 built and past bar 1 (D594):** `stangent ci tests`, `ci prepare`, `ci main`, `plugin/scripts/ci-review-run.sh` (`docs/ci.md`); fresh-checked, its fixes made, a Sonarr smoke run's counts bug fixed; repos on Microsoft.Testing.Platform run their test command alone (D595). **Layer 2 written (D596):** `.github/workflows/pr.yml` and `main.yml`, `.github/actions/setup`, `plugin/scripts/ci-setup.sh`; `plugin/ci/spec.yml` removed. Next: its fresh check, then the first release tag once this branch is on `main`, then the fork (bar 2).
+**Grilled 2026-12-03 (D576–D589).** Status: layers and bars agreed and frozen (D590), widened by D591–D593 (what CI keeps current). **Layer 1 built and past bar 1 (D594):** `stangent ci tests`, `ci prepare`, `ci main`, `plugin/scripts/ci-review-run.sh` (`docs/ci.md`); fresh-checked, its fixes made, a Sonarr smoke run's counts bug fixed; repos on Microsoft.Testing.Platform run their test command alone (D595). **Layer 2 written (D596):** `.github/workflows/pr.yml` and `main.yml`, `.github/actions/setup`, `plugin/scripts/ci-setup.sh`; `plugin/ci/spec.yml` removed. Fresh-checked; on `main`, tagged `v0.1.0`, fixed to `v0.1.2` by the trial (D597). **Bar 2 (D600):** 7 of 8 met on the fork `hohkokyoung/Sonarr`; (g) waits for flows written once (D598). Next: (g), then bar 3 (paid, asked first).
 
 Phase 6 made a review a senior reads on the PR, but someone has to run it, and nothing runs the tests it picks. Phase 7
 runs Stangent on every push and every merge, on GitHub Actions, with no person starting it. It doesn't deploy the app:
