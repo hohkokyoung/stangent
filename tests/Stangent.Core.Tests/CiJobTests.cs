@@ -262,6 +262,16 @@ public class CiJobTests : IDisposable
                              "T.dll (net10.0|arm64) failed with 2 error(s) (1s 111ms)\nTest run summary: Failed!\n  total: 3\n  failed: 2\n  succeeded: 1\n  skipped: 0\n";
 
     [Fact]
+    public void Nothing_kept_on_a_fresh_checkout_with_no_stangent_folder_saves_nothing_and_does_not_throw()
+    {
+        // The fork trial's first merge run: a fresh checkout has no .stangent/pr/, and every re-review failed there.
+        var fresh = Path.Combine(root, "fresh");
+        Directory.CreateDirectory(fresh);
+        PrKept.Save(fresh, null);
+        Assert.False(Directory.Exists(Path.Combine(fresh, ".stangent", "pr")));
+    }
+
+    [Fact]
     public void A_repo_whose_global_json_runs_tests_on_Microsoft_Testing_Platform_runs_its_test_command_alone()
     {
         var repo = Repo();
