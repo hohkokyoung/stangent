@@ -1,7 +1,7 @@
 ---
 phase: 7
 name: cicd
-status: in progress
+status: done
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 9, test-pick: 1, pr-review: 1 }
 provides: { ci-recipe: 1 }
 ---
@@ -139,3 +139,77 @@ Everything Stangent saves in a project's git, checked on 2026-12-03 against what
   measured since" until someone runs the named command.
 - The bot PR made with GitHub's built-in token starts no checks (D588's cost).
 - Bar 3 not run (D605): the AI review's sections, time, $1 cap and $0 reuse never tried on GitHub; fakes only.
+
+## End-of-phase report
+
+Written 2026-12-04. **Closed by the owner (D607: "Yes, close Phase 7")** after bar 1 and bar 2 were met, bar 3 skipped by the
+owner (D605) and bar 4 read by me at the owner's request (D606). Releases: `v0.1.0`–`v0.1.5` on this repo; the trial ran on
+the public fork `hohkokyoung/Sonarr`.
+
+### 1. What was built
+
+**Layer 1, one command per job (D586, D591–D595).** `stangent ci tests` (the tests a PR's change needs, from the map of the
+base and the merge base, the project's own test command with a filter, one line on the PR edited in place; `--full` after a
+merge; the full suite whenever Stangent can't pick); `stangent ci prepare` and `plugin/scripts/ci-review-run.sh` (the review
+job: the map, the truth map rebuilt against fresh flows, the Phase 6 review under `review.maxCost`, AI sections kept on the
+posted summary so a re-run of the same change spends $0); `stangent ci main` (after a merge: every code-made saved file
+rebuilt, one standing bot PR `stangent/saved`, open PRs re-reviewed free, "tested by" kept while its code is unchanged).
+
+**Layer 2, the shared recipes (D596).** `.github/workflows/pr.yml` (tests, then the review once they pass) and `main.yml`
+(the whole suite, then `ci main --push`), called by tag; Stangent checked out at the caller's own tag (`job.workflow_sha`)
+and built by `plugin/scripts/ci-setup.sh` through `.github/actions/setup`. `plugin/ci/spec.yml` removed. `docs/ci.md` says what
+a project adds.
+
+**Fixes the trial found (D597–D606).** `v0.1.1`: a fresh checkout with nothing kept failed every re-review. `v0.1.2` (D597):
+`none` meant "no cap", not "free"; `pr review --free`, and CI refuses an uncapped review. `v0.1.3` (D598, D599, by the flows
+session): flows write shared steps once and carry no commit. `v0.1.4` (D602, D603): steps keep a fixed id; a commit-stamp-only
+rebuild opens no bot PR. `v0.1.5` (D606): a file the base changed after the branch left it is picked whole, a pick with blind
+spots that reaches no test runs the full suite; "nothing ran", not "passed"; the summary line as a GitHub annotation; the
+free review says why no AI ran; the bot PR names its flows.
+
+**Contracts.** Provides `ci-recipe` 1. `test-pick` stays v1 (additive: `baseRef`, `fromMergeBase`, `wholeFile`). `flows` 9
+(D598, D602; phase r3's).
+
+### 2. Benchmark results
+
+| Bar | Result |
+|---|---|
+| 1 (D594) | (a) the merge-base pick test; (b) map-only replay on this build: Sonarr 32/32 at 35.8% of the suite, Kavita 2/2; (c)–(e) on fakes. Met |
+| 2 (D600, D601, D604) | 8 of 8 on the Sonarr fork: tests green in 4m48s and the free review ~10 minutes after a push; red tests named; nothing posted twice on a push, a Re-run or a merge; Alice and Carol's clash red after the merge, naming Carol's test; a Stangent fault red without blocking; one saved-files PR updated in place, a flow change's diff 16 files +361 −218 (it was ~19,600 lines). (g)'s ruling and "tested by" parts unseen there |
+| 3 (D605) | skipped by the owner |
+| 4 (D606) | read by me at the owner's request: one bug (a blind spot ran no test) and four unclear pages, all fixed |
+
+Sonarr's saved flows: 184.9 MB in 3,299 files → 64.5 MB (D598, D602). CI's Linux rebuild equals the Mac's.
+
+### 3. Decisions
+
+D576–D607 (`decisions.md`). The grill: D576–D593; layers: D594, D596; the trial and its fixes: D595, D597–D606; closing: D607.
+
+### 4. Known gaps
+
+- **The paid AI review in CI never ran on GitHub (D605):** its time, the $1 cap and the $0 reuse are covered by fakes only.
+- **Not seen on a real repo:** a ruling whose flow vanished and a "tested by" kept across a merge (the fork had no FSD or
+  coverage); both have tests (D591, D592).
+- **Microsoft.Testing.Platform repos run the full suite on every PR (D595);** `tickets.testFilter` is VSTest's syntax.
+- **Map-only picks (D583):** a one-word log change picked 263 classes on Sonarr (35% of the suite).
+- **Two parts disagree (D600):** the review says "Tests to run: not known" while `ci tests` picks from the same map; the merge
+  run's free re-review posts on a PR whose tests are red.
+- **An inserted step identical to a later one takes its id (D604):** the bot PR shows a step moved, not added.
+- **The kept AI sections' key holds line numbers:** merging `main` into a PR over the same file pays again.
+- **GitHub Enterprise Server** doesn't give a recipe its own commit: the job stops and says so.
+- **The bot PR made with the built-in token starts no checks (D588);** no merge queue (D589); no app deploy (D577).
+- **Sonarr's own baseline:** 43 tests in 9 classes fail on GitHub's Linux runner with plain `dotnet test`; left out in the
+  fork's settings only.
+
+### 5. Impact on other phases
+
+`flows` 9 (D598, D602): phases 5, 6, r4 and tm were marked `needs review` by the flows session; this phase reviewed itself
+against it. `test-pick` v1 grew additive fields only. `pr review --free` is a new option; `pr-review` v1's shape is unchanged.
+
+### 6. Follow-ups
+
+- The two D600 disagreements (the review's "Tests to run" in CI; re-reviews of red PRs).
+- Picked tests on Microsoft.Testing.Platform (`improvements.md` §7).
+- Phases 5, 6, r4 and tm's reviews against `flows` 9.
+- The paid AI review in CI, first tried by a team that adds a Claude login.
+

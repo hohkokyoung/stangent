@@ -4187,3 +4187,12 @@ flows whose steps changed, by name (from `specs/flows/index.json`), up to 30.
 **Cost:** a file the base changed after the branch left now picks its whole file's tests (more than the lines need, never none).
 Becomes `v0.1.5`.
 
+## D607 · Phase 7 closes
+
+**Date:** 2026-12-04. **Who:** the owner, "Yes, close Phase 7", after `v0.1.5` was released.
+**What:** Phase 7 (Stangent in CI, D576–D606) is done: layer 1 and layer 2 built and fresh-checked, bar 1 met, bar 2 met 8 of
+8 on the Sonarr fork, bar 3 skipped by the owner (D605), bar 4 read by me at the owner's request (D606) with its findings
+fixed. **Left open, not conditions of closing:** the end-of-phase report's known gaps (the paid AI review never run on GitHub;
+(g)'s ruling and "tested by" parts unseen on a real repo; D600's two disagreements) and its follow-ups. **Next:** the
+roadmap's next phase, grilled when it starts (D22).
+
