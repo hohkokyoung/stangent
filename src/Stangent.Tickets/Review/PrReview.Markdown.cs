@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Stangent.Graph;
 using Stangent.Spec.Tests;
 
 namespace Stangent.Tickets.Review;
@@ -475,11 +476,14 @@ public static partial class PrReview
         var picked = (int?)counts["picked"] ?? 0;
         var level = (int?)pick!["level"] ?? 1;
         string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
+        // D609: what CI runs for this pick, read as `ci tests` reads it, so the two never disagree.
+        var runs = TestPick.Runs(pick);
+        var ciAll = runs.BlindAll ? " CI runs all of them, since no test could be tied to the change." : "";
         if (suite == 0)
         {
-            var classes = (pick["targeted"]?.AsArray().Count ?? 0) + (level >= 2 ? pick["related"]?.AsArray().Count ?? 0 : 0);
+            var classes = runs.Classes.Count;
             // D563 (1): "0 test classes" read as untested; with no coverage and no class linked, it isn't known.
-            if (level < 3 && classes == 0) return "Tests to run: not known. No test coverage is recorded and the code map links no test class to the changed code.";
+            if (level < 3 && classes == 0) return "Tests to run: not known. No test coverage is recorded and the code map links no test class to the changed code." + ciAll;
             return $"Tests to run: {(level >= 3 ? "all of them" : $"{N(classes)} test class(es) the code map links to the change")} (no test coverage recorded, so the number of tests isn't known).";
         }
         if (level >= 3)
@@ -489,14 +493,18 @@ public static partial class PrReview
         }
         if (picked == 0)
         {
+            // D609: classes coverage never ran but the code map reaches still run in CI: said, never "none".
+            if (runs.Run == "some")
+                return $"Tests to run: {N(runs.Classes.Count)} test class(es) the code map links to the change (test coverage never ran them, so the number of tests isn't known).";
             var outOfDate = (pick["blindSpots"]?.AsArray().OfType<JsonObject>() ?? []).Any(b => ((string?)b["why"] ?? "").Contains("another commit", StringComparison.Ordinal) || ((string?)b["why"] ?? "").Contains("doesn't know yet", StringComparison.Ordinal))
                 || (stale ?? []).Any(s => ((string?)s ?? "") is var t && (t.Contains("code map", StringComparison.Ordinal) || t.Contains("coverage", StringComparison.Ordinal)));
-            if (outOfDate) return "Tests to run: not known. No test could be tied to the changed code, because the code map and test coverage were made at another commit and these files changed since.";
-            if ((bool?)pick["raisedByBlindSpots"] == true) return "Tests to run: not known. No test could be tied to the changed code, and the code map can't see every caller of it.";
+            if (outOfDate) return "Tests to run: not known. No test could be tied to the changed code, because the code map and test coverage were made at another commit and these files changed since." + ciAll;
+            if ((bool?)pick["raisedByBlindSpots"] == true) return "Tests to run: not known. No test could be tied to the changed code, and the code map can't see every caller of it." + ciAll;
             return "Tests to run: none. No test in the suite runs the changed code or the code that calls it.";
         }
         var sb = new StringBuilder($"Tests to run: {N(picked)} of {N(suite)}, the ones that run the changed code");
         if (level >= 2) sb.Append(" and the code that calls it");
+        if (runs.FromGraph > 0) sb.Append($", and {N(runs.FromGraph)} more test class(es) the code map links to it that test coverage never ran");
         if ((bool?)pick["raisedByBlindSpots"] == true) sb.Append("; more than usual, because the code map can't see every caller of the change");
         return sb.Append('.').ToString();
     }

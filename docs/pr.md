@@ -92,7 +92,11 @@ own summary and posts one beside another's (`github-actions[bot]` in Actions, el
   changed path of a ranked flow: ⚠ `warnings` for a **critical** flow's path that is ❌ or runs only; `notes` for 🟡 read
   or not measured; `important` untested paths listed plain; ✅ counted. A shared flow takes the highest rank of the start
   flows continuing into it. With no rankings, `notRanked` says so. `testFiles` (D563): the code files the change adds or
-  edits that are tests (the code map's test files, or a test path), for "Tests added".
+  edits that are tests (the code map's test files, or a test path), for "Tests added". The pick's copy keeps `graphTests`
+  (D609), and "To run" reads it as `ci tests` does (`TestPick.Runs`, `docs/tests.md`): with no coverage, "N test class(es)
+  the code map links to the change", the classes CI runs (the fork trial said "not known" while CI ran 263); classes
+  coverage never ran are added to the count ("and N more test class(es) …"); and where CI runs the whole suite because no
+  test could be tied to the change, the "not known" line says "CI runs all of them".
 - **`testChanges` (D541, D447 (b)):** in a test file that existed at the base, `assert-changed`, `data-row-changed`
   (`[TestCase]`, `[InlineData]`, `[DataRow]`, `TestCaseData`, object-array rows, `parametrize`, `.each`),
   `expected-changed` (a value an unchanged assert of the same test reads), `assert-deleted`, `test-deleted`, `skipped`

@@ -4196,3 +4196,63 @@ fixed. **Left open, not conditions of closing:** the end-of-phase report's known
 (g)'s ruling and "tested by" parts unseen on a real repo; D600's two disagreements) and its follow-ups. **Next:** the
 roadmap's next phase, grilled when it starts (D22).
 
+
+## D608 · Phases 5, 6, r4 and tm reviewed against `flows` 9; the truth map's two older checks; one fix
+
+**Date:** 2026-12-04. **Who:** me, the task the post-Phase 7 session was given (D20, `docs/phases.md` "When a finished phase
+changes"); Phase 7's own review (commit "Phase 7 reviewed against flows 9") the model.
+**What:** each phase's flow reads checked in code: all go through `FlowFiles.Load` or `FlowFiles.Expand`, which give the
+numbered view, and step numbers live only inside one read; no saved file a person writes names a step by number (rulings link
+a flow, screen, node or file; the truth map's step numbers are a readout rebuilt with the flows by `ci main`). Phase 5
+(`TestedBy`, `TestPages`, `TestCases`, `TestRead`, `TestFill`) and Phase 6 (`PrReview.Flows`) consume `flows` 9, back to
+done. **r4** (parked, D323) consumes `flows` 9 straight from v1, back to in progress (parked): `pages summary` and the
+developer page read through the loader; the summary's items for step kinds added since v1 had never been reviewed, and one
+gap is real: a start flow's push to the browser and file written or deleted (v2, D291–D294) become no item, though shared
+code's do and the developer page counts them; listed as fix (c) for when layer 4 comes back, not built (parked). **tm**
+consumes `flows` 9 (from v6) and its two other open checks are done: a pending entry (D427) can't back a ticket (`usable`
+false, the verdict forced to unclear), but its PM question said "nobody has ruled whether the code or the FSD is right",
+wrong for a rule a feature wrote that waits on its pull request: **fixed**, the question now says which feature wrote it, that
+it counts once that pull request merges with the PM's approval, and asks "Is it the rule?"; the truth list, drafts and
+`Ruling:` replies never read the bundle's `valuePath` (D458). tm back to done.
+**Checked:** each phase's own test classes (5: 9, 6: 10, r4: 5, tm: 10) pass; a new test for the pending question;
+`phases check` lists no problem and none of the four stale.
+**Cost:** none; r4's gap stays until layer 4 comes back.
+
+## D609 · The review's "Tests to run" is what `ci tests` runs: one reading of a pick
+
+**Date:** 2026-12-04. **Who:** me (D600's first disagreement, D607's follow-up).
+**Found:** on the Sonarr fork's PR #1 the review said "Tests to run: not known. No test coverage is recorded and the code
+map links no test class to the changed code" while `ci tests` ran 263 classes from the same pick. With no coverage, `tests
+pick` puts every test the code map reaches into `graphTests` (test cases, by method), never `targeted`; `ci tests` turned
+those into classes and ran them, but the review's copy of the pick kept only `targeted` and `related`, so it counted 0. Two
+readers of one pick, one incomplete. Two smaller cases of the same split: a pick with blind spots and no class runs the full
+suite in CI (D606) while the review said only "not known"; a class coverage never ran but the code map reaches ran in CI
+while the review said "none".
+**What:** `TestPick.Runs(pick)` is the one reading of what a pick runs (level 3 all; else targeted, related at level 2, and
+the class of each C# case in `graphTests`; no class but blind spots, all), used by `CiTests.PlanFor` (same behaviour) and by
+the review. The review's pick copy keeps `graphTests` (additive in `pr-review` v1). "To run" then says "N test class(es) the
+code map links to the change" with no coverage, adds "and N more test class(es) the code map links to it that test coverage
+never ran" beside a coverage count, never "none" when CI runs a class, and a "not known" line adds "CI runs all of them, since
+no test could be tied to the change" when CI runs the whole suite. The pick's own `summary` counts those classes too. The
+`test-pick` contract is unchanged.
+**Not chosen:** moving graph-reached classes into `targeted` inside `tests pick`: it changes what `test-pick` v1's fields
+mean, and its own tests say a case coverage can't speak for sits in `graphTests`.
+**Checked:** a review with no coverage on a fixture whose test calls the changed method says "1 test class(es)", the class
+`ci tests` plans; the blind-spot and coverage-never-ran wordings; PrReviewTests, PrReviewCleanupTests, TestPickTests,
+CiJobTests pass unchanged.
+**Cost:** none.
+
+## D610 · After a merge, a PR whose tests failed is not reviewed again
+
+**Date:** 2026-12-04. **Who:** my call (D600's second disagreement, D607's follow-up), taken as D579 reads: the review runs
+only once a PR's tests pass, and a re-review is a review.
+**What:** `ci main`'s re-reviews (D565 (4), D581 (2)) read each open PR's tests line first (the posting account's comment with
+`<!-- stangent:tests -->`, which every run with something to say edits in place, so it holds the latest result). "Tests failed
+on `X`" skips the PR: listed in `reviews` with `skipped` and `testsFailed`, and the run's line says "N not reviewed, their
+tests failed (#12)". Its next passing push posts the review, as D579 (3) says. "Tests passed", "nothing ran" or no line: reviewed
+as before. A failure reading the line counts as that PR's re-review failing (the others go on).
+**Not chosen:** the PR's GitHub check status: it needs the calling workflow's job names and a wider token; the tests line is
+Stangent's own record of D579's result.
+**Checked:** a merge run with three open PRs (red, green, a person's comment quoting the words without the mark) reviews only
+the last two and says so; CiJobTests pass.
+**Cost:** a PR red at its last push but fixed by the merge waits for its next push to be reviewed.

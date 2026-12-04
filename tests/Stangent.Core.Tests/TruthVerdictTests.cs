@@ -322,6 +322,24 @@ public sealed class TruthVerdictTests : IDisposable
         Assert.DoesNotContain("`Core", f);
     }
 
+    /// <summary>D608 (tm's review of D427): a rule a feature wrote into the FSD on its branch is written, not unruled; the
+    /// question says it waits on that pull request, never "nobody has ruled".</summary>
+    [Fact]
+    public void The_question_for_a_pending_feature_rule_says_it_waits_on_its_pull_request()
+    {
+        var pending = Entry(0, "match", "pending", null, "A waiting order says so on its receipt.", "Core/Receipts.cs").Also(e =>
+        {
+            e["section"] = "S-0001"; e["title"] = "Orders";
+            e["feature"] = new JsonObject { ["key"] = "SHOP-2", ["branch"] = "stangent/feature-SHOP-2" };
+        });
+        var text = TicketDrafts.TruthQuestion(new JsonObject { ["verdict"] = "unclear", ["entry"] = pending.DeepClone() }, "internal");
+        Assert.DoesNotContain("nobody has ruled", text);
+        Assert.Contains("SHOP-2", text);
+        Assert.Contains("pull request", text);
+        Assert.Contains("`Core/Receipts.cs`", text);
+        Assert.DoesNotContain("`Core", TicketDrafts.TruthQuestion(new JsonObject { ["verdict"] = "unclear", ["entry"] = pending }, "client"));
+    }
+
     /// <summary>A flows index with these flows, each <c>(id, kind, point, links, step lines)</c>.</summary>
     void Flows(params (string Id, string Kind, string? Point, string[] Links, string[] Ats)[] flows)
     {

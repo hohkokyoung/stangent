@@ -29,8 +29,9 @@ public static partial class CiMain
     /// <param name="Stangent">How to run stangent itself (its own path; quoted).</param>
     /// <param name="Push">Push the branch and open or update the PR; without it nothing leaves the machine (a local dry run).</param>
     /// <param name="ReReview">Reviews one open PR again and posts it, free; null: no re-reviews.</param>
+    /// <param name="Me">The posting account, whose tests line on a PR says whether its tests failed (D610); null: any account's.</param>
     public sealed record Options(ICommandRunner Runner, string Stangent, bool Push, IGitHubApi? Api, string? Repo, string BaseBranch,
-        Func<PrPost.Pull, JsonObject>? ReReview = null, Action<string>? Log = null);
+        Func<PrPost.Pull, JsonObject>? ReReview = null, Action<string>? Log = null, string? Me = null);
 
     /// <summary>The rebuilds this project uses, in order: each later one reads what the earlier ones wrote.</summary>
     public static List<Step> Steps(string root)
@@ -113,6 +114,13 @@ public static partial class CiMain
                 try
                 {
                     var pull = PrPost.Open(o.Api, o.Repo, number);
+                    // D610: D579's review runs only once a PR's tests pass, a re-review too: a PR whose latest tests line
+                    // says failed is skipped, and its next passing push posts the review.
+                    if (CiComment.FailedOn((string?)CiComment.Find(o.Api, o.Repo, number, CiTests.Mark, o.Me)?["body"]) is { } failedOn)
+                    {
+                        reviews.Add(new JsonObject { ["pr"] = number, ["skipped"] = $"its tests failed on `{failedOn}`: the review runs once they pass", ["testsFailed"] = failedOn });
+                        continue;
+                    }
                     if (Git.Run(root, $"fetch -q origin {pull.HeadSha}") is null && Git.Run(root, $"cat-file -e {pull.HeadSha}^{{commit}}") is null)
                         throw new StangentException("not_found", $"can't fetch its head {pull.HeadSha[..Math.Min(10, pull.HeadSha.Length)]}", ExitCodes.NotFound);
                     var posted = o.ReReview(pull);
@@ -123,11 +131,14 @@ public static partial class CiMain
             }
         }
 
+        var red = reviews.OfType<JsonObject>().Where(r => r["testsFailed"] is not null).Select(r => (int)r["pr"]!).ToList();
+        var reviewed = reviews.Count - red.Count;
         var parts = new List<string>
         {
             changed.Count == 0 ? "saved files up to date" + (pr is not null ? $", stale PR #{pr["number"]} closed" : "") : pr is not null ? $"saved files: {changed.Count} changed, PR #{pr["number"]} {pr["state"]}" : $"saved files: {changed.Count} changed{(o.Push ? "" : ", not pushed (no --push)")}",
-            $"{reviews.Count} open PR(s) reviewed again, AI $0",
+            $"{reviewed} open PR(s) reviewed again, AI $0",
         };
+        if (red.Count > 0) parts.Add($"{red.Count} not reviewed, their tests failed ({string.Join(", ", red.Select(n => $"#{n}"))})");
         if (needsPerson.Count > 0) parts.Add($"{needsPerson.Count} thing(s) need a person (in the PR)");
         if (faults.Count > 0) parts.Add($"Stangent failed: {string.Join("; ", faults.Take(3))}");
         var line = CiSummary.Write($"Merge run on `{Short(head)}`: {string.Join("; ", parts)}.", faults.Count > 0 ? "error" : "notice");

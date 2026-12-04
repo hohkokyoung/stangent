@@ -71,6 +71,9 @@ public static partial class PrReview
                 ["counts"] = pick["counts"]?.DeepClone(),
                 ["targeted"] = new JsonArray([.. (pick["targeted"] as JsonArray ?? []).Select(c => (JsonNode)(string)c!["class"]!)]),
                 ["related"] = new JsonArray([.. (pick["related"] as JsonArray ?? []).Select(c => (JsonNode)(string)c!["class"]!)]),
+                // D609: the cases coverage can't speak for (none recorded, or a class it never ran) run in CI too: kept, so
+                // "Tests to run" reads what CI runs (TestPick.Runs).
+                ["graphTests"] = pick["graphTests"]?.DeepClone() ?? new JsonArray(),
                 ["leftOut"] = Math.Max(0, suite - picked),
                 ["ran"] = false,
                 ["note"] = "shown, not run: Phase 7's CI runs the pick, and the full suite on merge or nightly (D486 (5), D540 (5))",

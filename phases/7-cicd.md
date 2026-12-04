@@ -193,7 +193,7 @@ D576–D607 (`decisions.md`). The grill: D576–D593; layers: D594, D596; the tr
 - **Microsoft.Testing.Platform repos run the full suite on every PR (D595);** `tickets.testFilter` is VSTest's syntax.
 - **Map-only picks (D583):** a one-word log change picked 263 classes on Sonarr (35% of the suite).
 - **Two parts disagree (D600):** the review says "Tests to run: not known" while `ci tests` picks from the same map; the merge
-  run's free re-review posts on a PR whose tests are red.
+  run's free re-review posts on a PR whose tests are red. **Fixed 2026-12-04 (D609, D610).**
 - **An inserted step identical to a later one takes its id (D604):** the bot PR shows a step moved, not added.
 - **The kept AI sections' key holds line numbers:** merging `main` into a PR over the same file pays again.
 - **GitHub Enterprise Server** doesn't give a recipe its own commit: the job stops and says so.
@@ -208,8 +208,8 @@ against it. `test-pick` v1 grew additive fields only. `pr review --free` is a ne
 
 ### 6. Follow-ups
 
-- The two D600 disagreements (the review's "Tests to run" in CI; re-reviews of red PRs).
+- The two D600 disagreements (the review's "Tests to run" in CI; re-reviews of red PRs). Done 2026-12-04 (D609, D610).
 - Picked tests on Microsoft.Testing.Platform (`improvements.md` §7).
-- Phases 5, 6, r4 and tm's reviews against `flows` 9.
+- Phases 5, 6, r4 and tm's reviews against `flows` 9. Done 2026-12-04 (D608).
 - The paid AI review in CI, first tried by a team that adds a Claude login.
 
