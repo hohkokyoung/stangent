@@ -4082,6 +4082,27 @@ the same map; a one-word change to a log line picked 263 classes (35% of the sui
 **Cost:** $0 (no AI); GitHub Actions minutes on a public repo, free.
 
 
+## D601 · Phase 7 bar 2 (g) on the Sonarr fork: one saved-files PR, updated in place; its diff is unreadable
+
+**Date:** 2026-12-04. **Who:** the trial (owner "Yes, go ahead"); scored by me against D590's bar 2 (g).
+**Where:** `hohkokyoung/Sonarr`, Stangent `v0.1.3` (flows written once, D598, D599), Sonarr's flows committed to `develop`
+(built on this Mac with v0.1.3), then PR #6 (Retention: reject a future publish date) and PR #7 (MinimumAge: accept a negative
+age early) merged one after the other.
+**Met:** (1) CI's Linux rebuild of all 3,300 flows equals the Mac's; only `index.json`'s commit differed. (2) One saved-files
+PR, #8 from `stangent/saved`, opened by the first merge run and updated in place by the next two (1 file → 25 → 28, with the
+Retention and MinimumAge flows); never a second. (3) The merge runs' `stangent` jobs ran one after the other. (4) The suite
+stayed red with (e)'s Carol test, as it should.
+**Not run here:** a ruling whose flow vanished (no FSD in the fork) and a "tested by" kept across a merge (no coverage saved);
+both are covered by tests (D592, D591) but not seen on a real repo. Bar 2 is met in 8 of 8 scenarios with those two parts of
+(g) left unseen.
+**Findings:** (A) `index.json`'s commit changes on every merge, so the bot PR opens or updates after every merge even when no
+flow changed. To fix in `ci main`: a change to that line alone isn't a saved-file change (my call, small). (B) Inserting
+steps renumbers every later step in a flow: #6 added a few steps to `RetentionSpecification.IsSatisfiedBy`, used inside long
+flows (`job-seriessearchservice-execute`, 1,500+ steps), and PR #8 shows ~19,600 changed lines for a few dozen real ones. The
+bot PR's point (D588 (2): "its diff shows the behaviour change in plain steps") fails at this size. A flows-layer design
+question for the owner.
+**Cost:** $0.
+
 ## D602 · Every step has a fixed id; a flow's file refers to steps by it (`flows` 9)
 
 **Date:** 2026-12-04. **Who:** the owner's choice, brought by the Phase 7 session from the fork trial; the id's form is my call.
@@ -4105,3 +4126,14 @@ every `.md`, ids turned to numbers, rebuilds v8's content; 28,040 links, none br
 adds lines, `.json` and `.md`); my D598 tests and the version pin changed for this purpose (numbers → ids, 8 → 9). **Cost:** none
 in money; Sonarr's flows 61.2 → 64.5 MB (the ids); an edited call line gives that step a new id, and the steps under it too only when it walks into
 no point (they're scoped by its id) or into another point.
+
+## D603 · A rebuild that changes only commit stamps is no saved-file change
+
+**Date:** 2026-12-04. **Who:** my call under the standing rule, from D601 (A). (D602 is the flows session's: stable step ids.)
+**Why:** flows' `index.json` records the commit the flows were built at (D599), so it differs after every merge; `ci main`
+counted that as a saved-file change and the bot PR opened or updated after every merge (the fork's PR #8 opened for that line).
+**What:** `CiMain.ChangedSpecs`: when every changed line of every changed file under `specs/` is a `"commit": "<sha>"` stamp,
+nothing changed (no PR; an open one is closed as up to date). With any real change, the stamps go along with it. A new file is
+always a real change. The stamp stays where it is: it's true data, and `TestedBy.Carry` reads it; a saved index whose stamp
+wasn't moved only makes Carry diff from an older commit, which marks more "not measured since", never fewer.
+**Checked:** a test (stamp only → none; a real change → both files; a new flow → it and the index). CiJobTests 22/22.

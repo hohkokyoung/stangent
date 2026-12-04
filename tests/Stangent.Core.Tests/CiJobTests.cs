@@ -452,6 +452,25 @@ public class CiJobTests : IDisposable
     }
 
     [Fact]
+    public void A_rebuild_that_changes_only_the_commit_stamp_is_no_saved_file_change_but_one_with_a_real_change_keeps_it()
+    {
+        // D603: the fork trial's first merge run opened a saved-files PR for index.json's "commit" line alone.
+        Git("init", "-q");
+        Write("specs/flows/index.json", "{\n  \"commit\": \"854981568a6b096c0809e9d539a77218a2209cff\",\n  \"contract\": \"flows\"\n}\n");
+        Write("specs/flows/click-a.json", "{ \"steps\": [1] }\n");
+        Commit();
+        Write("specs/flows/index.json", "{\n  \"commit\": \"f84aafdd483443d63f57e0c7f281f91c1aac3fba\",\n  \"contract\": \"flows\"\n}\n");
+        Assert.Empty(CiMain.ChangedSpecs(root));
+
+        Write("specs/flows/click-a.json", "{ \"steps\": [1, 2] }\n");
+        Assert.Equal(["specs/flows/click-a.json", "specs/flows/index.json"], CiMain.ChangedSpecs(root));
+
+        Write("specs/flows/click-a.json", "{ \"steps\": [1] }\n");
+        Write("specs/flows/click-b.json", "{}\n");   // a new flow: untracked, a real change
+        Assert.Equal(["specs/flows/click-b.json", "specs/flows/index.json"], CiMain.ChangedSpecs(root));
+    }
+
+    [Fact]
     public void The_merge_run_rebuilds_only_the_files_the_project_has_and_lists_what_needs_a_person()
     {
         Write("specs/flows/index.json", "{}");

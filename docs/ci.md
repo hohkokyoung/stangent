@@ -138,7 +138,7 @@ stangent ci main                       # on a laptop: rebuilds, lists what would
   this run had no coverage". Without this the bot PR would wipe every "tested by" a developer's coverage run saved.
 - **One PR:** with `--push`, what changed under `specs/` is committed on top of the base (a tree from the index; the
   checkout isn't touched), force-pushed to `stangent/saved`, and one PR "Update Stangent's saved files to `main` at X" is
-  opened or its description updated; never two. A person merges it. When nothing differs any more, an open one is closed
+  opened or its description updated; never two. A person merges it. A rebuild whose only change is a `"commit"` stamp (the build commit in flows' `index.json`) counts as no change (D603). When nothing differs any more, an open one is closed
   with a note. Its description counts the changes by kind and lists
   what needs a person (a new start flow in no area, from `areas check`; a ruling whose linked flow no longer exists, from
   `rulings-check`'s `flowsGone`) and what went stale that CI doesn't pay to refresh (D593): behaviours whose test-page words
