@@ -62,7 +62,8 @@
           "file": { "type": "string" },
           "kind": { "enum": ["code", "test", "docs", "other"] },
           "measured": { "type": "boolean" },
-          "points": { "type": "array", "items": { "type": "string" } }
+          "points": { "type": "array", "items": { "type": "string" } },
+          "wholeFile": { "type": "boolean", "description": "D606: the base changed this file after the branch left it, so every point in it is taken as changed." }
         }
       }
     },

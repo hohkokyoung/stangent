@@ -75,6 +75,7 @@ stangent ci tests --full                                            # every merg
   `--filter "FullyQualifiedName~<class>.|…"` for the picked classes and the C# cases the graph reached, joined with
   `tickets.testFilter` when set: `(<repo filter>)&(<pick>)`. VSTest's filter syntax. `--results-directory .stangent/ci/trx --logger trx` is added: counts and failing
   names come from those files, since printed output is kept only to its last 20,000 characters.
+- A file the base changed after the branch left it can't be placed on the map: it's taken whole, every method's tests picked (D606). A pick with blind spots that still reaches no test runs the full suite.
 - The full suite instead when the pick says level 3, when the filter would pass 30,000 characters, when Stangent can't
   pick (the map didn't build, any error), or when the picked filter ran no test, whatever its exit code (a class the runner names otherwise; a build that failed is red, not rerun): its own
   fault never skips a test. A nested class is named both ways (`Outer+Inner`, `Outer.Inner`). Nothing runs when the change reaches no test. A frontend
@@ -83,6 +84,7 @@ stangent ci tests --full                                            # every merg
   test command runs alone: no filter, no TRX logger, no `tickets.testFilter`, so the full suite on every PR. That runner takes
   neither VSTest argument (with them it runs no test and exits 5). When a project file switches it on instead, the first runs
   count no test and the command alone follows. Counts and failing names then come from its printed output.
+- **The run page:** each job's one line is written to the job summary and, in Actions, as an annotation (`::notice`/`::error`, title Stangent) that every viewer sees, signed in or not (D606).
 - **Failing tests** exit 1 and, with `--pr N --post`, post one comment on the PR: "Tests failed on `<commit>`: the review runs
   once they pass. Failing: …", hidden mark `<!-- stangent:tests -->`, edited in place on later runs; a pass edits it to "Tests
   passed on `<commit>`: the review follows." A pass with no such comment posts nothing. No AI runs (D579). A PR that can't

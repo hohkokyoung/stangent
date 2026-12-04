@@ -96,7 +96,7 @@ public static partial class PrReview
         var key = PrKept.KeyOf(change);
         result["changeKey"] = key;
         var kept = options?.Kept is { } k && (string?)k["key"] == key ? k : null;
-        var maxCost = kept is not null || options?.FreeOnly == true ? "" : options?.MaxCost;
+        var maxCost = kept is not null ? "" : options?.FreeOnly == true ? PrStandards.Free : options?.MaxCost;
         // D561: what the change does, before → after, by AI under the cap; first, so a cap that runs out has explained it.
         var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()),
             Rules(result["impact"]!["rulings"] as JsonObject));

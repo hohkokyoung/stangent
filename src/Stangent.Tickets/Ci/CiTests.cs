@@ -130,7 +130,9 @@ public static partial class CiTests
         if (o.Post is { } p)
         {
             var body = passed
-                ? $"{Mark}\nTests passed on `{commit}`: the review follows."
+                ? ran is null
+                    ? $"{Mark}\nNo test runs this change's code on `{commit}`: nothing ran. The review follows."   // D606: never "passed"
+                    : $"{Mark}\nTests passed on `{commit}`: the review follows."
                 : $"{Mark}\nTests failed on `{commit}`: the review runs once they pass." + (failed.Count > 0 ? $" Failing: {string.Join(", ", failed.Take(5).Select(n => $"`{n}`"))}{(failed.Count > 5 ? $" and {failed.Count - 5} more" : "")}." : "");
             // Passing with no failing line on the PR: nothing to say.
             // A GitHub failure here never changes the tests' result: the job is red or green for the tests alone.
@@ -150,7 +152,7 @@ public static partial class CiTests
             : passed ? $"passed{time}" + (counts is { } c0 ? $" ({c0.Passed} tests)" : "")
             : $"failed{time}" + (counts is { } c1 ? $" ({c1.Failed} of {c1.Total})" : "") + (failed.Count > 0 ? $": {string.Join(", ", failed.Take(3))}" : "");
         var line = $"Tests on `{commit}`: {what}, {outcome}.{(retried ? " Retried once after a passing fault." : "")}";
-        CiSummary.Write(line);
+        CiSummary.Write(line, passed ? "notice" : "error");
 
         var result = new JsonObject
         {
@@ -187,6 +189,10 @@ public static partial class CiTests
         foreach (var id in pick["graphTests"]?.AsArray().Select(t => (string?)t).OfType<string>() ?? [])
             if (ClassOfId(id) is { } cls) classes.Add(cls);
             else notRun.Add(id);
+        // D606: a pick with blind spots (lines Stangent couldn't place) that still reaches no test says nothing about the change:
+        // its own uncertainty never skips a test (D584 (4)), so the full suite runs.
+        if (classes.Count == 0 && pick["blindSpots"]?.AsArray().Count > 0)
+            return new Plan("all", null, [], "Stangent couldn't place every changed line (a blind spot) and picked no test, so the full suite runs", 3, 1.0, notRun);
         if (classes.Count == 0)
             return new Plan("none", null, [], notRun.Count == 0 ? "the change reaches no test" : "the change reaches no C# test (frontend tests aren't run here)", level, 0, notRun);
         // A nested class: the runner writes Outer+Inner, the graph Outer.Inner; both spellings, so either matches.
@@ -290,13 +296,22 @@ public static partial class CiTests
 /// <summary>D584 (1): one line on the run's page (GitHub's job summary), printed when there is none.</summary>
 public static class CiSummary
 {
-    public static string Write(string line, Func<string, string?>? env = null)
+    /// <summary>The line on the run's page, and in Actions also as an annotation (<paramref name="level"/> notice, warning or
+    /// error): the job summary shows only to a signed-in viewer, and a failed job's page otherwise says just "Process
+    /// completed with exit code 1" (D606, the fork trial's run pages).</summary>
+    public static string Write(string line, string level = "notice", Func<string, string?>? env = null, TextWriter? stdout = null)
     {
-        var path = (env ?? Environment.GetEnvironmentVariable)("GITHUB_STEP_SUMMARY");
+        env ??= Environment.GetEnvironmentVariable;
+        var path = env("GITHUB_STEP_SUMMARY");
         if (path is { Length: > 0 }) File.AppendAllText(path, line + "\n");
         else Console.Error.WriteLine("stangent: " + line);
+        if (env("GITHUB_ACTIONS") == "true")
+            (stdout ?? Console.Out).WriteLine($"::{level} title=Stangent::{Escape(line)}");
         return line;
     }
+
+    /// <summary>GitHub's escaping for a workflow command's message.</summary>
+    static string Escape(string s) => s.Replace("%", "%25").Replace("\r", "%0D").Replace("\n", "%0A");
 }
 
 /// <summary>D584 (3): a fault that passes by itself (the network, GitHub or the AI service busy) against a real error.</summary>

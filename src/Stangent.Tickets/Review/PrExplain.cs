@@ -177,7 +177,7 @@ public static partial class PrExplain
     {
         next = null;
         var budget = PrStandards.Choose(repo.Config, maxCost);
-        if (budget is null) return NotDone(role, $"{role.Not}: no cost limit set (--max-cost, or review.maxCost in stangent.yaml)");
+        if (budget is null) return NotDone(role, $"{role.Not}: {PrStandards.NoCapWhy(maxCost)}");
         if (head is null) return NotDone(role, $"{role.Not}: {role.Who} reads a commit, so pass --head (the working tree isn't one)");
         AiPolicy.EnsureAllowed(repo.Config, "pr review --max-cost");
         var root = repo.Root;

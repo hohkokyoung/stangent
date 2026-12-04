@@ -37,8 +37,13 @@ export STANGENT="${STANGENT:-stangent}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SHORT="${HEAD:0:10}"
 
+# The line on the run's page; in Actions also an annotation, which every viewer sees (D606). $2: notice (default) or error.
 summary() {
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '%s\n' "$1" >>"$GITHUB_STEP_SUMMARY"; else printf 'stangent: %s\n' "$1" >&2; fi
+  if [ "${GITHUB_ACTIONS:-}" = true ]; then
+    local m="${1//%/%25}"; m="${m//$'\r'/%0D}"; m="${m//$'\n'/%0A}"
+    printf '::%s title=Stangent review::%s\n' "${2:-notice}" "$m"
+  fi
 }
 
 # A fault that passes by itself, read from what a step printed (Transient in stangent's own code says the same).
@@ -47,7 +52,7 @@ transient() {
 }
 
 fault() {
-  summary "Review of \`$SHORT\`: Stangent failed ($1). The tests' result stands; this job never blocks a merge."
+  summary "Review of \`$SHORT\`: Stangent failed ($1). The tests' result stands; this job never blocks a merge." error
   exit 6
 }
 
