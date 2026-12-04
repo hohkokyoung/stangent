@@ -556,7 +556,7 @@ sealed class FlowReader(string root, Areas a)
         var path = Path.Combine(root, rel);
         JsonObject? json = null;
         if (File.Exists(path))
-            try { json = JsonNode.Parse(File.ReadAllText(path)) as JsonObject; } catch (System.Text.Json.JsonException) { }
+            try { json = FlowFiles.Load(root, rel); } catch (System.Text.Json.JsonException) { }
         return cache[id] = json;
     }
 

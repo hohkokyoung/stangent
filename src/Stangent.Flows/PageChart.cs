@@ -873,11 +873,11 @@ public static class PageChart
                 foreach (var l in f.Links)
                     if (a.Flows.TryGetValue(l, out var t) && t.Kind == "shared")
                         (callers.TryGetValue(l, out var cs) ? cs : callers[l] = []).Add(f.Id);
-                var path = Path.Combine(root, f.File ?? $"{FlowFiles.Folder}/{f.Id}.json");
-                if (!File.Exists(path)) continue;
+                var rel = f.File ?? $"{FlowFiles.Folder}/{f.Id}.json";
+                if (!File.Exists(Path.Combine(root, rel))) continue;
                 try
                 {
-                    using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+                    using var doc = JsonDocument.Parse(FlowFiles.Load(root, rel)!.ToJsonString());   // D598: pieces put back
                     var r = doc.RootElement;
                     var seen = new HashSet<string>(O);
                     if (f.Kind != "shared" && r.TryGetProperty("exits", out var ex))

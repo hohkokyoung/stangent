@@ -52,7 +52,7 @@ public static partial class TestCases
     {
         if (row.IsShared) return null;
         var path = Path.Combine(root, row.File);
-        if (!File.Exists(path) || JsonNode.Parse(File.ReadAllText(path)) is not JsonObject flow) return null;
+        if (!File.Exists(path) || FlowFiles.Load(root, row.File) is not { } flow) return null;
         var lines = new SourceLines(root);
         var items = new List<Item> { Behaviour(flow, row) };
         if (flow["actor"] is JsonObject actor && (string?)actor["who"] is { Length: > 0 } who)

@@ -101,7 +101,7 @@ public static class TestFill
         {
             var f = area.Flows[fi];
             JsonObject? json = null;
-            JsonObject Json() => json ??= JsonNode.Parse(File.ReadAllText(Path.Combine(root, f.File)))!.AsObject();
+            JsonObject Json() => json ??= Stangent.Flows.FlowFiles.Load(root, f.File)!;
             var ways = new Dictionary<(string, string), int>();
             foreach (var p in f.Paths)
             {

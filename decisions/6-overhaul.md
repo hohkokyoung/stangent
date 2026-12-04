@@ -4013,3 +4013,34 @@ review waits for green); the review's "Tests to run: not known" (no coverage, no
 classes from the same map. Both to settle when bar 2 is scored.
 **Cost:** none. Becomes `v0.1.2`.
 
+
+## D598 · Flows write shared steps once (`flows` v8)
+
+**Date:** 2026-12-04. **Who:** the owner chose "write shared steps once" over keeping flows out of git, after the fork trial
+(Phase 7 bar 2) found Sonarr's flows too big for the standing bot PR; the form is my call under the standing rule.
+**Why:** Sonarr's flows were 184.9 MB in 3,299 files. A fan-out such as a "test all indexers" click walks every implementation
+(1,582 steps, 2.5 MB), and the same walk was written in full in every flow that reaches it: across the 46 biggest files 19,625
+steps but 2,144 different points. Across all flows, 100,589 steps hold 15,423 different texts; 43,971 links, 7,069; 14,459
+guesses, 1,566 (one guess's reason lists 74 classes and repeats 148 times in one flow). Sharing whole step trees alone measured
+112 → 65 MB (trees differ in a depth stop or a step's "as in step N"); writing each entry once measured 112 → 27 MB.
+**What:** (1) Each entry of a flow's `steps`, `links`, `guesses`, `unknowns`, `exits`, `handled` and `checks` is written once in
+`specs/flows/pieces/<kind>.json` by an id from the SHA-256 of its text; the flow's entry keeps its own numbers (a step's `n`,
+`from`, `backTo`, `sameAs`; the others' `step`) and `ref`. Lossless by construction: `FlowFiles.Load` puts every piece back, byte
+for byte the JSON `FlowFiles.Json` builds; every reader of saved flow files goes through it (`flows show`, pages, `PageChart`,
+the truth map and its links, flow words, the PM's test pages and cases, `tests read`, the fix loop's test fill, `pr review`,
+`TruthList`, `TestedBy.Carry`, the benchmark's scorer). A file from before v8 reads as it is; a missing piece is an error. (2)
+The Markdown stays readable: steps several flows would write the same (a whole subtree, 3 steps or more, with its guesses and
+links) are one linked `pieces/part-<hash>.md`, numbered from 1, the flow saying which of its numbers they are; guesses with one
+reason are one line and a line per step. (3) `flows` v7 → v8; its declared consumers (r4 pages, tm truth map) marked `needs review` in `roadmap.md` (D20). Phases 5,
+6 and 7 read flow files too but don't list `flows` among what they consume; their readers were changed and tested here. One test
+changed for this purpose: `HelperExitTests` pins `FlowFiles.Version`, 7 → 8. Full suite 2,461 of 2,463, the other two
+(that pin and `phases check`, which caught phases 5–7 marked needs review against their own files) fixed and passing.
+**Measured** (the same graph, the unchanged build against this one): Sonarr 184.9 MB, 3,299 files, biggest 2.58 MB → 61.2 MB,
+3,801 files, biggest `pieces/steps.json` 12.1 MB (biggest flow file 0.6 MB); Kavita, by area, 30.8 MB → 18.9 MB. An independent
+script expanded every new file and found all 1,649 Sonarr and 503 Kavita flows and both indexes equal to the old build's but for
+`version`; each old `.md`'s steps (in order), guesses, links and other sections rebuild from the new `.md` and its parts; every
+Markdown link resolves; `tests map` writes the same pages, and `pr review` of six Sonarr commits (62 flows run the change)
+the same review, from either. **Not done:** the step trees of the JSON are not shared
+(flows' own rows are 18 MB of Sonarr's 61; sharing them as the Markdown does would save about 7 MB more), and every flow file
+still carries `commit`, so every build rewrites every flow's file (a follow-up for Phase 7's bot PR). **Cost:** none in money;
+a build writes about a tenth more files (Sonarr 20 s → 24 s).

@@ -61,7 +61,7 @@ public static partial class FlowWords
     public static Picked? Pick(string root, JsonObject indexEntry)
     {
         var file = (string)indexEntry["file"]!;
-        if (PageRun.LoadJson(Path.Combine(root, file)) is not JsonObject flow) return null;
+        if (FlowFiles.Expand(PageRun.LoadJson(Path.Combine(root, file)) as JsonObject, root) is not { } flow) return null;
         // Each condition as the flow's own Markdown reads it (D173, D240): an `unless` is an earlier guard that must be false,
         // never the bare code, which reads as its opposite (the 2026-11-19 measurement: 22 of 22 false lines).
         static List<string> Conds(JsonNode? n) => [.. (n as JsonArray ?? []).OfType<JsonObject>().Select(FlowFiles.ConditionText).OfType<string>()];

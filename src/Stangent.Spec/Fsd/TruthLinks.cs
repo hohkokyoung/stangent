@@ -60,7 +60,7 @@ public sealed partial class TruthLinks
             var id = (string)f["id"]!;
             var file = (string)f["file"]!;
             flows[id] = (file, (string?)f["name"] ?? id, (string?)f["kind"] ?? "");
-            if (PageRun.LoadJson(Path.Combine(root, file)) is JsonNode flow) Walk(flow, id);
+            if (FlowFiles.Expand(PageRun.LoadJson(Path.Combine(root, file)) as JsonObject, root) is JsonNode flow) Walk(flow, id);   // D598: pieces put back
         }
         if (PageRun.LoadJson(Path.Combine(root, InventoryFiles.JsonFile)) is JsonObject inv)
         {

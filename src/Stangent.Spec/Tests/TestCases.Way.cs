@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Stangent.Flows;
 using Stangent.Graph;
 
 namespace Stangent.Spec.Tests;
@@ -86,7 +87,7 @@ public static partial class TestCases
         static JsonObject? Read(string root, string rel)
         {
             var path = Path.Combine(root, rel);
-            try { return File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject : null; }
+            try { return FlowFiles.Load(root, rel); }   // D598: pieces put back
             catch (System.Text.Json.JsonException) { return null; }
         }
 

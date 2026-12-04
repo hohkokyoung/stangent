@@ -381,7 +381,7 @@ public static partial class TruthMap
     static JsonObject FlowSummary(string root, JsonObject entry)
     {
         var file = (string)entry["file"]!;
-        var flow = PageRun.LoadJson(Path.Combine(root, file)) as JsonObject ?? [];
+        var flow = FlowFiles.Expand(PageRun.LoadJson(Path.Combine(root, file)) as JsonObject, root) ?? [];
         // Each condition as the flow's Markdown reads it (v3, D420): the bare code read an earlier guard as its opposite.
         static JsonArray Conditions(JsonNode? n) => new([.. (n as JsonArray ?? []).OfType<JsonObject>().Select(FlowFiles.ConditionText).OfType<string>().Select(c => (JsonNode)c)]);
         return new JsonObject

@@ -114,7 +114,7 @@ public static partial class TestPages
             if (file is null || !File.Exists(Path.Combine(root, file))) continue;
             var parts = file.Split('/');
             var slug = parts.Length >= 4 && parts[0] == "specs" && parts[1] == "areas" ? parts[2] : AreaLayout.UnplacedSlug;
-            var flow = JsonNode.Parse(File.ReadAllText(Path.Combine(root, file)))!.AsObject();
+            var flow = FlowFiles.Load(root, file)!;
             // D506 (5): shared code is shown only where it has an exit of its own; the behaviours are the start flows.
             if ((string?)flow["kind"] == "shared" && (flow["exits"]?.AsArray().Count ?? 0) == 0) continue;
             var row = FlowOf(flow, file, named, spec, graph);

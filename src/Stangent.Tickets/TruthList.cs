@@ -86,10 +86,13 @@ public static class TruthList
         {
             var path = Path.Combine(root, f.File!);
             if (!File.Exists(path)) continue;
-            var text = File.ReadAllText(path);
-            if (!needles.Any(text.Contains)) continue;   // cheap: most flows never mention the ticket's files
             JsonNode? steps;
-            try { steps = (JsonNode.Parse(text) as JsonObject)?["steps"]; }
+            try
+            {
+                // D598: the file names its steps by piece; their places are in the pieces, put back here.
+                steps = Stangent.Flows.FlowFiles.Load(root, f.File!)?["steps"];
+                if (steps is null || !needles.Any(steps.ToJsonString().Contains)) continue;   // cheap: most flows never mention the ticket's files
+            }
             catch (System.Text.Json.JsonException) { continue; }
             if (steps is not null && Ats(steps).Any(at => Inside(at, spans))) direct.Add(f);
         }

@@ -127,7 +127,7 @@ public static partial class TestedBy
             .Select(p => prefix.Length > 0 && p.StartsWith(prefix, StringComparison.Ordinal) ? p[prefix.Length..] : p).ToHashSet(StringComparer.Ordinal);
         foreach (var f in flows)
         {
-            if (!files.TryGetValue(f.Id, out var file) || LoadJson(Path.Combine(root, file)) is not System.Text.Json.Nodes.JsonObject saved) continue;
+            if (!files.TryGetValue(f.Id, out var file) || FlowFiles.Expand(LoadJson(Path.Combine(root, file)) as System.Text.Json.Nodes.JsonObject, root) is not { } saved) continue;
             var old = (saved["scenarios"]?.AsArray().OfType<System.Text.Json.Nodes.JsonObject>() ?? [])
                 .Where(x => x["name"] is not null).GroupBy(x => (string)x["name"]!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
             var main = MainLines(f);

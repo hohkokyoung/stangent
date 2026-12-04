@@ -192,7 +192,7 @@ public static partial class TestRead
         foreach (var f in area.Flows)
         {
             JsonObject? json = null;
-            JsonObject Json() => json ??= JsonNode.Parse(File.ReadAllText(Path.Combine(root, f.File)))!.AsObject();
+            JsonObject Json() => json ??= FlowFiles.Load(root, f.File)!;
             foreach (var p in f.Paths.Where(p => !p.Rule && (p.Mark == "runs" || p.Read is { Count: > 0 })))
             {
                 if (!p.Main)

@@ -1,4 +1,4 @@
-# Flows (contract `flows` v7, rebuild layer 3)
+# Flows (contract `flows` v8, rebuild layer 3)
 
 A **flow** is one thing a person or the system does, laid out by code from the code graph: who starts it, what they
 enter, what's checked, the steps with the conditions around them, where each branch ends, and the flows it leads to.
@@ -33,9 +33,13 @@ order keeps it, the others take `-2`, `-3`; `shared` and `unplaced` are never an
 flow gaining a second user moves files; git shows them as renames. Each area's `page.md` beside its flows is written by
 `areas check`, never by `flows build`.
 
-- `<folder>/<id>.json`: one flow, contract `flows` v7. Committed; the same graph, settings and `areas.yaml` write the same bytes (D176).
+- `<folder>/<id>.json`: one flow, contract `flows` v8. Committed; the same graph, settings and `areas.yaml` write the same bytes (D176).
+  Its steps, links, guesses, checks, exits, handled errors and unknowns name their text in `specs/flows/pieces/` (v8, D598, below).
 - `<folder>/<id>.md`: the same flow as fixed sentences filled in by code (D173), with a generated-file marker. Never read back.
   Its "Links" are relative Markdown links to the linked flow's `.md`, wherever it sits (``→ [`shared-x`](../shared/shared-x.md)``).
+- `specs/flows/pieces/<kind>.json` (D598), always here: each step, link, guess, unknown, exit, handled error and check (`steps.json`,
+  `links.json`, …), written once by its id, however many flows hold it. `specs/flows/pieces/part-<hash>.md`: steps that several
+  flows' Markdown would write the same, written once and linked from each.
 - `specs/flows/index.json`, always here: every flow (`id`, `name`, `kind`, `home`, `file` (its `.json` under the repo), `start`,
   `point`, counts, the flows it links to) and `skipped`: every start code found that isn't a flow, with its reason (D177 item 5).
   Tools find a flow by id through `file`.
@@ -92,6 +96,33 @@ steps → 913, requests 31 → 19 (the 12 gone are PUT and DELETE series, DELETE
 
 **v7 (2026-11-29, D552):** a step that ends `waits` (D306's "leaves code for later", D316's "declares …" and "leaves X to the
 mutation it sets up") has step kind `waits`, not `call`: nothing on its line runs. (v6, D485, added each scenario's `testedBy`.)
+
+**v8 (2026-12-04, D598): what several flows share is written once.** Nothing is dropped or capped; the files only stop
+repeating themselves. Sonarr's flows were 184.9 MB in 3,299 files, the biggest 2.6 MB: a "test all" click walks every indexer,
+download client and import list (1,582 steps), and the same walk sits in each flow that reaches it.
+
+- **JSON.** Each entry of a flow's `steps`, `links`, `guesses`, `unknowns`, `exits`, `handled` and `checks` keeps only the fields
+  that are its own in that flow (a step's `n`, `from`, `backTo`, `sameAs`; the others' `step`; a check none) and `ref`: the id of
+  the rest of it in `specs/flows/pieces/<kind>.json` (`{"contract": "flow-pieces", "version": 8, "kind", "pieces": {id: entry}}`).
+  An id is the first 12 hex digits of the SHA-256 of the entry's canonical compact text, longer for the whole set if two
+  different texts would share one; the same flows give the same ids and bytes. `start`, `actor`, `scenarios` and the rest stay
+  in the flow's file.
+- **Reading.** Every reader goes through `FlowFiles.Load(root, file)` (or `FlowFiles.Expand` on a file it already parsed), which
+  puts each piece back: the result is byte for byte the JSON `FlowFiles.Json` builds, as v7 wrote it. A file from before v8 has no
+  `ref` and reads as it is. A `ref` with no piece is the error `flows_piece_missing`, never a step without its text.
+  `flows show` prints the flow with its pieces put back.
+- **Markdown.** Steps several flows would write the same (every step under one step, at least 3, numbered from 1, with the guesses
+  and links on them) are one file `pieces/part-<hash>.md`; the flow keeps the step they sit under, then one line "steps 2–6: the
+  same in other flows, written once in [`part-…`](…), where step 1 is step 2 here", and its header lists its parts. A part is
+  taken only where at least two places would write its text, the largest first, and never when one of its steps goes back to, or
+  repeats, a step outside it. Its name hashes its text with links by id alone, so moving flows into areas rewrites a part, never
+  renames it. Exits, handled errors, unknowns, checks and scenarios stay in the flow's own file, numbered as the flow numbers its
+  steps. Guesses with one reason are one 🟡 line with the reason and a line per step under it.
+- **Measured** (same graph, old build against new): Sonarr 184.9 MB in 3,299 files → 61.2 MB in 3,801 (`pieces/steps.json` 12.1 MB
+  the biggest; the biggest flow 0.6 MB of Markdown); Kavita (by area) 30.8 MB in 1,007 → 18.9 MB in 1,176. Every flow expanded
+  equals the old build's file but for `version` (1,649 and 503 flows, by an independent script), each old `.md`'s steps, guesses,
+  links and sections rebuild from the new `.md` and its parts, every Markdown link resolves, and `tests map` and `pr review` write
+  the same output from either.
 
 ## Starts (D171)
 

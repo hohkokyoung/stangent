@@ -49,7 +49,7 @@ static class FlowCommands
                 var path = file is null ? "" : Path.Combine(ctx.Repo.Root, file);
                 if (file is null || file.Contains("..", StringComparison.Ordinal) || !File.Exists(path))
                     throw new StangentException("not_found", $"No flow '{id}' in {FlowFiles.IndexFile} (run `stangent flows build`).", ExitCodes.NotFound);
-                var flow = JsonNode.Parse(File.ReadAllText(path))!;
+                JsonNode flow = FlowFiles.Load(ctx.Repo.Root, file)!;   // D598: with its pieces put back
                 return md ? new JsonObject { ["md"] = File.ReadAllText(Path.ChangeExtension(path, ".md")) } : flow;
             }, md ? r => (string)r!["md"]! : null);
         });

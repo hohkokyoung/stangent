@@ -33,7 +33,7 @@ public static partial class PrReview
             {
                 if ((string?)entry["file"] is not { } file || !File.Exists(Path.Combine(root, file))) continue;
                 JsonObject f;
-                try { f = JsonNode.Parse(File.ReadAllText(Path.Combine(root, file)))!.AsObject(); }
+                try { f = Stangent.Flows.FlowFiles.Load(root, file)!; }
                 catch (System.Text.Json.JsonException) { continue; }
                 var parts = file.Split('/');
                 var slug = parts.Length >= 4 && parts[0] == "specs" && parts[1] == "areas" ? parts[2] : "unplaced";
