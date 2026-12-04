@@ -305,15 +305,18 @@ public static partial class TestPick
                 ["targeted"] = Count(targeted.Keys), ["related"] = Count(related.Keys), ["picked"] = picked, ["suite"] = suite,
                 ["share"] = suite == 0 ? null : Math.Round((double)picked / suite, 4),
             },
-            ["summary"] = Summary(level, raised, distinctRules, targeted.Count, related.Count, picked, suite, coverage is null),
+            ["summary"] = Summary(level, raised, distinctRules, targeted.Count, related.Count, picked, suite, coverage is null,
+                graphTests.Select(ClassOfId).OfType<string>().Where(c => !targeted.ContainsKey(c) && (level < 2 || !related.ContainsKey(c))).Distinct(O).Count()),
         };
     }
 
-    static string Summary(int level, bool raised, List<(string Rule, string Why, string At)> rules, int t, int r, int picked, int suite, bool noCoverage)
+    static string Summary(int level, bool raised, List<(string Rule, string Why, string At)> rules, int t, int r, int picked, int suite, bool noCoverage, int fromGraph)
     {
         var why = level == 3 && rules.Count > 0 ? $" ({string.Join(", ", rules.Select(x => x.Rule).Distinct(O))})" : raised ? " (raised a level: a blind spot)" : "";
         var share = suite > 0 ? $", {picked} of {suite} tests ({100.0 * picked / suite:0.#}%)" : "";
-        return $"Run level {level}{why}: {t} targeted and {r} related test classes{share}." + (noCoverage ? " No .stangent/coverage.json: run `stangent tests coverage` at the base; the graph stood in." : "");
+        // D609: the classes of graphTests run too (Runs): counted, so this line agrees with `ci tests` and the review.
+        var graph = level < 3 && fromGraph > 0 ? $", and {fromGraph} more test class(es) the graph reaches that coverage never ran" : "";
+        return $"Run level {level}{why}: {t} targeted and {r} related test classes{graph}{share}." + (noCoverage ? " No .stangent/coverage.json: run `stangent tests coverage` at the base; the graph stood in." : "");
     }
 
     static void AddGraphTest(Node test, Dictionary<string, string> into, SortedSet<string> outside, Dictionary<string, int> ranOf, string why)
@@ -322,12 +325,44 @@ public static partial class TestPick
         else outside.Add(test.Id);
     }
 
-    /// <summary>A C# test method's class (<c>App|M:Ns.Fixture.Should_x(System.Int32)</c> → <c>Ns.Fixture</c>), else null.</summary>
-    public static string? ClassOf(Node test)
+    /// <summary>What a pick runs (<see cref="Runs(JsonObject)"/>): <c>all</c>, <c>some</c> or <c>none</c>; the classes for <c>some</c>;
+    /// <see cref="FromGraph"/> of them only from <c>graphTests</c> (a case coverage never ran, or no coverage at all); the cases
+    /// no class can name (a frontend test); <see cref="BlindAll"/> when the full suite is only because nothing was placed.</summary>
+    public sealed record WhatRuns(string Run, IReadOnlyList<string> Classes, int FromGraph, IReadOnlyList<string> NotRun, bool BlindAll);
+
+    /// <summary>
+    /// D609: the one reading of a pick that says what runs, for <c>stangent ci tests</c> and the PR review alike, so the review's
+    /// "Tests to run" is what CI runs (the fork trial: the review said "not known" while CI ran 263 classes, from
+    /// <c>graphTests</c>, which the review's copy dropped). Level 3: the full suite. Else the targeted classes, the related ones
+    /// at level 2, and the class of each C# case in <c>graphTests</c>. No class but blind spots: the full suite (D606, a pick's
+    /// own uncertainty never skips a test). A class entry is the contract's object or, in the review's copy, its name.
+    /// </summary>
+    public static WhatRuns Runs(JsonObject pick)
     {
-        var at = test.Id.IndexOf("|M:", StringComparison.Ordinal);
+        var level = (int?)pick["level"] ?? 3;
+        if (level >= 3) return new WhatRuns("all", [], 0, [], false);
+        static string? Name(JsonNode? x) => x is JsonObject o ? (string?)o["class"] : x is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+        var classes = new SortedSet<string>(O);
+        foreach (var c in (pick["targeted"] as JsonArray ?? []).Select(Name).OfType<string>()) classes.Add(c);
+        if (level >= 2) foreach (var c in (pick["related"] as JsonArray ?? []).Select(Name).OfType<string>()) classes.Add(c);
+        var fromGraph = 0;
+        var notRun = new List<string>();
+        foreach (var id in (pick["graphTests"] as JsonArray ?? []).Select(t => (string?)t).OfType<string>())
+            if (ClassOfId(id) is { } cls) { if (classes.Add(cls)) fromGraph++; }
+            else notRun.Add(id);
+        if (classes.Count == 0 && (pick["blindSpots"] as JsonArray)?.Count > 0) return new WhatRuns("all", [], 0, notRun, true);
+        return new WhatRuns(classes.Count == 0 ? "none" : "some", [.. classes], fromGraph, notRun, false);
+    }
+
+    /// <summary>A C# test method's class (<c>App|M:Ns.Fixture.Should_x(System.Int32)</c> → <c>Ns.Fixture</c>), else null.</summary>
+    public static string? ClassOf(Node test) => ClassOfId(test.Id);
+
+    /// <summary><see cref="ClassOf"/> from the case's id alone, as a pick's <c>graphTests</c> lists it.</summary>
+    public static string? ClassOfId(string id)
+    {
+        var at = id.IndexOf("|M:", StringComparison.Ordinal);
         if (at < 0) return null;
-        var name = test.Id[(at + 3)..].Split('(')[0];
+        var name = id[(at + 3)..].Split('(')[0];
         var dot = name.LastIndexOf('.');
         return dot > 0 ? name[..dot] : null;
     }

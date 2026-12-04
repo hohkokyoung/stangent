@@ -271,6 +271,8 @@ public static partial class TicketDrafts
                 "not-a-match" => $"**For the PM:** {subject}; it was answered that the code doesn't do that{code}, and no rule says what it should do. What should it do?",
                 "flagged" => $"**For the PM:** {subject}, and its ruling needs another look{code}. {(undocumented ? "Keep this code or remove it?" : "Which is right, the code or the FSD?")}",
                 "not-found" => $"**For the PM:** {subject}, and the last FSD review didn't find it again{code}. {(undocumented ? "Keep this code or remove it?" : "Which is right, the code or the FSD?")}",
+                // D608: a feature's rule (D426 (4)) is written, waiting on its pull request: never "nobody has ruled".
+                "pending" => $"**For the PM:** {subject}{code}. {((string?)e["feature"]?["key"] is { } fk ? $"{fk} wrote that" : "A feature wrote that")} into the FSD on its branch, and it counts only once that pull request merges with your approval. Is it the rule?",
                 _ => undocumented
                     ? $"**For the PM:** {subject}, and nobody has ruled whether to keep it{code}. If it should stay, what should it do? Or should it be removed?"
                     : $"**For the PM:** {subject}, and nobody has ruled whether the code or the FSD is right{code}. Which is right?",

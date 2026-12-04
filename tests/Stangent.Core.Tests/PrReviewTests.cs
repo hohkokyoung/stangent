@@ -255,6 +255,49 @@ public class PrReviewTests : IDisposable
         Assert.StartsWith("Tests to run: 9 of 6,258", PrReview.TestsToRun(Pick(9, false), []), StringComparison.Ordinal);
     }
 
+    /// <summary>D609, the fork trial (Sonarr's PR #1): with no coverage, the review said "not known … links no test class" while
+    /// `ci tests` ran 263 classes from the pick's <c>graphTests</c>, which the review's copy dropped. Both now read
+    /// <see cref="TestPick.Runs"/>.</summary>
+    [Fact]
+    public void With_no_coverage_tests_to_run_names_the_classes_ci_runs()
+    {
+        var repo = Base();
+        Write("src/App/Orders.cs", Orders.Replace("if (o == null) throw new ArgumentNullException();", "if (o is null) throw new ArgumentException(\"order\");", StringComparison.Ordinal));
+        var graph = Graph(baseSha);
+        graph.Fragments["App"].Edges.Add(new Edge("Tests|M:App.Tests.OrdersFixture.Gst_is_twenty_percent()", "App|M:App.Orders.Total(App.Order)", EdgeKind.Calls, Label.Certain));
+        var r = PrReview.Run(repo, graph, baseSha, null);
+        var ci = Stangent.Tickets.Ci.CiTests.PlanFor(TestPick.Run(root, graph, null, baseSha, null));
+        Assert.Equal("some", ci.Run);
+        Assert.Equal(["App.Tests.OrdersFixture"], ci.Classes);
+        Assert.Contains("Tests|M:App.Tests.OrdersFixture.Gst_is_twenty_percent()", r["tests"]!["pick"]!["graphTests"]!.AsArray().Select(x => (string)x!));
+        Assert.Contains("To run: 1 test class(es) the code map links to the change", PrReview.Markdown(r), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Tests_to_run_says_what_ci_runs_when_coverage_cant_speak()
+    {
+        // No coverage, nothing linked, lines Stangent couldn't place: CI runs the whole suite (D606), and the review says so.
+        var blind = new JsonObject
+        {
+            ["level"] = 2, ["raisedByBlindSpots"] = true, ["counts"] = new JsonObject { ["picked"] = 0, ["suite"] = 0 }, ["targeted"] = new JsonArray(),
+            ["blindSpots"] = new JsonArray(new JsonObject { ["why"] = "a new code file the graph doesn't know yet (A.cs)", ["at"] = "src/A.cs" }),
+        };
+        Assert.Equal("all", Stangent.Tickets.Ci.CiTests.PlanFor(blind).Run);
+        var text = PrReview.TestsToRun(blind, []);
+        Assert.StartsWith("Tests to run: not known", text, StringComparison.Ordinal);
+        Assert.Contains("CI runs all of them", text, StringComparison.Ordinal);
+        // Coverage recorded, but none of it ran the change, and the code map reaches a class coverage never ran: CI runs it.
+        var graphOnly = new JsonObject
+        {
+            ["level"] = 1, ["counts"] = new JsonObject { ["picked"] = 0, ["suite"] = 6258 }, ["targeted"] = new JsonArray(), ["blindSpots"] = new JsonArray(),
+            ["graphTests"] = new JsonArray("Tests|M:App.Tests.NewFixture.Works()"),
+        };
+        Assert.StartsWith("Tests to run: 1 test class(es) the code map links to the change", PrReview.TestsToRun(graphOnly, []), StringComparison.Ordinal);
+        graphOnly["counts"]!["picked"] = 9;
+        graphOnly["targeted"] = new JsonArray("App.Tests.TotalFixture");
+        Assert.Contains("9 of 6,258, the ones that run the changed code, and 1 more test class(es)", PrReview.TestsToRun(graphOnly, []), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void With_no_coverage_and_no_test_class_linked_what_to_run_is_not_known_not_zero()
     {

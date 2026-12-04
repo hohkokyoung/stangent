@@ -1,14 +1,14 @@
 ---
 phase: tm
 name: truth map
-status: needs review
-consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 6, source-document: 4, ticket-bundle: 3, bug-proof: 2 }
+status: done
+consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 9, source-document: 4, ticket-bundle: 3, bug-proof: 2 }
 provides: { rulings: 2, truth-map: 3 }
 ---
 
 # The truth map
 
-**Designed 2026-11-16 (D361–D364); plan and my calls D365; every sentence the code follows covered too (D366).** **Layers 0 and 1 built and fresh-checked 2026-11-16 (D367, D368); layer 2 2026-11-17 (D369); layer 3 (D370), 2b (D371), 4 (D372) and 5 (D374) built 2026-11-17.** **Measured 2026-11-18 (D406–D408) and closed 2026-11-19 (D409): [end-of-phase report](#end-of-phase-report).** Also reads `fsd-review` v1 and
+**Designed 2026-11-16 (D361–D364); plan and my calls D365; every sentence the code follows covered too (D366).** **Layers 0 and 1 built and fresh-checked 2026-11-16 (D367, D368); layer 2 2026-11-17 (D369); layer 3 (D370), 2b (D371), 4 (D372) and 5 (D374) built 2026-11-17.** **Measured 2026-11-18 (D406–D408) and closed 2026-11-19 (D409): [end-of-phase report](#end-of-phase-report).** Also reads `fsd-review` v1 and **Reviewed 2026-12-04 (D608)** against `flows` 9 and the checks left open by D427 and D458: status back to done; one fix, a pending feature rule's PM question.
 `inventory` v1, which layer 5 provides with no phase file of its own, so they aren't in `consumes` above.
 
 The judge of a ticket is the truth map, not the FSD alone (D361). The FSD review (D341) finds where the FSD and

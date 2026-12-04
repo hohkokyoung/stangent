@@ -128,6 +128,10 @@ The graph and `.stangent/coverage.json` should describe the base: the diff's old
 - **Output:** contract `test-pick` v1: `level` and `run`, `rules`, `blindSpots`, `changed` (each file, measured or not,
   its points), `targeted` and `related` (class, its tests, why), `graphTests` (cases coverage doesn't hold: TypeScript, or a
   class it never ran), `counts` (tests per level, picked, suite, share). Free, no AI.
+- **What a pick runs (D609):** `TestPick.Runs` is the one reading of a pick, used by `ci tests` and by the PR review's
+  "Tests to run": level 3 the full suite; else the targeted classes, the related ones at level 2, and the class of each C#
+  case in `graphTests` (with no coverage, every test the code map reaches is there); no class but blind spots, the full
+  suite (D606). The pick's `summary` counts those classes too ("and N more test class(es) the graph reaches").
 - **Class grain** (coverage's): a pick runs whole classes. TypeScript tests aren't in coverage; frontend changes rest on the
   graph. The full suite still runs on merge or nightly (D486 (5)).
 - **Paths:** spaces, non-ASCII names, binary files (seen from git's name list) and a stangent root below the git top.

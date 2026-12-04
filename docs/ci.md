@@ -148,7 +148,10 @@ stangent ci main                       # on a laptop: rebuilds, lists what would
   command that refreshes it. A check that needs a person never turns the run red.
 - **Re-reviews (D565 (4), D581 (2)):** every open PR into the base (not a fork's, not the bot's own) is reviewed again
   against `main` as it is now and its summary edited: free, its kept AI sections used when its change is the same. One
-  failing never stops the others.
+  failing never stops the others. **Not a PR whose tests failed (D610, D579):** its tests line (`<!-- stangent:tests -->`,
+  the posting account's, edited by every run with something to say) saying "Tests failed on `X`" skips it, listed in
+  `reviews` with `skipped` and `testsFailed`; the run's line says "N not reviewed, their tests failed (#12)". Its next
+  passing push posts the review.
 - **Exit 6** when a Stangent step failed (a rebuild, the push, a re-review); 0 otherwise, whatever it found.
 - **The bot PR's checks:** a PR opened with GitHub's built-in token starts no workflows, so on a repo whose `main` requires
   checks the PR waits for an admin, or the team gives the job a GitHub App's token (D588's cost).

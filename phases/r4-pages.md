@@ -1,14 +1,14 @@
 ---
 phase: r4
 name: pages
-status: needs review
-consumes: { flows: 1, areas: 1 }
+status: in progress
+consumes: { flows: 9, areas: 1 }
 provides: { pages: 2 }
 ---
 
 # Rebuild layer 4: pages in plain words (D156 P1, D251–D258)
 
-Grilled with the owner on 2026-11-12, one question at a time. Steps 2–4 built 2026-11-12 (D259–D263), sections shrunk (D264, D265), below; the pilot not run.
+Grilled with the owner on 2026-11-12, one question at a time. Steps 2–4 built 2026-11-12 (D259–D263), sections shrunk (D264, D265), below; the pilot not run. **Parked (D323).** Reviewed against `flows` 9 on 2026-12-04 (D608), for v2–v9 at once: it reads flows through `FlowFiles.Load`; one gap in the summary's items left for when it comes back (roadmap, fix (c)).
 
 ## Bottom line
 

@@ -486,6 +486,56 @@ public class CiJobTests : IDisposable
         Assert.StartsWith($"not measured since {flowsAt[..7]}: its code changed", again.Scenarios[0].NotMeasured, StringComparison.Ordinal);
     }
 
+    /// <summary>GitHub with open PRs, each with its head and the conversation comments on it.</summary>
+    sealed class OpenPrsGitHub(string head, Dictionary<int, string[]> comments) : IGitHubApi
+    {
+        public JsonNode Get(string path)
+        {
+            if (path.Contains("page=", StringComparison.Ordinal) && !path.Contains("page=1", StringComparison.Ordinal)) return new JsonArray();
+            if (path.StartsWith("repos/o/r/pulls?", StringComparison.Ordinal))
+                return new JsonArray([.. comments.Keys.Select(n => (JsonNode)new JsonObject { ["number"] = n, ["head"] = new JsonObject { ["ref"] = $"feature-{n}" } })]);
+            foreach (var (n, said) in comments)
+            {
+                if (path == $"repos/o/r/pulls/{n}")
+                    return new JsonObject
+                    {
+                        ["head"] = new JsonObject { ["sha"] = head, ["repo"] = new JsonObject { ["full_name"] = "o/r" } },
+                        ["base"] = new JsonObject { ["sha"] = head, ["ref"] = "main", ["repo"] = new JsonObject { ["full_name"] = "o/r" } },
+                    };
+                if (path.StartsWith($"repos/o/r/issues/{n}/comments", StringComparison.Ordinal))
+                    return new JsonArray([.. said.Select((b, i) => (JsonNode)new JsonObject { ["id"] = n * 10 + i, ["body"] = b, ["user"] = new JsonObject { ["login"] = "github-actions[bot]" } })]);
+            }
+            return new JsonObject();
+        }
+
+        public JsonNode Send(string method, string path, JsonObject body) => new JsonObject();
+    }
+
+    [Fact]
+    public void After_a_merge_a_PR_whose_tests_failed_is_not_reviewed_again_and_the_run_says_so()
+    {
+        // D610: D579 reviews a PR only once its tests pass; the merge run re-reviewed every open PR, a red one too (D600's trial).
+        Git("init", "-q");
+        Write("src/Orders.cs", "class Orders { }\n");
+        var head = Commit();
+        var gh = new OpenPrsGitHub(head, new()
+        {
+            [12] = [$"{CiTests.Mark}\nTests failed on `abcdef1`: the review runs once they pass. Failing: `App.Tests.TotalFixture.Sums`."],
+            [13] = [$"{CiTests.Mark}\nTests passed on `1234567`: the review follows."],
+            [14] = ["A person's comment that mentions Tests failed on `abcdef1` without the mark."],
+        });
+        var reviewed = new List<int>();
+        var r = CiMain.Run(Repo(), new CiMain.Options(new FakeRunner(Ok()), "stangent", false, gh, "o/r", "main",
+            ReReview: pull => { reviewed.Add(pull.Number); return new JsonObject { ["github"] = new JsonObject { ["summary"] = "posted" } }; }, Me: "github-actions[bot]"));
+        Assert.Equal([13, 14], reviewed);
+        var red = r["reviews"]!.AsArray().OfType<JsonObject>().Single(x => (int)x["pr"]! == 12);
+        Assert.Equal("abcdef1", (string?)red["testsFailed"]);
+        Assert.Contains("the review runs once they pass", (string)red["skipped"]!, StringComparison.Ordinal);
+        Assert.Contains("2 open PR(s) reviewed again", (string)r["summary"]!, StringComparison.Ordinal);
+        Assert.Contains("1 not reviewed, their tests failed (#12)", (string)r["summary"]!, StringComparison.Ordinal);
+        Assert.Null(CiComment.FailedOn($"{CiTests.Mark}\nNo test runs this change's code on `abc`: nothing ran. The review follows."));
+    }
+
     [Fact]
     public void A_rebuild_that_changes_only_the_commit_stamp_is_no_saved_file_change_but_one_with_a_real_change_keeps_it()
     {

@@ -113,7 +113,7 @@ static class CiCommands
                     review["github"] = PrPost.Post(api, pull, review, prefix, me);
                     return review;
                 },
-                Log: line => Console.Error.WriteLine("stangent: " + line)));
+                Log: line => Console.Error.WriteLine("stangent: " + line), Me: me));
             if ((bool)result["ok"]!) return result;
             throw new CheckFailed("stangent_failed", (string)result["summary"]!, result, CiTests.FaultExit);
         }));

@@ -182,18 +182,15 @@ public static partial class CiTests
             var why = rule is null ? "the pick asks for the full suite" : $"the full suite: {(string?)rule["why"] ?? (string?)rule["rule"]}";
             return new Plan("all", null, [], why, 3, 1.0, []);
         }
-        var classes = new SortedSet<string>(O);
-        foreach (var x in pick["targeted"]?.AsArray().OfType<JsonObject>() ?? []) classes.Add((string)x["class"]!);
-        if (level >= 2) foreach (var x in pick["related"]?.AsArray().OfType<JsonObject>() ?? []) classes.Add((string)x["class"]!);
-        var notRun = new List<string>();
-        foreach (var id in pick["graphTests"]?.AsArray().Select(t => (string?)t).OfType<string>() ?? [])
-            if (ClassOfId(id) is { } cls) classes.Add(cls);
-            else notRun.Add(id);
+        // D609: what runs is read once, in TestPick.Runs, which the PR review's "Tests to run" reads too.
+        var runs = TestPick.Runs(pick);
+        var classes = runs.Classes;
+        var notRun = runs.NotRun;
         // D606: a pick with blind spots (lines Stangent couldn't place) that still reaches no test says nothing about the change:
         // its own uncertainty never skips a test (D584 (4)), so the full suite runs.
-        if (classes.Count == 0 && pick["blindSpots"]?.AsArray().Count > 0)
+        if (runs.BlindAll)
             return new Plan("all", null, [], "Stangent couldn't place every changed line (a blind spot) and picked no test, so the full suite runs", 3, 1.0, notRun);
-        if (classes.Count == 0)
+        if (runs.Run == "none")
             return new Plan("none", null, [], notRun.Count == 0 ? "the change reaches no test" : "the change reaches no C# test (frontend tests aren't run here)", level, 0, notRun);
         // A nested class: the runner writes Outer+Inner, the graph Outer.Inner; both spellings, so either matches.
         var filter = string.Join("|", classes.SelectMany(c => c.Contains('+') ? new[] { c, c.Replace('+', '.') } : [c]).Distinct(O)
@@ -201,16 +198,6 @@ public static partial class CiTests
         if (filter.Length > MaxFilterChars)
             return new Plan("all", null, [.. classes], $"the full suite: {classes.Count} classes picked, too many to name in one filter", level, 1.0, notRun);
         return new Plan("some", filter, [.. classes], $"{classes.Count} class(es) the code map says the change reaches (level {level})", level, share, notRun);
-    }
-
-    /// <summary><c>App|M:Ns.Fixture.Should_x(System.Int32)</c> → <c>Ns.Fixture</c>; null for a case that isn't a C# method.</summary>
-    static string? ClassOfId(string id)
-    {
-        var at = id.IndexOf("|M:", StringComparison.Ordinal);
-        if (at < 0) return null;
-        var name = id[(at + 3)..].Split('(')[0];
-        var dot = name.LastIndexOf('.');
-        return dot > 0 ? name[..dot] : null;
     }
 
     static string Escape(string s) => FilterRx().Replace(s, m => "\\" + m.Value);
@@ -362,12 +349,26 @@ public sealed class RetryingGitHubApi(IGitHubApi inner, TimeSpan? wait = null, A
 /// posting account's own (D585).</summary>
 public static class CiComment
 {
+    /// <summary>The posting account's comment holding <paramref name="mark"/>, or null.</summary>
+    public static JsonObject? Find(IGitHubApi api, string repo, int number, string mark, string? me) =>
+        PrPost.All(api, $"repos/{repo}/issues/{number}/comments").FirstOrDefault(c =>
+            ((string?)c["body"] ?? "").Contains(mark, StringComparison.Ordinal)
+            && (me is null || string.Equals((string?)c["user"]?["login"], me, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>D610: the commit a tests line (<see cref="CiTests.Mark"/>) says failed, "Tests failed on `abc1234`", or null when
+    /// it says passed, nothing ran, or isn't a tests line. The line is edited by every run with something to say, so it is the
+    /// PR's latest tests result.</summary>
+    public static string? FailedOn(string? body)
+    {
+        if (body is null || !body.Contains(CiTests.Mark, StringComparison.Ordinal)) return null;
+        var m = Regex.Match(body, @"Tests failed on `([^`]*)`");
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
     /// <param name="onlyEdit">Edit one already there, else post nothing (a passing run with no failing line to update).</param>
     public static JsonObject? Upsert(IGitHubApi api, string repo, int number, string mark, string body, string? me, bool onlyEdit = false)
     {
-        var mine = PrPost.All(api, $"repos/{repo}/issues/{number}/comments").FirstOrDefault(c =>
-            ((string?)c["body"] ?? "").Contains(mark, StringComparison.Ordinal)
-            && (me is null || string.Equals((string?)c["user"]?["login"], me, StringComparison.OrdinalIgnoreCase)));
+        var mine = Find(api, repo, number, mark, me);
         if (mine is null)
         {
             if (onlyEdit) return null;
