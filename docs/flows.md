@@ -44,7 +44,7 @@ flow gaining a second user moves files; git shows them as renames. Each area's `
   `point`, counts, the flows it links to) and `skipped`: every start code found that isn't a flow, with its reason (D177 item 5).
   Tools find a flow by id through `file`.
 
-A flow file holds: `contract`, `version`, `commit`, `settings` (`hubCallers` 10, `depth` 8, and `outsideLibraries` when the
+A flow file holds: `contract`, `version`, `settings` (`hubCallers` 10, `depth` 8, and `outsideLibraries` when the
 project adds any, D302), `id`, `name`, `kind`, `home`
 (the folder of its start's code, for areas, D178), `start` (`what`, `at`, `code`, `point`, `triggers`: every button or key that
 runs it), `actor` (`who`, `why`, `at`, `label`), `inputs`, `checks`, `steps`, `exits` (an exit may carry `unsure`, D300),
@@ -60,7 +60,7 @@ Within v2 (D304, before v2 is released, no further bump): a handled error may ca
 `return` right after its `try`); a thrown error a catch turns into a new one says so in its `what` ("throws IOException, turned
 into RecycleBinException at `file:line`"); a filter's stop names the endpoint's attribute value ("answers 400 for
 DisallowRole(roles = ["Read Only"])"), a filter's redirect reads "sends the user to another address (…)" and its challenge
-"sends the user to sign in (Challenge)". Every `at` is `path:line` at `commit`, with the `code` written there (D173's proof line).
+"sends the user to sign in (Challenge)". Every `at` is `path:line` at the commit `index.json` names (a flow's own `commit` until D599), with the `code` written there (D173's proof line).
 
 **v3 (2026-11-14, D306):** a new end kind `waits`: code the walk leaves for a later call is one step "leaves code for later (X): it
 runs only when something calls it afterwards, such as a later click, so it isn't walked here", ending `waits` ("kept by X, run by a
@@ -118,6 +118,9 @@ download client and import list (1,582 steps), and the same walk sits in each fl
   repeats, a step outside it. Its name hashes its text with links by id alone, so moving flows into areas rewrites a part, never
   renames it. Exits, handled errors, unknowns, checks and scenarios stay in the flow's own file, numbered as the flow numbers its
   steps. Guesses with one reason are one 🟡 line with the reason and a line per step under it.
+- **No commit in a flow's file (D599, within v8):** the commit the flows were built at is in `index.json` only; a flow's `.md`
+  says "Built from: the commit `specs/flows/index.json` names". A build at a new commit rewrites only the flows whose content
+  changed, not every one (before, each of Sonarr's 3,299 flow files changed on every merge for that line alone).
 - **Measured** (same graph, old build against new): Sonarr 184.9 MB in 3,299 files → 61.2 MB in 3,801 (`pieces/steps.json` 12.1 MB
   the biggest; the biggest flow 0.6 MB of Markdown); Kavita (by area) 30.8 MB in 1,007 → 18.9 MB in 1,176. Every flow expanded
   equals the old build's file but for `version` (1,649 and 503 flows, by an independent script), each old `.md`'s steps, guesses,

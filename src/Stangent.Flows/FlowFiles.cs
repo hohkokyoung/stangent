@@ -22,7 +22,8 @@ public static class FlowFiles
     /// mutation") has step kind <c>waits</c>, not <c>call</c>: it runs nothing on its line.</summary>
     /// <summary>v8 (D598): each step, link, guess, unknown, exit, handled error and check is written once in
     /// <c>specs/flows/pieces/&lt;kind&gt;.json</c> by the hash of its text; a flow's entry keeps only its own numbers and <c>ref</c>.
-    /// <see cref="Load"/> puts them back: the same JSON <see cref="Json"/> builds, byte for byte.</summary>
+    /// <see cref="Load"/> puts them back: the same JSON <see cref="Json"/> builds, byte for byte. Within v8 (D599, before any release):
+    /// a flow's file has no <c>commit</c>; <c>index.json</c>'s is the commit every <c>at</c> is at.</summary>
     public const int Version = 8;
     /// <summary>How many of a scenario's test classes are listed; <c>count</c> always says how many run it.</summary>
     public const int TestsListed = 20;
@@ -283,7 +284,8 @@ public static class FlowFiles
         PutAt(actor, f.Actor.At);
         return new JsonObject
         {
-            ["contract"] = Contract, ["version"] = Version, ["commit"] = set.Commit, ["settings"] = Settings(set),
+            // D599: no `commit` here: the index holds it, so a build at a new commit leaves an unchanged flow's file as it was.
+            ["contract"] = Contract, ["version"] = Version, ["settings"] = Settings(set),
             ["id"] = f.Id, ["name"] = f.Name, ["kind"] = f.Kind, ["home"] = f.Home, ["start"] = start, ["actor"] = actor,
             ["inputs"] = new JsonArray([.. f.Inputs.Select(i => (JsonNode)i)]),
             ["checks"] = new JsonArray([.. f.Checks.Select(c =>
@@ -399,7 +401,7 @@ public static class FlowFiles
         sb.Append($"# {f.Name}\n\n");
         sb.Append($"- **Kind:** {f.Kind}\n- **Starts:** {f.Start.What}, at `{f.Start.At}`\n");
         sb.Append($"- **Who:** {f.Actor.Who}{(f.Actor.Guessed ? " 🟡" : "")} ({f.Actor.Why}{(f.Actor.At is { } a ? $", `{a}`" : "")})\n");
-        sb.Append($"- **Built from:** commit `{set.Commit}`, hubs at {set.Settings.HubCallers} callers, {set.Settings.Depth} calls deep\n");
+        sb.Append($"- **Built from:** the commit `{IndexFile}` names, hubs at {set.Settings.HubCallers} callers, {set.Settings.Depth} calls deep\n");
         if (f.Start.Triggers.Count > 0) sb.Append($"- **Run by:** {string.Join("; ", f.Start.Triggers)}\n");
         if (f.Inputs.Count > 0) sb.Append($"- **Inputs:** {string.Join(", ", f.Inputs)}\n");
         if (used.Count > 0)

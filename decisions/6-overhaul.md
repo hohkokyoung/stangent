@@ -4044,3 +4044,16 @@ the same review, from either. **Not done:** the step trees of the JSON are not s
 (flows' own rows are 18 MB of Sonarr's 61; sharing them as the Markdown does would save about 7 MB more), and every flow file
 still carries `commit`, so every build rewrites every flow's file (a follow-up for Phase 7's bot PR). **Cost:** none in money;
 a build writes about a tenth more files (Sonarr 20 s → 24 s).
+
+## D599 · No commit in a flow's file; the index holds it (within `flows` v8)
+
+**Date:** 2026-12-04. **Who:** the owner ("drop the commit line from each flow file"), from D598's follow-up. **Why:** every flow's
+`.json` carried `commit` and its `.md` "Built from: commit `…`", so a build at a new commit rewrote every flow file even when
+nothing in it changed, and Phase 7's bot PR (D592) would touch all of them on every merge. Nothing reads a flow file's commit:
+every reader (`TestedBy.Carry`, `pr review`, areas, pages) takes it from `specs/flows/index.json`. **What:** a flow's file has no
+`commit`; the `.md` says "Built from: the commit `specs/flows/index.json` names"; `index.json` keeps it, and every `at` is at that
+commit. Lossless: one commit for every flow of a build, held once. Kept within v8, which no release has carried yet (as v2 grew
+before its release); a v7 file with `commit` still reads. **Measured** (Sonarr, two maps six real commits apart, 18 app files
+changed): a rebuild changes 3,301 of 3,801 files with D598 alone, 104 with this (plus 9 flows added and 9 gone either way); diff
+lines 33,314 → 30,016 each way, most now in `pieces/steps.json` and `links.json`, where a step whose line moved gets a new piece.
+Flow and reader tests 410/410. **Cost:** none.
