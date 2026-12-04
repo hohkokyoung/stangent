@@ -34,8 +34,9 @@ jobs:
   the person in charge moves the tag in this file and tells the team (D576 (3)). GitHub Enterprise Server doesn't give a
   recipe its own commit yet: there the job stops and says so.
 - **The secret:** `CLAUDE_CODE_OAUTH_TOKEN`, the team's Claude login (`claude setup-token`), as a repository secret. Without
-  it the review is the free one (impact, tests, ⚠), and says no AI ran. Its cap is `review.maxCost` in `stangent.yaml`, or
-  `max-cost` in `with:`.
+  it the review is the free one (impact, tests, ⚠: `pr review --free`), and says no AI ran. Its cap is `review.maxCost` in
+  `stangent.yaml`, or `max-cost` in `with:`, in dollars. `none` means no total cap (D126), not "free": CI refuses it, so an
+  unattended push never spends without limit (D597). The AI steps also need `ai.model` and `ai.effort` in `stangent.yaml`.
 - **Inputs:** `test-command` when the suite isn't plain `dotnet test` from the root (`ci.testCommand` in `stangent.yaml` does
   the same); `dotnet-version` for SDKs the tests need that the project's `global.json` doesn't name.
 - **Permissions:** the PR jobs read the code and comment on the PR; the merge job pushes the branch `stangent/saved` and opens

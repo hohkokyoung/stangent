@@ -8,16 +8,19 @@
 # A passing fault (the network, GitHub or the AI service busy) is retried once; a real error never. One summary line on the
 # run's page (GitHub's job summary; printed without one).
 #
-# usage: ci-review-run.sh --base REF --head SHA --pr N [--max-cost USD|none]
+# usage: ci-review-run.sh --base REF --head SHA --pr N [--max-cost USD | --free]
+# --free: the free review only, no AI and no Claude Code needed (CI with no Claude login). `none` (no total cap, D126) is
+# refused: unattended CI runs AI only under a cap in dollars (D597).
 # Exit: 0 the review posted (or stopped at the cap with what it had), 6 Stangent itself failed (never what the review found).
 # env:  STANGENT (default: stangent), CLAUDE (default: claude), GITHUB_STEP_SUMMARY
 set -uo pipefail
 
 usage() { sed -n 's/^# usage: //p' "$0" >&2; exit 2; }
-BASE=""; HEAD=""; PR=""; MAXCOST=""
+BASE=""; HEAD=""; PR=""; MAXCOST=""; FREE=""
 while [ $# -gt 0 ]; do
   case "$1" in --base|--head|--pr|--max-cost) [ $# -ge 2 ] || usage ;; esac
   case "$1" in
+    --free) FREE=1; shift ;;
     --base) BASE="$2"; shift 2 ;;
     --head) HEAD="$2"; shift 2 ;;
     --pr) PR="$2"; shift 2 ;;
@@ -26,6 +29,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$BASE" ] && [ -n "$HEAD" ] && [[ "$PR" =~ ^[1-9][0-9]*$ ]] || usage
+if [ "$MAXCOST" = none ]; then
+  printf 'ci-review-run: --max-cost none is no total cap; CI runs AI only under a cap in dollars, or --free for none (D597)\n' >&2; exit 2
+fi
+[ -z "$FREE" ] || [ -z "$MAXCOST" ] || { printf 'ci-review-run: --free and --max-cost do not go together\n' >&2; exit 2; }
 export STANGENT="${STANGENT:-stangent}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SHORT="${HEAD:0:10}"
@@ -61,15 +68,17 @@ if ! prep; then
 fi
 
 # 2. The review, posted. 0 posted, 5 stopped at the cap or a limit (posted with what it had), 1 refused, 125 anything else.
+# --free: `stangent pr review --free` alone, the CLI's part with no AI step (D60); else the driver with its AI steps.
 args=(--base "$BASE" --head "$HEAD" --pr "$PR" --post)
 [ -z "$MAXCOST" ] || args+=(--max-cost "$MAXCOST")
+review() { if [ -n "$FREE" ]; then $STANGENT pr review "${args[@]}" --free; else "$HERE/pr-review-run.sh" "${args[@]}"; fi; }
 code=0
-"$HERE/pr-review-run.sh" "${args[@]}" >"$out" 2>"$err" || code=$?
+review >"$out" 2>"$err" || code=$?
 if [ "$code" -ne 0 ] && [ "$code" -ne 5 ] && { transient "$err" || transient "$out"; }; then
   printf 'stangent: a passing fault in the review (%s); trying once more\n' "$(grep -Eio 'HTTP 5[0-9][0-9]|HTTP 429|rate.?limit|overloaded|timed out' "$err" | head -1)" >&2
   sleep 30
   code=0
-  "$HERE/pr-review-run.sh" "${args[@]}" >"$out" 2>"$err" || code=$?
+  review >"$out" 2>"$err" || code=$?
 fi
 cat "$err" >&2
 cat "$out"
@@ -83,7 +92,7 @@ url="$(jq -r '.result.github.url // empty' "$out" 2>/dev/null)"
 if [ -n "$(jq -r '.result.kept // empty' "$out" 2>/dev/null)" ]; then
   spend="AI: \$0, its sections kept from the review of the same change"
 else
-  spend="$(jq -r '[.result.explain.costUsd, .result.secondRead.costUsd, .result.proof.costUsd, .result.standards.costUsd] | map(select(. != null)) | if length == 0 then "AI: not run (no cost cap set)" else "AI: $" + ((add * 100 | round) / 100 | tostring) end' "$out" 2>/dev/null)"
+  spend="$(jq -r --arg free "$FREE" '[.result.explain.costUsd, .result.secondRead.costUsd, .result.proof.costUsd, .result.standards.costUsd] | map(select(. != null)) | if length == 0 then (if $free != "" then "AI: not run (the free review: no Claude login)" else "AI: not run (no cost cap set)" end) else "AI: $" + ((add * 100 | round) / 100 | tostring) end' "$out" 2>/dev/null)"
 fi
 stopped=""; [ "$code" -eq 5 ] && stopped=" Stopped at the cost cap: the parts not reached say so in the review."
 summary "Review of \`$SHORT\`: $posted${url:+ ($url)}; $spend.$stopped"
