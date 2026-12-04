@@ -130,7 +130,7 @@ public static partial class CiMain
         };
         if (needsPerson.Count > 0) parts.Add($"{needsPerson.Count} thing(s) need a person (in the PR)");
         if (faults.Count > 0) parts.Add($"Stangent failed: {string.Join("; ", faults.Take(3))}");
-        var line = CiSummary.Write($"Merge run on `{Short(head)}`: {string.Join("; ", parts)}.");
+        var line = CiSummary.Write($"Merge run on `{Short(head)}`: {string.Join("; ", parts)}.", faults.Count > 0 ? "error" : "notice");
         return new JsonObject
         {
             ["head"] = head, ["steps"] = steps,
@@ -199,7 +199,7 @@ public static partial class CiMain
         finally { Git.Run(root, "reset -q -- specs"); }
 
         var owner = o.Repo.Split('/')[0];
-        var body = Body(head, changed, needsPerson, stale, o.BaseBranch);
+        var body = Body(head, changed, needsPerson, stale, o.BaseBranch, FlowNames(repo.Root));
         var existing = PrPost.All(o.Api, $"repos/{o.Repo}/pulls?state=open&head={Uri.EscapeDataString(owner + ":" + Branch)}").FirstOrDefault();
         if (existing is null)
         {
@@ -212,7 +212,23 @@ public static partial class CiMain
     }
 
     /// <summary>The PR's description: what it is, what changed by kind, what needs a person, what went stale (D588, D591–D593).</summary>
-    public static string Body(string head, IReadOnlyList<string> changed, IReadOnlyList<string> needsPerson, IReadOnlyList<string> stale, string baseBranch)
+    /// <summary>Each flow's saved file (`specs/flows/…json`, or an area's) → its name, from the flows index the run just wrote.</summary>
+    public static Dictionary<string, string> FlowNames(string root)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            if (JsonNode.Parse(File.ReadAllText(Path.Combine(root, "specs", "flows", "index.json")))?["flows"] is JsonArray flows)
+                foreach (var f in flows.OfType<JsonObject>())
+                    if ((string?)f["file"] is { Length: > 0 } file && (string?)f["name"] is { Length: > 0 } name)
+                        names[file.EndsWith(".json", StringComparison.Ordinal) ? file : file + ".json"] = name;
+        }
+        catch (Exception e) when (e is IOException or System.Text.Json.JsonException) { }
+        return names;
+    }
+
+    public static string Body(string head, IReadOnlyList<string> changed, IReadOnlyList<string> needsPerson, IReadOnlyList<string> stale, string baseBranch,
+        IReadOnlyDictionary<string, string>? flowNames = null)
     {
         var sb = new StringBuilder();
         sb.Append($"Stangent rebuilt the files it saves from `{baseBranch}` at `{Short(head)}`. Merge it when you like: it changes only `specs/`, and its diff shows the behaviour that changed, in steps. ");
@@ -220,6 +236,17 @@ public static partial class CiMain
         sb.Append($"**Changed:** {changed.Count} file(s)");
         var kinds = changed.GroupBy(Kind).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key} {g.Count()}");
         sb.Append($" ({string.Join(", ", kinds)}).\n\n");
+        // D606: which behaviours changed, by name, so a reader knows before opening the diff (the fork trial's PR #10 said
+        // only "flows 16").
+        var named = changed.Where(c => flowNames?.ContainsKey(c) == true).Select(c => (Name: flowNames![c], Id: Path.GetFileNameWithoutExtension(c)))
+            .OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
+        if (named.Count > 0)
+        {
+            sb.Append("**Flows whose steps changed:**\n\n");
+            foreach (var f in named.Take(30)) sb.Append($"- {f.Name} (`{f.Id}`)\n");
+            if (named.Count > 30) sb.Append($"- and {named.Count - 30} more\n");
+            sb.Append('\n');
+        }
         if (needsPerson.Count > 0)
         {
             sb.Append("**Needs a person:**\n\n");

@@ -4165,3 +4165,25 @@ $1 cap in CI and the $0 reuse of kept AI sections on a Re-run or a re-review (D5
 A team that adds `CLAUDE_CODE_OAUTH_TOKEN` and `ai.model`/`ai.effort` is the first real run; `docs/ci.md` says what it needs.
 **Cost:** saved: up to $6 of subscription usage.
 
+## D606 · Bar 4's read: a blind spot that ran no test, and four pages made plain
+
+**Date:** 2026-12-04. **Who:** the owner handed bar 4's read to me ("u can check them"), so it's recorded as my read at the
+owner's request, not a person's approval (D18); the owner chose "fix all five". All five are code, no AI.
+**Found:** (1) PR #1's second push on the fork ran **no test** and its line said "Tests passed": CI's map is of `develop`'s tip
+(D565), the change is read from the merge base (D586), and Alice's merge had changed `RetentionSpecification.cs` in between,
+so `tests pick` couldn't place the lines, called the file a blind spot, raised a level, and still picked nothing. (2) "Tests
+passed" when nothing ran. (3) A failed job's page said only "Process completed with exit code 1": Stangent's line is in the
+job summary, shown only to signed-in viewers. (4) The free review said "no cost limit set" for "no Claude login". (5) The
+saved-files PR said "flows 16" without naming them.
+**What:** (1) `tests pick`: a code file the graph's commit and the base disagree on is taken whole: every point in it (not the
+type alone) counts as changed, its tests picked, marked `wholeFile` (additive in `test-pick` v1), still a blind spot (the
+level rises). `ci tests`: a pick with blind spots that reaches no test runs the full suite. Reproduced on the fork's commits:
+0 classes → 264, `RetentionSpecificationFixture` among them. (2) "No test runs this change's code on `X`: nothing ran." (3)
+`CiSummary.Write` and `ci-review-run.sh` also print the line as a GitHub annotation (`::notice`/`::error title=Stangent`), seen
+by every viewer and on the checks list. (4) `PrStandards.Free`: a free review passes that, and its sections say "the free
+review: no AI step (CI with no Claude login, `--free`, or a re-review after a merge)". (5) The bot PR's description lists the
+flows whose steps changed, by name (from `specs/flows/index.json`), up to 30.
+**Checked:** tests for each (TestPickTests, CiJobTests, PrReviewTests); the related classes 68 + 62 + 32 pass.
+**Cost:** a file the base changed after the branch left now picks its whole file's tests (more than the lines need, never none).
+Becomes `v0.1.5`.
+

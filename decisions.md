@@ -642,3 +642,4 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
 - D603 · **A commit-stamp-only rebuild is no saved-file change (2026-12-04, my call):** `ci main` opens or updates the bot PR only when something besides `"commit"` lines changed
 - D604 · **Phase 7 bar 2 (g) rerun on v0.1.4 (2026-12-04):** a flow change's saved-files PR is 16 files, +361 −218 (was ~19,600 lines); bar 2 met 8 of 8
 - D605 · **Phase 7 bar 3 skipped (2026-12-04, owner):** the paid AI review in CI not tried on GitHub; its time, the $1 cap and the $0 reuse stay unproven (fakes only)
+- D606 · **Bar 4's read, by me at the owner's request (2026-12-04):** a blind spot ran no test (now: the whole file's tests, else the full suite); "nothing ran" not "passed"; the summary as an annotation; the free review says why; the bot PR names its flows

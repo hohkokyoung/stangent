@@ -152,6 +152,27 @@ public class TestPickTests : IDisposable
     }
 
     [Fact]
+    public void A_file_the_base_changed_after_the_branch_left_is_taken_whole_so_its_tests_are_still_picked()
+    {
+        // D606, the fork trial's PR #1: CI's map is of main's tip (Bob's commit changed Orders.cs too), Alice's change is read
+        // from the merge base, so her lines can't be placed on the map. Before, nothing was picked and no test ran.
+        Base();
+        Git("checkout", "-q", "-b", "alice");
+        Write("src/App/Orders.cs", Orders.Replace("l.Price", "l.Price * l.Count", StringComparison.Ordinal));
+        var alice = Commit("count");
+        Git("checkout", "-q", "-");
+        Git("branch", "-M", "main");
+        Write("src/App/Orders.cs", Orders.Replace("* 1.1m", "* 1.2m", StringComparison.Ordinal));
+        var bob = Commit("bob");
+        var pick = TestPick.Run(root, Graph(bob), null, "main", alice);   // CI: the map of main's tip, no coverage
+        Assert.True((bool)pick["changed"]![0]!["wholeFile"]!);
+        Assert.Contains("App|M:App.Orders.Total(App.Order)", pick["changed"]![0]!["points"]!.AsArray().Select(x => (string)x!));
+        Assert.Contains("Tests|M:App.Tests.GraphOnlyFixture.Total_sums()", pick["graphTests"]!.AsArray().Select(x => (string)x!));
+        Assert.Contains(pick["blindSpots"]!.AsArray(), b => ((string)b!["why"]!).Contains("every point in it taken as changed", StringComparison.Ordinal));
+        Assert.Empty(SchemaRegistry.Embedded.Validate("test-pick.v1.json", pick.ToJsonString()));
+    }
+
+    [Fact]
     public void A_changed_method_runs_the_classes_coverage_saw_run_it_and_its_callers_classes_are_related()
     {
         Base();

@@ -41,8 +41,17 @@ public static class PrStandards
         public string Text => TotalUsd is { } t ? t.ToString(CultureInfo.InvariantCulture) : "none";
     }
 
+    /// <summary>D606: the cap a free review passes on purpose (no Claude login in CI, `--free`, a re-review after a merge), so
+    /// a section says why no AI ran instead of "no cost limit set".</summary>
+    public const string Free = "free";
+    public const string FreeWhy = "the free review: no AI step (CI with no Claude login, `--free`, or a re-review after a merge)";
+
+    /// <summary>Why no AI ran for this cap: on purpose, or no cap was set.</summary>
+    public static string NoCapWhy(string? maxCost) => maxCost == Free ? FreeWhy : "no cost limit set (--max-cost, or review.maxCost in stangent.yaml)";
+
     public static Budget? Choose(StangentConfig config, string? maxCost)
     {
+        if (maxCost == Free) return null;
         var (value, from) = maxCost is not null ? (maxCost, "--max-cost") : (config.Review.MaxCost, "review.maxCost");
         if (string.IsNullOrWhiteSpace(value)) return null;
         value = value.Trim();
@@ -165,7 +174,7 @@ public static class PrStandards
         var ruleFiles = new JsonArray([.. rules.Select(r => (JsonNode)r.Path)]);
         var budget = Choose(repo.Config, maxCost);
         if (budget is null)
-            return NotChecked("rules not checked by AI: no cost limit set (--max-cost, or review.maxCost in stangent.yaml)", ruleFiles);
+            return NotChecked($"rules not checked by AI: {NoCapWhy(maxCost)}", ruleFiles);
         if (head is null)
             return NotChecked("rules not checked by AI: the reviewer reads a commit, so pass --head (the working tree isn't one)", ruleFiles);
         AiPolicy.EnsureAllowed(repo.Config, "pr review --max-cost");

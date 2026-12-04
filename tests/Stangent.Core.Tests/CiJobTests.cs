@@ -145,6 +145,29 @@ public class CiJobTests : IDisposable
     }
 
     [Fact]
+    public void A_push_that_runs_no_test_says_nothing_ran_never_passed_and_the_summary_is_an_annotation_in_Actions()
+    {
+        // D606: the fork trial's PR #1 said "Tests passed" when no test ran; its run page said only "exit code 1" on failures.
+        var repo = Repo();
+        var gh = new FakeGitHub();
+        CiTests.Run(repo, "abcdef1234567890", new CiTests.Options(() => Pick(1, ["App.Tests.TotalFixture"]), "dotnet test", new FakeRunner(Fails("  Failed App.Tests.TotalFixture.Sums [1 ms]")),
+            Post: (gh, Pull, "github-actions[bot]"), RetryWait: TimeSpan.Zero));
+        CiTests.Run(repo, "2222222222bbbb", new CiTests.Options(() => Pick(1, []), "dotnet test", new FakeRunner(Ok()), Post: (gh, Pull, "github-actions[bot]")));
+        var line = (string)gh.Comments.Single()!["body"]!;
+        Assert.Contains("No test runs this change's code on `2222222222`: nothing ran.", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("passed", line, StringComparison.Ordinal);
+
+        var summary = Path.Combine(root, "summary.md");
+        var outw = new StringWriter();
+        CiSummary.Write("Tests on `x`: failed 50% of 100", "error", k => k switch { "GITHUB_STEP_SUMMARY" => summary, "GITHUB_ACTIONS" => "true", _ => null }, outw);
+        Assert.Equal("::error title=Stangent::Tests on `x`: failed 50%25 of 100", outw.ToString().Trim());
+        Assert.Equal("Tests on `x`: failed 50% of 100", File.ReadAllText(summary).Trim());
+        var quiet = new StringWriter();
+        CiSummary.Write("y", "notice", k => k == "GITHUB_STEP_SUMMARY" ? summary : null, quiet);
+        Assert.Equal("", quiet.ToString());   // a laptop: no annotation
+    }
+
+    [Fact]
     public void A_pass_with_no_failing_line_posts_nothing_and_another_accounts_line_is_never_edited()
     {
         // D585: a developer's own line stays theirs; CI posts its own beside it.
@@ -269,6 +292,18 @@ public class CiJobTests : IDisposable
         Directory.CreateDirectory(fresh);
         PrKept.Save(fresh, null);
         Assert.False(Directory.Exists(Path.Combine(fresh, ".stangent", "pr")));
+    }
+
+    [Fact]
+    public void A_pick_with_blind_spots_that_reaches_no_test_runs_the_full_suite()
+    {
+        // D606: Stangent's own uncertainty never skips a test.
+        var pick = Pick(2, []);
+        pick["blindSpots"] = new JsonArray(new JsonObject { ["why"] = "changed lines the graph has no point for (A.cs)", ["at"] = "A.cs" });
+        var plan = CiTests.PlanFor(pick);
+        Assert.Equal("all", plan.Run);
+        Assert.Contains("couldn't place every changed line", plan.Why, StringComparison.Ordinal);
+        Assert.Equal("none", CiTests.PlanFor(Pick(1, [])).Run);
     }
 
     [Fact]
@@ -468,6 +503,17 @@ public class CiJobTests : IDisposable
         Write("specs/flows/click-a.json", "{ \"steps\": [1] }\n");
         Write("specs/flows/click-b.json", "{}\n");   // a new flow: untracked, a real change
         Assert.Equal(["specs/flows/click-b.json", "specs/flows/index.json"], CiMain.ChangedSpecs(root));
+    }
+
+    [Fact]
+    public void The_saved_files_PR_names_the_flows_whose_steps_changed()
+    {
+        // D606: the fork trial's PR #10 said only "flows 16".
+        Write("specs/flows/index.json", "{ \"flows\": [ { \"id\": \"job-seriessearchservice-execute\", \"name\": \"Search a whole series\", \"file\": \"specs/flows/job-seriessearchservice-execute.json\" }, { \"id\": \"click-x\", \"name\": \"Add {title}\", \"file\": \"specs/flows/click-x\" } ] }");
+        var names = CiMain.FlowNames(root);
+        var body = CiMain.Body("0123456789abcdef", ["specs/flows/click-x.json", "specs/flows/index.json", "specs/flows/job-seriessearchservice-execute.json", "specs/flows/pieces/steps.json"], [], [], "main", names);
+        Assert.Contains("**Flows whose steps changed:**\n\n- Add {title} (`click-x`)\n- Search a whole series (`job-seriessearchservice-execute`)\n", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("steps.json", body.Split("**Flows whose steps changed:**")[1], StringComparison.Ordinal);
     }
 
     [Fact]

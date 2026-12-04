@@ -480,7 +480,11 @@ public class PrReviewTests : IDisposable
         Assert.NotEqual(head, head2);
         Assert.Equal(key, (string)PrReview.Run(repo, Graph(baseSha), baseSha, head2)["changeKey"]!);
         // Free only (a re-review after a merge with nothing kept): no AI step, whatever the cap says.
-        Assert.Null(PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", FreeOnly: true))["next"]);
+        var free = PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", FreeOnly: true));
+        Assert.Null(free["next"]);
+        // D606: the free review says why no AI ran, not "no cost limit set".
+        Assert.Contains("the free review: no AI step", free.ToJsonString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("no cost limit set", free.ToJsonString(), StringComparison.Ordinal);
         // A new push changes the PR's code: another key, so the AI step is prepared again.
         kept["key"] = "0000000000000000";
         var paid = PrReview.Run(repo, Graph(baseSha), baseSha, head, new PrReview.Options(MaxCost: "1", Kept: kept));

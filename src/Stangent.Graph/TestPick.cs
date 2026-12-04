@@ -219,6 +219,15 @@ public static partial class TestPick
             if (oldFile is not null && !stale.Contains(oldFile))
                 foreach (var x in mine.Where(x => x.OldFile is not null))
                     found.AddRange(impact.AtLines(oldFile, Math.Max(1, x.OldFrom), Math.Max(1, x.OldFrom + Math.Max(x.OldCount, 1) - 1)));
+            // The graph was built at another commit and this file changed since (the base moved on after the branch left it,
+            // D586 with D565's map of the base's tip): the changed lines can't be placed, so every point in the file counts as
+            // changed. More tests than the lines need, never none: the fork trial's PR #1 ran no test this way (D606).
+            var wholeFile = oldFile is not null && stale.Contains(oldFile);
+            if (wholeFile)
+            {
+                var inFile = impact.InFile(oldFile!).ToList();
+                found.AddRange(inFile.Any(n => n.Kind != NodeKind.Type) ? inFile.Where(n => n.Kind != NodeKind.Type) : inFile);
+            }
             found = [.. found.DistinctBy(n => n.Id)];
             var fileMeasured = oldFile is not null && Measured(oldFile);
             var entry = new JsonObject { ["file"] = file, ["kind"] = "code", ["measured"] = fileMeasured };
@@ -237,6 +246,11 @@ public static partial class TestPick
                 continue;
             }
             entry["points"] = new JsonArray([.. found.Select(n => (JsonNode)n.Id)]);
+            if (wholeFile)
+            {
+                entry["wholeFile"] = true;
+                blind.Add(($"the graph was built at another commit and this file changed since ({name}): every point in it taken as changed", file));
+            }
             changed.Add(entry);
             foreach (var n in found)
             {
