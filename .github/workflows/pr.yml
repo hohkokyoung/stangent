@@ -1,0 +1,146 @@
+# Phase 7 (D578–D587, docs/ci.md): Stangent on every push to a PR, as a reusable workflow. A project calls it from its own
+# workflow, naming Stangent's release tag once:
+#
+#   jobs:
+#     stangent:
+#       if: github.event_name == 'pull_request'
+#       uses: hohkokyoung/stangent/.github/workflows/pr.yml@v0.1.0
+#       permissions: { contents: read, pull-requests: write }
+#       secrets: { CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
+#
+# tests:  builds the map of the base, picks the tests the change needs, runs them; failing ones post one line on the PR (D579).
+# review: once the tests pass, the Phase 6 review posted to the PR, its AI under review.maxCost (D581); not for a fork's PR,
+#         whose run gets no secret and can't post. Red only when Stangent itself failed (exit 6); never make it required.
+# A new push cancels the older run on the same PR. Every step is a `stangent` command that runs the same on a laptop (D24).
+name: stangent-pr
+on:
+  workflow_call:
+    inputs:
+      test-command:
+        description: The command that runs the whole .NET suite, when it isn't ci.testCommand in stangent.yaml (default `dotnet test`).
+        type: string
+        default: ""
+      max-cost:
+        description: The review's AI cap in dollars, or `none` for the free review only; empty means review.maxCost in stangent.yaml.
+        type: string
+        default: ""
+      dotnet-version:
+        description: More .NET SDKs the tests need, one per line, when the project's global.json doesn't name them.
+        type: string
+        default: ""
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: The team's Claude login for the review's AI steps (`claude setup-token`). Without it, the free review only.
+        required: false
+
+jobs:
+  tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: stangent-pr-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0     # the base, the merge base and the map's history lines (D42, D593 (5))
+      # GitHub's job.workflow_* (2026-09): the Stangent repo and commit whose recipe this is. Missing on GitHub Enterprise
+      # Server, where the checkout below would take the project's own repo: stop and say so instead.
+      - name: Stangent's version
+        env:
+          STANGENT_REPO: ${{ job.workflow_repository }}
+          STANGENT_SHA: ${{ job.workflow_sha }}
+        run: |
+          [ -n "$STANGENT_REPO" ] && [ -n "$STANGENT_SHA" ] || { echo "::error::This GitHub doesn't say which Stangent recipe is running (job.workflow_sha); github.com does, GitHub Enterprise Server doesn't yet."; exit 1; }
+          echo "Stangent $STANGENT_REPO at ${STANGENT_SHA:0:10}"
+      - name: Check out Stangent at the version this project called
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: stangent
+      - uses: ./stangent/.github/actions/setup
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - name: The tests the change needs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: origin/${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          TEST_COMMAND: ${{ inputs.test-command }}
+        run: |
+          args=(--base "$BASE" --head "$HEAD_SHA" --pr "$PR" --post)
+          [ -z "$TEST_COMMAND" ] || args+=(--test-command "$TEST_COMMAND")
+          stangent ci tests "${args[@]}"
+
+  review:
+    needs: tests
+    # A fork's PR and Dependabot's get no secret and a read-only token: their tests run, their review doesn't (it couldn't
+    # post). The bot's own PR (D588) is Stangent's saved files: nothing to review.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.head_ref != 'stangent/saved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: stangent-pr-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      # GitHub's job.workflow_* (2026-09): the Stangent repo and commit whose recipe this is. Missing on GitHub Enterprise
+      # Server, where the checkout below would take the project's own repo: stop and say so instead.
+      - name: Stangent's version
+        env:
+          STANGENT_REPO: ${{ job.workflow_repository }}
+          STANGENT_SHA: ${{ job.workflow_sha }}
+        run: |
+          [ -n "$STANGENT_REPO" ] && [ -n "$STANGENT_SHA" ] || { echo "::error::This GitHub doesn't say which Stangent recipe is running (job.workflow_sha); github.com does, GitHub Enterprise Server doesn't yet."; exit 1; }
+          echo "Stangent $STANGENT_REPO at ${STANGENT_SHA:0:10}"
+      - name: Check out Stangent at the version this project called
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: stangent
+      - uses: ./stangent/.github/actions/setup
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+          claude: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}     # no login, no AI: Claude Code isn't needed
+      - name: The review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BASE: origin/${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          MAX_COST: ${{ inputs.max-cost }}
+        run: |
+          args=(--base "$BASE" --head "$HEAD_SHA" --pr "$PR")
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN secret: the free review only, no AI sections."
+            args+=(--max-cost none)
+          elif [ -n "$MAX_COST" ]; then
+            args+=(--max-cost "$MAX_COST")
+          fi
+          "$GITHUB_WORKSPACE/stangent/plugin/scripts/ci-review-run.sh" "${args[@]}"

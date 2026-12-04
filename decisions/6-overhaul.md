@@ -3964,3 +3964,35 @@ alone, 3 tests, 2 failing named, exit 1.
 **Cost:** a repo on the platform runs its full suite on every PR (Stangent's own: about 11 minutes) until its filter is written;
 a run that counts nothing for another reason pays up to two more runs. `tickets.testFilter` is VSTest's syntax wherever Stangent
 uses it (tickets' proof, coverage, switch-off): the same gap there, not fixed here.
+
+## D596 · Phase 7 layer 2 written: the shared recipes build Stangent at the caller's tag; the old spec workflow removed
+
+**Date:** 2026-12-04. **Who:** built on the owner's "Yes, start layer 2"; the picks below are mine, under the standing rule.
+**What:** (1) `.github/workflows/pr.yml` (jobs `tests`, then `review` once they pass) and `main.yml` (`suite`, the whole
+suite, and `stangent`, `ci main --push`), both `workflow_call`. Inputs: `test-command`, `dotnet-version`, and on `pr.yml`
+`max-cost`; secret `CLAUDE_CODE_OAUTH_TOKEN`, optional: without it the review runs with `--max-cost none` and says so. (2)
+The project names Stangent's tag once, on its `uses:` line: the recipe checks Stangent out at GitHub's `job.workflow_repository`
+and `job.workflow_sha` (added 2026-09), not a second input that could drift from the tag. GitHub Enterprise Server lacks them:
+a guard step stops with a message instead of silently checking out the project's own repo. (3) The project goes into `app/`,
+Stangent into `stangent/` beside it, so Stangent's own code is never in the project's tree or map. (4) One composite action,
+`.github/actions/setup`: Stangent's SDK, the project's (its `global.json`), any `dotnet-version`, Node 24, Stangent built by
+`plugin/scripts/ci-setup.sh` (also runs on a laptop: 31 s here), Claude Code for the review only. (5) The review skips a
+fork's PR (no secret, read-only token) and the bot's own `stangent/saved`. A newer push cancels the older PR run (job-level
+concurrency per PR); merge runs queue and are never cancelled. (6) `plugin/ci/spec.yml` removed, its free stale-page list
+with its paid refresh (D587 (4), D593 (3)): reference pages are being retired, the trace is frozen (D342). (7) `docs/ci.md`
+says what a project adds: the file, the secret, permissions, "allow Actions to create pull requests", require `pr / tests`
+and never the review, "require up to date" and no merge queue (D589).
+**Checked:** the YAML parses and every input it reads is declared; `ci-setup.sh` built Stangent and put it on a PATH file
+here. Not checked: a real run on GitHub. That is the fork (bar 2), after the fresh check and the first tag.
+**Cost:** every job builds Stangent (about half a minute here; D576's minute); the PR's two jobs each build the map
+(D582's cost). The first tag can only point at a commit on `main`, so it waits for this branch to be merged.
+**Fresh check (Sonnet, ~104K tokens, D61):** 2 bugs, 4 risks, 2 nits; all fixed but one nit. Bugs: (a) the docs never said a
+project needs a committed `stangent.yaml` (every job would stop `not_initialised`): said first now; (b) the merge recipe's
+comment and the docs claimed merge runs "queue, never cancelled": suites run side by side, and GitHub keeps one waiting
+`stangent` job per branch, dropping an older waiting one (harmless: the newer rebuilds from a newer `main`); said as it is.
+Risks: the setup's script path relative (a job's working directory might reach it): absolute now; Dependabot's PRs would turn
+the review red (no secret, read-only token): skipped like a fork's; Claude Code installed with no login: only with the
+secret; the bot PR waiting for an admin when `pr / tests` is required: pointed to from that bullet. Stangent's repo being
+public is now said. Left: the action versions match the repo's own `ci.yml`. Not verifiable here: whether job defaults reach a
+composite's steps (made moot), `job.workflow_sha`'s exact value, the Linux build: the fork (bar 2) shows them.
+

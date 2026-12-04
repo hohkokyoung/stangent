@@ -97,6 +97,7 @@ stangent pr review --base main --format md                 # Phase 6: what a cha
 plugin/scripts/pr-review-run.sh --base main --head B --max-cost 0.5   # Phase 6: plus what changed, before → after, by AI (D561), then the base's committed rules checked by AI (D557), one cap; --pr N --post posts
 stangent ci tests --base main                              # Phase 7: the tests a change needs, picked by the map and run (--full: the whole suite)
 plugin/scripts/ci-review-run.sh --base origin/main --head SHA --pr N   # Phase 7: ci prepare, then the review posted under review.maxCost
+plugin/scripts/ci-setup.sh                                 # Phase 7: build Stangent as the shared recipes do (.github/workflows/pr.yml, main.yml); prints the bin folder
 stangent ci main                                           # Phase 7: saved files rebuilt from main; --push puts them on one PR and re-reviews open PRs
 ```
 

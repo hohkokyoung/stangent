@@ -2,7 +2,56 @@
 
 Phase 7 runs Stangent on every push and every merge, on GitHub Actions, with no person starting it (D576–D593,
 `phases/7-cicd.md`). It never deploys the app (D577). Each job is one `stangent ci` command, or one driver script for
-the AI step (D60), and runs the same on a laptop (D24). The YAML that calls them is layer 2: not built yet.
+the AI step (D60), and runs the same on a laptop (D24). Two shared workflows in this repo call them (layer 2, D596).
+
+## Adding Stangent to a project
+
+The project must already be set up for Stangent: `stangent init` run and its `stangent.yaml` committed (without it every
+job stops with `not_initialised`). Then one file, `.github/workflows/stangent.yml`, naming Stangent's release tag once per job
+(D576, D587):
+
+```yaml
+name: stangent
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  pr:
+    if: github.event_name == 'pull_request'
+    uses: hohkokyoung/stangent/.github/workflows/pr.yml@v0.1.0
+    permissions: { contents: read, pull-requests: write }
+    secrets: { CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
+    # with: { test-command: "dotnet test src/App.sln", max-cost: "1", dotnet-version: "8.0.x" }
+  main:
+    if: github.event_name == 'push'
+    uses: hohkokyoung/stangent/.github/workflows/main.yml@v0.1.0
+    permissions: { contents: write, pull-requests: write }
+```
+
+- **The version:** the tag after `@`. Stangent's repo must be one the project's token can read: it is public. The recipe checks out Stangent at that same commit (GitHub's `job.workflow_repository`
+  and `job.workflow_sha`) and builds it, about half a minute (`plugin/scripts/ci-setup.sh`, the same on a laptop). To update,
+  the person in charge moves the tag in this file and tells the team (D576 (3)). GitHub Enterprise Server doesn't give a
+  recipe its own commit yet: there the job stops and says so.
+- **The secret:** `CLAUDE_CODE_OAUTH_TOKEN`, the team's Claude login (`claude setup-token`), as a repository secret. Without
+  it the review is the free one (impact, tests, ⚠), and says no AI ran. Its cap is `review.maxCost` in `stangent.yaml`, or
+  `max-cost` in `with:`.
+- **Inputs:** `test-command` when the suite isn't plain `dotnet test` from the root (`ci.testCommand` in `stangent.yaml` does
+  the same); `dotnet-version` for SDKs the tests need that the project's `global.json` doesn't name.
+- **Permissions:** the PR jobs read the code and comment on the PR; the merge job pushes the branch `stangent/saved` and opens
+  its PR, so it needs `contents: write`. Settings → Actions → General → "Allow GitHub Actions to create and approve pull
+  requests" must be on for that PR.
+- **The project's own checks** (its build, linters) stay in its own workflows; Stangent's tests job runs only the tests.
+- **Make the tests job required, never the review:** in branch protection, require `pr / tests`. The review job is red only
+  when Stangent itself failed and must never block a merge (D584 (4)). Stangent's own saved-files PR starts no checks (see
+  "The bot PR's checks" below), so with `pr / tests` required it waits for an admin.
+- **"Require branches to be up to date before merging"** (branch protection): catches Alice and Carol's clash before the
+  merge, at the price of re-running tests after every merge into `main`. Without it, the merge run's full suite catches it
+  after (D589). Never put Stangent's checks in a merge queue: it isn't supported.
+- **What runs:** a push to a PR → `tests`, then `review` once they pass (not on a fork's or Dependabot's PR: they get no
+  secret and can't post). A newer push cancels the older run. A merge → `suite` (the whole suite, each merge its own) and
+  `stangent` (`ci main --push`), one at a time per branch: after quick merges an older waiting one is dropped, the newest runs.
+
 
 ## What runs when
 
@@ -110,4 +159,5 @@ stangent ci main                       # on a laptop: rebuilds, lists what would
 
 ## Retired
 
-`plugin/ci/spec.yml`'s paid refresh of reference pages is retired with it (D587 (4), D593 (3)), in layer 2.
+`plugin/ci/spec.yml`, the old copy-me workflow, is removed (D587 (4), D593 (3), D596): its paid refresh of reference pages
+with it, and its free stale-page list (reference pages are being retired; `spec stale` still runs by hand).

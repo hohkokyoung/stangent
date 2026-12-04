@@ -91,7 +91,7 @@ A page writer's or page verifier's file under `.stangent/` holds a pointer on it
 - **Keeping current** (D55): `stangent spec stale [--diff base..head] [--format md]` lists pages whose input hash
   changed (with the changed files in each slice and the FSD sections linked to each), new pages and removed ones, as a
   PR comment. On merge, CI runs
-  `spec-run.sh --stale` and opens a spec-only PR (see `plugin/ci/spec.yml`).
+  `spec-run.sh --stale` and opened a spec-only PR, through `plugin/ci/spec.yml`: removed in Phase 7 (D596); run it by hand.
 
 ## Pages when they're needed (I.1, D131)
 
