@@ -49,10 +49,41 @@ def is_change(kind, what):
     return kind in ("queue", "file", "push", "outside-call", "navigate") or (kind == "database" and what.startswith("saves"))
 
 
+# D598: what each kind of entry keeps as its own in a flow file; the rest is in specs/flows/pieces/<kind>.json.
+OWN = {"steps": ("n", "from", "backTo", "sameAs"), "links": ("step",), "guesses": ("step",), "unknowns": ("step",),
+       "exits": ("step",), "handled": ("step",), "checks": ()}
+_pieces = {}
+
+
+def load_flow(clone, rel):
+    """FlowFiles.Load (src/Stangent.Flows/FlowFiles.cs): a flow file with each `ref` replaced by its piece (D598).
+    A file from before v8 has no `ref` and reads as it is; a `ref` with no piece is an error, never a step without its text."""
+    with open(os.path.join(clone, rel), encoding="utf-8") as f:
+        flow = json.load(f)
+    for kind, own in OWN.items():
+        entries = flow.get(kind) or []
+        if not any(isinstance(e, dict) and "ref" in e for e in entries):
+            continue
+        key = (clone, kind)
+        if key not in _pieces:
+            with open(os.path.join(clone, "specs", "flows", "pieces", f"{kind}.json"), encoding="utf-8") as f:
+                _pieces[key] = json.load(f)["pieces"]
+        out = []
+        for e in entries:
+            if isinstance(e, dict) and "ref" in e:
+                if e["ref"] not in _pieces[key]:
+                    raise SystemExit(f"{rel}: {kind} piece {e['ref']} not in specs/flows/pieces/{kind}.json (run `stangent flows build`)")
+                full = dict(_pieces[key][e["ref"]])
+                full.update({o: e[o] for o in own if o in e})
+                e = full
+            out.append(e)
+        flow[kind] = out
+    return flow
+
+
 def pick(clone, entry):
     """FlowWords.Pick, item by item."""
-    with open(os.path.join(clone, entry["file"]), encoding="utf-8") as f:
-        flow = json.load(f)
+    flow = load_flow(clone, entry["file"])
     name = flow.get("name") or entry.get("name") or entry["id"]
     start = flow.get("start") or {}
     start_at = start.get("at") or ""
