@@ -77,7 +77,9 @@ public static partial class PrKept
     public static void Save(string root, JsonObject? kept)
     {
         var path = FileFor(root);
-        if (kept is null) { File.Delete(path); return; }
+        // Nothing kept: no file. A fresh CI checkout has no .stangent/pr/ folder, and deleting a file in a missing folder
+        // throws (the fork trial's first merge run: every re-review failed).
+        if (kept is null) { if (File.Exists(path)) File.Delete(path); return; }
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
         File.WriteAllText(path, kept.ToJsonString());
     }
