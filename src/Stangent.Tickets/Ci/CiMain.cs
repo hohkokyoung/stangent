@@ -16,7 +16,7 @@ namespace Stangent.Tickets.Ci;
 /// lists what needs a person and what went stale that CI doesn't pay to refresh (D593). Every open PR into the base is
 /// reviewed again, free, its AI sections kept (D581 (2)). The full suite is <c>ci tests --full</c>, the other job.
 /// </summary>
-public static class CiMain
+public static partial class CiMain
 {
     public const string Branch = "stangent/saved";
     public const string Bot = "github-actions[bot]";
@@ -146,10 +146,26 @@ public static class CiMain
     public static List<string> ChangedSpecs(string root)
     {
         var prefix = Git.Run(root, "rev-parse --show-prefix")?.Trim() ?? "";
-        return [.. (Git.Run(root, "-c core.quotePath=false status --porcelain=v1 --untracked-files=all -- specs") ?? "")
+        List<string> changed = [.. (Git.Run(root, "-c core.quotePath=false status --porcelain=v1 --untracked-files=all -- specs") ?? "")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l[3..].Trim())
             .Select(p => prefix.Length > 0 && p.StartsWith(prefix, StringComparison.Ordinal) ? p[prefix.Length..] : p).Order(StringComparer.Ordinal)];
+        // D603: the commit a file was built at (`"commit": "…"`, flows' index.json) changes on every merge. When every changed
+        // line in every changed file is such a stamp, nothing a person would read changed: no saved-files PR (the fork trial's
+        // PR #8 opened for that one line). With a real change the stamps go along with it.
+        return changed.All(f => StampOnly(root, f)) ? [] : changed;
     }
+
+    /// <summary>A tracked file whose changed lines (both sides) are all a <c>"commit": "…"</c> stamp.</summary>
+    static bool StampOnly(string root, string path)
+    {
+        var diff = Git.Run(root, $"-c core.quotePath=false diff -U0 --no-color -- \"{path}\"");
+        if (string.IsNullOrEmpty(diff)) return false;   // untracked (new) or unreadable: a real change
+        var lines = diff.Split('\n').Where(l => (l.StartsWith('+') || l.StartsWith('-')) && !l.StartsWith("+++") && !l.StartsWith("---")).ToList();
+        return lines.Count > 0 && lines.All(l => StampRx().IsMatch(l[1..]));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\s*""commit""\s*:\s*""[0-9a-f]{7,40}""\s*,?\s*$")]
+    private static partial System.Text.RegularExpressions.Regex StampRx();
 
     /// <summary>Nothing differs from the base any more (the PR was merged, or a developer's own change caught up): an open bot
     /// PR is out of date, so it's closed with a note; null when there is none.</summary>
