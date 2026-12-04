@@ -4032,7 +4032,8 @@ the truth map and its links, flow words, the PM's test pages and cases, `tests r
 The Markdown stays readable: steps several flows would write the same (a whole subtree, 3 steps or more, with its guesses and
 links) are one linked `pieces/part-<hash>.md`, numbered from 1, the flow saying which of its numbers they are; guesses with one
 reason are one line and a line per step. (3) `flows` v7 → v8; its declared consumers (r4 pages, tm truth map) marked `needs review` in `roadmap.md` (D20). Phases 5,
-6 and 7 read flow files too but don't list `flows` among what they consume; their readers were changed and tested here. One test
+6 and 7 read flow files too; their readers were changed and tested here. (Corrected by D602: they do consume `flows`;
+the phase number stayed 8 here and became 9 with D602, which marked them.) One test
 changed for this purpose: `HelperExitTests` pins `FlowFiles.Version`, 7 → 8. Full suite 2,461 of 2,463, the other two
 (that pin and `phases check`, which caught phases 5–7 marked needs review against their own files) fixed and passing.
 **Measured** (the same graph, the unchanged build against this one): Sonarr 184.9 MB, 3,299 files, biggest 2.58 MB → 61.2 MB,
@@ -4080,3 +4081,27 @@ re-review posts on a PR whose tests are red; the review's "Tests to run: not kno
 the same map; a one-word change to a log line picked 263 classes (35% of the suite, D583's cost).
 **Cost:** $0 (no AI); GitHub Actions minutes on a public repo, free.
 
+
+## D602 · Every step has a fixed id; a flow's file refers to steps by it (`flows` 9)
+
+**Date:** 2026-12-04. **Who:** the owner's choice, brought by the Phase 7 session from the fork trial; the id's form is my call.
+**Why:** scenario (g) on the fork, on v0.1.3: PR #6 added a few steps to `RetentionSpecification.IsSatisfiedBy`, and the saved-files
+bot PR showed about 19,600 changed lines for a few dozen real ones (22,800 after PR #7). In each long flow that runs it
+(`job-seriessearchservice-execute`, `shared-releasesearchservice-*`) every later step took a new number: in its row, in every
+`from`, `step`, "as in step N", and on every line of its `.md`. D588 (2) wants the bot PR's diff to show the behaviour change in
+plain steps; at that size it can't. **What:** (1) `FlowFiles.StepIds`: a step's id is 8 hex digits of the SHA-256 of the point it
+runs inside (its parent's point, else its parent's id; the start point at the top), its kind, sentence, file, the code on its
+line and the point it walks into: never a line number or a place in the list; alike steps take a count, a taken id grows by 4
+digits. Steps under one point have one id in every flow. (2) The file writes `id` instead of `n`; `from`, `sameAs` and the
+`step` of links, guesses, unknowns, exits and handled errors are ids; `backTo` is an id or `start`. (3) `FlowFiles.Load` numbers
+the rows in order again, so every reader sees v8's view (plus `id`); a v8 file reads as it is. (4) The `.md` leads each step with
+its id and says "step `id`"; a shared part is named by its first step's id, so its file is edited in place. (5) File v8 → v9;
+phase r3 provides `flows` 9 (D598 had left it at 8); phases 5, 6, 7, r4 and tm marked `needs review`. Exits stay referenced by
+their place in `exits` (scenarios' `exit`): steps only, as asked.
+**Measured** (the fork, `develop` against `trial/g1-flows`, flows from each map): the bot PR's diff 39,148 lines in 25 files →
+396 in 16 (+267 −129): the new step's own lines, steps whose line moved, `index.json`'s step counts, the new pieces. Lossless,
+checked by an independent script: every v9 flow at both commits, numbered back, equals the v8 file but for `id` (1,649 each), and
+every `.md`, ids turned to numbers, rebuilds v8's content; 28,040 links, none broken. Tests: one new (a step put in the middle only
+adds lines, `.json` and `.md`); my D598 tests and the version pin changed for this purpose (numbers → ids, 8 → 9). **Cost:** none
+in money; Sonarr's flows 61.2 → 64.5 MB (the ids); an edited call line gives that step a new id, and the steps under it too only when it walks into
+no point (they're scoped by its id) or into another point.

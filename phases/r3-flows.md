@@ -3,7 +3,7 @@ phase: r3
 name: flows
 status: needs review
 consumes: { code-graph: 6 }
-provides: { flows: 8, areas: 1 }
+provides: { flows: 9, areas: 1 }
 ---
 
 # Rebuild layer 3: areas → flows (D154, D156, D170–D180)
@@ -726,3 +726,9 @@ back to `done` and `planned`. `phases check` passes. Phases r4 and tm stay `need
 **Bench clones rebuilt, 2026-11-30 (owner: "Yes, rebuild"):** `~/stangent-bench/sonarr-fill` (flows on its graph),
 `kavita` and `nopcommerce` (`graph build --full`, then flows) now hold `flows` v7. Scored in place: the same numbers as the
 scratch copies above (Sonarr 2 known wrong ✅ and 262 / 275; Kavita 0 and 484 / 503; nopCommerce 0 and 697 / 727; items 3–5 pass).
+
+**Flows files shrink and steps get fixed ids, 2026-12-04 (D598, D599, D602):** what several flows share is written once in
+`specs/flows/pieces/` (file v8, D598), a flow's file has no `commit` (D599), and every step has a fixed `id` that `from`,
+`backTo`, `sameAs` and the `step` of links, guesses, unknowns, exits and handled errors name (file v9, D602); `FlowFiles.Load`
+gives readers v8's numbered view. Phase r3 provides `flows` 9 (8 → 9 for D598's and D602's new shape; D598 left the phase's
+number at 8). Consumers r4 and tm were already `needs review`.

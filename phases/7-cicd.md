@@ -1,7 +1,7 @@
 ---
 phase: 7
 name: cicd
-status: in progress
+status: needs review
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 8, test-pick: 1, pr-review: 1 }
 provides: { ci-recipe: 1 }
 ---

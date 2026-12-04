@@ -250,7 +250,7 @@ public class HelperExitTests(ShopGraph shop) : IClassFixture<ShopGraph>
         Assert.StartsWith("leaves send to the mutation it sets up", left.What, StringComparison.Ordinal);
         Assert.Equal("waits", left.Kind);   // D552
         Assert.DoesNotContain(opens.Steps, st => st.From == left.N);
-        Assert.Equal(8, FlowFiles.Version);   // D598: v8, entries written once in specs/flows/pieces/
+        Assert.Equal(9, FlowFiles.Version);   // D602: v9, steps by a fixed id
     }
 
     [Fact]

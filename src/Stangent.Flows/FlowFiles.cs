@@ -24,7 +24,11 @@ public static class FlowFiles
     /// <c>specs/flows/pieces/&lt;kind&gt;.json</c> by the hash of its text; a flow's entry keeps only its own numbers and <c>ref</c>.
     /// <see cref="Load"/> puts them back: the same JSON <see cref="Json"/> builds, byte for byte. Within v8 (D599, before any release):
     /// a flow's file has no <c>commit</c>; <c>index.json</c>'s is the commit every <c>at</c> is at.</summary>
-    public const int Version = 8;
+    /// <summary>v9 (D602): every step has a fixed <c>id</c> (<see cref="StepIds"/>), and a flow's file refers to steps by it:
+    /// <c>from</c>, <c>backTo</c> (<c>start</c> for the flow's start), <c>sameAs</c> and the <c>step</c> of links, guesses, unknowns,
+    /// exits and handled errors. No <c>n</c> is written; <see cref="Load"/> numbers the steps in order again, so readers see v8's
+    /// numbers. A step put in the middle changes only its own lines, not every later step's number.</summary>
+    public const int Version = 9;
     /// <summary>How many of a scenario's test classes are listed; <c>count</c> always says how many run it.</summary>
     public const int TestsListed = 20;
     public const string Folder = "specs/flows";
@@ -54,12 +58,12 @@ public static class FlowFiles
     // ---- D598: what several flows share is written once ----------------------------------------------------------------
 
     /// <summary>D598: the folder of what's written once: <c>&lt;kind&gt;.json</c> for each kind in <see cref="Shared"/>, and
-    /// <c>part-&lt;hash&gt;.md</c>, steps several flows' Markdown runs the same.</summary>
+    /// <c>part-&lt;id&gt;.md</c> (D602: its first step's id), steps several flows' Markdown runs the same.</summary>
     public const string Pieces = Folder + "/pieces";
     /// <summary>D598: the entries written once, and the fields a flow keeps as its own (its numbers, which differ flow to flow).</summary>
     public static readonly IReadOnlyList<(string Kind, string[] Own)> Shared =
     [
-        ("steps", ["n", "from", "backTo", "sameAs"]), ("links", ["step"]), ("guesses", ["step"]), ("unknowns", ["step"]),
+        ("steps", ["n", "id", "from", "backTo", "sameAs"]), ("links", ["step"]), ("guesses", ["step"]), ("unknowns", ["step"]),
         ("exits", ["step"]), ("handled", ["step"]), ("checks", []),
     ];
     /// <summary>D598: the field a flow's entry names its piece by.</summary>
@@ -99,6 +103,7 @@ public static class FlowFiles
                         entry[Ref] = bodies[kind][CanonicalJson.SerializeCompact(body)].Hash[..length];
                         list[i] = entry;
                     }
+        foreach (var f in flows) ToIds(f);
         var files = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var (kind, _) in Shared)
             files[kind] = CanonicalJson.Serialize(new JsonObject
@@ -107,6 +112,79 @@ public static class FlowFiles
                 ["pieces"] = new JsonObject(bodies[kind].Values.Select(x => KeyValuePair.Create(x.Hash[..length], (JsonNode?)x.Body))),
             });
         return files;
+    }
+
+    // ---- D602: steps by a fixed id ---------------------------------------------------------------------------------------
+
+    /// <summary>The fields that name a step, by kind of entry: what <see cref="ToIds"/> and <see cref="ToNumbers"/> turn.</summary>
+    static readonly (string Kind, string[] Fields)[] StepFields =
+        [("steps", ["from", "backTo", "sameAs"]), ("links", ["step"]), ("guesses", ["step"]), ("unknowns", ["step"]), ("exits", ["step"]), ("handled", ["step"])];
+    const string Start = "start";
+
+    /// <summary>
+    /// D602: each step's fixed id: 8 hex digits of the SHA-256 of where it is and what it is: the point it runs inside (the point
+    /// its parent step walks into, else its parent's id; the flow's start point for a step hanging from the start), its kind, its
+    /// sentence, its file, the code on its line and the point it walks into. Never its line number or its place in the list, so
+    /// a step put in above it, or lines added above it, leave it the same id. Steps alike in all of that are told apart by a count
+    /// (the second one's key ends <c>#2</c>); an id another step of the flow already has grows by 4 digits.
+    /// </summary>
+    public static IReadOnlyDictionary<int, string> StepIds(Flow f)
+    {
+        var byN = new Dictionary<int, Step>();
+        foreach (var st in f.Steps) byN.TryAdd(st.N, st);
+        var ids = new Dictionary<int, string>();
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var st in f.Steps)
+        {
+            var scope = st.From is { } p && byN.TryGetValue(p, out var parent)
+                ? parent.Point is { } point ? $"point:{point}" : $"step:{ids.GetValueOrDefault(p, "")}"
+                : $"start:{f.Start.Point}";
+            var key = string.Join('\u001f', scope, st.Kind, st.What, st.At.File, st.At.Code, st.Point ?? "");
+            var count = seen[key] = seen.GetValueOrDefault(key) + 1;
+            var hash = CanonicalJson.Hash(count == 1 ? key : $"{key}#{count}");
+            var length = 8;
+            while (length < hash.Length && !taken.Add(hash[..length])) length += 4;
+            ids.TryAdd(st.N, hash[..length]);
+        }
+        return ids;
+    }
+
+    /// <summary>D602: a written flow's steps by id: each row's <c>n</c> dropped, every field naming a step given that step's id
+    /// (<c>backTo</c> 0, the start, is <c>start</c>).</summary>
+    static void ToIds(JsonObject flow)
+    {
+        var id = (flow["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(s => s["n"] is not null && s["id"] is not null)
+            .GroupBy(s => (int)s["n"]!).ToDictionary(g => g.Key, g => (string)g.First()["id"]!);
+        foreach (var (kind, fields) in StepFields)
+            foreach (var e in (flow[kind] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                if (kind == "steps") e.Remove("n");
+                foreach (var name in fields)
+                    if (e[name] is JsonValue v && v.TryGetValue<int>(out var n))
+                        // A number naming no step of the flow stays a number: read back, it is what it was.
+                        e[name] = n == 0 && name == "backTo" ? Start : id.TryGetValue(n, out var to) ? to : n;
+            }
+    }
+
+    /// <summary>D602: the steps numbered again, 1 up in the order written, and every field naming a step by id given its number: the
+    /// view every reader had before. A file whose steps carry <c>n</c> (before v9) is left as it is.</summary>
+    static void ToNumbers(JsonObject flow)
+    {
+        if (flow["steps"] is not JsonArray steps || !steps.OfType<JsonObject>().Any(s => s["n"] is null && s["id"] is not null)) return;
+        var n = new Dictionary<string, int>(StringComparer.Ordinal);
+        var i = 0;
+        foreach (var s in steps.OfType<JsonObject>())
+        {
+            s["n"] = ++i;
+            if ((string?)s["id"] is { } id) n.TryAdd(id, i);
+        }
+        foreach (var (kind, fields) in StepFields)
+            foreach (var e in (flow[kind] as JsonArray ?? []).OfType<JsonObject>())
+                foreach (var name in fields)
+                    if (e[name] is JsonValue v && v.TryGetValue<string>(out var to))
+                        e[name] = to == Start && name == "backTo" ? 0 : n.TryGetValue(to, out var num) ? num
+                            : throw new StangentException("flows_step_missing", $"Flow '{(string?)flow["id"]}': {kind}.{name} names step '{to}', not in its steps (run `stangent flows build`).", ExitCodes.NotFound);
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime When, long Length, Dictionary<string, JsonObject> Pieces)> pieceCache = new(StringComparer.Ordinal);
@@ -139,6 +217,7 @@ public static class FlowFiles
     public static JsonObject? Expand(JsonObject? flow, string root)
     {
         if (flow is null) return null;
+        ToNumbers(flow);
         foreach (var (kind, own) in Shared)
         {
             if (flow[kind] is not JsonArray list || !list.OfType<JsonObject>().Any(e => e[Ref] is not null)) continue;
@@ -278,6 +357,7 @@ public static class FlowFiles
 
     public static JsonObject Json(Flow f, FlowSet set)
     {
+        var ids = StepIds(f);
         var start = new JsonObject { ["what"] = f.Start.What, ["point"] = f.Start.Point, ["triggers"] = new JsonArray([.. f.Start.Triggers.Select(t => (JsonNode)t)]) };
         PutAt(start, f.Start.At);
         var actor = new JsonObject { ["who"] = f.Actor.Who, ["why"] = f.Actor.Why, ["label"] = f.Actor.Guessed ? "guessed" : "certain" };
@@ -296,7 +376,7 @@ public static class FlowFiles
             })]),
             ["steps"] = new JsonArray([.. f.Steps.Select(st =>
             {
-                var o = new JsonObject { ["n"] = st.N, ["kind"] = st.Kind, ["what"] = st.What, ["label"] = st.Guessed ? "guessed" : "certain", ["conditions"] = Conditions(st.Conditions) };
+                var o = new JsonObject { ["n"] = st.N, ["id"] = ids[st.N], ["kind"] = st.Kind, ["what"] = st.What, ["label"] = st.Guessed ? "guessed" : "certain", ["conditions"] = Conditions(st.Conditions) };
                 if (st.From is not null) o["from"] = st.From;
                 PutAt(o, st.At);
                 if (st.Point is not null) o["point"] = st.Point;
@@ -390,6 +470,8 @@ public static class FlowFiles
     /// (D598), steps that are the same in several flows are a link to the part that lists them once, with their guesses and links.</summary>
     public static string Markdown(Flow f, FlowSet set, AreaLayout? layout = null, Parts? parts = null)
     {
+        var ids = StepIds(f);
+        string Step(int n) => $"step {Id(ids, n)}";
         var used = parts?.Used(f.Id) ?? [];
         var inPart = new Dictionary<int, Parts.Use>();
         foreach (var u in used) for (var n = u.First; n <= u.Last; n++) inPart[n] = u;
@@ -405,12 +487,12 @@ public static class FlowFiles
         if (f.Start.Triggers.Count > 0) sb.Append($"- **Run by:** {string.Join("; ", f.Start.Triggers)}\n");
         if (f.Inputs.Count > 0) sb.Append($"- **Inputs:** {string.Join(", ", f.Inputs)}\n");
         if (used.Count > 0)
-            sb.Append($"- **Shared steps:** {string.Join(", ", used.Select(u => $"{u.First}–{u.Last} in {PartLink(u)}"))}; each part lists their guesses and links too\n");
-        Guesses(sb, f.Guesses.Where(x => Mine(x.Step)), 0);
+            sb.Append($"- **Shared steps:** {string.Join(", ", used.Select(u => $"under {Id(ids, u.First - 1)} in {PartLink(u)}"))}; each part lists their guesses and links too\n");
+        Guesses(sb, f.Guesses.Where(x => Mine(x.Step)), ids);
         if (f.Unknowns.Count > 0)
         {
             sb.Append("\n## Can't be followed\n\n");
-            foreach (var u in f.Unknowns) sb.Append($"- ❓ {(u.Step is { } n ? $"step {n}: " : "")}{u.Why} (`{u.At}`)\n");
+            foreach (var u in f.Unknowns) sb.Append($"- ❓ {(u.Step is { } n ? $"{Step(n)}: " : "")}{u.Why} (`{u.At}`)\n");
         }
         if (f.Checks.Count > 0)
         {
@@ -426,70 +508,74 @@ public static class FlowFiles
             if (inPart.TryGetValue(st.N, out var u))
             {
                 if (st.N == u.First)
-                    sb.Append(new string(' ', d * 2)).Append($"- steps {u.First}–{u.Last}: the same in other flows, written once in {PartLink(u)}, where step 1 is step {u.First} here\n");
+                    sb.Append(new string(' ', d * 2)).Append($"- the steps under {Id(ids, u.First - 1)} are the same in other flows, written once in {PartLink(u)}\n");
                 continue;
             }
-            StepLine(sb, st, d, 0);
+            StepLine(sb, st, d, ids);
         }
         if (f.Exits.Count > 0)
         {
             sb.Append("\n## Early exits\n\n");
-            foreach (var e in f.Exits) sb.Append($"- {e.What}{(e.Unsure is not null ? " ❓" : "")}{(e.Conditions.Count > 0 ? $", only if `{e.Conditions[0].Code}`" : "")}{(e.Step is { } n ? $", in step {n}" : "")} (`{e.At}`){(e.Unsure is not null ? $"; {e.Unsure}" : "")}\n");
+            foreach (var e in f.Exits) sb.Append($"- {e.What}{(e.Unsure is not null ? " ❓" : "")}{(e.Conditions.Count > 0 ? $", only if `{e.Conditions[0].Code}`" : "")}{(e.Step is { } n ? $", in {Step(n)}" : "")} (`{e.At}`){(e.Unsure is not null ? $"; {e.Unsure}" : "")}\n");
         }
         if (f.Handled.Count > 0)
         {
             sb.Append("\n## Handled errors\n\n");
-            foreach (var e in f.Handled) sb.Append($"- {e.What}{(e.Step is { } n ? $", in step {n}" : "")} (`{e.At}`), caught by `{e.CaughtBy}`{(e.CatchEnds is { Length: > 0 } r ? $", which returns {r}" : "")}\n");
+            foreach (var e in f.Handled) sb.Append($"- {e.What}{(e.Step is { } n ? $", in {Step(n)}" : "")} (`{e.At}`), caught by `{e.CaughtBy}`{(e.CatchEnds is { Length: > 0 } r ? $", which returns {r}" : "")}\n");
         }
         sb.Append("\n## Scenarios\n\n");
         foreach (var sc in f.Scenarios)
             sb.Append($"- {sc.Name}{(sc.Conditions.Count > 0 ? $": {string.Join(" ← ", sc.Conditions.Select(c => WhenText(c) ?? $"`{c.Code}`"))}" : "")} · {Runs(sc)}\n");
         // D230: a relative link to the flow's Markdown wherever it sits.
         Links(sb, f.Links.Where(l => Mine(l.Step)), id => layout is null || !layout.FolderOf.ContainsKey(id) || !layout.FolderOf.ContainsKey(f.Id)
-            ? $"{id}.md" : AreaLayout.Relative(layout.FolderOf[f.Id], layout.Markdown(id)), 0);
+            ? $"{id}.md" : AreaLayout.Relative(layout.FolderOf[f.Id], layout.Markdown(id)), null);
         if (f.DisplayOnly.Count > 0) sb.Append($"\n**Display only, not walked into:** {string.Join(", ", f.DisplayOnly)}\n");
         return sb.ToString();
     }
 
-    /// <summary>One step's line, numbered less <paramref name="offset"/> (D598: a part numbers its steps from 1).</summary>
-    static void StepLine(StringBuilder sb, Step st, int depth, int offset)
+    /// <summary>D602: a step as the Markdown names it: its fixed id in backticks (its number if it has none).</summary>
+    static string Id(IReadOnlyDictionary<int, string> ids, int n) => ids.TryGetValue(n, out var id) ? $"`{id}`" : n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>One step's line, led by its fixed id (D602): a step put in above it leaves this line as it was.</summary>
+    static void StepLine(StringBuilder sb, Step st, int depth, IReadOnlyDictionary<int, string> ids)
     {
-        sb.Append(new string(' ', depth * 2)).Append($"- {st.N - offset}. {st.What}{(st.Guessed ? " 🟡" : "")}");
+        sb.Append(new string(' ', depth * 2)).Append($"- {Id(ids, st.N)} {st.What}{(st.Guessed ? " 🟡" : "")}");
         sb.Append(StepConditions(st.Conditions));
         if (st.End is { } e) sb.Append($" — ends: {e.Kind}, {e.Detail}");
-        if (st.BackTo is { } b) sb.Append(b == 0 ? " — goes back to the start" : $" — goes back to step {b - offset}");
-        if (st.SameAs is { } sa) sb.Append($" — as in step {sa - offset}");
+        if (st.BackTo is { } b) sb.Append(b == 0 ? " — goes back to the start" : $" — goes back to step {Id(ids, b)}");
+        if (st.SameAs is { } sa) sb.Append($" — as in step {Id(ids, sa)}");
         sb.Append($" (`{st.At}`)\n");
     }
 
     /// <summary>The guesses, those with the same reason together (D598): one 🟡 line with its reason, then each step it's on.</summary>
-    static void Guesses(StringBuilder sb, IEnumerable<Guess> guesses, int offset)
+    static void Guesses(StringBuilder sb, IEnumerable<Guess> guesses, IReadOnlyDictionary<int, string> ids)
     {
         var groups = guesses.GroupBy(x => x.Reason, StringComparer.Ordinal).ToList();
         if (groups.Count == 0) return;
         sb.Append("\n## Guesses\n\n");
         foreach (var g in groups)
         {
-            string On(Guess x) => $"{(x.Step is { } n ? $"step {n - offset}: " : "")}{x.What}";
+            string On(Guess x) => $"{(x.Step is { } n ? $"step {Id(ids, n)}: " : "")}{x.What}";
             if (g.Count() == 1) { sb.Append($"- 🟡 {On(g.First())}: {g.Key}\n"); continue; }
             sb.Append($"- 🟡 {g.Count()} guesses, each because: {g.Key}\n");
             foreach (var x in g) sb.Append($"  - {On(x)}\n");
         }
     }
 
-    /// <summary>The links, each to its flow's Markdown at the path <paramref name="path"/> gives (D230).</summary>
-    static void Links(StringBuilder sb, IEnumerable<Link> links, Func<string, string> path, int offset)
+    /// <summary>The links, each to its flow's Markdown at the path <paramref name="path"/> gives (D230); in a part (<paramref name="ids"/>
+    /// given), each says which step it's on.</summary>
+    static void Links(StringBuilder sb, IEnumerable<Link> links, Func<string, string> path, IReadOnlyDictionary<int, string>? ids)
     {
         var list = links.ToList();
         if (list.Count == 0) return;
         sb.Append("\n## Links\n\n");
-        foreach (var l in list) sb.Append($"- {(offset > 0 && l.Step is { } n ? $"step {n - offset}: " : "")}{l.Sentence}{(l.ToFlow is not null ? $" → [`{l.ToFlow}`]({path(l.ToFlow)})" : "")}\n");
+        foreach (var l in list) sb.Append($"- {(ids is not null && l.Step is { } n ? $"step {Id(ids, n)}: " : "")}{l.Sentence}{(l.ToFlow is not null ? $" → [`{l.ToFlow}`]({path(l.ToFlow)})" : "")}\n");
     }
 
     /// <summary>
     /// D598: steps that are the same in several flows' Markdown, written once. A part is every step under one step (its subtree,
-    /// numbered from 1) with the guesses and links on those steps; it's taken where at least two places across the flows would
-    /// write the same text, the largest first, and only when its steps go back to, or repeat, steps inside it.
+    /// each step by its fixed id, D602) with the guesses and links on those steps; it's taken where at least two places across the
+    /// flows would write the same text, the largest first.
     /// </summary>
     public sealed class Parts
     {
@@ -511,12 +597,13 @@ public static class FlowFiles
             var candidates = new Dictionary<string, List<(int K, int Size)>>(StringComparer.Ordinal);
             var count = new Dictionary<string, int>(StringComparer.Ordinal);
             var texts = new Dictionary<(string, int), string>();
+            var idsOf = set.Flows.GroupBy(f => f.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => StepIds(g.First()), StringComparer.Ordinal);
             foreach (var f in set.Flows)
             {
                 var list = candidates[f.Id] = [];
                 var size = Sizes(f);
                 foreach (var st in f.Steps)
-                    if (size[st.N] >= MinSteps && Body(f, st.N, size[st.N], id => $"{id}.md") is { } body)
+                    if (size[st.N] >= MinSteps && Body(f, st.N, size[st.N], id => $"{id}.md", idsOf[f.Id]) is { } body)
                     {
                         list.Add((st.N, size[st.N]));
                         texts[(f.Id, st.N)] = body;
@@ -545,14 +632,21 @@ public static class FlowFiles
                 }
                 var once = taken.Where(t => t.Value < 2).Select(t => t.Key).ToList();
                 if (once.Count > 0) { refused.UnionWith(once); continue; }
+                // D602: a part is named by its first step's id, the same in every flow that shares it, so a change to its steps edits
+                // the file in place and the flows linking to it stay as they were; two parts starting at one step add their text's hash.
+                var first = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var f in set.Flows)
+                    foreach (var c in chosen[f.Id]) first.TryAdd(c.Text, idsOf[f.Id].GetValueOrDefault(c.K + 1, CanonicalJson.Hash(c.Text)[..8]));
+                var starting = first.GroupBy(x => x.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+                string Name(string text) => starting[first[text]] == 1 ? $"part-{first[text]}.md" : $"part-{first[text]}-{CanonicalJson.Hash(text)[..6]}.md";
                 foreach (var f in set.Flows)
                 {
                     if (chosen[f.Id].Count == 0) continue;
                     parts.uses[f.Id] = [.. chosen[f.Id].Select(c =>
                     {
-                        var name = $"part-{CanonicalJson.Hash(c.Text)[..12]}.md";
+                        var name = Name(c.Text);
                         if (!parts.Files.ContainsKey(name))
-                            parts.Files[name] = Body(f, c.K, c.Size, id => layout.FolderOf.ContainsKey(id) ? AreaLayout.Relative(Pieces, layout.Markdown(id)) : $"../{id}.md")!;
+                            parts.Files[name] = Body(f, c.K, c.Size, id => layout.FolderOf.ContainsKey(id) ? AreaLayout.Relative(Pieces, layout.Markdown(id)) : $"../{id}.md", idsOf[f.Id])!;
                         return new Use(name, c.K + 1, c.K + c.Size);
                     })];
                 }
@@ -569,9 +663,9 @@ public static class FlowFiles
             return size;
         }
 
-        /// <summary>The part's file for the steps under step <paramref name="k"/>, or null when one of them goes back to, or repeats, a
-        /// step outside them (its number would mean another step in another flow), or they don't follow step k one after another.</summary>
-        static string? Body(Flow f, int k, int size, Func<string, string> to)
+        /// <summary>The part's file for the steps under step <paramref name="k"/>, or null when they don't follow step k one after another.
+        /// A step going back to, or repeating, one outside the part names it by its id, which the flow's own file shows.</summary>
+        static string? Body(Flow f, int k, int size, Func<string, string> to, IReadOnlyDictionary<int, string> ids)
         {
             var at = f.Steps.FindIndex(s => s.N == k);
             if (at < 0) return null;
@@ -579,22 +673,22 @@ public static class FlowFiles
             if (steps.Count != size) return null;
             bool Inside(int n) => n > k && n <= k + size;
             for (var i = 0; i < steps.Count; i++)
-                if (steps[i].N != k + 1 + i || steps[i].BackTo is { } b && !Inside(b) || steps[i].SameAs is { } sa && !Inside(sa)) return null;
+                if (steps[i].N != k + 1 + i) return null;
             var sb = new StringBuilder();
             sb.Append(Marker).Append('\n').Append('\n');
             sb.Append($"# Steps several flows share, from: {steps[0].What}\n\n");
-            sb.Append("These steps are the same in more than one flow, so they're written here once. Each flow links here from the step they sit under ");
-            sb.Append("and says which of its step numbers they are: step 1 here is the first of them.\n");
-            Guesses(sb, f.Guesses.Where(x => x.Step is { } n && Inside(n)), k);
+            sb.Append("These steps are the same in more than one flow, so they're written here once. Each flow links here from the step they sit under; ");
+            sb.Append("a step keeps its id (D602), so a flow's \"step `…`\" finds its line here.\n");
+            Guesses(sb, f.Guesses.Where(x => x.Step is { } n && Inside(n)), ids);
             sb.Append("\n## Steps\n\n");
             var depth = new Dictionary<int, int>();
             foreach (var st in steps)
             {
                 var d = st.From is { } p && depth.TryGetValue(p, out var pd) ? pd + 1 : 0;
                 depth[st.N] = d;
-                StepLine(sb, st, d, k);
+                StepLine(sb, st, d, ids);
             }
-            Links(sb, f.Links.Where(l => l.Step is { } n && Inside(n)), to, k);
+            Links(sb, f.Links.Where(l => l.Step is { } n && Inside(n)), to, ids);
             return sb.ToString();
         }
     }

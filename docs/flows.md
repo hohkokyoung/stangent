@@ -1,4 +1,4 @@
-# Flows (contract `flows` v8, rebuild layer 3)
+# Flows (contract `flows` v9, rebuild layer 3)
 
 A **flow** is one thing a person or the system does, laid out by code from the code graph: who starts it, what they
 enter, what's checked, the steps with the conditions around them, where each branch ends, and the flows it leads to.
@@ -33,12 +33,13 @@ order keeps it, the others take `-2`, `-3`; `shared` and `unplaced` are never an
 flow gaining a second user moves files; git shows them as renames. Each area's `page.md` beside its flows is written by
 `areas check`, never by `flows build`.
 
-- `<folder>/<id>.json`: one flow, contract `flows` v8. Committed; the same graph, settings and `areas.yaml` write the same bytes (D176).
-  Its steps, links, guesses, checks, exits, handled errors and unknowns name their text in `specs/flows/pieces/` (v8, D598, below).
+- `<folder>/<id>.json`: one flow, contract `flows` v9. Committed; the same graph, settings and `areas.yaml` write the same bytes (D176).
+  Its steps, links, guesses, checks, exits, handled errors and unknowns name their text in `specs/flows/pieces/` (v8, D598, below),
+  and steps are named by a fixed `id` (v9, D602, below).
 - `<folder>/<id>.md`: the same flow as fixed sentences filled in by code (D173), with a generated-file marker. Never read back.
   Its "Links" are relative Markdown links to the linked flow's `.md`, wherever it sits (``→ [`shared-x`](../shared/shared-x.md)``).
 - `specs/flows/pieces/<kind>.json` (D598), always here: each step, link, guess, unknown, exit, handled error and check (`steps.json`,
-  `links.json`, …), written once by its id, however many flows hold it. `specs/flows/pieces/part-<hash>.md`: steps that several
+  `links.json`, …), written once by its id, however many flows hold it. `specs/flows/pieces/part-<id>.md`: steps that several
   flows' Markdown would write the same, written once and linked from each.
 - `specs/flows/index.json`, always here: every flow (`id`, `name`, `kind`, `home`, `file` (its `.json` under the repo), `start`,
   `point`, counts, the flows it links to) and `skipped`: every start code found that isn't a flow, with its reason (D177 item 5).
@@ -127,6 +128,30 @@ download client and import list (1,582 steps), and the same walk sits in each fl
   links and sections rebuild from the new `.md` and its parts, every Markdown link resolves, and `tests map` and `pr review` write
   the same output from either.
 
+
+**v9 (2026-12-04, D602): every step has a fixed id.** In the fork trial (Phase 7, scenario g), a PR adding a few steps to
+`RetentionSpecification.IsSatisfiedBy` made the bot PR show about 19,600 changed lines: every later step of each long flow that runs
+it took a new number, in its row, in every `from`, `step` and "as in step N", and on every line of its `.md`.
+
+- **The id** (`FlowFiles.StepIds`): 8 hex digits of the SHA-256 of where the step is and what it is: the point it runs inside (the
+  point its parent step walks into, else its parent's id; the flow's start point for a step hanging from the start), its kind, its
+  sentence, its file, the code on its line and the point it walks into. Never a line number or its place in the list. Steps alike in
+  all of that are told apart by a count (`#2`); an id another step of the flow already has grows by 4 digits. Steps under one point
+  have the same ids in every flow that walks it.
+- **The file.** A step's row is `{id, from, backTo, sameAs, ref}`; `from` and `sameAs` are ids, `backTo` an id or `start` (the
+  flow's start, 0 before); links, guesses, unknowns, exits and handled errors name their `step` by id. No `n` is written; rows keep
+  the walk's order.
+- **Reading.** `FlowFiles.Load` numbers the rows 1 up in that order and turns every id back into its number: readers see v8's view,
+  each step with its `id` besides. A file from before v9 (rows with `n`) reads as it is; an id naming no step is the error
+  `flows_step_missing`.
+- **Markdown.** Each step line starts with its id (``- `3fa9c1d2` calls X``) and every "step N" is "step `id`". A shared part is
+  named by its first step's id (`part-<id>.md`, plus a short hash when two parts start at one step), so a change to its steps edits
+  the file in place; the flow says "the steps under `id` are the same in other flows, written once in [part]".
+- **Measured** on the fork: `develop` against `trial/g1-flows` (PR #6, six added lines), Sonarr's flows built from each map. The bot
+  PR's diff: 39,148 lines in 25 files (+19,643 −19,505) with v8, 396 lines in 16 files (+267 −129) with v9: the new step's lines,
+  steps whose line moved (their `at`), the step counts in `index.json` and the new pieces. Every v9 flow at both commits, numbered
+  back, equals the v8 file but for `id` (1,649 flows each); every `.md`, ids turned to numbers, rebuilds v8's; no link broken.
+  Sonarr's flows 61.2 → 64.5 MB (the ids).
 ## Starts (D171)
 
 | Kind | Starts at | Name (D176 item 2) |
