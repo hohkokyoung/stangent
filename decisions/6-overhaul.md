@@ -4057,3 +4057,26 @@ before its release); a v7 file with `commit` still reads. **Measured** (Sonarr, 
 changed): a rebuild changes 3,301 of 3,801 files with D598 alone, 104 with this (plus 9 flows added and 9 gone either way); diff
 lines 33,314 → 30,016 each way, most now in `pieces/steps.json` and `links.json`, where a step whose line moved gets a new piece.
 Flow and reader tests 410/410. **Cost:** none.
+
+## D600 · Phase 7 bar 2 on the Sonarr fork: 7 of 8 scenarios met; (g) waits for flows written once (D598)
+
+**Date:** 2026-12-04. **Who:** the trial the owner started ("Yes, start the trial"); scored by me against D590's bar 2.
+**Where:** the public fork `hohkokyoung/Sonarr` (`develop`), Stangent `v0.1.2`, no Claude login (the free review, D597), its
+own 12 workflows removed in the fork. Its `stangent.yaml` runs `dotnet test src/Sonarr.sln` with Sonarr's test filter and
+leaves out 9 test classes that fail on GitHub's Linux runner with no change (43 tests: container wiring, sign-in tokens,
+imports, Deluge; plain `dotnet test`, not Sonarr's own `test.sh`).
+**Results:** (a) PR #1: tests green in 4m48s, its free review posted about 10 minutes after the push. (b) PR #2: tests red, one
+line naming the 2 broken tests, no review job. (c) a second push to #1: the tests line and the one review edited, none posted
+twice. (d) GitHub's Re-run of #1: the same. (e) Alice (#3) and Carol (#4) each green alone; after both merged, the merge run's
+full suite red naming exactly Carol's `should_say_why_an_old_release_is_rejected` (1 of 6,637). (f) #1 re-reviewed after the
+merges, "Reviewed against `origin/develop` at 854981568a", the newest. (h) PR #5 (`review.maxCost: none`, refused by D597):
+tests green, the review job exit 6, the PR still mergeable. Merge runs' `stangent` jobs ran one after the other. (g) not run:
+Sonarr's saved flows are 184 MB (46 big flow files write 19,625 steps of which 2,144 differ); the owner chose to write shared
+steps once, losslessly (D598, its own session), and (g) runs after that lands.
+**Found and fixed on the way:** v0.1.1 (a fresh checkout with nothing kept failed every re-review); v0.1.2 / D597 (`none` meant
+no cap, not free). `job.workflow_repository`/`job.workflow_sha` gave the tag's commit; Stangent built on Linux in 36 s.
+**Open, not changed:** the free review says "no cost limit set" where "no Claude login" is meant; the merge run's free
+re-review posts on a PR whose tests are red; the review's "Tests to run: not known" while `ci tests` picked 263 classes from
+the same map; a one-word change to a log line picked 263 classes (35% of the suite, D583's cost).
+**Cost:** $0 (no AI); GitHub Actions minutes on a public repo, free.
+
