@@ -93,14 +93,15 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 - The fixer finds the whole cause, not just the place the failing test points at: when the flaw it fixes has a twin (a second validator, the input that also clamps, the state that also needs setting), the fix covers both.  
   *Seen in three gates: D359's and D435's 3 partial fixes of 12 backend bugs, and D441's 3 of 5 screen bugs, the same on both sides each time; skills in the input changed none of them (D435, D441). Recommend: decide how before the next fix-loop measurement; e.g. a step after green that asks where else the same cause lives, checked against the graph.*
 
+- Picked tests on Microsoft.Testing.Platform: `ci tests` writes that runner's own filter (xUnit v3's `--filter-class`, MSTest's
+  and NUnit's differ) and `tickets.testFilter` gets a form it takes, so a repo on it runs the picked tests, not the full suite.  
+  *Today such a repo runs its test command alone, the full suite on every PR (D595): never a false red, but Stangent's own suite
+  is about 11 minutes. The tickets' proof, coverage and switch-off runs use `tickets.testFilter` as VSTest's syntax too.
+  Recommend: decide when a repo on it is trialled, Stangent's own first.*
+
 - An AI reviewer in the PR review that hunts bugs in the changed code ("line 120 looks wrong"), beside the code-made facts.  
   *Left out of Phase 6 by D545: code can't check a bug claim (D18), so it would be the noisiest part. Recommend: only after a measurement on past PRs with planted bugs shows real catches with few false alarms (≤ 10%, as D443).*
 
-- `tests pick` reads the change as `base..head`, so a base that moved on since the branch left it shows the base's own new commits as the change, undone, and picks tests for them.  
-  *Found building Phase 6 layer 2: `pr review` now reads from the merge base, as GitHub's PR diff does (D555 (6)); `tests pick` is Phase 5's and wasn't changed. Recommend: the same merge base in `TestPick.Read`'s callers that take a branch, with Phase 5's `test-pick` marked for review (D20).*
-
-- Posting from two accounts: a summary a developer posted can't be edited from CI's token, or the other way round, so the second fails with GitHub's refusal (D555, cost).  
-  *Not met yet. Recommend: when Phase 7's CI posts, find the summary by the posting account (`GET /user`, or the app's bot name in CI) and post a fresh one when the existing one isn't its own.*
 
 - `tests fill` doesn't send a throw no input can reach: a `switch` arm the code above it already rules out (Kavita's `StringExtensions.cs:197`, whose regex admits only the units the switch names) goes to "no test written" with that reason, instead of costing the writer a try.  
   *Seen once in bar 5 (D537): the writer gave up on it, rightly; it counted as a miss. Recommend: wait for a second case; the check is narrow (a regex or enum guarding the switch).*

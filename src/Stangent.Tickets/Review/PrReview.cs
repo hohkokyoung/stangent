@@ -31,16 +31,19 @@ public static partial class PrReview
     /// <summary><paramref name="MapRoot"/>: the checkout holding the map (D565, <see cref="PrMap"/>), whose flows the review reads;
     /// else the repo's own.
     /// <paramref name="OtherPrs"/>: the other open PRs to compare with (D564 (2); the CLI's read them from GitHub when posting);
-    /// null, not checked, and <paramref name="OtherPrsWhy"/> says why.</summary>
+    /// null, not checked, and <paramref name="OtherPrsWhy"/> says why.
+    /// <paramref name="Kept"/>: the AI sections read back from the summary posted on the PR (D581 (2), <see cref="PrKept"/>);
+    /// used when its change key is this change's, so a re-run or a re-review after a merge spends nothing.
+    /// <paramref name="FreeOnly"/>: no AI step is prepared whatever the cap says (Phase 7's re-reviews after a merge, D581 (2)).</summary>
     public sealed record Options(ICommandRunner? Runner = null, string? MaxCost = null, string? MapRoot = null,
-        Func<IReadOnlyList<PrOthers.Other>>? OtherPrs = null, string? OtherPrsWhy = null);
+        Func<IReadOnlyList<PrOthers.Other>>? OtherPrs = null, string? OtherPrsWhy = null, JsonObject? Kept = null, bool FreeOnly = false);
 
     public static JsonObject Run(StangentRepo repo, CodeGraph graph, string baseRef, string? headRef, Options? options = null)
     {
         var root = repo.Root;
         // D555 (6): the change a PR shows is from where its branch left the base (GitHub's three-dot diff), not the base's tip:
         // a base that moved on since would otherwise show its own new commits as the change, undone.
-        var from = MergeBase(root, baseRef, headRef);
+        var from = TestPick.MergeBase(root, baseRef, headRef);
         var change = TestPick.Read(root, from ?? baseRef, headRef);
         var coverage = TestCoverage.Load(root);
         var pick = TestPick.Pick(root, graph, coverage, change.BaseSha, change.HeadSha, change.Hunks, change.Files);
@@ -87,13 +90,25 @@ public static partial class PrReview
         catch (StangentException e) { othersWhy = $"couldn't read them from GitHub ({e.Message.Split(". ")[0].TrimEnd('.')})"; }
         result["otherPrs"] = PrOthers.Section(graph, points, prFilesForOthers(), added, others, othersWhy, PrOthers.Shifter(root, graph.Commit));
         List<string> prFilesForOthers() => [.. change.Hunks.Select(h => h.OldFile).OfType<string>().Concat(change.Files).Distinct(O)];
+        // D581 (2): the AI sections of the summary already on the PR, when they were made for this same change (its diff from
+        // the merge base): kept, and no AI step is prepared. An empty cap is "no cap chosen" (PrStandards.Choose), so a free-only
+        // review never falls back to review.maxCost.
+        var key = PrKept.KeyOf(change);
+        result["changeKey"] = key;
+        var kept = options?.Kept is { } k && (string?)k["key"] == key ? k : null;
+        var maxCost = kept is not null || options?.FreeOnly == true ? "" : options?.MaxCost;
         // D561: what the change does, before → after, by AI under the cap; first, so a cap that runs out has explained it.
         var context = new PrExplain.Context(RunsWords(result["touches"]!.AsObject()), CallerWords(result["impact"]!.AsObject()),
             Rules(result["impact"]!["rulings"] as JsonObject));
-        result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, context, out var explainNext);
-        // D574: once explained, a blind second reader on the same input; once read, the two risk lists compared by the lines
-        // they cite and a "prove it" check on each they disagree on; then the review's risks are the merged list.
-        var secondNext = SecondReading(repo, change, options?.MaxCost, context, result);
+        JsonObject? explainNext = null, secondNext = null;
+        if (kept is not null) PrKept.Restore(kept, result);
+        else
+        {
+            result["explain"] = PrExplain.Section(repo, change.BaseSha, change.HeadSha, maxCost, context, out explainNext);
+            // D574: once explained, a blind second reader on the same input; once read, the two risk lists compared by the lines
+            // they cite and a "prove it" check on each they disagree on; then the review's risks are the merged list.
+            secondNext = SecondReading(repo, change, maxCost, context, result);
+        }
         // D563 (2): each risk on a changed line of a flow the PM ranked critical is lifted within its kind.
         MarkCritical(result["explain"] as JsonObject, change, CriticalLines(map, flows, change, points, touched));
         // D571: each cite's side of the diff (R: a line the change adds, by its head number; L: one it removes), for the links.
@@ -113,7 +128,9 @@ public static partial class PrReview
         var lint = Linters(root, change, options?.Runner);
         foreach (var f in lint.Findings) lineComments.Add(Comment("linter", f.At, $"{f.Tool} {f.Rule}: {f.Message} (a problem this change adds, found by the repo's own linter).", $"{f.Tool} {f.Rule} {f.Message}"));
         result["linters"] = new JsonObject { ["result"] = lint.Result, ["summary"] = lint.Summary };
-        result["standards"] = PrStandards.Section(repo, change.BaseSha, change.HeadSha, options?.MaxCost, lineComments, out var next);
+        JsonObject? next = null;
+        if (kept is not null) PrKept.RestoreStandards(kept, result, lineComments);
+        else result["standards"] = PrStandards.Section(repo, change.BaseSha, change.HeadSha, maxCost, lineComments, out next);
         result["fixRuns"] = FixRuns.Find(root, change);
         result["lineComments"] = lineComments;
         result["summary"] = Summary(result);
@@ -176,15 +193,6 @@ public static partial class PrReview
             rules.Add(new PrExplain.Rule($"R{rules.Count + 1}", text, RulingWords(ruling), (string?)i["doc"], (string?)i["section"]));
         }
         return rules;
-    }
-
-    /// <summary>The merge base of <paramref name="baseRef"/> and the head (the working tree: <c>HEAD</c>); null when git has
-    /// none or the refs aren't revisions (<see cref="TestPick.Read"/> then says why).</summary>
-    static string? MergeBase(string root, string baseRef, string? headRef)
-    {
-        static bool Bad(string r) => r.Length == 0 || r.StartsWith('-') || r.Contains(' ');
-        if (Bad(baseRef) || headRef is { } h && Bad(h)) return null;
-        return Git.Run(root, $"merge-base {baseRef} {headRef ?? "HEAD"}")?.Trim() is { Length: >= 40 } sha ? sha : null;
     }
 
     // ---- changed points ---------------------------------------------------------------------------------------------------

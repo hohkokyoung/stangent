@@ -84,6 +84,9 @@ public sealed record Scenario(string Name, IReadOnlyList<Condition> Conditions, 
     /// <summary>D523 (4): of <see cref="CheckedBy"/>, the classes a reader found checking it (6b, not seen failing), each with the
     /// place its verdict is on (<c>path:line</c>: the exit, a change step, or a read-only flow's server handler).</summary>
     public List<ReadCheck> ReadBy { get; } = [];
+    /// <summary>D592 (2): with no coverage (a CI run, D583), the scenario's <c>testedBy</c> as the saved flow file had it, kept
+    /// because none of its files changed since; written as it was.</summary>
+    public System.Text.Json.Nodes.JsonObject? Carried { get; set; }
 }
 
 /// <summary>D523 (4): a check made by reading the test (<c>read-checks</c> in <c>checked.json</c>) and the place it is on.</summary>

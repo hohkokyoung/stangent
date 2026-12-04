@@ -1,0 +1,25 @@
+{
+ "cases": [
+  {
+   "commit": "0f6993e6c370af7712162893e764f0744a3f56c6",
+   "level": 3,
+   "rules": [
+    "access check"
+   ],
+   "blind": 0,
+   "share": 1.0,
+   "broken": 1,
+   "picked": 1,
+   "missed": [],
+   "before": {
+    "level": 3,
+    "share": 1
+   }
+  }
+ ],
+ "counted": 1,
+ "brokenTests": 1,
+ "picked": 1,
+ "recall": 1.0,
+ "meanShare": 1.0
+}

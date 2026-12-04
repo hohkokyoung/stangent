@@ -23,6 +23,8 @@
     "version": { "const": 1 },
     "base": { "type": "string" },
     "head": { "type": "string", "description": "A commit, or \"working tree\"." },
+    "baseRef": { "type": "string", "description": "D586: the --base given (`tests pick` only); base is then its merge base with the head." },
+    "fromMergeBase": { "type": "boolean", "description": "D586: the change was read from where the head left baseRef; false when git has none (a shallow clone) and it was read from baseRef's tip." },
     "coverage": {
       "type": ["object", "null"],
       "required": ["commit", "classes", "tests"],

@@ -127,6 +127,31 @@ public class TestPickTests : IDisposable
     }
 
     [Fact]
+    public void A_base_that_moved_on_after_the_branch_left_it_picks_what_the_merge_base_picks()
+    {
+        // D586: Alice's branch changes Total; Bob's Tuesday commit on main changes Checkout. Picked with --base main, her
+        // change is read from where her branch left main, so Bob's change isn't read as hers, undone.
+        Base();
+        Git("checkout", "-q", "-b", "alice");
+        Write("src/App/Orders.cs", Orders.Replace("l.Price", "l.Price * l.Count", StringComparison.Ordinal));
+        var alice = Commit("count");
+        Git("checkout", "-q", "-");
+        Git("branch", "-M", "main");
+        Write("src/App/Orders.cs", Orders.Replace("* 1.1m", "* 1.2m", StringComparison.Ordinal));
+        Write("src/App/App.csproj", "<Project Sdk=\"x\" />\n");   // a build file: read as her change, it would run the full suite
+        Commit("bob");
+        var moved = TestPick.Run(root, Graph(baseSha), Coverage(), "main", alice);
+        var fromBase = TestPick.Run(root, Graph(baseSha), Coverage(), baseSha, alice);
+        Assert.Equal(baseSha, (string)moved["base"]!);
+        Assert.True((bool)moved["fromMergeBase"]!);
+        Assert.Equal("main", (string)moved["baseRef"]!);
+        foreach (var k in new[] { "level", "targeted", "related", "graphTests", "rules", "blindSpots", "changed", "counts" })
+            Assert.Equal(fromBase[k]!.ToJsonString(), moved[k]!.ToJsonString());
+        Assert.Equal(2, (int)moved["level"]!);
+        Assert.Empty(SchemaRegistry.Embedded.Validate("test-pick.v1.json", moved.ToJsonString()));
+    }
+
+    [Fact]
     public void A_changed_method_runs_the_classes_coverage_saw_run_it_and_its_callers_classes_are_related()
     {
         Base();

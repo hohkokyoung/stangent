@@ -106,6 +106,53 @@ public static partial class TestedBy
         string Hash(string file) => TestChecks.HashNow(root, file, hashes) ?? "";
     }
 
+    /// <summary>
+    /// D592 (2): with no coverage run here (a CI run builds flows from the map alone, D583), each scenario takes the
+    /// <c>testedBy</c> the saved flow file (<c>specs/flows/index.json</c> and the file it names) had, when none of the files its
+    /// lines sit on changed since the commit those flows were built at; otherwise it says it hasn't been measured since. Without
+    /// this the bot PR (D588) would wipe every "tested by" a developer's coverage run saved. A saved index at a commit git doesn't
+    /// have changes nothing.
+    /// </summary>
+    public static void Carry(IEnumerable<Flow> flows, string root)
+    {
+        if (LoadJson(Path.Combine(root, "specs", "flows", "index.json")) is not System.Text.Json.Nodes.JsonObject index
+            || (string?)index["commit"] is not { Length: >= 7 } commit || Git.Run(root, $"cat-file -e {commit}^{{commit}}") is null) return;
+        var files = (index["flows"]?.AsArray().OfType<System.Text.Json.Nodes.JsonObject>() ?? [])
+            .Where(f => f["id"] is not null && f["file"] is not null).ToDictionary(f => (string)f["id"]!, f => (string)f["file"]!, StringComparer.Ordinal);
+        // What changed since then: committed since, and the working tree (a local run). Paths are from the git top; the stangent
+        // root may sit below it.
+        var prefix = Git.Run(root, "rev-parse --show-prefix")?.Trim() ?? "";
+        var changed = (Git.Run(root, $"-c core.quotePath=false diff --name-only --no-renames {commit}") ?? "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => prefix.Length > 0 && p.StartsWith(prefix, StringComparison.Ordinal) ? p[prefix.Length..] : p).ToHashSet(StringComparer.Ordinal);
+        foreach (var f in flows)
+        {
+            if (!files.TryGetValue(f.Id, out var file) || LoadJson(Path.Combine(root, file)) is not System.Text.Json.Nodes.JsonObject saved) continue;
+            var old = (saved["scenarios"]?.AsArray().OfType<System.Text.Json.Nodes.JsonObject>() ?? [])
+                .Where(x => x["name"] is not null).GroupBy(x => (string)x["name"]!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            var main = MainLines(f);
+            foreach (var sc in f.Scenarios.Where(sc => sc.NotMeasured == NoCoverage))
+            {
+                if (!old.TryGetValue(sc.Name, out var was) || was["testedBy"] is not System.Text.Json.Nodes.JsonObject tb) continue;
+                var exit = sc.Exit is int x && x >= 1 && x <= f.Exits.Count ? f.Exits[x - 1] : null;
+                var lines = exit is not null ? [exit.At] : main;
+                var moved = lines.Any(a => changed.Contains(a.File));
+                if ((bool?)tb["measured"] == true)
+                {
+                    if (moved) sc.NotMeasured = $"not measured since {Short(commit)}: its code changed, and this run had no coverage";
+                    else { sc.Carried = (System.Text.Json.Nodes.JsonObject)tb.DeepClone(); sc.NotMeasured = null; }
+                }
+                else if (!moved && (string?)tb["why"] is { Length: > 0 } why) sc.NotMeasured = why;
+            }
+        }
+    }
+
+    static System.Text.Json.Nodes.JsonNode? LoadJson(string path)
+    {
+        try { return File.Exists(path) ? System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path)) : null; }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
     /// <summary>D523 (3): a flow's server handlers: its start when it is a C# method, and each C# action its requests run (a
     /// <c>runs …</c> step), from the graph; each a method node with its file and lines. The key of a read-only main path's
     /// reader verdict is a handler's file and first line.</summary>

@@ -34,6 +34,8 @@ public sealed class StangentConfig
     public TestsConfig Tests { get; set; } = new();
     /// <summary>Phase 6, the PR review (D542 (2)): the AI standards check's cost cap for CI.</summary>
     public ReviewConfig Review { get; set; } = new();
+    /// <summary>Phase 7 (D578, D587): how CI runs the project's tests.</summary>
+    public CiConfig Ci { get; set; } = new();
     /// <summary>Settings from before D381 that a stangent.yaml still holds (<c>components:</c>, <c>detectors:</c>, <c>history.enabled</c>, …): read, ignored
     /// and named in a warning, since every feature is now on. Never written.</summary>
     [YamlIgnore] public List<string> RemovedSettings { get; } = [];
@@ -60,6 +62,13 @@ public sealed class StangentConfig
         /// <summary>D542 (2), D126: the cap in dollars for <c>pr review</c>'s AI standards check when <c>--max-cost</c> isn't
         /// given (a CI run), or <c>none</c> for each review call's own cap. Unset: the rules aren't checked by AI.</summary>
         public string? MaxCost { get; set; }
+    }
+
+    public sealed class CiConfig
+    {
+        /// <summary>The command that runs the project's whole .NET suite (D578): <c>dotnet test src/Sonarr.sln</c>. The picked run
+        /// adds <c>--filter</c> to it (VSTest's syntax), joined with <c>tickets.testFilter</c> when set.</summary>
+        public string TestCommand { get; set; } = "dotnet test";
     }
 
     public sealed class StoreConfig
@@ -282,7 +291,7 @@ public sealed class StangentRepo
     public const string ConfigFile = "stangent.yaml";
 
     /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore: derived and run data, never committed (D7, D21; AI run files, D52).</summary>
-    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/", ".stangent/tests-fill/", ".stangent/pr/"];
+    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/", ".stangent/tests-fill/", ".stangent/pr/", ".stangent/ci/"];
 
     static readonly IDeserializer Reader = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)

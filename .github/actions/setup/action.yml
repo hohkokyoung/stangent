@@ -1,0 +1,36 @@
+# Phase 7 (D576, D587): the tools every Stangent CI job needs, used by the shared recipes pr.yml and main.yml after they
+# check out the project into `app/` and Stangent, at the version the project called, into `stangent/`. Not called by projects.
+name: Set up Stangent
+description: The .NET SDKs, Node and Stangent built from source, on the PATH; with claude, Claude Code for the review.
+inputs:
+  dotnet-version:
+    description: More .NET SDKs the project's tests need, one per line (when its global.json doesn't name them).
+    default: ""
+  claude:
+    description: Also install Claude Code (the review job's AI steps, D60).
+    default: "false"
+runs:
+  using: composite
+  steps:
+    # Stangent's own SDK, and the project's when its global.json pins one (both side by side).
+    - uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: stangent/global.json
+    - if: hashFiles('app/global.json') != ''
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: app/global.json
+    - if: inputs.dotnet-version != ''
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    # Absolute paths: whatever working directory the calling job sets for its own steps.
+    - shell: bash
+      run: '"$GITHUB_WORKSPACE/stangent/plugin/scripts/ci-setup.sh" "$GITHUB_WORKSPACE/stangent"'
+    - if: inputs.claude == 'true'
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: npm install --global --no-audit --no-fund @anthropic-ai/claude-code

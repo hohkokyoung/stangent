@@ -3672,3 +3672,327 @@ a $0.30 share is too small for a two-part PR's four steps.
 and the table layout (D569–D573) read by the owner, D574's second reader and check measured. **Left open, not conditions of
 closing:** D574's bar on #4 (its 🔴 now ⚪, confirmed, not ruled out), bar 3's P10 unmeasured and P01–P10 not re-run after
 the fix; the rest in the end-of-phase report's known gaps. **Next:** Phase 7, CI/CD, grilled when it starts (D22).
+
+## D576 · Stangent's own release: a tag on its public repo, built from source in each project's CI
+
+**Date:** 2026-12-03. **Who:** the owner, grilling Phase 7 (D22): "isnt putting it in a public repo good enough, which is
+what we already did no", then, on pinning a version, "in a company env, the person in charge should inform everyone to
+update their stangent". **Why:** no CI can run Stangent today. A project's CI starts on an empty machine that holds only the
+project's code; `plugin/ci/spec.yml` begins with `dotnet tool install stangent`, but nothing called `stangent` is on NuGet
+and this repo has no releases, so that line fails. Building from source is cheap: this repo's own CI builds the TypeScript
+extractor in 14 s and the .NET solution in 55 s (run 47050203569), about a minute next to a map build of 1–3 minutes.
+**What:** (1) A Stangent release is a git tag on this public repo (`v0.2.0`, …). (2) A project's CI checks out Stangent at
+the tag it names and builds it; the Claude Code plugin (`plugin/`: agents, run scripts) comes with the same checkout. (3) A
+project moves to a new release only when the person in charge changes the tag in its workflow and tells the team to update
+their own copies; Stangent's `main` breaking never breaks a project's CI. (4) No NuGet package for now; revisited only if
+the build time becomes a problem. **Cost:** about a minute of build on every CI run; a developer's local Stangent can be on
+another version than CI's until they update.
+
+## D577 · Phase 7 doesn't deploy a team's app: that stays with the team's own deploy tooling
+
+**Date:** 2026-12-03. **Who:** the owner, "leave it because i think devops side should be a separate thing", naming
+deploy tooling that holds container images, cluster settings and their charts. **What:** (1) Phase 7 ships no deploy
+workflows and no host adapters: putting an app live (containers, clusters, cloud services) is the team's own DevOps
+setup. (2) Phase 7's "deploy" is Stangent's own (D576) plus Stangent's work in a project's CI: the review, the map and the
+tests (the rest of Phase 7's grill). (3) The brief's "easy to watch, easy to retry" (spec item 6) applies to those CI
+jobs. (4) A team's deploy can wait on Stangent's jobs through GitHub's own checks, as on any other job; the docs say how,
+nothing more. **Why:** each host already has a tested way to deploy; Stangent would copy it with no fact of its own to
+check (D18), and testing it would need a real server. **Cost:** the brief's "flexibility regarding the stack of deployment"
+is met by leaving deploy out, not by supporting stacks.
+
+## D578 · On a PR push the picked tests replace the full suite; the full suite runs on each merge and refreshes coverage
+
+**Date:** 2026-12-03. **Who:** the owner, "sure", to my recommendation, after asking whether GitHub's own pipeline still
+runs (it does: Stangent adds steps to it). **What:** (1) **On each push to a PR:** the team's own pipeline runs as today
+(build, linters, its other checks) except its test step, which becomes "`stangent tests pick`, then run only the picked
+tests" (D486's levels; level 3 runs the whole suite when a rule fires, named on the PR). The changed step is given to the
+team to copy in; Stangent never edits a team's workflow file. (2) **On each merge to `main`:** the full suite runs as
+today and records coverage, saved with the map for the next picks (`tests pick` reads `.stangent/coverage.json` of the
+base; without a fresh one its picks drift to the graph's guesses). A test that fails there and wasn't picked on the PR
+that merged is logged as a miss of the pick (D486 (5)). **Why:** the pick exists to make a PR fast; kept beside a full
+run on every push it saves no work. Measured: Sonarr 32 of 32 broken tests picked at 8.2% of the suite on average, Kavita
+2 of 2 (D520, D521). **Cost:** a test the pick misses fails only after the merge, leaving `main` red until fixed; the
+merge-queue question can run the full suite before a PR lands.
+
+## D579 · Tests first: the review runs only once a PR's picked tests pass
+
+**Date:** 2026-12-03. **Who:** the owner, "feel like the test shoud pass first before the senior even review it", after
+learning Phase 6 lists tests but never runs them (its plan left running them to Phase 7); the details my calls, stated to
+overrule. **What:** (1) On each push to a PR the CI job runs in order: build, `tests pick`, the picked tests, then
+`stangent pr review` (the free part and, under the cap, the AI steps) posted on the PR. (2) **When the picked tests fail,
+no review runs:** the PR gets one line in place of the summary, "Tests failed on <commit>: the review runs once they pass",
+edited in place like the summary (D555), so the senior isn't asked to read a PR that is already broken and no AI money is
+spent on it. (3) The next push that passes posts the full review over that line. **Why:** a senior's time and the AI's
+cost go only to PRs that work. **Cost:** Alice waits for the tests before she sees the review's impact list; on a PR whose
+tests fail for an unrelated reason (a flaky test) the review waits too.
+
+## D580 · Every merge runs the full suite: before it lands where GitHub's merge queue exists, after it lands everywhere
+
+**Date:** 2026-12-03. **Who:** the owner, "every pr merge should rerun the full test", to my recommendation (the queue
+where allowed, "require up to date" elsewhere). **Why:** Alice's PR #12 passed its picked tests against Monday's `main`;
+Bob merged a change her code uses on Tuesday; untested together, the senior's merge on Tuesday afternoon can break `main`.
+**What:** (1) **Where GitHub offers the merge queue** (public repos owned by an organization, or private ones on GitHub
+Enterprise Cloud): the full suite runs on the queue's copy of today's `main` plus the PR (`merge_group`), and the PR lands
+only if it passes; Stangent's review isn't run again there. (2) **Elsewhere** (a personal account's repos, as all the
+owner's are, or private organization repos on lower plans): "require branches to be up to date", so a PR behind `main`
+is updated first and its picked tests run again on top; the gap a missed test leaves is closed only after the merge. (3)
+**After every merge, everywhere:** the full suite runs on `main` (D578), records coverage, and logs a test the PR's pick
+missed. (4) Stangent changes no GitHub setting: the team's admin turns one on; the docs say which, and why. **Cost:** with
+the queue each merge waits for a full run; without it a clash still reaches `main` and is fixed there. Testing the queue
+needs a public repo owned by an organization (a free one would do), asked when the bars are set.
+
+## D581 · The review's AI in CI: $1 per push, set once in the repo; AI only on a new push; the team's own Claude login
+
+**Date:** 2026-12-03. **Who:** the owner, "Yes, $1 per push". **What:** (1) **The cap (D126):** `review.maxCost: 1` in the
+repo's `stangent.yaml`, read by the CI job; the repo may change it or write `none` (each call's own cap, no total); the
+per-repo switch (D24) turns every AI step off. (2) **AI only on a new push** whose picked tests pass (D579): the
+re-reviews after a merge (D565 (4)) redo only the free part (impact, ⚠, other open PRs) and keep the AI sections of the
+last push, since the PR's diff from its merge base hasn't changed. (3) **Who pays:** the team's own Claude login, a secret
+in the repo's GitHub settings, read by headless Claude Code in the job; Stangent never stores it. A fork's PR can't read the
+secret and is refused already (D555). **Why:** measured in Phase 6 at $0.11–$0.25 a PR, up to $0.63 for a bigger one with
+four AI steps; re-running the AI on every open PR after each merge would pay again for a change that didn't change.
+**Cost:** no monthly total: 200 pushes a month could reach $200, likely $20–$50; a big PR may hit the cap and leave the
+rules check, which runs last, without its share (Phase 6's known gap).
+
+## D582 · No saved map in CI: every run builds the map of `main` it needs
+
+**Date:** 2026-12-03. **Who:** the owner, "rebuild is way better than relying on github eosystem", over my recommendation
+(GitHub's Actions cache, keyed by `main`'s commit, with a build only on a miss). **What:** (1) Every CI run builds the map
+it needs on its own machine: a PR push builds the map of today's `main` (D565) and lays the PR on top; a merge run builds
+the map of the new `main` for its re-reviews (D581 (2)). (2) Nothing of the map is saved between runs; the flows, areas
+and truth-map links it feeds are built in the same run, free. (3) Builds start from nothing: the incremental move (D565
+(1)) helps only where a map is already on the machine (a developer's laptop). **Why (the owner's):** no reliance on one
+host's storage; it keeps D24's thin, portable CI (moving off GitHub Actions rewrites only the workflow files). **Cost:**
+every PR push waits for a full map build: Sonarr about 93 s, Kavita about 174 s (Phase 6's measures, on a laptop; CI's
+machines may be slower). **Not covered here:** the test record (coverage) the pick reads can't be rebuilt per push without
+the full suite; where it lives is its own question.
+
+## D583 · CI picks a PR's tests from the map alone: no test record kept between runs (amends D578 (2))
+
+**Date:** 2026-12-03. **Who:** the owner, "Map only", after the free replay and the trade-off below, over my recommendation
+(keep the record on a `stangent/data` branch). **Measured (free, no AI, `benchmark/results/2026-12-03-tests-pick-map-only/`,
+`benchmark/tests-pick/maponly.py`):** bar 4's 13 counted cases (D520, D521) picked again with `.stangent/coverage.json` moved
+aside: Sonarr 32 of 32 broken tests picked at a mean 35.8% of the suite (8.2% with coverage); Kavita 2 of 2 (one case level
+1 at 32.9% where coverage's "hub by share" rule ran the full suite, one the full suite). Bar 4's words (≥ 95% picked, mean
+share ≤ 50%) still met. **Found on the way:** the test record (`stangent tests coverage`) isn't a by-product of the full
+run: it runs each test class alone with line coverage, 22 min on Sonarr (6 jobs) and 13 on Kavita on a laptop, so D578's
+"records coverage" would have cost each merge run 20–30 minutes more. **What:** (1) In CI the pick reads the map only: the
+graph's test cases, run by whole class; level 3 rules as before, except "hub by share" (it needs coverage). (2) The merge
+run's full suite is the plain run, no coverage; a test it breaks that the merged PR's pick (worked out again from the map)
+didn't hold is logged as a miss (D486 (5)). (3) Nothing about tests is kept between runs; with D582, CI keeps nothing at
+all. (4) `stangent tests coverage` stays for a developer's own machine; a repo that commits nothing of it gets the map-only
+pick. **Cost, accepted by the owner:** a PR runs about four times the tests on Sonarr; in CI the review's ⚠ on an untested
+critical path (D540) and every flow's "tested by" read "not measured", since both come from the test record; the review
+says so in its setup notes (as it does today when the record is missing). Same 13 cases as bar 4: a small sample.
+
+## D584 · Easy to watch and retry: a summary line, safe re-runs, one automatic retry, Stangent's faults never block
+
+**Date:** 2026-12-03. **Who:** the owner, "Yes, those four" (the brief's "monitorable, retryable", spec item 6). **What:**
+(1) **Watch:** each Stangent CI run writes one line on its run page (GitHub's job summary): what was built and how long,
+the tests picked and how (map only), passed or failed, the review posted or why not, the AI spend. A dashboard over time
+is Phase 8's. (2) **Retry by hand:** every step is safe to run twice, so GitHub's "Re-run" button is the retry: the review
+edits its summary in place and posts no line comment twice (D555); a build is redone from nothing (D582). (3) **Retry by
+itself, once:** a passing fault (a network error, the AI service's rate limit or overload) is retried once before failing;
+a real error is never retried and is shown with its reason. (4) **Two jobs:** the tests job is red when the picked tests
+fail (it blocks, as tests do); the review job runs after it (D579) and is red only when Stangent itself failed (the map
+didn't build, the AI step errored), never for what the review found; it is never a required check, so a Stangent fault
+never stops a merge (D564). **Cost:** a review job that fails quietly can go unnoticed; its red mark and summary line are
+the only signal.
+
+## D585 · CI and a developer posting to the same PR: each edits only its own summary
+
+**Date:** 2026-12-03. **Who:** my call, under the owner's standing rule to take my recommendation on minor picks (from
+`improvements.md`'s "posting from two accounts", D555's cost). **What:** before editing, a run finds Stangent's summary by
+the account posting now (`GET /user`, or the bot's name in CI); if the summary on the PR is another account's, it posts a
+fresh summary of its own and leaves the other untouched, its first line saying a newer review follows. **Why:** GitHub lets
+an account edit only its own comment, so a summary a developer posted from their laptop makes CI's edit fail. **Cost:** a
+PR reviewed from both places shows two summaries; the newer says so.
+
+## D586 · `tests pick` reads a branch's change from its merge base, as `pr review` does
+
+**Date:** 2026-12-03. **Who:** my call, under the owner's standing rule (from `improvements.md`, found building Phase 6 layer
+2). **Why:** in CI a PR's run picks with `--base main`; once `main` has moved since the branch left it, `base..head` shows
+`main`'s own new commits as the PR's change, undone, and picks tests for them: Alice's run would test Bob's Tuesday code.
+**What:** `tests pick` given a branch reads the change from the merge base, as `pr review` does since D555 (6); built in
+Phase 7, its first layer, since CI is the first caller that meets it. `test-pick` gains nothing in shape; Phase 5's
+`test-pick` behaviour changes, so Phase 5 is told (D20). **Cost:** none found.
+
+## D587 · Projects call one shared Stangent recipe, pinned by the release tag; no copied templates
+
+**Date:** 2026-12-03. **Who:** the owner, "separate template is dangerous", on my recommendation. **What:** (1) Stangent's
+CI steps live in this repo as reusable GitHub workflows (one for a PR push, one for a merge to `main`); a project's own
+workflow calls them in a few lines, naming Stangent's release tag (D576): `uses: <stangent repo>/.github/workflows/pr.yml@v0.3.0`.
+(2) The person in charge moves the tag to update; a fix to a recipe reaches each project when its tag moves. (3) The
+project's own steps (its build, linters, other checks) stay in its file; only the test step and Stangent's jobs come from
+the recipe (D578, D584). (4) `plugin/ci/spec.yml`, the old copy-me template, is replaced by the same pattern or retired
+in Phase 7. **Why:** copies drift; a fixed step never reaches a project that copied it, and two projects end up running
+different Stangent steps. **Cost:** reusable workflows are GitHub's; moving off GitHub Actions means writing those few lines
+again in the new host's terms (D24's thin files).
+
+## D588 · The saved flows kept current by one standing bot PR, updated on each merge
+
+**Date:** 2026-12-03. **Who:** the owner, "Yes, one bot PR", on my recommendation. **Why:** flows are saved in the project's
+git (`specs/flows/`, D176, D7) and read by the PM's view and the truth map's links; CI builds fresh flows each run (D582) but
+nothing writes them back, so after Bob's Tuesday merge the saved Add series flow still shows Monday's steps. **What:** (1)
+After each merge the merge run compares the flows it built with the saved ones; when any differ it pushes them to one
+branch (`stangent/flows`) and opens, or updates, one PR "Update flows to `main` at X"; never more than one open. (2) A
+person merges it when they like; its diff shows the behaviour change in plain steps; git still holds only what a person
+approved. (3) The recipe runs no Stangent review or pick on that PR (it changes only `specs/flows/`). (4) The merge job
+needs permission to push a branch and open a PR. **Cost:** a PR opened with GitHub's built-in token starts no workflows,
+so on a repo whose `main` requires checks the bot PR waits for an admin or a GitHub App token the team sets up (the docs say
+which); one more PR in the list.
+
+## D589 · No merge queue: the full run after each merge is the safety net; Phase 7 is tested on the owner's own account
+
+**Date:** 2026-12-03. **Who:** the owner, "nah just remove merge queue", over my recommendation (keep a few untested lines so
+teams already on GitHub's merge queue aren't stuck). **Why:** GitHub flags only text conflicts. Alice renames `GetSeries()`
+in one file, Carol calls it in another: no conflict, both PRs green from Monday, and `main` stops compiling once both are
+merged. The full run on `main` after each merge catches that on Tuesday, and "require branches to be up to date" catches it
+before the merge, both on any repo. A merge queue only catches it earlier, and GitHub offers one only to organization-owned
+repos. **What:** amends D580. (1) Stangent's recipe has no merge-queue support: it doesn't listen for `merge_group`. (2)
+After every merge the full suite runs on `main` (D578, D580 (3)); this is the safety net. (3) "Require branches to be up to
+date" is the team's own option; the docs say what it catches and what it costs. Stangent still changes no GitHub setting.
+(4) Phase 7 is tested on a public fork of Sonarr on the owner's own GitHub account: free unlimited Actions minutes, no
+client data; forking it is asked first. **Cost:** a team that already uses GitHub's merge queue and makes Stangent's tests a
+required check would see PRs wait in the line forever; the docs say not to make Stangent's checks required in a merge queue.
+A clash like Alice and Carol's reaches `main` and is fixed there unless the team turns on "require up to date".
+
+## D590 · Phase 7's layers and bars, frozen
+
+**Date:** 2026-12-03. **Who:** the owner, "Yes, freeze them", on my proposal (`phases/7-cicd.md`). **What:** four layers:
+(1) `stangent ci tests`, `ci review`, `ci main`, the same on a laptop as in CI, with `tests pick` from the merge base
+(D586); (2) the reusable workflows `pr.yml` and `main.yml`, the first release tag, `docs/ci.md`, `plugin/ci/spec.yml`
+replaced or retired; (3) a trial on a public Sonarr fork on the owner's account, eight scripted scenarios (a)–(h); (4) the
+owner's read of the run pages. **Bars:** (1) a moved `main` picks what the merge base picks; the map-only replay still
+picks Sonarr 32/32 and Kavita 2/2; failing tests spend $0; a passing fault retried once, a real error not; an unchanged diff
+keeps the AI sections at $0. (2) On the fork with the AI cap `none`, scenarios (a)–(h) behave as the plan's story says. (3)
+On the fork, paid: median of three passing Sonarr PRs, the tests' result within 15 minutes of the push and the review
+within 25; (b), (d) and (f) spend $0; no push over its $1 cap; the whole trial under $6, asked first. (4) The owner reads
+three run pages and two PRs and says what happened and what to do, for each, without asking. **Why:** D22, frozen before
+building. **Cost:** bar 3's times are estimates from laptop timings; GitHub's runner may be slower, and a miss is looked
+into, not moved.
+
+## D591 · CI rebuilds the truth map from the fresh flows; the bot PR carries it
+
+**Date:** 2026-12-03. **Who:** the owner, "feel like truth map should be also no? because the graph and flow changed",
+then "yes". **Why:** `truth-map.json` copies each linked flow's steps, conditions and endings (D420); after Bob's Tuesday
+merge changes a check in Add series, CI's flows are current but the truth map still holds Monday's steps, so Alice's review
+compares her change with the PM's ruling on old steps; a ruling whose flow Bob removed points at nothing, and nobody is
+told. **What:** amends D588 and D590. (1) Every CI run rebuilds the truth map and the PM's view (`fsd rulings-check`, code
+only, seconds) after the flows and before the review. (2) The merge run puts a changed truth map and view into the same
+standing bot PR. (3) A ruling whose linked flow is gone is listed in that PR's description ("Ruling 14 pointed at a flow
+that no longer exists: re-link it"). (4) Projects without an FSD skip it. (5) Bar 2 (g) also checks that the bot PR carries
+the truth map and lists a ruling whose flow vanished. **Cost:** none in money; a bigger bot PR diff.
+
+## D592 · One bot PR keeps every code-made saved file current, and "tested by" survives it
+
+**Date:** 2026-12-03. **Who:** my call, under the owner's standing rule (take my recommendation, record it, keep going),
+from the owner's "lets check what i missed out" sweep of everything Stangent saves in a project's git. **Why:** besides
+flows and the truth map, four more saved files are written by code from the flows and go stale on a merge: `specs/areas.json`
+and each area's `page.md` (`areas check`), `specs/inventory.json` and `.md` (`inventory`), and the PM's test pages
+`specs/tests/` (`tests map`). And a flaw in D588 as planned: CI has no coverage (D583), so flows built in CI carry no
+"tested by"; the bot PR would wipe every scenario's `testedBy` that a developer's local coverage run saved, and the PM's
+test pages would drop to "not measured" after Bob's first merge. **What:** amends D588 and D591. (1) The merge run rebuilds,
+in order, flows, areas, the truth map and view, the test pages and the inventory, all code only, and puts whatever changed
+into the one standing PR, renamed "Update Stangent's saved files to `main` at X", on branch `stangent/saved`. (2) Without
+coverage, `flows build` keeps each scenario's committed `testedBy` while the files it was measured on hash the same (the
+rule coverage itself uses), and marks the rest "not measured since <commit>"; the switch-off verdicts (`checked.json`) are
+kept the same way by their fingerprint. (3) The PR's description lists what needs a person: a new start flow in no area
+(`areas check`'s problems), a ruling whose flow is gone (D591 (3)). Those problems never turn the merge run red. (4) A
+project that has none of a file skips its step. (5) Bar 2 (g) checks every file kind present on the fork, and that a
+`testedBy` saved before the merge is still there after it when its files didn't change. **Cost:** none in money; a longer
+merge run (each step seconds to a minute on Sonarr); a bigger bot PR.
+
+## D593 · CI never pays to rewrite AI words or rerun slow checks; it says what went stale
+
+**Date:** 2026-12-03. **Who:** my call, same rule and sweep as D592. **Why:** some saved files are AI words kept after a
+check (D18): the test pages' plain words (`specs/tests/words.json`), the PM view's flows in plain words
+(`specs/fsd/<doc>/flow-words.json`, D416), the reference pages (`specs/reference/`, Phase 2a, being retired). Each is
+reused while its inputs hash the same, and shows the code's own label or "not in plain words yet" once they don't. Others
+are slow: the switch-off run (minutes per class), coverage (20–30 minutes), the FSD review (paid). Paying or waiting on
+every merge would break D581's per-push cap and D126. **What:** (1) CI never runs those steps. (2) The bot PR's
+description counts what went stale and names the command and its cost to refresh it, e.g. "3 behaviours lost their plain
+words: `tests-words-run.sh --max-cost 0.2`". (3) `plugin/ci/spec.yml`'s paid reference-page refresh is retired with it
+(D587 (4)); reference pages stay as they are. (4) Rule files learned from the code (D439) and `DESIGN.md` cite lines that
+move; they're read by people and agents as rules, not as line evidence, so CI leaves them. (5) The recipe checks out full
+history (`fetch-depth: 0`) so the map's history lines work (D42). **Cost:** words and verdicts go stale between a team's
+own runs; the PM sees the code's labels or "not measured since" until someone runs the named command.
+
+## D594 · Phase 7 layer 1 built: `stangent ci`, the review driver, kept AI sections, "tested by" kept; bar 1 met
+
+**Date:** 2026-12-03. **Who:** built on the owner's "Build it here"; the picks below are mine, under the standing rule.
+**What:** (1) `tests pick` reads from the merge base (D586; `baseRef`, `fromMergeBase`, `test-pick` v1 additive). (2) `stangent ci
+tests` (the pick from the map of the base, run with `ci.testCommand` and a VSTest filter joined with `tickets.testFilter`;
+`--full` for the merge run; counts from TRX files; the failing line posted and edited, D579). (3) The review job is a driver,
+`plugin/scripts/ci-review-run.sh`, not a `ci review` command, since its AI steps run through headless Claude Code (D60): first
+`stangent ci prepare` (the map, the truth maps against fresh flows, D591, the kept AI sections). (4) `stangent ci main` (each
+saved file rebuilt by its own command, one PR on `stangent/saved`, closed when nothing differs, re-reviews free). (5) Kept AI
+sections (D581 (2)): gzip'd in a hidden comment of the posted summary, keyed by a hash of the diff from the merge base.
+(6) D585 by the posting account's login. (7) Without coverage `flows build` keeps a saved `testedBy` while its files are
+unchanged since the saved flows' commit (D592 (2)). (8) `rulings-check` lists `flowsGone` (D591 (3)). (9) Exit 6 for a Stangent
+fault in `ci` and the driver (D584 (4)). **Fresh check** (Sonnet, ~137K tokens): two bugs fixed (a PR that can't be posted to
+stopped the tests before any ran; an unexpected pick error crashed instead of running the full suite) and four risks fixed
+(a filter that ran no test passed green: now the full suite; a feed warning beside a real failure was retried: now only when
+no test ran; writes to GitHub were retried after a timeout: now only on a "busy" answer; a stale bot PR was never closed);
+nested classes named both ways. Left as known gaps: the key's line numbers (merging `main` into the PR over the same file pays
+again), the explainer's context moving under kept words, Microsoft.Testing.Platform projects. **The smoke run on Sonarr found
+one more** (a pick of a comment-only change, 283 classes at level 1): printed output is kept to its last 20,000 characters, so
+counts read from it covered 42 tests; fixed at the cause, counts from the runner's TRX files (4,069 counted after). **Bar 1:**
+(a) `A_base_that_moved_on…`; (b) the map-only replay on this build, Sonarr 32/32 at 35.8%, Kavita 2/2
+(`benchmark/results/2026-12-03-tests-pick-map-only/layer1-*.json`); (c) failing tests run only the test command and post the
+line; (d) the retry tests, failing tests never retried; (e) kept sections: the posted summary read back gives the same review
+and the same summary, $0, the same diff as another commit has the same key, a new diff prepares the AI again. Met.
+**Cost:** none paid. (The two scratch worktrees were removed by the owner on 2026-12-04.)
+
+## D595 · `ci tests` on Microsoft.Testing.Platform: the test command alone, never a false red
+
+**Date:** 2026-12-04. **Who:** owner "Yes, fix it"; the shape below is my call.
+**Why:** tried on Stangent's own repo (global.json `"test": { "runner": "Microsoft.Testing.Platform" }`): `dotnet test` with
+VSTest's `--filter` or its TRX logger ran **zero** tests and exited 5. `ci tests` read any exit but 0 as failing tests, and its
+"filter ran no test" fallback needed exit 0, so every PR on such a repo went red with no failing test named and the review never
+ran. Worse than the known gap docs/ci.md listed.
+**What:** (1) global.json's `test.runner` naming Microsoft.Testing.Platform → the test command alone, no filter, no TRX logger,
+no `tickets.testFilter`: the full suite, said so in `why`. Its own filter is worded per test library (xUnit's `--filter-class`,
+others differ): not written yet. (2) Any run that counted no test and named no failing one, whatever its exit code, falls back:
+a picked filter to the full suite as before; then, still none with VSTest's arguments added (the platform switched on in a
+project file), the test command alone. A build that failed (`Build FAILED`, `: error CS1002:`) is red for its own reason: no
+second run. A failing test named with no totals line ran: never run again (D584 (3)). (3) Counts and failing names read from
+the platform's output too (`total: / failed: / succeeded:`, `failed Ns.Fixture.Test (12ms)`), checked against a real xUnit v3
+run. (4) `ci tests --full` no longer needs `--base`, as docs/ci.md already showed.
+**Checked:** 4 new tests, CiJobTests 20/20; the real command on a scratch xUnit v3 project on the platform: the test command
+alone, 3 tests, 2 failing named, exit 1.
+**Cost:** a repo on the platform runs its full suite on every PR (Stangent's own: about 11 minutes) until its filter is written;
+a run that counts nothing for another reason pays up to two more runs. `tickets.testFilter` is VSTest's syntax wherever Stangent
+uses it (tickets' proof, coverage, switch-off): the same gap there, not fixed here.
+
+## D596 · Phase 7 layer 2 written: the shared recipes build Stangent at the caller's tag; the old spec workflow removed
+
+**Date:** 2026-12-04. **Who:** built on the owner's "Yes, start layer 2"; the picks below are mine, under the standing rule.
+**What:** (1) `.github/workflows/pr.yml` (jobs `tests`, then `review` once they pass) and `main.yml` (`suite`, the whole
+suite, and `stangent`, `ci main --push`), both `workflow_call`. Inputs: `test-command`, `dotnet-version`, and on `pr.yml`
+`max-cost`; secret `CLAUDE_CODE_OAUTH_TOKEN`, optional: without it the review runs with `--max-cost none` and says so. (2)
+The project names Stangent's tag once, on its `uses:` line: the recipe checks Stangent out at GitHub's `job.workflow_repository`
+and `job.workflow_sha` (added 2026-09), not a second input that could drift from the tag. GitHub Enterprise Server lacks them:
+a guard step stops with a message instead of silently checking out the project's own repo. (3) The project goes into `app/`,
+Stangent into `stangent/` beside it, so Stangent's own code is never in the project's tree or map. (4) One composite action,
+`.github/actions/setup`: Stangent's SDK, the project's (its `global.json`), any `dotnet-version`, Node 24, Stangent built by
+`plugin/scripts/ci-setup.sh` (also runs on a laptop: 31 s here), Claude Code for the review only. (5) The review skips a
+fork's PR (no secret, read-only token) and the bot's own `stangent/saved`. A newer push cancels the older PR run (job-level
+concurrency per PR); merge runs queue and are never cancelled. (6) `plugin/ci/spec.yml` removed, its free stale-page list
+with its paid refresh (D587 (4), D593 (3)): reference pages are being retired, the trace is frozen (D342). (7) `docs/ci.md`
+says what a project adds: the file, the secret, permissions, "allow Actions to create pull requests", require `pr / tests`
+and never the review, "require up to date" and no merge queue (D589).
+**Checked:** the YAML parses and every input it reads is declared; `ci-setup.sh` built Stangent and put it on a PATH file
+here. Not checked: a real run on GitHub. That is the fork (bar 2), after the fresh check and the first tag.
+**Cost:** every job builds Stangent (about half a minute here; D576's minute); the PR's two jobs each build the map
+(D582's cost). The first tag can only point at a commit on `main`, so it waits for this branch to be merged.
+**Fresh check (Sonnet, ~104K tokens, D61):** 2 bugs, 4 risks, 2 nits; all fixed but one nit. Bugs: (a) the docs never said a
+project needs a committed `stangent.yaml` (every job would stop `not_initialised`): said first now; (b) the merge recipe's
+comment and the docs claimed merge runs "queue, never cancelled": suites run side by side, and GitHub keeps one waiting
+`stangent` job per branch, dropping an older waiting one (harmless: the newer rebuilds from a newer `main`); said as it is.
+Risks: the setup's script path relative (a job's working directory might reach it): absolute now; Dependabot's PRs would turn
+the review red (no secret, read-only token): skipped like a fork's; Claude Code installed with no login: only with the
+secret; the bot PR waiting for an admin when `pr / tests` is required: pointed to from that bullet. Stangent's repo being
+public is now said. Left: the action versions match the repo's own `ci.yml`. Not verifiable here: whether job defaults reach a
+composite's steps (made moot), `job.workflow_sha`'s exact value, the Linux build: the fork (bar 2) shows them.
+
