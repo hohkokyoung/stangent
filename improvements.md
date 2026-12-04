@@ -99,6 +99,10 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
   is about 11 minutes. The tickets' proof, coverage and switch-off runs use `tickets.testFilter` as VSTest's syntax too.
   Recommend: decide when a repo on it is trialled, Stangent's own first.*
 
+- A new step identical to a later one in the same flow (two `return Accept();`) doesn't take that step's stable id.  
+  *Today alike steps take a count in order (D602), so the new one takes the later step's id and that step a new one: the bot
+  PR shows a step moved, not one added (D604, Sonarr's retention flow). Recommend: decide when it confuses a real reader.*
+
 - An AI reviewer in the PR review that hunts bugs in the changed code ("line 120 looks wrong"), beside the code-made facts.  
   *Left out of Phase 6 by D545: code can't check a bug claim (D18), so it would be the noisiest part. Recommend: only after a measurement on past PRs with planted bugs shows real catches with few false alarms (≤ 10%, as D443).*
 

@@ -640,3 +640,4 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
 - D601 · **Phase 7 bar 2 (g) on the fork (2026-12-04):** one saved-files PR, updated in place across merges, CI's flows equal the Mac's; its diff is unreadable (inserting steps renumbers later ones) and it updates on every merge (the index's commit)
 - D602 · **Every step has a fixed id, flows 9 (2026-12-04, owner, from the fork trial's scenario g):** ids from the point a step runs in and what it is, never its line or place; files refer to steps by id, `FlowFiles.Load` numbers them back; PR #6's bot PR 39,148 → 396 diff lines, nothing lost
 - D603 · **A commit-stamp-only rebuild is no saved-file change (2026-12-04, my call):** `ci main` opens or updates the bot PR only when something besides `"commit"` lines changed
+- D604 · **Phase 7 bar 2 (g) rerun on v0.1.4 (2026-12-04):** a flow change's saved-files PR is 16 files, +361 −218 (was ~19,600 lines); bar 2 met 8 of 8
