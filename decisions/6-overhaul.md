@@ -4137,3 +4137,20 @@ nothing changed (no PR; an open one is closed as up to date). With any real chan
 always a real change. The stamp stays where it is: it's true data, and `TestedBy.Carry` reads it; a saved index whose stamp
 wasn't moved only makes Carry diff from an older commit, which marks more "not measured since", never fewer.
 **Checked:** a test (stamp only → none; a real change → both files; a new flow → it and the index). CiJobTests 22/22.
+
+## D604 · Phase 7 bar 2 (g) rerun on `v0.1.4`: the saved-files PR shows the real change
+
+**Date:** 2026-12-04. **Who:** the trial (owner "Yes, go ahead"), scored by me.
+**What ran:** the fork `hohkokyoung/Sonarr` moved to `v0.1.4` (D602 stable step ids, D603 no stamp-only PR). Its first run
+rewrote every flow file once (4,103 files, `n` → `id`) into saved-files PR #8, merged; then PR #9 added one early `return
+Accept()` to `RetentionSpecification.IsSatisfiedBy`, the check inside the long search flows.
+**Result:** the run after #9 opened saved-files PR #10: **16 files, +361 −218** (D601's equivalent change: ~19,600 lines in 25
+files). Each long flow that runs it (`job-seriessearchservice-execute`, `shared-releasesearchservice-*`, …) +17 −8; the
+retention flow's `.md` shows the new step, "calls DownloadSpecDecision.Accept, only if `age < 0`", and the later steps' moved
+line numbers. A person can read it. (g) met as D588 (2) asks. The run after #8's merge, which would have shown D603 on a real
+repo, was dropped by GitHub for #9's (one waiting job per group, as `docs/ci.md` says); D603 is covered by its test.
+**Small, left for the flows layer:** alike steps take a count in order (D602 (1)), so a new step identical to a later one
+(both `return DownloadSpecDecision.Accept();`) took that step's id (`54b1fe06`) and the old one a new id: the diff shows a
+step moved rather than one added. Readable; noted.
+**Bar 2:** met, 8 of 8, with (g)'s ruling and "tested by" parts unseen on the fork (D601). **Cost:** $0.
+
