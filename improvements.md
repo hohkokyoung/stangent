@@ -106,6 +106,13 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 - `tests fill` doesn't send a throw no input can reach: a `switch` arm the code above it already rules out (Kavita's `StringExtensions.cs:197`, whose regex admits only the units the switch names) goes to "no test written" with that reason, instead of costing the writer a try.  
   *Seen once in bar 5 (D537): the writer gave up on it, rightly; it counted as a miss. Recommend: wait for a second case; the check is narrow (a regex or enum guarding the switch).*
 
+- Flow files share their step rows too: the rows under one step that several flows list the same (`n`, `from`, `ref`) are
+  written once, as the Markdown's parts already are, and a flow says "steps 2–1,582 are in part X" (from D598's follow-up).  
+  *Today D598 writes each step's text once, but every flow still lists its own row per step: Sonarr's "Test all indexers" on
+  Settings and on Health list the same 1,581 rows. Those rows are 18 MB of Sonarr's 61 MB; sharing them saves about 7 MB, at
+  the cost of one more layer for `FlowFiles.Load` to put back. Recommend: only when a project's flows are still too big to
+  commit after D598 and D599.*
+
 ## 10. From comparing a step-by-step journey workflow (2026-11-05, D129)
 
 - J.3 · The page verifier also reads the tests.  
