@@ -34,7 +34,7 @@ public static class StateKinds
         Proof = "proof", ProofConfirmation = "proof-confirmation", DraftPosted = "draft-posted",
         PageRun = "page-run", PageCorrection = "page-correction", TicketStep = "ticket-step",
         FsdSectionMatch = "fsd-section-match", FindingReview = "finding-review", FsdReviewRun = "fsd-review-run", FsdWriteRun = "fsd-write-run", FsdViewRun = "fsd-view-run", TestsWordsRun = "tests-words-run", TestsReadRun = "tests-read-run", TestsFillRun = "tests-fill-run", SkillLearnRun = "skill-learn-run", SkillReviewRun = "skill-review-run", PrExplainRun = "pr-explain-run", PrReadRun = "pr-read-run", PrProveRun = "pr-prove-run",
-        FixRun = "fix-run", AcceptanceTests = "acceptance-tests", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
+        FixRun = "fix-run", ReleaseBuild = "release-build", AcceptanceTests = "acceptance-tests", FindingStanding = "finding-standing", FindingSecurity = "finding-security";
 
     // Committed state gets committed history; run state in .stangent/ gets history beside it, ignored the same way.
     const string TraceHistory = "specs/trace-history.jsonl",
@@ -177,6 +177,13 @@ public static class StateKinds
             .. new[] { "fixed", "gave-up", "test-disputed", "cap-hit", "check-failed", "no-failing-test" }.Select(end => By(Code, end, "in-progress")),
             By(Code, "in-progress", "no-failing-test"), By(Code, "in-progress", "in-progress"),
         ]),
+
+        // Phase 7b layer 2 (D633): a release branch being built. It stops on a conflict until a person chooses (D614), and a
+        // built one is built again when a ticket is dropped from it.
+        new(ReleaseBuild, ".stangent/releases/state-history.jsonl", ["building"],
+        [
+            By(Code, "building", "stopped"), By(Code, "stopped", "building"), By(Code, "building", "built"), By(Code, "built", "building"),
+        ], Field: "state"),
 
         // Points, prove and drafts: a run with no stage yet is running. `check` has no guard on these, so a second check
         // can move a finished run either way (listed as questionable in phases/0-foundation.md).

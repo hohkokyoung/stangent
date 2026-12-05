@@ -1,6 +1,9 @@
 using System.CommandLine;
+using System.Globalization;
+using System.Text.Json.Nodes;
 using Stangent.Core;
 using Stangent.Tickets;
+using Stangent.Tickets.Proof;
 using Stangent.Tickets.Release;
 using Stangent.Tickets.Review;
 
@@ -38,7 +41,107 @@ static class ReleaseCommands
             return result;
         }, p.GetValue(format) == "md" ? r => ReleasePlan.Markdown(r!.AsObject()) : null));
         release.Subcommands.Add(plan);
+        AddBuild(release);
     }
+
+    /// <summary>Layer 2 (D614, D616, D617, D619, D633): the branch built locally, stopping on a conflict; nothing pushed.</summary>
+    static void AddBuild(Command release)
+    {
+        var keys = new Argument<string[]>("keys") { Description = "The ticket keys to release (the plan is made now, as `release plan`), unless --plan or --promote.", Arity = ArgumentArity.ZeroOrMore };
+        var source = new Option<string?>("--source") { Description = "The branch the tickets' commits are on (dev)." };
+        var to = new Option<string>("--to") { Description = "The branch the release goes into (uat, main).", Required = true };
+        var planFile = new Option<string?>("--plan") { Description = "A saved plan: `release plan … > plan.json`'s output. Refused if the source or target has moved since." };
+        var promote = new Option<string?>("--promote") { Description = "D617 (3), separate branches: a new prod branch copying this tested release branch's commits (its conflict fixes included), compared with them by change." };
+        var hold = new Option<string[]>("--hold") { Description = "D627: hold a ticket back, KEY=why. Repeatable.", AllowMultipleArgumentsPerToken = false };
+        var without = new Option<string[]>("--without") { Description = "D627: release a ticket without the left-out ticket a finding names, KEY=why. Repeatable." };
+        var commit = new Option<string[]>("--commit") { Description = "D615: add a commit that names no ticket, by id. Repeatable." };
+        var branch = new Option<string?>("--branch") { Description = "The branch's name, release/<name>. Default: release/<date> (shared) or release/<target>-<date> (separate)." };
+        var branches = new Option<string?>("--branches") { Description = "shared or separate, over release.branches in stangent.yaml (D617)." };
+        var date = new Option<string?>("--date") { Description = "The release's date, yyyy-mm-dd (default today, UTC)." };
+        var format = new Option<string>("--format") { Description = "json (default) or md: the conflict's summary when stopped, the release check when built.", DefaultValueFactory = _ => "json" };
+        var build = new Command("build", "Layer 2 (D614, D616, D617, D619): the release branch, built locally in a worktree under .stangent/releases/ (your checkout " +
+            "isn't touched): cut from the target (separate) or from release.prod (shared); the plan's commits cherry-picked with -x in the source's order. " +
+            "Every dependency finding needs a choice first (add the ticket, --hold, --without). A conflict stops with a summary by code (the ticket, " +
+            "commit, files and lines, the commit that last changed them and its ticket, and whether the clash is with this release, a left-out " +
+            "ticket or the target) and four choices: `release continue --take ticket`, `--take target`, `release drop <KEY>`, or fix by hand and " +
+            "`release continue`. Then the full suite on the branch (ci.testCommand), Phase 6's review against the target, the release check and " +
+            "the record specs/releases/<target>/<date>-local.json and .md (contract release-record v1). Never pushes.")
+            { keys, source, to, planFile, promote, hold, without, commit, branch, branches, date, format };
+        build.SetAction(p => Cli.Run(p, "release build", ctx =>
+        {
+            var md = p.GetValue(format);
+            if (md is not "json" and not "md") throw new StangentException("usage", "--format is json or md.", ExitCodes.Usage);
+            var list = p.GetValue(keys) ?? [];
+            var target = p.GetValue(to)!;
+            var promoting = p.GetValue(promote);
+            var file = p.GetValue(planFile);
+            if (new[] { list.Length > 0, file is not null, promoting is not null }.Count(x => x) != 1)
+                throw new StangentException("usage", "Give the ticket keys (with --source), or --plan <file>, or --promote <branch>: one of them.", ExitCodes.Usage);
+            JsonObject? plan = null;
+            if (file is not null)
+                plan = JsonNode.Parse(File.ReadAllText(file)) is JsonObject o ? (o["result"] as JsonObject ?? o)
+                    : throw new StangentException("usage", $"{file} isn't a JSON object.", ExitCodes.Usage);
+            else if (list.Length > 0)
+            {
+                var src = p.GetValue(source) ?? throw new StangentException("usage", "--source is needed with ticket keys: the branch their commits are on.", ExitCodes.Usage);
+                foreach (var k in list) TicketKeys.Check(k);
+                ReleaseGit.Resolve(ctx.Repo.Root, src, "--source");
+                ReleaseGit.Resolve(ctx.Repo.Root, target, "--to");
+                var titles = Titles(ctx, list);
+                using var map = PrMap.Ensure(ctx.Repo, src, PrCommands.BuildMap, Console.Error);
+                plan = ReleasePlan.Run(ctx.Repo, map.Graph, new ReleasePlan.Options(list, src, target, k => titles[k]));
+            }
+            DateOnly? day = p.GetValue(date) is { } d
+                ? DateOnly.TryParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed
+                    : throw new StangentException("usage", "--date is yyyy-mm-dd.", ExitCodes.Usage)
+                : null;
+            var result = ReleaseBuild.Start(ctx.Repo, new ReleaseBuild.Options(target, plan, promoting, Pairs(p.GetValue(hold), "--hold"), Pairs(p.GetValue(without), "--without"),
+                p.GetValue(commit), p.GetValue(branch), p.GetValue(branches), day), Hooks(ctx));
+            ctx.Span.Attributes["stangent.artifact.count"] = (int)result["picked"]!;
+            return result;
+        }, p.GetValue(format) == "md" ? Render : null));
+        release.Subcommands.Add(build);
+
+        var take = new Option<string?>("--take") { Description = "ticket: the ticket's version of each clash; target: the branch's. Leave it out after fixing the files by hand." };
+        var which = new Option<string?>("--branch") { Description = "The release branch, when more than one build is open." };
+        var format2 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var cont = new Command("continue", "D614 (3): carry on a release build stopped on a conflict: --take ticket, --take target, or (no --take) after fixing the " +
+            "files by hand in its worktree (refused while a conflict marker is left). Then the rest is picked, and the build ends as `release build` does.") { take, which, format2 };
+        cont.SetAction(p => Cli.Run(p, "release continue", ctx =>
+            ReleaseBuild.Continue(ctx.Repo, p.GetValue(which), p.GetValue(take), Hooks(ctx)), p.GetValue(format2) == "md" ? Render : null));
+        release.Subcommands.Add(cont);
+
+        var key = new Argument<string>("key") { Description = "The ticket to take out of the release." };
+        var why = new Option<string?>("--why") { Description = "Why, for the record (default: the conflict it was dropped at)." };
+        var which2 = new Option<string?>("--branch") { Description = "The release branch, when more than one build is open." };
+        var format3 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var drop = new Command("drop", "D614 (3): drop a ticket from a release build, stopped or built: its commits come off the branch (the later ones applied " +
+            "again as they were, their conflict fixes kept), the tickets after it that change the same files are named, and the build carries on.") { key, why, which2, format3 };
+        drop.SetAction(p => Cli.Run(p, "release drop", ctx =>
+            ReleaseBuild.Drop(ctx.Repo, TicketKeys.Check(p.GetValue(key)!), p.GetValue(which2), p.GetValue(why), Hooks(ctx)), p.GetValue(format3) == "md" ? Render : null));
+        release.Subcommands.Add(drop);
+    }
+
+    static string Render(JsonNode? r) => (string?)r?["summary"] ?? (string?)r?["check"] ?? r?.ToJsonString() ?? "";
+
+    static Dictionary<string, string> Pairs(string[]? values, string option)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var v in values ?? [])
+        {
+            var eq = v.IndexOf('=');
+            if (eq <= 0 || eq == v.Length - 1) throw new StangentException("usage", $"{option} takes KEY=why, e.g. {option} PROJ-14=\"waits for PROJ-15\".", ExitCodes.Usage);
+            result[TicketKeys.Check(v[..eq].Trim())] = v[(eq + 1)..].Trim();
+        }
+        return result;
+    }
+
+    /// <summary>The suite runs in the shell; Phase 6's review of the branch against the target's map (D565).</summary>
+    static ReleaseBuild.Hooks Hooks(CliContext ctx) => new(new ShellRunner(), (target, branch) =>
+    {
+        var review = PrCommands.Review(ctx.Repo, target, branch, null, freeOnly: true);
+        return PrReview.Markdown(review);
+    }, Log: line => Console.Error.WriteLine("stangent: " + line));
 
     /// <summary>Each ticket's title through Phase 3's adapter (Jira, or its replay); a ticket that can't be read says why, and
     /// the plan goes on. With no Jira site and no replay set, none is read.</summary>
