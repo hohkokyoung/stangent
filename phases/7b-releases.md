@@ -8,7 +8,10 @@ provides: { release-record: 1, code-host: 1 }
 
 # Phase 7b: Releases
 
-**Grilled 2026-12-05 (D611–D629).** Status: planned; layers and bars agreed and frozen (D630). Next: layer 1.
+**Grilled 2026-12-05 (D611–D629).** Status: in progress; layers and bars agreed and frozen (D630). **Layer 1 built
+2026-12-05 (D631, D632), not committed:** bar 1 met (`ReleasePlanTests`), bar 1b passed (3 of 3 breaking pairs flagged,
+0 false flags of 10, [report](../benchmark/results/2026-12-05-release-1b/README.md)), fresh-checked (two faults fixed).
+Next: layer 2, the release branch.
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is

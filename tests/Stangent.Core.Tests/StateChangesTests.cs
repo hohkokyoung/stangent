@@ -186,6 +186,7 @@ public partial class StateChangesTests
         [("src/Stangent.Spec/Fsd/FsdImport.cs", "status")] = (2, "what this import did: imported or unchanged"),
         [("src/Stangent.Spec/Fsd/FsdMigrate.cs", "status")] = (3, "what this migration did: migrated (from document.md, or from sections in document.json) or unchanged"),
         [("src/Stangent.Spec/Fsd/FsdCheck.cs", "status")] = (1, "what this check found: ready, unchanged or refused; nothing is stored"),
+        [("src/Stangent.Tickets/Release/ReleasePlan.cs", "status")] = (4, "a release plan's field: where each ticket stands, read from git each run; nothing is stored"),
         [("src/Stangent.Spec/Fsd/FsdCompare.cs", "status")] = (1, "what this import did: compared with the committed FSD (D385)"),
         [("src/Stangent.Spec/Fsd/FsdCompare.cs", "verdict")] = (2, "the new file's import verdict, a copy of ImportReport's, for reading"),
         [("src/Stangent.Spec/Fsd/ImportReport.cs", "verdict")] = (1, "an import's own result, ok or with warnings, not a finding's verdict"),

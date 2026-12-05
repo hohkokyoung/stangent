@@ -311,6 +311,7 @@ DesignCommands.Add(root);
 SkillsCommands.Add(root);
 AreaCommands.Add(root);
 PageCommands.Add(root);
+ReleaseCommands.Add(root);
 
 return Cli.Execute(root, args, prettyOption);
 

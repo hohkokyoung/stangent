@@ -4490,3 +4490,55 @@ by people (layer 6), not by code.
 **Date:** 2026-12-05. **Who:** the owner, "Yes, freeze and PR". **What:** `phases/7b-releases.md`'s six layers and its bars
 (1, 1b, 2, 3, 4, 5, 5b, 6) are frozen as written; a later change to a bar is its own decision. The paid bars (5, 5b) and the
 fork and Jira setup for bar 3 are asked first. **Why:** D22, bars set before the build. **Cost:** none.
+
+## D631 · How `release plan` reads, layer 1 of Phase 7b
+
+**Date:** 2026-12-05. **Who:** my calls while building, stated to the owner to overrule. **What:** (1) A commit naming a
+released ticket and one outside the release is picked with the released ticket (its message names it, D615 (1)) and listed
+for the person with the other key; a commit naming two released tickets is picked once. (2) Keys are read only for the
+release's own Jira projects (and `tickets.projects`), in any case in a branch name (`feature/proj-16-tags` is PROJ-16); a
+merge's keys come from the branch it merged and the lines under its subject (where GitHub and GitLab put the MR's title),
+never from the branch merged into, so a back-merge of `dev` into a feature branch names nothing. (3) A key with no commit
+on the source past the target is looked for in the target's history: there, "already on the target"; else "found
+nowhere". (4) The dependency check owns each line by the commit that last changed it at the source's tip (`git blame -w`).
+A released ticket's points are those holding its lines (a type: only its declaration line, so one changed member isn't a
+change to its whole class). A finding is a line on the map (calls, uses, routes, … and inherits, implements, overrides)
+from such a point to a point a left-out commit changed, kept only when the ticket's own added lines name that point; one
+step through an interface (`dispatches-to`) is 🟡. Left out means other tickets' commits and each commit naming no ticket,
+on its own ("add commit X"). (5) "Added" when the point's declaration line at the source isn't in the target's version of
+its file (spaces ignored); else "changed". (6) A migration is a file added under a folder named `migration(s)`, `migrate`
+or `db_migrations`, its name starting with its number (`205_tags.cs`, `20240101_Init.cs`, `V12__x.sql`). (7) The map is
+`pr review`'s, the checkout of the source's tip outside the repo (D565). (8) MR titles and branches have a place in the
+plan's input, empty until layer 3's code host; the plan says they weren't read. (9) Ticket titles are read through the
+adapter only when `tickets.site` or a replay is set; a title that can't be read says why and the plan goes on. **Why:**
+each is the narrowest rule code can check; (4)'s name test keeps a call the ticket didn't write from being blamed on it.
+**Cost:** a line a later commit rewrote belongs to that commit, so an older ticket's use can be missed; a deleted line
+has no owner; the declaration test can call a reformatted declaration "added". **Fresh check (2026-12-05, one agent,
+~147K tokens):** two faults fixed, each with a test that fails without the fix: (a) a back-merge whose body names the
+ticket (GitLab's "Merge branch 'dev' into 'feature/PROJ-4-y'" with the MR title under it) picked all of `dev`'s other
+commits; now a merge of the source itself, or one naming a key only on the side merged into, names nothing; (b) a
+ticket partly on the target by history (merged, or squashed so no patch id matches) showed as `ready`; now the key is
+always looked up in the target's history, and found there makes it `partShipped`. Also: a merge holding changes of its
+own (a conflict fixed in it) is listed under `unplaced.mergesWithOwnChanges`, since merges are never picked (D111); a
+point with no line is never blamed; bar 1's commits of PROJ-13 and PROJ-14 no longer name their key, so the merge paths
+are what finds them.
+
+## D632 · Bar 1b's method, set before the run
+
+**Date:** 2026-12-05. **Who:** my call, stated to overrule. **What:** (1) Pairs come from `benchmark/releases/
+pick_pairs.py` over Sonarr's history since .NET 8: two lists, "uses" (B's added lines name a type or member A declared that
+the code didn't have) and "same file" (B changes a file A changed and uses nothing A declared), so the run isn't all of one
+kind. (2) B's patch must apply cleanly on A and on A's parent: a conflict is layer 2's to find (D614), so bar 1b measures
+what builds. (3) `dev` is A then B, keyed SON-1 and SON-2; it must build, else the pair is skipped and the next candidate
+taken, so the only thing `uat` + B lacks is A. (4) Truth: `uat` + B, the whole solution built; if it builds, B's own test
+classes run. (5) Flagged means a finding that SON-2 needs SON-1 of kind "added" (D627: won't build without it); "changed"
+findings are counted and shown, not scored. Every pair that doesn't build must be flagged; flagged pairs that build and
+pass are false flags, at most 3. (6) The first 5 valid pairs of each list; a short list is filled from the other. **Why:**
+the bar's words are "fails to build", and "added" is the kind D627 says won't build; same-file pairs in real history
+almost never apply without the earlier commit, so without (2) the run would measure conflicts, not the map. **Cost:** a
+real dependency that also conflicts is outside bar 1b (layer 2 finds the conflict); bar 5b's "doesn't apply" pairs need a
+selection of their own. **Frozen before the run (2026-12-05):** the owner hadn't yet approved a commit, so instead of a
+commit the files' sha256 are recorded here first: `benchmark/releases/pick_pairs.py` `29a43b148bb3052409381a5fb9e55d4a37de1dd1e9c12bf3aa91b1ff107296ef`,
+`benchmark/releases/run_pairs.py` `b1935a894b1b95a80a1aa0ad24d1a74ce18f2304d7f1b9f7f9a2d6270c3d63cd`,
+`benchmark/results/2026-12-05-release-1b/pairs.json` `126925f6fa46444c67cf7a894b8917e8336ad163e8d6a2f7a8c88d7abb6827cb`.
+The run script was smoke-tested first on a pair outside the list (b81de85706 → 46955e359a).
