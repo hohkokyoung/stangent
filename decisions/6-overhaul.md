@@ -4542,3 +4542,53 @@ commit the files' sha256 are recorded here first: `benchmark/releases/pick_pairs
 `benchmark/releases/run_pairs.py` `b1935a894b1b95a80a1aa0ad24d1a74ce18f2304d7f1b9f7f9a2d6270c3d63cd`,
 `benchmark/results/2026-12-05-release-1b/pairs.json` `126925f6fa46444c67cf7a894b8917e8336ad163e8d6a2f7a8c88d7abb6827cb`.
 The run script was smoke-tested first on a pair outside the list (b81de85706 → 46955e359a).
+
+## D633 · How `release build`, `continue` and `drop` work, layer 2 of Phase 7b
+
+**Date:** 2026-12-05. **Who:** my calls while building, stated to the owner to overrule. **What:** (1) **Where:** the branch is
+built in a git worktree of its own, `.stangent/releases/<branch>/worktree`, never in the person's checkout (its branch and files
+stay as they are); a conflict is fixed there. `.stangent/releases/` is git-ignored. (2) **Names:** shared `release/<date>`, cut
+from `release.prod` (default `main`); separate `release/<target>-<date>`, cut from the target; `--branch` names another. A branch
+that exists is refused, never reused or moved. (3) **From a plan:** made now from the keys, as `release plan` makes it, or a
+saved one (`--plan`), refused when the source or target moved since. Every dependency finding needs the person's choice
+before anything is made (D627): add the ticket to the keys, `--hold KEY=why` or `--without KEY=why`; else it stops with the
+findings listed and makes nothing. `--commit SHA` adds a commit naming no ticket (D615's cost). (4) **The summary:** git's
+diff3 markers give each clash's three sides; each side's lines are placed in its own version of the file; the branch's lines
+are blamed (`git blame -w`) for the commit that last changed them and its ticket (this release's own commits by their pick,
+dev's by the plan, others by their message). "With a left-out ticket" when the commit's own lines there were last changed by a
+commit the branch's base lacks and the release doesn't take; else "with this release" when the branch's lines came from an
+earlier pick; else "with work already on the target". (5) **The four choices:** `continue --take ticket` and `--take target`
+settle each clash to one side and keep git's merge of the rest (`git merge-file --theirs/--ours` on the three versions; not
+offered when a file was deleted on one side); `drop KEY` takes the ticket's commits off (the branch goes back to before the
+first, the later picks are applied again from their branch copies, conflict fixes and `-x` lines kept; a commit shared with a
+ticket still in stays with it) and names the tickets after it that change the same files; `continue` alone after fixing by
+hand, refused while a conflict marker is left. A pick left empty by a choice stays as an empty commit, so the branch still
+names it. git's "# Conflicts" note is cut from the message; the `-x` line is added when git didn't. (6) **A stop is not a
+failure:** exit 0 with `state: stopped` and the summary (`--format md` prints it). The build's lifecycle is `release-build` on
+the state module (building, stopped, built), each move with its reason. (7) **After the last pick:** the full suite as `ci tests
+--full` runs it, in the worktree, with the branch's own `ci.testCommand`; Phase 6's free review of the branch against the
+target's map (D565); then the release check and the record. A failing suite leads the check and stops nothing (D619).
+(8) **The record:** `specs/releases/<target>/<date>-local.json` and `.md` until layer 3 opens the MR (`-local-2` for a second
+release that day; a rebuilt branch keeps its file), written in the person's checkout, uncommitted (layer 3's records MR, D625).
+The `.md` is made from the JSON alone. Contract `release-record` v1 (`schemas/release-record.v1.json`), checked before writing.
+Services (D622) from `release.services`, else found by code (a folder with a Dockerfile, a web or runnable .NET project, a
+package.json with a start script), 🟡. (9) **Config and access** in the check: config files changed, by their names; lines that
+look like access rules (`[Authorize]`, `RequireAuthorization`, `Roles =`, …), 🟡, found by words and not checked: Phase 6
+reports neither. (10) **Promotion** (`release build --promote <tested branch> --to <prod>`, separate branches only; shared
+builds nothing, its MR into prod is layer 3's): the tested branch's record must match its head (else build and test it again);
+its commits are cherry-picked with `-x` naming the tested commit; `--hold` leaves tickets out. Each tested commit is compared
+with its copy: the same by patch id, or by the lines it adds (the same change beside other lines, such as a uat hotfix prod
+lacks); else each file whose added lines differ is named with both sides; a commit not copied is named. **Why:** each is the
+narrowest rule code can check, and none touches what a person owns: their checkout, the target, the remote. **Cost:** a
+person's `git config` merge settings don't apply inside the build (diff3 is forced, to read the clash's base); a re-applied
+pick after a drop can conflict again; the access words miss rules written otherwise and flag lines that only mention them. **Fresh check (2026-12-05, one agent, ~148K
+tokens):** six faults, all fixed, planted together in one test (`ReleaseBuildTests`, the CRLF test): (a) a CRLF file's
+conflict markers carry CRLF too, so the clash wasn't read and taking a side was refused; markers are now read without it;
+(b) taking a side decoded and re-wrote the file, dropping a byte-order mark; the three versions now go through
+`git checkout-index --temp` and `git merge-file` in place, byte for byte; (c) a promotion with `--hold` said "same changes as
+tested"; a held ticket's commit is now kept as dropped and named as not copied; (d) the repo's commit hooks ran on settled
+picks only (a clean cherry-pick runs none), so a failing hook blocked every `continue`; now `--no-verify`; (e) when the target
+deleted the lines a commit changes, blame named the neighbours' commit; now the branch's newest commit since the commit's
+parent that removed one of them (`git log -S`); (f) a hand fix holding a Markdown underline of seven `=` was refused; a bare
+`=======` is a marker only inside a `<<<<<<<` block. Also: `release drop` on a built release says to name it with `--branch`.
+

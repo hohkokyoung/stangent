@@ -50,6 +50,24 @@ public static partial class ReleaseGit
         }
     }
 
+    /// <summary>Runs git and returns its exit code, output and errors, for the steps that write (layer 2's cherry-picks):
+    /// a failure there is read, not just refused.</summary>
+    public static (int Code, string Out, string Err) Exec(string root, IEnumerable<string> args)
+    {
+        var psi = new ProcessStartInfo("git")
+        {
+            WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,
+        };
+        psi.ArgumentList.Add("-c");
+        psi.ArgumentList.Add("core.quotePath=false");
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var process = Process.Start(psi)!;
+        var stderr = process.StandardError.ReadToEndAsync();
+        var output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        return (process.ExitCode, output, stderr.Result);
+    }
+
     public static string RunOrFail(string root, params string[] args) => Run(root, args)
         ?? throw new StangentException("git_failed", $"git {string.Join(' ', args)} failed in {root}.", ExitCodes.Failed);
 

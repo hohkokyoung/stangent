@@ -36,6 +36,8 @@ public sealed class StangentConfig
     public ReviewConfig Review { get; set; } = new();
     /// <summary>Phase 7 (D578, D587): how CI runs the project's tests.</summary>
     public CiConfig Ci { get; set; } = new();
+    /// <summary>Phase 7b (D617, D622): how release branches are made, and the services a release names.</summary>
+    public ReleaseConfig Release { get; set; } = new();
     /// <summary>Settings from before D381 that a stangent.yaml still holds (<c>components:</c>, <c>detectors:</c>, <c>history.enabled</c>, …): read, ignored
     /// and named in a warning, since every feature is now on. Never written.</summary>
     [YamlIgnore] public List<string> RemovedSettings { get; } = [];
@@ -69,6 +71,24 @@ public sealed class StangentConfig
         /// <summary>The command that runs the project's whole .NET suite (D578): <c>dotnet test src/Sonarr.sln</c>. The picked run
         /// adds <c>--filter</c> to it (VSTest's syntax), joined with <c>tickets.testFilter</c> when set.</summary>
         public string TestCommand { get; set; } = "dotnet test";
+    }
+
+    public sealed class ReleaseConfig
+    {
+        /// <summary>D617: <c>shared</c>, one branch <c>release/&lt;date&gt;</c> cut from <see cref="Prod"/> and later an MR into
+        /// each target; or <c>separate</c>, <c>release/&lt;target&gt;-&lt;date&gt;</c> cut from its own target, prod's copying the
+        /// tested uat branch's commits.</summary>
+        public string Branches { get; set; } = "shared";
+        /// <summary>D617: the prod branch a shared release branch is cut from.</summary>
+        public string Prod { get; set; } = "main";
+        /// <summary>D622: the deployable apps and the folders each builds from (relative to the repo). Empty: found by code, 🟡.</summary>
+        public List<ServiceConfig> Services { get; set; } = [];
+    }
+
+    public sealed class ServiceConfig
+    {
+        public string Name { get; set; } = "";
+        public List<string> Folders { get; set; } = [];
     }
 
     public sealed class StoreConfig
@@ -291,7 +311,7 @@ public sealed class StangentRepo
     public const string ConfigFile = "stangent.yaml";
 
     /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore: derived and run data, never committed (D7, D21; AI run files, D52).</summary>
-    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/", ".stangent/tests-fill/", ".stangent/pr/", ".stangent/ci/"];
+    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/", ".stangent/tests-fill/", ".stangent/pr/", ".stangent/ci/", ".stangent/releases/"];
 
     static readonly IDeserializer Reader = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)
@@ -365,6 +385,8 @@ public sealed class StangentRepo
             foreach (var lib in config.Flows.OutsideLibraries)
                 if (string.IsNullOrWhiteSpace(lib) || !System.Text.RegularExpressions.Regex.IsMatch(lib, @"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$"))
                     throw new StangentException("invalid_config", $"{path}: flows.outsideLibraries has '{lib}'; each entry is a namespace (or namespace and type), such as Acme.Billing.");
+            if (config.Release.Branches is not ("shared" or "separate"))
+                throw new StangentException("invalid_config", $"{path}: release.branches is '{config.Release.Branches}'; it is shared or separate (D617).");
             if (config.Version != 1)
                 throw new StangentException("unsupported_config", $"{path}: version {config.Version} is not supported (expected 1).");
             return config;

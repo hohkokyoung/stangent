@@ -1,0 +1,167 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:release-record:v1",
+  "title": "A release's record (contract release-record v1, Phase 7b)",
+  "description": "One per release (D612), written by code: specs/releases/<target>/<date>-<MR>.json with a Markdown twin made from it. Until layer 3 opens the MR, <MR> is `local` (D633 (8)). The dashboard (Phase 8) reads these files.",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "target", "source", "branch", "mr", "tickets", "commits", "conflicts", "decisions", "services", "tests", "migrations", "dates", "mergedBy", "deploy", "promotes"],
+  "additionalProperties": false,
+  "definitions": {
+    "ref": {
+      "type": "object", "required": ["ref", "commit"], "additionalProperties": false,
+      "properties": { "ref": { "type": "string", "minLength": 1 }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" } }
+    },
+    "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "keys": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "commit": {
+      "type": ["object", "null"], "required": ["commit", "short", "subject", "tickets"], "additionalProperties": false,
+      "properties": { "commit": { "$ref": "#/definitions/sha" }, "short": { "type": "string" }, "subject": { "type": "string" }, "tickets": { "$ref": "#/definitions/keys" } }
+    },
+    "lines": {
+      "description": "Lines from..to, 1-based; count 0 when that side has no line there (then from is where they would be).",
+      "type": "object", "required": ["from", "to", "count"], "additionalProperties": false,
+      "properties": { "from": { "type": "integer", "minimum": 0 }, "to": { "type": "integer", "minimum": 0 }, "count": { "type": "integer", "minimum": 0 } }
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "description": "release: picked from the source; promotion: a separate prod branch copying a tested release branch (D617 (3)).", "enum": ["release", "promotion"] },
+    "target": { "$ref": "#/definitions/ref" },
+    "source": { "description": "Where the commits came from: the source branch (dev), or for a promotion the tested release branch.", "$ref": "#/definitions/ref" },
+    "branch": {
+      "type": "object", "required": ["name", "base", "head"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^release/" },
+        "base": { "description": "The commit the branch was cut from (D617 (1)).", "$ref": "#/definitions/sha" },
+        "head": { "$ref": "#/definitions/sha" }
+      }
+    },
+    "mr": {
+      "description": "The merge request: number and link null until layer 3 opens it; its description is the release check.",
+      "type": "object", "required": ["number", "url", "title", "description"], "additionalProperties": false,
+      "properties": {
+        "number": { "type": ["integer", "null"] }, "url": { "type": ["string", "null"] },
+        "title": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tickets": {
+      "description": "Every ticket asked for: in, or out with why (D612).",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["key", "title", "in", "why", "commits"], "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "minLength": 1 }, "title": { "type": ["string", "null"] }, "in": { "type": "boolean" },
+          "why": { "type": ["string", "null"] },
+          "commits": { "description": "The release branch's commits for this ticket.", "type": "array", "items": { "$ref": "#/definitions/sha" } }
+        }
+      }
+    },
+    "commits": {
+      "description": "The release branch's commits, in order, each with the commit it was cherry-picked from (-x, D616).",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["commit", "from", "short", "subject", "tickets", "conflict"], "additionalProperties": false,
+        "properties": {
+          "commit": { "$ref": "#/definitions/sha" }, "from": { "$ref": "#/definitions/sha" }, "short": { "type": "string" },
+          "subject": { "type": "string" }, "tickets": { "$ref": "#/definitions/keys" },
+          "conflict": { "description": "How a conflict on this commit was settled, else null.", "type": ["string", "null"], "enum": ["ticket", "target", "hand", null] }
+        }
+      }
+    },
+    "conflicts": {
+      "description": "Every conflict the build stopped on (D614), what it clashed with, and the person's choice.",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["from", "tickets", "with", "choice", "files"], "additionalProperties": false,
+        "properties": {
+          "from": { "$ref": "#/definitions/sha" }, "tickets": { "$ref": "#/definitions/keys" },
+          "with": { "enum": ["release", "leftOut", "target"] },
+          "choice": { "enum": ["ticket", "target", "hand", "drop"] },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["path", "clashes"], "additionalProperties": false,
+              "properties": {
+                "path": { "type": "string" },
+                "clashes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object", "required": ["branch", "commit", "with", "last", "leftOut"], "additionalProperties": false,
+                    "properties": {
+                      "branch": { "$ref": "#/definitions/lines" }, "commit": { "$ref": "#/definitions/lines" },
+                      "with": { "enum": ["release", "leftOut", "target"] },
+                      "last": { "description": "The commit that last changed the branch's lines (git blame -w), and its tickets.", "$ref": "#/definitions/commit" },
+                      "leftOut": { "description": "With a left-out ticket: the commit the ticket's lines were written on, which the release lacks.", "$ref": "#/definitions/commit" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "description": "Each dependency finding of the plan (D620, D627) and the person's choice, with why.",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["ticket", "needs", "kind", "choice", "why"], "additionalProperties": false,
+        "properties": {
+          "ticket": { "type": "string" }, "needs": { "type": "string" }, "kind": { "enum": ["added", "changed"] },
+          "choice": { "enum": ["hold", "without"] }, "why": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "services": {
+      "description": "The deployable apps the release's commits touch (D622): from release.services, else found by code and guessed (🟡).",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "guessed", "folders"], "additionalProperties": false,
+        "properties": { "name": { "type": "string", "minLength": 1 }, "guessed": { "type": "boolean" }, "folders": { "type": "array", "items": { "type": "string" } } }
+      }
+    },
+    "tests": {
+      "description": "The full suite on the release branch (D619).",
+      "type": "object", "required": ["command", "passed", "summary", "counts", "failed", "ms"], "additionalProperties": false,
+      "properties": {
+        "command": { "type": ["string", "null"] }, "passed": { "type": "boolean" }, "summary": { "type": "string" },
+        "counts": { "type": ["object", "null"] }, "failed": { "type": "array", "items": { "type": "string" } }, "ms": { "type": ["integer", "null"] }
+      }
+    },
+    "migrations": { "description": "The plan's migrations the target lacks that go in this release, in number order (D620 (2)).", "type": "array" },
+    "dates": {
+      "type": "object", "required": ["built", "mrOpened", "merged"], "additionalProperties": false,
+      "properties": { "built": { "type": "string", "format": "date-time" }, "mrOpened": { "type": ["string", "null"] }, "merged": { "type": ["string", "null"] } }
+    },
+    "mergedBy": { "type": ["string", "null"] },
+    "deploy": {
+      "description": "The team's pipeline on the merged commit, read back later (D623); unknown until then.",
+      "type": "object", "required": ["result"],
+      "properties": { "result": { "enum": ["unknown", "passed", "failed", "running"] }, "at": { "type": ["string", "null"] }, "url": { "type": ["string", "null"] } }
+    },
+    "promotes": {
+      "description": "A promotion: the tested release branch it copies, its record, and each change that differs (D617 (3), D623 (3)); null for a release.",
+      "type": ["object", "null"], "required": ["branch", "record", "sameAsTested", "differences"], "additionalProperties": false,
+      "properties": {
+        "branch": { "type": "string" }, "record": { "type": ["string", "null"] }, "sameAsTested": { "type": "boolean" },
+        "differences": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["from", "tickets", "what", "files"], "additionalProperties": false,
+            "properties": {
+              "from": { "$ref": "#/definitions/sha" }, "tickets": { "$ref": "#/definitions/keys" },
+              "what": { "enum": ["differs", "dropped"] },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object", "required": ["path", "tested", "here"], "additionalProperties": false,
+                  "properties": { "path": { "type": "string" }, "tested": { "type": "array", "items": { "type": "string" } }, "here": { "type": "array", "items": { "type": "string" } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Releases (Phase 7b)
 
-The plan and its bars are in `phases/7b-releases.md`; the decisions are D611–D632.
+The plan and its bars are in `phases/7b-releases.md`; the decisions are D611–D633.
 
 ## Layer 1: `stangent release plan` (D615, D620, D621, D627, D631)
 
@@ -51,7 +51,69 @@ source commits aren't listed. Layer 3 offers the back-merge.
 **Ticket titles** come through Phase 3's adapter (Jira, or a replay with `tickets.replay`); with neither set, none is read
 and the plan says so.
 
+## Layer 2: `stangent release build`, `continue`, `drop` (D614, D616, D617, D619, D633)
+
+```bash
+stangent release build PROJ-12 PROJ-13 --source dev --to uat --format md      # the plan made now, then the branch
+stangent release build --plan plan.json --to uat --hold PROJ-14="waits for PROJ-15"   # a saved plan, a finding answered
+stangent release continue --take ticket        # or --take target; or fix the files by hand, then continue alone
+stangent release drop PROJ-13                  # the ticket's commits off the branch, the build carries on
+stangent release build --promote release/uat-2026-12-07 --to main             # separate branches: prod copies uat's commits
+```
+
+Nothing is pushed and the person's checkout isn't touched: the branch is built in its own worktree,
+`.stangent/releases/<branch>/worktree` (git-ignored), and a conflict is fixed there.
+
+**The branch (D617, D633 (2)).** `release.branches` in `stangent.yaml`: `shared` (the default) cuts `release/<date>` from
+`release.prod` (default `main`); `separate` cuts `release/<target>-<date>` from the target. `--branches` and `--branch`
+change one build. A branch that exists is refused.
+
+**Before anything is made (D627).** Every dependency finding of the plan needs a choice: add the left-out ticket to the keys,
+`--hold KEY=why`, or `--without KEY=why`. A finding left open stops with `decision_needed` and the findings listed. A saved
+plan whose source or target has moved is refused (`plan_stale`).
+
+**The picks (D616).** `git cherry-pick -x`, one commit at a time, in the source's order. A pick a choice leaves empty stays as
+an empty commit, so every pick is on the branch with its `-x` line.
+
+**A conflict stops (D614, D633 (4)–(6)).** Exit 0, `state: stopped`, and the summary (`--format md` prints it): the ticket and
+commit; each clash's file and lines on the branch and in the commit; the commit that last changed the branch's lines
+(`git blame -w`) and its ticket; and what it clashed with: `release` (an earlier commit of this release), `leftOut` (the
+commit's own lines were last changed by a commit the release doesn't take, named with its ticket), or `target`. The choices:
+
+| Choice | Command | What happens |
+|---|---|---|
+| the ticket's version | `release continue --take ticket` | each clash takes the commit's side; the rest of the file as git merged it |
+| the target's version | `release continue --take target` | each clash keeps the branch's side |
+| drop the ticket | `release drop <KEY>` | its commits come off (later picks applied again, their fixes kept); the tickets after it that change the same files are named |
+| by hand | fix the files, then `release continue` | refused while a conflict marker is left |
+
+Taking a side isn't offered when a file was deleted on one side. The build's state is `.stangent/releases/<branch>/state.json`,
+its lifecycle `release-build` (building, stopped, built) on the state module.
+
+**When every commit is in (D619, D633 (7)).** The full suite as `ci tests --full` runs it (the branch's `ci.testCommand`), in
+the worktree; Phase 6's free review of the branch against the target; then the release check and the record. A failing suite
+leads the check and stops nothing.
+
+**The release check** (the MR's description, Markdown): the suite's result first; for a promotion, "same changes as tested"
+or each difference; tickets in and left out with why; each conflict, what it clashed with and the choice; the dependency
+findings and their choices; migrations; config files changed and lines that look like access rules (🟡); changes on the
+target the source lacks (D621); services; the blind spots; then Phase 6's review.
+
+**The record (D612, D633 (8), contract `release-record` v1).** `specs/releases/<target>/<date>-local.json` and its `.md`,
+written in the checkout and left uncommitted; `local` becomes the MR's number with layer 3. Target, source, branch (base and
+head), the MR (its description the check), tickets in and out with why, the branch's commits with the commit each came from,
+the conflicts with their choices, the findings' choices, services (D622: `release.services`, else found by code, 🟡), tests,
+migrations, dates, the deploy (`unknown` until layer 3), and for a promotion the tested branch, its record and each
+difference.
+
+**Promotion (D617 (3), D633 (10)).** Separate branches only: the tested branch's record must match its head; its commits are
+copied with `-x`; `--hold` leaves tickets out. Each is compared with its copy, by patch id, then by the lines it adds; each
+file that differs is named with both sides. With shared branches prod takes the same branch: nothing to build (layer 3 opens
+its MR).
+
 ### Bars
 
 - **Bar 1:** `tests/Stangent.Core.Tests/ReleasePlanTests.cs`, a scripted `main`/`uat`/`dev` repo with a real code map.
 - **Bar 1b:** `benchmark/releases/` (D632): real Sonarr commit pairs, the truth by building.
+- **Bar 2:** `tests/Stangent.Core.Tests/ReleaseBuildTests.cs`, a scripted repo with a pushed remote: four conflicts, one per
+  choice and each kind, then a separate prod branch where a conflict is settled differently on purpose and named.

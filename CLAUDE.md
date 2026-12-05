@@ -29,7 +29,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/tests.md` | Phase 5: `stangent tests coverage` and which tests run each part of the app. |
 | `docs/pr.md` | Phase 6: `stangent pr review`, what a change touches and what's risky, for a senior (D539–D546); posting (D555); the AI standards check (D557). |
 | `docs/ci.md` | Phase 7: `stangent ci tests`, `ci prepare`, `ci main` and `ci-review-run.sh`; kept AI sections, the saved-files PR, "tested by" kept (D576–D593). |
-| `docs/releases.md` | Phase 7b: `stangent release plan`, each ticket's commits, what the target lacks, the dependency check, migrations (D615–D632). |
+| `docs/releases.md` | Phase 7b: `stangent release plan`, each ticket's commits, what the target lacks, the dependency check, migrations (D615–D632); `release build`, `continue`, `drop`, the conflict summary, the record (D633). |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
 ## How to work here
@@ -101,6 +101,8 @@ plugin/scripts/ci-review-run.sh --base origin/main --head SHA --pr N   # Phase 7
 plugin/scripts/ci-setup.sh                                 # Phase 7: build Stangent as the shared recipes do (.github/workflows/pr.yml, main.yml); prints the bin folder
 stangent ci main                                           # Phase 7: saved files rebuilt from main; --push puts them on one PR and re-reviews open PRs
 stangent release plan PROJ-12 PROJ-13 --source dev --to uat --format md   # Phase 7b layer 1: tickets' commits, what uat lacks, dependencies; reads only
+stangent release build PROJ-12 PROJ-13 --source dev --to uat --format md  # Phase 7b layer 2: the branch in .stangent/releases/, stops on a conflict; never pushes
+stangent release continue --take ticket                                    # or --take target, or after fixing by hand; `release drop <KEY>` drops a ticket
 ```
 
 Python analysis needs `python3` (3.9 or newer), as frontends need Node: without it, `python_missing` in `loadErrors` and the rest still builds. The extractor is `tools/py-extractor/stangent_py_extract.py`, one standard-library file, copied beside the stangent assemblies (`py-extractor/`); `STANGENT_PY_EXTRACTOR` points elsewhere. It only parses: an app's code is never imported or run.
