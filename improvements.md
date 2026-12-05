@@ -154,3 +154,11 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
   *Until 2026-11-11 the rebuild's 261 commits sat on one disk and CI had never run on them. Pushed that day (`origin/claude/phase2c-spec`). Recommend: push at the end of each session; check CI on the branch.*
 
 **What the review says to keep:** bars set before building, the cost recorded on every decision, failures reported plainly, fresh checks (they found real faults every round).
+
+## 12. From building Phase 7b layer 1 (2026-12-05)
+
+- RL.1 · `release plan` names the conflicts ahead.  
+  *Layer 1 finds code a released ticket uses, not lines it edits: when PROJ-14 changes lines PROJ-15 wrote, the cherry-pick
+  will conflict without PROJ-15, and only layer 2 finds out. In Sonarr's history this is most same-file pairs (D632).
+  Recommend: blame the lines each released commit removes or changes, at its parent; a line last changed by a left-out
+  commit is listed as "won't apply without it", before any branch is built. A third kind beside D627's two, so the owner's call.*

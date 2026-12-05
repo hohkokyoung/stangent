@@ -1,0 +1,451 @@
+{
+  "summary": {
+    "pairs": 10,
+    "doesntBuild": 3,
+    "testsFail": 0,
+    "buildsAndPasses": 7,
+    "predicted": 3,
+    "missed": [],
+    "falseFlags": [],
+    "pass": true
+  },
+  "pairs": [
+    {
+      "list": "uses",
+      "a": "5352e16d95a785aee1b760a7593857350c6a94ec",
+      "b": "781c0c4f677a261f9ce975acccd42ba3849c7471",
+      "aSubject": "Fixed: Pagination for Trakt import lists",
+      "bSubject": "New: Trakt Smart Import List",
+      "uses": [
+        "GetFilterParameters",
+        "MAX_NUM_RESULTS",
+        "PAGE_SIZE",
+        "SetResource",
+        "TraktRequestGeneratorBase",
+        "should_request_multiple_pages_when_limit_exceeds_page_size"
+      ],
+      "valid": true,
+      "predicted": true,
+      "findings": [
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktRequestGeneratorBase._pageSize",
+          "how": "uses",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs:13"
+        },
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktRequestGeneratorBase.GetFilterParameters",
+          "how": "overrides",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs:37"
+        },
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "TraktSmartListRequestGeneratorFixture.should_build_url_with_smart_list_slug",
+          "to": "TraktRequestGeneratorBase.GetListItems",
+          "how": "calls",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs:26"
+        },
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "TraktSmartListRequestGenerator.SetResource",
+          "to": "TraktRequestGeneratorBase.SetResource",
+          "how": "overrides",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs:35"
+        },
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "TraktSmartListImport.GetRequestGenerator",
+          "to": "TraktImportBase.PageSize",
+          "how": "uses",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktImportBase.cs:21"
+        },
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktRequestGeneratorBase.Settings",
+          "how": "uses",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs:24"
+        },
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "NzbDrone.Core.ImportLists.Trakt.SmartList.TraktSmartListRequestGenerator",
+          "to": "NzbDrone.Core.ImportLists.Trakt.TraktRequestGeneratorBase<TSettings>",
+          "how": "inherits",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktRequestGeneratorBase.cs:9"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktListRequestGenerator.GetFilterParameters",
+          "how": "overrides TraktRequestGeneratorBase.GetFilterParameters, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/List/TraktListRequestGenerator.cs:22"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "TraktSmartListRequestGenerator.SetResource",
+          "to": "TraktListRequestGenerator.SetResource",
+          "how": "overrides TraktRequestGeneratorBase.SetResource, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/List/TraktListRequestGenerator.cs:14"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktPopularRequestGenerator.GetFilterParameters",
+          "how": "overrides TraktRequestGeneratorBase.GetFilterParameters, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/Popular/TraktPopularRequestGenerator.cs:61"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "TraktSmartListRequestGenerator.SetResource",
+          "to": "TraktPopularRequestGenerator.SetResource",
+          "how": "overrides TraktRequestGeneratorBase.SetResource, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/Popular/TraktPopularRequestGenerator.cs:13"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktUserRequestGenerator.GetFilterParameters",
+          "how": "overrides TraktRequestGeneratorBase.GetFilterParameters, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/User/TraktUserRequestGenerator.cs:47"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "TraktSmartListRequestGenerator.SetResource",
+          "to": "TraktUserRequestGenerator.SetResource",
+          "how": "overrides TraktRequestGeneratorBase.SetResource, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/User/TraktUserRequestGenerator.cs:14"
+        },
+        {
+          "kind": "changed",
+          "mark": "✅",
+          "from": "TraktSmartListRequestGenerator.GetFilterParameters",
+          "to": "TraktQueryHelper.BuildFilterParameters",
+          "how": "calls",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/TraktQueryHelper.cs:20"
+        },
+        {
+          "kind": "changed",
+          "mark": "🟡",
+          "from": "TraktSmartListImport.GetRequestGenerator",
+          "to": "TraktListImport.GetRequestGenerator",
+          "how": "overrides HttpImportListBase.GetRequestGenerator, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/List/TraktListImport.cs:25"
+        },
+        {
+          "kind": "changed",
+          "mark": "🟡",
+          "from": "TraktSmartListImport.GetRequestGenerator",
+          "to": "TraktPopularImport.GetRequestGenerator",
+          "how": "overrides HttpImportListBase.GetRequestGenerator, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/Popular/TraktPopularImport.cs:29"
+        },
+        {
+          "kind": "changed",
+          "mark": "🟡",
+          "from": "TraktSmartListImport.GetRequestGenerator",
+          "to": "TraktUserImport.GetRequestGenerator",
+          "how": "overrides HttpImportListBase.GetRequestGenerator, through the interface",
+          "at": "src/NzbDrone.Core/ImportLists/Trakt/User/TraktUserImport.cs:29"
+        }
+      ],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: New: Trakt Smart Import List"
+      ],
+      "truth": "doesn't build",
+      "buildErrors": [
+        "CS0246: The type or namespace name 'TraktRequestGeneratorBase<>' could not be found (are you missing a using directive or an assembly reference?)"
+      ],
+      "seconds": 118
+    },
+    {
+      "list": "uses",
+      "a": "dbb841f027f5b2b8ec42b0291fd4631d9b0366ee",
+      "b": "f1513a82ec96a5e3447c32f36629d0e80122458a",
+      "aSubject": "Use 'includeSubResources' to include sub resources in responses",
+      "bSubject": "Fix error trying to return episode file that didn't exist",
+      "uses": [
+        "EpisodeSubresource"
+      ],
+      "valid": false,
+      "invalid": "dev (A then B) doesn't build: CS0234: The type or namespace name 'V5' does not exist in the namespace 'Sonarr.Api' (are you missing an assembly reference?); CS0246: The type or namespace name 'EpisodeController' could not be found (are you missing a using directive or an assembly reference?)"
+    },
+    {
+      "list": "uses",
+      "a": "edba5ce84cf8016ba9b945396d155f4ab2ead66e",
+      "b": "5821e40d4956683e62f71a65a5e5c393460bb8ab",
+      "aSubject": "Fix filename builder for files without streams",
+      "bSubject": "Fixed: Improve media info in Kodi metadata",
+      "uses": [
+        "should_return_audio_format_by_default"
+      ],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Fixed: Improve media info in Kodi metadata"
+      ],
+      "tests": [
+        {
+          "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+          "classes": [
+            "NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc.XbmcMetadataFormatterTests.FormatAudioCodecFixture"
+          ],
+          "passed": true,
+          "summary": "Passed!"
+        }
+      ],
+      "truth": "builds and passes",
+      "seconds": 167
+    },
+    {
+      "list": "uses",
+      "a": "1d8da79172d8f9a8f0614872ae44270b0a6fb958",
+      "b": "1825cda1dc5fdcafcbf55ca3c839acc21c2e5de7",
+      "aSubject": "Add v5 Media Management endpoints",
+      "bSubject": "Add v5 Download Client Options endpoints",
+      "uses": [
+        "SettingsController"
+      ],
+      "valid": false,
+      "invalid": "dev (A then B) doesn't build: CS0115: 'DownloadClientSettingsController.ToResource(IConfigFileProvider, IConfigService)': no suitable method found to override; CS0534: 'DownloadClientSettingsController' does not implement inherited abstract member 'SettingsController<DownloadClientSettingsResource>.ToResource(IConfigService)'"
+    },
+    {
+      "list": "uses",
+      "a": "a4a18d6121c179f87d67cf2268be32c3b290320a",
+      "b": "dd6533c18a2aca1d7af48599b43f2d45462dbdb2",
+      "aSubject": "New: Support PEM format for SSL certificates",
+      "bSubject": "Add v5 General settings endpoints",
+      "uses": [
+        "SslKeyPath"
+      ],
+      "valid": false,
+      "invalid": "dev (A then B) doesn't build: CS0246: The type or namespace name 'SettingsController<>' could not be found (are you missing a using directive or an assembly reference?)"
+    },
+    {
+      "list": "uses",
+      "a": "c96c47af9e934ee416aeeb881fe3d96d42194ff0",
+      "b": "f4b9b30978dd4f3e1e426be9f5b0139c02dc6da7",
+      "aSubject": "Add size validation for Quality Profiles",
+      "bSubject": "Add v5 Quality Profiles endpoints",
+      "uses": [
+        "QualityProfileQualityItemResourceValidator",
+        "QualityProfileResourceValidator"
+      ],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Add v5 Quality Profiles endpoints"
+      ],
+      "tests": null,
+      "truth": "builds and passes",
+      "seconds": 2951
+    },
+    {
+      "list": "uses",
+      "a": "6440151053bc77fadd8dd596c5711e2c71d4af1c",
+      "b": "f963a0d9721b7c4a59bf9b80c260d19ad414d725",
+      "aSubject": "New: Excluded Tags on Release Profile",
+      "bSubject": "Add v5 Release Profiles endpoints",
+      "uses": [
+        "ExcludedTags"
+      ],
+      "valid": true,
+      "predicted": true,
+      "findings": [
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "RestrictionResourceMapper.ToModel",
+          "to": "ReleaseProfile.ExcludedTags",
+          "how": "uses",
+          "at": "src/NzbDrone.Core/Profiles/Releases/ReleaseProfile.cs:14"
+        },
+        {
+          "kind": "changed",
+          "mark": "✅",
+          "from": "RestrictionResourceMapper.ToModel",
+          "to": "ReleaseProfile.ctor",
+          "how": "calls",
+          "at": "src/NzbDrone.Core/Profiles/Releases/ReleaseProfile.cs:16"
+        }
+      ],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Add v5 Release Profiles endpoints"
+      ],
+      "truth": "doesn't build",
+      "buildErrors": [
+        "CS0117: 'ReleaseProfile' does not contain a definition for 'ExcludedTags'",
+        "CS1061: 'ReleaseProfile' does not contain a definition for 'ExcludedTags' and no accessible extension method 'ExcludedTags' accepting a first argument of type 'ReleaseProfile' could be found (are you missing a using directive or an assembly reference?)"
+      ],
+      "seconds": 11505
+    },
+    {
+      "list": "uses",
+      "a": "550cf8d39963f30da7273b884c6007ce9da9cdf0",
+      "b": "e9011011ed4007bc07d9e91efc4a8adcd53d5b47",
+      "aSubject": "New: Option to specify timezone for formatting times in the UI",
+      "bSubject": "Add v5 UI settings endpoints",
+      "uses": [
+        "TimeZone"
+      ],
+      "valid": true,
+      "predicted": true,
+      "findings": [
+        {
+          "kind": "added",
+          "mark": "✅",
+          "from": "UiSettingsResourceMapper.ToResource",
+          "to": "IConfigService.TimeZone",
+          "how": "uses",
+          "at": "src/NzbDrone.Core/Configuration/IConfigService.cs:71"
+        },
+        {
+          "kind": "added",
+          "mark": "🟡",
+          "from": "UiSettingsResourceMapper.ToResource",
+          "to": "ConfigService.TimeZone",
+          "how": "uses IConfigService.TimeZone, through the interface",
+          "at": "src/NzbDrone.Core/Configuration/ConfigService.cs:346"
+        }
+      ],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Add v5 UI settings endpoints"
+      ],
+      "truth": "doesn't build",
+      "buildErrors": [
+        "CS1061: 'IConfigService' does not contain a definition for 'TimeZone' and no accessible extension method 'TimeZone' accepting a first argument of type 'IConfigService' could be found (are you missing a using directive or an assembly reference?)"
+      ],
+      "seconds": 429
+    },
+    {
+      "list": "same file",
+      "a": "0bdf2087a278670c750bf3630408b979d9ac062c",
+      "b": "465b5192acfe16a28da72b37179e37daa22aca86",
+      "aSubject": "New: Lockout after failed login attempts",
+      "bSubject": "Remember Me for OIDC login",
+      "uses": [],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Remember Me for OIDC login"
+      ],
+      "tests": null,
+      "truth": "builds and passes",
+      "seconds": 765
+    },
+    {
+      "list": "same file",
+      "a": "1f546e5e3fb3b96042cfee9513ab455b8d0c5a21",
+      "b": "f416c322b8251e2a157b61e24fb10a2dfea63d25",
+      "aSubject": "Fixed: Ignore download removing from download client",
+      "bSubject": "Refresh queue on changed download clients",
+      "uses": [],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Refresh queue on changed download clients"
+      ],
+      "tests": null,
+      "truth": "builds and passes",
+      "seconds": 740
+    },
+    {
+      "list": "same file",
+      "a": "4a56bc32f96c1a00a5d32e5d1c3aa27336892bf9",
+      "b": "3b1ce6dedf88fe158f1340ecbf03b3c9d89d0fa1",
+      "aSubject": "New: Fail torrents with rejected file extensions that qBittorrent skipped downloading",
+      "bSubject": "New: Optional inactive seeding time limit for qBittorrent",
+      "uses": [],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: New: Optional inactive seeding time limit for qBittorrent"
+      ],
+      "tests": [
+        {
+          "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+          "classes": [
+            "NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests.QBittorrentFixture"
+          ],
+          "passed": true,
+          "summary": "Passed!"
+        }
+      ],
+      "truth": "builds and passes",
+      "seconds": 685
+    },
+    {
+      "list": "same file",
+      "a": "2dffaf5132dccb2992b17bbbd38ef366aa992475",
+      "b": "69fd6f1344b560664cccea961842e0dbeb31cdeb",
+      "aSubject": "Fix import selected to handle only completed downloads",
+      "bSubject": "Fixed: On Import Complete notification could use wrong series",
+      "uses": [],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Fixed: On Import Complete notification could use wrong series"
+      ],
+      "tests": null,
+      "truth": "builds and passes",
+      "seconds": 810
+    },
+    {
+      "list": "same file",
+      "a": "1c01b720a5049d8597a46862dd31321206aea979",
+      "b": "94a76f1f1f3b58256511d75dfe75dd8227ad3312",
+      "aSubject": "New: Fail executables and potentially dangerous files by default for most indexers",
+      "bSubject": "Allow pushed releases when indexer by name cannot be found",
+      "uses": [],
+      "valid": true,
+      "predicted": false,
+      "findings": [],
+      "otherFindings": 0,
+      "picked": [
+        "SON-2: Allow pushed releases when indexer by name cannot be found"
+      ],
+      "tests": [
+        {
+          "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+          "classes": [
+            "NzbDrone.Core.Test.Indexer.ResolveIndexerFixture"
+          ],
+          "passed": true,
+          "summary": "Passed!"
+        }
+      ],
+      "truth": "builds and passes",
+      "seconds": 686
+    }
+  ]
+}

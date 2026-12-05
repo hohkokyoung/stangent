@@ -1,0 +1,322 @@
+{
+  "range": "6b92627004..465b5192ac",
+  "perList": 12,
+  "lists": {
+    "uses": [
+      {
+        "a": "5352e16d95a785aee1b760a7593857350c6a94ec",
+        "aSubject": "Fixed: Pagination for Trakt import lists",
+        "b": "781c0c4f677a261f9ce975acccd42ba3849c7471",
+        "bSubject": "New: Trakt Smart Import List",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/NzbDrone.Core.Test/ImportListTests/Trakt/TraktSmartListRequestGeneratorFixture.cs",
+          "src/NzbDrone.Core/ImportLists/Trakt/SmartList/TraktSmartListImport.cs",
+          "src/NzbDrone.Core/ImportLists/Trakt/SmartList/TraktSmartListRequestGenerator.cs",
+          "src/NzbDrone.Core/ImportLists/Trakt/SmartList/TraktSmartListSettings.cs",
+          "src/NzbDrone.Core/Localization/Core/en.json"
+        ],
+        "uses": [
+          "GetFilterParameters",
+          "MAX_NUM_RESULTS",
+          "PAGE_SIZE",
+          "SetResource",
+          "TraktRequestGeneratorBase",
+          "should_request_multiple_pages_when_limit_exceeds_page_size"
+        ]
+      },
+      {
+        "a": "dbb841f027f5b2b8ec42b0291fd4631d9b0366ee",
+        "aSubject": "Use 'includeSubResources' to include sub resources in responses",
+        "b": "f1513a82ec96a5e3447c32f36629d0e80122458a",
+        "bSubject": "Fix error trying to return episode file that didn't exist",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/NzbDrone.Api.Test/v5/Episodes/EpisodeControllerFixture.cs",
+          "src/Sonarr.Api.V5/Episodes/EpisodeControllerWithSignalR.cs"
+        ],
+        "uses": [
+          "EpisodeSubresource"
+        ]
+      },
+      {
+        "a": "edba5ce84cf8016ba9b945396d155f4ab2ead66e",
+        "aSubject": "Fix filename builder for files without streams",
+        "b": "5821e40d4956683e62f71a65a5e5c393460bb8ab",
+        "bSubject": "Fixed: Improve media info in Kodi metadata",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/NzbDrone.Core.Test/Extras/Metadata/Consumers/Xbmc/XbmcMetadataFormatterTests/FormatAudioCodecFixture.cs",
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadata.cs",
+          "src/NzbDrone.Core/Extras/Metadata/Consumers/Xbmc/XbmcMetadataFormatter.cs"
+        ],
+        "uses": [
+          "should_return_audio_format_by_default"
+        ]
+      },
+      {
+        "a": "1d8da79172d8f9a8f0614872ae44270b0a6fb958",
+        "aSubject": "Add v5 Media Management endpoints",
+        "b": "1825cda1dc5fdcafcbf55ca3c839acc21c2e5de7",
+        "bSubject": "Add v5 Download Client Options endpoints",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/Sonarr.Api.V5/Settings/DownloadClientSettingsController.cs",
+          "src/Sonarr.Api.V5/Settings/DownloadClientSettingsResource.cs"
+        ],
+        "uses": [
+          "SettingsController"
+        ]
+      },
+      {
+        "a": "a4a18d6121c179f87d67cf2268be32c3b290320a",
+        "aSubject": "New: Support PEM format for SSL certificates",
+        "b": "dd6533c18a2aca1d7af48599b43f2d45462dbdb2",
+        "bSubject": "Add v5 General settings endpoints",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/Sonarr.Api.V5/Settings/CertificateValidator.cs",
+          "src/Sonarr.Api.V5/Settings/GeneralSettingsController.cs",
+          "src/Sonarr.Api.V5/Settings/GeneralSettingsResource.cs"
+        ],
+        "uses": [
+          "SslKeyPath"
+        ]
+      },
+      {
+        "a": "c96c47af9e934ee416aeeb881fe3d96d42194ff0",
+        "aSubject": "Add size validation for Quality Profiles",
+        "b": "f4b9b30978dd4f3e1e426be9f5b0139c02dc6da7",
+        "bSubject": "Add v5 Quality Profiles endpoints",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/Sonarr.Api.V5/Profiles/Quality/QualityCutoffValidator.cs",
+          "src/Sonarr.Api.V5/Profiles/Quality/QualityItemsValidator.cs",
+          "src/Sonarr.Api.V5/Profiles/Quality/QualityProfileController.cs",
+          "src/Sonarr.Api.V5/Profiles/Quality/QualityProfileResource.cs",
+          "src/Sonarr.Api.V5/Profiles/Quality/QualityProfileResourceValidator.cs",
+          "src/Sonarr.Api.V5/Profiles/Quality/QualityProfileSchemaController.cs"
+        ],
+        "uses": [
+          "QualityProfileQualityItemResourceValidator",
+          "QualityProfileResourceValidator"
+        ]
+      },
+      {
+        "a": "6440151053bc77fadd8dd596c5711e2c71d4af1c",
+        "aSubject": "New: Excluded Tags on Release Profile",
+        "b": "f963a0d9721b7c4a59bf9b80c260d19ad414d725",
+        "bSubject": "Add v5 Release Profiles endpoints",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileController.cs",
+          "src/Sonarr.Api.V5/Profiles/Release/ReleaseProfileResource.cs"
+        ],
+        "uses": [
+          "ExcludedTags"
+        ]
+      },
+      {
+        "a": "550cf8d39963f30da7273b884c6007ce9da9cdf0",
+        "aSubject": "New: Option to specify timezone for formatting times in the UI",
+        "b": "e9011011ed4007bc07d9e91efc4a8adcd53d5b47",
+        "bSubject": "Add v5 UI settings endpoints",
+        "sharedFiles": [],
+        "bFiles": [
+          "src/Sonarr.Api.V5/Settings/SettingsController.cs",
+          "src/Sonarr.Api.V5/Settings/UiSettingsController.cs",
+          "src/Sonarr.Api.V5/Settings/UiSettingsResource.cs"
+        ],
+        "uses": [
+          "TimeZone"
+        ]
+      }
+    ],
+    "same file": [
+      {
+        "a": "0bdf2087a278670c750bf3630408b979d9ac062c",
+        "aSubject": "New: Lockout after failed login attempts",
+        "b": "465b5192acfe16a28da72b37179e37daa22aca86",
+        "bSubject": "Remember Me for OIDC login",
+        "sharedFiles": [
+          "src/Sonarr.Http/Authentication/AuthenticationController.cs"
+        ],
+        "bFiles": [
+          "frontend/src/login.html",
+          "src/Sonarr.Http/Authentication/AuthenticationController.cs",
+          "src/Sonarr.Http/Authentication/LoginResource.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "1f546e5e3fb3b96042cfee9513ab455b8d0c5a21",
+        "aSubject": "Fixed: Ignore download removing from download client",
+        "b": "f416c322b8251e2a157b61e24fb10a2dfea63d25",
+        "bSubject": "Refresh queue on changed download clients",
+        "sharedFiles": [
+          "src/Sonarr.Api.V5/Queue/QueueController.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core/Download/TrackedDownloads/DownloadMonitoringService.cs",
+          "src/Sonarr.Api.V3/Queue/QueueController.cs",
+          "src/Sonarr.Api.V5/Queue/QueueController.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "4a56bc32f96c1a00a5d32e5d1c3aa27336892bf9",
+        "aSubject": "New: Fail torrents with rejected file extensions that qBittorrent skipped downloading",
+        "b": "3b1ce6dedf88fe158f1340ecbf03b3c9d89d0fa1",
+        "bSubject": "New: Optional inactive seeding time limit for qBittorrent",
+        "sharedFiles": [
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core.Test/Download/DownloadClientTests/QBittorrentTests/QBittorrentFixture.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrent.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentProxyV2.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentSeedTimeType.cs",
+          "src/NzbDrone.Core/Download/Clients/QBittorrent/QBittorrentSettings.cs",
+          "src/NzbDrone.Core/Localization/Core/en.json"
+        ],
+        "uses": []
+      },
+      {
+        "a": "2dffaf5132dccb2992b17bbbd38ef366aa992475",
+        "aSubject": "Fix import selected to handle only completed downloads",
+        "b": "69fd6f1344b560664cccea961842e0dbeb31cdeb",
+        "bSubject": "Fixed: On Import Complete notification could use wrong series",
+        "sharedFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core/Download/CompletedDownloadService.cs",
+          "src/NzbDrone.Core/Download/DownloadCompletedEvent.cs",
+          "src/NzbDrone.Core/Download/History/DownloadHistoryService.cs",
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs",
+          "src/NzbDrone.Core/Notifications/NotificationService.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "1c01b720a5049d8597a46862dd31321206aea979",
+        "aSubject": "New: Fail executables and potentially dangerous files by default for most indexers",
+        "b": "94a76f1f1f3b58256511d75dfe75dd8227ad3312",
+        "bSubject": "Allow pushed releases when indexer by name cannot be found",
+        "sharedFiles": [
+          "src/NzbDrone.Core/Indexers/IndexerFactory.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core.Test/Indexers/IndexerFactory/ResolveIndexerFixture.cs",
+          "src/NzbDrone.Core/Indexers/IndexerFactory.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "b0bc052701c7da17fac978cc9ca6b31389ec9c49",
+        "aSubject": "Path validation rejects relative path segments",
+        "b": "bf00a7710a2c3bcd9e5137aec4561edc3ae59891",
+        "bSubject": "Don't fail to load HTML during development if file doesn't exist",
+        "sharedFiles": [
+          "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs"
+        ],
+        "bFiles": [
+          "src/Sonarr.Http/Frontend/Mappers/IndexHtmlMapper.cs",
+          "src/Sonarr.Http/Frontend/Mappers/StaticResourceMapperBase.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "fdda9abcbbce7de7e1c213dd7e524201fa53f319",
+        "aSubject": "Remove the default indexer definitions for AnimeTosho",
+        "b": "59c22e85993bb1120bfcf9fd1d6f509a510203df",
+        "bSubject": "Use default page size recommended by the indexer",
+        "sharedFiles": [
+          "src/NzbDrone.Core/Indexers/Newznab/Newznab.cs",
+          "src/NzbDrone.Core/Indexers/Torznab/Torznab.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core.Test/IndexerTests/NewznabTests/NewznabFixture.cs",
+          "src/NzbDrone.Core.Test/IndexerTests/TorznabTests/TorznabFixture.cs",
+          "src/NzbDrone.Core/Indexers/Newznab/Newznab.cs",
+          "src/NzbDrone.Core/Indexers/Torznab/Torznab.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "9e8d45566701a101b6f3c2c8d92866193e0142a1",
+        "aSubject": "Bump Mono.Unix to 7.1.0",
+        "b": "93b5da55b33339546b445e9c6beedb043db1d7b7",
+        "bSubject": "Clean up permissions on Windows",
+        "sharedFiles": [
+          "src/NzbDrone.Mono/Disk/DiskProvider.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Common/Disk/DiskProviderBase.cs",
+          "src/NzbDrone.Common/Disk/IDiskProvider.cs",
+          "src/NzbDrone.Common/EnvironmentInfo/AppFolderFactory.cs",
+          "src/NzbDrone.Host/UtilityModeRouter.cs",
+          "src/NzbDrone.Mono/Disk/DiskProvider.cs",
+          "src/NzbDrone.Windows/Disk/DiskProvider.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "da7fa1f8d79f64388d9310bd8bbe2371e6d286ed",
+        "aSubject": "Fixed: Parsing anime partial and multi-season packs with a subgroup prefix",
+        "b": "4cfd439cbdcfdecb909da408110de492ee1fcb32",
+        "bSubject": "Allow some flexibility in release date parsing",
+        "sharedFiles": [
+          "src/NzbDrone.Core/Parser/Parser.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core.Test/ParserTests/DailyEpisodeParserFixture.cs",
+          "src/NzbDrone.Core.Test/ParserTests/ParsingServiceTests/GetEpisodesFixture.cs",
+          "src/NzbDrone.Core/Parser/Parser.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "7c4c81a41859952e1ea9619958a7cd224de5eb92",
+        "aSubject": "Fixed: Series mapping by relative base folder name during Manual Import",
+        "b": "da990630a18f6982f9b82bc641bd2d25bd16dc2a",
+        "bSubject": "Fix slow loading of manage episodes on missing series folder",
+        "sharedFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "90f5d9713bb51214b24f2efa2ca33b687ace6a84",
+        "aSubject": "New: Send Manual Interaction event for Potentially Dangerous Extensions that aren't failed",
+        "b": "ae7a61c106834caf9cbcd944991284902c0b01e3",
+        "bSubject": "Add logging for Manual Interaction required",
+        "sharedFiles": [
+          "src/NzbDrone.Core/Download/CompletedDownloadService.cs"
+        ],
+        "bFiles": [
+          "src/NzbDrone.Core/Download/CompletedDownloadService.cs"
+        ],
+        "uses": []
+      },
+      {
+        "a": "7650fa19bf8c4885a29cf72779a9effb4f9b08e9",
+        "aSubject": "Include reason in release rejection message",
+        "b": "454b4c440384f51b0bf9a2f0635a1644b068e752",
+        "bSubject": "Return error seriesId and season number aren't both included",
+        "sharedFiles": [
+          "src/Sonarr.Api.V3/Indexers/ReleaseController.cs",
+          "src/Sonarr.Api.V5/Release/ReleaseController.cs"
+        ],
+        "bFiles": [
+          "src/Sonarr.Api.V3/Indexers/ReleaseController.cs",
+          "src/Sonarr.Api.V5/Release/ReleaseController.cs"
+        ],
+        "uses": []
+      }
+    ]
+  }
+}
