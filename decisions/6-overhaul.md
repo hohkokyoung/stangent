@@ -4756,3 +4756,18 @@ opens. Two test lines I wrote first were wrong and changed, said to the owner: o
 expects two (the records MR), one read the plan's `mergeRequests` at a path it never had; bar 3 (c)'s setup now merges uat's MR
 before the promotion, as fix (g) requires. Without `release.deployChecks`, a deploy job with no check yet at the merge's first
 read can still read as passed: name the deploy's checks.
+ ## D638 · Audit gaps are listed beside the guardrail gaps and taken up after them
+
+**Date:** 2026-12-09. **Who:** owner ("i want these gaps to be added … we probably should address them after guardrails,
+(when we decide to do guardrails of course)"); the list and its ranking my call, from scouring the code. **What:**
+1. The owner asked whether Stangent can be audited on a project: the actions run, the ticket read, and its words at the
+   time in case someone edited it. Partly. What's committed has git's history; one-turn AI inputs, agent transcripts,
+   people's moves and a per-command telemetry line are kept locally.
+2. Ten gaps go in `improvements.md` §14 (AU.1–AU.10), ranked: ticket pulls overwritten (AU.1), runs wiping earlier runs
+   (AU.2), no run log joining the records (AU.3), records only on one machine and none kept by CI (AU.4); then tamper
+   evidence, who, posted text, fix commits' link to their run, cost and stops, Stangent's version.
+3. **Order:** after §13's guardrail gaps, and only once those are decided. Neither is decided to build, so both stay in
+   `improvements.md` (D134).
+**Cost:** until then a ticket edited after a run can't be traced from Stangent, and a re-run or `fix start --replace`
+loses the earlier run's record. AU.4 overlaps G.3 and G.6: kept records hold client text, so where they go is a client-data
+question too.
