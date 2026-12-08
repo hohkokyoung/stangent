@@ -5,11 +5,14 @@
 #     stangent-main:
 #       if: github.event_name == 'push'
 #       uses: hohkokyoung/stangent/.github/workflows/main.yml@v0.1.0
-#       permissions: { contents: write, pull-requests: write }
+#       permissions: { contents: write, pull-requests: write, checks: read, statuses: read }
 #
 # suite:    the whole test suite on the merged code, plain (D578, D580): a clash between two PRs shows here, naming the test.
 # stangent: the saved files code makes rebuilt and put on the one standing PR `stangent/saved`; every open PR re-reviewed,
 #           free (D581 (2), D588). No AI, no secret. Red only when Stangent itself failed (exit 6).
+# release-status: each opened release's MR read, and the checks on its merge commit, into its record on the standing records MR
+#           `stangent/releases` (Phase 7b, D623, D625, D637 (5)); waits while a deploy runs. It inherits the caller's permissions:
+#           without `checks: read` and `statuses: read` it can't read the deploy and says so. Nothing to do: it ends at once.
 # Each merge's suite runs on its own, side by side with others. The stangent jobs on one branch run one at a time: GitHub keeps
 # one waiting, so after quick merges the newest waits and an older waiting one is dropped; it rebuilds from the newer main anyway.
 name: stangent-main
@@ -24,6 +27,10 @@ on:
         description: More .NET SDKs the tests need, one per line, when the project's global.json doesn't name them.
         type: string
         default: ""
+      release-wait:
+        description: Minutes `release status` keeps reading while a deploy on the merged commit is still running (D637 (5)).
+        type: number
+        default: 30
 
 jobs:
   suite:
@@ -104,3 +111,38 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: stangent ci main --base "$BRANCH" --push
+
+  release-status:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: stangent-release-status-${{ github.repository }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          fetch-depth: 0     # the records branch is committed on top of the default branch
+      - name: Stangent's version
+        env:
+          STANGENT_REPO: ${{ job.workflow_repository }}
+          STANGENT_SHA: ${{ job.workflow_sha }}
+        run: |
+          [ -n "$STANGENT_REPO" ] && [ -n "$STANGENT_SHA" ] || { echo "::error::This GitHub doesn't say which Stangent recipe is running (job.workflow_sha); github.com does, GitHub Enterprise Server doesn't yet."; exit 1; }
+          echo "Stangent $STANGENT_REPO at ${STANGENT_SHA:0:10}"
+      - name: Check out Stangent at the version this project called
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: stangent
+      - uses: ./stangent/.github/actions/setup
+      - name: Releases' merges and deploys, into their records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT: ${{ inputs.release-wait }}
+        run: stangent release status --push --wait "$WAIT"

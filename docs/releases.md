@@ -1,6 +1,6 @@
 # Releases (Phase 7b)
 
-The plan and its bars are in `phases/7b-releases.md`; the decisions are D611–D633.
+The plan and its bars are in `phases/7b-releases.md`; the decisions are D611–D637.
 
 ## Layer 1: `stangent release plan` (D615, D620, D621, D627, D631)
 
@@ -16,7 +16,8 @@ Reads only: nothing in the repo changes. The code map is `pr review`'s, the chec
 (`git rev-list --cherry-mark target...source`), with the keys it names: in its message or a trailer; from a merge that
 brought it, by the merged branch's name (`Merge branch 'feature/PROJ-16-tags'`, `Merge pull request #7 from
 acme/feature/PROJ-14-page`) or the lines under the merge's subject; from an MR's title or branch once layer 3's code host
-lists them. Keys are read only for the release's Jira projects and `tickets.projects`. A ticket's commits are picked in
+lists them (D637 (8): MRs merged into the source since the oldest commit the target lacks, when `origin` is on GitHub; the
+plan's `mergeRequests` says how many were read, or why none). Keys are read only for the release's Jira projects and `tickets.projects`. A ticket's commits are picked in
 the source's order (`picked`); merges never are.
 
 - A commit whose change is already on the target under another id (patch ids) is `skipped`, with the target's commit in
@@ -111,9 +112,69 @@ copied with `-x`; `--hold` leaves tickets out. Each is compared with its copy, b
 file that differs is named with both sides. With shared branches prod takes the same branch: nothing to build (layer 3 opens
 its MR).
 
+## Layer 3: GitHub, the records MR, the deploy's result, Jira (D613, D621, D623–D625, D637)
+
+```bash
+stangent release open                                   # push the built branch, open (or edit) its one MR, the record to stangent/releases
+stangent release open --branch release/2026-12-07 --to main   # shared branches: the same tested branch, its MR into prod
+stangent release status --push                          # each opened release: merged? by whom? the checks on the merge commit
+stangent release jira --branch release/2026-12-07       # after a passed deploy: the list for Jira, shown and saved
+stangent release jira --branch release/2026-12-07 --post   # posts exactly that list under your Jira login
+stangent release back-merge --from uat --into dev       # the target's own changes back into dev, as a release of its own
+```
+
+**The code host (contract `code-host` v1, D613, D637 (1)).** `ICodeHost` in `src/Stangent.Tickets/Release/CodeHost.cs`, GitHub
+first through the person's own `gh` sign-in (`GITHUB_TOKEN` in CI): the default branch; find an MR by head, base and a hidden key
+(`<!-- stangent-release: <head> -> <base> -->`); open, edit, read it; its commits; the MRs merged into a branch; the checks on a
+commit. Pushing is git's, for every host: only `release/…` and `stangent/releases`, each with `--force-with-lease` naming where
+Stangent last left it, so someone else's push is never overwritten (`push_refused`).
+
+**`release open` (D637 (2), (3)).** The build must be `built`. The branch is pushed; its MR into the target opened, or the open one
+edited (a closed one reopened; a merged one refused): never two. Title and description from the record (the release check). The
+record takes the MR's number, `specs/releases/<target>/<date>-<MR>.json`, keeps when the MR first opened, and goes to the records
+MR; the uncommitted `-local` copy in the checkout is then removed. Every refusal comes before the push: a merged MR, and on a
+shared branch another target's MR open or merged on it. A closed MR is reopened before the push, else a new one opens. With shared branches `--to` prod (`release.prod`) is the promotion: refused
+unless uat's MR is merged and the branch is still at the head uat's record tested; its record is kind `promotion`, pointing to uat's, "same branch as
+tested". With separate branches prod's own branch comes from `release build --promote` (layer 2) and is opened like any release.
+The result lists the target's own changes the source lacks and the back-merge command.
+
+**The records MR (D625, D637 (4)).** `stangent/releases`, cut from the default branch, only ever adds files under
+`specs/releases/`. Each change is one commit made through a scratch index (the checkout isn't touched): on top of the branch,
+unless everything on it is already in the default branch (its MR merged), then on the default branch's tip (pushed with the
+lease). A closed records MR or one that failed to open loses nothing; the next change opens a new one. One MR into the default branch, its description
+each record with its MR, merge and deploy. A person merges it. `release build --promote` finds a tested record there too.
+
+**`release status` (D623, D637 (5)).** Records are read from `stangent/releases` (else the default branch). Each with an MR that is
+open, or merged with its deploy not yet `passed` or `failed` (`--branch` reads one again even then): the MR's state, who merged it
+and when, its merge commit; then the checks on that commit, check runs and commit statuses: `release.deployChecks` names them (one not
+started yet counts as running: name them, so a deploy job not yet queued is never read as passed), else every one but
+Stangent's own `main.yml` jobs (`release-status`, `stangent`, `suite`). Any failed `failed`; any queued or running `running`; all done `passed`;
+none `unknown`; each check kept in `deploy.checks`. `--wait M` reads again every 30 s while one is running. `--push` writes the
+records; without it nothing leaves the machine. A release whose checks can't be read is named, the others go on. Phase 7's
+`main.yml` runs it after each push (docs/ci.md).
+
+**Jira (D624, D637 (6)).** `release.jira.status` maps each target to the team's status (`uat: In UAT`, `main: Done`).
+`release jira` refuses unless the record's deploy is `passed`. The list: each released ticket's comment (target, MR, branch, who
+merged it and when, the deploy and its link) and its move from its current status to the mapped one, read through Atlassian's MCP
+(the ticket, then `getTransitionsForJiraIssue`): already there, one transition reaching it, or unreachable (listed with what the
+workflow offers, never forced); each held-back ticket's comment naming why, no move; a target with no mapping, comments only. It
+is saved under `.stangent/releases/jira/` with its hash; `--post` notes each post there as it is made, so a run that
+fails before the record is written posts only what's left when run again. `--post` reads the list again, refuses if it differs (`list_changed`) or
+was never shown (`not_shown`), posts each comment and move under the person's login (`transitionJiraIssue`, directly or through
+the MCP's `executeWrite`), one ticket's failure naming it and the others going on, then writes `jira` (who, when, each comment id
+and move) into the record: a second post is refused (`already_posted`).
+
+**The back-merge (D621, D637 (7)).** `release back-merge --from uat --into dev`: the commits on uat that dev lacks by change (merges
+never), on `release/back-merge-uat-<date>` cut from dev, with `-x`; keys from their messages, a commit naming none added by id;
+a squash-merged release MR (its subject a title Stangent writes) left out; then exactly `release build` (a conflict stops, `continue` and `drop` work; the suite; the check headed "Back-merge"; a record of
+kind `backMerge` under `specs/releases/dev/`). `release open` then opens its MR into dev. A revert as a release of its own isn't
+built yet.
+
 ### Bars
 
 - **Bar 1:** `tests/Stangent.Core.Tests/ReleasePlanTests.cs`, a scripted `main`/`uat`/`dev` repo with a real code map.
 - **Bar 1b:** `benchmark/releases/` (D632): real Sonarr commit pairs, the truth by building.
 - **Bar 2:** `tests/Stangent.Core.Tests/ReleaseBuildTests.cs`, a scripted repo with a pushed remote: four conflicts, one per
   choice and each kind, then a separate prod branch where a conflict is settled differently on purpose and named.
+- **Bar 3:** `tests/Stangent.Core.Tests/ReleaseHostTests.cs`, (a)–(h) against a GitHub answering from memory, a bare remote and
+  Atlassian's MCP faked; then the live run on the public Sonarr fork (asked first).

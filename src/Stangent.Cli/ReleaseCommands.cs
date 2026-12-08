@@ -35,13 +35,112 @@ static class ReleaseCommands
             ReleaseGit.Resolve(ctx.Repo.Root, src, "--source");
             ReleaseGit.Resolve(ctx.Repo.Root, p.GetValue(to)!, "--to");
             var titles = Titles(ctx, list);
+            var (mrs, note) = MergeRequests(ctx, src, p.GetValue(to)!);
             using var map = PrMap.Ensure(ctx.Repo, src, PrCommands.BuildMap, Console.Error);
-            var result = ReleasePlan.Run(ctx.Repo, map.Graph, new ReleasePlan.Options(list, src, p.GetValue(to)!, k => titles[k]));
+            var result = ReleasePlan.Run(ctx.Repo, map.Graph, new ReleasePlan.Options(list, src, p.GetValue(to)!, k => titles[k], mrs, MergeRequestsNote: note));
             ctx.Span.Attributes["stangent.artifact.count"] = result["picked"]!.AsArray().Count;
             return result;
         }, p.GetValue(format) == "md" ? r => ReleasePlan.Markdown(r!.AsObject()) : null));
         release.Subcommands.Add(plan);
         AddBuild(release);
+        AddHost(release);
+    }
+
+    /// <summary>Layer 3 (D613, D621, D623–D625, D637): the code host, the records MR, the deploy's result, Jira, the back-merge.</summary>
+    static void AddHost(Command release)
+    {
+        var branch = new Option<string?>("--branch") { Description = "The built release branch (default: the one built and not yet opened)." };
+        var to = new Option<string?>("--to") { Description = "The MR's target (default: the build's). With shared branches, prod on a branch built for uat is the promotion (D617)." };
+        var format = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var open = new Command("open", "D613, D618, D625: push a built release branch (only release/…, with a lease on where Stangent last left it) and open or " +
+            "edit its one MR, found again by a hidden key, its description the release check; the record takes the MR's number and goes to the standing " +
+            "records MR `stangent/releases` into the default branch (the uncommitted local copy is then removed). Lists the target's own changes the " +
+            "source lacks and the back-merge command (D621). Never merges.") { branch, to, format };
+        open.SetAction(p => Cli.Run(p, "release open", ctx =>
+            ReleaseHost.Open(ctx.Repo, Host(ctx), new ReleaseHost.OpenOptions(p.GetValue(branch), p.GetValue(to)), TimeProvider.System), Md(p.GetValue(format))));
+        release.Subcommands.Add(open);
+
+        var branch2 = new Option<string?>("--branch") { Description = "Only this release, read again even when final (a pipeline re-run)." };
+        var push = new Option<bool>("--push") { Description = "Write the updated records to stangent/releases and its MR; without it nothing leaves the machine." };
+        var wait = new Option<int>("--wait") { Description = "Minutes to keep reading (every 30 s) while a deploy is running.", DefaultValueFactory = _ => 0 };
+        var format2 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var status = new Command("status", "D623: each opened release whose MR is open, or merged with its deploy not yet passed or failed: merged or not, by whom " +
+            "and when, then the checks on the merge commit (release.deployChecks, else every check but Stangent's own release-status job): passed, failed, " +
+            "running or unknown, into its record. Reads only; never retries or deploys. Phase 7's main.yml runs it after a merge.") { branch2, push, wait, format2 };
+        status.SetAction(p => Cli.Run(p, "release status", ctx =>
+        {
+            if (p.GetValue(wait) < 0) throw new StangentException("usage", "--wait is minutes, 0 or more.", ExitCodes.Usage);
+            return ReleaseHost.Status(ctx.Repo, Host(ctx), new ReleaseHost.StatusOptions(p.GetValue(branch2), p.GetValue(push), TimeSpan.FromMinutes(p.GetValue(wait))), TimeProvider.System);
+        }, Md(p.GetValue(format2))));
+        release.Subcommands.Add(status);
+
+        var branch3 = new Option<string>("--branch") { Description = "The release branch.", Required = true };
+        var to3 = new Option<string?>("--to") { Description = "Which of its MRs, when a shared branch went to uat and prod." };
+        var post = new Option<bool>("--post") { Description = "Post exactly the list shown last, under your own Jira login. Refused if it changed since." };
+        var format3 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var jira = new Command("jira", "D624: after a passed deploy, the list for Jira: each released ticket's comment and status move (release.jira.status." +
+            "<target>; a status its workflow can't reach is listed, never forced), each held-back ticket's comment. Shown and saved; --post posts exactly " +
+            "that list through Atlassian's MCP and records it, so nothing is posted twice. Nothing on a failed, running or unknown deploy.") { branch3, to3, post, format3 };
+        jira.SetAction(p => Cli.Run(p, "release jira", ctx => TicketCommands.Async(async () =>
+        {
+            await using var tracker = TicketCommands.Tracker(ctx);
+            return p.GetValue(post)
+                ? ReleaseJira.Post(ctx.Repo, Host(ctx), tracker, p.GetValue(branch3)!, TicketCommands.Who(ctx), TimeProvider.System, p.GetValue(to3))
+                : ReleaseJira.Show(ctx.Repo, Host(ctx), tracker, p.GetValue(branch3)!, p.GetValue(to3));
+        }), p.GetValue(format3) == "md" ? JiraMarkdown : null));
+        release.Subcommands.Add(jira);
+
+        var from = new Option<string>("--from") { Description = "The target holding the changes (uat, main).", Required = true };
+        var into = new Option<string>("--into") { Description = "The source they go back into (dev).", Required = true };
+        var date = new Option<string?>("--date") { Description = "The date in the branch's name, yyyy-mm-dd (default today, UTC)." };
+        var format4 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var back = new Command("back-merge", "D621: bring the target's own changes the source lacks (by change: a hotfix, a conflict fix) back, as a release " +
+            "of its own: release/back-merge-<from>-<date> cut from --into, the commits cherry-picked with -x, then as `release build` (a conflict stops; " +
+            "the suite; the check; a record of kind backMerge). Then `release open` opens its MR into --into. Never pushes by itself.") { from, into, date, format4 };
+        back.SetAction(p => Cli.Run(p, "release back-merge", ctx =>
+        {
+            DateOnly? day = p.GetValue(date) is { } d
+                ? DateOnly.TryParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed
+                    : throw new StangentException("usage", "--date is yyyy-mm-dd.", ExitCodes.Usage)
+                : null;
+            return ReleaseBuild.BackMerge(ctx.Repo, p.GetValue(from)!, p.GetValue(into)!, day, Hooks(ctx));
+        }, p.GetValue(format4) == "md" ? Render : null));
+        release.Subcommands.Add(back);
+    }
+
+    static ICodeHost Host(CliContext ctx) => CodeHosts.Open(ctx.Repo.Root, line => Console.Error.WriteLine("stangent: " + line));
+
+    static Func<JsonNode?, string>? Md(string? format) => format switch
+    {
+        "md" => r => (string?)r?["summary"] ?? r?.ToJsonString() ?? "",
+        "json" or null => null,
+        _ => throw new StangentException("usage", "--format is json or md.", ExitCodes.Usage),
+    };
+
+    static string JiraMarkdown(JsonNode? r)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var i in r?["items"]?.AsArray().OfType<JsonObject>() ?? [])
+        {
+            var s = i["status"] as JsonObject;
+            var move = s is null ? "comment only" : (bool)s["already"]! ? $"already {s["to"]}" : (bool)s["reachable"]! ? $"{s["from"]} → {s["to"]}" : $"⚠ {s["to"]} unreachable from {s["from"]}, not moved";
+            sb.Append($"- **{i["key"]}** ({move}){((string?)i["error"] is { } e ? $": ⚠ {e}" : "")}\n");
+            if ((string?)i["comment"] is { } c) sb.Append($"  > {c}\n");
+        }
+        return sb.Append('\n').Append((string?)r?["summary"] ?? "").ToString();
+    }
+
+    /// <summary>D615 (1), D637 (8): the MRs merged into the source since the oldest commit the target lacks, through the code
+    /// host when origin is on GitHub; else none, and why.</summary>
+    static (IReadOnlyList<ReleasePlan.MergeRequest>? Mrs, string? Note) MergeRequests(CliContext ctx, string source, string target)
+    {
+        var root = ctx.Repo.Root;
+        var first = ReleaseGit.Run(root, ["rev-list", "--no-merges", "--reverse", source, "^" + target])?.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        if (first is null) return ([], null);
+        var when = ReleaseGit.Run(root, ["log", "-1", "--format=%cI", first])?.Trim();
+        if (!DateTimeOffset.TryParse(when, CultureInfo.InvariantCulture, DateTimeStyles.None, out var since)) return (null, "the oldest commit's date couldn't be read");
+        try { return (Host(ctx).Merged(source, since.AddDays(-1)), null); }
+        catch (StangentException e) { return (null, e.Message); }
     }
 
     /// <summary>Layer 2 (D614, D616, D617, D619, D633): the branch built locally, stopping on a conflict; nothing pushed.</summary>
@@ -88,8 +187,9 @@ static class ReleaseCommands
                 ReleaseGit.Resolve(ctx.Repo.Root, src, "--source");
                 ReleaseGit.Resolve(ctx.Repo.Root, target, "--to");
                 var titles = Titles(ctx, list);
+                var (mrs, note) = MergeRequests(ctx, src, target);
                 using var map = PrMap.Ensure(ctx.Repo, src, PrCommands.BuildMap, Console.Error);
-                plan = ReleasePlan.Run(ctx.Repo, map.Graph, new ReleasePlan.Options(list, src, target, k => titles[k]));
+                plan = ReleasePlan.Run(ctx.Repo, map.Graph, new ReleasePlan.Options(list, src, target, k => titles[k], mrs, MergeRequestsNote: note));
             }
             DateOnly? day = p.GetValue(date) is { } d
                 ? DateOnly.TryParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed

@@ -15,7 +15,7 @@ name: stangent
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main]   # with Phase 7b releases, add the release targets too (uat, …) so release-status runs after their merges
 jobs:
   pr:
     if: github.event_name == 'pull_request'
@@ -26,8 +26,13 @@ jobs:
   main:
     if: github.event_name == 'push'
     uses: hohkokyoung/stangent/.github/workflows/main.yml@v0.1.0
-    permissions: { contents: write, pull-requests: write }
+    permissions: { contents: write, pull-requests: write, checks: read, statuses: read }
 ```
+
+- **Releases (Phase 7b, D637 (5)):** `main.yml`'s third job, `release-status`, runs `stangent release status --push --wait 30`
+  after every push: each opened release's MR read, and the checks on its merge commit, into its record on the standing
+  `stangent/releases` MR. It inherits the job's permissions: without `checks: read` and `statuses: read` it can't read the
+  deploy and says so. `release-wait` in `with:` changes the 30 minutes. With no release waiting it ends at once.
 
 - **The version:** the tag after `@`. Stangent's repo must be one the project's token can read: it is public. The recipe checks out Stangent at that same commit (GitHub's `job.workflow_repository`
   and `job.workflow_sha`) and builds it, about half a minute (`plugin/scripts/ci-setup.sh`, the same on a laptop). To update,

@@ -12,6 +12,10 @@ provides: { release-record: 1, code-host: 1 }
 2026-12-05 (D631, D632):** bar 1 met (`ReleasePlanTests`), bar 1b passed (3 of 3 breaking pairs flagged,
 0 false flags of 10, [report](../benchmark/results/2026-12-05-release-1b/README.md)), fresh-checked (two faults fixed).
 **Layer 2 built 2026-12-05 (D633):** `release build | continue | drop`; bar 2 met (`ReleaseBuildTests`); fresh-checked (six faults fixed).
+**Layer 3 built 2026-12-09 (D637):** `release open | status | jira | back-merge`, contract `code-host` v1 (GitHub), the standing
+records MR, `main.yml`'s `release-status` job; bar 3's (a)–(h) met in code (`ReleaseHostTests`, GitHub and Jira faked); fresh-checked
+(nine faults fixed); the live run on the Sonarr fork waits on the owner (its branches and a Jira test project, asked first). A revert as a
+release of its own (D621) isn't built: raised with the owner.
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is

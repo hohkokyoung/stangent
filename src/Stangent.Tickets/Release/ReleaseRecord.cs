@@ -72,7 +72,8 @@ public static partial class ReleaseRecord
             ["target"] = state["target"]!.DeepClone(),
             ["source"] = state["source"]!.DeepClone(),
             ["branch"] = new JsonObject { ["name"] = branch, ["base"] = baseCommit, ["head"] = head },
-            ["mr"] = new JsonObject { ["number"] = null, ["url"] = null, ["title"] = $"Release {branch} into {target}", ["description"] = "" },
+            ["mr"] = new JsonObject { ["number"] = null, ["url"] = null, ["title"] = (string)state["kind"]! == "backMerge"
+                ? $"Back-merge {state["source"]!["ref"]} into {target}" : $"Release {branch} into {target}", ["description"] = "" },
             ["tickets"] = tickets,
             ["commits"] = commits,
             ["conflicts"] = conflicts,
@@ -212,7 +213,9 @@ public static partial class ReleaseRecord
         var target = (string)state["target"]!["ref"]!;
         var branch = (string)state["branch"]!;
         var tests = record["tests"]!;
-        sb.Append($"# Release `{branch}` into `{target}`\n\n");
+        sb.Append((string)state["kind"]! == "backMerge"
+            ? $"# Back-merge `{state["source"]!["ref"]}` into `{target}` (`{branch}`)\n\nThe changes on `{state["source"]!["ref"]}` that `{target}` lacks, compared by change, brought back so the next release's base holds them (D621).\n\n"
+            : $"# Release `{branch}` into `{target}`\n\n");
         sb.Append($"{((bool)tests["passed"]! ? "✅" : "❌")} **Tests:** {tests["summary"]}");
         if (tests["failed"] is JsonArray { Count: > 0 } failed) sb.Append($" Failing: {string.Join(", ", failed.Take(10).Select(f => $"`{f}`"))}{(failed.Count > 10 ? $" and {failed.Count - 10} more" : "")}.");
         sb.Append("\n\n");
@@ -313,7 +316,8 @@ public static partial class ReleaseRecord
         {
             sb.Append($"## On `{target}`, not on `{state["source"]!["ref"]}` (D621)\n\n");
             foreach (var c in targetOnly) sb.Append($"- `{c["short"]}` {c["subject"]}{Keys(c["tickets"])}\n");
-            sb.Append("\nA back-merge into the source is offered with the MR (layer 3).\n\n");
+            sb.Append($"\nBring them back into `{state["source"]!["ref"]}` with `stangent release back-merge --from {target} --into {state["source"]!["ref"]}`, " +
+                "its own branch and MR (D621).\n\n");
         }
 
         var services = record["services"]!.AsArray().OfType<JsonObject>().ToList();
@@ -423,15 +427,17 @@ public static partial class ReleaseRecord
         return Path.GetRelativePath(repo.Root, path).Replace('\\', '/');
     }
 
-    /// <summary>The record of the release built on <paramref name="branch"/>, and its path from the repo's root.</summary>
-    public static (string Path, JsonObject Record)? FindByBranch(string root, string branch)
+    /// <summary>The record of the release built on <paramref name="branch"/> (into <paramref name="target"/> when given), and its path
+    /// from the repo's root: in the checkout, else on the records branch as last fetched (D625, D637 (4)).</summary>
+    public static (string Path, JsonObject Record)? FindByBranch(string root, string branch, string? target = null)
     {
         var dir = Path.Combine(root, "specs", "releases");
-        if (!Directory.Exists(dir)) return null;
-        foreach (var f in Directory.GetFiles(dir, "*.json", SearchOption.AllDirectories).Order(O))
-            if (Read(f) is { } r && r["branch"]?["name"]?.GetValue<string>() == branch)
-                return (Path.GetRelativePath(root, f).Replace('\\', '/'), r);
-        return null;
+        if (Directory.Exists(dir))
+            foreach (var f in Directory.GetFiles(dir, "*.json", SearchOption.AllDirectories).Order(O))
+                if (Read(f) is { } r && r["branch"]?["name"]?.GetValue<string>() == branch && (target is null || r["target"]?["ref"]?.GetValue<string>() == target))
+                    return (Path.GetRelativePath(root, f).Replace('\\', '/'), r);
+        return ReleaseGit.Run(root, ["rev-parse", "--verify", "--quiet", ReleaseRecords.RemoteRef]) is null ? null
+            : ReleaseRecords.Find(root, ReleaseRecords.RemoteRef, branch, target);
     }
 
     static JsonObject? Read(string path)
