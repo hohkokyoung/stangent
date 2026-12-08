@@ -162,3 +162,76 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
   will conflict without PROJ-15, and only layer 2 finds out. In Sonarr's history this is most same-file pairs (D632).
   Recommend: blame the lines each released commit removes or changes, at its parent; a line last changed by a left-out
   commit is listed as "won't apply without it", before any branch is built. A third kind beside D627's two, so the owner's call.*
+
+## 13. Guardrail gaps (found 2026-12-09)
+
+Found scouring the code for `docs/guardrails.md`, which says what holds today. Ranked by harm. G.1–G.3 are the ones that
+matter most; G.4–G.7 are small and free; G.8–G.12 are hygiene.
+
+- G.1 · The agents that build and run code (bug reproducer, fixer, test writer) run in a sandbox, with secrets kept out.  
+  *Today their allowed `dotnet test` or `npm` runs whatever the repo's tests and build files say, and the agent may edit
+  those first; it runs with the developer's network and every environment variable, tokens included. Recommend: Claude
+  Code's own sandbox in the `--settings` each driver already passes (writes only inside the worktree, or the reproducer's
+  test folders; network only to the package hosts a build needs, such as nuget.org and registry.npmjs.org), and the
+  driver strips token-shaped variables (`*_TOKEN`, `*_KEY`, `*_SECRET`, `AWS_*`) from the call's environment. Measure that
+  Sonarr's and Kavita's builds still pass inside it before turning it on.*
+
+- G.2 · Text from tickets, comments, attachments, code and PRs is treated as untrusted input to the AI.  
+  *Today anyone who can comment on a Jira ticket or open a PR can write instructions into what an agent reads. Code checks
+  what an answer claims, but a steered agent that can run commands (G.1) can do harm before any check. Recommend: grill it
+  as its own question. G.1 first, since it limits the damage whatever the text says; then mark ticket and PR text in every
+  prompt as data, never instructions; then a measured test with planted instructions in a ticket, a code comment and a PR
+  diff, on the reproducer, the fixer and the PR review.*
+
+- G.3 · `stangent init` git-ignores every folder Stangent writes run data to.  
+  *Tested 2026-12-09: `.stangent/calls/` (an exact copy of every prompt, ticket text and client code included),
+  `.stangent/coverage.json`, `.stangent/coverage-runs/`, `.stangent/switch-off/` and `.stangent/spec-ask/` aren't ignored,
+  so `git add .` commits them. Recommend: add them to `GitIgnoreLines`, and a test that walks every `.stangent/` path the
+  code writes and fails when one is neither ignored nor meant to be committed, so the next new folder can't slip through.
+  Free, small.*
+
+- G.4 · The read-only hook refuses when it can't read its input, in every mode.  
+  *Tested 2026-12-09: without `jq`, an agent started in a developer's own session through the plugin may write anywhere
+  (driver runs already refuse). Plain refusing would also block the developer's own session, since without `jq` the hook
+  can't tell who is calling. Recommend: read `agent_type` with a plain text match when `jq` is missing, refuse a stangent
+  agent's write or command when the rest can't be read, and have `stangent status` say `jq` is missing. Free, small.*
+
+- G.5 · The fixer may not edit the files that control tools.  
+  *Today `.claude/settings*.json`, `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.mcp.json` and
+  `.github/workflows/` aren't in its deny list; an edit there lands on the fix branch and runs when a developer opens Claude
+  Code on it or pushes it. Recommend: deny them, as D430 denies the instructions. Build files (`*.csproj`,
+  `package.json`) stay editable, since a real fix can live there, but the report names any change to them as "changes how
+  the build runs". Free, small.*
+
+- G.6 · Secrets are hidden before ticket text reaches the AI or `.stangent/calls/`.  
+  *Today a ticket or log attachment holding a password or API key goes to the model provider and into the recorded call.
+  Recommend: code masks key-shaped strings (private key blocks, `ghp_`, `sk-`, `AKIA`, `xox`, long hex or base64 after
+  `password`/`token`/`secret`) in the pulled ticket and lists what it masked, like D111's "nothing dropped silently".
+  Free; the patterns will miss some.*
+
+- G.7 · `spec-run.sh --agents` runs its agents like every other driver.  
+  *It is the one driver without `--setting-sources ""`, `--strict-mcp-config` and `--no-session-persistence`, so the
+  developer's and the repo's own Claude Code settings, hooks and MCP servers load into the call. Recommend: the same flags
+  as the rest. Free, one line.*
+
+- G.8 · CI pins the Claude Code version.  
+  *The setup action installs the latest `@anthropic-ai/claude-code`, so a new version can change a flag or permission rule
+  without Stangent's release tag moving. Recommend: pin it in `.github/actions/setup`, move it on purpose with a release,
+  and pin GitHub's actions by commit as well.*
+
+- G.9 · Who may give a `Ruling:` in Jira.  
+  *Today any commenter's `Ruling:` is drafted into `rulings.yaml` (uncommitted, author recorded). The commit is the gate.
+  Recommend: an optional `tickets.rulers` list; a reply from anyone else is listed and asked back, never drafted. Only once
+  a real project has more than one person replying.*
+
+- G.10 · `fix start --replace` keeps a person's commits.  
+  *Today it runs `git branch -D` on `stangent/fix-<KEY>` without looking. Recommend: refuse when the branch holds a commit
+  Stangent didn't make (no `Stangent-Fix` trailer, D543), and name those commits.*
+
+- G.11 · CI's tests job keeps `GH_TOKEN` away from the tests.  
+  *The PR's test process inherits it (`pull-requests: write`). Recommend: `stangent ci tests` removes it from the test
+  run's environment and keeps it for its own posting.*
+
+- G.12 · CI reads the review's cap from the base, not the PR.  
+  *Today `review.maxCost` comes from the PR's own `stangent.yaml`, so a PR can raise its own cap. Recommend: read it from the
+  merge base, as the rule files already are (D557). Small, since a PR author could edit the workflow too.*

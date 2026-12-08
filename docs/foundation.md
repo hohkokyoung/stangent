@@ -216,7 +216,7 @@ Each phase has its own tests, so a seam between phases could pass all of them an
 
 ## The hard stop (T.2, D126)
 
-Every paid step goes through `plugin/scripts/cost-guard.sh`, from `spec-run.sh`, `ticket-run.sh` and `benchmark/tickets/run.sh`. `benchmark/tickets/agent_baseline.py` follows the same rules on its own. `benchmark/run.sh` runs only `stangent` commands, and no `stangent` command starts Claude Code (a test pins that), so it has nothing to stop.
+Every paid step goes through `plugin/scripts/cost-guard.sh`: every driver in `plugin/scripts/` that makes an AI call sources it (`ci-review-run.sh` through `pr-review-run.sh`), and `benchmark/tickets/run.sh` shares its ledger. `benchmark/tickets/agent_baseline.py` follows the same rules on its own. `benchmark/run.sh` runs only `stangent` commands, and no `stangent` command starts Claude Code (a test pins that), so it has nothing to stop.
 
 - **You choose a cap, or say none.** `--max-cost <dollars>`, `STANGENT_MAX_COST`, or `--max-cost none`. With no choice, the first paid step stops the run: exit 2, nothing spent. A run with nothing paid to do never asks.
 - **An estimate first.** `--estimate` prints it and stops. It's at least the calls a run must make, times what that step has cost per call in this repo (`stangent cost estimate`, from telemetry). A repo with no history says "cost unknown"; no price list, so no number to go stale. An estimate over the cap stops the run before any call. Only calls made since this was built count, as older telemetry has no cost.

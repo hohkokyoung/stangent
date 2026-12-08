@@ -30,6 +30,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/pr.md` | Phase 6: `stangent pr review`, what a change touches and what's risky, for a senior (D539–D546); posting (D555); the AI standards check (D557). |
 | `docs/ci.md` | Phase 7: `stangent ci tests`, `ci prepare`, `ci main` and `ci-review-run.sh`; kept AI sections, the saved-files PR, "tested by" kept (D576–D593). |
 | `docs/releases.md` | Phase 7b: `stangent release plan`, each ticket's commits, what the target lacks, the dependency check, migrations (D615–D632); `release build`, `continue`, `drop`, the conflict summary, the record (D633). |
+| `docs/guardrails.md` | Every limit Stangent puts on itself and its agents (money, what agents can touch, code checks, people decide, client data, CI, git), each with its known gaps; proposed fixes in `improvements.md` §13. |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
 ## How to work here
