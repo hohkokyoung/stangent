@@ -4614,7 +4614,7 @@ a date at midnight, a payment provider down halfway, two people saving the same 
 4. **Code can't say it's real, so the PM approves (D18):** the PM's page lists free cases under the six in **What could go
    wrong**, marked "found by the writer, lines checked by code, not gated by a code fact". The PM answers them as the six:
    `stangent tests answer "7.1 X1" gap|fine|clear`; there is no whole-area answer for an `X`, since each is its own kind.
-   A confirmed gap becomes a test through layer 7 like any other.
+   A confirmed gap becomes a test through layer 7 like any other (wrong: nothing reads a gap yet, see D635 (1)).
 5. **Ids are permanent (D117):** an `X` number is never renumbered or reused on its flow. Kept with its answer while the
    flow's picks hash the same (D513's reuse); when the flow changes, an answered case is kept and its lines re-checked (a
    line no longer holding its quote marks it stale for the PM), an unanswered one is replaced, and a replaced number is
@@ -4623,3 +4623,38 @@ a date at midnight, a payment provider down halfway, two people saving the same 
 $0.53 per area, unmeasured. Weaker checking than the six: a free case is only line-checked, so some will be noise; the cap
 of 3 per flow and the PM's answer keep it bounded. Contract `test-words` goes to v3 (a v2 file is still read, with no free
 cases). Bar 3 (how many past added checks the six miss) stays unrun, by the owner's choice.
+
+## D635 · D634's details while building, and a correction: a confirmed edge-case gap feeds nothing yet
+
+**Date:** 2026-12-09. **Who:** my calls within D634 (owner: "push it and build D634"). **What:**
+1. **Correction to D634 (4):** "a confirmed gap becomes a test through layer 7 like any other" is wrong, for the six kinds
+   too. Layer 7 (`tests fill`, D524, D525) writes tests only for paths the app already handles that no test checks; a gap is
+   something the app doesn't handle, so it needs a fix first. Today a gap the PM confirms is shown on the page as "a gap, not
+   handled" and nothing downstream reads it. Raised with the owner; not changed here.
+2. **Telling a case from the six:** by each kind's plain words in its name or text (`TestWords.SixKindOf`): E1 "added twice",
+   "duplicate", "second copy"; E2 "empty", "blank", "too long/many"; E3 "another user's", "someone else's"; E4 "role",
+   "admin"; E5 "no longer exists", "was deleted"; E6 "double click", "clicked twice", "twice quickly". The refusal says which
+   kind and whether to answer it under that kind (open) or leave it out (handled or impossible here). D634's "a case citing a
+   known guard of a kind" is not used: a free case may cite a guard line as context, so it would refuse good ones.
+3. **Checks order and what is sent back:** name ≤ 80 characters, `why` given, no code names in name or text, every cited line
+   real, one on the flow's way, not one of the six, not a repeat (of another on this flow or of one already answered). A refusal
+   goes to the one retry; cases past 3 are dropped and counted in `dropped`, never sent back.
+4. **A version 2 file:** read for the pages as it is and carried into version 3 on the next store; its flows count as waiting
+   (an entry without `freeNext`), so the next paid run words them again and they get own cases. Costs one rewording per flow,
+   only when a run with a cap is chosen (D126).
+5. **The PM's page** names own cases "the AI's own case: lines checked by code, not gated by a code fact", adds one sentence
+   saying X cases are the AI's own and the PM's answer decides, and marks a stale one ⚠. `answers.yaml` keys them
+   `'flow:<id> X<n>'`; an `area:` key with X is listed as a problem.
+6. **Contract:** `test-words` v3 and `tests-words-output` v3 (additive: `free`, `freeNext`); Phase 5's `provides` corrected
+   from `test-words: 1` (it was already v2 since D513) to 3; nothing outside Phase 5 reads it (`phases check`: no new stale).
+7. **Fresh check (D61, 2026-12-09, a Sonnet agent, read-only, ~100K tokens):** no crash, no number reused, E1–E6 and
+   layer 7 unaffected; four findings, all taken: (a) the cap is **3 new cases each time a flow is worded**, answered ones
+   carried beside them (a total cap would stop a flow with three answered cases from ever getting a new one; my call); (b) the
+   output schema allowed 6 own cases, so a 7th failed the whole answer into a retry: now 20, the rest dropped by code; (c) the
+   cap was taken before the checks, so a good 4th case was dropped when an earlier one was refused: now the first 3 that
+   pass; (d) the kind words refused real cases ("Admin impersonation expires mid-session" as E4, "Too many retries to the
+   payment provider" as E2): now only the name is read, with narrower words (E4 "without the role", "not an admin"; E2 an
+   empty or too long input field; E1 "charged/paid/refunded twice", "duplicate record"). Left, as E1–E6 do today: a flow
+   whose hash changed shows no cases, own or kind, until it is worded again.
+**Cost:** none paid; built with fakes. The kind words can still refuse a real case whose name uses them, or miss a reworded
+kind ("processed at the same time"); a refusal is said, and the writer can reword it on its retry.

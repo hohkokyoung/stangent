@@ -42,11 +42,11 @@ static class TestsCommands
         map.SetAction(pr => Cli.Run(pr, "tests map", ctx => TestPages.Write(ctx.Repo.Root)));
         tests.Subcommands.Add(map);
 
-        var answerNumber = new Argument<string>("number") { Description = "An area's number on the index (3), a flow's on its area page (3.7), or an edge case (\"3.7 E6\", or \"3 E6\" for the area)." };
+        var answerNumber = new Argument<string>("number") { Description = "An area's number on the index (3), a flow's on its area page (3.7), or an edge case (\"3.7 E6\", or \"3 E6\" for the area, or the AI's own \"3.7 X1\")." };
         var answerCall = new Argument<string>("call") { Description = "critical, important, not-needed or clear; for an edge case gap, fine or clear." };
         var answerMap = new Option<string?>("--map") { Description = "The map id the pages the PM read are numbered for: an answer by an old number is refused." };
         var answerNote = new Option<string?>("--note") { Description = "For an edge case: what should happen instead, in the PM's words (\"should be once\")." };
-        var answer = new Command("answer", "Record the PM's call on an area or one flow (critical, important, not-needed, clear), or on an edge case (3.7 E6, or 3 E6 for the area: gap, fine, clear), in specs/tests/answers.yaml (D487, D506, D508), so nobody edits it; nothing is committed. Then run `tests map`.") { answerNumber, answerCall, answerMap, answerNote };
+        var answer = new Command("answer", "Record the PM's call on an area or one flow (critical, important, not-needed, clear), or on an edge case (3.7 E6, or 3 E6 for the area, or the AI's own 3.7 X1: gap, fine, clear), in specs/tests/answers.yaml (D487, D506, D508, D634), so nobody edits it; nothing is committed. Then run `tests map`.") { answerNumber, answerCall, answerMap, answerNote };
         answer.SetAction(pr => Cli.Run(pr, "tests answer", ctx => TestPages.Answer(ctx.Repo.Root, pr.GetValue(answerNumber)!, pr.GetValue(answerCall)!, pr.GetValue(answerMap), pr.GetValue(answerNote))));
         tests.Subcommands.Add(answer);
 

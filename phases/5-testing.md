@@ -3,7 +3,7 @@ phase: 5
 name: testing
 status: done
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 9, rulings: 2, truth-map: 3, ticket-bundle: 3 }
-provides: { test-map: 2, test-words: 1, test-pick: 1 }
+provides: { test-map: 2, test-words: 3, test-pick: 1 }
 ---
 
 # Phase 5: the app as a whole, and the tests each change needs

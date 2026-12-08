@@ -19,6 +19,8 @@ you turn their words into `stangent tests answer` calls, and the command checks 
    real problem: `stangent tests answer "3.7 E6" gap --note "should be once" --map <id>` (the note is what should happen, in the
    PM's words; leave it out if they gave none). "3.7 E6 fine" or "not a problem": `stangent tests answer "3.7 E6" fine --map <id>`.
    A kind for the whole area, "3 E6 fine": `stangent tests answer "3 E6" fine --map <id>` (a behaviour's own answer still wins).
+   Cases numbered `X` (`3.7 X1`) are the AI's own, beyond the six kinds (D634): answered the same way on their behaviour,
+   `stangent tests answer "3.7 X1" gap --note "…" --map <id>`, never for a whole area (each is its own kind).
    `clear` takes one back. Answer only cases the page shows; the command refuses others.
 3. After each command, read back `result.summary` in plain words: it names the area or flow, so the PM can tell you if it
    was the wrong one (then `clear` it, or give the right call). If `ok` is false, say what `error.message` says in plain

@@ -468,4 +468,121 @@ public sealed class TestCasesTests : IDisposable
         Assert.Contains("plugin/scripts/tests-words-run.sh --max-cost 1 --map ", page, StringComparison.Ordinal);
         Assert.Contains("Possible here, not proposed yet: empty or too much input, a role that shouldn't get in, the same action twice, fast", page, StringComparison.Ordinal);
     }
+
+    /// <summary>The kinds' answers that pass the check, for tests about the writer's own cases (D634).</summary>
+    static string PassingAnswers => $$"""
+        , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
+                       { "kind": "E4", "answer": "none", "text": "The app has no role that may not keep a list.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
+                       { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ]
+        """;
+
+    static string Own(string name, string text, string at, string quote) =>
+        $$"""{ "name": "{{name}}", "text": "{{text}}", "why": "nothing in the handler looks at it", "looked": [ {{Looked(at, quote)}} ] }""";
+
+    [Fact]
+    public void The_writers_own_cases_are_line_checked_refused_as_one_of_the_six_numbered_for_good_and_answered_per_flow()
+    {
+        // D634: beside the six kinds, up to 3 cases of the writer's own per flow, checked by code as far as it can; the PM decides.
+        WantToRead();
+        Sources();
+        Git("init", "-q");
+        Git("add", "-A");
+        Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
+        var mapId = TestPages.Load(Root).MapId;
+        TestWords.Run(repo.Repo, mapId, [1], "1");
+        Assert.Contains("Your own cases (up to 3, or none): none proposed here yet.", File.ReadAllText(Path.Combine(Root, ".stangent/tests/words/input.md")), StringComparison.Ordinal);
+
+        var scan = Own("Adding a series while the library is being scanned", "The star may say the series was added before the save is done.", "src/WantController.cs:10", "await db.CommitAsync();");
+        var rating = Own("A series hidden by the age rating", "A series the user can't open because of its rating can still be put on the list.", "src/WantController.cs:9", "user.WantToRead.Add(new Want");
+        var restart = Own("Adding during a server restart", "The list may lose a series added while the server restarts.", "src/WantController.cs:10", "await db.CommitAsync();");
+        var spare = Own("A list shared between two devices", "Two devices may show different lists for a while.", "src/WantController.cs:10", "await db.CommitAsync();");
+
+        // One of the six in other words, and one off the flow's way: refused, sent back once; the fourth is past the cap, never checked.
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + PassingAnswers + ", \"free\": [ " + string.Join(", ",
+            scan,
+            Own("Clicking the star twice", "The series may be added and taken off again.", "web/drawer.html:3", "(click)=\"toggle()\""),
+            Own("A role the app forgot", "Some accounts may keep a list they shouldn't.", "src/Roles.cs:1", "public const string Admin"),
+            spare) + " ] } ] }");
+        var (_, retry) = TestWords.Check(repo.Repo, null);
+        Assert.Equal("retry", retry.Status);
+        Assert.Contains(retry.Errors!, e => e.Contains("own case 2 (\"Clicking the star twice\"): it reads as E6, the same action twice, fast", StringComparison.Ordinal) && e.Contains("answer it under E6", StringComparison.Ordinal));
+        Assert.Contains(retry.Errors!, e => e.Contains("own case 3", StringComparison.Ordinal) && e.Contains("none of its lines is on this flow's way", StringComparison.Ordinal));
+        Assert.DoesNotContain(retry.Errors!, e => e.Contains("own case 4", StringComparison.Ordinal));
+        Assert.False(File.Exists(TestWords.WordsPath(Root)));
+
+        // Four good ones: the first three kept as X1–X3, the fourth dropped and counted.
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + PassingAnswers + ", \"free\": [ " + string.Join(", ", scan, rating, restart, spare) + " ] } ] }");
+        Assert.Equal("checked", TestWords.Check(repo.Repo, null).Step.Status);
+        Assert.Empty(SchemaRegistry.Embedded.Validate(TestWords.Schema, File.ReadAllText(TestWords.WordsPath(Root))));
+        var entry = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!["flows"]!["click-toggle"]!;
+        Assert.Equal([1, 2, 3], entry["free"]!.AsArray().Select(c => (int)c!["n"]!));
+        Assert.Equal(4, (int)entry["freeNext"]!);
+        Assert.Equal(1, (int)entry["dropped"]!);
+        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
+        Assert.Contains("- **1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. — your answer: not yet *(the AI's own case: lines checked by code, not gated by a code fact)*", page, StringComparison.Ordinal);
+        Assert.Contains("Cases numbered X (\"1.1 X1\") are the AI's own", page, StringComparison.Ordinal);
+        Assert.Contains("Edge cases: 5 to answer", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("two devices", page, StringComparison.Ordinal);
+        var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/want-to-read.md"));
+        Assert.Contains("- **X2** A series hidden by the age rating: A series the user can't open because of its rating can still be put on the list. Why unhandled: nothing in the handler looks at it\n  - `src/WantController.cs:9`", dev, StringComparison.Ordinal);
+        Assert.Contains("; 3 cases of its own.", dev, StringComparison.Ordinal);
+
+        // Answered on its flow only; a number the page doesn't show is refused.
+        Assert.Contains("a gap, to be handled", (string)TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan")["summary"]!, StringComparison.Ordinal);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1 X1", "fine", mapId)).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X9", "fine", mapId)).Code);
+        TestPages.Write(Root);
+        Assert.Contains("1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. — ❌ **a gap, not handled**: you said “should wait for the scan”", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': fine\n");
+        Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Write(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));
+        File.WriteAllText(TestPages.AnswersPath(Root), File.ReadAllText(TestPages.AnswersPath(Root)).Replace("  'area:Want To Read X1': fine\n", "", StringComparison.Ordinal));
+
+        // Worded again (its line moved, so X1's quote no longer holds): the answered X1 is carried, marked stale, listed as never
+        // to propose again; X2 and X3 were unanswered, so they go and their numbers are retired: the new case is X4.
+        Write("src/WantController.cs", File.ReadAllText(Path.Combine(Root, "src/WantController.cs")).Replace("    await db.CommitAsync();", "    await db.SaveAllAsync();", StringComparison.Ordinal));
+        var file = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!;
+        file["flows"]!["click-toggle"]!["itemsHash"] = "older";
+        File.WriteAllText(TestWords.WordsPath(Root), file.ToJsonString());
+        TestWords.Run(repo.Repo, mapId, [1], "1");
+        Assert.Contains("Already proposed here and answered, kept, never propose again: X1 Adding a series while the library is being scanned.", File.ReadAllText(Path.Combine(Root, ".stangent/tests/words/input.md")), StringComparison.Ordinal);
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + PassingAnswers + ", \"free\": [ " + rating + " ] } ] }");
+        Assert.Equal("checked", TestWords.Check(repo.Repo, null).Step.Status);
+        entry = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!["flows"]!["click-toggle"]!;
+        Assert.Equal([1, 4], entry["free"]!.AsArray().Select(c => (int)c!["n"]!));
+        Assert.True((bool)entry["free"]![0]!["stale"]!);
+        Assert.Equal(5, (int)entry["freeNext"]!);
+        page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
+        Assert.Contains("the code it cited has changed since; check it still holds", page, StringComparison.Ordinal);
+        Assert.Contains("- **1.1 X4** A series hidden by the age rating", page, StringComparison.Ordinal);
+
+        // A version 2 file is still read for the pages, and its flows are worded again so they get cases of their own.
+        file = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!;
+        file["version"] = 2;
+        var flow = file["flows"]!["click-toggle"]!.AsObject();
+        flow.Remove("free");
+        flow.Remove("freeNext");
+        File.WriteAllText(TestWords.WordsPath(Root), file.ToJsonString());
+        Assert.Equal(1, (int)TestWords.Run(repo.Repo, mapId, [1], null).Result["waiting"]!);
+        TestPages.Write(Root);
+        Assert.Contains("## 1.1 Add a series to your Want to Read list.", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Clicking Add twice quickly may add it twice", 6)]
+    [InlineData("A double-click on Save", 6)]
+    [InlineData("The same series added twice", 1)]
+    [InlineData("A blank title is accepted", 2)]
+    [InlineData("Someone else's list can be read", 3)]
+    [InlineData("A user without the role can open it", 4)]
+    [InlineData("A payment charged twice", 1)]
+    [InlineData("Admin impersonation expires mid-session", null)]
+    [InlineData("Too many retries to the payment provider", null)]
+    [InlineData("An empty warehouse still takes orders", null)]
+    [InlineData("A series that was deleted meanwhile", 5)]
+    [InlineData("Cancelling an order that has already shipped", null)]
+    [InlineData("Two people saving the same record at once", null)]
+    [InlineData("A total split three ways loses a cent", null)]
+    [InlineData("A subscription ending at midnight in another time zone", null)]
+    public void A_case_of_the_writers_own_that_reads_as_one_of_the_six_kinds_is_told_apart_by_the_kinds_plain_words(string words, int? kind) =>
+        Assert.Equal(kind, TestWords.SixKindOf(words));
 }

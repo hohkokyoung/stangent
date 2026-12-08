@@ -1,0 +1,187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:tests-words-output:v3",
+  "title": "What stangent-case-writer returns (D507, D508, D512, D513, D634)",
+  "description": "For each flow the input names (T1, T2, …): one plain line per item it lists (B what the behaviour does, A who may start it, H1… each case the app handles, G1… each guard), and one answer per open edge-case kind (E1–E6): `case` (a real risk, with the lines looked at and why it is unhandled), `handled` (the app prevents it; the first looked line is the one that does) or `none` (not a real risk here, with a plain reason). Code checks every line names one listed item and every item has a line; every answer is an open kind, once; every cited line exists and holds its quote within two lines; a case or handled cites a line on the flow's way; a case citing a known guard for its kind is refused. D634: `free` holds up to 3 cases of the writer's own (more are dropped and counted): risks it sees in this flow's code, spec or rulings that none of E1–E6 covers, each with a short name, what could go wrong, why it looks unhandled and the lines read; code checks the lines (one on the flow's way), refuses one that reads as one of the six kinds or repeats one already answered; the PM decides whether each is real.",
+  "type": "object",
+  "required": [
+    "flows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "flows": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "flow",
+          "lines",
+          "answers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "flow": {
+            "description": "The flow's id as the input names it: T1, T2, …",
+            "type": "string",
+            "pattern": "^T[0-9]+$"
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "description": "The item's id as the input lists it: B, A, H1…, G1…",
+                  "type": "string",
+                  "pattern": "^(B|A|H[0-9]+|G[0-9]+)$"
+                },
+                "text": {
+                  "description": "One plain sentence in the business's words, at most 200 characters, no code names.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            }
+          },
+          "answers": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "answer",
+                "text",
+                "looked"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "description": "The open kind: E1 … E6.",
+                  "type": "string",
+                  "pattern": "^E[1-6]$"
+                },
+                "answer": {
+                  "description": "case: a real risk the app doesn't handle; handled: the app prevents it; none: not a real risk here.",
+                  "enum": [
+                    "case",
+                    "handled",
+                    "none"
+                  ]
+                },
+                "text": {
+                  "description": "One sentence, no code names: for a case what could go wrong for the user (\"Clicking Add twice quickly may add the item twice\"); for handled what the app prevents; for none the plain reason (\"The app has one account and no roles\").",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "why": {
+                  "description": "A case only: why it is unhandled, for developers (code names allowed), one sentence.",
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "looked": {
+                  "description": "The lines read that show the answer, each quoted. For handled the first is the line that prevents it.",
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "at",
+                      "quote"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "at": {
+                        "description": "Repo-relative path:line, as the input cites lines.",
+                        "type": "string",
+                        "pattern": "^[^:]+:[0-9]+$"
+                      },
+                      "quote": {
+                        "description": "Text copied from that line, at least 10 characters.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "free": {
+            "description": "Up to 3 cases of your own that none of E1–E6 covers, or an empty list. Each is checked by code for its lines only; the PM decides whether it is real.",
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "text",
+                "why",
+                "looked"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "A short name for the case in your own plain words, at most 80 characters, no code names (\"Cancelling an order that has already shipped\").",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "text": {
+                  "description": "One sentence, no code names: what could go wrong for the user.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "why": {
+                  "description": "Why it looks unhandled, for developers (code names allowed), one sentence.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "looked": {
+                  "description": "The lines read that show the answer, each quoted. For handled the first is the line that prevents it.",
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "at",
+                      "quote"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "at": {
+                        "description": "Repo-relative path:line, as the input cites lines.",
+                        "type": "string",
+                        "pattern": "^[^:]+:[0-9]+$"
+                      },
+                      "quote": {
+                        "description": "Text copied from that line, at least 10 characters.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

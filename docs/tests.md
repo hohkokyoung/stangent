@@ -209,16 +209,33 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   known guard for its own kind is refused (E1 a filter or duplicate check, an upsert or unique index; E2 an input rule or
   null-or-empty check; E3 an access or privacy check; E4 a role, policy or `Forbid`; E5 not found; E6 a busy binding, a lock
   or debounce, or E1's list). One retry; then a failing line keeps the code's label, marked, and a failing or missing answer
-  is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v2; a v1 file is ignored), reused while a
+  is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v3, D634; a v1 file is ignored), reused while a
   flow's picks and kinds hash the same.
 - **The PM's page:** per behaviour its line as the heading, who starts it, its call and spec sentence; **What the app does**: the
   usual way and each handled case marked ✅ tested / 🟡 partly tested / 🟡 read, not proven (D534) / ❌ not tested / ⚪ not measured, guards "handled in
   code, not measured"; **What could go wrong**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
   kinds already handled and by what (a writer's `handled` marked "found by the writer, line checked by code"), then the kinds
   judged no real risk. The developer page lists every answer with its lines and reasons. Unworded behaviours show the code's labels, marked, and the command that words them.
+- **The writer's own cases (D634):** beside the six kinds, the writer may give `free`: up to 3 cases per flow that no kind
+  covers (a step in the wrong state, money, dates, an outside service failing, two people editing, a limit), each a `name`
+  (≤ 80 characters), `text`, `why` and 1–6 `looked` lines. Code checks them in order and keeps the first 3 that pass (3 new
+  ones each time a flow is worded; answered ones are carried beside them), the rest dropped and counted (never sent back); the
+  name and text pass the line check (no code names); every cited line exists and holds its quote, one on the flow's way;
+  refused when its name reads as one of E1–E6 (each kind's plain words, narrow on purpose: "charged twice", "duplicate
+  record", "empty title", "too long a name", "another user's", "without the role", "not an admin", "was deleted",
+  "double click", "clicked twice", …) or repeats one of its own on the flow, answered or not. One retry, as the
+  kinds. Kept in `words.json` (contract `test-words` v3; a v2 file is read and carried into v3, its flows worded again on the
+  next paid run so they get own cases) with a permanent number `n` (`X1`, `X2`, …) and the flow's `freeNext`: a number is
+  never reused. When a flow is worded again, its own cases the PM answered are carried (each line re-checked, `stale` when one
+  no longer holds its quote, shown ⚠) and listed in the writer's input as never to propose again; unanswered ones are
+  replaced and their numbers retired. The PM's page lists them under the six in **What could go wrong**, marked "the AI's own
+  case: lines checked by code, not gated by a code fact"; the developer page lists each with its why and lines.
 - **Edge-case answers:** `stangent tests answer "3.7 E6" gap|fine|clear [--note "should be once"] --map <id>`, or `"3 E6"` for
   the kind across the area (a flow's own answer wins); `answers.yaml` gains `cases:` (`'flow:<id> E6': gap 'note'`,
-  `'area:<name> E6': fine`). Refused where the page shows no such proposal.
+  `'area:<name> E6': fine`). Refused where the page shows no such proposal. The writer's own: `"3.7 X1"` on its flow only
+  (`'flow:<id> X1': gap`); `"3 X1"` and an `area:… X1` line are refused, as each is its own kind. A confirmed gap is shown on
+  the page as "a gap, not handled"; nothing downstream turns it into a test or a fix yet (layer 7 fills tests only for what
+  the app already handles).
 
 ## `stangent tests read` and `read-check`: an AI reads what code can't switch off (D522, D523, D528)
 

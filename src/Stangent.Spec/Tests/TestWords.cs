@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Stangent.Core;
 using Stangent.Core.State;
 using Stangent.Graph;
@@ -15,14 +16,19 @@ namespace Stangent.Spec.Tests;
 /// <c>stangent-case-writer</c> writes one line per pick and at most one case per open kind, <c>tests words-check</c> checks
 /// them by code (D416's line check; a case only for an open kind, citing that kind's fact, one per kind). One retry; then a
 /// failing line keeps the code's label and a failing case is dropped and counted (D111). Kept in <c>specs/tests/words.json</c>
-/// (AI output, D18), reused while a flow hashes the same.
+/// (AI output, D18), reused while a flow hashes the same. D634: beside the six kinds the writer may propose up to
+/// <see cref="MaxFree"/> cases of its own per flow (<c>X1</c>, <c>X2</c>, …), line-checked by code, refused when one reads as one of
+/// the six, each approved by the PM; their numbers are never reused on a flow.
 /// </summary>
-public static class TestWords
+public static partial class TestWords
 {
     public const string Contract = "test-words";
-    public const int Version = 2;
-    public const string Schema = "test-words.v2.json";
-    public const string OutputSchema = "tests-words-output.v2.json";
+    public const int Version = 3;
+    public const string Schema = "test-words.v3.json";
+    public const string OutputSchema = "tests-words-output.v3.json";
+    /// <summary>D634 (2): the writer's own cases kept per flow; the rest dropped and counted.</summary>
+    public const int MaxFree = 3;
+    const int MaxFreeName = 80;
     public const string Writer = "stangent-case-writer";
     public const double DefaultUsd = 2.0;
     /// <summary>D513 (6): the writer reads the code, so it needs turns for its reads.</summary>
@@ -42,18 +48,29 @@ public static class TestWords
     /// <summary>D512 (2): the writer's checked answer for one open kind: a case, handled or none, with the lines it read.</summary>
     public sealed record Answer(int Kind, string Said, string Text, string? Why, IReadOnlyList<Looked> Lines);
 
-    /// <summary>A flow's checked words: its lines by item id, the items that failed twice, its answers per open kind, and how many
-    /// answers were dropped (refused twice or never given).</summary>
-    public sealed record Worded(IReadOnlyDictionary<string, string> Lines, IReadOnlySet<string> Failed, IReadOnlyList<Answer> Answers, int Dropped)
+    /// <summary>D634 (2): one of the writer's own cases on a flow: its permanent number (<c>X1</c>), a short name in its own words,
+    /// what could go wrong, why it looks unhandled, the lines it read; <see cref="Stale"/> when a line it cited no longer holds its
+    /// quote after the flow changed (D634 (5)).</summary>
+    public sealed record Free(int N, string Name, string Text, string Why, IReadOnlyList<Looked> Lines, bool Stale = false)
+    {
+        public string Tag => $"X{N}";
+    }
+
+    /// <summary>A flow's checked words: its lines by item id, the items that failed twice, its answers per open kind, how many
+    /// answers were dropped (refused twice, never given, or past <see cref="MaxFree"/>), the writer's own cases, and whether they
+    /// were written with D634's own cases asked for (a version 2 entry wasn't, so <c>tests words</c> asks for it again).</summary>
+    public sealed record Worded(IReadOnlyDictionary<string, string> Lines, IReadOnlySet<string> Failed, IReadOnlyList<Answer> Answers, int Dropped,
+        IReadOnlyList<Free> Own, bool AskedOwn)
     {
         /// <summary>The proposals the PM answers: kinds answered <c>case</c>.</summary>
         public IReadOnlyList<Answer> Cases => [.. Answers.Where(a => a.Said == Case)];
         public Answer? Of(int kind) => Answers.FirstOrDefault(a => a.Kind == kind);
     }
 
-    /// <summary><c>words.json</c>'s <c>flows</c>, or an empty object; a file of an older version holds nothing reusable (D513).</summary>
+    /// <summary><c>words.json</c>'s <c>flows</c>, or an empty object; a version 1 file holds nothing reusable (D513), a version 2
+    /// file is read as it is, with no cases of the writer's own (D634).</summary>
     public static JsonObject Load(string root) =>
-        PageRun.LoadJson(WordsPath(root)) is JsonObject o && (int?)o["version"] == Version ? o["flows"] as JsonObject ?? [] : [];
+        PageRun.LoadJson(WordsPath(root)) is JsonObject o && (int?)o["version"] is 2 or Version ? o["flows"] as JsonObject ?? [] : [];
 
     /// <summary>A flow's words, only when they were checked against these very picks and kinds.</summary>
     public static Worded? For(JsonObject words, TestCases.Picks p)
@@ -62,7 +79,29 @@ public static class TestWords
         var lines = (w["lines"] as JsonObject ?? []).Where(kv => kv.Value is JsonValue).ToDictionary(kv => kv.Key, kv => (string)kv.Value!, O);
         var failed = (w["failed"] as JsonArray ?? []).Select(x => (string)x!).ToHashSet(O);
         var answers = (w["answers"] as JsonArray ?? []).OfType<JsonObject>().Select(ReadAnswer).ToList();
-        return new Worded(lines, failed, answers, (int?)w["dropped"] ?? 0);
+        return new Worded(lines, failed, answers, (int?)w["dropped"] ?? 0, OwnOf(w), w["freeNext"] is not null);
+    }
+
+    /// <summary>The writer's own cases an entry holds, whatever its hash.</summary>
+    static List<Free> OwnOf(JsonObject w) => [.. (w["free"] as JsonArray ?? []).OfType<JsonObject>().Select(c => new Free(
+        (int)c["n"]!, (string)c["name"]!, (string)c["text"]!, (string)c["why"]!,
+        [.. (c["looked"] as JsonArray ?? []).OfType<JsonObject>().Select(l => new Looked((string)l["at"]!, (string)l["quote"]!))],
+        (bool?)c["stale"] ?? false))];
+
+    /// <summary>D634 (5): the writer's own cases on a flow the PM has answered, from its last entry whatever its hash: kept when the
+    /// flow is worded again, and never proposed twice.</summary>
+    public static List<Free> Answered(JsonObject words, string flow, IReadOnlyDictionary<string, TestPages.Given> calls) =>
+        words[flow] is JsonObject w ? [.. OwnOf(w).Where(c => calls.ContainsKey(TestPages.OwnKey(flow, c.N)))] : [];
+
+    static JsonObject WriteFree(Free c)
+    {
+        var o = new JsonObject
+        {
+            ["n"] = c.N, ["name"] = c.Name, ["text"] = c.Text, ["why"] = c.Why,
+            ["looked"] = new JsonArray([.. c.Lines.Select(l => (JsonNode)new JsonObject { ["at"] = l.At, ["quote"] = l.Quote })]),
+        };
+        if (c.Stale) o["stale"] = true;
+        return o;
     }
 
     /// <summary>D508 (4): the areas a run covers: those ranked critical or important, and those named by number.</summary>
@@ -105,7 +144,8 @@ public static class TestWords
             throw new StangentException("no_areas", "No area is ranked critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
         var words = Load(root);
         var picks = chosen.SelectMany(a => a.Flows).Select(f => TestCases.For(root, f, map.IsShared)).OfType<TestCases.Picks>().ToList();
-        var waiting = picks.Where(p => For(words, p) is null).ToList();
+        // D634: an entry written before the writer's own cases were asked for is worded again, so it gets them.
+        var waiting = picks.Where(p => For(words, p) is not { AskedOwn: true }).ToList();
         var result = new JsonObject
         {
             ["map"] = map.MapId, ["areas"] = new JsonArray([.. chosen.Select(a => (JsonNode)$"{a.N} {a.Name}")]),
@@ -131,8 +171,9 @@ public static class TestWords
         return (result, step);
     }
 
-    /// <summary>The writer's input for one flow: its items, then the kinds it may propose with their facts.</summary>
-    public static string Input(string id, string name, TestCases.Picks p)
+    /// <summary>The writer's input for one flow: its items, the kinds it may propose with their facts, then its own cases the PM
+    /// already answered (D634 (5): kept, never proposed again).</summary>
+    public static string Input(string id, string name, TestCases.Picks p, IReadOnlyList<Free>? answered = null)
     {
         var sb = new StringBuilder($"## {id} · {name}\n\n");
         foreach (var i in p.Items)
@@ -149,6 +190,9 @@ public static class TestWords
             foreach (var f in g.Facts) sb.Append($"  - **{f.Id}**: {f.Text.Replace("`", "'", StringComparison.Ordinal)}\n");
         }
         if (open.Count > 0) sb.Append('\n');
+        sb.Append(answered is { Count: > 0 }
+            ? $"Your own cases (up to {MaxFree}, or none). Already proposed here and answered, kept, never propose again: {string.Join("; ", answered.Select(c => $"{c.Tag} {c.Name}"))}.\n\n"
+            : $"Your own cases (up to {MaxFree}, or none): none proposed here yet.\n\n");
         return sb.ToString();
     }
 
@@ -160,6 +204,7 @@ public static class TestWords
         Directory.CreateDirectory(dir);
         var map = TestPages.Load(root);
         var names = map.Areas.SelectMany(a => a.Flows).ToDictionary(f => f.Id, f => f.Name, O);
+        var words = Load(root);
         var sb = new StringBuilder("# Instructions\n\n").Append(Bundles.Instructions("tests-words-writer.md")).Append("\n# The flows\n\n");
         var list = new JsonArray();
         var k = 0;
@@ -167,7 +212,7 @@ public static class TestWords
         {
             var id = $"T{++k}";
             list.Add(new JsonObject { ["id"] = id, ["flow"] = p.Flow, ["hash"] = p.Hash });
-            sb.Append(Input(id, names.GetValueOrDefault(p.Flow, p.Flow), p));
+            sb.Append(Input(id, names.GetValueOrDefault(p.Flow, p.Flow), p, Answered(words, p.Flow, map.CaseCalls)));
         }
         sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(OutputSchema).TrimEnd('\n')).Append("\n```\n");
         File.WriteAllText(Path.Combine(dir, InputFile), sb.ToString());
@@ -219,7 +264,9 @@ public static class TestWords
 
     // ---- tests words-check -------------------------------------------------------------------------------------------------
 
-    sealed record Checked(Dictionary<string, string> Lines, HashSet<string> Failed, List<Answer> Answers, int Refused);
+    /// <summary>A flow's answer after the check: its lines, the items failing, the answers and own cases kept (unnumbered), how many
+    /// were refused (sent back once) and how many own cases came past <see cref="MaxFree"/> (dropped, never sent back).</summary>
+    sealed record Checked(Dictionary<string, string> Lines, HashSet<string> Failed, List<Answer> Answers, List<Free> Own, int Refused, int Over);
 
     /// <summary><c>tests words-check</c>: each flow's answer checked by code against its picks; passing words kept in
     /// <c>words.json</c> and the pages rewritten. One retry for the flows with problems.</summary>
@@ -245,6 +292,7 @@ public static class TestWords
 
         var map = TestPages.Load(root);
         var rows = map.Areas.SelectMany(a => a.Flows).ToDictionary(f => f.Id, O);
+        var words = Load(root);
         var asked = (state["flows"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(f => (Id: (string)f["id"]!, Pick: rows.TryGetValue((string)f["flow"]!, out var r) ? TestCases.For(root, r, map.IsShared) : null, Hash: (string)f["hash"]!, Flow: (string)f["flow"]!))
             .ToList();
@@ -265,14 +313,14 @@ public static class TestWords
             if (ask.Id is null) { problems.Add($"{id}: no flow {id} was asked for"); continue; }
             if (!seen.Add(id)) { problems.Add($"{id}: two answers for {id}; give one"); continue; }
             if (ask.Pick is not { } p || p.Hash != ask.Hash) { problems.Add($"{id}: its flow changed since the run was prepared; it is left unworded"); continue; }
-            var (c, why) = CheckFlow(p, a, ReadLines, way.Files(rows[ask.Flow].File));
+            var (c, why) = CheckFlow(p, a, ReadLines, way.Files(rows[ask.Flow].File), Answered(words, ask.Flow, map.CaseCalls));
             results[id] = c;
             problems.AddRange(why.Select(w => $"{id}: {w}"));
         }
         foreach (var x in asked.Where(x => !seen.Contains(x.Id))) problems.Add($"{x.Id}: no answer was given for it");
 
         var retrying = problems.Count > 0 && (bool?)state["retryUsed"] != true;
-        var kept = Store(root, asked.Select(x => (x.Id, x.Pick, x.Hash)).ToList(), results, final: !retrying);
+        var kept = Store(root, asked.Select(x => (x.Id, x.Pick, x.Hash)).ToList(), results, final: !retrying, map.CaseCalls, ReadLines);
         if (kept.Count > 0) Refresh(root);
         if (retrying)
         {
@@ -303,7 +351,8 @@ public static class TestWords
     }
 
     /// <summary>One flow's answer against its picks and kinds (D508 (1), (3)) and its answers' cited lines (D512 (3), D513 (2)).</summary>
-    static (Checked Result, List<string> Why) CheckFlow(TestCases.Picks p, JsonObject a, Func<string, string[]?> read, IReadOnlySet<string> wayFiles)
+    static (Checked Result, List<string> Why) CheckFlow(TestCases.Picks p, JsonObject a, Func<string, string[]?> read, IReadOnlySet<string> wayFiles,
+        IReadOnlyList<Free> answered)
     {
         var why = new List<string>();
         var lines = new Dictionary<string, string>(O);
@@ -349,8 +398,74 @@ public static class TestWords
             why.Add($"E{g.Kind}: no answer was given; answer every listed kind: case, handled or none, with the lines you read");
             refused++;
         }
-        return (new Checked(lines, failed, kept, refused), why);
+        var (own, ownRefused, over) = CheckOwn(p, a["free"] as JsonArray ?? [], read, wayFiles, answered, context, why);
+        return (new Checked(lines, failed, kept, own, refused + ownRefused, over), why);
     }
+
+    /// <summary>D634 (3), D635: the writer's own cases, checked as far as code can, in order: the first <see cref="MaxFree"/> that
+    /// pass are kept (new ones per wording; answered ones are carried beside them), any after that dropped and counted, never sent
+    /// back; each with a short name and a `why`, no code names, every cited line real and holding its quote, one on the flow's way;
+    /// refused when its name reads as one of the six kinds, or repeats one of its own on this flow.</summary>
+    static (List<Free> Kept, int Refused, int Over) CheckOwn(TestCases.Picks p, JsonArray given, Func<string, string[]?> read,
+        IReadOnlySet<string> wayFiles, IReadOnlyList<Free> answered, string context, List<string> why)
+    {
+        var kept = new List<Free>();
+        var refused = 0;
+        var names = answered.Select(c => NameKey(c.Name)).ToHashSet(O);
+        var all = given.OfType<JsonObject>().ToList();
+        var over = 0;
+        for (var i = 0; i < all.Count; i++)
+        {
+            if (kept.Count == MaxFree) { over++; continue; }
+            var c = all[i];
+            var name = ((string)c["name"]!).Trim();
+            var text = ((string)c["text"]!).Trim();
+            var because = ((string?)c["why"] ?? "").Trim();
+            var looked = (c["looked"] as JsonArray ?? []).OfType<JsonObject>().Select(l => new Looked(((string)l["at"]!).Trim(), (string)l["quote"]!)).ToList();
+            var label = $"own case {i + 1} (\"{(name.Length > 40 ? name[..40] + "…" : name)}\")";
+            var quotes = string.Join(" ", looked.Select(l => l.Quote));
+            string? problem = name.Length > MaxFreeName ? $"{label}: the name is {name.Length} characters; keep it to {MaxFreeName}" : null;
+            problem ??= because.Length == 0 ? $"{label}: it needs `why`: what is missing, in one sentence" : null;
+            problem ??= FlowWords.LineProblem(name, context + " " + quotes) is { } np ? $"{label}: the name: {np}" : null;
+            problem ??= FlowWords.LineProblem(text, context + " " + quotes) is { } tp ? $"{label}: {tp}" : null;
+            problem ??= looked.Select(l => TestCases.CiteProblem(l.At, l.Quote, read) is { } cp ? $"{label}: `{l.At}`: {cp}" : null).FirstOrDefault(x => x is not null);
+            problem ??= !looked.Any(l => TestCases.SplitAt(l.At) is { } at && wayFiles.Contains(at.File))
+                ? $"{label}: none of its lines is on this flow's way ({string.Join(", ", looked.Select(l => l.At))}); cite a line of the code this flow runs" : null;
+            problem ??= SixKindOf(name) is { } k
+                ? $"{label}: it reads as E{k}, {TestCases.KindNames[k].ToLowerInvariant()}, one of the six kinds code checks itself; " + (p.Gates.First(g => g.Kind == k).State == TestCases.Open
+                    ? $"answer it under E{k}, not as your own" : $"code found E{k} {p.Gates.First(g => g.Kind == k).State} here, so leave it out")
+                : null;
+            problem ??= !names.Add(NameKey(name)) ? $"{label}: it repeats a case of your own on this flow; give each once, and never one listed as already answered" : null;
+            if (problem is not null) { why.Add(problem); refused++; continue; }
+            kept.Add(new Free(0, name, text, because, looked));
+        }
+        return (kept, refused, over);
+    }
+
+    static string NameKey(string name) => string.Join(' ', WordRx().Matches(name.ToLowerInvariant()).Select(m => m.Value));
+
+    /// <summary>D634 (3), D635: the kind among E1–E6 a case's name says it is, by each kind's plain words, or null. Narrow on
+    /// purpose: a project's own case may well mention an admin, a limit or something empty in passing.</summary>
+    internal static int? SixKindOf(string words)
+    {
+        for (var k = 1; k < SixKindRx.Length; k++)
+            if (SixKindRx[k]?.IsMatch(words) == true) return k;
+        return null;
+    }
+
+    static readonly Regex?[] SixKindRx =
+    [
+        null,
+        new(@"\b(?:added|saved|created|stored|listed|booked|charged|paid|refunded|imported) twice\b|\bduplicate (?:entry|entries|row|rows|record|records|item|items)\b|\bsecond copy\b|\btwo copies\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+        new(@"\b(?:empty|blank) (?:list|title|name|field|fields|input|form|search|value|text|body|request|query|comment|message)\b|\btoo long (?:a |an )?(?:title|name|text|input|value|comment|message|path|url)\b|\btoo (?:large|big) (?:a |an )?(?:file|upload|input|text|body|request|list)\b|\b(?:no|missing) input\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+        new(@"\banother (?:user|person|account|member)(?:'s)?\b|\bsomeone else'?s?\b|\bother (?:users|people)'s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+        new(@"\b(?:without|lacking|missing) (?:the |a |an )?(?:right )?(?:role|admin rights|permission)\b|\bnot an? (?:admin|administrator)\b|\bnon-?admins?\b|\bwrong role\b|\brole (?:that|who) shouldn't\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+        new(@"\bno longer exists?\b|\b(?:was|been|already|is) (?:deleted|removed)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+        new(@"\bdouble[- ]?(?:click|tap)|\b(?:click|clicks|clicked|clicking|press|pressed|pressing|tap|tapped|tapping|submit|submitted|submitting|send|sent|sending) (?:it |the \w+ )?twice\b|\btwice (?:quickly|fast|in a row)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+    ];
+
+    [GeneratedRegex(@"[a-z0-9]+")]
+    private static partial Regex WordRx();
 
     /// <summary>D513 (2): each cited line exists and holds its quote within two lines; a case or handled cites a line on the flow's
     /// way; a case is refused when a line it looked at is a guard code knows for its kind.</summary>
@@ -369,11 +484,14 @@ public static class TestWords
 
     /// <summary>Merges checked words into <c>words.json</c>: a whole answer now; on the last check a flow with failing lines keeps
     /// its passing ones (the rest marked failed) and its refused cases are counted as dropped. Returns the flows kept.</summary>
-    static JsonArray Store(string root, List<(string Id, TestCases.Picks? Pick, string Hash)> asked, Dictionary<string, Checked> results, bool final)
+    static JsonArray Store(string root, List<(string Id, TestCases.Picks? Pick, string Hash)> asked, Dictionary<string, Checked> results, bool final,
+        IReadOnlyDictionary<string, TestPages.Given> calls, Func<string, string[]?> read)
     {
         var path = WordsPath(root);
-        var file = PageRun.LoadJson(path) is JsonObject old && (int?)old["version"] == Version ? old
-            : new JsonObject { ["contract"] = Contract, ["version"] = Version, ["flows"] = new JsonObject() };
+        // A version 2 file is carried into version 3 as it is: its entries are valid, with no own cases (D634).
+        var file = PageRun.LoadJson(path) is JsonObject old && (int?)old["version"] is 2 or Version ? old
+            : new JsonObject { ["contract"] = Contract, ["flows"] = new JsonObject() };
+        file["version"] = Version;
         var flows = file["flows"] as JsonObject ?? [];
         file["flows"] = flows;
         var kept = new JsonArray();
@@ -382,13 +500,24 @@ public static class TestWords
             if (pick is null || !results.TryGetValue(id, out var r)) continue;
             var whole = r.Failed.Count == 0 && r.Refused == 0;
             if (!whole && !final) continue;   // asked again on the retry
+            // D634 (5): the PM's answered own cases carried, each line checked again (stale when one no longer holds its quote);
+            // new ones numbered after every number this flow ever gave, so none is reused.
+            var before = flows[pick.Flow] as JsonObject;
+            var next = (int?)before?["freeNext"] ?? (before is null ? 1 : OwnOf(before).Select(c => c.N + 1).DefaultIfEmpty(1).Max());
+            var own = new List<Free>();
+            if (before is not null)
+                foreach (var c in OwnOf(before).Where(c => calls.ContainsKey(TestPages.OwnKey(pick.Flow, c.N))))
+                    own.Add(c with { Stale = c.Lines.Any(l => TestCases.CiteProblem(l.At, l.Quote, read) is not null) });
+            foreach (var c in r.Own) own.Add(c with { N = next++ });
             flows[pick.Flow] = new JsonObject
             {
                 ["itemsHash"] = hash,
                 ["lines"] = new JsonObject([.. r.Lines.OrderBy(kv => kv.Key, O).Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))]),
                 ["failed"] = new JsonArray([.. r.Failed.Order(O).Select(f => (JsonNode)f)]),
                 ["answers"] = new JsonArray([.. r.Answers.OrderBy(c => c.Kind).Select(c => (JsonNode)WriteAnswer(c))]),
-                ["dropped"] = r.Refused,
+                ["dropped"] = r.Refused + r.Over,
+                ["free"] = new JsonArray([.. own.OrderBy(c => c.N).Select(c => (JsonNode)WriteFree(c))]),
+                ["freeNext"] = next,
             };
             kept.Add((JsonNode)pick.Flow);
         }

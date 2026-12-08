@@ -47,6 +47,15 @@ For each flow, give:
      that prevents it (a unique index, an upsert, a check, a disabled button).
    - `none`: not a real risk here. `text` is the plain reason ("The app has one account and no roles"); `looked` cites the
      lines that show it.
+3. `free`: up to 3 cases of your own, or an empty list (D634). The six kinds are the common ones; this app has risks of its
+   own that none of them covers, and you find them by reading the flow's code and what it means for the business: a step
+   done in the wrong order or state (cancelling an order that has already shipped), money or amounts (a total split three
+   ways, a rounding), dates and times (midnight, a time zone, something ending today), an outside service failing halfway,
+   two people changing the same thing, a limit (a page far down the list, a file too big, a quota used up). Those are
+   examples, not a list: name what this flow can really get wrong. Each gives `name` (a short name in plain words, at most
+   80 characters: "Cancelling an order that has already shipped"), `text` (what could go wrong for the user, one sentence),
+   `why` (what is missing, for developers) and `looked` (the lines you read, as for the kinds). Propose only a risk the
+   code you read shows is unhandled, never a guess; fewer good ones beat three weak ones, and none is fine.
 
 Rules, each checked by code:
 
@@ -61,5 +70,10 @@ Rules, each checked by code:
 - A `case` or `handled` cites at least one line of the code this flow runs (its own files or those it calls).
 - A `case` must not cite a line that guards against its own kind (a not-found check for E5, a role check for E4, a filter
   or duplicate check for E1): if such a line covers this flow, the answer is `handled`.
+- Your own cases: never one of the six kinds in other words (something added twice, empty or too much input, another
+  user's data, a role, something deleted, a double click): code refuses one whose name reads as a kind. Answer a
+  kind under its E number when it is listed, and leave it out when it isn't. Never repeat a case listed under "Your own
+  cases" as already answered. The first 3 that pass the checks are kept; the rest are dropped. Each is checked like an answer: its lines real,
+  one on the flow's way, no code names in `name` or `text`. The PM, not code, decides whether it is real.
 
 On a retry you get your previous attempt and what to fix; answer again only for the flows named there.
