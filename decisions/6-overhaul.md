@@ -4756,7 +4756,8 @@ opens. Two test lines I wrote first were wrong and changed, said to the owner: o
 expects two (the records MR), one read the plan's `mergeRequests` at a path it never had; bar 3 (c)'s setup now merges uat's MR
 before the promotion, as fix (g) requires. Without `release.deployChecks`, a deploy job with no check yet at the merge's first
 read can still read as passed: name the deploy's checks.
- ## D638 · Audit gaps are listed beside the guardrail gaps and taken up after them
+
+## D638 · Audit gaps are listed beside the guardrail gaps and taken up after them
 
 **Date:** 2026-12-09. **Who:** owner ("i want these gaps to be added … we probably should address them after guardrails,
 (when we decide to do guardrails of course)"); the list and its ranking my call, from scouring the code. **What:**
