@@ -18,7 +18,7 @@ public sealed record ReleaseCommit(string Sha, IReadOnlyList<string> Parents, st
 public static partial class ReleaseGit
 {
     /// <summary>Runs git with <paramref name="args"/> (one argument each, never split), optional stdin; null when git fails.</summary>
-    public static string? Run(string root, IEnumerable<string> args, string? input = null)
+    public static string? Run(string root, IEnumerable<string> args, string? input = null, IReadOnlyDictionary<string, string>? env = null)
     {
         try
         {
@@ -27,6 +27,7 @@ public static partial class ReleaseGit
                 WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = input is not null,
                 UseShellExecute = false,
             };
+            foreach (var (k, v) in env ?? new Dictionary<string, string>()) psi.Environment[k] = v;
             psi.ArgumentList.Add("-c");
             psi.ArgumentList.Add("core.quotePath=false");
             foreach (var a in args) psi.ArgumentList.Add(a);

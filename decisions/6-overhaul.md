@@ -4684,3 +4684,75 @@ the time to do at the moment"); how it is picked my call. Answers D635 (1)'s que
 --gap` is new input to Phase 4's loop, not built. (5) finds a gap only when the ticket's code reaches its flow: a ticket
 about code elsewhere misses it; the bundle contract goes to `ticket-bundle` v4 (additive `gaps`), its consumers marked
 `needs review` when built (D20).
+
+## D637 · How layer 3 of Phase 7b talks to GitHub and Jira: `release open`, `status`, `jira`, `back-merge`
+
+**Date:** 2026-12-09. **Who:** my calls while building, stated to the owner to overrule. **What:** (1) **The code-host layer
+(contract `code-host` v1, D613):** one interface, `ICodeHost`, GitHub first (`GitHubHost`, through `gh api` as Phase 6 posts,
+D539 (5)): the repo's default branch; find an MR by its head, base and a hidden key in its description
+(`<!-- stangent-release: <head> -> <base> -->`); open it or edit it; read it (state, who merged it and when, the merge
+commit); read its commits; list the MRs merged into a branch with their titles, branches and commits; read the checks on a
+commit. Pushing is git's, the same for every host: only `release/…` and `stangent/releases`, each with
+`--force-with-lease` naming what Stangent last pushed there, so a push of someone else's is never overwritten (D618).
+(2) **One MR per release, never two:** the key is the branch and its target, so a shared branch has one MR into uat and one
+into prod. A re-run edits the open MR; a closed, unmerged one is reopened; a merged one is refused (the release went out).
+(3) **`stangent release open [--branch B] [--to T]`:** pushes a built release branch, opens or edits its MR (the title, and
+the release check as its description), and the record takes the MR's number (`<date>-<MR>.json`). With shared branches
+(D617), `--to` prod on a branch built for uat is the promotion: the same branch, an MR into prod, refused unless the branch is
+still at the head its uat record tested; its record is kind `promotion`, pointing to the uat record, "same branch as tested".
+(4) **The records MR (D625):** records live on `stangent/releases`, a branch from the default branch (`dev`) that only adds
+files under `specs/releases/`, committed without touching the person's checkout (a scratch index); while its MR is open each
+change is a new commit on it, else it starts again from the default branch's tip. One MR, found by its hidden key, its
+description listing each record with its MR, merge and deploy. Once a record is on that branch, the uncommitted local copy
+`release build` wrote is removed from the checkout, so pulling `dev` later never clashes with it. (5) **`stangent release
+status [--branch B] [--push] [--wait M]`:** every record on `stangent/releases` (else the default branch) whose MR is open,
+or merged with its deploy not yet `passed` or `failed`: the MR read (merged or not, by whom, when, the merge commit), then the
+checks on the merge commit: `release.deployChecks` names them; else every check except Stangent's own `release-status` job.
+Any failed: `failed`; any still queued or running: `running`; all done (success, skipped, neutral): `passed`; none:
+`unknown`, with each check's name, result and link kept. `--wait` reads again every 30 s for up to M minutes while one is
+running. `--push` writes the records to `stangent/releases` and its MR; without it nothing leaves the machine. Phase 7's
+`main.yml` runs it after every push as a job of its own (`--push --wait 30`), inheriting the caller's permissions: a caller
+adds `checks: read` and `statuses: read`, else the deploy can't be read and says so (additive: `ci-recipe` stays v1, its only
+consumer is 7b). One release whose checks can't be read is named; the others go on. (6) **Jira (D624):** `stangent release jira
+--branch B` shows the list for a release whose deploy passed: each released ticket's comment (made by code from the record:
+target, MR, branch, who merged it and when, the deploy and its link) and its status move from where it is to
+`release.jira.status.<target>`, read through Atlassian's MCP (the ticket's status, then the transitions its workflow offers
+from there); a status no transition reaches is listed and never forced through other steps; one already there moves nothing;
+each held-back ticket gets a comment naming why and no move. The list is saved with its hash; `release jira --branch B --post`
+posts exactly that list under the person's own login (refused if the record or the list changed since it was shown), then
+records what was posted in the record, so nothing is posted twice. A failed, running or unknown deploy is refused: nothing
+is shown to post. The move is `transitionJiraIssue` and the read `getTransitionsForJiraIssue`, called directly when the MCP
+lists them as tools, else through its `executeRead` / `executeWrite` (or `execute`) catalog tools, as Atlassian's v2 server
+offers them (its docs read 2026-12-09); an error there is listed for that ticket, the others go on. (7) **The back-merge
+(D621):** `stangent release back-merge --from uat --into dev` is the person's yes: `release/back-merge-<from>-<date>` cut
+from `dev`, the target's own changes `dev` lacks (by change) cherry-picked with `-x`, then exactly layer 2: a conflict stops
+with its summary and choices, the suite, the check and a record of kind `backMerge` under `specs/releases/dev/`; then
+`release open` opens its MR into `dev`. `release open`'s result lists those changes and the command whenever there are any.
+(8) **MR titles in the plan (D615 (1), D631 (8)):** `release plan` and `release build` read the MRs merged into the source
+through the code host when `origin` is on GitHub: closed MRs into the source, newest first, back to the oldest commit the
+target lacks; the commits of each MR whose title or branch names a key (and its merge commit, for a squash). Not read (no
+`gh`, not GitHub): the plan says why and goes on. (9) **`release-record` v1, two additions, nothing removed:** kind
+`backMerge`; optional `mr.mergeCommit`, `deploy.checks` and `jira` (what was posted, by whom, when). No reader exists yet
+(Phase 8 is unbuilt), so v1 is widened, not bumped. **Why:** each step is one a person starts (D618) and code can check; the
+records branch keeps every record in one place `dev` receives (D625), and the saved Jira list makes the person's yes a yes to
+exactly what is posted. **Cost:** `main.yml`'s wait holds a runner while the deploy runs; a deploy whose checks report on
+another commit stays `unknown`; a rebase-merged MR's commits other than its merge commit aren't matched to its title; a
+revert as a release of its own (D621) isn't built in this layer (raised with the owner). **Fresh check (2026-12-09, one agent, ~171K
+tokens):** nine faults, all fixed, each with a test that fails without the fix (`ReleaseHostTests`, the `Fresh_check_…` tests):
+(a) with no open records MR (closed, or one CI wasn't allowed to open) the records branch restarted from `dev` and was
+force-pushed, losing records `dev` never got; now it restarts from `dev` only when its head is already in `dev`, and a new MR
+opens rather than reopening one; (b) Jira posts were recorded only after the record was written, so a failed write meant a
+second `--post` posted again; now each post is noted in the saved list the moment it's made and a re-run posts only what's
+left, a failed move keeping its comment's id; (c) `release open` pushed before refusing a merged MR; now every refusal comes
+first, and a shared branch whose other MR (prod's) is open or merged isn't pushed over; (d) a cancelled job of Stangent's own
+(`stangent`, `suite`, `release-status` as `caller / job`) read as a failed deploy; they're left out; (e) only the first 100
+check runs were read; every page now; (f) a named deploy check not started yet let the others read as passed; it now waits
+(running); (g) a promotion took any `--to` and needed nothing from uat; now only `release.prod`, after uat's MR is merged,
+against prod as fetched; (h) the transitions read through the catalog now carries `cloudId` in its inputs too, as the live
+comments read does, and a transition without a target status never matches; (i) a release MR squash-merged into uat would come
+back in a back-merge; a commit whose subject is a title Stangent writes (`Release release/…`, `Back-merge …`) is left out.
+Also: a closed release MR is reopened before the push (GitHub won't reopen one whose branch was pushed over), else a new one
+opens. Two test lines I wrote first were wrong and changed, said to the owner: one expected one MR where the same test
+expects two (the records MR), one read the plan's `mergeRequests` at a path it never had; bar 3 (c)'s setup now merges uat's MR
+before the promotion, as fix (g) requires. Without `release.deployChecks`, a deploy job with no check yet at the merge's first
+read can still read as passed: name the deploy's checks.

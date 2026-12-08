@@ -161,7 +161,7 @@ public static partial class ReleaseBuild
         var baseRef = mode == "shared" ? repo.Config.Release.Prod : targetRef;
         return new JsonObject
         {
-            ["kind"] = "release",
+            ["kind"] = (string?)plan["kind"] ?? "release",
             ["target"] = new JsonObject { ["ref"] = targetRef, ["commit"] = target },
             ["source"] = new JsonObject { ["ref"] = sourceRef, ["commit"] = source },
             ["baseRef"] = baseRef,
@@ -172,6 +172,52 @@ public static partial class ReleaseBuild
             ["tickets"] = ticketList,
             ["decisions"] = decisions,
         };
+    }
+
+    /// <summary>
+    /// D621, D637 (7): the target's own changes the source lacks (by change: a hotfix on uat, a conflict fix), brought back. The
+    /// person running it is the yes. A branch <c>release/back-merge-&lt;from&gt;-&lt;date&gt;</c> cut from <paramref name="into"/>,
+    /// those commits cherry-picked with <c>-x</c>, then exactly a build: a conflict stops with its summary, the suite, the check,
+    /// a record of kind <c>backMerge</c>. <c>release open</c> then opens its MR into <paramref name="into"/>.
+    /// </summary>
+    public static JsonObject BackMerge(StangentRepo repo, string from, string into, DateOnly? date, Hooks h)
+    {
+        var root = repo.Root;
+        var fromSha = ReleaseGit.Resolve(root, from, "--from");
+        var intoSha = ReleaseGit.Resolve(root, into, "--into");
+        var commits = ReleaseGit.Commits(root, intoSha, fromSha);
+        // A release MR squash-merged into the target is one commit no patch id matches, but it came from the source: its subject is
+        // the MR's title Stangent wrote ("Release release/… into …", "Back-merge … into …"), so it is left out (fresh check).
+        var own = ReleaseGit.OneSide(root, intoSha, fromSha, right: true).Where(c => !c.Equivalent && commits.TryGetValue(c.Sha, out var rc) && !rc.IsMerge)
+            .Select(c => commits[c.Sha])
+            .Where(c => !c.Subject.StartsWith("Release release/", StringComparison.Ordinal) && !c.Subject.StartsWith("Back-merge ", StringComparison.Ordinal)).ToList();
+        if (own.Count == 0)
+            throw new StangentException("nothing_to_back_merge", $"{from} holds no change {into} lacks (compared by change): nothing to bring back.", ExitCodes.NotFound);
+        var parser = new ReleaseKeys(repo.Config.Tickets.Projects);
+        var picked = new JsonArray();
+        var bare = new List<string>();
+        var keys = new List<string>();
+        foreach (var c in own)
+        {
+            var named = parser.In(c.Message);
+            if (named.Count == 0) { bare.Add(c.Sha); continue; }
+            picked.Add(new JsonObject { ["commit"] = c.Sha, ["subject"] = c.Subject, ["tickets"] = new JsonArray([.. named.Select(k => (JsonNode)k)]) });
+            keys.AddRange(named.Where(k => !keys.Contains(k)));
+        }
+        var plan = new JsonObject
+        {
+            ["schemaVersion"] = 1, ["kind"] = "backMerge",
+            ["source"] = new JsonObject { ["ref"] = from, ["commit"] = fromSha },
+            ["target"] = new JsonObject { ["ref"] = into, ["commit"] = intoSha },
+            ["keys"] = new JsonArray([.. keys.Select(k => (JsonNode)k)]),
+            ["picked"] = picked,
+            ["tickets"] = new JsonArray([.. keys.Select(k => (JsonNode)new JsonObject { ["key"] = k, ["title"] = null, ["status"] = "ready" })]),
+            ["dependencies"] = new JsonObject { ["findings"] = new JsonArray(), ["skipped"] = $"a back-merge brings {from}'s own changes back into {into}; no dependency check" },
+            ["targetOnly"] = new JsonArray(),
+        };
+        var day = date ?? DateOnly.FromDateTime((h.Time ?? TimeProvider.System).GetUtcNow().UtcDateTime);
+        return Start(repo, new Options(into, plan, Commits: bare, Branch: $"release/back-merge-{from[(from.LastIndexOf('/') + 1)..]}-{day:yyyy-MM-dd}",
+            Branches: "separate", Date: day), h);
     }
 
     /// <summary>D617 (3): a separate prod branch copies the tested release branch's commits, never the source's again.</summary>
@@ -556,7 +602,7 @@ public static partial class ReleaseBuild
 
     internal static string Dir(string root, string slug) => Path.Combine(root, ".stangent", "releases", slug);
 
-    static void Save(string root, JsonObject state) =>
+    internal static void Save(string root, JsonObject state) =>
         File.WriteAllText(Path.Combine(Dir(root, (string)state["slug"]!), "state.json"), CanonicalJson.Serialize(state));
 
     /// <summary>The build named by <paramref name="branch"/>, else the one not built yet (stopped, or building when a run died).</summary>

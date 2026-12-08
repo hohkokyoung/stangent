@@ -93,9 +93,21 @@ public interface IIssueTracker : IAsyncDisposable
     bool Replaying { get; }
     Task<Ticket> GetAsync(string key, CancellationToken ct = default);
     Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default);
-    /// <summary>Posts a comment under the signed-in person's own login (D74). Nothing else is ever written.</summary>
+    /// <summary>Posts a comment under the signed-in person's own login (D74).</summary>
     Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default);
+
+    /// <summary>D624: the moves the ticket's workflow offers from where it is now. Only a release reads them.</summary>
+    Task<IReadOnlyList<TicketTransition>> TransitionsAsync(string key, CancellationToken ct = default) =>
+        throw new StangentException("no_transitions", $"{Source} can't move a ticket's status from here.", ExitCodes.Usage);
+
+    /// <summary>D624 (4), changing D74 for releases only: moves the ticket by one of its workflow's transitions, under the
+    /// person's own login. No other phase writes a field.</summary>
+    Task TransitionAsync(string key, string transitionId, CancellationToken ct = default) =>
+        throw new StangentException("no_transitions", $"{Source} can't move a ticket's status from here.", ExitCodes.Usage);
 }
+
+/// <summary>One move a ticket's workflow offers: its id, its name, and the status it leads to.</summary>
+public sealed record TicketTransition(string Id, string Name, string To);
 
 /// <summary>Where a ticket's raw results go as they are read, so a replay can read them back (D77).</summary>
 public interface IRawSink

@@ -57,6 +57,10 @@ public interface IJiraTools : IAsyncDisposable
 {
     Task<ToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> args, CancellationToken ct = default);
     Task<DownloadedAttachment> DownloadAttachmentAsync(string cloudId, string attachmentId, string destination, CancellationToken ct = default);
+
+    /// <summary>The tools the server lists, so a caller can tell a primary tool from one reached through the catalog (D637 (6)).
+    /// Empty when unknown.</summary>
+    Task<IReadOnlyList<string>> ToolNamesAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<string>>([]);
 }
 
 public sealed class JiraConnection : IJiraTools
@@ -74,7 +78,7 @@ public sealed class JiraConnection : IJiraTools
     static readonly HashSet<string> Reads = new(StringComparer.Ordinal)
     {
         "getJiraIssue", "executeRead", "atlassianUserInfo", "getAccessibleAtlassianResources", "searchJiraIssuesUsingJql",
-        "search", "discover", "lookupJiraAccountId",
+        "search", "discover", "lookupJiraAccountId", "getTransitionsForJiraIssue",
     };
 
     public static bool IsRead(string tool) => Reads.Contains(tool);
@@ -146,6 +150,9 @@ public sealed class JiraConnection : IJiraTools
                 [.. Chain(e)]);
         }
     }
+
+    public async Task<IReadOnlyList<string>> ToolNamesAsync(CancellationToken ct = default) =>
+        [.. (await ListToolsAsync(ct)).Select(t => t.Name)];
 
     public async Task<IReadOnlyList<Tool>> ListToolsAsync(CancellationToken ct = default) =>
         [.. (await client.ListToolsAsync(cancellationToken: ct)).Select(t => t.ProtocolTool)];

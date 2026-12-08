@@ -24,7 +24,8 @@ public static partial class ReleasePlan
         IReadOnlyList<string> Keys, string Source, string Target,
         Func<string, Title>? Titles = null,
         IReadOnlyList<MergeRequest>? MergeRequests = null,
-        IReadOnlyList<string>? Projects = null);
+        IReadOnlyList<string>? Projects = null,
+        string? MergeRequestsNote = null);
 
     public static JsonObject Run(StangentRepo repo, CodeGraph? graph, Options options)
     {
@@ -198,7 +199,7 @@ public static partial class ReleasePlan
                 ["mergesWithOwnChanges"] = new JsonArray([.. all.Values.Where(c => c.IsMerge && ReleaseGit.HasOwnChanges(root, c.Sha))
                     .OrderBy(c => c.Sha, StringComparer.Ordinal).Select(c => (JsonNode)Commit(c.Sha))]),
             },
-            ["mergeRequests"] = options.MergeRequests is null ? "not read: MR titles and branches come with the code-host layer (Phase 7b layer 3)" : $"{options.MergeRequests.Count} read",
+            ["mergeRequests"] = options.MergeRequests is null ? $"not read: {options.MergeRequestsNote ?? "no code host given"}" : $"{options.MergeRequests.Count} read",
         };
         plan["summary"] = Summary(plan);
         return plan;

@@ -83,6 +83,18 @@ public sealed class StangentConfig
         public string Prod { get; set; } = "main";
         /// <summary>D622: the deployable apps and the folders each builds from (relative to the repo). Empty: found by code, 🟡.</summary>
         public List<ServiceConfig> Services { get; set; } = [];
+        /// <summary>D623, D637 (5): the checks on a merged commit that are the deploy (a reusable workflow's job may be named by its
+        /// last part). Empty: every check except Stangent's own <c>release-status</c> job.</summary>
+        public List<string> DeployChecks { get; set; } = [];
+        /// <summary>D624: Jira after a passed deploy.</summary>
+        public ReleaseJiraConfig Jira { get; set; } = new();
+    }
+
+    public sealed class ReleaseJiraConfig
+    {
+        /// <summary>D624 (1): the status each target's released tickets move to, by target branch, in the team's own words
+        /// (<c>uat: In UAT</c>, <c>main: Done</c>). A target missing here gets comments only.</summary>
+        public Dictionary<string, string> Status { get; set; } = [];
     }
 
     public sealed class ServiceConfig

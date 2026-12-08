@@ -69,6 +69,48 @@ public sealed class JiraTracker(StangentConfig.TicketsConfig settings, Func<Canc
         return new PostedComment(key, id);
     }
 
+    public const string TransitionsOperation = "getTransitionsForJiraIssue";
+    public const string TransitionOperation = "transitionJiraIssue";
+
+    /// <summary>D624, D637 (6): the moves from where the ticket is, by Atlassian's <c>getTransitionsForJiraIssue</c>, called
+    /// directly when the server lists it, else through its read catalog tool.</summary>
+    public async Task<IReadOnlyList<TicketTransition>> TransitionsAsync(string key, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, key);
+        var c = await Connect(ct);
+        var names = await c.ToolNamesAsync(ct);
+        var r = names.Contains(TransitionsOperation)
+            ? await c.CallAsync(TransitionsOperation, new Dictionary<string, object?> { ["cloudId"] = Site, ["issueIdOrKey"] = key }, ct)
+            : await c.CallAsync("executeRead", new Dictionary<string, object?>
+            {
+                // As the comments read does, which works live: cloudId beside the name and inside the inputs.
+                ["cloudId"] = Site, ["name"] = TransitionsOperation, ["inputs"] = new Dictionary<string, object?> { ["cloudId"] = Site, ["issueIdOrKey"] = key },
+            }, ct);
+        var payload = JiraParser.Payload(RawResult.From(TransitionsOperation, r.Raw));
+        var list = (payload["data"]?["transitions"] ?? payload["transitions"]) as System.Text.Json.Nodes.JsonArray
+            ?? throw new StangentException("jira_unexpected_output", $"{TransitionsOperation} for {key} returned no transitions list.");
+        return [.. list.OfType<System.Text.Json.Nodes.JsonObject>().Select(t => new TicketTransition(
+            (string?)t["id"] ?? "", (string?)t["name"] ?? "", (string?)t["to"]?["name"] ?? ""))
+            .Where(t => t.Id.Length > 0)];
+    }
+
+    /// <summary>D624 (4): one move under the person's login, by <c>transitionJiraIssue</c>, directly when listed, else through
+    /// the catalog's write tool (<c>executeWrite</c>, or <c>execute</c> where the client has one). Tried once.</summary>
+    public async Task TransitionAsync(string key, string transitionId, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, key);
+        var c = await Connect(ct);
+        var names = await c.ToolNamesAsync(ct);
+        var transition = new Dictionary<string, object?> { ["id"] = transitionId };
+        if (names.Contains(TransitionOperation))
+            await c.CallAsync(TransitionOperation, new Dictionary<string, object?> { ["cloudId"] = Site, ["issueIdOrKey"] = key, ["transition"] = transition }, ct);
+        else
+            await c.CallAsync(names.Contains("execute") && !names.Contains("executeWrite") ? "execute" : "executeWrite", new Dictionary<string, object?>
+            {
+                ["cloudId"] = Site, ["name"] = TransitionOperation, ["inputs"] = new Dictionary<string, object?> { ["cloudId"] = Site, ["issueIdOrKey"] = key, ["transition"] = transition },
+            }, ct);
+    }
+
     public ValueTask DisposeAsync() => connection?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
 
