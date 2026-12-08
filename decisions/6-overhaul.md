@@ -4592,3 +4592,34 @@ deleted the lines a commit changes, blame named the neighbours' commit; now the 
 parent that removed one of them (`git log -S`); (f) a hand fix holding a Markdown underline of seven `=` was refused; a bare
 `=======` is a marker only inside a `<<<<<<<` block. Also: `release drop` on a built release says to name it with `--branch`.
 
+
+## D634 · Edge cases: the six kinds stay as the floor, and the writer may also propose cases of its own for the project
+
+**Date:** 2026-12-09. **Who:** owner ("i just wish that it's abit more freedom rather than having these kinds being binded
+… unless we have both, assuring things that are common be addressed, but also allow the freedom of the model to list down
+more specific to the project as it reads the codebase and business logic"; no measurement first: "nah no need"); the
+details my calls. **Why:** D507's six kinds (E1–E6) are generic; every one is tied to a code fact, so a case outside
+them is never proposed. Real projects have cases of their own: cancelling an order already shipped, money split three ways,
+a date at midnight, a payment provider down halfway, two people saving the same record. **What:**
+1. **E1–E6 unchanged:** still gated by code facts (impossible, handled, open), still answered one per open kind, still
+   checked as D513 says. They are the floor: the common cases are always looked at.
+2. **Free cases, `X1`, `X2`, … per flow:** the same `stangent-case-writer` call, after the six kinds, may propose at most 3
+   cases of its own per flow, from what it reads: the flow's steps and code, its spec sentences and the PM's rulings. Each
+   gives a short name in its own words ("cancel after it has shipped"), what could go wrong, why it looks unhandled, and
+   1–6 `looked` lines with quotes. None is required.
+3. **Code checks what it can:** the same line check as the six (each line inside the repo, holding its quote within two
+   lines; at least one on the flow's way); a free case that is really one of E1–E6 is refused, said which kind (the writer
+   is told the six and their gates; code refuses a case citing a line that is a known guard of a kind, as D513 does, and a
+   case whose name matches a kind's words); at most 3 per flow, the rest dropped and counted. One retry, as the six.
+4. **Code can't say it's real, so the PM approves (D18):** the PM's page lists free cases under the six in **What could go
+   wrong**, marked "found by the writer, lines checked by code, not gated by a code fact". The PM answers them as the six:
+   `stangent tests answer "7.1 X1" gap|fine|clear`; there is no whole-area answer for an `X`, since each is its own kind.
+   A confirmed gap becomes a test through layer 7 like any other.
+5. **Ids are permanent (D117):** an `X` number is never renumbered or reused on its flow. Kept with its answer while the
+   flow's picks hash the same (D513's reuse); when the flow changes, an answered case is kept and its lines re-checked (a
+   line no longer holding its quote marks it stale for the PM), an unanswered one is replaced, and a replaced number is
+   retired.
+**Cost:** more output from the same writer call, within the run's cap (D126); my estimate about a third more than D515's
+$0.53 per area, unmeasured. Weaker checking than the six: a free case is only line-checked, so some will be noise; the cap
+of 3 per flow and the PM's answer keep it bounded. Contract `test-words` goes to v3 (a v2 file is still read, with no free
+cases). Bar 3 (how many past added checks the six miss) stays unrun, by the owner's choice.
