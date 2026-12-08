@@ -95,3 +95,12 @@
   one-line reason, tagged as its reading; code puts the worst first, lifts risks on flows the PM ranked critical, and folds
   cosmetic ones and the map's lines into a short "also" list. **Cost:** (2) changes the explainer's output contract (a v2)
   and needs a small paid rerun on #3–#5 (about $0.30); a rating is the AI's judgement, unchecked by code.
+
+## A confirmed edge-case gap (answered 2026-12-09 by D636: listed, picked by a developer, never at once)
+
+- **What happens to an edge case the PM confirms as a gap? (found 2026-12-09 while building D634, D635 (1)):** a "gap"
+  answer (`tests answer "3.7 E6" gap`, or an own `X1`) is shown on the area page as "a gap, not handled", and nothing reads
+  it: layer 7 writes tests only for what the app already handles, and a gap isn't handled. Recommended: a confirmed gap
+  becomes a ticket draft (Phase 3's drafts) holding the case's words, the PM's note and the cited lines, so the fix loop takes
+  it test-first (D346): a test failing on today's code proves the gap, then the fix. Free to draft; the fix itself is paid as
+  any ticket.

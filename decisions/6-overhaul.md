@@ -4658,3 +4658,29 @@ cases). Bar 3 (how many past added checks the six miss) stays unrun, by the owne
    whose hash changed shows no cases, own or kind, until it is worded again.
 **Cost:** none paid; built with fakes. The kind words can still refuse a real case whose name uses them, or miss a reworded
 kind ("processed at the same time"); a refusal is said, and the writer can reword it on its retry.
+
+## D636 · A confirmed edge-case gap is listed, never fixed at once; a developer picks it for the fix loop when it is worth the time
+
+**Date:** 2026-12-09. **Who:** owner ("we shouldn't immediately address the issue because sometimes edge case is not worth
+the time to do at the moment"); how it is picked my call. Answers D635 (1)'s question. **What:**
+1. **`gap` means "a real problem", not "fix it now".** `fine` still means "not a problem". Nothing starts on its own.
+2. **One list of known gaps:** the test index page (`specs/tests/index.md`) gains **Known gaps**: every case the PM answered
+   `gap` (E1–E6 and the writer's own `X`), one line each with its number, words, the PM's note and its area, sorted by the
+   area's rank (critical, important, then the rest), then by number. A gap whose flow's words went stale shows ⚠.
+3. **Picked by a developer, straight into the fix loop:** `fix-run.sh --gap "7.1 E6"` (and `fix start --gap`) builds the fix
+   loop's input from the gap, with no Jira step: the case's words as the bug, the PM's note as what should happen, its cited
+   lines as starting points. Test-first as every bug (D346): a test failing on today's code proves the gap, then the fix. A
+   cost cap as every paid step (D126). Works on a project with no Jira; copying a gap into Jira stays by hand.
+4. **Once fixed:** the case is no longer open on the next wording (handled by the new code), so it leaves the list; the PM's
+   answer stays in `answers.yaml` until cleared.
+5. **A ticket finds its gaps by code, as it finds truth map entries (owner: "yes add it to D636"):** `ticket pull`'s bundle
+   gains the known gaps on the ticket's flows, found the way D410 finds truth map entries (the flows with a step in the
+   ticket's own code, plus one hop into a shared flow; none when `reach.tooMany`): each with its number, words, the PM's note
+   and its cited lines as starting points, printed in `bundle.md` under "Known gaps here (the PM agreed they're real)". The
+   Known gaps list shows each ticket that found a gap beside it (from the bundles under `.stangent/tickets/`, not committed:
+   seen on the machine that pulled). Nobody types a ticket key, so none is mistyped; fixing through the ticket or through
+   `--gap` leads to the same gap. No hand-typed `--ticket` link.
+**Cost:** a gap list the PM must keep pruning; a gap left long can go stale as the code changes (⚠ says so). `fix start
+--gap` is new input to Phase 4's loop, not built. (5) finds a gap only when the ticket's code reaches its flow: a ticket
+about code elsewhere misses it; the bundle contract goes to `ticket-bundle` v4 (additive `gaps`), its consumers marked
+`needs review` when built (D20).
