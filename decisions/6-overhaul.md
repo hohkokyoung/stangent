@@ -4756,6 +4756,11 @@ opens. Two test lines I wrote first were wrong and changed, said to the owner: o
 expects two (the records MR), one read the plan's `mergeRequests` at a path it never had; bar 3 (c)'s setup now merges uat's MR
 before the promotion, as fix (g) requires. Without `release.deployChecks`, a deploy job with no check yet at the merge's first
 read can still read as passed: name the deploy's checks.
+**Fixed after merge (2026-12-09, owner "sure"):** `main`'s CI went red on `StateChangesTests`' guard, since layer 3 ran only
+its targeted tests: three writes of stage field names outside the state module. None is a stage that moves, so all three are
+in the guard's list with their reasons, as its message offers: a back-merge plan's tickets start at `ready` (a new entry, as
+`release plan`'s); the Jira list's `status` is the move Stangent proposes, and Jira owns it; `posted` is the journal of comments
+made, appended once, and its copies, while the release's told-once is its committed record and a second post is refused.
 
 ## D638 · Audit gaps are listed beside the guardrail gaps and taken up after them
 
