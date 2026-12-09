@@ -113,9 +113,9 @@ def main():
         r = {"kind": kind, "a": A, "b": B, "bSubject": pair.get("bSubject")}
         print(f"[{kind}] A {A[:10]} → B {B[:10]} {(pair.get('bSubject') or '')[:60]}", file=sys.stderr, flush=True)
         try:
-            # uat = A^ + the setup commit; dev = uat + A (SON-1) + B (SON-2). The release's leftovers from the last pair go.
+            # uat = A^ + the setup commit; dev = uat + A (SON-1) + B (SON-2). Each pair's release has its own branch name and
+            # ledger; the ledgers stay, so the run's spending adds up across pairs.
             run(["git", "worktree", "prune"], work)
-            shutil.rmtree(os.path.join(work, ".stangent", "releases"), ignore_errors=True)
             git(work, "checkout", "-q", "-f", "--detach", A + "^")
             git(work, "clean", "-q", "-fdx", "--", "src")
             shutil.copyfile(global_json, os.path.join(work, "global.json"))

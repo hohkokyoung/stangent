@@ -23,8 +23,10 @@ mkdir -p "$OUT"
 st() { $STANGENT "$@"; }
 
 rm -rf "$B"
-git clone -q --no-local "$SRC" "$B"
+# Bar 3's branches as pushed to the fork (main, uat, dev), read only: this run never pushes.
+git clone -q --filter=blob:none "$(git -C "$SRC" remote get-url origin)" "$B"
 cd "$B"
+git remote set-url --push origin no-push
 git config user.name "Bench"; git config user.email "bench@example.invalid"; git config commit.gpgsign false
 git checkout -q -B main origin/main; git checkout -q -B uat origin/uat; git checkout -q -B dev origin/dev
 # The agents' model, in the checkout only (D161: no default).
