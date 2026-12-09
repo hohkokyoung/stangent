@@ -4800,3 +4800,10 @@ dev. (g): `release jira` refuses a failed deploy, live; the post itself is owed 
 them back on. **Found:** a repo set up before layer 2 has no `.stangent/releases/` in its `.gitignore` (only `stangent init`
 writes `GitIgnoreLines`), so a `git add -A` commits a build's worktrees and state, as the run's own hotfix commit did on the
 fork: added to the open question in `questions.md`. **Cost:** none; test PRs #11–#18 stay on the public fork.
+
+## D641 · Taking a released ticket back out waits; it's an improvement for later
+
+**Date:** 2026-12-09. **Who:** the owner ("we can leave it for now … we can make that improvement in the future").
+**What:** D621's "a revert as a release of its own" isn't built in layer 3 and isn't decided for any layer: it moves to
+`improvements.md` as RL.2 (D134). Phase 7b goes on to layer 4, GitLab. **Cost:** until then a ticket taken back out of uat
+is reverted by hand, its release record still lists it as released, and Jira isn't told.

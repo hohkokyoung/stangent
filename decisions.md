@@ -677,3 +677,4 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
 - D638 · **Audit gaps listed as improvements §14 (AU.1–AU.10) and taken up after the guardrail gaps (§13), once those are decided (2026-12-09, owner "address them after guardrails"):** nothing built; what already holds is listed with them
 - D639 · **Bar 3's live Jira part skipped for now, owed (2026-12-09, owner):** the site's Jira needs reactivating; (g) stands on the faked MCP; the live status move is checked before a team relies on layer 3
 - D640 · **Bar 3 met live on the Sonarr fork, but for the Jira post (2026-12-09):** (a)–(f), (h) met, (g) refused a failed deploy live, its post owed (D639); a repo set up before layer 2 doesn't ignore `.stangent/releases/`
+- D641 · **Taking a released ticket back out waits (2026-12-09, owner):** D621's revert as a release of its own moves to `improvements.md` RL.2; layer 4 next

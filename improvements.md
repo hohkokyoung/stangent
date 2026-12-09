@@ -163,6 +163,12 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
   Recommend: blame the lines each released commit removes or changes, at its parent; a line last changed by a left-out
   commit is listed as "won't apply without it", before any branch is built. A third kind beside D627's two, so the owner's call.*
 
+- RL.2 · Taking a released ticket back out, as a release of its own (D621, D641).  
+  *A ticket found broken after its release (REL-2 merged into uat Monday, failing Tuesday) is reverted by hand today, and the
+  records still say it's in uat; Jira isn't told. Recommend: `release revert <KEY> --to uat` reverts its commits on a branch
+  of its own through `release build` (the suite, the check headed "Takes REL-2 back out" with why, a record of kind `revert`),
+  then `release open`, `status` and `jira` as any release. Owner 2026-12-09: a later improvement, not now.*
+
 ## 13. Guardrail gaps (found 2026-12-09)
 
 Found scouring the code for `docs/guardrails.md`, which says what holds today. Ranked by harm. G.1–G.3 are the ones that

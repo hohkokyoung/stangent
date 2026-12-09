@@ -15,7 +15,7 @@ provides: { release-record: 1, code-host: 1 }
 **Layer 3 built 2026-12-09 (D637):** `release open | status | jira | back-merge`, contract `code-host` v1 (GitHub), the standing
 records MR, `main.yml`'s `release-status` job; bar 3's (a)–(h) met in code (`ReleaseHostTests`, GitHub and Jira faked); fresh-checked
 (nine faults fixed); the live run on the Sonarr fork met (a)–(f) and (h) on 2026-12-09 (D640); (g) refused a failed deploy live, its post owed until a working Jira (D639). A revert as a
-release of its own (D621) isn't built: raised with the owner.
+release of its own (D621) isn't built: a later improvement, `improvements.md` RL.2 (D641).
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is
