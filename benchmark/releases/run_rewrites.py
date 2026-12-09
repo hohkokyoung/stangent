@@ -122,7 +122,7 @@ def main():
             open(os.path.join(work, "stangent.yaml"), "w").write(YAML)
             with open(os.path.join(work, ".gitignore"), "a") as f:
                 f.write("\n.stangent/\n")
-            git(work, "add", "-A", "global.json", "stangent.yaml", ".gitignore")
+            git(work, "add", "-f", "global.json", "stangent.yaml", ".gitignore")
             git(work, "commit", "-q", "-m", "bench: this machine's SDK and Stangent's settings")
             git(work, "branch", "-f", "release5b/uat", "HEAD")
             for key, sha in (("SON-1", A), ("SON-2", B)):

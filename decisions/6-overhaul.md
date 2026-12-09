@@ -4933,7 +4933,7 @@ $5 cap are unchanged. **Why:** a pair that ships as it is never reaches the rewr
 **Cost:** a second pick script; the new pairs are chosen for breaking, so they may be harder than the typical release.
 **Picked (2026-12-10, free, git only):** `benchmark/releases/pick_breaking.py` (sha256 `9ea4a4f7d2c2e9a7…`) wrote
 `benchmark/releases/breaking.json` (`a40ed5940d06d852…`): bar 1b's 3, then 12 "conflicts" candidates, newest first; the run,
-`run_rewrites.py` (`59958fa0735254b1…`; its first version, `20ca2249f4d8900d…`, deleted each pair's ledger, so the run's total would have reset: fixed before any run), takes the first 7 whose `dev` builds and whose `uat` suite passes (D646). Sonarr's suite
+`run_rewrites.py` (`ecd774cf5eaf4003…`; its setup commit now force-adds `stangent.yaml`, which this clone ignores, after a first start that made no call and spent nothing; its first version, `20ca2249f4d8900d…`, deleted each pair's ledger, so the run's total would have reset: fixed before any run), takes the first 7 whose `dev` builds and whose `uat` suite passes (D646). Sonarr's suite
 is Phase 7's command and filter (the fork's, with this Mac's known failing fixtures left out).
 
 ## D646 · A rewrite passes the suite only when every test passes, run once after it
