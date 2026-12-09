@@ -26,10 +26,15 @@ public static partial class ReleaseRecord
         var picks = state["picks"]!.AsArray().OfType<JsonObject>().Where(p => (string)p["status"]! == ReleaseBuild.Applied).ToList();
         var ticketsIn = state["tickets"]!.AsArray().OfType<JsonObject>().Where(t => (bool)t["in"]!).Select(t => (string)t["key"]!).ToHashSet(O);
 
-        var commits = new JsonArray([.. picks.Select(p => (JsonNode)new JsonObject
+        var commits = new JsonArray([.. picks.Select(p =>
         {
-            ["commit"] = (string)p["commit"]!, ["from"] = ReleaseBuild.Origin(p), ["short"] = ReleaseBuild.Short((string)p["commit"]!),
-            ["subject"] = (string)p["subject"]!, ["tickets"] = p["tickets"]!.DeepClone(), ["conflict"] = (string?)p["conflict"],
+            var c = new JsonObject
+            {
+                ["commit"] = (string)p["commit"]!, ["from"] = ReleaseBuild.Origin(p), ["short"] = ReleaseBuild.Short((string)p["commit"]!),
+                ["subject"] = (string)p["subject"]!, ["tickets"] = p["tickets"]!.DeepClone(), ["conflict"] = (string?)p["conflict"],
+            };
+            if (p["rewritten"] is JsonObject rw) c["rewritten"] = rw.DeepClone();   // D628: the AI's commit, and what it stands for
+            return (JsonNode)c;
         })]);
         var tickets = new JsonArray([.. state["tickets"]!.AsArray().OfType<JsonObject>().Select(t =>
         {
@@ -40,7 +45,7 @@ public static partial class ReleaseRecord
                 ["commits"] = new JsonArray([.. picks.Where(p => ReleaseBuild.Tickets(p).Contains(key)).Select(p => (JsonNode)(string)p["commit"]!)]),
             };
         })]);
-        var conflicts = new JsonArray([.. state["conflicts"]!.AsArray().OfType<JsonObject>().Select(c => (JsonNode)new JsonObject
+        var conflicts = new JsonArray([.. state["conflicts"]!.AsArray().OfType<JsonObject>().Select(c => (JsonNode)Advised(c, new JsonObject
         {
             ["from"] = (string)c["from"]!, ["tickets"] = c["tickets"]!.DeepClone(), ["with"] = (string)c["with"]!, ["choice"] = (string)c["choice"]!,
             ["files"] = new JsonArray([.. c["files"]!.AsArray().OfType<JsonObject>().Select(f => (JsonNode)new JsonObject
@@ -52,7 +57,7 @@ public static partial class ReleaseRecord
                     ["last"] = x["last"]?.DeepClone(), ["leftOut"] = x["leftOut"]?.DeepClone(),
                 })]),
             })]),
-        })]);
+        }))]);
 
         var plan = state["plan"] as JsonObject;
         var migrationList = (plan?["migrations"]?["missing"] ?? state["promotes"]?["migrations"])?.AsArray().OfType<JsonObject>()
@@ -79,17 +84,51 @@ public static partial class ReleaseRecord
             ["conflicts"] = conflicts,
             ["decisions"] = state["decisions"]!.DeepClone(),
             ["services"] = services,
-            ["tests"] = tests.DeepClone(),
+            ["tests"] = Tests(tests),
             ["migrations"] = migrations,
             ["dates"] = new JsonObject { ["built"] = now.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture), ["mrOpened"] = null, ["merged"] = null },
             ["mergedBy"] = null,
             ["deploy"] = new JsonObject { ["result"] = "unknown", ["at"] = null, ["url"] = null },
             ["promotes"] = promotes,
+            ["ai"] = ReleaseAi.RecordSection(repo, state),
         };
         record["mr"]!["description"] = Check(repo, state, record, top, changed, review);
         var errors = SchemaRegistry.Embedded.ValidateDeep(Contract, record.ToJsonString());
-        if (errors.Count > 0) throw new StangentException("invalid_record", $"The release record breaks {Contract} (a Stangent bug).", ExitCodes.Failed, errors);
+        if (errors.Count > 0) throw new StangentException("invalid_record", $"The release record breaks {Contract} (a Stangent bug): {string.Join("; ", errors.Take(3))}", ExitCodes.Failed, errors);
         return record;
+    }
+
+    /// <summary>The suite's result as the record keeps it: the runner's printed output stays out (a rewrite's check reads it).</summary>
+    static JsonObject Tests(JsonObject tests)
+    {
+        var copy = tests.DeepClone().AsObject();
+        copy.Remove("output");
+        return copy;
+    }
+
+    /// <summary>Layer 5 (D629 (3), D614 (4)): a conflict's kept advice beside the person's choice.</summary>
+    static JsonObject Advised(JsonObject settled, JsonObject conflict)
+    {
+        if (settled["advice"] is not JsonObject advice) return conflict;
+        conflict["recommendation"] = advice["recommendation"]?.DeepClone();
+        conflict["sides"] = advice["sides"]?.DeepClone();
+        return conflict;
+    }
+
+    /// <summary>
+    /// The record written again from the build's state (layer 5's words came in, D647 (4)): the same suite result, review and
+    /// built date; only while its uncommitted local copy is in the checkout (before <c>release open</c> takes the MR's number).
+    /// </summary>
+    public static void Refresh(StangentRepo repo, JsonObject state)
+    {
+        if ((string?)state["record"] is not { } rel || state["tests"] is not JsonObject tests || state["head"] is null) return;
+        var path = Path.Combine(repo.Root, rel);
+        if (Read(path) is not { } old) return;
+        // Once the MR is open (or merged, or deployed) the record is the records MR's: never written over from here (fresh check).
+        if (old["mr"]?["number"] is not null || old["dates"]?["mrOpened"] is not null || (string?)old["deploy"]?["result"] is not (null or "unknown")) return;
+        var built = DateTimeOffset.Parse((string)old["dates"]!["built"]!, CultureInfo.InvariantCulture);
+        var record = Build(repo, state, (string)state["head"]!, tests, (string?)state["reviewText"], built);
+        Write(repo, record, (string)state["date"]!);
     }
 
     /// <summary>D617 (3): each tested commit against its copy here. Same by patch id, or by the lines it adds (the same change
@@ -243,8 +282,9 @@ public static partial class ReleaseRecord
         }
 
         sb.Append("## Tickets\n\n");
+        var rewrittenKeys = record["ai"]!["rewritten"]!.AsArray().Select(r => (string)r!["ticket"]!).ToHashSet(O);
         foreach (var t in record["tickets"]!.AsArray().OfType<JsonObject>().Where(t => (bool)t["in"]!))
-            sb.Append($"- ✅ **{t["key"]}**{Title(t)}: {t["commits"]!.AsArray().Count} commit(s)\n");
+            sb.Append($"- ✅ **{t["key"]}**{Title(t)}: {t["commits"]!.AsArray().Count} commit(s){(rewrittenKeys.Contains((string)t["key"]!) ? ", ⚠ rewritten by AI onto `" + target + "` (below)" : "")}\n");
         foreach (var t in record["tickets"]!.AsArray().OfType<JsonObject>().Where(t => !(bool)t["in"]!))
             sb.Append($"- ⏸ **{t["key"]}**{Title(t)} is left out: {t["why"]}\n");
         if (state["dropped"] is JsonArray { Count: > 0 } dropped)
@@ -253,6 +293,7 @@ public static partial class ReleaseRecord
         if (commits.Any(c => c["tickets"]!.AsArray().Count == 0))
             sb.Append($"- Added by id, naming no ticket: {string.Join(", ", commits.Where(c => c["tickets"]!.AsArray().Count == 0).Select(c => $"`{c["short"]}`"))}\n");
         sb.Append('\n');
+        ReleaseAi.WordsSections(sb, state, record["ai"]!.AsObject());
 
         var conflicts = state["conflicts"]!.AsArray().OfType<JsonObject>().ToList();
         if (conflicts.Count > 0)
@@ -265,13 +306,19 @@ public static partial class ReleaseRecord
                 var choice = (string)c["choice"]! switch
                 {
                     "ticket" => "the ticket's version taken", "target" => "the target's version kept",
-                    "hand" => "fixed by hand", _ => "the ticket dropped",
+                    "hand" => "fixed by hand", "rewrite" => "the ticket's change rewritten onto the target by AI, then accepted", _ => "the ticket dropped",
                 };
                 var last = c["files"]!.AsArray().OfType<JsonObject>().SelectMany(f => f["clashes"]!.AsArray().OfType<JsonObject>())
                     .Select(x => x["leftOut"] as JsonObject ?? x["last"] as JsonObject).FirstOrDefault(x => x is not null);
                 sb.Append($"- `{c["short"]}`{Keys(c["tickets"])} with {ReleaseConflict.WithWords((string)c["with"]!, target)}");
                 if (last is not null) sb.Append($" (`{last["short"]}`{Keys(last["tickets"])})");
-                sb.Append($" in {string.Join(", ", places)}: {choice}.\n");
+                sb.Append($" in {string.Join(", ", places)}: {choice}.");
+                if (c["advice"]?["recommendation"] is JsonObject rec)
+                {
+                    var what = (string?)c["choices"]?.AsArray().OfType<JsonObject>().FirstOrDefault(x => (string)x["choice"]! == (string)rec["choice"]!)?["what"] ?? (string)rec["choice"]!;
+                    sb.Append($" {ReleaseAi.Recommended(rec, what)}.");
+                }
+                sb.Append('\n');
             }
             sb.Append('\n');
         }
@@ -283,7 +330,22 @@ public static partial class ReleaseRecord
             sb.Append("## Dependencies between tickets\n\n");
             if (decisions.Count == 0) sb.Append(plan?["dependencies"]?["skipped"] is { } skipped ? $"Not checked: {skipped}.\n" : "No released ticket uses code a left-out one wrote.\n");
             foreach (var d in decisions)
-                sb.Append($"- **{d["ticket"]} needs {d["needs"]}** ({d["kind"]}): {((string)d["choice"]! == "hold" ? "held back" : "released without it")}, because {d["why"]}\n");
+            {
+                var done = (string)d["choice"]! switch
+                {
+                    "hold" => "held back",
+                    "rewrite" => (string?)d["rewrite"] switch
+                    {
+                        "accepted" => "released without it, its change rewritten onto the target by AI and accepted",
+                        "rejected" => "held back after all: its rewrite wasn't taken",
+                        _ => "to be rewritten onto the target by AI",
+                    },
+                    _ => "released without it",
+                };
+                sb.Append($"- **{d["ticket"]} needs {d["needs"]}** ({d["kind"]}): {done}, because {d["why"]}.");
+                if (d["recommendation"] is JsonObject rec) sb.Append($" {ReleaseAi.Recommended(rec, ChoiceWords((string)rec["choice"]!, (string)d["ticket"]!, (string)d["needs"]!))}.");
+                sb.Append('\n');
+            }
             sb.Append('\n');
         }
 
@@ -327,11 +389,22 @@ public static partial class ReleaseRecord
 
         sb.Append("## What the checks can't see\n\n");
         foreach (var b in ReleaseDeps.BlindSpots) sb.Append($"- {char.ToUpperInvariant(b[0])}{b[1..]}\n");
-        sb.Append("\nNo AI ran: the release's cost cap comes with the AI steps (layer 5).\n\n");
+        sb.Append('\n');
+        ReleaseAi.CapLine(sb, state, record["ai"]!.AsObject());
 
         sb.Append(review is { Length: > 0 } ? review.TrimEnd() + "\n" : "_Phase 6's review of the branch wasn't run._\n");
         return sb.ToString();
     }
+
+    /// <summary>A finding's choice in words (D627, D628).</summary>
+    static string ChoiceWords(string choice, string ticket, string needs) => choice switch
+    {
+        "add" => $"add {needs} to the release",
+        "hold" => $"hold {ticket} back",
+        "without" => $"release {ticket} without {needs}'s change",
+        "rewrite" => $"rewrite {ticket} onto the target without {needs}",
+        _ => choice,
+    };
 
     static List<JsonObject> TargetOnly(string top, string target, string source)
     {

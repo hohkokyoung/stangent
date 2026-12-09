@@ -44,6 +44,60 @@ static class ReleaseCommands
         release.Subcommands.Add(plan);
         AddBuild(release);
         AddHost(release);
+        AddAi(release);
+    }
+
+    /// <summary>Layer 5 (D628, D629, D614 (4), D561, D647): the AI steps, each prepared here, run by plugin/scripts/release-run.sh
+    /// and checked by `release ai-check`; one cap per release.</summary>
+    static void AddAi(Command release)
+    {
+        var cost = "The release's cost cap in dollars, or none (no total): over release.maxCost in stangent.yaml. With neither, no AI step runs.";
+        var planFile = new Option<string?>("--plan") { Description = "A saved plan (`release plan … > plan.json`): advice on its dependency findings." };
+        var branch = new Option<string?>("--branch") { Description = "A release build stopped on a conflict: advice on it." };
+        var maxCost = new Option<string?>("--max-cost") { Description = cost };
+        var advise = new Command("advise", "D629, D614 (4): prepare the adviser's step at a choice: a plan's dependency findings (--plan), or the conflict a build stopped " +
+            "on (default, or --branch). It recommends one offered choice with a one-line reason, and at a conflict says what each side does; `release ai-check` " +
+            "keeps a recommendation only when its choice was offered and its cites are lines the commits involved change. The person decides.") { planFile, branch, maxCost };
+        advise.SetAction(p => Cli.Run(p, "release advise", ctx =>
+        {
+            if (p.GetValue(planFile) is { } file)
+            {
+                var plan = JsonNode.Parse(File.ReadAllText(file)) is JsonObject o ? (o["result"] as JsonObject ?? o)
+                    : throw new StangentException("usage", $"{file} isn't a JSON object.", ExitCodes.Usage);
+                return ReleaseAi.AdvisePlan(ctx.Repo, plan, p.GetValue(maxCost));
+            }
+            return ReleaseAi.AdviseConflict(ctx.Repo, p.GetValue(branch), p.GetValue(maxCost));
+        }));
+        release.Subcommands.Add(advise);
+
+        var branch2 = new Option<string?>("--branch") { Description = "The built release branch." };
+        var maxCost2 = new Option<string?>("--max-cost") { Description = cost };
+        var explain = new Command("explain", "D561's step per ticket of a built release: before → after in plain words, every sentence tied to a line the ticket " +
+            "changes (checked by `release ai-check` as a PR's are); once each ticket is done, the release check and the record take the words.") { branch2, maxCost2 };
+        explain.SetAction(p => Cli.Run(p, "release explain", ctx => ReleaseAi.Explain(ctx.Repo, p.GetValue(branch2), p.GetValue(maxCost2))));
+        release.Subcommands.Add(explain);
+
+        var branch3 = new Option<string?>("--branch") { Description = "The release build stopped at the ticket to rewrite." };
+        var maxCost3 = new Option<string?>("--max-cost") { Description = cost };
+        var rewrite = new Command("rewrite", "D628: prepare stangent-release-adapter's rewrite of the stopped ticket's change onto the target's code, in a scratch " +
+            "worktree (no git, no shell for the agent). `release ai-check` then checks it touches only the ticket's files (or where a left-out commit moved them " +
+            "from), builds, passes the full suite and the ticket's own tests. Only under a cap.") { branch3, maxCost3 };
+        rewrite.SetAction(p => Cli.Run(p, "release rewrite", ctx => ReleaseAi.Rewrite(ctx.Repo, p.GetValue(branch3), p.GetValue(maxCost3))));
+        release.Subcommands.Add(rewrite);
+
+        var usage = new Option<string?>("--usage") { Description = "Claude Code's JSON result of the call just made: its cost goes on the release's ledger." };
+        var recordOnly = new Option<bool>("--record-only") { Description = "Count the call's cost and check nothing (the driver stopped after it)." };
+        var check = new Command("ai-check", "Layer 5: check the current release AI step's answer by code (one retry while money is left), then hand out the next " +
+            "step, if any.") { usage, recordOnly };
+        check.SetAction(p => Cli.Run(p, "release ai-check", ctx =>
+            ReleaseAi.Check(ctx.Repo, SpecCommands.ReadUsage(ctx, p.GetValue(usage)), Hooks(ctx), p.GetValue(recordOnly))));
+        release.Subcommands.Add(check);
+
+        var branch4 = new Option<string?>("--branch") { Description = "The release build (default: the one not built yet)." };
+        var format = new Option<string>("--format") { Description = "json (default) or md: the stop's summary, with the AI's advice and rewrite once checked.", DefaultValueFactory = _ => "json" };
+        var show = new Command("show", "Where a release build stands, read only: stopped (on a conflict, or before a rewrite) with its summary, or built.") { branch4, format };
+        show.SetAction(p => Cli.Run(p, "release show", ctx => ReleaseBuild.Show(ctx.Repo, p.GetValue(branch4)), p.GetValue(format) == "md" ? Render : null));
+        release.Subcommands.Add(show);
     }
 
     /// <summary>Layer 3 (D613, D621, D623–D625, D637): the code host, the records MR, the deploy's result, Jira, the back-merge.</summary>
@@ -153,6 +207,8 @@ static class ReleaseCommands
         var promote = new Option<string?>("--promote") { Description = "D617 (3), separate branches: a new prod branch copying this tested release branch's commits (its conflict fixes included), compared with them by change." };
         var hold = new Option<string[]>("--hold") { Description = "D627: hold a ticket back, KEY=why. Repeatable.", AllowMultipleArgumentsPerToken = false };
         var without = new Option<string[]>("--without") { Description = "D627: release a ticket without the left-out ticket a finding names, KEY=why. Repeatable." };
+        var rewriteKeys = new Option<string[]>("--rewrite") { Description = "D628: release a ticket without the left-out ticket a finding names, its change rewritten onto the target by AI: the build stops before it for plugin/scripts/release-run.sh rewrite. KEY=why. Needs a cost cap." };
+        var maxCost = new Option<string?>("--max-cost") { Description = "D126, D647: the release's cost cap for its AI steps, dollars or none, over release.maxCost. With neither, no AI step runs and no rewrite is offered." };
         var commit = new Option<string[]>("--commit") { Description = "D615: add a commit that names no ticket, by id. Repeatable." };
         var branch = new Option<string?>("--branch") { Description = "The branch's name, release/<name>. Default: release/<date> (shared) or release/<target>-<date> (separate)." };
         var branches = new Option<string?>("--branches") { Description = "shared or separate, over release.branches in stangent.yaml (D617)." };
@@ -165,7 +221,7 @@ static class ReleaseCommands
             "ticket or the target) and four choices: `release continue --take ticket`, `--take target`, `release drop <KEY>`, or fix by hand and " +
             "`release continue`. Then the full suite on the branch (ci.testCommand), Phase 6's review against the target, the release check and " +
             "the record specs/releases/<target>/<date>-local.json and .md (contract release-record v1). Never pushes.")
-            { keys, source, to, planFile, promote, hold, without, commit, branch, branches, date, format };
+            { keys, source, to, planFile, promote, hold, without, rewriteKeys, maxCost, commit, branch, branches, date, format };
         build.SetAction(p => Cli.Run(p, "release build", ctx =>
         {
             var md = p.GetValue(format);
@@ -196,7 +252,7 @@ static class ReleaseCommands
                     : throw new StangentException("usage", "--date is yyyy-mm-dd.", ExitCodes.Usage)
                 : null;
             var result = ReleaseBuild.Start(ctx.Repo, new ReleaseBuild.Options(target, plan, promoting, Pairs(p.GetValue(hold), "--hold"), Pairs(p.GetValue(without), "--without"),
-                p.GetValue(commit), p.GetValue(branch), p.GetValue(branches), day), Hooks(ctx));
+                p.GetValue(commit), p.GetValue(branch), p.GetValue(branches), day, Pairs(p.GetValue(rewriteKeys), "--rewrite"), p.GetValue(maxCost)), Hooks(ctx));
             ctx.Span.Attributes["stangent.artifact.count"] = (int)result["picked"]!;
             return result;
         }, p.GetValue(format) == "md" ? Render : null));
@@ -205,10 +261,19 @@ static class ReleaseCommands
         var take = new Option<string?>("--take") { Description = "ticket: the ticket's version of each clash; target: the branch's. Leave it out after fixing the files by hand." };
         var which = new Option<string?>("--branch") { Description = "The release branch, when more than one build is open." };
         var format2 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
+        var acceptRewrite = new Option<bool>("--rewrite") { Description = "D628 (3): accept the AI's rewrite made at this stop, once it passed code's four checks." };
         var cont = new Command("continue", "D614 (3): carry on a release build stopped on a conflict: --take ticket, --take target, or (no --take) after fixing the " +
-            "files by hand in its worktree (refused while a conflict marker is left). Then the rest is picked, and the build ends as `release build` does.") { take, which, format2 };
+            "files by hand in its worktree (refused while a conflict marker is left); or --rewrite, the AI's checked rewrite accepted (D628). Then the rest is " +
+            "picked, and the build ends as `release build` does.") { take, which, format2, acceptRewrite };
         cont.SetAction(p => Cli.Run(p, "release continue", ctx =>
-            ReleaseBuild.Continue(ctx.Repo, p.GetValue(which), p.GetValue(take), Hooks(ctx)), p.GetValue(format2) == "md" ? Render : null));
+        {
+            if (p.GetValue(acceptRewrite))
+            {
+                if (p.GetValue(take) is not null) throw new StangentException("usage", "--rewrite and --take are two different choices: pick one.", ExitCodes.Usage);
+                return ReleaseBuild.AcceptRewrite(ctx.Repo, p.GetValue(which), Hooks(ctx));
+            }
+            return ReleaseBuild.Continue(ctx.Repo, p.GetValue(which), p.GetValue(take), Hooks(ctx));
+        }, p.GetValue(format2) == "md" ? Render : null));
         release.Subcommands.Add(cont);
 
         var key = new Argument<string>("key") { Description = "The ticket to take out of the release." };

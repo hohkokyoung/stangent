@@ -32,8 +32,8 @@ public static partial class PrExplain
     /// few files around it, as the fix loop's reviewer does (D443's $0.30).</summary>
     public const double PartUsd = 0.3;
     public const int MaxTurns = 20;
-    const string StateFile = "state.json", ChangeFile = "change.diff", ContextFile = "context.json";
-    const string InputFile = "input.md", OutputFile = "output.json", ResultFile = "result.json";
+    internal const string StateFile = "state.json", ChangeFile = "change.diff", ContextFile = "context.json";
+    internal const string InputFile = "input.md", OutputFile = "output.json", ResultFile = "result.json";
 
     /// <summary>
     /// D574: one AI step over the change, run the same way (parts by folder, one retry each, the one cap, the CLI prepares and
@@ -398,9 +398,17 @@ public static partial class PrExplain
             sb.Append($"- **{r.Id}**{(r.Section is null ? "" : $" ({r.Section}{(r.Doc is null ? "" : $", {r.Doc}")})")}: \"{r.Text}\" ({r.Ruling})\n");
     }
 
-    static string Change(StringBuilder sb, List<ChangedFile> files, string schema)
+    internal static string Change(StringBuilder sb, List<ChangedFile> files, string schema)
     {
         sb.Append("\n# The change\n\nEach file's lines: `+` added, numbered on the head side; `-` removed, numbered on the base side; ` ` unchanged, numbered on the head side.\n\n");
+        Files(sb, files);
+        sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(schema).TrimEnd('\n')).Append("\n```\n");
+        return sb.ToString();
+    }
+
+    /// <summary>Each file's lines, numbered: <c>+</c> on the head side, <c>-</c> on the base side, unchanged on the head side.</summary>
+    internal static void Files(StringBuilder sb, List<ChangedFile> files)
+    {
         foreach (var f in files)
         {
             sb.Append($"## `{f.Path}`");
@@ -411,8 +419,6 @@ public static partial class PrExplain
                 sb.Append(kind).Append(' ').Append(line.ToString(CultureInfo.InvariantCulture).PadLeft(5)).Append("  ").Append(text).Append('\n');
             sb.Append("```\n\n");
         }
-        sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(schema).TrimEnd('\n')).Append("\n```\n");
-        return sb.ToString();
     }
 
     static JsonObject Part(JsonObject state, int n) => state["parts"]!.AsArray().OfType<JsonObject>().Single(p => (int)p["n"]! == n);
@@ -594,14 +600,14 @@ public static partial class PrExplain
 
     /// <summary>One part's answer as code kept it: the result's fields, the problems a retry fixes, notes for the retry (a cite
     /// trimmed), what was dropped, and a line saying what was kept.</summary>
-    sealed record Items(JsonObject Result, List<string> Problems, List<string> Dropped, string Kept, List<string>? NotesOrNull = null)
+    internal sealed record Items(JsonObject Result, List<string> Problems, List<string> Dropped, string Kept, List<string>? NotesOrNull = null)
     {
         public List<string> Notes => NotesOrNull ?? [];
     }
 
     /// <summary>The explainer's and the second reader's answer: every change, risk and rule cites a changed line; a rule names
     /// one it was given and quotes it word for word.</summary>
-    static Items Explained(string dir, string pdir, JsonObject output)
+    internal static Items Explained(string dir, string pdir, JsonObject output)
     {
         var problems = new List<string>();
         var notes = new List<string>();
@@ -836,7 +842,7 @@ public static partial class PrExplain
     // ---- the code check ---------------------------------------------------------------------------------------------------
 
     /// <summary>Every <c>path:line</c> the change adds (head side) or removes (base side).</summary>
-    static HashSet<string> Changed(List<ChangedFile> files)
+    internal static HashSet<string> Changed(List<ChangedFile> files)
     {
         var set = new HashSet<string>(StringComparer.Ordinal);
         foreach (var f in files)
@@ -849,7 +855,7 @@ public static partial class PrExplain
 
     /// <summary>An item's cites split into the changed lines it names (each once, its path as the change writes it) and the
     /// ones that aren't, each with why.</summary>
-    static (JsonArray Kept, List<string> Bad) Cites(JsonArray cites, HashSet<string> changed)
+    internal static (JsonArray Kept, List<string> Bad) Cites(JsonArray cites, HashSet<string> changed)
     {
         var kept = new List<string>();
         var bad = new List<string>();
@@ -866,7 +872,7 @@ public static partial class PrExplain
         return (new JsonArray([.. kept.Select(k => (JsonNode)k)]), bad);
     }
 
-    static string Flat(string text) => Regex.Replace(text.Trim(), @"\s+", " ");
+    internal static string Flat(string text) => Regex.Replace(text.Trim(), @"\s+", " ");
 
     /// <summary>Text compared word for word: spacing and curly quotes made plain, nothing else (case and words kept).</summary>
     static string Words(string text) => Flat(text.Replace('‘', '\'').Replace('’', '\'').Replace('“', '"').Replace('”', '"'));

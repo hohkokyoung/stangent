@@ -26,9 +26,14 @@ public static partial class ReleaseBuild
     /// <param name="Without">D627: tickets released without the left-out ticket a finding names, each with why.</param>
     /// <param name="Commits">D615: commits naming no ticket, added by id.</param>
     /// <param name="Branches">D617: shared or separate, over <c>release.branches</c>.</param>
+    /// <param name="Rewrite">D628: tickets released without the left-out ticket a finding names, their change rewritten onto the
+    /// target by AI (layer 5): the build stops before each one's first commit for <c>release-run.sh rewrite</c>. Needs a cap.</param>
+    /// <param name="MaxCost">D126, D647 (2): the release's cap for its AI steps, over <c>release.maxCost</c>; none chosen, no AI
+    /// step and no rewrite.</param>
     public sealed record Options(string Target, JsonObject? Plan = null, string? Promote = null,
         IReadOnlyDictionary<string, string>? Hold = null, IReadOnlyDictionary<string, string>? Without = null,
-        IReadOnlyList<string>? Commits = null, string? Branch = null, string? Branches = null, DateOnly? Date = null);
+        IReadOnlyList<string>? Commits = null, string? Branch = null, string? Branches = null, DateOnly? Date = null,
+        IReadOnlyDictionary<string, string>? Rewrite = null, string? MaxCost = null);
 
     static readonly StringComparer O = StringComparer.Ordinal;
     public const string Pending = "pending", Applied = "applied", Dropped = "dropped";
@@ -42,6 +47,12 @@ public static partial class ReleaseBuild
         var date = o.Date ?? DateOnly.FromDateTime((h.Time ?? TimeProvider.System).GetUtcNow().UtcDateTime);
         var state = o.Promote is not null ? Promotion(repo, o, mode) : FromPlan(repo, o, mode);
         var target = (string)state["target"]!["ref"]!;
+        // Layer 5 (D647 (2)): the release's ledger and cap; a rewrite asked for with no cap is refused before anything is made.
+        var aiId = ReleaseAi.IdOfState(state);
+        var cap = ReleaseAi.Resolve(repo, ReleaseAi.Dir(root, aiId), o.MaxCost);
+        if (cap is null && (o.Rewrite?.Count ?? 0) > 0)
+            throw new StangentException("no_cap", $"--rewrite is an AI step and runs only under a cost cap (D628 (5)): {ReleaseAi.NoCapHint}.", ExitCodes.Usage);
+        state["ai"] = new JsonObject { ["id"] = aiId, ["cap"] = cap?.Text };
 
         var branch = o.Branch ?? (mode == "shared" && o.Promote is null
             ? $"release/{date:yyyy-MM-dd}"
@@ -101,28 +112,33 @@ public static partial class ReleaseBuild
         var keys = plan["keys"]!.AsArray().Select(k => (string)k!).ToList();
         var hold = o.Hold ?? new Dictionary<string, string>();
         var without = o.Without ?? new Dictionary<string, string>();
-        foreach (var k in hold.Keys.Concat(without.Keys))
+        var rewrite = o.Rewrite ?? new Dictionary<string, string>();
+        foreach (var k in hold.Keys.Concat(without.Keys).Concat(rewrite.Keys))
             if (!keys.Contains(k)) throw new StangentException("usage", $"{k} isn't in this release ({string.Join(", ", keys)}).", ExitCodes.Usage);
-        foreach (var k in hold.Keys.Intersect(without.Keys))
-            throw new StangentException("usage", $"{k} is both held back and released without: pick one.", ExitCodes.Usage);
+        foreach (var k in hold.Keys.Intersect(without.Keys).Concat(hold.Keys.Intersect(rewrite.Keys)).Concat(without.Keys.Intersect(rewrite.Keys)).Distinct())
+            throw new StangentException("usage", $"{k} is given two of --hold, --without and --rewrite: pick one.", ExitCodes.Usage);
 
         // D627: every dependency finding needs the person's choice before anything is made.
         var findings = plan["dependencies"]?["findings"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
-        var open = findings.Where(f => !hold.ContainsKey((string)f["ticket"]!) && !without.ContainsKey((string)f["ticket"]!)).ToList();
+        bool Chosen(string t) => hold.ContainsKey(t) || without.ContainsKey(t) || rewrite.ContainsKey(t);
+        var open = findings.Where(f => !Chosen((string)f["ticket"]!)).ToList();
         if (open.Count > 0)
             throw new StangentException("decision_needed",
-                $"{open.Count} dependency finding(s) need your choice first (D627): add the left-out ticket to the keys, --hold <KEY>=<why>, or --without <KEY>=<why>.",
+                $"{open.Count} dependency finding(s) need your choice first (D627): add the left-out ticket to the keys, --hold <KEY>=<why>, --without <KEY>=<why>, " +
+                "or with a cost cap --rewrite <KEY>=<why> (D628).",
                 ExitCodes.Usage,
                 [.. open.Select(f => $"{f["ticket"]} needs {f["needs"]} ({f["kind"]}): {f["to"]?["name"]}")]);
-        var decisions = new JsonArray([.. findings.Select(f =>
+        // D629 (3): the AI's kept recommendation on each finding, beside the person's choice.
+        var advice = ReleaseAi.PlanAdvice(repo, plan).OfType<JsonObject>().ToDictionary(r => (string)r["item"]!, StringComparer.Ordinal);
+        var decisions = new JsonArray([.. findings.Select((f, i) =>
         {
             var t = (string)f["ticket"]!;
-            var held = hold.ContainsKey(t);
-            return (JsonNode)new JsonObject
-            {
-                ["ticket"] = t, ["needs"] = (string)f["needs"]!, ["kind"] = (string)f["kind"]!,
-                ["choice"] = held ? "hold" : "without", ["why"] = held ? hold[t] : without[t],
-            };
+            var (choice, why) = hold.TryGetValue(t, out var h) ? ("hold", h) : rewrite.TryGetValue(t, out var r) ? ("rewrite", r) : ("without", without[t]);
+            var d = new JsonObject { ["ticket"] = t, ["needs"] = (string)f["needs"]!, ["kind"] = (string)f["kind"]!, ["choice"] = choice, ["why"] = why };
+            if (advice.TryGetValue($"finding-{i + 1}", out var rec))
+                d["recommendation"] = new JsonObject { ["choice"] = rec["choice"]!.DeepClone(), ["why"] = rec["why"]!.DeepClone(), ["cites"] = rec["cites"]!.DeepClone() };
+            if (choice == "rewrite") d["rewrite"] = null;
+            return (JsonNode)d;
         })]);
 
         // The source's order (D616): parents before children.
@@ -171,6 +187,7 @@ public static partial class ReleaseBuild
             ["picks"] = new JsonArray([.. picks]),
             ["tickets"] = ticketList,
             ["decisions"] = decisions,
+            ["rewriteKeys"] = new JsonArray([.. rewrite.Keys.Order(StringComparer.Ordinal).Select(k => (JsonNode)k)]),
         };
     }
 
@@ -287,6 +304,17 @@ public static partial class ReleaseBuild
             var p = picks[i];
             if ((string)p["status"]! != Pending) continue;
             var from = (string)p["from"]!;
+            // D628: a ticket to be rewritten stops before its first commit, for the rewrite on a scratch copy.
+            if (RewriteStop(state, p, i) is { } stop)
+            {
+                stop["stop"] = NextStop(state);
+                state["stopped"] = stop;
+                StateChanges.Apply(root, state, StateKinds.ReleaseBuild, (string)state["slug"]!, "stopped", StateActor.Code("release build"),
+                    $"before {stop["ticket"]}'s commits, for its rewrite");
+                Save(root, state);
+                h.Log?.Invoke($"release: stopped before {stop["ticket"]} for its rewrite (plugin/scripts/release-run.sh rewrite)");
+                return Result(root, state);
+            }
             // diff3 markers carry the commit's own base, which says whether the clash is with a left-out ticket.
             List<string> args = ["-c", "merge.conflictStyle=diff3", "cherry-pick", "--allow-empty", "--keep-redundant-commits"];
             if ((bool)p["x"]!) args.Add("-x");
@@ -297,6 +325,7 @@ public static partial class ReleaseBuild
                 if (Unmerged(top).Count > 0)
                 {
                     var summary = ReleaseConflict.Summarize(repo, state, i, top);
+                    summary["stop"] = NextStop(state);
                     state["stopped"] = summary;
                     StateChanges.Apply(root, state, StateKinds.ReleaseBuild, (string)state["slug"]!, "stopped", StateActor.Code("release build"),
                         $"conflict on {Short(from)} ({string.Join(", ", Tickets(p))})");
@@ -314,6 +343,41 @@ public static partial class ReleaseBuild
         return Finish(repo, state, h);
     }
 
+    /// <summary>Each stop's own number in the build, so an AI step made at one stop is never taken for the next one at the same
+    /// commit (a ticket dropped there makes the stop again, its advice and rewrite gone: fresh check).</summary>
+    static int NextStop(JsonObject state)
+    {
+        var n = ((int?)state["stops"] ?? 0) + 1;
+        state["stops"] = n;
+        return n;
+    }
+
+    /// <summary>D628: the stop before a ticket <c>--rewrite</c> named, at its first commit still to pick; null for any other pick.</summary>
+    static JsonObject? RewriteStop(JsonObject state, JsonObject pick, int index)
+    {
+        var keys = (state["rewriteKeys"] as JsonArray ?? []).Select(k => (string)k!).ToHashSet(O);
+        var key = Tickets(pick).FirstOrDefault(keys.Contains);
+        if (key is null) return null;
+        var decisions = state["decisions"]!.AsArray().OfType<JsonObject>().Where(d => (string)d["ticket"]! == key && (string)d["choice"]! == "rewrite").ToList();
+        if (decisions.Any(d => d["rewrite"] is not null)) return null;
+        var branch = (string)state["branch"]!;
+        var from = (string)pick["from"]!;
+        return new JsonObject
+        {
+            ["kind"] = "rewrite", ["pick"] = index, ["from"] = from, ["short"] = Short(from), ["subject"] = (string)pick["subject"]!,
+            ["tickets"] = pick["tickets"]!.DeepClone(), ["ticket"] = key,
+            ["needs"] = string.Join(", ", decisions.Select(d => (string)d["needs"]!).Distinct(O)),
+            ["why"] = string.Join("; ", decisions.Select(d => (string)d["why"]!).Distinct(O)),
+            ["choices"] = new JsonArray(
+                new JsonObject
+                {
+                    ["choice"] = "rewrite", ["what"] = $"rewrite {key}'s change onto `{state["target"]!["ref"]}`'s code by AI on a scratch copy (paid, under the cap), checked by code; then accept it or drop {key}",
+                    ["command"] = $"plugin/scripts/release-run.sh rewrite --branch {branch}",
+                },
+                new JsonObject { ["choice"] = "drop", ["what"] = $"hold {key} back after all", ["command"] = $"stangent release drop {key} --branch {branch}" }),
+        };
+    }
+
     /// <summary>
     /// D614 (3), the three choices that carry on from the stopped commit: <paramref name="take"/> <c>ticket</c> takes the
     /// commit's side of every clash, <c>target</c> keeps the branch's (both through <c>git merge-file</c> on the three versions,
@@ -325,6 +389,9 @@ public static partial class ReleaseBuild
         var state = Load(root, branch);
         if ((string)state["state"]! != "stopped" || state["stopped"] is not JsonObject stopped)
             throw new StangentException("not_stopped", $"{state["branch"]} isn't stopped on a conflict: it is {state["state"]}.", ExitCodes.Usage);
+        if ((string?)stopped["kind"] == "rewrite")
+            throw new StangentException("not_conflict", $"{state["branch"]} stopped before {stopped["ticket"]} for its rewrite, not on a conflict: run plugin/scripts/release-run.sh rewrite, " +
+                $"then `stangent release continue --rewrite`, or `stangent release drop {stopped["ticket"]}`.", ExitCodes.Usage);
         if (take is not (null or "ticket" or "target")) throw new StangentException("usage", "--take is ticket or target; leave it out after fixing the files by hand.", ExitCodes.Usage);
         var top = Top(root, state);
         var index = (int)stopped["pick"]!;
@@ -407,7 +474,15 @@ public static partial class ReleaseBuild
         // still in stays, and its conflict comes back for a choice.
         var at = stopped is null ? null : picks[(int)stopped["pick"]!];
         var settled = at is not null && (string)at["status"]! == Dropped;
-        if (settled) Settle(state, stopped!, "drop");
+        var rewriteStop = (string?)stopped?["kind"] == "rewrite";
+        if (settled && !rewriteStop) Settle(state, stopped!, "drop");
+        // D628 (3): a rewrite not taken (rejected, or never run) leaves the ticket held back; its decision says so.
+        foreach (var d in state["decisions"]!.AsArray().OfType<JsonObject>().Where(d => (string)d["ticket"]! == key && (string)d["choice"]! == "rewrite" && d["rewrite"] is null))
+            d["rewrite"] = "rejected";
+        // A rewrite accepted earlier goes with its ticket (fresh check: the record still said "rewritten by AI").
+        if (state["rewritten"] is JsonArray rewrittenList)
+            foreach (var r in rewrittenList.OfType<JsonObject>().Where(r => (string)r["ticket"]! == key).ToList()) rewrittenList.Remove(r);
+        ReleaseRewrite.RemoveScratch(root, state);
         var reason = why is { Length: > 0 } ? why : settled ? $"dropped at the conflict on {Short(Origin(at!))}" : "dropped by the person running the release";
         ticket["in"] = false;
         ticket["why"] = reason;
@@ -459,10 +534,13 @@ public static partial class ReleaseBuild
         string? review;
         try { review = h.Review?.Invoke((string)state["target"]!["ref"]!, (string)state["branch"]!); }
         catch (Exception e) when (e is not OperationCanceledException) { review = $"_Phase 6's review couldn't run: {e.Message}_\n"; }
+        state["head"] = head;
+        // Kept so layer 5's words can write the record again later (D647 (4)) without running the suite again.
+        state["tests"] = tests.DeepClone();
+        state["reviewText"] = review;
         var record = ReleaseRecord.Build(repo, state, head, tests, review, (h.Time ?? TimeProvider.System).GetUtcNow());
         var path = ReleaseRecord.Write(repo, record, (string)state["date"]!);
         state["record"] = path;
-        state["head"] = head;
         StateChanges.Apply(root, state, StateKinds.ReleaseBuild, (string)state["slug"]!, "built", StateActor.Code("release build"),
             $"{state["branch"]} at {Short(head)}; tests {((bool)tests["passed"]! ? "passed" : "failed")}");
         Save(root, state);
@@ -473,9 +551,12 @@ public static partial class ReleaseBuild
     }
 
     /// <summary>D619: the project's whole suite on the branch, as <c>ci tests --full</c> runs it, in the worktree.</summary>
-    static JsonObject Suite(StangentRepo repo, JsonObject state, string head, Hooks h)
+    static JsonObject Suite(StangentRepo repo, JsonObject state, string head, Hooks h) =>
+        SuiteIn(repo, Path.Combine(repo.Root, (string)state["worktree"]!, (string)state["prefix"]!), head, h);
+
+    /// <summary>The full suite in <paramref name="wt"/> (the release branch's worktree, or a rewrite's scratch copy, D628).</summary>
+    internal static JsonObject SuiteIn(StangentRepo repo, string wt, string head, Hooks h)
     {
-        var wt = Path.Combine(repo.Root, (string)state["worktree"]!, (string)state["prefix"]!);
         if (File.Exists(Path.Combine(wt, StangentRepo.ConfigFile)))
         {
             var branchRepo = StangentRepo.Discover(wt);
@@ -484,6 +565,7 @@ public static partial class ReleaseBuild
             {
                 ["command"] = (string?)r["command"], ["passed"] = (bool)r["passed"]!, ["summary"] = (string)r["summary"]!,
                 ["counts"] = r["counts"]?.DeepClone(), ["failed"] = r["failed"]!.DeepClone(), ["ms"] = (long?)r["ms"] is { } ms ? (int)ms : null,
+                ["output"] = (string?)r["output"],
             };
         }
         // The target holds no stangent.yaml: the person's own test command, as it is.
@@ -495,6 +577,7 @@ public static partial class ReleaseBuild
             ["command"] = command, ["passed"] = passed,
             ["summary"] = $"Tests on `{Short(head)}`: the full suite (`{command}`, the branch holds no stangent.yaml), {(run.TimedOut ? "timed out" : passed ? "passed" : $"failed, exit {run.ExitCode}")}.",
             ["counts"] = null, ["failed"] = new JsonArray(), ["ms"] = (int)run.Ms,
+            ["output"] = passed ? null : run.Output.Length > 4000 ? run.Output[^4000..] : run.Output,
         };
     }
 
@@ -513,10 +596,83 @@ public static partial class ReleaseBuild
         };
         if (state["stopped"] is JsonObject stopped)
         {
-            result["conflict"] = stopped.DeepClone();
-            result["summary"] = ReleaseConflict.Markdown(stopped, state);
+            var rewriteStop = (string?)stopped["kind"] == "rewrite";
+            result["stoppedFor"] = rewriteStop ? "rewrite" : "conflict";
+            result[rewriteStop ? "rewrite" : "conflict"] = stopped.DeepClone();
+            result["summary"] = rewriteStop ? ReleaseConflict.RewriteMarkdown(stopped, state) : ReleaseConflict.Markdown(stopped, state);
         }
         return result;
+    }
+
+    /// <summary>Where a build stands, read only: its state, and a stop's summary with the AI's advice and rewrite when there are.</summary>
+    public static JsonObject Show(StangentRepo repo, string? branch) => Result(repo.Root, Load(repo.Root, branch));
+
+    /// <summary>
+    /// D628 (3): <c>release continue --rewrite</c>, the person accepting a checked rewrite. The stopped pick (a conflict is let
+    /// go) gives way to one commit holding the scratch copy's change, its message saying it was rewritten by AI and from which
+    /// commits; the ticket's later picks it stands for are dropped into it. Then the build carries on.
+    /// </summary>
+    public static JsonObject AcceptRewrite(StangentRepo repo, string? branch, Hooks h)
+    {
+        var root = repo.Root;
+        var state = Load(root, branch);
+        if (state["stopped"] is not JsonObject stopped)
+            throw new StangentException("not_stopped", $"{state["branch"]} isn't stopped: there is no rewrite to accept.", ExitCodes.Usage);
+        if (stopped["rewrite"] is not JsonObject rewrite)
+            throw new StangentException("not_rewritten", "No rewrite was made at this stop: run plugin/scripts/release-run.sh rewrite first (under a cost cap).", ExitCodes.Usage);
+        if ((string)rewrite["result"]! != "passed")
+            throw new StangentException("rewrite_failed", $"The rewrite failed code's checks, so it isn't offered (D628): {string.Join("; ", rewrite["checks"]!.AsArray().OfType<JsonObject>().Where(c => (string)c["result"]! == "failed").Select(c => $"{c["check"]}: {c["detail"]}"))}.",
+                ExitCodes.Usage);
+        var top = Top(root, state);
+        if (Head(top) != (string)rewrite["head"]!)
+            throw new StangentException("rewrite_stale", "The release branch moved since the rewrite was made: make it again.", ExitCodes.Failed);
+        // Exactly the tree code checked (written right after its files check), never the scratch as it is now: files the test run
+        // wrote there were never checked (fresh check). Checked again here, in case the tree is not what the check saw.
+        var tree = (string)rewrite["tree"]!;
+        var outside = ReleaseRewrite.Outside(top, (string)rewrite["head"]!, tree, rewrite["allowed"]!.AsArray().Select(f => (string)f!));
+        if (outside.Count > 0)
+            throw new StangentException("rewrite_failed", $"The rewrite's tree changes files that aren't its ticket's: {string.Join(", ", outside)}.", ExitCodes.Failed);
+        if (InProgress(top)) Git(top, "cherry-pick", "--abort");
+        Git(top, "read-tree", "--reset", "-u", tree);
+        var (key, mine) = ReleaseRewrite.Scope(state);
+        var picks = state["picks"]!.AsArray().OfType<JsonObject>().ToList();
+        var from = mine.Select(i => Origin(picks[i])).ToList();
+        var target = (string)state["target"]!["ref"]!;
+        var msg = $"{key}: {picks[mine[0]]["subject"]} (rewritten by AI (stangent-release-adapter) for {target})\n\n{rewrite["summary"]}\n\n" +
+            $"Rewritten from {string.Join(", ", from.Select(c => $"commit {c}"))}, onto {target}'s code without the left-out commits it was built on (D628).\n" +
+            "Code checked it touches only its files, builds, and passes the full suite and its own tests; accepted by the person running the release.\n";
+        var msgPath = Path.Combine(Dir(root, (string)state["slug"]!), "rewrite-message.txt");
+        File.WriteAllText(msgPath, msg);
+        var r = ReleaseGit.Exec(top, ["commit", "-q", "--no-verify", "--allow-empty", "--cleanup=verbatim", "-F", msgPath]);
+        if (r.Code != 0) throw new StangentException("git_failed", $"git commit of the rewrite failed: {r.Err.Trim()}", ExitCodes.Failed);
+        var commit = Head(top);
+        var conflict = (string?)stopped["kind"] != "rewrite";
+        var first = picks[mine[0]];
+        first["status"] = Applied;
+        first["commit"] = commit;
+        first["conflict"] = conflict ? "rewrite" : null;
+        first["rewritten"] = new JsonObject { ["from"] = new JsonArray([.. from.Select(c => (JsonNode)c)]) };
+        foreach (var i in mine.Skip(1))
+        {
+            picks[i]["status"] = Dropped;
+            picks[i]["rewrittenInto"] = commit;
+        }
+        state["rewritten"] ??= new JsonArray();
+        state["rewritten"]!.AsArray().Add(new JsonObject
+        {
+            ["ticket"] = key, ["from"] = new JsonArray([.. from.Select(c => (JsonNode)c)]), ["commit"] = commit, ["summary"] = (string)rewrite["summary"]!,
+            ["checks"] = rewrite["checks"]!.DeepClone(),
+        });
+        foreach (var d in state["decisions"]!.AsArray().OfType<JsonObject>().Where(d => (string)d["ticket"]! == key && (string)d["choice"]! == "rewrite" && d["rewrite"] is null))
+            d["rewrite"] = "accepted";
+        if (conflict) Settle(state, stopped, "rewrite");
+        else state["stopped"] = null;
+        ReleaseRewrite.RemoveScratch(root, state);
+        StateChanges.Apply(root, state, StateKinds.ReleaseBuild, (string)state["slug"]!, "building", StateActor.Code("release continue --rewrite"),
+            $"{key} rewritten by AI and accepted as {Short(commit)}");
+        Save(root, state);
+        h.Log?.Invoke($"release: {key}'s rewrite taken as {Short(commit)}");
+        return Advance(repo, state, h);
     }
 
     // ---- git in the worktree ----
@@ -534,7 +690,7 @@ public static partial class ReleaseBuild
     internal static List<string> Unmerged(string top) =>
         [.. Git(top, "diff", "--name-only", "--diff-filter=U").Split('\n', StringSplitOptions.RemoveEmptyEntries).Distinct(O)];
 
-    static bool InProgress(string top) => ReleaseGit.Run(top, ["rev-parse", "--verify", "--quiet", "CHERRY_PICK_HEAD"]) is not null;
+    internal static bool InProgress(string top) => ReleaseGit.Run(top, ["rev-parse", "--verify", "--quiet", "CHERRY_PICK_HEAD"]) is not null;
 
     /// <summary>Ends a cherry-pick whose files are settled. Hooks don't run (<c>--no-verify</c>): a clean cherry-pick runs none,
     /// so a settled one doesn't either (fresh check: a failing pre-commit hook blocked every continue). Its message is git's

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:release-adapter-output:v1",
+  "title": "What stangent-release-adapter returns (Phase 7b layer 5, D628, D647 (5))",
+  "description": "The adapter rewrites one ticket's change onto the target's code by editing files in its scratch copy; this is its account of what it did. Code reads the files themselves (git's diff of the scratch copy), never this list, and checks four things: only the ticket's files or the paths a left-out commit moved them from, it builds, the full suite passes, the ticket's own tests pass. A person reads it beside the original and decides.",
+  "type": "object",
+  "required": ["summary", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "summary": { "description": "What the rewrite does differently from the original and why, in plain words, for the person deciding.", "type": "string", "minLength": 1, "maxLength": 1200 },
+    "files": { "description": "The files you changed, from the repo's top.", "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1 } }
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "range": "6b92627004..465b5192ac",
+  "fromBar1b": 3,
+  "conflictCandidates": 12,
+  "pairs": [
+    {
+      "kind": "doesn't build",
+      "a": "5352e16d95a785aee1b760a7593857350c6a94ec",
+      "b": "781c0c4f677a261f9ce975acccd42ba3849c7471",
+      "aSubject": "Fixed: Pagination for Trakt import lists",
+      "bSubject": "New: Trakt Smart Import List"
+    },
+    {
+      "kind": "doesn't build",
+      "a": "6440151053bc77fadd8dd596c5711e2c71d4af1c",
+      "b": "f963a0d9721b7c4a59bf9b80c260d19ad414d725",
+      "aSubject": "New: Excluded Tags on Release Profile",
+      "bSubject": "Add v5 Release Profiles endpoints"
+    },
+    {
+      "kind": "doesn't build",
+      "a": "550cf8d39963f30da7273b884c6007ce9da9cdf0",
+      "b": "e9011011ed4007bc07d9e91efc4a8adcd53d5b47",
+      "aSubject": "New: Option to specify timezone for formatting times in the UI",
+      "bSubject": "Add v5 UI settings endpoints"
+    },
+    {
+      "kind": "conflicts",
+      "a": "9a7727670251d07b23afa2f04ed13315cf1c7cbc",
+      "aSubject": "Don't skip health check if Allowed Hosts is set to *",
+      "b": "2dc61580b048fe8dba4c0502ede68a436017c01f",
+      "bSubject": "Fixed: Wildcard IP addresses in Allowed Hosts",
+      "sharedFiles": [
+        "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Core.Test/Configuration/AllowedHostsParserFixture.cs",
+        "src/NzbDrone.Core.Test/HealthCheck/Checks/AllowedHostsCheckFixture.cs",
+        "src/NzbDrone.Core/Configuration/AllowedHostsParser.cs",
+        "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs",
+        "src/NzbDrone.Core/Validation/RuleBuilderExtensions.cs",
+        "src/NzbDrone.Host.Test/ConfigureHostFilteringOptionsFixture.cs",
+        "src/NzbDrone.Host/ConfigureHostFilteringOptions.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "b3e815e341ec78d1b69a273d51d85bb41e1e83c6",
+      "aSubject": "Default to `und` for audio streams with no language tag",
+      "b": "7ebb149badde97f6572b5600e6eda1495c13cbc7",
+      "bSubject": "Split media info migration into batches for lower memory usage",
+      "sharedFiles": [
+        "src/NzbDrone.Core/Datastore/Migration/225_mediainfo_multiple_streams.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Core/Datastore/Migration/225_mediainfo_multiple_streams.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "399ca1661fccfd38723caf4ec79f8775751426ac",
+      "aSubject": "New: Ability to set command priority when starting command via API",
+      "b": "b949ab09716649d25cb187553c4e91cff31d0cb7",
+      "bSubject": "Ignore command body when deserializing command resource",
+      "sharedFiles": [
+        "src/Sonarr.Api.V5/Commands/CommandResource.cs"
+      ],
+      "bFiles": [
+        "src/Sonarr.Api.V3/Commands/CommandResource.cs",
+        "src/Sonarr.Api.V5/Commands/CommandResource.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "70829703c9598249ac6cb4df17d67a213e662327",
+      "aSubject": "Fixed: Don't cache media covers that aren't downloaded",
+      "b": "bc7c87def00d1195657c0bd82a9c1dc8393277f1",
+      "bSubject": "Disable response cache in authentication endpoints",
+      "sharedFiles": [
+        "src/Sonarr.Http/Middleware/CacheableSpecification.cs"
+      ],
+      "bFiles": [
+        "src/Sonarr.Http/Middleware/CacheableSpecification.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "ecbbc2cdcb4ae6c4dc0242200022baf8098f31d7",
+      "aSubject": "Reduce payload size when saving series",
+      "b": "c125365c647921659aafaaebbc0353c15fb2149e",
+      "bSubject": "Change episode order in series edit",
+      "sharedFiles": [
+        "src/Sonarr.Api.V5/Series/SeriesController.cs"
+      ],
+      "bFiles": [
+        "frontend/src/Series/Edit/EditSeriesModalContent.tsx",
+        "src/NzbDrone.Core/Tv/SeriesEditedService.cs",
+        "src/NzbDrone.Core/Validation/Paths/SeriesPathValidator.cs",
+        "src/Sonarr.Api.V5/Series/SeriesController.cs",
+        "src/Sonarr.Api.V5/Series/SeriesSeasonTypeValidator.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "4f64b65c3c9ad25adf6cf279eec3c66f09920029",
+      "aSubject": "Cleanup Simkl import list",
+      "b": "76e436005ef7bc896e72009718071b7b3cc6faf4",
+      "bSubject": "Fixed: Importing anime from Simkl Import List",
+      "sharedFiles": [
+        "src/NzbDrone.Core/ImportLists/Simkl/SimklParser.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Core/ImportLists/Simkl/SimklParser.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "6cd1ab3764587f1a6784f0d46efc2fc749149056",
+      "aSubject": "Improve external restart handling",
+      "b": "dbb5c33f148a6cc8d24e89d4b97b800fec4e9dd4",
+      "bSubject": "Internal restart fixes",
+      "sharedFiles": [
+        "src/NzbDrone.Core/Messaging/Events/EventAggregator.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Common/ServiceFactory.cs",
+        "src/NzbDrone.Core/Instrumentation/DatabaseTarget.cs",
+        "src/NzbDrone.Core/Messaging/Events/EventAggregator.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "547cd5b48363422093142fafce4deb9aa443052c",
+      "aSubject": "New: Support for parsing release titles with H.266",
+      "b": "6421bb62188c9025a5cb7f34f70f7186e675807e",
+      "bSubject": "New: Parse Web release with EAC3 Audio as WEB-DL",
+      "sharedFiles": [
+        "src/NzbDrone.Core/Parser/QualityParser.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Core.Test/ParserTests/QualityParserFixture.cs",
+        "src/NzbDrone.Core/Parser/QualityParser.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "022f69e14bc333588bc775b9cab98f5e8f12df0c",
+      "aSubject": "New: Add Trusted Networks setting",
+      "b": "d2b791139ad791011b75ad13a3bafc275688901a",
+      "bSubject": "Trim and drop empty entries when splitting host and network lists",
+      "sharedFiles": [
+        "src/NzbDrone.Common/Network/IPNetworkParser.cs",
+        "src/NzbDrone.Host/ForwardedHeadersConfigurator.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Common/Network/IPNetworkParser.cs",
+        "src/NzbDrone.Core/Configuration/AllowedHostsParser.cs",
+        "src/NzbDrone.Host/ForwardedHeadersConfigurator.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "1579a8bb7f89803d0850369f3ff7980d6edaf31d",
+      "aSubject": "New: Add hostname validation",
+      "b": "85964fec18edfe11a898252303349f4ce81cd7c2",
+      "bSubject": "Fix allowed hosts check check on config file changes",
+      "sharedFiles": [
+        "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Core/HealthCheck/Checks/AllowedHostsCheck.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "4c556eacc1566eea9d9c4296484abbba9da91574",
+      "aSubject": "New: Show grabbed/blocklisted releases in Interactive Search",
+      "b": "10e445d556caf057c72c63938e18f8e95c7184ef",
+      "bSubject": "New: Do not blocklist similar NZBs from a different indexer",
+      "sharedFiles": [
+        "src/NzbDrone.Core/Parser/ReleaseComparer.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Core.Test/ParserTests/ReleaseComparerFixture.cs",
+        "src/NzbDrone.Core/Parser/ReleaseComparer.cs"
+      ]
+    },
+    {
+      "kind": "conflicts",
+      "a": "c3706c3c92a455441f95bad2de4c86bceb8fcaf1",
+      "aSubject": "Optionally show mini profiler",
+      "b": "9cba4a29a260035a273f7d0ecb00e3266862d6cb",
+      "bSubject": "Don't start miniprofiler if it's disabled",
+      "sharedFiles": [
+        "src/NzbDrone.Host/Startup.cs"
+      ],
+      "bFiles": [
+        "src/NzbDrone.Host/Startup.cs"
+      ]
+    }
+  ]
+}

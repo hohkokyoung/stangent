@@ -40,8 +40,11 @@ public static partial class ReleaseConflict
             var text = File.Exists(Path.Combine(top, path)) ? File.ReadAllText(Path.Combine(top, path)) : null;
             var regions = text is null ? [] : Regions(text);
             var ours = Lines(ReleaseGit.Run(top, ["show", $"HEAD:{path}"]));
-            var theirs = Lines(ReleaseGit.Run(top, ["show", $"{from}:{path}"]));
-            var parent = Lines(ReleaseGit.Run(top, ["show", $"{from}^:{path}"]));
+            // The commit's own name for the file, when the branch has it under another (a left-out ticket moved it, D628): its
+            // lines and blame are read there, so the clash still names the commit that moved it (layer 5's fresh finding).
+            var theirPath = TheirPath(top, from, path);
+            var theirs = Lines(ReleaseGit.Run(top, ["show", $"{from}:{theirPath}"]));
+            var parent = Lines(ReleaseGit.Run(top, ["show", $"{from}^:{theirPath}"]));
             if (regions.Count == 0)
             {
                 // Deleted on one side, or added on both: no lines to place, so the whole file is the clash.
@@ -66,7 +69,10 @@ public static partial class ReleaseConflict
                 // The branch deleted the lines the commit changes: blame can't see a deletion, so the branch's newest commit since
                 // the commit's parent that removed one of them is named (fresh check); else the neighbours' blame.
                 var blamedHere = b.Count == 0 && Deleted(top, from, path, r.Base) is { } deleting ? [deleting] : Blame(top, "HEAD", path, b, ours?.Length ?? 0);
-                var blamedThere = Blame(top, from + "^", path, p, parent?.Length ?? 0);
+                var blamedThere = Blame(top, from + "^", theirPath, p, parent?.Length ?? 0);
+                // Moved by a commit the branch lacks: that commit is under the commit's lines too.
+                if (theirPath != path && ReleaseGit.Run(top, ["log", "-1", "--format=%H", "--diff-filter=R", "-M", from + "^", "--", theirPath, path])?.Trim() is { Length: > 0 } mover
+                    && !blamedThere.Contains(mover)) blamedThere = [.. blamedThere, mover];
                 var left = blamedThere.Where(LeftOut).ToList();
                 var w = With(left.Count > 0, blamedHere.Any(onBranch.ContainsKey));
                 withs.Add(w);
@@ -108,6 +114,14 @@ public static partial class ReleaseConflict
                 ["dependants"] = new JsonArray([.. dependants.Distinct(O).Select(d => (JsonNode)d)]),
             });
         choices.Add(new JsonObject { ["choice"] = "hand", ["what"] = $"fix the files by hand in {state["worktree"]}, then carry on", ["command"] = $"stangent release continue --branch {branch}" });
+        // D628 (4): the fifth choice, only when the release has a cost cap (D628 (5)).
+        if ((string?)state["ai"]?["cap"] is not null && tickets.Count > 0)
+            choices.Add(new JsonObject
+            {
+                ["choice"] = "rewrite",
+                ["what"] = $"rewrite {tickets[0]}'s change onto `{state["target"]!["ref"]}`'s code by AI on a scratch copy (paid, under the cap), checked by code; then accept it with `stangent release continue --rewrite --branch {branch}`",
+                ["command"] = $"plugin/scripts/release-run.sh rewrite --branch {branch}",
+            });
 
         var origin = ReleaseBuild.Origin(pick);
         return new JsonObject
@@ -211,6 +225,19 @@ public static partial class ReleaseConflict
     static string? Newest(string top, List<string> commits) => commits.Count <= 1 ? commits.FirstOrDefault()
         : ReleaseGit.Run(top, ["log", "--no-walk=sorted", "--format=%H", .. commits])?.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? commits[0];
 
+    /// <summary>The path <paramref name="path"/> (the branch's name for a clashing file) has in <paramref name="from"/>: the
+    /// same, unless the commit's side has it under another name git's rename detection matched (the branch lacks a move).</summary>
+    static string TheirPath(string top, string from, string path)
+    {
+        if (ReleaseGit.Run(top, ["cat-file", "-e", $"{from}:{path}"]) is not null) return path;
+        foreach (var line in (ReleaseGit.Run(top, ["diff", "-M", "--name-status", "HEAD", from + "^"]) ?? "").Split('\n'))
+        {
+            var parts = line.Split('\t');
+            if (parts.Length == 3 && parts[0].StartsWith('R') && parts[1] == path) return parts[2];
+        }
+        return path;
+    }
+
     static string[]? Lines(string? text) => text is null ? null : text.EndsWith('\n') ? text[..^1].Split('\n') : text.Split('\n');
 
     /// <summary>The ticket keys a commit names: this release's picks (by the commit, its source or its branch copy), the plan's
@@ -261,8 +288,9 @@ public static partial class ReleaseConflict
         }
     }
 
-    /// <summary>The summary in plain words, with the four choices (D614).</summary>
-    public static string Markdown(JsonObject c, JsonObject state)
+    /// <summary>The summary in plain words, with the four choices (D614), the fifth under a cap (D628), and the AI's words, advice
+    /// and rewrite once checked (layer 5). <paramref name="choices"/> false: the clashes only (the adviser's input).</summary>
+    public static string Markdown(JsonObject c, JsonObject state, bool choices = true)
     {
         var sb = new StringBuilder();
         var tickets = string.Join(", ", c["tickets"]!.AsArray().Select(t => (string)t!));
@@ -281,6 +309,8 @@ public static partial class ReleaseConflict
                 if (x["leftOut"] is JsonObject left) sb.Append($" The commit was written on `{left["short"]}` \"{left["subject"]}\"{Keys(left)}, which this release leaves out.");
                 sb.Append('\n');
             }
+        if (!choices) return sb.ToString();
+        Advice(sb, c);
         sb.Append("\n**Your choice:**\n\n");
         foreach (var ch in c["choices"]!.AsArray().OfType<JsonObject>())
         {
@@ -290,7 +320,52 @@ public static partial class ReleaseConflict
         }
         if (c["notBySide"] is JsonArray { Count: > 0 } n)
             sb.Append($"\nTaking one side isn't offered: {string.Join(", ", n.Select(x => $"`{x}`"))} was deleted on one side.\n");
+        Rewritten(sb, c, state);
         return sb.ToString();
+    }
+
+    /// <summary>D628: the stop before a ticket <c>--rewrite</c> named, with its two choices and, once made, the rewrite's checks.</summary>
+    public static string RewriteMarkdown(JsonObject c, JsonObject state)
+    {
+        var sb = new StringBuilder();
+        var key = (string)c["ticket"]!;
+        sb.Append($"## Stopped before {key}, for its rewrite\n\n");
+        sb.Append($"Building `{state["branch"]}` for `{state["target"]!["ref"]}`: {key} goes without {c["needs"]} ({c["why"]}), so its change is to be rewritten onto the " +
+            $"target's code by AI before `{c["short"]}` \"{c["subject"]}\" is picked (D628). Nothing is pushed; the branch waits in `{state["worktree"]}`.\n\n**Your choice:**\n\n");
+        foreach (var ch in c["choices"]!.AsArray().OfType<JsonObject>()) sb.Append($"- {Capital((string)ch["what"]!)}: `{ch["command"]}`\n");
+        Rewritten(sb, c, state);
+        return sb.ToString();
+    }
+
+    /// <summary>Layer 5: what each side does and the recommendation, each kept by code's check (D614 (4), D629).</summary>
+    static void Advice(StringBuilder sb, JsonObject c)
+    {
+        if (c["advice"] is not JsonObject advice) return;
+        if (advice["sides"] is JsonObject sides && sides.Count > 0)
+        {
+            sb.Append("\n**What each side does (by AI, each tied to a changed line):**\n\n");
+            if (sides["branch"] is JsonObject b) sb.Append($"- On the branch: {b["text"]} ({ReleaseAi.Cites(b["cites"])})\n");
+            if (sides["commit"] is JsonObject m) sb.Append($"- In the commit: {m["text"]} ({ReleaseAi.Cites(m["cites"])})\n");
+        }
+        if (advice["recommendation"] is JsonObject rec)
+        {
+            var what = c["choices"]!.AsArray().OfType<JsonObject>().FirstOrDefault(x => (string)x["choice"]! == (string)rec["choice"]!)?["what"];
+            sb.Append($"\n{ReleaseAi.Recommended(rec, what is null ? (string)rec["choice"]! : (string)what!)}. You decide.\n");
+        }
+        else sb.Append("\nNo recommendation kept: the AI's didn't pass code's check, so the choices are shown bare.\n");
+    }
+
+    /// <summary>D628 (3): the checked rewrite, for the person to read beside the original.</summary>
+    static void Rewritten(StringBuilder sb, JsonObject c, JsonObject state)
+    {
+        if (c["rewrite"] is not JsonObject r) return;
+        var passed = (string)r["result"]! == "passed";
+        sb.Append($"\n**The AI's rewrite of {r["ticket"]}: {(passed ? "passed code's four checks" : "failed code's checks, so it isn't offered")}.** {r["summary"]}\n\n");
+        foreach (var x in r["checks"]!.AsArray().OfType<JsonObject>())
+            sb.Append($"- {((string)x["result"]! is "failed" ? "❌" : "✅")} {x["check"]}: {x["detail"]}\n");
+        if (passed)
+            sb.Append($"\nRead it beside the original (`git -C {r["scratch"]} diff --cached HEAD`, and `git show {string.Join(" ", r["from"]!.AsArray().Select(f => ReleaseBuild.Short((string)f!)))}`): " +
+                $"accept it with `stangent release continue --rewrite --branch {state["branch"]}`, or reject it with `stangent release drop {r["ticket"]} --branch {state["branch"]}`.\n");
     }
 
     internal static string WithWords(string with, string target) => with switch

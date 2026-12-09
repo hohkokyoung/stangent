@@ -29,7 +29,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/tests.md` | Phase 5: `stangent tests coverage` and which tests run each part of the app. |
 | `docs/pr.md` | Phase 6: `stangent pr review`, what a change touches and what's risky, for a senior (D539–D546); posting (D555); the AI standards check (D557). |
 | `docs/ci.md` | Phase 7: `stangent ci tests`, `ci prepare`, `ci main` and `ci-review-run.sh`; kept AI sections, the saved-files PR, "tested by" kept (D576–D593). |
-| `docs/releases.md` | Phase 7b: `stangent release plan`, each ticket's commits, what the target lacks, the dependency check, migrations (D615–D632); `release build`, `continue`, `drop`, the conflict summary, the record (D633); `release open`, `status`, `jira`, `back-merge`, the code host, the records MR (D637). |
+| `docs/releases.md` | Phase 7b: `stangent release plan`, each ticket's commits, what the target lacks, the dependency check, migrations (D615–D632); `release build`, `continue`, `drop`, the conflict summary, the record (D633); `release open`, `status`, `jira`, `back-merge`, the code host, the records MR (D637); layer 5's AI steps under one cap per release, advice, words, the rewrite, `release-run.sh`, `/stangent:release` (D645–D647). |
 | `docs/guardrails.md` | Every limit Stangent puts on itself and its agents (money, what agents can touch, code checks, people decide, client data, CI, git), each with its known gaps; proposed fixes in `improvements.md` §13. |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
@@ -108,6 +108,7 @@ stangent release continue --take ticket                                    # or 
 stangent release open                                                     # Phase 7b layer 3: push the built branch, its one MR, the record to stangent/releases
 stangent release status --push                                            # merged? by whom? the deploy's checks on the merge commit, into the records
 stangent release jira --branch release/2026-12-07                         # after a passed deploy: the Jira list shown; then --post posts exactly it
+plugin/scripts/release-run.sh advise --plan plan.json --max-cost 1        # Phase 7b layer 5 (paid): advice at a choice; `explain` the words per ticket; `rewrite` the AI rewrite (D647)
 ```
 
 Python analysis needs `python3` (3.9 or newer), as frontends need Node: without it, `python_missing` in `loadErrors` and the rest still builds. The extractor is `tools/py-extractor/stangent_py_extract.py`, one standard-library file, copied beside the stangent assemblies (`py-extractor/`); `STANGENT_PY_EXTRACTOR` points elsewhere. It only parses: an app's code is never imported or run.

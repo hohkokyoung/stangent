@@ -20,6 +20,11 @@ release of its own (D621) isn't built: a later improvement, `improvements.md` RL
 from `adapters.codeHost` or `origin`, self-managed GitLab included); every layer 3 step unchanged above the contract; the
 deploy read from the merge commit's job statuses; a release branch deleted on merge is put back for the promotion. Bar 4 met in
 code (`ReleaseHostTests.GitLab.cs`); fresh-checked (five faults fixed); the live run on gitlab.com met (a), (b), (c) and (f) on 2026-12-09; (e) read the merge, its real pipeline results owed (D644).
+**Layer 5 built 2026-12-10 (D645–D647):** `release advise | explain | rewrite | ai-check | show`, `release build --rewrite --max-cost`,
+`release continue --rewrite`, the driver `plugin/scripts/release-run.sh`, the skill `/stangent:release`; agents
+`stangent-release-adviser` and `stangent-release-adapter`; one cap and ledger per release; `release-record` v1 widened. Bar 5 and 5b
+met in code with a fake agent (`ReleaseAiTests`, `ReleaseRunDriverTests`); bar 5b's pairs are 10 new ones (D645) and a rewrite must
+pass every test, one run (D646). The paid runs (bars 5, 5b) are asked first.
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is

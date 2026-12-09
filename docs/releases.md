@@ -1,6 +1,6 @@
 # Releases (Phase 7b)
 
-The plan and its bars are in `phases/7b-releases.md`; the decisions are D611–D637.
+The plan and its bars are in `phases/7b-releases.md`; the decisions are D611–D647.
 
 ## Layer 1: `stangent release plan` (D615, D620, D621, D627, D631)
 
@@ -222,3 +222,83 @@ release check but no CI job, and `release status` is run by a person (there is n
   `origin`; a deleted release branch put back for the promotion.
 - The live run on a gitlab.com copy, `benchmark/results/2026-12-09-release-bar4/` (D644): (a), (b), (c), (f) met; (e)'s real pipeline
   results owed, since gitlab.com runs none until the account is verified.
+
+## Layer 5: the AI steps and `/stangent:release`, under a cap (D628, D629, D614 (4), D561, D645–D647)
+
+```bash
+stangent release plan PROJ-12 PROJ-14 --source dev --to uat > plan.json
+plugin/scripts/release-run.sh advise --plan plan.json --max-cost 1        # advice on the plan's dependency findings
+stangent release build --plan plan.json --to uat --max-cost 1 --rewrite PROJ-14="the refactor waits" --format md
+plugin/scripts/release-run.sh rewrite                                     # the stopped ticket rewritten onto uat; code checks it
+stangent release show --format md                                         # the stop, the advice, the rewrite's checks
+stangent release continue --rewrite                                       # accept it (or: stangent release drop PROJ-14)
+plugin/scripts/release-run.sh advise                                      # at a conflict: what each side does, a recommendation
+plugin/scripts/release-run.sh explain                                     # once built: each ticket before → after
+```
+
+`/stangent:release <KEY>... to <target> [cap <usd|none>]` (`plugin/commands/release.md`) walks a person through all of it in
+their Claude Code session: it asks the cap first, shows each recommendation beside its choices, and asks the person at every
+choice. It never picks, never runs git, never merges and never posts without the person's yes.
+
+**Three parts, as every AI step (D60, D647 (1)).** `stangent release advise | explain | rewrite` prepares the step and hands it
+out (`next`); `plugin/scripts/release-run.sh` runs the agent headless with the model and effort `stangent.yaml` pins; `stangent
+release ai-check --usage <result>` checks the answer by code, keeps what passed, and hands out the next step. The person's own
+Claude session never writes a recommendation: its cost can't be capped or checked.
+
+**One cap per release (D126, D647 (2)).** `--max-cost` (on any of the commands, or `release build`), else `release.maxCost` in
+`stangent.yaml`; `none` means no total. The release's ledger is `.stangent/releases/ai/<id>/` (the id from the source's and
+target's commits and the tickets), so the plan's advice, a conflict's advice, a rewrite and the words share one cap; the driver's
+hard stop is what's left of it. Each call at most $0.15 (advice), $0.30 (the words, a ticket), $1 (the rewrite), with one retry
+while money is left. A call the driver stopped after still goes on the ledger (`ai-check --record-only`). No cap chosen: no AI
+step, no rewrite offered, and the release check says "No AI ran: no cost limit set".
+
+**Advice at a choice (D629, D614 (4)), `stangent-release-adviser`, read-only** in a throwaway worktree. One call for all of a
+plan's findings (items `finding-1`, …; the choices are D627's three, and with a cap `rewrite` for an "added" finding), one per
+conflict (item `conflict`; the conflict's choices, `rewrite` the fifth under a cap). The input gives the commits involved with
+their lines numbered: the finding's ticket's and the left-out ones it needs; the conflict's commit and the commits its clashes
+name. **Code keeps a recommendation only when** it names an item given, once, and one of that item's offered choices, and cites
+at least one line those commits add or remove (a cite that isn't one is trimmed); else it is dropped and the choices show bare.
+At a conflict it also says what each side does, each side kept only with such a cite. The build keeps the plan's kept advice
+beside each finding's choice (`decisions[].recommendation`) and a conflict's beside its choice (`conflicts[].recommendation`,
+`sides`); the release check says "AI recommended: …, because … (cites)".
+
+**The words (D561's step).** Once built, `stangent-change-explainer` per ticket on its commits on the branch, checked exactly as a
+PR's (every change and risk cites a line the ticket adds or removes). When every ticket is done, or the cap runs out, the record
+is written again (`ai.words`) and the release check gets "What each ticket changes (by AI, every sentence tied to a changed
+line)"; a ticket the cap left out is named.
+
+**The rewrite (D628, D646, D647 (5)), `stangent-release-adapter`.** Offered at a conflict (the fifth choice) and before a ticket
+`release build --rewrite KEY=why` named (a finding's ticket, instead of `--without`; refused with no cap). The build stops; the
+rewrite runs in a scratch worktree of the release branch as it stands (`.stangent/releases/<branch>/rewrite`), covering the
+ticket's commits from the stop on. The agent edits files only: no git, no shell. Then code checks four things:
+
+1. **files:** only the ticket's files (every path its commits touch) or a path a commit the release leaves out moved one of them
+   from (renames followed back). A change outside them, or none at all, fails.
+2. **builds** and 3. **suite:** the full suite in the scratch copy, one run (D646): every test must pass, an old failure too.
+4. **ownTests:** the test classes in the ticket's changed C# test files, run by name, at least one test and none failing; a
+   ticket that changes no test says so; other stacks' tests stand on the suite.
+
+The tree checked is written right after the files check; the accept takes exactly that tree, so nothing a build or a test run
+left in the folder reaches the branch. A test file the ticket adds that the rewrite leaves out fails check 4; on a repo whose
+tests run on Microsoft.Testing.Platform, check 4 stands on the suite. The ticket's later commits that it shares with another
+ticket aren't folded into the rewrite: they are picked as they are. A failing check gets the retry with what failed (the folder
+put back to the adapter's own edits); failing again, the rewrite is shown failed, isn't made again at that stop, and `release
+continue --rewrite` refuses it. A rewrite needing a new file of its own outside the ticket's fails check 1 (D628 (2)); the
+adapter could weaken the ticket's own tests, which only the person reading the diff sees. A passed one is shown beside the original; `release continue --rewrite` takes it as one commit, its message saying
+it was rewritten by AI and from which commits, the ticket's later picks dropped into it; the record (`ai.rewritten`,
+`commits[].rewritten`) and the release check (⚠ "Rewritten by AI") say so. `release drop KEY` rejects it (the ticket held back,
+its decision `rewrite: rejected`).
+
+**Found building it, fixed in layer 2:** a conflict on a file a left-out commit renamed (PROJ-15 moved `Greeter.txt` to
+`Hello.txt`, PROJ-14 changed `Hello.txt`) read the commit's side under the branch's name, found nothing, and never named PROJ-15;
+the summary now reads the commit's own name for the file (`ReleaseConflict.TheirPath`).
+
+### Bar 5 and 5b
+
+- `tests/Stangent.Core.Tests/ReleaseAiTests.cs` (a fake agent): a recommendation kept, one dropped for a choice not offered or a
+  cite outside its commits; a conflict's sides and recommendation kept beside the person's different choice; the words per
+  ticket with an uncited item dropped; one cap across the plan's advice and the words, no retry once spent; the rewrite passing
+  its four checks and accepted, and one failing the files check and the suite, never offered; no cap, no AI.
+- `tests/Stangent.Core.Tests/ReleaseRunDriverTests.cs`: the driver with a fake claude.
+- The paid runs: bar 5 on bar 3's releases (under $2), bar 5b on 10 Sonarr pairs that break without the earlier commit (D645,
+  under $5), each asked first.

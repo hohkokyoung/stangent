@@ -254,7 +254,7 @@ public static partial class CiTests
     }
 
     /// <summary>The build failed before any test ran: MSBuild's "Build FAILED." or an "error CS1002:"-style line.</summary>
-    static bool BuildFailed(string output) => output.Contains("Build FAILED", StringComparison.Ordinal) || BuildErrorRx().IsMatch(output);
+    internal static bool BuildFailed(string output) => output.Contains("Build FAILED", StringComparison.Ordinal) || BuildErrorRx().IsMatch(output);
 
     /// <summary>The failing tests' names `dotnet test` prints ("  Failed Ns.Fixture.Test [12 ms]"; Microsoft.Testing.Platform:
     /// "failed Ns.Fixture.Test (12ms)"), in order, once each.</summary>

@@ -23,6 +23,8 @@ There are two kinds of rule:
 - **A usage limit stops cleanly.** Exit 5, what was spent, and the command to resume. Finished work is kept.
 - **Each step has its own cap too.** Examples: a fixer call is 30 turns and $1, a ticket $3 in all (D348); a standards
   reviewer call $0.30 (D446); a PR review part $0.50.
+- **One cap per release (D647 (2)).** A release's advice, words and rewrite share one ledger under `--max-cost` or
+  `release.maxCost`; each driver run's hard stop is what's left of it. No cap: no AI step and no rewrite offered.
 - **CI refuses `none` (D597).** An unattended push never spends without a limit.
 - **No default model.** With no model and effort pinned in `stangent.yaml` and no flag, an AI step refuses (D161).
 
@@ -46,7 +48,11 @@ prover, check reader, case writer):
   can't widen them.
 - `read-only-hook.sh` runs before every write or command. It refuses any command, and any write outside `.stangent/` (or the
   one answer folder a driver names, D401). It resolves links, so a link inside `.stangent/` can't lead out.
-- Reviewers read a throwaway worktree of the commit, never the developer's checkout.
+- Reviewers read a throwaway worktree of the commit, never the developer's checkout. So do a release's adviser and explainer.
+
+**The release adapter (D628, D647 (5))** edits files, but only in its scratch worktree of the release branch: Read and Edit
+on that folder alone, no Bash (no git, no build, no tests), `.git`, `.stangent` and `stangent.yaml` denied. Code builds and
+tests its result and decides what it may have touched.
 
 **Agents that build and run code** (bug reproducer, fixer, test writer):
 
@@ -91,6 +97,9 @@ prover, check reader, case writer):
 - **A PR's risks are read twice, blind** (D574): a second reader who can't see the first, then a prover for the risks they
   disagree on, its quotes checked.
 - **A draft comment's every claim is checked** against the ticket and the code before it can be posted.
+- **A release recommendation names a choice that was offered** and cites lines the commits involved change, else it is
+  dropped (D629). **A release rewrite passes four checks by code** (only the ticket's files or where they moved from, builds,
+  every test, the ticket's own tests) or it isn't offered (D628, D646).
 
 **Known gaps.**
 
@@ -112,7 +121,8 @@ prover, check reader, case writer):
   (D380).
 - **The PR review never blocks a merge** (D584). Only the tests job should be required.
 - **Releases** are built in their own worktree and never pushed. Every dependency finding needs a person's choice first
-  (`decision_needed`). A saved plan whose branches moved is refused (`plan_stale`). A branch that exists is refused.
+  (`decision_needed`). The AI only recommends (the record keeps the pick beside it); an AI rewrite goes in only when the person
+  runs `release continue --rewrite` after reading it. A saved plan whose branches moved is refused (`plan_stale`). A branch that exists is refused.
 - **CI's saved-files PR** is merged by a person.
 - **No switches (D381):** a feature is on once built and checked; turning one off or removing it needs the owner's yes.
 

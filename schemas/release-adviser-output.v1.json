@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:release-adviser-output:v1",
+  "title": "What stangent-release-adviser returns (Phase 7b layer 5, D629, D614 (4), D647 (3))",
+  "description": "At a release's choice (a dependency finding, a conflict) the AI recommends one of the choices offered, with a one-line reason, citing the lines of the commits involved it rests on as path:line. Code drops a recommendation whose choice wasn't offered for its item or whose cites aren't lines those commits add or remove. At a conflict it also says, in plain words, what each side does; a side with no such cite is dropped. The person decides.",
+  "type": "object",
+  "required": ["recommendations"],
+  "additionalProperties": false,
+  "properties": {
+    "recommendations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["item", "choice", "why", "cites"],
+        "additionalProperties": false,
+        "properties": {
+          "item": { "description": "The item's id as the input gives it: finding-1, finding-2, …, or conflict.", "type": "string", "minLength": 1 },
+          "choice": { "description": "One of the choice ids the input offers for this item, exactly.", "type": "string", "minLength": 1 },
+          "why": { "description": "One line, plain words, why this choice: what the commits do that makes it the right one.", "type": "string", "minLength": 1, "maxLength": 240 },
+          "cites": {
+            "description": "The lines this rests on: path:line, a `+` line by its new-side number or a `-` line by its old-side number, as the commits show them.",
+            "type": "array", "minItems": 1, "maxItems": 6,
+            "items": { "type": "string", "pattern": "^[^:\\s][^:]*:[0-9]+$" }
+          }
+        }
+      }
+    },
+    "sides": {
+      "description": "Only for a conflict: what each side does, as a user or the business would see it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branch": { "$ref": "#/definitions/side" },
+        "commit": { "$ref": "#/definitions/side" }
+      }
+    }
+  },
+  "definitions": {
+    "side": {
+      "type": "object",
+      "required": ["text", "cites"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "description": "One or two plain sentences.", "type": "string", "minLength": 1, "maxLength": 400 },
+        "cites": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string", "pattern": "^[^:\\s][^:]*:[0-9]+$" } }
+      }
+    }
+  }
+}

@@ -88,6 +88,9 @@ public sealed class StangentConfig
         public List<string> DeployChecks { get; set; } = [];
         /// <summary>D624: Jira after a passed deploy.</summary>
         public ReleaseJiraConfig Jira { get; set; } = new();
+        /// <summary>Layer 5 (D126, D647 (2)): one release's cost cap for its AI steps (advice, words, rewrite), in dollars, or
+        /// <c>none</c> for no total; <c>--max-cost</c> wins. Unset: no AI step runs and no rewrite is offered.</summary>
+        public string? MaxCost { get; set; }
     }
 
     public sealed class ReleaseJiraConfig

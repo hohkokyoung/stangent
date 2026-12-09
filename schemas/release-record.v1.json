@@ -21,6 +21,16 @@
       "description": "Lines from..to, 1-based; count 0 when that side has no line there (then from is where they would be).",
       "type": "object", "required": ["from", "to", "count"], "additionalProperties": false,
       "properties": { "from": { "type": "integer", "minimum": 0 }, "to": { "type": "integer", "minimum": 0 }, "count": { "type": "integer", "minimum": 0 } }
+    },
+    "cites": { "type": "array", "items": { "type": "string", "pattern": "^[^:\\s][^:]*:[0-9]+$" } },
+    "advice": {
+      "description": "Layer 5 (D629, D647 (3)): the AI's recommendation at a choice, kept only when code found its choice among those offered and each cite a line the commits involved add or remove; null when none was kept.",
+      "type": ["object", "null"], "required": ["choice", "why", "cites"], "additionalProperties": false,
+      "properties": { "choice": { "type": "string", "minLength": 1 }, "why": { "type": "string", "minLength": 1 }, "cites": { "$ref": "#/definitions/cites" } }
+    },
+    "side": {
+      "type": ["object", "null"], "required": ["text", "cites"], "additionalProperties": false,
+      "properties": { "text": { "type": "string", "minLength": 1 }, "cites": { "$ref": "#/definitions/cites" } }
     }
   },
   "properties": {
@@ -66,7 +76,12 @@
         "properties": {
           "commit": { "$ref": "#/definitions/sha" }, "from": { "$ref": "#/definitions/sha" }, "short": { "type": "string" },
           "subject": { "type": "string" }, "tickets": { "$ref": "#/definitions/keys" },
-          "conflict": { "description": "How a conflict on this commit was settled, else null.", "type": ["string", "null"], "enum": ["ticket", "target", "hand", null] }
+          "conflict": { "description": "How a conflict on this commit was settled, else null.", "type": ["string", "null"], "enum": ["ticket", "target", "hand", "rewrite", null] },
+          "rewritten": {
+            "description": "Layer 5 (D628): a commit the AI rewrote onto the target, and the source commits it stands for; absent or null otherwise.",
+            "type": ["object", "null"], "required": ["from"], "additionalProperties": false,
+            "properties": { "from": { "type": "array", "items": { "$ref": "#/definitions/sha" } } }
+          }
         }
       }
     },
@@ -78,7 +93,13 @@
         "properties": {
           "from": { "$ref": "#/definitions/sha" }, "tickets": { "$ref": "#/definitions/keys" },
           "with": { "enum": ["release", "leftOut", "target"] },
-          "choice": { "enum": ["ticket", "target", "hand", "drop"] },
+          "choice": { "enum": ["ticket", "target", "hand", "drop", "rewrite"] },
+          "recommendation": { "$ref": "#/definitions/advice" },
+          "sides": {
+            "description": "Layer 5 (D614 (4)): what each side does, by AI, each side kept only with a cite code checked.",
+            "type": ["object", "null"], "additionalProperties": false,
+            "properties": { "branch": { "$ref": "#/definitions/side" }, "commit": { "$ref": "#/definitions/side" } }
+          },
           "files": {
             "type": "array",
             "items": {
@@ -110,7 +131,9 @@
         "type": "object", "required": ["ticket", "needs", "kind", "choice", "why"], "additionalProperties": false,
         "properties": {
           "ticket": { "type": "string" }, "needs": { "type": "string" }, "kind": { "enum": ["added", "changed"] },
-          "choice": { "enum": ["hold", "without"] }, "why": { "type": "string", "minLength": 1 }
+          "choice": { "enum": ["hold", "without", "rewrite"] }, "why": { "type": "string", "minLength": 1 },
+          "recommendation": { "$ref": "#/definitions/advice" },
+          "rewrite": { "description": "Layer 5 (D628): for a rewrite, whether the person accepted it or rejected it (the ticket then held back).", "type": ["string", "null"], "enum": ["accepted", "rejected", null] }
         }
       }
     },
@@ -165,6 +188,44 @@
                   "properties": { "path": { "type": "string" }, "tested": { "type": "array", "items": { "type": "string" } }, "here": { "type": "array", "items": { "type": "string" } } }
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "ai": {
+      "description": "Layer 5 (D628, D629, D647): the release's cost cap (dollars, none for no total, null when no AI ran), what its AI steps spent, the words for each ticket (D561's check) and the tickets the AI rewrote. Absent in records made before layer 5.",
+      "type": "object", "required": ["cap", "spentUsd", "words", "rewritten"], "additionalProperties": false,
+      "properties": {
+        "cap": { "type": ["string", "null"] },
+        "spentUsd": { "type": "number", "minimum": 0 },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["ticket", "changes", "risks"], "additionalProperties": false,
+            "properties": {
+              "ticket": { "type": "string" },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object", "required": ["before", "after", "cites"], "additionalProperties": false,
+                  "properties": { "before": { "type": "string" }, "after": { "type": "string" }, "cites": { "$ref": "#/definitions/cites" } }
+                }
+              },
+              "risks": {
+                "type": "array",
+                "items": { "type": "object", "required": ["text", "cites"], "properties": { "text": { "type": "string" }, "cites": { "$ref": "#/definitions/cites" } } }
+              }
+            }
+          }
+        },
+        "rewritten": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["ticket", "from", "commit", "summary"], "additionalProperties": false,
+            "properties": {
+              "ticket": { "type": "string" }, "from": { "type": "array", "items": { "$ref": "#/definitions/sha" } },
+              "commit": { "$ref": "#/definitions/sha" }, "summary": { "type": "string" }
             }
           }
         }

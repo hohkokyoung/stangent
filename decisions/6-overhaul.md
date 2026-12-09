@@ -4920,3 +4920,76 @@ faked statuses. Outputs and the table: `benchmark/results/2026-12-09-release-bar
 (D643 fresh-check fix (a)) and the job states (`manual`, `allow_failure`, `skipped`) have never met a real pipeline; a wrong read
 shows on the first real `release status` as `unknown` or `running` that never ends (bounded by `--wait`), not as a false pass,
 since a named job that isn't read stays `running`.
+
+## D645 · Bar 5b runs on 10 new Sonarr pairs that break without the earlier commit, picked by a script committed first
+
+**Date:** 2026-12-09. **Who:** the owner, "10 new pairs", to my recommendation. **What:** bar 5b (D630) said "bar 1b's real
+Sonarr pairs whose later commit doesn't apply or build without the earlier one", but bar 1b found only 3 such pairs (D632's
+method kept pairs that apply cleanly, so its 7 others build and pass: nothing to rewrite). Bar 5b instead takes 10 pairs: bar
+1b's 3 that don't build (`781c0c4f67`, `f963a0d972`, `e9011011ed`) and 7 more from Sonarr's history whose later commit
+conflicts or doesn't build on the target without the earlier one, picked by a script committed (with its pairs and their
+sha256) before any paid run. The pass mark (7 of 10 pass code's four checks, and no rewrite failing one is offered) and the
+$5 cap are unchanged. **Why:** a pair that ships as it is never reaches the rewrite, so bar 1b's list couldn't measure it.
+**Cost:** a second pick script; the new pairs are chosen for breaking, so they may be harder than the typical release.
+**Picked (2026-12-10, free, git only):** `benchmark/releases/pick_breaking.py` (sha256 `9ea4a4f7d2c2e9a7…`) wrote
+`benchmark/releases/breaking.json` (`a40ed5940d06d852…`): bar 1b's 3, then 12 "conflicts" candidates, newest first; the run,
+`run_rewrites.py` (`20ca2249f4d8900d…`), takes the first 7 whose `dev` builds and whose `uat` suite passes (D646). Sonarr's suite
+is Phase 7's command and filter (the fork's, with this Mac's known failing fixtures left out).
+
+## D646 · A rewrite passes the suite only when every test passes, run once after it
+
+**Date:** 2026-12-09. **Who:** the owner, "we assume every test pass so we dont have to run before and after, so time
+consuming", over my recommendation (no test newly broken, the suite run before and after). **What:** D628's check "the full
+suite passes" means every test passes on the scratch copy with the rewrite in, one run, no baseline run before it. A failing
+test fails the rewrite whatever broke it; the result names each failing test, so the person can see an old breakage for what
+it is. **Why:** a second full run per rewrite costs 10–20 minutes on Sonarr. **Cost:** a target that already has a failing
+test rejects every rewrite until that test is fixed; bar 5b's pairs need a target whose suite passes.
+
+## D647 · How Phase 7b layer 5 is built: three AI steps on one ledger per release, run by a driver the skill calls
+
+**Date:** 2026-12-09. **Who:** my calls building layer 5 (the owner's standing "keep going on my calls"), stated to overrule.
+**What:** (1) **Who writes the AI's words:** headless agents through `plugin/scripts/release-run.sh` (D60's three parts:
+`stangent release advise | explain | rewrite` prepares, the agent answers, `stangent release ai-check` checks), never the
+person's own Claude Code session, whose cost can't be capped or checked; `/stangent:release` calls the driver and relays.
+(2) **One cap per release (D126):** `--max-cost`, else `release.maxCost` in `stangent.yaml`, `none` an explicit no-total;
+nothing chosen means no AI step, no rewrite offered, and the release check says "No AI ran: no cost limit set". Every call's
+spending goes on one ledger per release (`.stangent/releases/ai/<id>/`, the id from the source and target commits and the
+keys), so plan advice, conflict advice, the rewrite and the words share the one cap. Per call: advice $0.15, words $0.30
+(D561's), rewrite $1, each with one retry when money is left. (3) **Advice (D629),** agent `stangent-release-adviser`,
+read-only: one call for all of a plan's findings, one per conflict. Each recommendation names one offered choice, a one-line
+why and at least one cite, a `path:line` the commits involved add or remove (the finding's ticket and the left-out one; the
+conflict's commit and the commits its clashes name); code drops a recommendation whose choice wasn't offered or whose cites
+aren't such lines, and the choices show bare. A conflict's advice also says what each side does (D614 (4)), each side kept
+only with a valid cite. Kept advice goes into the build's state, and the record keeps it beside the person's pick.
+(4) **The words (D561's step):** once built, `stangent-change-explainer` per ticket on its picked commits' changes, checked
+by D561's code (a cite must be a changed line, an item left with none dropped); the kept before → after goes into the
+release check and the record (`ai.words`). (5) **The rewrite (D628),** agent `stangent-release-adapter`, edits files only,
+no git, no shell, in a scratch worktree of the release branch where it stopped: on a conflict (the fifth choice, offered
+only when the build has a cap) or at `release build --rewrite KEY=why` (a finding's ticket, instead of `--without`; refused
+without a cap), which stops before the ticket's first commit. The rewrite covers the ticket's commits from there on. Code
+checks four things: it touches only the ticket's files or the paths a left-out commit renamed them from; it builds and the
+full suite passes (one run, D646); the test classes in the ticket's own changed test files run (at least one test) and pass;
+a failing check gets the retry with what failed, then the rewrite is shown failed and never offered. A passed rewrite is
+shown beside the original; `release continue --rewrite` accepts it as one commit whose message says it was rewritten by AI
+and from which commits, the record lists it (`ai.rewritten`), and the release check says so; `release drop KEY` rejects it.
+(6) `release-record` v1 widened (optional fields only, as D637 (9)): `ai`, and a `recommendation` on decisions and
+conflicts. **Cost:** a rewrite's checks run the suite in a second worktree (time); a recommendation is checked for pointing
+at real lines, not for being right (layer 6 judges that).
+**Found building it:** a conflict on a file a left-out commit renamed read the commit's side under the branch's name and never
+named the commit that moved it; `ReleaseConflict.TheirPath` reads the commit's own name for the file (layer 2's summary, fixed
+at its cause). The guard test's list of `status` writes in `ReleaseBuild.cs` went from 6 to 8 for the accepted rewrite (owner,
+2026-12-10: a test the PR changes on purpose needs no ask). **Fresh check (D61, 2026-12-10):** a Sonnet agent, read-only
+(~167K tokens), found nine faults, all fixed the same day with tests: (1) `ai-check` wrote `release.maxCost` over the cap a run
+passed, loosening $1 to $10: the ledger's cap now wins over the config, only `--max-cost` replaces it, and the record shows the
+ledger's; (2) files the test run wrote reached an accepted rewrite unchecked, and failed a retry's files check: the tree is
+written right after the files check, the accept takes exactly it (`read-tree`, checked again against the allowed files), and
+the scratch goes back to it after the tests; (3) the own-tests check failed every rewrite on a Microsoft.Testing.Platform repo:
+the full suite stands for them there; (4) a rewrite leaving out a test file the ticket adds read as "no test": it fails;
+(5) a ticket dropped at a stop made the stop again with its paid rewrite or advice lost for good: each stop has its own
+number, in the step's name; (6) a rewritten ticket dropped later stayed "rewritten by AI" in the record: removed with it;
+(7) the words could write over a record whose MR was open: never once it has a number, an open date or a deploy result;
+(8) a driver killed between a call and its check lost the call's cost: a trap records it; (9) an unfinished step was handed
+out again with nothing left: the cap is checked first. Also taken: the ticket's later commits shared with another ticket are
+picked as they are, not folded into its rewrite; a failed rewrite says it isn't made again. Left, said: a rewrite needing a
+new file outside the ticket's (a helper of its own) fails the files check, as D628 (2) words it; the adapter may weaken the
+ticket's own tests, which only the person reading the diff can see.
