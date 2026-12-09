@@ -49,13 +49,16 @@ managed sign-in buys nothing, and REST changes less). Live ticket tests use YouT
   refused (`untrusted_endpoint`).
 - Calls used: `GET /api/issues/{key}` with the fields Stangent names; `GET …/comments` 100 at a time (deleted ones left
   out); `GET …/attachments` for a signed URL, then the file; `POST …/comments` to post (sent once, never retried);
-  for `release jira`, the `State` field's values as the moves and `POST /api/commands` with `State {value}`. A read that
+  for `release jira`, the `State` field's values as the moves, and a move sets the field (`POST /api/issues/{key}` with
+  the State field's type and the value). A read that
   times out or gets a 5xx is tried once more.
 - Fields: status is `State`, type `Type`, priority `Priority`, versions `Affected versions`
   (`tickets.youtrack.stateField`, `typeField`, `priorityField`, `versionsField` rename them); labels are the issue's
   tags; every other custom field goes into `fields` by name. Times are written as UTC ISO times. Text YouTrack doesn't
   mark as Markdown has format `youtrack-wiki` and is kept as written. A missing State or Type fails with
   `youtrack_unexpected_output`, naming the setting.
+- Write a ticket's parts as real headings (YouTrack's toolbar, or its Markdown mode): its visual editor stores a typed
+  `## Steps` as `\## Steps`, plain text, which `ticket pull` doesn't see as a part.
 - Posts are marked Markdown (`usesMarkdown`). A network failure or an answer that isn't JSON is an error
   (`youtrack_unreachable`, `youtrack_unexpected_output`); a post that times out says to check the ticket before
   trying again, since YouTrack may have taken it.

@@ -151,23 +151,37 @@ public class YouTrackAdapterTests
     }
 
     [Fact]
-    public async Task Status_moves_are_the_state_values_and_a_move_is_one_State_command()
+    public async Task Status_moves_are_the_state_values_and_a_move_sets_the_State_field_with_its_own_type()
     {
+        // The shape the owner's YouTrack sent (2026-12-09): every object carries its $type.
         var http = new FakeHttp(r => r.Method == HttpMethod.Get ? Json("""
-            {"customFields":[{"name":"Priority","value":{"name":"Major"}},
-              {"name":"State","value":{"name":"Open"},"projectCustomField":{"bundle":{"values":[
+            {"customFields":[{"$type":"SingleEnumIssueCustomField","name":"Priority","value":{"name":"Major"}},
+              {"$type":"StateIssueCustomField","name":"State","value":{"name":"Open"},"projectCustomField":{"bundle":{"values":[
                 {"name":"Open","archived":false},{"name":"In Progress","archived":false},{"name":"Fixed","archived":false},{"name":"Obsolete","archived":true}]}}}]}
-            """) : new HttpResponseMessage(HttpStatusCode.OK));
+            """) : Json("""{"id":"2-142"}"""));
         await using var tracker = Live(http);
         var moves = await tracker.TransitionsAsync("YT-3", Ct);
         Assert.Equal([new TicketTransition("In Progress", "In Progress", "In Progress"), new TicketTransition("Fixed", "Fixed", "Fixed")], moves);
 
         await tracker.TransitionAsync("YT-3", "In Progress", Ct);
+        // D642 (6), changed after the live run: no command words (YouTrack refused `State {In Progress}`), the field is set.
+        Assert.DoesNotContain(http.Requests, r => r.Uri.AbsolutePath == "/api/commands");
+        Assert.Contains("&customFields=State", http.Requests[^2].Uri.Query);
         var post = http.Requests[^1];
-        Assert.Equal(("POST", "/api/commands"), (post.Method, post.Uri.AbsolutePath));
-        var body = JsonNode.Parse(post.Body!)!;
-        Assert.Equal("State {In Progress}", (string?)body["query"]);
-        Assert.Equal("YT-3", (string?)body["issues"]![0]!["idReadable"]);
+        Assert.Equal(("POST", "/api/issues/YT-3"), (post.Method, post.Uri.AbsolutePath));
+        var field = Assert.Single(JsonNode.Parse(post.Body!)!["customFields"]!.AsArray())!;
+        Assert.Equal(("State", "StateIssueCustomField", "In Progress"), ((string?)field["name"], (string?)field["$type"], (string?)field["value"]!["name"]));
+    }
+
+    [Fact]
+    public async Task A_move_on_a_ticket_with_no_State_field_names_the_setting_and_sends_nothing()
+    {
+        var http = new FakeHttp(_ => Json("""{"customFields":[]}"""));
+        await using var tracker = Live(http);
+        var e = await Assert.ThrowsAsync<StangentException>(() => tracker.TransitionAsync("YT-3", "Fixed", Ct));
+        Assert.Equal("youtrack_unexpected_output", e.Code);
+        Assert.Contains("tickets.youtrack.stateField", e.Message);
+        Assert.All(http.Requests, r => Assert.Equal("GET", r.Method));
     }
 
     [Fact]
@@ -272,14 +286,6 @@ public class YouTrackAdapterTests
         Assert.Equal("https://yt.example.com/youtrack/api/files/7-2?sign=a", s.File("/youtrack/api/files/7-2?sign=a").ToString());
         Assert.Equal("untrusted_endpoint", Assert.Throws<StangentException>(() => s.File("https://evil.example/youtrack/api/files/7-2")).Code);
         Assert.Equal("youtrack_unexpected_output", Assert.Throws<StangentException>(() => s.File("//evil.example/x")).Code);
-    }
-
-    [Fact]
-    public void Command_words_with_spaces_go_in_braces()
-    {
-        Assert.Equal("Fixed", YouTrackCommand.Word("Fixed"));
-        Assert.Equal("{In Progress}", YouTrackCommand.Word("In Progress"));
-        Assert.Equal("bad_youtrack_value", Assert.Throws<StangentException>(() => YouTrackCommand.Word("a}b")).Code);
     }
 
     [Fact]

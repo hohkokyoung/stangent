@@ -4847,3 +4847,18 @@ error, not a crash; a post that times out says to check the ticket before trying
 date fields read as times; attachment ids anchored to the end; plain HTTP only on the `localhost` name and loopback
 addresses (the name `loopback` is .NET's own alias for `localhost`, so it stays allowed); a token with spaces or line
 breaks refused. Left as is: comments stop at 5,000, as Jira's do; the no-redirect handler isn't exercised by a test.
+**First live read, same day:** `ticket pull DEMO-20` on the owner's YouTrack Cloud (Demo project, a made-up test bug
+with one comment): type, status, priority, reporter, times, the comment, and the bug's steps, expected and actual all
+read right, with no code change; `ticket.json` `source: youtrack`. YouTrack sent no `usesMarkdown` on the issue (read
+as Markdown, as intended). **Live post, same day, on the owner's yes:** `ticket post DEMO-20 questions --stale` posted a
+hand-written test draft (the real draft step is paid and needs a code map the test folder lacks; `--stale` skipped the
+"still current" check), comment `7-2` under the owner's token; YouTrack showed its bold and bullet list as Markdown.
+**Live status move, same day, on the owner's yes:** listing the moves worked (To do → In Progress, Done). The move
+itself failed: `POST /api/commands` with `State {In Progress}` got 400 "State expected: {In Progress}"; braces are
+YouTrack's search syntax, not its command syntax. Changed (6): a move now sets the State field directly
+(`POST /api/issues/{key}` with the field's own `$type` and the value's name), no command words to parse; live, DEMO-20
+went To do → In Progress, shown in YouTrack. The unit test that expected the command was wrong against what YouTrack
+accepts; on the owner's yes ("Yes, replace both") it now checks the field is set with its own type, and the unused
+brace helper (`YouTrackCommand`) and its test are removed. Not yet live: attachments (the browser pane can't upload one).
+Found on the way: YouTrack's visual editor stores a typed `## Steps` as `\## Steps`, plain text, so such a ticket's
+parts aren't found; headings made with its toolbar or typed in its Markdown mode are real.

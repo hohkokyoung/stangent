@@ -187,15 +187,23 @@ public sealed class YouTrackTracker(StangentConfig.TicketsConfig settings, Func<
             .Select(v => (string)v["name"]!).Distinct(StringComparer.Ordinal).Select(n => new TicketTransition(n, n, n))];
     }
 
-    /// <summary>D642 (6): one move, by the command <c>State {value}</c> under the person's token. YouTrack's workflow rules
-    /// refuse a move they don't allow; that refusal is the error. Sent once.</summary>
+    /// <summary>D642 (6): one move, by setting the State field to the value under the person's token, the field sent with
+    /// the type YouTrack gives it. Not a command: a typed command's words are parsed, and `{In Progress}` in braces is
+    /// search syntax a command refuses (found live). YouTrack's workflow rules refuse a move they don't allow; that refusal
+    /// is the error. Sent once.</summary>
     public async Task TransitionAsync(string key, string transitionId, CancellationToken ct = default)
     {
         Trackers.CheckProject(settings, key);
-        await Api.PostAsync("commands", new()
+        var issue = await Api.GetAsync($"issues/{Uri.EscapeDataString(key)}?fields=customFields(name)&customFields={Uri.EscapeDataString(Names.StateField)}", ct);
+        var type = (issue["customFields"] as System.Text.Json.Nodes.JsonArray ?? []).OfType<System.Text.Json.Nodes.JsonObject>()
+            .FirstOrDefault(f => (string?)f["name"] == Names.StateField)?["$type"]?.GetValue<string>()
+            ?? throw new StangentException("youtrack_unexpected_output", $"{key} has no '{Names.StateField}' field (tickets.youtrack.stateField).");
+        await Api.PostAsync($"issues/{Uri.EscapeDataString(key)}?fields=id", new()
         {
-            ["query"] = $"{YouTrackCommand.Word(Names.StateField)} {YouTrackCommand.Word(transitionId)}",
-            ["issues"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["idReadable"] = key }),
+            ["customFields"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
+            {
+                ["name"] = Names.StateField, ["$type"] = type, ["value"] = new System.Text.Json.Nodes.JsonObject { ["name"] = transitionId },
+            }),
         }, ct);
     }
 
@@ -203,17 +211,6 @@ public sealed class YouTrackTracker(StangentConfig.TicketsConfig settings, Func<
     {
         api?.Dispose();
         return ValueTask.CompletedTask;
-    }
-}
-
-/// <summary>YouTrack's command words: one with a space or a brace goes in braces, as the command box needs.</summary>
-public static class YouTrackCommand
-{
-    public static string Word(string text)
-    {
-        if (text.Contains('{') || text.Contains('}'))
-            throw new StangentException("bad_youtrack_value", $"'{text}' has a brace, which a YouTrack command can't hold.", ExitCodes.Usage);
-        return text.Any(char.IsWhiteSpace) ? "{" + text + "}" : text;
     }
 }
 
