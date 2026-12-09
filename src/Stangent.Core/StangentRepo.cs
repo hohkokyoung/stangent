@@ -23,7 +23,7 @@ public sealed class StangentConfig
     public SpecConfig Spec { get; set; } = new();
     /// <summary>Imported FSDs (Phase 2b, D16): where the original files are archived.</summary>
     public FsdConfig Fsd { get; set; } = new();
-    /// <summary>Jira tickets (Phase 3, D69–D82).</summary>
+    /// <summary>Tickets (Phase 3, D69–D82): Jira, or YouTrack (D642).</summary>
     public TicketsConfig Tickets { get; set; } = new();
     /// <summary>The fix loop (Phase 4, D343, D348): each fixer call's cap and the ticket's whole cap.</summary>
     public FixConfig Fix { get; set; } = new();
@@ -217,7 +217,7 @@ public sealed class StangentConfig
 
     /// <summary>
     /// Phase 3's settings (names are plan details, D73–D82). <see cref="Site"/> is what Jira calls the site
-    /// (<c>acme.atlassian.net</c>, or its cloudId). <see cref="Fields"/> maps a bug's parts (<c>steps</c>, <c>expected</c>,
+    /// (<c>acme.atlassian.net</c>, or its cloudId), or YouTrack's address (<c>acme.youtrack.cloud</c>, D642). <see cref="Fields"/> maps a bug's parts (<c>steps</c>, <c>expected</c>,
     /// <c>actual</c>, <c>version</c>, <c>environment</c>) to the Jira field that holds them, by its label.
     /// </summary>
     public sealed class TicketsConfig
@@ -262,7 +262,19 @@ public sealed class StangentConfig
         /// Unset values keep the defaults.</summary>
         public RankConfig Rank { get; set; } = new();
 
+        /// <summary>D642: YouTrack's field names, read when <c>adapters.tickets</c> is <c>youtrack</c>.</summary>
+        public YouTrackConfig Youtrack { get; set; } = new();
+
         public bool IsBugType(string type) => BugTypes.Any(t => string.Equals(t, type, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>D642: which YouTrack custom fields hold a ticket's status, type, priority and affected versions.</summary>
+    public sealed class YouTrackConfig
+    {
+        public string StateField { get; set; } = "State";
+        public string TypeField { get; set; } = "Type";
+        public string PriorityField { get; set; } = "Priority";
+        public string VersionsField { get; set; } = "Affected versions";
     }
 
     public sealed class AppConfig

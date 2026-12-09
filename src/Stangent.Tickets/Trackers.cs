@@ -1,6 +1,7 @@
 using Stangent.Core;
 using Stangent.Tickets.Jira;
 using Stangent.Tickets.Secrets;
+using Stangent.Tickets.YouTrack;
 
 namespace Stangent.Tickets;
 
@@ -114,22 +115,128 @@ public sealed class JiraTracker(StangentConfig.TicketsConfig settings, Func<Canc
     public ValueTask DisposeAsync() => connection?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
 
+/// <summary>YouTrack through its REST API (D642), under the person's own permanent token. Opens the client on first use,
+/// so code paths that never reach YouTrack never need a token.</summary>
+public sealed class YouTrackTracker(StangentConfig.TicketsConfig settings, Func<IYouTrackApi> open, IRawSink? sink) : IIssueTracker
+{
+    IYouTrackApi? api;
+    public string Source => "youtrack";
+    public bool Replaying => false;
+    public bool ExactMoves => false;
+    StangentConfig.YouTrackConfig Names => settings.Youtrack;
+
+    IYouTrackApi Api => api ??= open();
+
+    public async Task<Ticket> GetAsync(string key, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, key);
+        var issue = Raw(key, YouTrackParser.IssueName, await Api.GetAsync(YouTrackParser.IssuePath(key), ct));
+        var pages = new List<RawResult>();
+        for (var skip = 0; ; skip += YouTrackParser.PageSize)
+        {
+            var page = Raw(key, $"{YouTrackParser.CommentsName}-{skip}", await Api.GetAsync(YouTrackParser.CommentsPath(key, skip), ct));
+            pages.Add(page);
+            if (YouTrackParser.IsLastPage(page) || pages.Count >= 50) break;
+        }
+        return YouTrackParser.Parse(issue, pages, Names);
+    }
+
+    RawResult Raw(string key, string name, System.Text.Json.Nodes.JsonNode json)
+    {
+        var raw = RawResult.From(name, json);
+        sink?.Save(key, raw);
+        return raw;
+    }
+
+    /// <summary>The attachment's signed URL is read fresh, then fetched from the site's own origin only.</summary>
+    public async Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, ticket.Key);
+        var list = await Api.GetAsync($"issues/{Uri.EscapeDataString(ticket.Key)}/attachments?fields=id,url", ct) as System.Text.Json.Nodes.JsonArray
+            ?? throw YouTrackParser.Unexpected("attachments", $"{ticket.Key}'s attachments aren't a JSON list");
+        var url = list.OfType<System.Text.Json.Nodes.JsonObject>().FirstOrDefault(a => (string?)a["id"] == attachment.Id)?["url"]?.GetValue<string>()
+            ?? throw new StangentException("not_found", $"Attachment {attachment.Id} ({attachment.FileName}) is no longer on {ticket.Key}.", ExitCodes.NotFound);
+        return await Api.DownloadAsync(url, destination, ct);
+    }
+
+    public async Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, key);
+        var r = await Api.PostAsync($"issues/{Uri.EscapeDataString(key)}/comments?fields=id", new() { ["text"] = markdown, ["usesMarkdown"] = true }, ct);
+        var id = (string?)r?["id"]
+            ?? throw new StangentException("youtrack_unexpected_output", $"Posting to {key} returned no comment id; check the ticket before posting again.");
+        return new PostedComment(key, id);
+    }
+
+    /// <summary>D642 (6): YouTrack has no list of named moves. The moves offered are the State field's values, archived
+    /// ones left out, other than the current one; each move's id is the value itself.</summary>
+    public async Task<IReadOnlyList<TicketTransition>> TransitionsAsync(string key, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, key);
+        // Only the State field's values are asked for (customFields=…), not every field's whole bundle.
+        var issue = await Api.GetAsync($"issues/{Uri.EscapeDataString(key)}?fields=customFields(name,value(name),projectCustomField(bundle(values(name,archived))))" +
+            $"&customFields={Uri.EscapeDataString(Names.StateField)}", ct);
+        var state = (issue["customFields"] as System.Text.Json.Nodes.JsonArray ?? []).OfType<System.Text.Json.Nodes.JsonObject>()
+            .FirstOrDefault(f => (string?)f["name"] == Names.StateField)
+            ?? throw new StangentException("youtrack_unexpected_output", $"{key} has no '{Names.StateField}' field (tickets.youtrack.stateField).");
+        var now = (string?)state["value"]?["name"];
+        var values = state["projectCustomField"]?["bundle"]?["values"] as System.Text.Json.Nodes.JsonArray
+            ?? throw new StangentException("youtrack_unexpected_output", $"{key}'s '{Names.StateField}' field lists no values.");
+        return [.. values.OfType<System.Text.Json.Nodes.JsonObject>()
+            .Where(v => (bool?)v["archived"] != true && (string?)v["name"] is { Length: > 0 } n && !string.Equals(n, now, StringComparison.Ordinal))
+            .Select(v => (string)v["name"]!).Distinct(StringComparer.Ordinal).Select(n => new TicketTransition(n, n, n))];
+    }
+
+    /// <summary>D642 (6): one move, by the command <c>State {value}</c> under the person's token. YouTrack's workflow rules
+    /// refuse a move they don't allow; that refusal is the error. Sent once.</summary>
+    public async Task TransitionAsync(string key, string transitionId, CancellationToken ct = default)
+    {
+        Trackers.CheckProject(settings, key);
+        await Api.PostAsync("commands", new()
+        {
+            ["query"] = $"{YouTrackCommand.Word(Names.StateField)} {YouTrackCommand.Word(transitionId)}",
+            ["issues"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["idReadable"] = key }),
+        }, ct);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        api?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}
+
+/// <summary>YouTrack's command words: one with a space or a brace goes in braces, as the command box needs.</summary>
+public static class YouTrackCommand
+{
+    public static string Word(string text)
+    {
+        if (text.Contains('{') || text.Contains('}'))
+            throw new StangentException("bad_youtrack_value", $"'{text}' has a brace, which a YouTrack command can't hold.", ExitCodes.Usage);
+        return text.Any(char.IsWhiteSpace) ? "{" + text + "}" : text;
+    }
+}
+
 /// <summary>
-/// Tickets from saved MCP results (D77): <c>&lt;dir&gt;/&lt;KEY&gt;/raw/*.json</c> and <c>&lt;dir&gt;/&lt;KEY&gt;/attachments/&lt;id&gt;/&lt;file&gt;</c>,
+/// Tickets from saved results (D77): Atlassian MCP results or YouTrack REST answers (D642), whichever the ticket's
+/// folder holds: <c>&lt;dir&gt;/&lt;KEY&gt;/raw/*.json</c> and <c>&lt;dir&gt;/&lt;KEY&gt;/attachments/&lt;id&gt;/&lt;file&gt;</c>,
 /// the layout a live pull leaves in <c>.stangent/tickets/</c>. Read only: posting is refused.
 /// </summary>
-public sealed class ReplayTracker(string dir, IRawSink? sink = null) : IIssueTracker
+public sealed class ReplayTracker(string dir, IRawSink? sink = null, StangentConfig.YouTrackConfig? youtrack = null) : IIssueTracker
 {
-    /// <summary>Saved results are Atlassian MCP results: the tickets live in Jira.</summary>
-    public string Source => "jira";
+    /// <summary>The tracker the last ticket read was saved from: <c>jira</c> until a YouTrack one is read.</summary>
+    public string Source { get; private set; } = "jira";
     public bool Replaying => true;
 
     public Task<Ticket> GetAsync(string key, CancellationToken ct = default)
     {
         var raw = Path.Combine(dir, TicketKeys.Check(key), "raw");
         var issuePath = Path.Combine(raw, JiraParser.IssueTool + ".json");
+        if (!File.Exists(issuePath) && File.Exists(Path.Combine(raw, YouTrackParser.IssueName + ".json")))
+            return Task.FromResult(YouTrackTicket(key, raw));
         if (!File.Exists(issuePath))
-            throw new StangentException("not_found", $"No saved result for {key} in {dir} (expected {key}/raw/{JiraParser.IssueTool}.json).", ExitCodes.NotFound);
+            throw new StangentException("not_found", $"No saved result for {key} in {dir} (expected {key}/raw/{JiraParser.IssueTool}.json, or {YouTrackParser.IssueName}.json).", ExitCodes.NotFound);
+        Source = "jira";
         var issue = Load(issuePath);
         // As the live backend does: comment pages only when the issue doesn't embed every comment.
         var (total, embedded) = JiraParser.CommentCounts(issue);
@@ -138,6 +245,17 @@ public sealed class ReplayTracker(string dir, IRawSink? sink = null) : IIssueTra
             .Where(p => p.Start >= 0).OrderBy(p => p.Start).Select(p => Load(p.Path)).ToList();
         foreach (var r in pages.Prepend(issue)) sink?.Save(key, r);
         return Task.FromResult(JiraParser.Parse(issue, pages));
+    }
+
+    Ticket YouTrackTicket(string key, string raw)
+    {
+        Source = "youtrack";
+        var issue = Load(Path.Combine(raw, YouTrackParser.IssueName + ".json"));
+        var pages = Directory.EnumerateFiles(raw, YouTrackParser.CommentsName + "-*.json")
+            .Select(p => (Skip: int.TryParse(Path.GetFileNameWithoutExtension(p).Split('-')[^1], out var s) ? s : -1, Path: p))
+            .Where(p => p.Skip >= 0).OrderBy(p => p.Skip).Select(p => Load(p.Path)).ToList();
+        foreach (var r in pages.Prepend(issue)) sink?.Save(key, r);
+        return YouTrackParser.Parse(issue, pages, youtrack ?? new());
     }
 
     /// <summary>The saved file is re-read and stored as canonical JSON, so its hash is the same as when it was first read.</summary>
@@ -165,7 +283,7 @@ public sealed class ReplayTracker(string dir, IRawSink? sink = null) : IIssueTra
 public static class Trackers
 {
     /// <summary>The tracker <c>stangent.yaml</c> asks for: the replay folder when <c>tickets.replay</c> is set (or
-    /// <c>adapters.tickets: file</c>), otherwise Jira.</summary>
+    /// <c>adapters.tickets: file</c>), YouTrack with <c>adapters.tickets: youtrack</c> (D642), otherwise Jira.</summary>
     public static IIssueTracker Open(StangentRepo repo, ISecretStore secrets, TextWriter log, IRawSink? sink)
     {
         var t = repo.Config.Tickets;
@@ -174,12 +292,15 @@ public static class Trackers
         {
             case "file":
                 if (t.Replay is null) throw new StangentException("no_replay_dir", "adapters.tickets is file: set tickets.replay to the folder of saved results.", ExitCodes.Usage);
-                return new ReplayTracker(Path.GetFullPath(Path.Combine(repo.Root, t.Replay)), sink);
+                return new ReplayTracker(Path.GetFullPath(Path.Combine(repo.Root, t.Replay)), sink, t.Youtrack);
+            case "youtrack":
+                var site = YouTrackSite.Parse(t.Site);
+                return new YouTrackTracker(t, () => YouTrackClient.Open(site, secrets), sink);
             case "jira":
                 var options = ConnectionOptions(t);
                 return new JiraTracker(t, async ct => await JiraConnection.OpenAsync(options, secrets, log, ct), sink);
             default:
-                throw new StangentException("unknown_adapter", $"adapters.tickets: '{adapter}' isn't one stangent has (jira, file).", ExitCodes.Usage);
+                throw new StangentException("unknown_adapter", $"adapters.tickets: '{adapter}' isn't one stangent has (jira, youtrack, file).", ExitCodes.Usage);
         }
     }
 

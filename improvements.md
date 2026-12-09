@@ -311,3 +311,13 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 - AU.10 · Every record says which Stangent made it.  
   *Usage records carry Claude Code's version but not Stangent's; telemetry has the assembly version, not the commit; CI
   prints the recipe's commit only in its log. Recommend: Stangent's commit in the run log and every usage record.*
+
+## 15. From adding YouTrack (2026-12-09, D642)
+
+- YT.1 · `release jira` gets a tracker-neutral name.  
+  *It works with YouTrack too, but the command, `release.jira.status` and its messages say "Jira", and the release
+  record's key is `jira`; a `Ruling:` reply from YouTrack lands in `rulings.yaml` under `jira:` and the PM view says "in Jira". Recommend: `release tickets` (and `release.tickets.status`), the old names kept as aliases;
+  the record key stays (permanent), read under either name.*
+- YT.2 · YouTrack wiki-markup text converted to Markdown.  
+  *A YouTrack ticket written before its instance moved to Markdown comes as `youtrack-wiki` and reaches agents as
+  written. Recommend: only when a real ticket shows up in that format; most instances use Markdown now.*

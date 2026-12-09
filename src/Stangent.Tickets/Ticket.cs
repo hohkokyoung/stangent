@@ -96,6 +96,10 @@ public interface IIssueTracker : IAsyncDisposable
     /// <summary>Posts a comment under the signed-in person's own login (D74).</summary>
     Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default);
 
+    /// <summary>D642 (6): true when <see cref="TransitionsAsync"/> lists exactly the moves the workflow allows (Jira); false
+    /// when it lists every status and the tracker's own rules may still refuse one at the move (YouTrack).</summary>
+    bool ExactMoves => true;
+
     /// <summary>D624: the moves the ticket's workflow offers from where it is now. Only a release reads them.</summary>
     Task<IReadOnlyList<TicketTransition>> TransitionsAsync(string key, CancellationToken ct = default) =>
         throw new StangentException("no_transitions", $"{Source} can't move a ticket's status from here.", ExitCodes.Usage);

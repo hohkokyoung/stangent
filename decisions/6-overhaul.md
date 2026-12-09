@@ -4807,3 +4807,43 @@ fork: added to the open question in `questions.md`. **Cost:** none; test PRs #11
 **What:** D621's "a revert as a release of its own" isn't built in layer 3 and isn't decided for any layer: it moves to
 `improvements.md` as RL.2 (D134). Phase 7b goes on to layer 4, GitLab. **Cost:** until then a ticket taken back out of uat
 is reverted by hand, its release record still lists it as released, and Jira isn't told.
+
+## D642 · YouTrack beside Jira, through its REST API; live ticket testing moves to YouTrack
+
+**Date:** 2026-12-09. **Who:** owner ("add youtrack next to jira, use rest"; "in future let's use youtrack for testing
+until i said so"); the details below my calls. **Why:** the owner's free Jira site lapsed, and bringing it back needed
+Atlassian's support. Companies still use Jira, so Jira stays; YouTrack is a second tracker behind the same adapter (D73).
+**What:**
+1. `adapters.tickets: youtrack` picks it. `tickets.site` is the YouTrack address (`acme.youtrack.cloud`, or
+   `https://yt.example.com/youtrack` for a self-hosted one). HTTPS only; plain HTTP only for `localhost`.
+2. **REST, not YouTrack's MCP.** Stangent's code reads tickets itself with no AI in the path (D73), so MCP's one gain,
+   a sign-in someone else maintains, doesn't apply: YouTrack signs in with a permanent token either way. REST is
+   documented and changes less than MCP tools' output.
+3. **Sign-in:** `stangent youtrack login --site <site>` reads the permanent token (hidden prompt, or stdin), checks it
+   with `/api/users/me`, and keeps it in the OS keychain (`stangent.youtrack`, account = the site). `youtrack logout`
+   removes it. The token is sent only to the site's own origin; an attachment URL on another origin is refused.
+4. **Reading:** `/api/issues/{key}` with the fields Stangent names, comments paged 100 at a time (deleted ones left
+   out). Status is the `State` field, type the `Type` field (`tickets.youtrack.stateField`, `typeField` rename them),
+   priority `Priority`, versions `Affected versions`, labels the issue's tags, every other custom field into `fields`
+   by name. Times (YouTrack's milliseconds) are written as UTC ISO times. Text is Markdown when YouTrack says so
+   (`usesMarkdown`); otherwise its format is `youtrack-wiki`, kept as written and not converted. A required field
+   missing fails with `youtrack_unexpected_output`, as Jira's does.
+5. **Posting** (D74, under the person's own token): `POST /api/issues/{key}/comments`.
+6. **Status moves** (D624, `release jira`): YouTrack has no list of named moves. The moves offered are the `State`
+   field's values (archived ones left out) other than the current one; a move applies the command `State {value}`.
+   YouTrack's own workflow rules refuse a move they don't allow, and that refusal is the error.
+7. **Saved answers:** raw results are `youtrackIssue.json` and `youtrackComments-<skip>.json`; the replay reads either
+   tracker's, and the ticket file's `source` says which. The test set is made up in YouTrack's documented shape until a
+   live read replaces it.
+8. **Testing:** live ticket tests use YouTrack, not Jira, until the owner says otherwise. Bar 3's owed live post (D639)
+   can be made against YouTrack once the owner has a site and a token.
+**Cost:** two tracker paths to keep. Not yet read against a live YouTrack: the shapes come from YouTrack's docs.
+`release jira`, `release.jira.status` and some messages still say "Jira" while working with YouTrack (a rename is
+listed in `improvements.md`). Wiki-markup text reaches agents unconverted.
+**Fresh check (D158, Sonnet, ~114K tokens), same day:** no token leak or path escape found; fixed: `release jira` notes
+that YouTrack may still refuse a listed move (`IIssueTracker.ExactMoves`, false for YouTrack); the status read asks only
+for the State field; a network failure or a non-JSON answer is a `youtrack_unreachable` / `youtrack_unexpected_output`
+error, not a crash; a post that times out says to check the ticket before trying again; posts are marked Markdown;
+date fields read as times; attachment ids anchored to the end; plain HTTP only on the `localhost` name and loopback
+addresses (the name `loopback` is .NET's own alias for `localhost`, so it stays allowed); a token with spaces or line
+breaks refused. Left as is: comments stop at 5,000, as Jira's do; the no-redirect handler isn't exercised by a test.

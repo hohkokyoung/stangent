@@ -339,6 +339,44 @@ public sealed class ReleaseHostTests : IDisposable
     }
 
     [Fact]
+    public void A_tracker_that_lists_every_status_gets_a_note_that_the_move_may_still_be_refused()
+    {
+        // D642 (6): YouTrack offers every State value; its workflow decides only at the move.
+        Script("shared");
+        var gh = new FakeGitHub(remote);
+        var host = new GitHubHost(gh, "acme/shop");
+        Build("PROJ-1");
+        var opened = ReleaseHost.Open(Repo(), host, new ReleaseHost.OpenOptions(), Clock);
+        gh.Merge((int)opened["mr"]!["number"]!, "bob", "mergesha0000000000000000000000000000000d");
+        gh.Checks["mergesha0000000000000000000000000000000d"] = [Run("deploy-uat", "completed", "success")];
+        ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), Clock);
+        var jira = new FakeJira();
+        jira.Issue("PROJ-1", "In Progress", ("31", "Move to UAT", "In UAT"));
+        IIssueTracker exact = new JiraTracker(new StangentConfig.TicketsConfig { Site = "acme.atlassian.net", Projects = ["PROJ"] }, _ => Task.FromResult<IJiraTools>(jira), null);
+
+        var item = ReleaseJira.Show(Repo(), host, exact, "release/2026-12-07", null)["items"]![0]!;
+        Assert.True((bool)item["status"]!["reachable"]!);
+        Assert.Null(item["status"]!["note"]);
+
+        var listed = ReleaseJira.Show(Repo(), host, new EveryStatus(exact), "release/2026-12-07", null)["items"]![0]!;
+        Assert.True((bool)listed["status"]!["reachable"]!);
+        Assert.Contains("may still refuse", (string?)listed["status"]!["note"]);
+    }
+
+    sealed class EveryStatus(IIssueTracker inner) : IIssueTracker
+    {
+        public string Source => "youtrack";
+        public bool Replaying => inner.Replaying;
+        public bool ExactMoves => false;
+        public Task<Ticket> GetAsync(string key, CancellationToken ct = default) => inner.GetAsync(key, ct);
+        public Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default) => inner.DownloadAsync(ticket, attachment, destination, ct);
+        public Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default) => inner.PostCommentAsync(key, markdown, ct);
+        public Task<IReadOnlyList<TicketTransition>> TransitionsAsync(string key, CancellationToken ct = default) => inner.TransitionsAsync(key, ct);
+        public Task TransitionAsync(string key, string transitionId, CancellationToken ct = default) => inner.TransitionAsync(key, transitionId, ct);
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
+    }
+
+    [Fact]
     public void Bar_3_h_a_hotfix_on_the_target_is_listed_and_its_back_merge_MR_opens_into_dev_on_yes()
     {
         Script("shared");

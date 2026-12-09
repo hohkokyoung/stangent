@@ -1,0 +1,36 @@
+{
+  "$type": "Issue",
+  "id": "2-142",
+  "idReadable": "YT-3",
+  "summary": "Saving a series with a long title fails",
+  "description": "## Steps\n1. Open a series\n2. Rename it to 300 characters\n3. Save\n\n## Expected\nIt saves.\n\n## Actual\nAn error: value too long.",
+  "usesMarkdown": true,
+  "created": 1765267200000,
+  "updated": 1765270800000,
+  "reporter": { "$type": "User", "login": "pat", "fullName": "Pat Reporter" },
+  "tags": [ { "$type": "Tag", "name": "stangent-test" } ],
+  "customFields": [
+    { "$type": "SingleEnumIssueCustomField", "name": "Priority", "value": { "$type": "EnumBundleElement", "name": "Major" } },
+    { "$type": "SingleEnumIssueCustomField", "name": "Type", "value": { "$type": "EnumBundleElement", "name": "Bug" } },
+    { "$type": "StateIssueCustomField", "name": "State", "value": { "$type": "StateBundleElement", "name": "Open" } },
+    { "$type": "SingleUserIssueCustomField", "name": "Assignee", "value": { "$type": "User", "login": "sam", "fullName": "Sam Developer", "name": "Sam Developer" } },
+    { "$type": "MultiVersionIssueCustomField", "name": "Affected versions", "value": [ { "$type": "VersionBundleElement", "name": "4.0" }, { "$type": "VersionBundleElement", "name": "4.1" } ] },
+    { "$type": "TextIssueCustomField", "name": "Environment", "value": { "$type": "TextFieldValue", "text": "Linux, SQLite" } },
+    { "$type": "PeriodIssueCustomField", "name": "Estimation", "value": { "$type": "PeriodValue", "presentation": "2h" } },
+    { "$type": "SimpleIssueCustomField", "name": "Build", "value": 1042 },
+    { "$type": "MultiVersionIssueCustomField", "name": "Fix versions", "value": [] },
+    { "$type": "SingleEnumIssueCustomField", "name": "Subsystem", "value": null }
+  ],
+  "links": [
+    { "$type": "IssueLink", "direction": "OUTWARD", "linkType": { "$type": "IssueLinkType", "name": "Depend" },
+      "issues": [ { "$type": "Issue", "idReadable": "YT-1", "summary": "Series titles are stored in a short column",
+        "customFields": [ { "$type": "StateIssueCustomField", "name": "State", "value": { "$type": "StateBundleElement", "name": "Fixed" } } ] } ] },
+    { "$type": "IssueLink", "direction": "INWARD", "linkType": { "$type": "IssueLinkType", "name": "Duplicate" },
+      "issues": [ { "$type": "Issue", "idReadable": "YT-5", "summary": "Long names crash the save", "customFields": [] } ] },
+    { "$type": "IssueLink", "direction": "BOTH", "linkType": { "$type": "IssueLinkType", "name": "Relates" }, "issues": [] }
+  ],
+  "attachments": [
+    { "$type": "IssueAttachment", "id": "7-2", "name": "error.log", "mimeType": "text/plain", "size": 51, "removed": false },
+    { "$type": "IssueAttachment", "id": "7-3", "name": "old.png", "mimeType": "image/png", "size": 10, "removed": true }
+  ]
+}

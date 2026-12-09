@@ -23,7 +23,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/spec.md` | The spec: reference pages, the FSD import, links, findings and decisions (Phase 2); the FSD as chapter files, `fsd check`, `fsd write`, a new file compared and `fsd take` (phase fs). |
 | `docs/flows.md` | Flows (rebuild layer 3): starts, the walk, files under `specs/flows/`, `flows build`, `show`, `check`. |
 | `docs/pages.md` | Pages (rebuild layer 4): the summary code cuts from flows, `pages summary`, `prepare`, `check`, the writer and its checks. |
-| `docs/tickets.md` | Tickets: Jira through the MCP, pull, starting points, the bundle, bug proof, drafts (Phase 3). |
+| `docs/tickets.md` | Tickets: Jira through the MCP, YouTrack through REST (D642), pull, starting points, the bundle, bug proof, drafts (Phase 3). |
 | `docs/fix.md` | The fix loop: one fix agent per bug on its own branch, the five checks, caps, the report (Phase 4). |
 | `docs/design.md` | The design system (`DESIGN.md`, tokens, the page) and project skills: what agents get, the style check, the `ui-design` skill, the allow-list, skills learned from the code, checking a change against them (D424, D429–D432, D439, D442, D443). |
 | `docs/tests.md` | Phase 5: `stangent tests coverage` and which tests run each part of the app. |
@@ -88,6 +88,7 @@ stangent fsd import <newfile> --id <doc>                  # a later client file:
 stangent fsd take <doc> --all-updates                     # copy in what only the file changed (or name sections); then fsd check, commit
 stangent fsd export <doc> --whole                         # the whole FSD as one Markdown file, outside git, markers off
 stangent jira login                                       # browser sign-in to Atlassian's MCP v2; token in the OS keychain
+stangent youtrack login --site acme.youtrack.cloud        # D642: YouTrack's permanent token, checked, into the keychain; adapters.tickets: youtrack
 plugin/scripts/fix-run.sh --max-cost 3 --context bundle <KEY>...  # Phase 4: fix start → stangent-fixer → fix check → report; never pushes
 stangent fsd rulings-check <doc>                          # rulings → truth-map.json and the PM's view: specs/fsd/index.md, specs/fsd/<doc>/view/ (D415)
 plugin/scripts/fsd-view-run.sh --max-cost 1 <doc>         # the view's linked flows in plain words (D416, paid): fsd view → stangent-view-writer → fsd view-check

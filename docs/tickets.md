@@ -35,13 +35,43 @@ In Claude Code: `/stangent:ticket <KEY>` runs pull → points → bundle and off
   comments) and `downloadJiraIssueAttachment` (a short-lived URL code fetches, https on an Atlassian host only),
   `addOrEditJiraIssueComment`. Nothing else is written: no transitions, no field edits (D74).
 
+## YouTrack (D642)
+
+A second tracker beside Jira, through YouTrack's REST API (not its MCP: Stangent's own code reads tickets, so MCP's
+managed sign-in buys nothing, and REST changes less). Live ticket tests use YouTrack until the owner says otherwise.
+
+- `adapters.tickets: youtrack` picks it; `tickets.site` is the address (`acme.youtrack.cloud`, or
+  `https://yt.example.com/youtrack` self-hosted). HTTPS only; plain HTTP only for `localhost`.
+- `stangent youtrack login [--site <site>]` asks for a permanent token (YouTrack: Profile → Account Security → New
+  token) without echoing it, or reads it from stdin; checks it with `/api/users/me`; keeps it in the OS keychain
+  (service `stangent.youtrack`, account = the site's address). A wrong token is never saved. `youtrack logout` removes it.
+- The token goes only to the site's own origin. Redirects aren't followed. An attachment URL on another origin is
+  refused (`untrusted_endpoint`).
+- Calls used: `GET /api/issues/{key}` with the fields Stangent names; `GET …/comments` 100 at a time (deleted ones left
+  out); `GET …/attachments` for a signed URL, then the file; `POST …/comments` to post (sent once, never retried);
+  for `release jira`, the `State` field's values as the moves and `POST /api/commands` with `State {value}`. A read that
+  times out or gets a 5xx is tried once more.
+- Fields: status is `State`, type `Type`, priority `Priority`, versions `Affected versions`
+  (`tickets.youtrack.stateField`, `typeField`, `priorityField`, `versionsField` rename them); labels are the issue's
+  tags; every other custom field goes into `fields` by name. Times are written as UTC ISO times. Text YouTrack doesn't
+  mark as Markdown has format `youtrack-wiki` and is kept as written. A missing State or Type fails with
+  `youtrack_unexpected_output`, naming the setting.
+- Posts are marked Markdown (`usesMarkdown`). A network failure or an answer that isn't JSON is an error
+  (`youtrack_unreachable`, `youtrack_unexpected_output`); a post that times out says to check the ticket before
+  trying again, since YouTrack may have taken it.
+- **Not changed:** `release jira`, `release.jira.status` and some messages still say "Jira" (`improvements.md` YT.1).
+  YouTrack has no named moves, so `release jira` offers every other State value, each with a note that YouTrack's
+  workflow may still refuse it; a refused move shows as `moveError` after `--post`, its comment already posted.
+
 ## The adapter and replay (D24, D73, D77)
 
 Every step reads and writes through `IIssueTracker`. The Jira backend saves each raw tool result with its hash under
 `.stangent/tickets/<KEY>/raw/`; the parser reads only the fields it names, and a missing or changed field fails with
 `jira_unexpected_output` instead of quietly emptying the ticket. `tickets.replay: <folder>` (or `adapters.tickets: file`)
 reads tickets from saved results in the same layout (`<KEY>/raw/*.json`, `<KEY>/attachments/<id>/<file>`): a replayed
-pull gives the same `ticket.json`, byte for byte, as the live one. `tickets.projects` refuses keys from other projects.
+pull gives the same `ticket.json`, byte for byte, as the live one. YouTrack's answers are saved as
+`youtrackIssue.json` and `youtrackComments-<skip>.json`; the replay reads either tracker's, per ticket folder, and the
+ticket file's `source` says which (D642). `tickets.projects` refuses keys from other projects.
 
 ## Pull (D72, D75)
 
@@ -296,7 +326,11 @@ tickets:
   proveBudget: { usd: 1, turns: 30 }
   dotnetArgs: ""                    # added to the proof's dotnet build/test; SolutionDir, NuGetAudit and Windows targeting come from the repo unless set here (D94)
   rank: { summaryWeight: 2, phraseBoost: 2, depthDecay: 0.35, winnerRatio: 1.5, lengthNorm: 0.1 }   # page ranking weights (D87, D94); unset keeps these
+  youtrack: { stateField: State, typeField: Type, priorityField: Priority, versionsField: Affected versions }   # D642, with adapters.tickets: youtrack
 ```
+
+For YouTrack: `adapters: { tickets: youtrack }` and `tickets.site: acme.youtrack.cloud`; `endpoint`, `auth` and `email`
+are Jira's and unused.
 
 Playwright runs with `.stangent.playwright.config.ts`, which stangent writes beside the repo's own config
 (`playwrightDir`) on every run: the repo's config as it is, with the base URL set to `app.url`, `specDir` reachable,

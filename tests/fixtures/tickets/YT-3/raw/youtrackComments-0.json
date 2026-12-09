@@ -1,0 +1,8 @@
+[
+  { "$type": "IssueComment", "id": "4-10", "text": "The log in error.log shows the failure when saving series 12.", "usesMarkdown": true, "created": 1765267260000, "deleted": false,
+    "author": { "$type": "User", "login": "pat", "fullName": "Pat Reporter" } },
+  { "$type": "IssueComment", "id": "4-11", "text": "spam", "usesMarkdown": true, "created": 1765267320000, "deleted": true,
+    "author": { "$type": "User", "login": "bot", "fullName": "Bot" } },
+  { "$type": "IssueComment", "id": "4-12", "text": "*Still* happens on 4.1.", "usesMarkdown": false, "created": 1765267380000, "deleted": false,
+    "author": { "$type": "User", "login": "sam" } }
+]

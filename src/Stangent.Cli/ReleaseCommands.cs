@@ -124,7 +124,7 @@ static class ReleaseCommands
         {
             var s = i["status"] as JsonObject;
             var move = s is null ? "comment only" : (bool)s["already"]! ? $"already {s["to"]}" : (bool)s["reachable"]! ? $"{s["from"]} → {s["to"]}" : $"⚠ {s["to"]} unreachable from {s["from"]}, not moved";
-            sb.Append($"- **{i["key"]}** ({move}){((string?)i["error"] is { } e ? $": ⚠ {e}" : "")}\n");
+            sb.Append($"- **{i["key"]}** ({move}){((string?)i["error"] is { } e ? $": ⚠ {e}" : "")}{((string?)s?["note"] is { } n ? $" ({n})" : "")}\n");
             if ((string?)i["comment"] is { } c) sb.Append($"  > {c}\n");
         }
         return sb.Append('\n').Append((string?)r?["summary"] ?? "").ToString();

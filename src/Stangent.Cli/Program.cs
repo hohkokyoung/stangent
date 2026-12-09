@@ -299,6 +299,7 @@ SpecCommands.Add(root);
 FsdCommands.Add(root);
 AiCommands.Add(root);
 JiraCommands.Add(root);
+YouTrackCommands.Add(root);
 TicketCommands.Add(root);
 FixCommands.Add(root);
 FeatureCommands.Add(root);

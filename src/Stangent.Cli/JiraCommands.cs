@@ -95,7 +95,7 @@ static class JiraCommands
     }
 
     /// <summary>Reads a line from the terminal without echoing it; the prompt goes to stderr (stdout holds only the envelope).</summary>
-    static string ReadHidden(string prompt)
+    internal static string ReadHidden(string prompt)
     {
         Console.Error.Write(prompt);
         var text = new System.Text.StringBuilder();

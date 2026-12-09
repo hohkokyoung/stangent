@@ -131,6 +131,9 @@ prover, check reader, case writer):
   client term from a terms file kept outside the repo. Its findings never print the term. Runs in this repo's CI.
 - **Jira:** sign-in through the browser; tokens in the OS keychain, never on a command line, in a file or in an error message,
   and only sent to an https Atlassian host (`untrusted_endpoint` otherwise).
+- **YouTrack (D642):** a permanent token in the OS keychain, checked before it's kept; sent only to `tickets.site`'s own
+  https origin (plain http only for localhost), redirects not followed, attachment URLs elsewhere refused. **Gap:** a
+  permanent token has whatever rights its owner has in YouTrack; Stangent can't narrow it as Jira's OAuth scopes do.
 - **GitHub:** Stangent never reads, asks for or stores a token. It goes through `gh`, which reads its own login.
 - **Attachments:** files over 100 MB aren't downloaded. Zips and documents are unpacked with limits on parts, size and depth;
   a password-locked file is kept, not opened; inner file names are made safe before they become paths.

@@ -156,12 +156,15 @@ public static class ReleaseJira
             return new JsonObject { ["from"] = from, ["to"] = to, ["reachable"] = true, ["already"] = true, ["transition"] = null };
         var moves = Task.Run(() => tracker.TransitionsAsync(key)).GetAwaiter().GetResult();
         var hit = moves.FirstOrDefault(m => string.Equals(m.To, to, StringComparison.OrdinalIgnoreCase));
-        return new JsonObject
+        var status = new JsonObject
         {
             ["from"] = from, ["to"] = to, ["reachable"] = hit is not null, ["already"] = false,
             ["transition"] = hit is null ? null : new JsonObject { ["id"] = hit.Id, ["name"] = hit.Name },
             ["offered"] = new JsonArray([.. moves.Select(m => (JsonNode)m.To).Distinct()]),
         };
+        // D642 (6): YouTrack lists every status; its workflow rules decide only when the move is made.
+        if (hit is not null && !tracker.ExactMoves) status["note"] = $"{tracker.Source} lists every status; its workflow may still refuse this move at --post";
+        return status;
     }
 
     static string Mr(JsonObject record) => $"[MR !{record["mr"]!["number"]}]({record["mr"]!["url"]})";
