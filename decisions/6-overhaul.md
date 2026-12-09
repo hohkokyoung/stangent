@@ -5006,3 +5006,15 @@ run $0.08. A first run ($0.08) planted the hotfix on uat only, but shared releas
 not counted, the script and its score fixed (the score now fails unless a finding and a conflict both happen). Results:
 `benchmark/results/2026-12-10-release-bar5/`. **Found:** a reason starting with a capital read "because Both commits…";
 lowered. **Cost:** two planted choices, not real history; the recommendations' quality is for the owner's read (bar 6).
+
+## D649 · Bar 5b met live: 10 of 10 rewrites pass code's checks for $1.10, two of them not really the ticket
+
+**Date:** 2026-12-10. **Who:** the run on the owner's yes ("Yes, commit and run", cap $5). **What:** `run_rewrites.py` on
+`breaking.json` (D645): 10 valid pairs, each rewrite passing its files, build, full suite and own-tests checks (bar: 7 of 10),
+none failing (so none to refuse; the refusal is tested in code), $1.10 (bar: under $5). Six pairs were skipped because uat's
+suite already failed at that commit (D646's cost, seen). Eight rewrites are real ports onto the target's code; two pass every
+check without being the ticket: one stubs a class the left-out commit created, one changes only a comment because the feature
+it guards came with the left-out commit. Both say so in their summary. Results: `benchmark/results/2026-12-10-release-5b/`.
+**Why it matters:** D628's known gap is real, not theoretical: code checks a rewrite runs, the person must read whether it is
+the ticket. **Raised, not decided:** let the adapter answer "can't without the other ticket" so such a rewrite is never offered
+(`improvements.md` RL.3). **Cost:** none beyond the run.

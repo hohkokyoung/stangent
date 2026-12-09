@@ -169,6 +169,13 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
   of its own through `release build` (the suite, the check headed "Takes REL-2 back out" with why, a record of kind `revert`),
   then `release open`, `status` and `jira` as any release. Owner 2026-12-09: a later improvement, not now.*
 
+- RL.3 · The rewrite may answer "can't without the other ticket" (D649).  
+  *Bar 5b: of 10 rewrites passing code's four checks, one stubbed the class the left-out commit created (an allowed-hosts check
+  that always passes) and one changed only a comment, because the feature it guards came with the left-out commit. Both said so
+  in their summary, but both would be offered. Recommend: the adapter's answer gains `possible: false` with why; code then
+  records the rewrite as not possible, never offered, and the person holds the ticket back or adds the other one. Cheap; it
+  doesn't catch a stub the adapter doesn't own up to (only the person reading it does).*
+
 ## 13. Guardrail gaps (found 2026-12-09)
 
 Found scouring the code for `docs/guardrails.md`, which says what holds today. Ranked by harm. G.1–G.3 are the ones that

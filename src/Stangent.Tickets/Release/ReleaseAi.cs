@@ -680,6 +680,11 @@ public static partial class ReleaseAi
     internal static string Cites(JsonNode? cites) => string.Join(", ", (cites as JsonArray ?? []).Select(c => $"`{c}`"));
 
     /// <summary>A kept recommendation in plain words: what it picks, why, the lines it rests on.</summary>
-    internal static string Recommended(JsonNode rec, string choiceWords) =>
-        $"AI recommended: {choiceWords}, because {rec["why"]} ({Cites(rec["cites"])})";
+    internal static string Recommended(JsonNode rec, string choiceWords)
+    {
+        // "because Both commits …" (bar 5): the reason's first word lowered, unless it reads as a name (REL-6, API).
+        var why = ((string)rec["why"]!).TrimEnd('.');
+        if (why.Length > 1 && char.IsUpper(why[0]) && char.IsLower(why[1])) why = char.ToLowerInvariant(why[0]) + why[1..];
+        return $"AI recommended: {choiceWords}, because {why} ({Cites(rec["cites"])})";
+    }
 }

@@ -24,7 +24,11 @@ code (`ReleaseHostTests.GitLab.cs`); fresh-checked (five faults fixed); the live
 `release continue --rewrite`, the driver `plugin/scripts/release-run.sh`, the skill `/stangent:release`; agents
 `stangent-release-adviser` and `stangent-release-adapter`; one cap and ledger per release; `release-record` v1 widened. Bar 5 and 5b
 met in code with a fake agent (`ReleaseAiTests`, `ReleaseRunDriverTests`); bar 5b's pairs are 10 new ones (D645) and a rewrite must
-pass every test, one run (D646). The paid runs (bars 5, 5b) are asked first.
+pass every test, one run (D646). **Bar 5 met live 2026-12-10 (D648):** on bar 3's fork setup with a planted finding and conflict,
+every kept sentence and recommendation checked again by code, $0.08 ([results](../benchmark/results/2026-12-10-release-bar5/README.md)).
+**Bar 5b met live 2026-12-10 (D649):** 10 of 10 rewrites passed code's four checks on real Sonarr pairs, $1.10
+([results](../benchmark/results/2026-12-10-release-5b/README.md)); two pass without really being the ticket (a stub, a comment), each
+saying so: D628's known gap, seen; `improvements.md` RL.3 proposed. Next: layer 6, the owner's read.
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is

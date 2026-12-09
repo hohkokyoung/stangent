@@ -300,5 +300,8 @@ the summary now reads the commit's own name for the file (`ReleaseConflict.Their
   ticket with an uncited item dropped; one cap across the plan's advice and the words, no retry once spent; the rewrite passing
   its four checks and accepted, and one failing the files check and the suite, never offered; no cap, no AI.
 - `tests/Stangent.Core.Tests/ReleaseRunDriverTests.cs`: the driver with a fake claude.
-- The paid runs: bar 5 on bar 3's releases (under $2), bar 5b on 10 Sonarr pairs that break without the earlier commit (D645,
+- Bar 5 live (D648): `benchmark/releases/bar5.sh`, `score_bar5.py`, results in `benchmark/results/2026-12-10-release-bar5/`.
+- Bar 5b live (D649): `run_rewrites.py`, results in `benchmark/results/2026-12-10-release-5b/`: 10 of 10 pass, $1.10; two pass
+  without really being the ticket, each saying so in its summary, which the person reads before accepting.
+- The paid runs as frozen: bar 5b on 10 Sonarr pairs that break without the earlier commit (D645,
   under $5), each asked first.

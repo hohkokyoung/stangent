@@ -1,0 +1,386 @@
+{
+  "summary": {
+    "pairs": 10,
+    "passed": 10,
+    "failed": 0,
+    "failedButOffered": [],
+    "spentUsd": 1.1024,
+    "capUsd": 5.0,
+    "pass": true
+  },
+  "pairs": [
+    {
+      "kind": "doesn't build",
+      "a": "5352e16d95a785aee1b760a7593857350c6a94ec",
+      "b": "781c0c4f677a261f9ce975acccd42ba3849c7471",
+      "bSubject": "New: Trakt Smart Import List",
+      "valid": true,
+      "stop": "rewrite",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "5 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `8af22ce20d`: the full suite, passed in 1m01s (5942 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "12 test(s) in src/NzbDrone.Core.Test/ImportListTests/Trakt/TraktSmartListRequestGeneratorFixture.cs passed",
+          "result": "passed"
+        }
+      ],
+      "summary": "Added the Trakt Smart List import list (settings with slug validation, import class, request generator, en.json strings, and the fixture) against the target's Trakt code. The target has no TraktRequestGeneratorBase, so the smart list generator implements IImportListRequestGenerator directly, like TraktListRequestGenerator. It builds the paged requests itself: it caps Limit at maxNumResults, sends limit=min(Limit,pageSize) with page=N, and adds the Trakt headers and Bearer token. The import class uses a local page size constant of 250. It doesn't override PageSize, because that would switch on HttpImportListBase's own paging. Nothing from SON-1 was brought across. I haven't built or run anything, so the fixture's use of HttpUri.Path/FullUri and Headers.GetSingleValue is unchecked.",
+      "seconds": 266
+    },
+    {
+      "kind": "doesn't build",
+      "a": "6440151053bc77fadd8dd596c5711e2c71d4af1c",
+      "b": "f963a0d9721b7c4a59bf9b80c260d19ad414d725",
+      "bSubject": "Add v5 Release Profiles endpoints",
+      "valid": false,
+      "invalid": "uat's suite fails before any rewrite (D646): GetItems_should_ignore_torrents_with_empty_path, GetItems_should_ignore_torrents_with_relative_path, should_delete_existing_file_fromdb_if_file_doesnt_exist, should_not_try_to_recyclebin_existing_file_if_file_doesnt_exist"
+    },
+    {
+      "kind": "doesn't build",
+      "a": "550cf8d39963f30da7273b884c6007ce9da9cdf0",
+      "b": "e9011011ed4007bc07d9e91efc4a8adcd53d5b47",
+      "bSubject": "Add v5 UI settings endpoints",
+      "valid": false,
+      "invalid": "uat's suite fails before any rewrite (D646): GetItems_should_ignore_torrents_with_empty_path, GetItems_should_ignore_torrents_with_relative_path, should_delete_existing_file_fromdb_if_file_doesnt_exist, should_not_try_to_recyclebin_existing_file_if_file_doesnt_exist"
+    },
+    {
+      "kind": "conflicts",
+      "a": "9a7727670251d07b23afa2f04ed13315cf1c7cbc",
+      "b": "2dc61580b048fe8dba4c0502ede68a436017c01f",
+      "bSubject": "Fixed: Wildcard IP addresses in Allowed Hosts",
+      "valid": true,
+      "note": "the plan's finding needed a choice: --rewrite",
+      "stop": "rewrite",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "7 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `c2555c7ce4`: the full suite, passed in 58s (5946 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "56 test(s) in src/NzbDrone.Core.Test/Configuration/AllowedHostsParserFixture.cs, src/NzbDrone.Core.Test/HealthCheck/Checks/AllowedHostsCheckFixture.cs, src/NzbDrone.Host.Test/ConfigureHostFilteringOptionsFixture.cs passed",
+          "result": "passed"
+        }
+      ],
+      "summary": "Wildcard bind addresses (0.0.0.0, [::]) are now handled as in SON-2: AllowedHostsParser.IsBindAddress; validation rejects them; host filtering ignores them with a warning (falls back to \"*\" if nothing else is left); the health check ignores them when deciding whether hosts are configured. Differences from the original: SON-1's \"*\" handling is left out, so the health check just tests for any remaining non-bind host (`Count > 0`) and has no `Contains(\"*\")` condition. No \"*\" health-check test was added. The new tests are otherwise identical to the original. I couldn't build or run anything.",
+      "seconds": 254
+    },
+    {
+      "kind": "conflicts",
+      "a": "b3e815e341ec78d1b69a273d51d85bb41e1e83c6",
+      "b": "7ebb149badde97f6572b5600e6eda1495c13cbc7",
+      "bSubject": "Split media info migration into batches for lower memory usage",
+      "valid": true,
+      "note": "the plan's finding needed a choice: --rewrite",
+      "stop": "rewrite",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "1 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `5e881447c6`: the full suite, passed in 1m36s (5567 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "Rewrote migration 225 to read EpisodeFiles in batches of 1000 (keyset on Id) and edit the MediaInfo JSON as JsonObject nodes instead of typed models, as in the original SON-2. It also drops the typed MediaInfo224/225 classes and EpisodeFile224, uses compact JSON, and adds the extra skip and invalid-data checks. Difference: I left out SON-1's `und` fallback for files with no audio languages, because that commit isn't in this release. An empty audioLanguages list therefore gives an empty audioStreams array, as before. I didn't touch SON-1's other files (frontend, MediaInfoFormatter, VideoFileInfoReader) or its test. I also dropped the old `SchemaRevision >= 14` skip, as the original does. It is untested: I couldn't build or run anything.",
+      "seconds": 274
+    },
+    {
+      "kind": "conflicts",
+      "a": "399ca1661fccfd38723caf4ec79f8775751426ac",
+      "b": "b949ab09716649d25cb187553c4e91cff31d0cb7",
+      "bSubject": "Ignore command body when deserializing command resource",
+      "valid": true,
+      "stop": "conflict",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "2 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `0c8c85a313`: the full suite, passed in 52s (5517 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "Made the same one-line change as the original in both CommandResource files: Body's setter is now internal, so the command body isn't set when the resource is deserialized from a request. The left-out SON-1 commit only touched the V5 Priority default, the controller and frontend, so none of it was needed. I didn't build or run anything.",
+      "seconds": 209
+    },
+    {
+      "kind": "conflicts",
+      "a": "70829703c9598249ac6cb4df17d67a213e662327",
+      "b": "bc7c87def00d1195657c0bd82a9c1dc8393277f1",
+      "bSubject": "Disable response cache in authentication endpoints",
+      "valid": true,
+      "stop": "conflict",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "1 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `635b1f41aa`: the full suite, passed in 1m35s (5989 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "Added the same check as the original: requests to /login, /logout, /loggedout and /reset-password are not cacheable. The only difference is where it sits. The target still has the older MediaCover handling that the left-out SON-1 changed, so I put the check after the /signalr check and left the MediaCover code alone. I did not bring over any of SON-1's changes.",
+      "seconds": 263
+    },
+    {
+      "kind": "conflicts",
+      "a": "ecbbc2cdcb4ae6c4dc0242200022baf8098f31d7",
+      "b": "c125365c647921659aafaaebbc0353c15fb2149e",
+      "bSubject": "Change episode order in series edit",
+      "valid": false,
+      "invalid": "uat's suite fails before any rewrite (D646): exit -11"
+    },
+    {
+      "kind": "conflicts",
+      "a": "4f64b65c3c9ad25adf6cf279eec3c66f09920029",
+      "b": "76e436005ef7bc896e72009718071b7b3cc6faf4",
+      "bSubject": "Fixed: Importing anime from Simkl Import List",
+      "valid": true,
+      "stop": "conflict",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "1 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `dc23c78b84`: the full suite, passed in 1m35s (5578 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "Applied the SON-2 parser change directly to the target's SimklParser.cs. Anime entries of unsupported types are skipped with a warning. Other anime entries are kept if they have any TVDB, IMDB, TMDB or MAL id, instead of requiring a TVDB id. A new MapSeries helper also fills TmdbId and is used for shows. This differs from the original only in that I left the unrelated SON-1 cleanup alone: the empty constructor, the comment typo and the enum rename stay as they were. I couldn't build or run tests here.",
+      "seconds": 265
+    },
+    {
+      "kind": "conflicts",
+      "a": "6cd1ab3764587f1a6784f0d46efc2fc749149056",
+      "b": "dbb5c33f148a6cc8d24e89d4b97b800fec4e9dd4",
+      "bSubject": "Internal restart fixes",
+      "valid": true,
+      "stop": "conflict",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "3 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `2353e00194`: the full suite, passed in 1m32s (5533 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "Applied SON-2's three edits by hand to the target's code. I didn't bring over any of SON-1's changes. ServiceFactory has a new IsDisposed, which checks whether the DryIoc container is disposed. EventAggregator.PublishEvent drops events when the container is disposed, and logs that at debug level. DatabaseTarget now has a TARGET_NAME constant. Register() unsubscribes the config-changed handler before it subscribes, so the handler can't be added twice. The shutdown handler finds the wrapped target by name and calls UnRegister() on it. The only difference from the original is that I left out the BOM removal on the first line of ServiceFactory.cs. I didn't build or run anything.",
+      "seconds": 264
+    },
+    {
+      "kind": "conflicts",
+      "a": "547cd5b48363422093142fafce4deb9aa443052c",
+      "b": "6421bb62188c9025a5cb7f34f70f7186e675807e",
+      "bSubject": "New: Parse Web release with EAC3 Audio as WEB-DL",
+      "valid": true,
+      "stop": "conflict",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "2 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `e1bfb6221f`: the full suite, passed in 54s (5616 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "311 test(s) in src/NzbDrone.Core.Test/ParserTests/QualityParserFixture.cs passed",
+          "result": "passed"
+        }
+      ],
+      "summary": "Added EAC3 to the list of tokens that can follow \".WEB.\" in the webdl source regex, and added the new WEBDL2160p test case. The target's regex still has [xh][ .]?26[45], not 26[456], because the left-out H.266 ticket (SON-1) changed that. I left that part alone and only inserted EAC3. The test case uses H265, so it doesn't depend on H.266 support. I haven't built or run anything.",
+      "seconds": 184
+    },
+    {
+      "kind": "conflicts",
+      "a": "022f69e14bc333588bc775b9cab98f5e8f12df0c",
+      "b": "d2b791139ad791011b75ad13a3bafc275688901a",
+      "bSubject": "Trim and drop empty entries when splitting host and network lists",
+      "valid": false,
+      "invalid": "uat's suite fails before any rewrite (D646): should_return_warning_when_allowed_hosts_is_whitespace, should_return_warning_when_authentication_is_not_required_for_local_addresses"
+    },
+    {
+      "kind": "conflicts",
+      "a": "1579a8bb7f89803d0850369f3ff7980d6edaf31d",
+      "b": "85964fec18edfe11a898252303349f4ce81cd7c2",
+      "bSubject": "Fix allowed hosts check check on config file changes",
+      "valid": true,
+      "stop": "conflict",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "1 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `28170c301c`: the full suite, passed in 1m31s (5741 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "AllowedHostsCheck doesn't exist on this branch because it comes from the left-out SON-1 commit. I created it as a minimal stub so the SON-2 change, which re-triggers the check on ConfigFileSavedEvent instead of ConfigSavedEvent, is in place. The stub has [CheckOn] for ApplicationStartedEvent and ConfigFileSavedEvent and always returns OK. SON-1's real logic is not brought over. That logic needs AllowedHostsParser, IConfigFileProvider.AllowedHosts, HealthCheckReason.AllowedHostsNotConfigured, the localization strings and the validation, and none of those are in the files I may change. Once SON-1 is in the release, its full AllowedHostsCheck replaces this stub.",
+      "seconds": 323
+    },
+    {
+      "kind": "conflicts",
+      "a": "4c556eacc1566eea9d9c4296484abbba9da91574",
+      "b": "10e445d556caf057c72c63938e18f8e95c7184ef",
+      "bSubject": "New: Do not blocklist similar NZBs from a different indexer",
+      "valid": false,
+      "invalid": "uat's suite fails before any rewrite (D646): GetItems_should_ignore_torrents_with_empty_path, GetItems_should_ignore_torrents_with_relative_path, should_delete_existing_file_fromdb_if_file_doesnt_exist, should_not_try_to_recyclebin_existing_file_if_file_doesnt_exist"
+    },
+    {
+      "kind": "conflicts",
+      "a": "c3706c3c92a455441f95bad2de4c86bceb8fcaf1",
+      "b": "9cba4a29a260035a273f7d0ecb00e3266862d6cb",
+      "bSubject": "Don't start miniprofiler if it's disabled",
+      "valid": true,
+      "note": "the plan's finding needed a choice: --rewrite",
+      "stop": "rewrite",
+      "rewrite": "passed",
+      "checks": [
+        {
+          "check": "files",
+          "detail": "1 file(s), each SON-2's or where a left-out commit moved it from",
+          "result": "passed"
+        },
+        {
+          "check": "builds",
+          "detail": "it builds",
+          "result": "passed"
+        },
+        {
+          "check": "suite",
+          "detail": "Tests on `083694d257`: the full suite, passed in 1m20s (5495 tests).",
+          "result": "passed"
+        },
+        {
+          "check": "ownTests",
+          "detail": "SON-2 adds or changes no test",
+          "result": "none"
+        }
+      ],
+      "summary": "SON-2 only wraps app.UseMiniProfiler() and the /profiler/results endpoint in `if (ProfilerEnabled)`. This branch has no MiniProfiler (the packages, services registration, ProfilerEnabled setting and middleware all came from SON-1, which is left out), so there is nothing to guard. I did not bring SON-1 across. The only edit is a comment in Startup.cs noting that MiniProfiler isn't registered here. It changes no behaviour. The ticket's intended outcome, no profiler running when it is disabled, already holds on this branch.",
+      "seconds": 306
+    }
+  ]
+}

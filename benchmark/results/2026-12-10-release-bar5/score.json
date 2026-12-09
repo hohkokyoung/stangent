@@ -1,0 +1,13 @@
+{
+  "kept": {
+    "words": 3,
+    "recommendations": 2,
+    "sides": 2
+  },
+  "findings": 1,
+  "conflicts": 1,
+  "spentUsd": 0.0812,
+  "capUsd": 1.9,
+  "problems": [],
+  "pass": true
+}

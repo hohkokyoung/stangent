@@ -1,0 +1,5 @@
+estimate: at least 1 AI calls, about $0.12 (4 earlier `release ai-check` calls in this repo, average $0.1207)
+stangent: tests: the full suite: every merge runs it (D580)
+stangent: Tests on `635b1f41aa`: the full suite, passed in 1m35s (5989 tests).
+checked	release rewrite	The rewrite passed code's four checks: read it beside the original, then accept or reject it.
+spent: 1 AI calls, $0.05 of $4.52
