@@ -4777,3 +4777,26 @@ made, appended once, and its copies, while the release's told-once is its commit
 **Cost:** until then a ticket edited after a run can't be traced from Stangent, and a re-run or `fix start --replace`
 loses the earlier run's record. AU.4 overlaps G.3 and G.6: kept records hold client text, so where they go is a client-data
 question too.
+
+## D639 · Bar 3's live Jira part is skipped for now and owed
+
+**Date:** 2026-12-09. **Who:** the owner ("can we skip the jira part for now"), on my recommendation. **What:** bar 3 (g)'s
+live run against a real Jira is not done in this run. `peachpersonal.atlassian.net`'s Jira asks for its subscription to be
+reactivated: the projects list, every ticket reads "not found", the same after a fresh `stangent jira login`. (g) stands on
+`ReleaseHostTests`' faked Atlassian MCP; the live check is owed before a team relies on layer 3, on a working Jira (the free
+plan, or a new free site). **Cost:** `transitionJiraIssue` has never met the real MCP; comments go through the adapter Phase
+3's drafts already use. A wrong call fails on the first real post, names the ticket and goes on: a ticket left in the wrong
+status, nothing posted twice.
+
+## D640 · Bar 3 met live on the Sonarr fork, but for the Jira post (D639)
+
+**Date:** 2026-12-09. **Who:** run by me on the owner's yes ("Yes, run it"), free. **What:** on `hohkokyoung/Sonarr`, with a
+stand-in `deploy` workflow and `ci.testCommand: "true"` (the suite was bar 2's): (a) one PR into uat with the release check;
+(b) a re-run edits it; (c) the shared promotion opens the same tested branch into main; (d) the separate promotion opens its
+own branch, "same changes as tested"; (e) `release status` reads a passing and a failing deploy on the merge commit, who
+merged and when; (f) one records PR, edited in place every time; (h) a hotfix on uat comes back through a back-merge PR into
+dev. (g): `release jira` refuses a failed deploy, live; the post itself is owed (D639). Outputs and the table:
+`benchmark/results/2026-12-09-release-bar3/`. GitHub had paused the fork's workflows for its Actions usage; the owner switched
+them back on. **Found:** a repo set up before layer 2 has no `.stangent/releases/` in its `.gitignore` (only `stangent init`
+writes `GitIgnoreLines`), so a `git add -A` commits a build's worktrees and state, as the run's own hotfix commit did on the
+fork: added to the open question in `questions.md`. **Cost:** none; test PRs #11–#18 stay on the public fork.

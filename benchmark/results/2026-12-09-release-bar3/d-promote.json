@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "result": {
+    "branch": "release/bar3-main-sep",
+    "check": "# Release `release/bar3-main-sep` into `main`\n\n✅ **Tests:** Tests on `3c593d5db1`: the full suite, passed in 0s.\n\nCut from `main` at `99e226f0c2`; 1 commit(s) cherry-picked from `release/bar3-uat-sep` with `-x` (D616). Built and tested locally by Stangent; nothing merged.\n\n## Against what was tested\n\nSame changes as tested on `release/bar3-uat-sep`.\n\nTested release: `specs/releases/uat/2026-12-09-14.json`.\n\n## Tickets\n\n- ✅ **REL-4**: 1 commit(s)\n\n## Config and access\n\nNo config file changes, and no changed line looks like an access rule.\n\n## On `main`, not on `release/bar3-uat-sep` (D621)\n\n- `99e226f0c2` bar 3: does Actions start the stand-in deploy?\n\nBring them back into `release/bar3-uat-sep` with `stangent release back-merge --from main --into release/bar3-uat-sep`, its own branch and MR (D621).\n\n## Services\n\n- \uD83D\uDFE1 **(the repo's root)** (``)\n\n## What the checks can't see\n\n- Code reached by reflection or by a name in a string\n- Configuration values and feature flags\n- Data in the database (rows a left-out ticket's code or migration writes)\n- Calls between services\n\nNo AI ran: the release's cost cap comes with the AI steps (layer 5).\n\n## Stangent review\n\n**Nothing found worth checking (the change wasn't read by AI).**\n\n### What changed\n\nNot explained: the free review: no AI step (CI with no Claude login, `--free`, or a re-review after a merge).\n\n### What could break\n\nNo risk named: the change wasn't read by AI.\n\n### Tests\n\nAdded: none.\n\n<details><summary>How this review was made</summary>\n\n- ⚠ Unsure: no test coverage recorded (.stangent/coverage.json; `stangent tests coverage` on the base makes it): which tests run the changed code is a guess from the code map\n- No truth map: the repo has no PM rulings to compare against.\n- Other open PRs not checked: only when posting to a PR (--pr N --post).\n- Code map: nothing outside this change calls the changed code directly.\n- Tests to run: not known. No test coverage is recorded and the code map links no test class to the changed code. CI runs all of them, since no test could be tied to the change.\n- Not ranked: no critical behaviours known (the PM ranks areas and flows with `stangent tests answer`).\n- rules not checked by AI: the free review: no AI step (CI with no Claude login, `--free`, or a re-review after a merge).\n- Reviewed against `main` at 99e226f0c2.\n\n</details>\n\n---\n\n_Stangent points at risk; it never says whether the code is right and never blocks._\n",
+    "conflicts": 0,
+    "dropped": [],
+    "kind": "promotion",
+    "picked": 1,
+    "pushed": false,
+    "record": "specs/releases/main/2026-12-09-local.json",
+    "state": "built",
+    "target": {
+      "commit": "99e226f0c261643a70cd520713e766ba1d154aad",
+      "ref": "main"
+    },
+    "toPick": 0,
+    "worktree": ".stangent/releases/release-bar3-main-sep/worktree"
+  }
+}

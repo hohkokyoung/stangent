@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "backMerge": null,
+    "branch": "release/back-merge-uat-2026-12-09",
+    "mr": {
+      "number": 16,
+      "state": "opened",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/16"
+    },
+    "pushed": "c10e39b693529e0c716ef7594573d925c9542c2c",
+    "record": "specs/releases/dev/2026-12-09-16.json",
+    "records": {
+      "commit": "d405f22bf4682b2d3bb6071fffcf16bf5c9f73f0",
+      "number": 12,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "summary": "release/back-merge-uat-2026-12-09 pushed at c10e39b693; MR !16 into dev opened (https://github.com/hohkokyoung/Sonarr/pull/16); the record is specs/releases/dev/2026-12-09-16.json on stangent/releases (MR !12 edited). Stangent never merges: a person merges the MR, then `stangent release status` reads the deploy.",
+    "target": "dev",
+    "targetOnly": []
+  }
+}

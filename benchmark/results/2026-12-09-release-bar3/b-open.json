@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "backMerge": null,
+    "branch": "release/bar3-uat-1",
+    "mr": {
+      "number": 11,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/11"
+    },
+    "pushed": "40bea858d428cf694c3ff48fadc5ff7f08b6e97d",
+    "record": "specs/releases/uat/2026-12-09-11.json",
+    "records": {
+      "commit": "815677b523f23928dcdab9f5dddd73b66e99953f",
+      "number": 12,
+      "state": "unchanged",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "summary": "release/bar3-uat-1 pushed at 40bea858d4; MR !11 into uat edited (https://github.com/hohkokyoung/Sonarr/pull/11); the record is specs/releases/uat/2026-12-09-11.json on stangent/releases (MR !12 unchanged). Stangent never merges: a person merges the MR, then `stangent release status` reads the deploy.",
+    "target": "uat",
+    "targetOnly": []
+  }
+}

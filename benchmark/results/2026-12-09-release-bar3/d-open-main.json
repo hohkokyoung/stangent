@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "backMerge": null,
+    "branch": "release/bar3-main-sep",
+    "mr": {
+      "number": 15,
+      "state": "opened",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/15"
+    },
+    "pushed": "3c593d5db1be5ff1979b2d48b1c0268dbfe1a685",
+    "record": "specs/releases/main/2026-12-09-15.json",
+    "records": {
+      "commit": "81eb480e27713162e3a219b2656a545c27e9622d",
+      "number": 12,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "summary": "release/bar3-main-sep pushed at 3c593d5db1; MR !15 into main opened (https://github.com/hohkokyoung/Sonarr/pull/15); the record is specs/releases/main/2026-12-09-15.json on stangent/releases (MR !12 edited). Stangent never merges: a person merges the MR, then `stangent release status` reads the deploy.",
+    "target": "main",
+    "targetOnly": []
+  }
+}

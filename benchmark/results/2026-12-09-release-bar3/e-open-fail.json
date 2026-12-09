@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "result": {
+    "backMerge": "stangent release back-merge --from uat --into dev",
+    "branch": "release/bar3-uat-fail",
+    "mr": {
+      "number": 18,
+      "state": "opened",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/18"
+    },
+    "pushed": "e20755fb883e8171ae307013088354ecdcfac369",
+    "record": "specs/releases/uat/2026-12-09-18.json",
+    "records": {
+      "commit": "71bc57ea6765533f71a8665435935df63ae04f25",
+      "number": 12,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "summary": "release/bar3-uat-fail pushed at e20755fb88; MR !18 into uat opened (https://github.com/hohkokyoung/Sonarr/pull/18); the record is specs/releases/uat/2026-12-09-18.json on stangent/releases (MR !12 edited). uat holds 1 change(s) dev lacks: bring them back with `stangent release back-merge --from uat --into dev` (D621). Stangent never merges: a person merges the MR, then `stangent release status` reads the deploy.",
+    "target": "uat",
+    "targetOnly": [
+      {
+        "commit": "396c6d965fb649371ca407ac1935c2a7c4295e06",
+        "short": "396c6d965f",
+        "subject": "Hotfix REL-30: bar 3 hotfix on uat",
+        "tickets": [
+          "REL-30"
+        ]
+      }
+    ]
+  }
+}

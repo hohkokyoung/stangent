@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "result": {
+    "records": {
+      "commit": "564ae2a28a2d9921cdd4d0d85d6a9603bb01c4ec",
+      "number": 12,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "releases": [
+      {
+        "branch": "release/bar3-uat-pass",
+        "changed": true,
+        "deploy": {
+          "at": "2026-12-09T02:49:42Z",
+          "checks": [
+            {
+              "name": "deploy",
+              "result": "passed",
+              "url": "https://github.com/hohkokyoung/Sonarr/actions/runs/48216132174/job/148004321628"
+            }
+          ],
+          "result": "passed",
+          "url": "https://github.com/hohkokyoung/Sonarr/actions/runs/48216132174/job/148004321628"
+        },
+        "error": null,
+        "jira": "stangent release jira --branch release/bar3-uat-pass",
+        "merged": "2026-12-09T02:49:29Z",
+        "mergedBy": "hohkokyoung",
+        "mr": {
+          "number": 17,
+          "state": "merged",
+          "url": "https://github.com/hohkokyoung/Sonarr/pull/17"
+        },
+        "record": "specs/releases/uat/2026-12-09-17.json",
+        "target": "uat"
+      }
+    ],
+    "summary": "release/bar3-uat-pass → uat: MR !17 merged (merged by hohkokyoung), deploy passed; tell Jira with `stangent release jira --branch release/bar3-uat-pass`. 1 record(s) updated on stangent/releases (MR !12)."
+  }
+}

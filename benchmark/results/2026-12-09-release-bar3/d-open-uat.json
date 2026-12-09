@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "backMerge": null,
+    "branch": "release/bar3-uat-sep",
+    "mr": {
+      "number": 14,
+      "state": "opened",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/14"
+    },
+    "pushed": "192fd167b53231f0460dded29d56121380f995d2",
+    "record": "specs/releases/uat/2026-12-09-14.json",
+    "records": {
+      "commit": "db1cc03c7ed485e53f287965b2a5a9f6c20c7a09",
+      "number": 12,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "summary": "release/bar3-uat-sep pushed at 192fd167b5; MR !14 into uat opened (https://github.com/hohkokyoung/Sonarr/pull/14); the record is specs/releases/uat/2026-12-09-14.json on stangent/releases (MR !12 edited). Stangent never merges: a person merges the MR, then `stangent release status` reads the deploy.",
+    "target": "uat",
+    "targetOnly": []
+  }
+}

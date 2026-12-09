@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "result": {
+    "records": {
+      "commit": "1b5aec4f606b49a6d1cf9fa35bf2fbde0dba43ba",
+      "number": 12,
+      "state": "edited",
+      "url": "https://github.com/hohkokyoung/Sonarr/pull/12"
+    },
+    "releases": [
+      {
+        "branch": "release/bar3-uat-fail",
+        "changed": true,
+        "deploy": {
+          "at": "2026-12-09T02:51:21Z",
+          "checks": [
+            {
+              "name": "deploy",
+              "result": "failed",
+              "url": "https://github.com/hohkokyoung/Sonarr/actions/runs/48216349886/job/148005058728"
+            }
+          ],
+          "result": "failed",
+          "url": "https://github.com/hohkokyoung/Sonarr/actions/runs/48216349886/job/148005058728"
+        },
+        "error": null,
+        "jira": null,
+        "merged": "2026-12-09T02:51:09Z",
+        "mergedBy": "hohkokyoung",
+        "mr": {
+          "number": 18,
+          "state": "merged",
+          "url": "https://github.com/hohkokyoung/Sonarr/pull/18"
+        },
+        "record": "specs/releases/uat/2026-12-09-18.json",
+        "target": "uat"
+      }
+    ],
+    "summary": "release/bar3-uat-fail → uat: MR !18 merged (merged by hohkokyoung), deploy failed. 1 record(s) updated on stangent/releases (MR !12)."
+  }
+}

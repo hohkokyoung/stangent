@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "deploy_not_passed",
+    "details": [],
+    "message": "The deploy of release/bar3-uat-fail into uat is failed (specs/releases/uat/2026-12-09-18.json): Jira hears about a release only after its deploy passed (D624). Read it with `stangent release status`."
+  },
+  "ok": false
+}
