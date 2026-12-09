@@ -84,7 +84,14 @@ def main():
                STANGENT_TELEMETRY_DIR=os.path.join(out, ".telemetry"))
     if not os.path.exists(work):
         run(["git", "-C", repo, "worktree", "add", "-q", "--detach", work, pairs[0]["a"] + "^"], repo)
+    # Resume: a pair already settled (rewritten and checked, or invalid for its build or its suite) is kept; one that never
+    # reached its rewrite (the harness's own fault) runs again.
     results = []
+    old = os.path.join(out, "results.json")
+    if os.path.exists(old):
+        results = [r for r in json.load(open(old))["pairs"]
+                   if r.get("rewrite") in ("passed", "failed") or str(r.get("invalid", "")).startswith(("uat's suite", "dev (A then B)"))]
+    settled = {r["b"] for r in results}
 
     def spent():
         total = 0.0
@@ -109,6 +116,9 @@ def main():
         if sum(r["valid"] for r in results) >= WANT or spent() >= cap:
             break
         A, B, kind = pair["a"], pair["b"], pair["kind"]
+        if B in settled:
+            continue
+        branch = f"release/5b-{n}-{int(time.time())}"
         started = time.time()
         r = {"kind": kind, "a": A, "b": B, "bSubject": pair.get("bSubject")}
         print(f"[{kind}] A {A[:10]} → B {B[:10]} {(pair.get('bSubject') or '')[:60]}", file=sys.stderr, flush=True)
@@ -147,18 +157,19 @@ def main():
 
             left = max(0.01, round(cap - spent(), 2))
             args = ["release", "build", "SON-2", "--source", "release5b/dev", "--to", "release5b/uat", "--max-cost", str(left),
-                    "--branch", f"release/5b-{n}", "--date", "2026-12-10"]
-            if kind == "doesn't build":
-                args += ["--rewrite", "SON-2=bar 5b: released without SON-1, rewritten onto uat"]
-            code, built, _ = stangent(a.stangent, args, work, env)
-            if code != 0 and built.get("error", {}).get("code") == "decision_needed":
-                r["note"] = "the plan's finding needs --rewrite"
+                    "--branch", branch, "--date", "2026-12-10"]
+            rewrite = ["--rewrite", "SON-2=bar 5b: released without SON-1, rewritten onto uat"]
+            code, built, _ = stangent(a.stangent, args + (rewrite if kind == "doesn't build" else []), work, env)
+            if kind != "doesn't build" and built.get("error", {}).get("code") == "decision_needed":
+                # The plan also found that SON-2 uses what SON-1 added: the person's choice is the rewrite, the same step.
+                r["note"] = "the plan's finding needed a choice: --rewrite"
+                code, built, _ = stangent(a.stangent, args + rewrite, work, env)
             res = built.get("result") or {}
             r["stop"] = res.get("stoppedFor") or res.get("state") or built.get("error", {}).get("code")
             if res.get("state") != "stopped":
                 r["rewrite"], r["why"] = "not reached", f"the build didn't stop for a rewrite: {r['stop']}"
                 results.append(r); save(); continue
-            code, out_, err = run([driver, "rewrite", "--branch", f"release/5b-{n}", "--max-cost", str(max(0.01, round(cap - spent(), 2)))], work, env, timeout=6 * 3600)
+            code, out_, err = run([driver, "rewrite", "--branch", branch, "--max-cost", str(max(0.01, round(cap - spent(), 2)))], work, env, timeout=6 * 3600)
             open(os.path.join(out, f"rewrite-{B[:10]}.log"), "w").write(err)
             try:
                 rw = json.loads(out_.strip().splitlines()[-1])["result"].get("rewrite") or {}
@@ -167,10 +178,10 @@ def main():
             r["rewrite"] = rw.get("result", "no result")
             r["checks"] = rw.get("checks")
             r["summary"] = rw.get("summary")
-            code, shown, _ = stangent(a.stangent, ["release", "show", "--branch", f"release/5b-{n}", "--format", "md"], work, env)
+            code, shown, _ = stangent(a.stangent, ["release", "show", "--branch", branch, "--format", "md"], work, env)
             open(os.path.join(out, f"show-{B[:10]}.md"), "w").write(json.dumps(shown, indent=1, ensure_ascii=False))
             if r["rewrite"] != "passed":
-                code, acc, _ = stangent(a.stangent, ["release", "continue", "--rewrite", "--branch", f"release/5b-{n}"], work, env)
+                code, acc, _ = stangent(a.stangent, ["release", "continue", "--rewrite", "--branch", branch], work, env)
                 r["acceptRefused"] = acc.get("ok") is False
         except (RuntimeError, subprocess.TimeoutExpired, KeyError, ValueError) as e:
             r["valid"], r["invalid"] = False, f"run failed: {e}"

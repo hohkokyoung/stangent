@@ -4933,7 +4933,7 @@ $5 cap are unchanged. **Why:** a pair that ships as it is never reaches the rewr
 **Cost:** a second pick script; the new pairs are chosen for breaking, so they may be harder than the typical release.
 **Picked (2026-12-10, free, git only):** `benchmark/releases/pick_breaking.py` (sha256 `9ea4a4f7d2c2e9a7…`) wrote
 `benchmark/releases/breaking.json` (`a40ed5940d06d852…`): bar 1b's 3, then 12 "conflicts" candidates, newest first; the run,
-`run_rewrites.py` (`ecd774cf5eaf4003…`; its setup commit now force-adds `stangent.yaml`, which this clone ignores, after a first start that made no call and spent nothing; its first version, `20ca2249f4d8900d…`, deleted each pair's ledger, so the run's total would have reset: fixed before any run), takes the first 7 whose `dev` builds and whose `uat` suite passes (D646). Sonarr's suite
+`run_rewrites.py` (`75788f3341fe449a…`; on the first start's fifth pair it stopped at a dependency finding a "conflicts" pair also had (`decision_needed`), so it now answers it with `--rewrite`, the same step, and resumes keeping settled pairs; before that,; its setup commit now force-adds `stangent.yaml`, which this clone ignores, after a first start that made no call and spent nothing; its first version, `20ca2249f4d8900d…`, deleted each pair's ledger, so the run's total would have reset: fixed before any run), takes the first 7 whose `dev` builds and whose `uat` suite passes (D646). Sonarr's suite
 is Phase 7's command and filter (the fork's, with this Mac's known failing fixtures left out).
 
 ## D646 · A rewrite passes the suite only when every test passes, run once after it
@@ -4993,3 +4993,16 @@ out again with nothing left: the cap is checked first. Also taken: the ticket's 
 picked as they are, not folded into its rewrite; a failed rewrite says it isn't made again. Left, said: a rewrite needing a
 new file outside the ticket's (a helper of its own) fails the files check, as D628 (2) words it; the adapter may weaken the
 ticket's own tests, which only the person reading the diff can see.
+
+## D648 · Bar 5 met live on bar 3's fork setup, with two planted choices, for $0.16
+
+**Date:** 2026-12-10. **Who:** the run on the owner's yes ("Yes, commit and run", caps $2 for bar 5); the planting my call.
+**What:** `benchmark/releases/bar5.sh` on a fresh local clone of bar 3's fork, nothing pushed, Sonnet 5.5 medium. Bar 3's
+tickets give the AI no choice to advise on, so two are planted on dev, each found by code itself: REL-7 calls a helper REL-6 adds
+(a dependency finding, "added") and REL-8 rewords a README line a hotfix changed on main and uat (a conflict). `score_bar5.py`
+re-checks every record independently: 3 before → after sentences and 2 "what each side does", each citing a changed line; 2
+recommendations, each an offered choice citing only lines of its commits; each release under its $0.95 cap ($0.04 spent); the
+run $0.08. A first run ($0.08) planted the hotfix on uat only, but shared release branches are cut from main, so no conflict:
+not counted, the script and its score fixed (the score now fails unless a finding and a conflict both happen). Results:
+`benchmark/results/2026-12-10-release-bar5/`. **Found:** a reason starting with a capital read "because Both commits…";
+lowered. **Cost:** two planted choices, not real history; the recommendations' quality is for the owner's read (bar 6).

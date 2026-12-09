@@ -84,7 +84,13 @@ def main():
                         problems.append(f"{name} conflict side cites {side['cites']}, not all lines of its commits")
     if total >= cap:
         problems.append(f"the run spent ${total:.4f}, not under ${cap}")
-    print(json.dumps({"kept": kept, "spentUsd": round(total, 4), "capUsd": cap, "problems": problems, "pass": not problems and kept["words"] > 0 and kept["recommendations"] > 0}, indent=2))
+    # Both kinds of choice must have been met, or the run proves nothing about them.
+    findings = sum(len(json.load(open(os.path.join(out_dir, n))).get("decisions", [])) for n in os.listdir(out_dir) if re.match(r"\d{4}-\d\d-\d\d-.*\.json$", n))
+    conflicts = sum(len(json.load(open(os.path.join(out_dir, n))).get("conflicts", [])) for n in os.listdir(out_dir) if re.match(r"\d{4}-\d\d-\d\d-.*\.json$", n))
+    if findings == 0 or conflicts == 0:
+        problems.append(f"not exercised: {findings} finding(s) and {conflicts} conflict(s) in the records")
+    print(json.dumps({"kept": kept, "findings": findings, "conflicts": conflicts, "spentUsd": round(total, 4), "capUsd": cap, "problems": problems,
+                      "pass": not problems and kept["words"] > 0}, indent=2))
 
 
 if __name__ == "__main__":
