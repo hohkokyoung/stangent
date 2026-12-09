@@ -124,7 +124,7 @@ stangent release back-merge --from uat --into dev       # the target's own chang
 ```
 
 **The code host (contract `code-host` v1, D613, D637 (1)).** `ICodeHost` in `src/Stangent.Tickets/Release/CodeHost.cs`, GitHub
-first through the person's own `gh` sign-in (`GITHUB_TOKEN` in CI): the default branch; find an MR by head, base and a hidden key
+through the person's own `gh` sign-in (`GITHUB_TOKEN` in CI), GitLab through `glab` (layer 4, below): the default branch; find an MR by head, base and a hidden key
 (`<!-- stangent-release: <head> -> <base> -->`); open, edit, read it; its commits; the MRs merged into a branch; the checks on a
 commit. Pushing is git's, for every host: only `release/…` and `stangent/releases`, each with `--force-with-lease` naming where
 Stangent last left it, so someone else's push is never overwritten (`push_refused`).
@@ -178,3 +178,47 @@ built yet.
   choice and each kind, then a separate prod branch where a conflict is settled differently on purpose and named.
 - **Bar 3:** `tests/Stangent.Core.Tests/ReleaseHostTests.cs`, (a)–(h) against a GitHub answering from memory, a bare remote and
   Atlassian's MCP faked; then the live run on the public Sonarr fork (asked first).
+
+## Layer 4: GitLab (D613, D643)
+
+Every layer 3 command works the same on GitLab: `release open | status | jira | back-merge`, the records MR, and the merged MR
+titles `release plan` reads. Nothing above the contract knows which host it is on.
+
+```bash
+glab auth login --hostname gitlab.com      # once: Stangent goes through your own glab sign-in, as through gh on GitHub
+stangent release open                      # the same commands; the MR is a GitLab merge request (!12)
+```
+
+**Which host (D643 (2)).** `adapters.codeHost` in `stangent.yaml` (`github` or `gitlab`) when set; else the `origin` remote:
+github.com is GitHub; gitlab.com, or a server whose name has "gitlab" in it, is GitLab, and that server is the one glab is told
+to use. A team's own GitLab under another name writes `adapters: { codeHost: gitlab }`. Anything else is refused,
+`unknown_code_host`. A sign-in written into the remote's address is never kept or shown. A GitLab under a subfolder
+(`example.com/gitlab/`) isn't handled.
+
+**Signing in (D643 (1)).** `GitLabHost` (`src/Stangent.Tickets/Release/GitLabHost.cs`) calls GitLab's REST API through
+`glab api --hostname <server>`; in CI glab reads `GITLAB_TOKEN`. Stangent never holds a token. No glab: `glab_missing`; not
+signed in: `glab_auth`; a passing fault is tried once more (a write only when GitLab said it was busy). A closed MR GitLab
+won't reopen (its branch gone) gets a new MR.
+
+**MRs (D643 (4)).** The number is the MR's project number (`iid`). Opened or locked is open. A release MR is opened with
+"delete source branch" off, since a shared branch is promoted from it later; if someone deletes it when merging anyway, the
+promotion pushes it back at exactly the head uat tested (D643 (6), on GitHub too). The commit the merge left on the target is
+the merge commit, else the squashed commit, else (a fast-forward) the MR's head; who merged it is `merge_user`.
+
+**The deploy's result (D643 (3)).** The merge commit's commit statuses run for the branch the MR merged into (never the release
+branch's own jobs, which a fast-forward merge's commit also carries), every page, the latest of each: every pipeline job, and
+any status another tool posted. `success` and `skipped` pass; `failed` and `canceled` fail, except a failed job allowed to fail
+that `release.deployChecks` doesn't name; a named job that was skipped fails (on GitHub too: it didn't run); `manual` (waiting for a person to start it) is left out unless named, then waited for;
+anything else (created, pending, running, scheduled, …) is still running. Then as on GitHub: named checks only, a named one not
+there yet waited for, else every one but `release-status`. Name the deploy job in `release.deployChecks`.
+
+**What GitLab doesn't get.** Phase 6's review and Phase 7's CI recipe stay GitHub-only (D613): on GitLab a release MR gets the
+release check but no CI job, and `release status` is run by a person (there is no `main.yml` job to run it after a merge).
+
+### Bar 4
+
+- `tests/Stangent.Core.Tests/ReleaseHostTests.GitLab.cs`: bar 3's (a), (b), (c), (e) and (f) against a GitLab answering from
+  memory and the same bare remote; how job statuses read; the merge, squash and fast-forward commits; picking the host from
+  `origin`; a deleted release branch put back for the promotion.
+- The live run on a gitlab.com copy, `benchmark/results/2026-12-09-release-bar4/` (D644): (a), (b), (c), (f) met; (e)'s real pipeline
+  results owed, since gitlab.com runs none until the account is verified.

@@ -16,6 +16,10 @@ provides: { release-record: 1, code-host: 1 }
 records MR, `main.yml`'s `release-status` job; bar 3's (a)–(h) met in code (`ReleaseHostTests`, GitHub and Jira faked); fresh-checked
 (nine faults fixed); the live run on the Sonarr fork met (a)–(f) and (h) on 2026-12-09 (D640); (g) refused a failed deploy live, its post owed until a working Jira (D639). A revert as a
 release of its own (D621) isn't built: a later improvement, `improvements.md` RL.2 (D641).
+**Layer 4 built 2026-12-09 (D643):** `code-host` v1 on GitLab (`GitLabHost`, through the person's own `glab` sign-in; the host
+from `adapters.codeHost` or `origin`, self-managed GitLab included); every layer 3 step unchanged above the contract; the
+deploy read from the merge commit's job statuses; a release branch deleted on merge is put back for the promotion. Bar 4 met in
+code (`ReleaseHostTests.GitLab.cs`); fresh-checked (five faults fixed); the live run on gitlab.com met (a), (b), (c) and (f) on 2026-12-09; (e) read the merge, its real pipeline results owed (D644).
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is

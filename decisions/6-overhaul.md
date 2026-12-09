@@ -4862,3 +4862,61 @@ accepts; on the owner's yes ("Yes, replace both") it now checks the field is set
 brace helper (`YouTrackCommand`) and its test are removed. Not yet live: attachments (the browser pane can't upload one).
 Found on the way: YouTrack's visual editor stores a typed `## Steps` as `\## Steps`, plain text, so such a ticket's
 parts aren't found; headings made with its toolbar or typed in its Markdown mode are real.
+
+## D643 · How layer 4 of Phase 7b works on GitLab: `glab`'s sign-in, the host from `origin`, pipelines read as checks
+
+**Date:** 2026-12-09. **Who:** the owner chose (1) ("glab sign-in") and (2) ("Yes, tried on gitlab.com only"), each my
+recommendation; (3)–(5) my calls while building, stated to overrule. **What:** (1) **Sign-in:** GitLab goes through the person's
+own `glab` sign-in (`glab auth login --hostname H`), as GitHub goes through `gh`: `GlabApi` runs `glab api --hostname H`, and in
+CI glab reads `GITLAB_TOKEN` by itself. Stangent never reads, asks for or stores a token. A missing `glab` is `glab_missing`, a
+sign-in refused `glab_auth`. One more try on a passing fault, as on GitHub (a write only when GitLab said it was busy). (2)
+**Which host:** `adapters.codeHost` in `stangent.yaml` (`github` or `gitlab`) when set; else the `origin` remote's address:
+github.com is GitHub, gitlab.com or a server whose name has "gitlab" in it is GitLab, its server name passed to glab; a team's
+own GitLab under another name writes `adapters: { codeHost: gitlab }`. In a GitHub job `GITHUB_REPOSITORY` names the repo.
+Anything else is refused (`unknown_code_host`), naming the setting. A sign-in written into the remote's address is never kept
+or shown. Self-managed GitLab is in, but only gitlab.com is tried live; a GitLab under a subfolder (`example.com/gitlab/`) isn't
+handled. (3) **The deploy's result on GitLab** is the merge commit's commit statuses (every pipeline job on it, and any status
+another tool posted; the latest of each, every page): `success` and `skipped` pass; `failed` and `canceled` fail, except a job
+allowed to fail (`allow_failure`) that `release.deployChecks` doesn't name, as GitLab's own pipeline passes with it; `manual`
+(a job a person must start) is left out unless named, then it is waited for; every other status (created, pending, running,
+scheduled, …) is still running. Then exactly as on GitHub: named checks only, a named one not there yet waited for, else all
+but Stangent's own `release-status`. (4) **MRs on GitLab:** an MR's number is its project number (`iid`, `!12`); opened or locked
+is open; the commit the merge left on the target is the merge commit, else the squashed commit, else (a fast-forward merge) the
+MR's head; who merged it is `merge_user`. A release MR is opened with `remove_source_branch: false`, because a shared branch is
+promoted to prod later from the same branch. (5) **Nothing GitLab-only above the contract:** `ReleaseHost`, `ReleaseRecords` and
+`ReleaseJira` are unchanged; `release plan` reads merged MR titles through either host; GitHub's check-combining tail is now the
+shared `CodeHosts.Combine`. `code-host` stays v1: the interface is unchanged, a second implementation added. (6) **A release
+branch deleted when its MR merged** (GitLab's "Delete source branch", GitHub's auto-delete) is pushed back at exactly the head
+the merged MR tested when a shared release is promoted: the lease then expects the branch absent, and the refusal over another
+target's MR applies only when the head differs from what that MR tested (found while building; before, the promotion was refused
+as "already merged"). **Why:** the
+owner's team says MR and uses GitLab (D613); glab keeps Stangent holding no secret, as on GitHub; picking the host from
+`origin` needs no setting for the common case. **Cost:** a person installs and signs in to `glab`; Phase 6's review and Phase 7's CI recipe stay GitHub-only, so on GitLab `release status` is run by
+a person (no `main.yml` job); a self-managed GitLab is untried until a team uses one.
+**Fresh check (2026-12-09, one agent, ~137K tokens):** five faults, all fixed, each with a test that fails without the fix
+(`ReleaseHostTests.GitLab.cs`, the `Fresh_check_…` tests): (a) the deploy was read from every pipeline on the merge commit, so
+after a fast-forward merge the release branch's own passed jobs read as the deploy, and GitLab's docs say a call without `ref`
+lists the default branch's only; `Checks` now takes the branch the MR merged into (`code-host` v1 widened, not bumped: its only
+consumer is 7b, as D637 (9) widened the record), and GitLab reads only that branch's jobs (GitHub's check runs don't say their
+branch, so it still relies on `release.deployChecks`); (b) a named deploy job that was skipped (a stage before it failed) read
+as passed, so Jira could be told of a deploy that never ran; a named check that was skipped now fails, on GitHub too; (c)
+GitLab answers a reopen it can't do (its branch gone) with the MR still closed, which was reported "reopened"; it's now a
+failure, and a new MR opens; (d) glab prints GitLab's own message for a JSON error (`glab: 500 Internal Server Error`), so a
+busy GitLab wasn't recognised and retried; the HTTP code is put back in the message; (e) `https://gitlab.com:443/…` gave a
+server name glab hadn't signed in to, and an ssh alias with `codeHost: gitlab` set was told to set it; the default port is
+dropped and that case says the address names no server. A cancelled job allowed to fail still fails, as GitLab's own pipeline
+reads it. One test line of layer 3's changed with the contract, said to the owner: its call to `Checks` gained the branch
+argument; what it asserts is unchanged.
+
+## D644 · Bar 4 met live on gitlab.com, but for reading a real pipeline's result, which is owed
+
+**Date:** 2026-12-09. **Who:** the owner ("idw to verify it, we can skip gitlab"); the run mine, on their yes. **What:** on
+`kokyoung1520/sonarr-7b`, a public gitlab.com copy of the Sonarr fork with a stand-in `deploy` job: (a) one MR into uat with the
+release check; (b) a re-run edits it; (c) the shared promotion opens the same tested branch into main after uat's MR merged,
+the branch kept; (f) one records MR into dev, edited in place. (e) read the merge (who, when) and, with no pipeline run, the
+named deploy as `running`, never passed. Its passing and failing reads on a real pipeline are owed: gitlab.com runs no
+pipeline until the account is verified (phone or card), and the owner chose not to. They stand on `ReleaseHostTests.GitLab.cs`'
+faked statuses. Outputs and the table: `benchmark/results/2026-12-09-release-bar4/`. **Cost:** the statuses call with `ref`
+(D643 fresh-check fix (a)) and the job states (`manual`, `allow_failure`, `skipped`) have never met a real pipeline; a wrong read
+shows on the first real `release status` as `unknown` or `running` that never ends (bounded by `--wait`), not as a false pass,
+since a named job that isn't read stays `running`.

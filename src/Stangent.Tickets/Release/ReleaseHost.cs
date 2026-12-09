@@ -79,8 +79,11 @@ public static class ReleaseHost
         var found = host.Find(branch, to);
         CodeHosts.RefuseMerged(found, branch, to);
         var remoteHead = CodeHosts.RemoteHead(root, branch);
+        // Pushing exactly the head another MR tested changes nothing it carries: a branch deleted when its MR merged (GitLab's
+        // "Delete source branch", GitHub's auto-delete) is put back for the promotion (D643).
         if (remoteHead != head)
-            foreach (var (otherPath, other) in ReleaseRecords.All(root, src.At).Where(r => (string?)r.Record["branch"]?["name"] == branch && (string?)r.Record["target"]?["ref"] != to))
+            foreach (var (otherPath, other) in ReleaseRecords.All(root, src.At).Where(r => (string?)r.Record["branch"]?["name"] == branch && (string?)r.Record["target"]?["ref"] != to
+                && (string?)r.Record["branch"]?["head"] != head))
                 if ((int?)other["mr"]?["number"] is { } n && host.Read(n) is { State: "open" or "merged" } otherMr)
                     throw new StangentException(otherMr.State == "merged" ? "already_merged" : "promotion_open",
                         $"{branch}'s MR into {other["target"]!["ref"]} (!{n}) is {otherMr.State} on {ReleaseBuild.Short((string)other["branch"]!["head"]!)} ({otherPath}): " +
@@ -93,7 +96,9 @@ public static class ReleaseHost
             catch (StangentException) { live = null; }
 
         // Push (D618): only this release/… branch, with a lease on where Stangent last left it.
-        if (remoteHead != head) CodeHosts.Push(root, head, branch, (string?)state["pushed"]);
+        // The lease is on where Stangent last left it; a branch gone from origin holds nobody's work, so it is pushed only if
+        // still absent.
+        if (remoteHead != head) CodeHosts.Push(root, head, branch, remoteHead is null ? null : (string?)state["pushed"]);
         state["pushed"] = head;
         ReleaseBuild.Save(root, state);
 
@@ -274,7 +279,7 @@ public static class ReleaseHost
         record["dates"]!["merged"] = mr.MergedAt;
         record["mr"]!["mergeCommit"] = mr.MergeCommit;
         if (mr.MergeCommit is null) return;
-        var checks = host.Checks(mr.MergeCommit, names);
+        var checks = host.Checks(mr.MergeCommit, mr.Base, names);
         record["deploy"] = new JsonObject
         {
             ["result"] = checks.Result, ["at"] = checks.At, ["url"] = checks.Url,

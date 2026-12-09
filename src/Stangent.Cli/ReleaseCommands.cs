@@ -108,7 +108,7 @@ static class ReleaseCommands
         release.Subcommands.Add(back);
     }
 
-    static ICodeHost Host(CliContext ctx) => CodeHosts.Open(ctx.Repo.Root, line => Console.Error.WriteLine("stangent: " + line));
+    static ICodeHost Host(CliContext ctx) => CodeHosts.Open(ctx.Repo.Root, ctx.Repo.Config.Adapters.CodeHost, line => Console.Error.WriteLine("stangent: " + line));
 
     static Func<JsonNode?, string>? Md(string? format) => format switch
     {
@@ -131,7 +131,7 @@ static class ReleaseCommands
     }
 
     /// <summary>D615 (1), D637 (8): the MRs merged into the source since the oldest commit the target lacks, through the code
-    /// host when origin is on GitHub; else none, and why.</summary>
+    /// host (GitHub or GitLab, D643); else none, and why.</summary>
     static (IReadOnlyList<ReleasePlan.MergeRequest>? Mrs, string? Note) MergeRequests(CliContext ctx, string source, string target)
     {
         var root = ctx.Repo.Root;

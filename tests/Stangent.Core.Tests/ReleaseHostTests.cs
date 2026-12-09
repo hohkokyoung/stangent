@@ -15,7 +15,7 @@ namespace Stangent.Core.Tests;
 /// (f) one records MR updated in place, (g) Jira only after a passed deploy and the person's yes, an unreachable status
 /// listed, (h) a hotfix on the target listed and its back-merge MR opened.
 /// </summary>
-public sealed class ReleaseHostTests : IDisposable
+public sealed partial class ReleaseHostTests : IDisposable
 {
     readonly string root = Directory.CreateTempSubdirectory("stangent-release-host-").FullName;
     readonly string remote = Directory.CreateTempSubdirectory("stangent-release-host-remote-").FullName;
@@ -516,7 +516,7 @@ public sealed class ReleaseHostTests : IDisposable
         var gh = new FakeGitHub(remote);
         var host = new GitHubHost(gh, "acme/shop");
         gh.Checks["sha2"] = [.. Enumerable.Range(0, 100).Select(i => Run($"job{i}", "completed", "success")), Run("deploy-uat", "completed", "failure")];
-        Assert.Equal("failed", host.Checks("sha2", []).Result);   // the failure on page 2 is read
+        Assert.Equal("failed", host.Checks("sha2", "uat", []).Result);   // the failure on page 2 is read
     }
 
     [Fact]
