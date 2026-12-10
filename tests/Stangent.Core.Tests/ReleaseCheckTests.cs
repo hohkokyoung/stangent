@@ -86,13 +86,13 @@ public class ReleaseCheckTests
         Assert.StartsWith("# Back-merge `uat` into `dev` (`release/2026-12-10`)\n\nThe changes on `uat` that `dev` lacks", head);
         Assert.Contains("- **Going out:** `abc1234567`, naming no ticket\n", head);
         Assert.Contains("1. **Read and merge this MR into `dev`.** It carries 1 commit(s).\n\n", head);
-        Assert.DoesNotContain("release jira", head);
+        Assert.DoesNotContain("release tickets", head);
         Assert.DoesNotContain("deploys", head);
     }
 
     [Theory]
     [InlineData("failed", false, "1. **The deploy failed ([the run](https://ci/run/7)):** find out why and fix it, then release again. The tracker isn't told about a failed deploy.")]
-    [InlineData("passed", false, "1. **Deployed ([the run](https://ci/run/7)).** `stangent release jira --branch release/2026-12-10` shows the ticket updates")]
+    [InlineData("passed", false, "1. **Deployed ([the run](https://ci/run/7)).** `stangent release tickets --branch release/2026-12-10` shows the ticket updates")]
     [InlineData("passed", true, "1. **Nothing left:** deployed, and the tracker was told by bob at 2026-12-10T03:00:00Z.")]
     [InlineData("running", false, "1. **Wait for the deploy:** `stangent release status` reads its result.")]
     public void Once_merged_the_record_says_the_step_it_is_at_never_merge_again(string deploy, bool told, string expected)

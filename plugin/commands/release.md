@@ -51,7 +51,7 @@ tracker without the person's yes to the exact list shown.** The person decides e
    opens or edits its one MR into the target, never merges. Give the MR's link.
 
 7. **After the merge,** `stangent release status --format md` reads the deploy's result. Only on `passed`, show
-   `stangent release jira --branch <branch> --format md` and post with `--post` only on the person's yes to that exact list.
+   `stangent release tickets --branch <branch> --format md` and post with `--post` only on the person's yes to that exact list.
 
 The record (`specs/releases/<target>/`) keeps every choice beside the AI's recommendation, what the AI spent, its words and
 any rewrite. If a driver run stops on the cap (exit 5), say what was kept and that the same command resumes it.

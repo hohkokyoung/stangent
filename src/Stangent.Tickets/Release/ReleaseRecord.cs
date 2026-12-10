@@ -520,7 +520,7 @@ public static partial class ReleaseRecord
             sb.Append($"{step++}. **Read and merge this MR into `{target}`.** It carries {carries}." +
                 (kind == "backMerge" ? "\n" : $" Your pipeline deploys `{target}` after the merge.\n"));
             if (kind != "backMerge")
-                sb.Append($"{step++}. **After the deploy,** `stangent release status` reads its result. If it passed, `stangent release jira --branch {branch}` " +
+                sb.Append($"{step++}. **After the deploy,** `stangent release status` reads its result. If it passed, `stangent release tickets --branch {branch}` " +
                     "shows the ticket updates and posts them on your yes.\n");
         }
         else if (kind == "backMerge") sb.Append($"{step++}. **Nothing left:** merged into `{target}` {merged}.\n");
@@ -531,7 +531,7 @@ public static partial class ReleaseRecord
             {
                 "failed" => $"{step++}. **The deploy failed{link}:** find out why and fix it, then release again. The tracker isn't told about a failed deploy.\n",
                 "passed" when record["jira"] is JsonObject told => $"{step++}. **Nothing left:** deployed, and the tracker was told by {told["by"]} at {told["at"]}.\n",
-                "passed" => $"{step++}. **Deployed{link}.** `stangent release jira --branch {branch}` shows the ticket updates and posts them on your yes.\n",
+                "passed" => $"{step++}. **Deployed{link}.** `stangent release tickets --branch {branch}` shows the ticket updates and posts them on your yes.\n",
                 _ => $"{step++}. **Wait for the deploy:** `stangent release status` reads its result.\n",
             });
         }

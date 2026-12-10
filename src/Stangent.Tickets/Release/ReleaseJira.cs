@@ -4,8 +4,9 @@ using Stangent.Core;
 namespace Stangent.Tickets.Release;
 
 /// <summary>
-/// D624, D637 (6): after a passed deploy, Jira hears about the release. <c>release jira</c> shows the list (each released
-/// ticket's comment and status move, each held-back ticket's comment) and saves it; <c>release jira --post</c> posts exactly that
+/// D624, D637 (6): after a passed deploy, the ticket tracker (Jira or YouTrack, D642) hears about the release. <c>release tickets</c>
+/// (D654; <c>release jira</c> is its old name) shows the list (each released ticket's comment and status move, each held-back
+/// ticket's comment) and saves it; <c>release tickets --post</c> posts exactly that
 /// list under the person's own login, then records it in the release record so nothing is posted twice. A deploy that didn't
 /// pass shows nothing to post.
 /// </summary>
@@ -19,6 +20,7 @@ public static class ReleaseJira
         if (record["jira"] is JsonObject told) return Told(record, path, told);
         Gate(record, path);
         var items = List(repo, record, tracker);
+        var name = Trackers.Name(tracker.Source);
         var file = SavedPath(repo.Root, path);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, CanonicalJson.Serialize(new JsonObject { ["record"] = path, ["items"] = items.DeepClone(), ["hash"] = Hash(items) }));
@@ -26,8 +28,8 @@ public static class ReleaseJira
         return new JsonObject
         {
             ["record"] = path, ["target"] = (string?)record["target"]!["ref"], ["deploy"] = record["deploy"]!.DeepClone(), ["items"] = items,
-            ["next"] = $"stangent release jira --branch {branch}{targetFlag} --post",
-            ["summary"] = Summary(items) + $" Nothing is posted until you run `stangent release jira --branch {branch}{targetFlag} --post`, which posts exactly this list under your Jira login.",
+            ["next"] = $"stangent release tickets --branch {branch}{targetFlag} --post",
+            ["summary"] = Summary(items, name) + $" Nothing is posted until you run `stangent release tickets --branch {branch}{targetFlag} --post`, which posts exactly this list under your {name} login.",
         };
     }
 
@@ -35,12 +37,14 @@ public static class ReleaseJira
     {
         var root = repo.Root;
         var (src, path, record) = Locate(root, host, branch, target);
+        // A replay names its tracker only once it has read a ticket (fresh check): until then, no name.
+        var name = Trackers.Name(tracker.Replaying ? "" : tracker.Source);
         if (record["jira"] is JsonObject told)
-            throw new StangentException("already_posted", $"Jira was told about this release by {told["by"]} at {told["at"]}: Stangent posts once.", ExitCodes.Usage);
+            throw new StangentException("already_posted", $"{name} was told about this release by {told["by"]} at {told["at"]}: Stangent posts once.", ExitCodes.Usage);
         Gate(record, path);
         var file = SavedPath(root, path);
         if (!File.Exists(file))
-            throw new StangentException("not_shown", $"Show the list first with `stangent release jira --branch {branch}`: --post posts only a list you have seen.", ExitCodes.Usage);
+            throw new StangentException("not_shown", $"Show the list first with `stangent release tickets --branch {branch}`: --post posts only a list you have seen.", ExitCodes.Usage);
         var saved = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
         // A journal in the saved list: each post is noted there the moment it is made, so a run that fails before the record is
         // written (the records branch moved) never posts the same thing again (fresh check).
@@ -51,7 +55,7 @@ public static class ReleaseJira
         var shown = saved["items"]!.AsArray();
         if (Hash(Left(List(repo, record, tracker))) != Hash(Left(shown)))
             throw new StangentException("list_changed", "What would be posted has changed since the list was shown (a ticket moved, or the record changed): " +
-                $"show it again with `stangent release jira --branch {branch}`, read it, then post. Nothing more was posted.", ExitCodes.Usage);
+                $"show it again with `stangent release tickets --branch {branch}`, read it, then post. Nothing more was posted.", ExitCodes.Usage);
 
         var failed = new JsonArray();
         foreach (var item in Left(shown).OfType<JsonObject>())
@@ -85,14 +89,14 @@ public static class ReleaseJira
         var posted = done;
         record["jira"] = new JsonObject { ["by"] = who, ["at"] = ReleaseHost.Stamp(time), ["posted"] = posted.DeepClone(), ["failed"] = failed.DeepClone() };
         ReleaseHost.Check(record);
-        var records = ReleaseRecords.Publish(root, host, src, ReleaseRecords.Files(path, record), $"Release record: Jira told about {branch} by {who}");
+        var records = ReleaseRecords.Publish(root, host, src, ReleaseRecords.Files(path, record), $"Release record: {name} told about {branch} by {who}");
         File.Delete(file);
         var moves = posted.OfType<JsonObject>().Count(p => p["moved"] is not null);
         var moveErrors = posted.OfType<JsonObject>().Where(p => p["moveError"] is not null).Select(p => $"{p["key"]}'s move: {p["moveError"]}").ToList();
         return new JsonObject
         {
             ["record"] = path, ["posted"] = posted.DeepClone(), ["failed"] = failed, ["records"] = records,
-            ["summary"] = $"Posted {posted.Count} comment(s) and {moves} status move(s) under {who}'s Jira login." +
+            ["summary"] = $"Posted {posted.Count} comment(s) and {moves} status move(s) under {who}'s {name} login." +
                 (failed.Count > 0 ? $" {failed.Count} failed: {string.Join("; ", failed.OfType<JsonObject>().Select(f => $"{f["key"]}: {f["error"]}"))}." : "") +
                 (moveErrors.Count > 0 ? $" Commented, not moved: {string.Join("; ", moveErrors)}." : ""),
         };
@@ -141,14 +145,14 @@ public static class ReleaseJira
         var result = (string?)record["deploy"]?["result"] ?? "unknown";
         if (result != "passed")
             throw new StangentException("deploy_not_passed", $"The deploy of {record["branch"]!["name"]} into {record["target"]!["ref"]} is {result} ({path}): " +
-                "Jira hears about a release only after its deploy passed (D624). Read it with `stangent release status`.", ExitCodes.Usage);
+                "The ticket tracker hears about a release only after its deploy passed (D624). Read it with `stangent release status`.", ExitCodes.Usage);
     }
 
-    /// <summary>The list, read from Jira now: each released ticket's comment and move, each held-back ticket's comment.</summary>
+    /// <summary>The list, read from the tracker now: each released ticket's comment and move, each held-back ticket's comment.</summary>
     static JsonArray List(StangentRepo repo, JsonObject record, IIssueTracker tracker)
     {
         var target = (string)record["target"]!["ref"]!;
-        var map = repo.Config.Release.Jira.Status;
+        var map = repo.Config.Release.TicketStatus;
         var to = map.GetValueOrDefault(target) ?? map.GetValueOrDefault(target[(target.LastIndexOf('/') + 1)..]);
         var items = new JsonArray();
         foreach (var t in record["tickets"]!.AsArray().OfType<JsonObject>())
@@ -158,11 +162,11 @@ public static class ReleaseJira
             if ((bool)t["in"]!)
             {
                 var item = new JsonObject { ["key"] = key, ["comment"] = Released(record), ["status"] = null };
-                if (to is null) item["note"] = $"release.jira.status has no status for {target}: a comment only";
+                if (to is null) item["note"] = $"release.tickets.status has no status for {target}: a comment only";
                 else
                 {
                     try { item["status"] = Move(tracker, key, to); }
-                    catch (Exception e) when (e is not OperationCanceledException) { item["error"] = $"couldn't read it in Jira: {e.Message}"; }
+                    catch (Exception e) when (e is not OperationCanceledException) { item["error"] = $"couldn't read it in {Trackers.Name(tracker.Source)}: {e.Message}"; }
                 }
                 items.Add(item);
             }
@@ -208,7 +212,7 @@ public static class ReleaseJira
         return $"Held back from the release to `{record["target"]!["ref"]}` ({Mr(record)}, branch `{record["branch"]!["name"]}`): {reason}. _Posted by Stangent from the release record._";
     }
 
-    static string Summary(JsonArray items)
+    static string Summary(JsonArray items, string name)
     {
         var parts = new List<string>();
         foreach (var i in items.OfType<JsonObject>())
@@ -220,7 +224,7 @@ public static class ReleaseJira
                 : (bool)s["reachable"]! ? $"{key}: a comment, and {s["from"]} → {s["to"]}"
                 : $"{key}: a comment; {s["to"]} is unreachable from {s["from"]} (its workflow offers {string.Join(", ", s["offered"]!.AsArray().Select(x => (string)x!))}): listed, not moved");
         }
-        return parts.Count == 0 ? "Nothing to tell Jira." : string.Join("; ", parts) + ".";
+        return parts.Count == 0 ? $"Nothing to tell {name}." : string.Join("; ", parts) + ".";
     }
 
     static string Hash(JsonArray items) => CanonicalJson.Hash(CanonicalJson.Serialize(items));

@@ -248,7 +248,7 @@ public sealed partial class ReleaseHostTests : IDisposable
         // A passed deploy is final: a later run leaves it alone and says Jira can be told.
         var s3 = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), Clock);
         Assert.Empty(s3["releases"]!.AsArray());
-        Assert.Contains("release jira", (string)s0["summary"]! + (string)s2["summary"]!);
+        Assert.Contains("release tickets", (string)s0["summary"]! + (string)s2["summary"]!);
 
         // A second release whose deploy fails; deployChecks names the deploy's check, so others don't count.
         Assert.Equal("failed", GitHubHost.Combine([Run("deploy-uat", "completed", "failure"), Run("tests", "completed", "success")], [], null).Result);
@@ -361,6 +361,32 @@ public sealed partial class ReleaseHostTests : IDisposable
         var listed = ReleaseJira.Show(Repo(), host, new EveryStatus(exact), "release/2026-12-07", null)["items"]![0]!;
         Assert.True((bool)listed["status"]!["reachable"]!);
         Assert.Contains("may still refuse", (string?)listed["status"]!["note"]);
+    }
+
+    [Fact]
+    public void YT_1_the_list_and_the_post_name_the_tracker_in_use_and_the_command_release_tickets()
+    {
+        Script("shared");
+        var gh = new FakeGitHub(remote);
+        var host = new GitHubHost(gh, "acme/shop");
+        Build("PROJ-1");
+        var opened = ReleaseHost.Open(Repo(), host, new ReleaseHost.OpenOptions(), Clock);
+        gh.Merge((int)opened["mr"]!["number"]!, "bob", "mergesha0000000000000000000000000000000f");
+        gh.Checks["mergesha0000000000000000000000000000000f"] = [Run("deploy-uat", "completed", "success")];
+        var status = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), Clock);
+        Assert.Contains("stangent release tickets --branch release/2026-12-07", (string)status["summary"]!);
+        var jira = new FakeJira();
+        jira.Issue("PROJ-1", "In Progress", ("31", "Move to UAT", "In UAT"));
+        IIssueTracker youtrack = new EveryStatus(new JiraTracker(new StangentConfig.TicketsConfig { Site = "acme.atlassian.net", Projects = ["PROJ"] }, _ => Task.FromResult<IJiraTools>(jira), null));
+
+        var shown = ReleaseJira.Show(Repo(), host, youtrack, "release/2026-12-07", null);
+        Assert.Equal("stangent release tickets --branch release/2026-12-07 --post", (string?)shown["next"]);
+        Assert.Contains("under your YouTrack login", (string)shown["summary"]!);
+        Assert.DoesNotContain("Jira", (string)shown["summary"]!);
+        var posted = ReleaseJira.Post(Repo(), host, youtrack, "release/2026-12-07", "Alice", Clock);
+        Assert.Contains("under Alice's YouTrack login", (string)posted["summary"]!);
+        var again = Assert.Throws<StangentException>(() => ReleaseJira.Post(Repo(), host, youtrack, "release/2026-12-07", "Alice", Clock));
+        Assert.StartsWith("YouTrack was told", again.Message);
     }
 
     [Fact]

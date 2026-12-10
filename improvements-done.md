@@ -246,6 +246,14 @@ Marked down, not built. A ☑️ with a test note is taken in and stays off unti
 
 ## 15. From adding YouTrack (2026-12-09, D642)
 
+- YT.1 · `release jira` gets a tracker-neutral name.  
+  *It works with YouTrack too, but the command, `release.jira.status` and its messages say "Jira", and the release
+  record's key is `jira`; a `Ruling:` reply from YouTrack lands in `rulings.yaml` under `jira:` and the PM view says "in Jira". Recommend: `release tickets` (and `release.tickets.status`), the old names kept as aliases;
+  the record key stays (permanent), read under either name. Seen live (D652): posting to YouTrack, the summary says "under
+  Hoh Kok Young's Jira login".
+  Built 2026-12-10 (D654): `release tickets` with `release jira` as an alias, `release.tickets.status` with the old name still
+  read, messages naming the tracker in use; the record's and `rulings.yaml`'s `jira` keys kept; the PM view says "on KEY by
+  author".*
 - YT.3 · `release jira` says when a release was already told.  
   *Found live (D652): run without `--post` on a release whose record already has `jira`, it shows the list and saves it as
   if it could be posted; only `--post` refuses (`already_posted`). Nothing is posted twice, but the person reads a list that

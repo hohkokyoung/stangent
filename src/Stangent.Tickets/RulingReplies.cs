@@ -74,7 +74,7 @@ public static class RulingReplies
         // Each person's latest reply replaces their earlier ones; when people's latest replies differ, a person settles it.
         var latest = read.GroupBy(r => (string?)r.Comment["author"] ?? "").Select(g => g.Last()).ToList();
         if (latest.Select(r => r.Said).Distinct().Count() > 1)
-            return Listed(result, "Replies from different people say different things: settle it in Jira (each person's latest reply counts), then pull again. Nothing was drafted.");
+            return Listed(result, "Replies from different people say different things: settle it on the ticket (each person's latest reply counts), then pull again. Nothing was drafted.");
         var (chosen, said) = read.Last(r => latest.Contains(r));
         foreach (var r in replies.OfType<JsonObject>().Where(r => r["said"] is not null && (string)r["comment"]! != (string)chosen["id"]!))
             r["replacedBy"] = (string)chosen["id"]!;

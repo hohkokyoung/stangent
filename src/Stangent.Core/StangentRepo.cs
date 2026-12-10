@@ -86,14 +86,22 @@ public sealed class StangentConfig
         /// <summary>D623, D637 (5): the checks on a merged commit that are the deploy (a reusable workflow's job may be named by its
         /// last part). Empty: every check except Stangent's own <c>release-status</c> job.</summary>
         public List<string> DeployChecks { get; set; } = [];
-        /// <summary>D624: Jira after a passed deploy.</summary>
-        public ReleaseJiraConfig Jira { get; set; } = new();
+        /// <summary>D624, D654: the ticket tracker after a passed deploy (<c>release tickets</c>).</summary>
+        public ReleaseTicketsConfig Tickets { get; set; } = new();
+        /// <summary>D654: <c>release.jira</c>, the old name of <see cref="Tickets"/>: still read, never written by <c>init</c>. Where
+        /// both name a target, <c>release.tickets</c> wins.</summary>
+        [YamlMember(DefaultValuesHandling = DefaultValuesHandling.OmitNull)]
+        public ReleaseTicketsConfig? Jira { get; set; }
+        /// <summary>The status each target's released tickets move to: <c>release.jira.status</c>, then <c>release.tickets.status</c> over it.</summary>
+        [YamlIgnore]
+        public IReadOnlyDictionary<string, string> TicketStatus =>
+            (Jira?.Status ?? []).Concat(Tickets.Status).GroupBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.Ordinal);
         /// <summary>Layer 5 (D126, D647 (2)): one release's cost cap for its AI steps (advice, words, rewrite), in dollars, or
         /// <c>none</c> for no total; <c>--max-cost</c> wins. Unset: no AI step runs and no rewrite is offered.</summary>
         public string? MaxCost { get; set; }
     }
 
-    public sealed class ReleaseJiraConfig
+    public sealed class ReleaseTicketsConfig
     {
         /// <summary>D624 (1): the status each target's released tickets move to, by target branch, in the team's own words
         /// (<c>uat: In UAT</c>, <c>main: Done</c>). A target missing here gets comments only.</summary>

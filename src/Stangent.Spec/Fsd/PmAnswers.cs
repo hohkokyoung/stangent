@@ -83,7 +83,7 @@ public static class PmAnswers
 
         if (answer is "drop")
         {
-            if (target.NotFound is null && !JiraRulings.FromTicket(target)) throw Refuse($"Only an item the last review didn't find again, or one a ticket's Jira reply added, can be dropped; {n} was found. Answer it instead.");
+            if (target.NotFound is null && !JiraRulings.FromTicket(target)) throw Refuse($"Only an item the last review didn't find again, or one a ticket's reply added, can be dropped; {n} was found. Answer it instead.");
             if (words is not null || note is not null) throw Refuse("`drop` removes the item, so it takes no words or note.");
             if (found.Section is { } sb)
             {

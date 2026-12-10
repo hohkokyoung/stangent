@@ -57,6 +57,21 @@ public class TelemetryTests
 public class RepoTests
 {
     [Fact]
+    public void YT_1_release_tickets_status_is_the_name_release_jira_status_still_read_and_tickets_wins()
+    {
+        using var fresh = new TempRepo();
+        var written = File.ReadAllText(Path.Combine(fresh.Root, StangentRepo.ConfigFile));
+        Assert.Contains("  tickets:\n    status: {}", written.Replace("\r\n", "\n"));
+        Assert.DoesNotContain("  jira:", written);
+
+        using var both = new TempRepo("version: 1\nrelease:\n  jira:\n    status:\n      uat: In UAT\n      main: Done\n" +
+            "  tickets:\n    status:\n      main: Released\n");
+        var status = both.Repo.Config.Release.TicketStatus;
+        Assert.Equal("In UAT", status["uat"]);      // the old name alone: still read
+        Assert.Equal("Released", status["main"]);   // both: release.tickets wins
+    }
+
+    [Fact]
     public void Init_is_safe_to_run_twice_and_never_overwrites_the_config()
     {
         using var temp = new TempRepo("version: 1\nai:\n  enabled: false\n");

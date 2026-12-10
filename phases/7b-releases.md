@@ -268,7 +268,6 @@ No contract changed version. Phase 6's `PrReview.StaleWarning` is public with a 
 
 ### 6. Follow-ups
 
-The owed live check (D644; D639's met by D652); `improvements.md` RL.1–RL.5, YT.1 (a tracker-neutral name for `release jira`)
-(YT.3 built after closing, D653);
+The owed live check (D644; D639's met by D652); `improvements.md` RL.1–RL.5 (YT.3 and YT.1, a tracker-neutral `release tickets`, built after closing, D653, D654);
 the guardrail and audit gaps of §13–14 that touch releases (pushes, posting, records kept on one machine).
 

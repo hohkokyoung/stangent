@@ -330,7 +330,7 @@ public sealed class FsdWriteTests : IDisposable
         Assert.Equal("drafted", (string)drafted["result"]!);
         var (result, _) = FsdWrite.Run(Repo, "shop", null, null, null, null);
         Assert.Empty(result["written"]!.AsArray());
-        Assert.Contains("Jira", (string)Assert.Single(result["listed"]!.AsArray())!["why"]!);
+        Assert.Contains("ticket reply", (string)Assert.Single(result["listed"]!.AsArray())!["why"]!);
 
         // Committed, it judges tickets before it is written (D376) …
         Commit("confirm the Jira ruling", "Dana Lead");
@@ -465,7 +465,7 @@ public sealed class FsdWriteTests : IDisposable
         var (first, retry) = FsdWrite.Check(Repo, "shop", null);
         Assert.Equal("retry", retry.Status);
         Assert.Single(first["written"]!.AsArray());
-        Assert.Contains(first["problems"]!.AsArray(), p => ((string)p!).Contains("Jira", StringComparison.Ordinal));
+        Assert.Contains(first["problems"]!.AsArray(), p => ((string)p!).Contains("ticket reply", StringComparison.Ordinal));
         var afterFirst = Chapters();
         // The retry tries the written entry again with other words: refused, nothing rewritten.
         File.WriteAllText(output, new JsonObject { ["drafts"] = new JsonArray(

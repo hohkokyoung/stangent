@@ -165,7 +165,7 @@
       "properties": { "result": { "enum": ["unknown", "passed", "failed", "running"] }, "at": { "type": ["string", "null"] }, "url": { "type": ["string", "null"] }, "checks": { "description": "Each check read on the merge commit: name, result, link (D637 (5)).", "type": "array" } }
     },
     "jira": {
-      "description": "What was posted to Jira after a passed deploy, by whom and when (D624, D637 (6)); absent until then, so nothing is posted twice.",
+      "description": "What was posted to the ticket tracker (Jira or YouTrack; the key keeps its first name, D654) after a passed deploy, by whom and when (D624, D637 (6)); absent until then, so nothing is posted twice.",
       "type": ["object", "null"], "required": ["by", "at", "posted"],
       "properties": { "by": { "type": "string" }, "at": { "type": "string" }, "posted": { "type": "array" }, "failed": { "type": "array" } }
     },

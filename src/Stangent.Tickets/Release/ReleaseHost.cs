@@ -249,7 +249,7 @@ public static class ReleaseHost
                 ["mergedBy"] = (string?)record["mergedBy"], ["merged"] = (string?)record["dates"]!["merged"],
                 ["deploy"] = record["deploy"]!.DeepClone(), ["changed"] = changed, ["error"] = errors.GetValueOrDefault(path),
                 ["jira"] = (string?)record["deploy"]!["result"] == "passed" && record["jira"] is null
-                    ? $"stangent release jira --branch {record["branch"]!["name"]}{(Twins(all, record) ? $" --to {record["target"]!["ref"]}" : "")}" : null,
+                    ? $"stangent release tickets --branch {record["branch"]!["name"]}{(Twins(all, record) ? $" --to {record["target"]!["ref"]}" : "")}" : null,
             });
         }
         JsonObject? published = null;
@@ -259,7 +259,7 @@ public static class ReleaseHost
         var parts = releases.OfType<JsonObject>().Select(r =>
             $"{r["branch"]} → {r["target"]}: MR !{r["mr"]!["number"]} {r["mr"]!["state"]}" +
             ((string?)r["mergedBy"] is { } by ? $" (merged by {by})" : "") + $", deploy {r["deploy"]!["result"]}" +
-            ((string?)r["jira"] is { } j ? $"; tell Jira with `{j}`" : "") + ((string?)r["error"] is { } e ? $"; ⚠ not read: {e}" : "")).ToList();
+            ((string?)r["jira"] is { } j ? $"; tell the ticket tracker with `{j}`" : "") + ((string?)r["error"] is { } e ? $"; ⚠ not read: {e}" : "")).ToList();
         var summary = releases.Count == 0 ? "No release waits for its merge or deploy." : string.Join("; ", parts) + ".";
         summary += files.Count == 0 ? "" : o.Push ? $" {files.Count / 2} record(s) updated on {ReleaseRecords.Branch}{(published is null ? "" : $" (MR !{published["number"]})")}."
             : $" {files.Count / 2} record(s) changed, not written (no --push).";

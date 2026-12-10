@@ -334,7 +334,7 @@ public static partial class FsdWrite
     /// <summary>
     /// <c>fsd write &lt;doc&gt;</c>: writes the restated rulings, places restated undocumented code in <paramref name="section"/>,
     /// and with a cost choice (<paramref name="maxCost"/>: a dollar figure, or <c>none</c> for the drafter's own cap)
-    /// prepares the AI run for the code-right ones. A ruling drafted from a Jira reply waits until it is committed (D374).
+    /// prepares the AI run for the code-right ones. A ruling drafted from a ticket reply waits until it is committed (D374).
     /// </summary>
     public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, string doc, string? maxCost, string? section, int? item, string? mapId)
     {
@@ -369,7 +369,7 @@ public static partial class FsdWrite
         {
             // D374: a Jira comment can come from anyone; its ruling counts once a person commits it.
             if (p.Entry.Jira is not null && TruthMap.Who(p.Entry, p.Block, blame) is not { Committed: true })
-                List(p.Entry, $"drafted from a Jira reply ({(string?)p.Entry.Jira["key"]}) and not committed: commit {Rel(root, path)} to confirm it, then write");
+                List(p.Entry, $"drafted from a ticket reply ({(string?)p.Entry.Jira["key"]}) and not committed: commit {Rel(root, path)} to confirm it, then write");
             else ready.Add(p);
         }
 
@@ -641,7 +641,7 @@ public static partial class FsdWrite
             }
             if (e.Jira is not null && TruthMap.Who(e, found.Section, blame) is not { Committed: true })
             {
-                (failed[id] = []).Add("its ruling was drafted from a Jira reply and isn't committed now: commit rulings.yaml, then write again");
+                (failed[id] = []).Add("its ruling was drafted from a ticket reply and isn't committed now: commit rulings.yaml, then write again");
                 continue;
             }
             var replaces = (string)d["replaces"]!;

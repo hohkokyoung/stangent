@@ -279,6 +279,9 @@ public sealed class ReplayTracker(string dir, IRawSink? sink = null, StangentCon
 
 public static class Trackers
 {
+    /// <summary>D654: the tracker's name in messages, from <see cref="IIssueTracker.Source"/>.</summary>
+    public static string Name(string source) => source switch { "youtrack" => "YouTrack", "jira" => "Jira", _ => "the ticket tracker" };
+
     /// <summary>The tracker <c>stangent.yaml</c> asks for: the replay folder when <c>tickets.replay</c> is set (or
     /// <c>adapters.tickets: file</c>), YouTrack with <c>adapters.tickets: youtrack</c> (D642), otherwise Jira.</summary>
     public static IIssueTracker Open(StangentRepo repo, ISecretStore secrets, TextWriter log, IRawSink? sink)

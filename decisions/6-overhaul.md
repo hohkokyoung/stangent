@@ -5093,3 +5093,23 @@ move's error) and each failure; it reads nothing from the tracker, saves nothing
 `next` is empty. The told check comes before the deploy check, as in `--post`: a post that happened is shown even if the
 deploy is later read again. Test: `ReleaseHostTests.YT_3_…` (a tracker that fails on any use; fails without the change);
 37 of 37 `ReleaseHostTests` pass. **Fresh check (D158, Sonnet, one agent, ~73K tokens):** no faults. **Cost:** none.
+
+## D654 · YT.1 built: `release tickets`, `release.tickets.status`, and messages that name the tracker in use
+
+**Date:** 2026-12-10. **Who:** the owner ("ok go", after YT.1 was explained); the scope below my calls. **What:** (1) The
+command is `stangent release tickets`; `release jira` stays as an alias, and telemetry logs either as `release tickets`.
+(2) The setting is `release.tickets.status`; `release.jira.status` is still read and never written by `init`; where both name
+a target, `release.tickets` wins. (3) The list, the post and their errors name the tracker in use (`Trackers.Name`: Jira,
+YouTrack, or "the ticket tracker" for a replay that hasn't read a ticket yet); the next-step lines in `release status` and
+the release check say `release tickets`; the help no longer says "Atlassian's MCP". (4) **Kept, being data:** the release
+record's `jira` key, `rulings.yaml`'s `jira:` key, truth-map JSON keys (`fromJira`, `jiraAuthor`), `release status`'s `jira`
+output field, class and file names. (5) **Rulings wording:** the PM view says "on KEY by author (comment N)" for a ruling
+drafted from a ticket reply, "added from ticket KEY", and messages say "drafted from a ticket reply", "settle it on the
+ticket": tracker-neutral, so no new field is stored. Left as is: the header comment written into every `rulings.yaml`
+("asked in Jira"), so existing files don't change on their next write. **Tests:** six assertions checked the old words
+(the PM view's two, `FsdWriteTests`' two, `release jira` in `ReleaseHostTests` and `ReleaseCheckTests`); the behaviour was
+changed on purpose, so each now checks the new words and still tests the same thing. New: `RepoTests.YT_1_…` (init writes
+only `tickets:`, the old name read, tickets wins) and `ReleaseHostTests.YT_1_…` (a YouTrack list and post say YouTrack, never
+Jira; the next step is `release tickets`). 408 targeted tests pass; the full suite not run. **Fresh check (D158, Sonnet, one
+agent, ~82K tokens):** no real faults; fixed its one cosmetic note (a replay named "Jira" before reading a ticket).
+**Cost:** a project's committed PM view rewords its "in Jira by" lines on the next `ci main`.

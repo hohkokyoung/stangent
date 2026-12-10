@@ -196,7 +196,7 @@ public static partial class JiraRulings
         {
             KeySection = sectionId, KeyLink = probe.KeyLink, State = "undocumented",
             Evidence = [.. evidence], Link = linker.Link(new JsonObject { ["state"] = "undocumented", ["evidence"] = new JsonArray([.. evidence.Select(v => (JsonNode)v)]) }).Link,
-            Notes = [$"From {ticket}: no FSD sentence settled this ticket, so the PM answered it in Jira."],
+            Notes = [$"From {ticket}: no FSD sentence settled this ticket, so the PM answered it on the ticket."],
         };
         int Group(RulingEntry x) => x.IsDifference ? 0 : x.IsUndocumented ? 1 : 2;
         var list = sectionId is null ? file.Undocumented : file.Sections.First(s => s.SectionId == sectionId).Entries;

@@ -125,7 +125,7 @@ public static partial class TruthMap
         })]);
         var uncommitted = entries.Count(x => Who(x.Entry, x.Section, blame) is { Committed: false });
         if (uncommitted > 0) warnings.Add((JsonNode)$"{uncommitted} ruling{(uncommitted == 1 ? " isn't" : "s aren't")} committed yet: who ruled and when stay empty until {(uncommitted == 1 ? "it is" : "they are")}; commit, then run this again.");
-        // D364: a ruling drafted from a Jira reply shows who wrote it there and who confirmed it in git, both when they differ.
+        // D364: a ruling drafted from a ticket reply shows who wrote it there and who confirmed it in git, both when they differ.
         report["fromJira"] = new JsonArray([.. entries.Where(x => x.Entry.Jira is not null).Select(x =>
         {
             var who = Who(x.Entry, x.Section, blame);
@@ -151,7 +151,7 @@ public static partial class TruthMap
             };
         })]);
         var drafted = report["fromJira"]!.AsArray().Count(x => (bool)x!["committed"]! == false);
-        if (drafted > 0) warnings.Add((JsonNode)$"{drafted} ruling{(drafted == 1 ? " was" : "s were")} drafted from a Jira reply and {(drafted == 1 ? "isn't" : "aren't")} committed: {(drafted == 1 ? "it backs" : "they back")} no ticket until a person confirms by committing.");
+        if (drafted > 0) warnings.Add((JsonNode)$"{drafted} ruling{(drafted == 1 ? " was" : "s were")} drafted from a ticket reply and {(drafted == 1 ? "isn't" : "aren't")} committed: {(drafted == 1 ? "it backs" : "they back")} no ticket until a person confirms by committing.");
         report["warnings"] = warnings;
         // D414: a listed control (asked only when a ticket lands on it) doesn't hold up "done".
         report["done"] = problems.Count == 0 && standings.Where((_, i) => !entries[i].Entry.OnDemand).All(s => s is "ruled" or "confirmed" or "not-a-match");
@@ -480,7 +480,7 @@ public static partial class TruthMap
         var from = (string?)w["ruling"] == "code-right" ? "a ruling that the code is right (an AI drafted the words, code checked them)" : "the PM's own words";
         var committed = (bool?)entry["committed"] == true;
         var by = (string?)w["by"] is { } b ? $" by {b} on {(string?)w["on"]}" : "";
-        var jira = entry["jira"] is JsonObject j ? $" (in Jira by {(string?)j["author"]}, {(string?)j["key"]})" : "";
+        var jira = entry["jira"] is JsonObject j ? $" (on {(string?)j["key"]} by {(string?)j["author"]})" : "";
         var commit = committed ? (by.Length == 0 ? $" by {(string?)entry["by"]} on {(string?)entry["on"]}, in the commit that wrote it" : $", written in a commit by {(string?)entry["by"]} on {(string?)entry["on"]}") : ", written and _not committed_";
         var old = (string?)w["quote"] is { } q ? $"; it replaced: “{Quotes.Normalize(q)}”" : "; added for code no section covered";
         return $"Written into the FSD from {from}{jira}{by}{commit}{old}";
@@ -493,18 +493,18 @@ public static partial class TruthMap
     internal static string Found(JsonObject e, int runs)
     {
         var mine = e["runs"]!.AsArray().Select(r => (int)r!).ToList();
-        if (mine.Count == 0 && e["jira"] is JsonObject j) return $"added from Jira {(string?)j["key"]}, not a review finding";
+        if (mine.Count == 0 && e["jira"] is JsonObject j) return $"added from ticket {(string?)j["key"]}, not a review finding";
         var found = runs > 0 && mine.Count >= runs ? "found by every run" : $"found by run {string.Join(", ", mine)} of {runs}";
         return found + ((bool)e["fallback"]! ? ", linked by fallback" : "");
     }
 
-    /// <summary>Who ruled: git's committer, and for a ruling drafted from a Jira reply (D364, D374) who wrote it there, both
+    /// <summary>Who ruled: git's committer, and for a ruling drafted from a ticket reply (D364, D374) who wrote it there, both
     /// when they differ.</summary>
     internal static string By(JsonNode n)
     {
         var git = (bool?)n["committed"] == false ? "(_not committed_)" : (string?)n["by"] is { } by ? $"by {by} on {(string?)n["on"]}" : "";
         if (n["jira"] is not JsonObject j) return git;
-        var jira = $"in Jira by {(string?)j["author"]} ({(string?)j["key"]}, comment {(string?)j["comment"]})";
+        var jira = $"on {(string?)j["key"]} by {(string?)j["author"]} (comment {(string?)j["comment"]})";
         if ((bool?)n["committed"] == false) return $"{jira}, drafted, (_not committed_)";
         return SamePerson((string?)n["by"], (string?)j["author"]) ? $"{jira}, committed on {(string?)n["on"]}" : $"{jira}, confirmed {git}";
     }

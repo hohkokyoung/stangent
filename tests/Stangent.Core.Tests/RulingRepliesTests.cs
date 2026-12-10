@@ -174,7 +174,7 @@ public sealed class RulingRepliesTests : IDisposable
         check = TruthMap.Check(Repo, "shop", out _);
         jira = check["fromJira"]![0]!;
         Assert.Equal((true, "Dana Lead", true), ((bool)jira["committed"]!, (string)jira["committer"]!, (bool)jira["differ"]!));
-        Assert.Contains("in Jira by Pat PM (SHOP-1, comment 101), confirmed by Dana Lead", TruthView.ReadAll(Root, "shop"));
+        Assert.Contains("on SHOP-1 by Pat PM (comment 101), confirmed by Dana Lead", TruthView.ReadAll(Root, "shop"));
         Assert.True((bool)TruthList.Build(Repo, ["src/orders.ts"])["entries"]!.AsArray().OfType<JsonObject>().Single(e => (string)e["state"]! == "conflict")["usable"]!);
 
         // The PM answers it again through Claude: the answer is theirs now, so its jira line goes.
@@ -262,7 +262,7 @@ public sealed class RulingRepliesTests : IDisposable
         Assert.Null(own.NotFound);
         Assert.Equal("restated", own.Ruling);
         TruthMap.Check(Repo, "shop", out _);
-        Assert.Contains("added from Jira SHOP-1, not a review finding", TruthView.ReadAll(Root, "shop"));
+        Assert.Contains("added from ticket SHOP-1, not a review finding", TruthView.ReadAll(Root, "shop"));
         // Committed, then new words from Jira: only the statement line changes, and that alone keeps it uncommitted.
         Commit("Rule SHOP-1", "Dana Lead");
         Assert.Equal("drafted", (string)Pull(Comment("103", "Pat PM", "Ruling: A deleted order leaves the order list at once."))["state"]!);

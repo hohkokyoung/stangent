@@ -107,7 +107,7 @@ stangent release build PROJ-12 PROJ-13 --source dev --to uat --format md  # Phas
 stangent release continue --take ticket                                    # or --take target, or after fixing by hand; `release drop <KEY>` drops a ticket
 stangent release open                                                     # Phase 7b layer 3: push the built branch, its one MR, the record to stangent/releases
 stangent release status --push                                            # merged? by whom? the deploy's checks on the merge commit, into the records
-stangent release jira --branch release/2026-12-07                         # after a passed deploy: the Jira list shown; then --post posts exactly it
+stangent release tickets --branch release/2026-12-07                      # after a passed deploy: the tracker list shown; then --post posts exactly it (D654; `release jira` still works)
 plugin/scripts/release-run.sh advise --plan plan.json --max-cost 1        # Phase 7b layer 5 (paid): advice at a choice; `explain` the words per ticket; `rewrite` the AI rewrite (D647)
 ```
 

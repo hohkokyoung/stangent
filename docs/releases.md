@@ -98,7 +98,7 @@ leads the check and stops nothing.
 **The release check** (the MR's description, Markdown), laid out for the person reading it (D650, bar 6). The head: a title
 naming the tickets; the suite's result; a summary as a labelled list (going out; not going, each with where it stays and why,
 a needed ticket not asked for "stays there too"; conflicts; for a promotion, "same changes as tested" or how many differ); what
-to do next (failing tests first; merge into the target; after the deploy `release status`, then `release jira`; how to ship
+to do next (failing tests first; merge into the target; after the deploy `release status`, then `release tickets`; how to ship
 what was held back later); and Phase 6's ⚠ line when its inputs were made on an older target, in a release's words. Then,
 after a hidden marker (`ReleaseRecord.BodyMarker`): what each ticket changes (layer 5), rewrites, each conflict with "Decided
 when the release was built" and the AI's pick as "AI recommended the same" or "AI's other suggestion (not taken)"; held back,
@@ -127,8 +127,8 @@ its MR).
 stangent release open                                   # push the built branch, open (or edit) its one MR, the record to stangent/releases
 stangent release open --branch release/2026-12-07 --to main   # shared branches: the same tested branch, its MR into prod
 stangent release status --push                          # each opened release: merged? by whom? the checks on the merge commit
-stangent release jira --branch release/2026-12-07       # after a passed deploy: the list for Jira, shown and saved
-stangent release jira --branch release/2026-12-07 --post   # posts exactly that list under your Jira login
+stangent release tickets --branch release/2026-12-07    # after a passed deploy: the list for the tracker, shown and saved
+stangent release tickets --branch release/2026-12-07 --post   # posts exactly that list under your own login
 stangent release back-merge --from uat --into dev       # the target's own changes back into dev, as a release of its own
 ```
 
@@ -162,16 +162,18 @@ none `unknown`; each check kept in `deploy.checks`. `--wait M` reads again every
 records; without it nothing leaves the machine. A release whose checks can't be read is named, the others go on. Phase 7's
 `main.yml` runs it after each push (docs/ci.md).
 
-**Jira (D624, D637 (6)).** `release.jira.status` maps each target to the team's status (`uat: In UAT`, `main: Done`).
-`release jira` refuses unless the record's deploy is `passed`. The list: each released ticket's comment (target, MR, branch, who
-merged it and when, the deploy and its link) and its move from its current status to the mapped one, read through Atlassian's MCP
-(the ticket, then `getTransitionsForJiraIssue`): already there, one transition reaching it, or unreachable (listed with what the
+**The ticket tracker (D624, D637 (6), D654).** `release tickets` (its old name `release jira` still works) tells whichever
+tracker `adapters.tickets` names, Jira or YouTrack, and its messages name that tracker. `release.tickets.status` maps each target
+to the team's status (`uat: In UAT`, `main: Done`); the old `release.jira.status` is still read, and where both name a target
+`release.tickets` wins. The record's key stays `jira`. `release tickets` refuses unless the record's deploy is `passed`. The list: each released ticket's comment (target, MR, branch, who
+merged it and when, the deploy and its link) and its move from its current status to the mapped one, read through the tracker
+(on Jira, the ticket, then `getTransitionsForJiraIssue`; on YouTrack, the State field's values, D642 (6)): already there, one transition reaching it, or unreachable (listed with what the
 workflow offers, never forced); each held-back ticket's comment naming why, no move; a target with no mapping, comments only. It
 is saved under `.stangent/releases/jira/` with its hash; `--post` notes each post there as it is made, so a run that
 fails before the record is written posts only what's left when run again. `--post` reads the list again, refuses if it differs (`list_changed`) or
 was never shown (`not_shown`), posts each comment and move under the person's login (`transitionJiraIssue`, directly or through
 the MCP's `executeWrite`), one ticket's failure naming it and the others going on, then writes `jira` (who, when, each comment id
-and move) into the record: a second post is refused (`already_posted`). Shown again after that, `release jira` lists what was
+and move) into the record: a second post is refused (`already_posted`). Shown again after that, `release tickets` lists what was
 posted from the record (who, when, each comment and move, each failure), reads nothing from the tracker and saves nothing (D653).
 
 **The back-merge (D621, D637 (7)).** `release back-merge --from uat --into dev`: the commits on uat that dev lacks by change (merges

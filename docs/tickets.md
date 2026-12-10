@@ -49,7 +49,7 @@ managed sign-in buys nothing, and REST changes less). Live ticket tests use YouT
   refused (`untrusted_endpoint`).
 - Calls used: `GET /api/issues/{key}` with the fields Stangent names; `GET …/comments` 100 at a time (deleted ones left
   out); `GET …/attachments` for a signed URL, then the file; `POST …/comments` to post (sent once, never retried);
-  for `release jira`, the `State` field's values as the moves, and a move sets the field (`POST /api/issues/{key}` with
+  for `release tickets`, the `State` field's values as the moves, and a move sets the field (`POST /api/issues/{key}` with
   the State field's type and the value). A read that
   times out or gets a 5xx is tried once more.
 - Fields: status is `State`, type `Type`, priority `Priority`, versions `Affected versions`
@@ -62,8 +62,9 @@ managed sign-in buys nothing, and REST changes less). Live ticket tests use YouT
 - Posts are marked Markdown (`usesMarkdown`). A network failure or an answer that isn't JSON is an error
   (`youtrack_unreachable`, `youtrack_unexpected_output`); a post that times out says to check the ticket before
   trying again, since YouTrack may have taken it.
-- **Not changed:** `release jira`, `release.jira.status` and some messages still say "Jira" (`improvements.md` YT.1).
-  YouTrack has no named moves, so `release jira` offers every other State value, each with a note that YouTrack's
+- `release tickets` (D654; `release jira` is its old name) and its messages name YouTrack; `release.tickets.status` is the
+  setting (`release.jira.status` still read). A ruling drafted from a YouTrack reply shows in the PM view as "on KEY by
+  author"; `rulings.yaml` keeps its `jira:` key. YouTrack has no named moves, so `release tickets` offers every other State value, each with a note that YouTrack's
   workflow may still refuse it; a refused move shows as `moveError` after `--post`, its comment already posted.
 
 ## The adapter and replay (D24, D73, D77)

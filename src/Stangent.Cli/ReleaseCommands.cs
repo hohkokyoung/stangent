@@ -23,7 +23,7 @@ static class ReleaseCommands
             "message or trailer or a merge's branch name, in the source's order, merges never picked; what the target already holds by change " +
             "(patch ids), skipped and named; the dependency check on the code map of the source's tip (a left-out ticket's code a released " +
             "one uses, ✅ or 🟡, added or changed, three choices each); migrations the target lacks, in order; commits naming two tickets; " +
-            "changes on the target the source lacks; what couldn't be placed. Ticket titles through the Jira adapter (or its replay). " +
+            "changes on the target the source lacks; what couldn't be placed. Ticket titles through the ticket tracker's adapter (Jira, YouTrack, or a replay). " +
             "The map is built or moved in a checkout outside the repo, as `pr review`'s (D565).") { keys, source, to, format };
         plan.SetAction(p => Cli.Run(p, "release plan", ctx =>
         {
@@ -100,7 +100,7 @@ static class ReleaseCommands
         release.Subcommands.Add(show);
     }
 
-    /// <summary>Layer 3 (D613, D621, D623–D625, D637): the code host, the records MR, the deploy's result, Jira, the back-merge.</summary>
+    /// <summary>Layer 3 (D613, D621, D623–D625, D637): the code host, the records MR, the deploy's result, the ticket tracker, the back-merge.</summary>
     static void AddHost(Command release)
     {
         var branch = new Option<string?>("--branch") { Description = "The built release branch (default: the one built and not yet opened)." };
@@ -130,12 +130,14 @@ static class ReleaseCommands
 
         var branch3 = new Option<string>("--branch") { Description = "The release branch.", Required = true };
         var to3 = new Option<string?>("--to") { Description = "Which of its MRs, when a shared branch went to uat and prod." };
-        var post = new Option<bool>("--post") { Description = "Post exactly the list shown last, under your own Jira login. Refused if it changed since." };
+        var post = new Option<bool>("--post") { Description = "Post exactly the list shown last, under your own login to the ticket tracker. Refused if it changed since." };
         var format3 = new Option<string>("--format") { Description = "json (default) or md.", DefaultValueFactory = _ => "json" };
-        var jira = new Command("jira", "D624: after a passed deploy, the list for Jira: each released ticket's comment and status move (release.jira.status." +
-            "<target>; a status its workflow can't reach is listed, never forced), each held-back ticket's comment. Shown and saved; --post posts exactly " +
-            "that list through Atlassian's MCP and records it, so nothing is posted twice. Nothing on a failed, running or unknown deploy.") { branch3, to3, post, format3 };
-        jira.SetAction(p => Cli.Run(p, "release jira", ctx => TicketCommands.Async(async () =>
+        var jira = new Command("tickets", "D624, D654: after a passed deploy, the list for the ticket tracker (adapters.tickets: Jira or YouTrack): each " +
+            "released ticket's comment and status move (release.tickets.status.<target>; a status it can't reach is listed, never forced), each held-back " +
+            "ticket's comment. Shown and saved; --post posts exactly that list under your own login and records it, so nothing is posted twice; shown again " +
+            "after that, what was posted. Nothing on a failed, running or unknown deploy. `release jira` is its old name.") { branch3, to3, post, format3 };
+        jira.Aliases.Add("jira");
+        jira.SetAction(p => Cli.Run(p, "release tickets", ctx => TicketCommands.Async(async () =>
         {
             await using var tracker = TicketCommands.Tracker(ctx);
             return p.GetValue(post)
@@ -311,15 +313,15 @@ static class ReleaseCommands
             summary is not null && !summary.StartsWith("Nothing found", StringComparison.Ordinal));
     }, Log: line => Console.Error.WriteLine("stangent: " + line));
 
-    /// <summary>Each ticket's title through Phase 3's adapter (Jira, or its replay); a ticket that can't be read says why, and
-    /// the plan goes on. With no Jira site and no replay set, none is read.</summary>
+    /// <summary>Each ticket's title through Phase 3's adapter (Jira, YouTrack, or a replay); a ticket that can't be read says why, and
+    /// the plan goes on. With no tracker site and no replay set, none is read.</summary>
     static Dictionary<string, ReleasePlan.Title> Titles(CliContext ctx, IEnumerable<string> keys)
     {
         var t = ctx.Repo.Config.Tickets;
         var result = new Dictionary<string, ReleasePlan.Title>(StringComparer.Ordinal);
         if (t.Site is null && t.Replay is null && ctx.Repo.Config.Adapters.Tickets is null)
         {
-            foreach (var k in keys) result[k] = new ReleasePlan.Title(null, "not read: Jira isn't set up (tickets.site in stangent.yaml)");
+            foreach (var k in keys) result[k] = new ReleasePlan.Title(null, "not read: no ticket tracker is set up (tickets.site in stangent.yaml)");
             return result;
         }
         TicketCommands.Async(async () =>
