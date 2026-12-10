@@ -335,7 +335,12 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 - YT.1 · `release jira` gets a tracker-neutral name.  
   *It works with YouTrack too, but the command, `release.jira.status` and its messages say "Jira", and the release
   record's key is `jira`; a `Ruling:` reply from YouTrack lands in `rulings.yaml` under `jira:` and the PM view says "in Jira". Recommend: `release tickets` (and `release.tickets.status`), the old names kept as aliases;
-  the record key stays (permanent), read under either name.*
+  the record key stays (permanent), read under either name. Seen live (D652): posting to YouTrack, the summary says "under
+  Hoh Kok Young's Jira login".*
 - YT.2 · YouTrack wiki-markup text converted to Markdown.  
   *A YouTrack ticket written before its instance moved to Markdown comes as `youtrack-wiki` and reaches agents as
   written. Recommend: only when a real ticket shows up in that format; most instances use Markdown now.*
+- YT.3 · `release jira` says when a release was already told.  
+  *Found live (D652): run without `--post` on a release whose record already has `jira`, it shows the list and saves it as
+  if it could be posted; only `--post` refuses (`already_posted`). Nothing is posted twice, but the person reads a list that
+  won't go anywhere. Recommend: show what was posted (by whom, when, each comment and move) and save nothing.*

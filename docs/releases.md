@@ -186,7 +186,9 @@ built yet.
 - **Bar 2:** `tests/Stangent.Core.Tests/ReleaseBuildTests.cs`, a scripted repo with a pushed remote: four conflicts, one per
   choice and each kind, then a separate prod branch where a conflict is settled differently on purpose and named.
 - **Bar 3:** `tests/Stangent.Core.Tests/ReleaseHostTests.cs`, (a)–(h) against a GitHub answering from memory, a bare remote and
-  Atlassian's MCP faked; then the live run on the public Sonarr fork (asked first).
+  Atlassian's MCP faked; then the live run on the public Sonarr fork (asked first), (a)–(f) and (h) (D640); (g)'s post live on
+  YouTrack (D652): `benchmark/results/2026-12-10-release-tracker/`. The tracker is whichever `adapters.tickets` names: on YouTrack
+  the moves offered are the State field's values (D642 (6)), so "unreachable" means a mapped status the field doesn't have.
 
 ## Layer 4: GitLab (D613, D643)
 

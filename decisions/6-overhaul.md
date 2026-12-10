@@ -5065,3 +5065,21 @@ not fixed:** the fork's records for PR #11 and #14 still say "not merged" (no `r
 the fork has no `release-status` job), and bar 5b's `show-*.md` hold an error whose message is cut at its start:
 `improvements.md` RL.4, RL.5. **Cost:** the new layout rests on the owner's word and on tests, not on a full read; the
 promotion layout was never read by a person (PR #15's build state was gone).
+
+## D652 · Bar 3 (g) met live on YouTrack: the tracker post D639 owed
+
+**Date:** 2026-12-10. **Who:** run by me on the owner's yes ("Yes, run it"), free. **What:** `release jira` already posts
+through the tracker adapter (`TicketCommands.Tracker` → `Trackers.Open`), so with `adapters.tickets: youtrack` it posts to
+YouTrack with no code change. On bar 3's fork setup keyed to the owner's YouTrack DEMO project (three throwaway tickets,
+DEMO-21..23, made through Stangent's own YouTrack client), `uat` mapped to "In UAT" (not a DEMO state) and `main` to "Done":
+a passing release to uat (PR #19) listed "In UAT" as unreachable and `--post` commented on both tickets and moved neither;
+a second `--post` was refused (`already_posted`); a failing release (PR #20) was refused with nothing shown or posted
+(`deploy_not_passed`); the promotion to main (PR #21) listed To do → Done, and `--post` commented and moved both, read back
+from YouTrack as Done with each comment under the owner's login, DEMO-23 untouched. Each record on `stangent/releases`
+keeps what was posted. Bar 3 is met in full; D639's owed check is closed. Outputs and the table:
+`benchmark/results/2026-12-10-release-tracker/`. **Not covered:** a move YouTrack's own workflow refuses (DEMO has no such
+rule; the code lists it as a move error and keeps the comment), a held-back ticket's comment (none was held back), and Jira
+itself: `transitionJiraIssue` still hasn't met Atlassian's real MCP (the site lapsed, D642). **Found, not fixed:** the
+summary says "Jira login" and the help "Atlassian's MCP" while posting to YouTrack (YT.1, now seen live); `release jira`
+without `--post` on a release already told still shows and saves the list, and only `--post` refuses (YT.3).
+**Cost:** none; test PRs #19–#21 stay on the public fork, DEMO-21..23 in YouTrack.

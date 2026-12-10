@@ -14,7 +14,8 @@ provides: { release-record: 1, code-host: 1 }
 **Layer 2 built 2026-12-05 (D633):** `release build | continue | drop`; bar 2 met (`ReleaseBuildTests`); fresh-checked (six faults fixed).
 **Layer 3 built 2026-12-09 (D637):** `release open | status | jira | back-merge`, contract `code-host` v1 (GitHub), the standing
 records MR, `main.yml`'s `release-status` job; bar 3's (a)–(h) met in code (`ReleaseHostTests`, GitHub and Jira faked); fresh-checked
-(nine faults fixed); the live run on the Sonarr fork met (a)–(f) and (h) on 2026-12-09 (D640); (g) refused a failed deploy live, its post owed until a working Jira (D639). A revert as a
+(nine faults fixed); the live run on the Sonarr fork met (a)–(f) and (h) on 2026-12-09 (D640); (g) refused a failed deploy live, its post owed until a working Jira (D639), then met live on YouTrack on 2026-12-10 (D652):
+the unmapped uat status listed and commented only, main's To do → Done moved, a second post refused. A revert as a
 release of its own (D621) isn't built: a later improvement, `improvements.md` RL.2 (D641).
 **Layer 4 built 2026-12-09 (D643):** `code-host` v1 on GitLab (`GitLabHost`, through the person's own `glab` sign-in; the host
 from `adapters.codeHost` or `origin`, self-managed GitLab included); every layer 3 step unchanged above the contract; the
@@ -192,7 +193,7 @@ the step its release is at now.
 ## End-of-phase report
 
 Written 2026-12-10. **Closed on the owner's word (D651: "lets just say its good")** after bar 6's second read, partly done. Bars
-1–5b met (bar 3 and bar 4 live but for two parts owed, below); bar 6 accepted by the owner, not met as frozen. Live runs on the
+1–5b met (bar 4 live but for one part owed, below; bar 3's owed tracker post met on YouTrack after closing, D652); bar 6 accepted by the owner, not met as frozen. Live runs on the
 public fork `hohkokyoung/Sonarr` and a gitlab.com copy; nothing pushed to a client's repo.
 
 ### 1. What was built
@@ -232,7 +233,7 @@ changes as an optional item that this release doesn't move, what found nothing f
 | 1 (D631) | met on the scripted repo: every ticket's commits right, the one already on uat skipped and named, the doubtful three listed, both planted findings flagged |
 | 1b (D632) | Sonarr, 10 real pairs: 3 of 3 that wouldn't build flagged, 0 false flags of 10 ([report](../benchmark/results/2026-12-05-release-1b/README.md)) |
 | 2 (D633) | met on the scripted repo: the planted conflict stops, each of the four choices carries on, `-x` lines, the suite in the check, the record valid, the prod branch names its planted difference |
-| 3 (D640) | live on the Sonarr fork: (a)–(f) and (h) met; (g) refused a failed deploy live, the post itself owed (D639) ([results](../benchmark/results/2026-12-09-release-bar3/README.md)) |
+| 3 (D640, D652) | live on the Sonarr fork: (a)–(f) and (h) met; (g) refused a failed deploy live (D640), and its post met live on YouTrack 2026-12-10 (D652): an unreachable status listed, comments and moves only after a passed deploy, nothing posted twice ([results](../benchmark/results/2026-12-09-release-bar3/README.md), [post](../benchmark/results/2026-12-10-release-tracker/README.md)) |
 | 4 (D644) | live on a gitlab.com copy: (a), (b), (c), (f) met; (e) read the merge, a real pipeline's result owed ([results](../benchmark/results/2026-12-09-release-bar4/README.md)) |
 | 5 (D648) | met live: 3 before → after sentences, 2 "what each side does", 2 recommendations, each re-checked by code; $0.08 (bar: under $2) ([results](../benchmark/results/2026-12-10-release-bar5/README.md)) |
 | 5b (D649) | met live: 10 of 10 rewrites pass code's four checks on real Sonarr pairs, $1.10 (bar: 7 of 10, under $5); two pass without really being the ticket ([results](../benchmark/results/2026-12-10-release-5b/README.md)) |
@@ -244,13 +245,15 @@ as agents in the session, about 67K and 98K tokens. Not measured on the other D6
 ### 3. Decisions made or changed
 
 D611–D630 (grilled, bars frozen), D631–D633 (layers 1–2), D637–D641 (layer 3, the live run, Jira skipped, the revert left),
-D642 (YouTrack beside Jira), D643–D644 (layer 4), D645–D649 (layer 5 and its live runs), D650–D651 (layer 6). See
+D642 (YouTrack beside Jira), D643–D644 (layer 4), D645–D649 (layer 5 and its live runs), D650–D651 (layer 6), D652 (the
+tracker post live, after closing). See
 [`decisions.md`](../decisions.md).
 
 ### 4. Known gaps
 
-- **Owed before a team relies on it:** a live tracker post (D639; on YouTrack now, D642) and a real GitLab pipeline's passing
-  and failing result (D644).
+- **Owed before a team relies on it:** a real GitLab pipeline's passing and failing result (D644). The live tracker post (D639)
+  was met on YouTrack on 2026-12-10 (D652); Jira's own status move (`transitionJiraIssue`) still hasn't met Atlassian's real
+  MCP, and a move YouTrack's workflow refuses wasn't tried live.
 - **Bar 6 accepted, not shown:** nobody read all five items without asking; the promotion layout was never read by a person.
 - A rewrite is checked for running, not for being the ticket: bar 5b saw two that weren't (RL.3).
 - A record is only as fresh as the last `release status` run for it (RL.4); `release show` printed a cut error after a passed
@@ -265,6 +268,7 @@ No contract changed version. Phase 6's `PrReview.StaleWarning` is public with a 
 
 ### 6. Follow-ups
 
-The two owed live checks (D639, D644); `improvements.md` RL.1–RL.5 and YT.1 (a tracker-neutral name for `release jira`);
+The owed live check (D644; D639's met by D652); `improvements.md` RL.1–RL.5, YT.1 (a tracker-neutral name for `release jira`)
+and YT.3 (`release jira` shows a list already posted);
 the guardrail and audit gaps of §13–14 that touch releases (pushes, posting, records kept on one machine).
 
