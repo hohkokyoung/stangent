@@ -5237,3 +5237,15 @@ its `sends-template` line with it. **Fixed:** the verdict, its roadmap row and D
 HK.1 and HK.2, not changed: it breaks nothing, pages never showed template files before v7, and reference pages are frozen
 (D342). No code changed, so no test. **Not checked by it:** `ValuePath`'s handling of `sends-template` (named in no verdict;
 `graph value` follows values, not templates). **Cost:** about 88K agent tokens, no paid step.
+
+## D663 · "Decided, not built" brought to today: built, closed and cut rows moved out
+
+**Date:** 2026-12-10. **Who:** the owner ("Yes, clean it"), after phase hk; the sorting my calls. **What:** the roadmap table
+held rows built since (YouTrack, Phase 5, Playwright and features through the fix loop, where a value goes, project skills,
+layer 5 as a command) or closed (the rebuild's layers 2–4, 6 and 7), and rows for things cut with the link route and 2c (D342)
+or superseded (fs, the truth map, Phases 5 and 6), against D134 (an item's file is its status). 35 rows and four cut items of
+"Was off until its test said so" (X.1, D151, X.8, X.9) moved to `improvements-done.md` as they stood, each with a "Moved because".
+Kept: 15 rows still not built, five of them re-placed from the done Phases 4 and 6 to "later"; a new short row for D458's two
+leftovers; YouTrack's live attachment read added to "Checks owed". **Not done:** the other X items and "Also built" items stay
+as listed (each still owes the test it names); whether Phase 4's loop already covers "an agent waits for a person's go on a
+ticket with no proof" wasn't checked. **Cost:** none.
