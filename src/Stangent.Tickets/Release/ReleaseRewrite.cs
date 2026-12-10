@@ -92,7 +92,7 @@ public static partial class ReleaseRewrite
         sb.Append("\n# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(ReleaseAi.AdapterSchema).TrimEnd('\n')).Append("\n```\n");
         var meta = new JsonObject
         {
-            ["branch"] = (string)state["branch"]!, ["ticket"] = key, ["pick"] = (int)stopped["pick"]!, ["stop"] = (int?)stopped["stop"], ["head"] = head, ["scratch"] = scratch,
+            ["branch"] = (string)state["branch"]!, ["ticket"] = key, ["needs"] = Needs(state, stopped), ["pick"] = (int)stopped["pick"]!, ["stop"] = (int?)stopped["stop"], ["head"] = head, ["scratch"] = scratch,
             ["prefix"] = (string)state["prefix"]!,
             ["from"] = new JsonArray([.. origins.Select(c => (JsonNode)c)]),
             ["allowed"] = new JsonArray([.. allowed.Order(O).Select(f => (JsonNode)f)]),
@@ -148,6 +148,7 @@ public static partial class ReleaseRewrite
             if (result == "failed") problems.Add($"{check}: {detail}");
         }
         if (!Directory.Exists(scratch)) throw new StangentException("not_prepared", "The rewrite's scratch copy is gone: prepare the rewrite again.", ExitCodes.Usage);
+        if ((bool?)output["possible"] == false) return NotPossible(step, output);
         Stage(scratch);
         // The tree checked: what the adapter left, before any build or test writes in the folder. The accept takes exactly it.
         var tree = ReleaseGit.Run(scratch, ["write-tree"])?.Trim() ?? throw new StangentException("git_failed", "git write-tree failed in the rewrite's scratch copy.", ExitCodes.Failed);
@@ -212,6 +213,50 @@ public static partial class ReleaseRewrite
             : $"The rewrite failed {problems.Count} check(s); it isn't offered.");
     }
 
+    /// <summary>
+    /// RL.3: the adapter answered that the ticket can't be written on the target without the left-out ticket's own change (bar 5b:
+    /// a stub of the class it creates, a comment for a feature it brings). Nothing is built or run, nothing is offered, and no retry
+    /// is given: it is an answer, not a failure. Whatever it left in the scratch copy is thrown away. The stop then says to hold
+    /// the ticket back or add the other one.
+    /// </summary>
+    static ReleaseAi.Outcome NotPossible(JsonObject step, JsonObject output)
+    {
+        var meta = step["meta"]!.AsObject();
+        var scratch = (string)meta["scratch"]!;
+        ReleaseGit.Run(scratch, ["reset", "-q", "--hard", (string)meta["head"]!]);
+        ReleaseGit.Run(scratch, ["clean", "-fdq"]);
+        var key = (string)meta["ticket"]!;
+        var needs = (string?)meta["needs"] ?? "the ticket it was built on";
+        var result = new JsonObject
+        {
+            ["rewrite"] = new JsonObject
+            {
+                ["ticket"] = key, ["result"] = "notPossible", ["checks"] = new JsonArray(), ["tree"] = null,
+                ["summary"] = PrExplain.Flat((string)output["summary"]!), ["touched"] = new JsonArray(), ["diff"] = "", ["original"] = (string)meta["original"]!,
+            },
+        };
+        return new ReleaseAi.Outcome(result, [], [], $"The adapter says {key} can't be rewritten without {needs}; it isn't offered: hold {key} back or add {needs} to the release.");
+    }
+
+    /// <summary>Who the stopped ticket needs, by key: the finding's at a rewrite stop, else the tickets of the left-out commits its
+    /// clashes were written on, leaving out the ticket itself and any already in the release; null when none is named.</summary>
+    internal static string? Needs(JsonObject state, JsonObject stopped)
+    {
+        var keys = NeedsKeys(state, stopped);
+        return keys.Count == 0 ? null : string.Join(", ", keys);
+    }
+
+    internal static List<string> NeedsKeys(JsonObject state, JsonObject stopped)
+    {
+        var self = (string?)stopped["ticket"] ?? (stopped["tickets"] as JsonArray ?? []).Select(t => (string)t!).FirstOrDefault();
+        var inRelease = state["tickets"]!.AsArray().OfType<JsonObject>().Where(t => (bool)t["in"]!).Select(t => (string)t["key"]!).ToHashSet(O);
+        IEnumerable<string> keys = (string?)stopped["kind"] == "rewrite"
+            ? [.. ((string?)stopped["needs"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)]
+            : (stopped["files"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(f => (f["clashes"] as JsonArray ?? []).OfType<JsonObject>())
+                .SelectMany(x => (x["leftOut"]?["tickets"] as JsonArray ?? []).Select(t => (string)t!));
+        return [.. keys.Where(k => k != self && !inRelease.Contains(k)).Distinct(O).Order(O)];
+    }
+
     /// <summary>The paths <paramref name="tree"/> changes against <paramref name="head"/>, each side of a rename.</summary>
     static List<string> Changed(string git, string head, string tree) =>
         [.. (ReleaseGit.Run(git, ["diff", "--no-renames", "--name-only", head, tree]) ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries)];
@@ -244,7 +289,7 @@ public static partial class ReleaseRewrite
         stopped["rewrite"] = new JsonObject
         {
             ["ticket"] = r["ticket"]!.DeepClone(), ["result"] = r["result"]!.DeepClone(), ["checks"] = r["checks"]!.DeepClone(),
-            ["tree"] = r["tree"]!.DeepClone(), ["allowed"] = meta["allowed"]!.DeepClone(),
+            ["tree"] = r["tree"]?.DeepClone(), ["allowed"] = meta["allowed"]!.DeepClone(),
             ["summary"] = r["summary"]!.DeepClone(), ["from"] = meta["from"]!.DeepClone(), ["head"] = meta["head"]!.DeepClone(),
             ["scratch"] = meta["scratch"]!.DeepClone(), ["spentUsd"] = Math.Round(spentUsd, 6),
         };

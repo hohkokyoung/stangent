@@ -159,6 +159,7 @@ public static class ReleaseHost
     {
         if (earlier is null) return;
         if ((string?)earlier["dates"]?["mrOpened"] is { } opened) record["dates"]!["mrOpened"] = opened;
+        if ((string?)earlier["dates"]?["statusRead"] is { } read) record["dates"]!["statusRead"] = read;   // RL.4
     }
 
     /// <summary>D617 shared, D623 (3): prod's record on the same tested branch: the uat record's facts, kind promotion, pointing
@@ -237,11 +238,18 @@ public static class ReleaseHost
 
         var files = new Dictionary<string, string?>(StringComparer.Ordinal);
         var releases = new JsonArray();
+        var stamp = Stamp(time);
+        var news = 0;
         foreach (var (path, before, record) in current)
         {
-            Check(record);
             var changed = CanonicalJson.Serialize(record) != before;
-            if (changed) foreach (var (k, v) in ReleaseRecords.Files(path, record)) files[k] = v;
+            // RL.4: every good read is kept and written, even when nothing else changed, so a reader can tell a record nobody
+            // has read for days from one read an hour ago. A read the host refused keeps the last good one.
+            var read = !errors.ContainsKey(path);
+            if (read) record["dates"]!["statusRead"] = stamp;
+            Check(record);
+            if (changed) news++;
+            if (changed || read) foreach (var (k, v) in ReleaseRecords.Files(path, record)) files[k] = v;
             releases.Add(new JsonObject
             {
                 ["branch"] = (string?)record["branch"]!["name"], ["target"] = (string?)record["target"]!["ref"], ["record"] = path,
@@ -253,16 +261,22 @@ public static class ReleaseHost
             });
         }
         JsonObject? published = null;
+        // RL.4 (fresh check): read times alone go only onto a records MR already open. Opening one for them would never end:
+        // merging it is a push to the default branch, which runs `release status --push` again, whose new read time would open
+        // the next one (and a record whose deploy reads unknown is never final).
         if (o.Push && files.Count > 0)
-            published = ReleaseRecords.Publish(root, host, src, files, $"Release records: {files.Count / 2} updated by release status");
+            published = ReleaseRecords.Publish(root, host, src, files, $"Release records: {files.Count / 2} updated by release status", onlyOntoOpen: news == 0);
 
         var parts = releases.OfType<JsonObject>().Select(r =>
             $"{r["branch"]} → {r["target"]}: MR !{r["mr"]!["number"]} {r["mr"]!["state"]}" +
             ((string?)r["mergedBy"] is { } by ? $" (merged by {by})" : "") + $", deploy {r["deploy"]!["result"]}" +
             ((string?)r["jira"] is { } j ? $"; tell the ticket tracker with `{j}`" : "") + ((string?)r["error"] is { } e ? $"; ⚠ not read: {e}" : "")).ToList();
         var summary = releases.Count == 0 ? "No release waits for its merge or deploy." : string.Join("; ", parts) + ".";
-        summary += files.Count == 0 ? "" : o.Push ? $" {files.Count / 2} record(s) updated on {ReleaseRecords.Branch}{(published is null ? "" : $" (MR !{published["number"]})")}."
-            : $" {files.Count / 2} record(s) changed, not written (no --push).";
+        var timesOnly = files.Count / 2 - news;
+        summary += !o.Push ? (news == 0 ? "" : $" {news} record(s) changed, not written (no --push).")
+            : published is not null ? $" {files.Count / 2} record(s) updated on {ReleaseRecords.Branch} (MR !{published["number"]}){(timesOnly > 0 ? $", {timesOnly} with only the time they were read" : "")}."
+            : files.Count == 0 ? "" : news > 0 ? $" {news} record(s) changed; {ReleaseRecords.Branch} already had them."
+            : " Nothing new read: the read time alone isn't written while no records MR is open (one would open after every merge of it).";
         return new JsonObject { ["releases"] = releases, ["records"] = published, ["summary"] = summary };
     }
 

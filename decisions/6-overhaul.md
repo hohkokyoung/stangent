@@ -5113,3 +5113,55 @@ only `tickets:`, the old name read, tickets wins) and `ReleaseHostTests.YT_1_…
 Jira; the next step is `release tickets`). 408 targeted tests pass; the full suite not run. **Fresh check (D158, Sonnet, one
 agent, ~82K tokens):** no real faults; fixed its one cosmetic note (a replay named "Jira" before reading a ticket).
 **Cost:** a project's committed PM view rewords its "in Jira by" lines on the next `ci main`.
+
+## D655 · RL.5 built: the cut "error" after a passed rewrite was bar 5b's harness, not Stangent
+
+**Date:** 2026-12-10. **Who:** the owner ("lets do those 3 RL"); the cause and fix my calls. **What:** `release show --format
+md` printed the stop's summary as Markdown, as `docs/cli-conventions.md` says a `--format md` command does on success.
+`benchmark/releases/run_rewrites.py` read every command's output as JSON; on Markdown it failed and kept the last 800 characters
+as `{"ok": false, "error": …}`, so the start was lost. Stangent was right, so the fix is in the harness: `stangent_md()` keeps a
+`--format md` command's output whole, and the JSON fallback keeps all the output under the code `not_json`, never cut. Test:
+`benchmark/releases/test_run_rewrites.py` (three cases, failing before the fix). The ten `show-*.md` of
+`benchmark/results/2026-12-10-release-5b/` were made again with `release show --format md` (read-only, free) on each release's
+saved state in the 5b clone, which was left unchanged; its README says so. **Cost:** the regenerated files come from that day's
+build, so they no longer list the rewrite choice once one was made (D657), unlike what the run printed.
+[`decisions.md`](../decisions.md).
+
+## D656 · RL.4 built: a release record says when its status was last read
+
+**Date:** 2026-12-10. **Who:** the owner ("lets do those 3 RL"); the details my calls. **What:** (1) `dates.statusRead`
+(beside `built`, `mrOpened`, `merged`, the nearest fitting place, not a new `status` object): `release status` stamps it on every
+good read, and writes the record even when nothing else changed; a read the host refused keeps the last good one; `release
+open` run again keeps it. (2) The record's Markdown table has a "Status read" row and the records MR's list says "status read
+2026-12-08 14:02 UTC" (or "status not read yet"). A date, not "2 days ago": the text is committed and an age would be wrong the
+day after. (3) `release status` with no `--branch` already read every record not yet final (D637 (5)); nothing to build. PR #11
+and #14 on the fork stayed "not merged" only because no status ran for them. (4) `release-record` v1 widened with the optional
+field, as D637 (9) did: no reader exists yet (Phase 8 is unbuilt). **Fresh check (fixed, each with a test failing first):**
+(a) with the read time always written, merging the records MR would never end: the merge is a push to the default branch, which
+runs `main.yml`'s `release status --push`, whose new read time opened the next records MR, forever for a release whose deploy
+reads `unknown` (never final). Now a read time alone goes only onto a records MR already open, never opens one; (b) without
+`--push`, "N record(s) changed" counted records whose only change was the read time; now it counts real changes. Also: an
+unopened record's row says status is read "once its MR is open". **Tests:** `ReleaseHostTests.RL_4_…` (two). **Cost:** while the
+records MR is open, each `release status --push` with a record to read is one commit on it; once it's merged, the committed
+read time stays until something new is read, so it can look older than the last read. A merged release whose deploy reads
+`unknown` is read on every run (as before, D637). [`decisions.md`](../decisions.md).
+
+## D657 · RL.3 built: the rewrite may answer "not possible without the other ticket"
+
+**Date:** 2026-12-10. **Who:** the owner ("lets do those 3 RL"); the details my calls. **What:** bar 5b (D649) saw two rewrites
+pass all four checks without being the ticket, because what they change came with the left-out ticket. (1) The adapter's
+answer (`release-adapter-output` v1, widened: its only reader is Stangent's own check) gains optional `possible`; with `false`
+it edits nothing and `summary` says what the ticket can't work without and which ticket brings it. Its instructions say when
+(a stand-in that always passes, a change to a comment only) and that it is an answer, not a failure. (2) Code then builds and
+runs nothing, gives no retry, throws away anything left in the scratch copy, and records the rewrite `notPossible`;
+`release continue --rewrite` refuses it (`rewrite_not_possible`); a second `release-run.sh rewrite` at that stop isn't made again.
+(3) The stop says hold the ticket back (`release drop`) or add the other one, planning the release again with every ticket
+still in it plus the other. The other is the finding's ticket at a rewrite stop, else the tickets of the left-out commits the
+clashes were written on, never the ticket itself or one already in. (4) Once any rewrite was made at a stop, the stop's
+Markdown no longer lists making one (its JSON choices keep it). (5) Dropped, the decision says `rewrite: notPossible`
+(`release-record` v1 enum widened, as D656) and the drop's reason is the adapter's words, so the release check's "Held back"
+says why. **Fresh check (one agent, ~144K tokens, with D656):** the "add the other" command listed only the two tickets,
+dropping the rest of the release (PROJ-2); fixed. My two new RL.3 tests expected that wrong command, so I changed their
+expected text to keep PROJ-2, said to the owner. **Tests:** `ReleaseAiTests.RL_3_…` (two), failing before the fix. **Cost:**
+it catches only a stub the adapter owns up to; one it doesn't is still for the person reading the diff. Not tried live (no paid
+run). [`decisions.md`](../decisions.md).

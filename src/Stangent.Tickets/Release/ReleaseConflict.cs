@@ -312,7 +312,7 @@ public static partial class ReleaseConflict
         if (!choices) return sb.ToString();
         Advice(sb, c);
         sb.Append("\n**Your choice:**\n\n");
-        foreach (var ch in c["choices"]!.AsArray().OfType<JsonObject>())
+        foreach (var ch in Choices(c))
         {
             sb.Append($"- {Capital((string)ch["what"]!)}: `{ch["command"]}`");
             if (ch["dependants"] is JsonArray { Count: > 0 } d) sb.Append($". After it, {string.Join(", ", d.Select(x => (string)x!))} {ReleaseBuild.Verb(d.Count)} the same files");
@@ -332,7 +332,7 @@ public static partial class ReleaseConflict
         sb.Append($"## Stopped before {key}, for its rewrite\n\n");
         sb.Append($"Building `{state["branch"]}` for `{state["target"]!["ref"]}`: {key} goes without {c["needs"]} ({c["why"]}), so its change is to be rewritten onto the " +
             $"target's code by AI before `{c["short"]}` \"{c["subject"]}\" is picked (D628). Nothing is pushed; the branch waits in `{state["worktree"]}`.\n\n**Your choice:**\n\n");
-        foreach (var ch in c["choices"]!.AsArray().OfType<JsonObject>()) sb.Append($"- {Capital((string)ch["what"]!)}: `{ch["command"]}`\n");
+        foreach (var ch in Choices(c)) sb.Append($"- {Capital((string)ch["what"]!)}: `{ch["command"]}`\n");
         Rewritten(sb, c, state);
         return sb.ToString();
     }
@@ -359,6 +359,7 @@ public static partial class ReleaseConflict
     static void Rewritten(StringBuilder sb, JsonObject c, JsonObject state)
     {
         if (c["rewrite"] is not JsonObject r) return;
+        if ((string)r["result"]! == "notPossible") { NotPossible(sb, r, state); return; }
         var passed = (string)r["result"]! == "passed";
         sb.Append($"\n**The AI's rewrite of {r["ticket"]}: {(passed ? "passed code's four checks" : "failed code's checks, so it isn't offered")}.** {r["summary"]}\n\n");
         foreach (var x in r["checks"]!.AsArray().OfType<JsonObject>())
@@ -367,6 +368,26 @@ public static partial class ReleaseConflict
             sb.Append($"\nRead it beside the original (`git -C {r["scratch"]} diff --cached HEAD`, and `git show {string.Join(" ", r["from"]!.AsArray().Select(f => ReleaseBuild.Short((string)f!)))}`): " +
                 $"accept it with `stangent release continue --rewrite --branch {state["branch"]}`, or reject it with `stangent release drop {r["ticket"]} --branch {state["branch"]}`.\n");
     }
+
+    /// <summary>RL.3: the adapter said the ticket can't be written without the other one: never offered; hold it back or add the other.</summary>
+    static void NotPossible(StringBuilder sb, JsonObject r, JsonObject state)
+    {
+        var key = (string)r["ticket"]!;
+        var branch = (string)state["branch"]!;
+        var needs = state["stopped"] is JsonObject s ? ReleaseRewrite.NeedsKeys(state, s) : [];
+        var other = needs.Count == 0 ? "the ticket it was built on" : string.Join(", ", needs);
+        // Fresh check: the release planned again keeps every ticket still in it, not just these two.
+        var all = state["tickets"]!.AsArray().OfType<JsonObject>().Where(t => (bool)t["in"]!).Select(t => (string)t["key"]!)
+            .Concat(needs.Count == 0 ? ["<the other>"] : needs).Distinct(StringComparer.Ordinal);
+        sb.Append($"\n**The AI's rewrite of {key}: it can't be rewritten without {other}, so it isn't offered.** {r["summary"]}\n\n");
+        sb.Append($"Hold {key} back: `stangent release drop {key} --branch {branch}`; or add {other} to the release, planning it again with every ticket: " +
+            $"`stangent release plan {string.Join(" ", all)} --source {state["source"]!["ref"]} --to {state["target"]!["ref"]}`.\n");
+    }
+
+    /// <summary>The stop's choices as words; once a rewrite was made at this stop (passed, failed or not possible), the choice to
+    /// make one is gone: it isn't made again, and what was made is shown below with what to do.</summary>
+    static IEnumerable<JsonObject> Choices(JsonObject c) =>
+        c["choices"]!.AsArray().OfType<JsonObject>().Where(ch => c["rewrite"] is null || (string)ch["choice"]! != "rewrite");
 
     internal static string WithWords(string with, string target) => with switch
     {

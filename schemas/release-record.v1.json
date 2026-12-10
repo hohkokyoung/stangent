@@ -133,7 +133,7 @@
           "ticket": { "type": "string" }, "needs": { "type": "string" }, "kind": { "enum": ["added", "changed"] },
           "choice": { "enum": ["hold", "without", "rewrite"] }, "why": { "type": "string", "minLength": 1 },
           "recommendation": { "$ref": "#/definitions/advice" },
-          "rewrite": { "description": "Layer 5 (D628): for a rewrite, whether the person accepted it or rejected it (the ticket then held back).", "type": ["string", "null"], "enum": ["accepted", "rejected", null] }
+          "rewrite": { "description": "Layer 5 (D628): for a rewrite, whether the person accepted it or rejected it (the ticket then held back); notPossible (RL.3): the AI answered it can't be done without the other ticket, so it was never offered and the ticket is held back.", "type": ["string", "null"], "enum": ["accepted", "rejected", "notPossible", null] }
         }
       }
     },
@@ -156,7 +156,8 @@
     "migrations": { "description": "The plan's migrations the target lacks that go in this release, in number order (D620 (2)).", "type": "array" },
     "dates": {
       "type": "object", "required": ["built", "mrOpened", "merged"], "additionalProperties": false,
-      "properties": { "built": { "type": "string", "format": "date-time" }, "mrOpened": { "type": ["string", "null"] }, "merged": { "type": ["string", "null"] } }
+      "properties": { "built": { "type": "string", "format": "date-time" }, "mrOpened": { "type": ["string", "null"] }, "merged": { "type": ["string", "null"] },
+        "statusRead": { "description": "When `release status` last read the MR and its deploy (RL.4); absent until it first does.", "type": ["string", "null"] } }
     },
     "mergedBy": { "type": ["string", "null"] },
     "deploy": {

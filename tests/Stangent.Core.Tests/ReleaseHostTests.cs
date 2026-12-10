@@ -594,6 +594,82 @@ public sealed partial class ReleaseHostTests : IDisposable
     }
 
     [Fact]
+    public void RL_4_a_record_says_when_its_status_was_last_read_even_when_nothing_else_changed()
+    {
+        Script("shared");
+        var gh = new FakeGitHub(remote);
+        var host = new GitHubHost(gh, "acme/shop");
+        Build("PROJ-1");
+        var opened = ReleaseHost.Open(Repo(), host, new ReleaseHost.OpenOptions(), Clock);
+        var path = (string)opened["record"]!;
+        string RecordsBody() => (string)gh.Pulls.Single(p => (string)p["head"]!["ref"]! == ReleaseRecords.Branch)["body"]!;
+
+        // Opened, never read: the record and the records MR say so.
+        Assert.Null((string?)JsonNode.Parse(OnRecords(path)!)!["dates"]!["statusRead"]);
+        Assert.Contains("| Status read | not yet: `stangent release status` reads it |", OnRecords(Path.ChangeExtension(path, ".md"))!);
+        Assert.Contains("status not read yet", RecordsBody());
+
+        // Read on the 8th: not merged, the read time kept.
+        ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 8, 14, 2, 0, TimeSpan.Zero)));
+        Assert.Equal("2026-12-08T14:02:00Z", (string?)JsonNode.Parse(OnRecords(path)!)!["dates"]!["statusRead"]);
+        Assert.Contains("| Status read | 2026-12-08 14:02 UTC |", OnRecords(Path.ChangeExtension(path, ".md"))!);
+        Assert.Contains("not merged (status read 2026-12-08 14:02 UTC)", RecordsBody());
+
+        // Read again on the 10th, still nothing new: the new read time is written all the same, so a stale record can be told
+        // from a true one.
+        var again = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 10, 8, 0, 0, TimeSpan.Zero)));
+        Assert.False((bool)again["releases"]![0]!["changed"]!);
+        Assert.Equal("2026-12-10T08:00:00Z", (string?)JsonNode.Parse(OnRecords(path)!)!["dates"]!["statusRead"]);
+        Assert.Contains("not merged (status read 2026-12-10 08:00 UTC)", RecordsBody());
+
+        // A read the host refuses keeps the last good read time.
+        gh.FailChecks = true;
+        gh.Merge((int)opened["mr"]!["number"]!, "bob", "mergesha0000000000000000000000000000000f");
+        var refused = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 11, 8, 0, 0, TimeSpan.Zero)));
+        Assert.NotNull((string?)refused["releases"]![0]!["error"]);
+        Assert.Equal("2026-12-10T08:00:00Z", (string?)JsonNode.Parse(OnRecords(path)!)!["dates"]!["statusRead"]);
+    }
+
+    [Fact]
+    public void RL_4_fresh_check_a_read_time_alone_never_opens_a_records_MR_so_merging_it_doesnt_feed_itself()
+    {
+        Script("shared");
+        var gh = new FakeGitHub(remote);
+        var host = new GitHubHost(gh, "acme/shop");
+        Build("PROJ-1");
+        var opened = ReleaseHost.Open(Repo(), host, new ReleaseHost.OpenOptions(), Clock);
+        var path = (string)opened["record"]!;
+        // Merged into uat with no check on the merge commit: the deploy reads unknown, so the record is never final.
+        gh.Merge((int)opened["mr"]!["number"]!, "bob", "mergesha0000000000000000000000000000000g");
+        ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 8, 8, 0, 0, TimeSpan.Zero)));
+        Assert.Equal("unknown", (string)JsonNode.Parse(OnRecords(path)!)!["deploy"]!["result"]!);
+
+        // While the records MR is open, a read time alone is written onto it.
+        ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 9, 8, 0, 0, TimeSpan.Zero)));
+        Assert.Equal("2026-12-09T08:00:00Z", (string?)JsonNode.Parse(OnRecords(path)!)!["dates"]!["statusRead"]);
+
+        // A person merges the records MR into dev; that push runs main.yml's `release status --push`: nothing new was read,
+        // so no records MR opens again (else every merge of it would make the next one).
+        var records = gh.Pulls.Single(p => (string)p["head"]!["ref"]! == ReleaseRecords.Branch);
+        GitIn(remote, "update-ref", "refs/heads/dev", Remote(ReleaseRecords.Branch));
+        gh.Merge((int)records["number"]!, "carol", Remote(ReleaseRecords.Branch));
+        var after = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 10, 8, 0, 0, TimeSpan.Zero)));
+        Assert.Null(after["records"]);
+        Assert.Single(gh.Pulls, p => (string)p["head"]!["ref"]! == ReleaseRecords.Branch);
+        Assert.DoesNotContain("record(s)", (string)after["summary"]!);
+
+        // Without --push, a read with nothing new says nothing changed.
+        var dry = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(), new FixedTime(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)));
+        Assert.DoesNotContain("changed, not written", (string)dry["summary"]!);
+
+        // Something new read (the deploy now passes) opens the records MR again, the read time with it.
+        gh.Checks["mergesha0000000000000000000000000000000g"] = [Run("deploy-uat", "completed", "success")];
+        var news = ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), new FixedTime(new DateTimeOffset(2026, 12, 11, 8, 0, 0, TimeSpan.Zero)));
+        Assert.NotNull(news["records"]);
+        Assert.Equal("2026-12-11T08:00:00Z", (string?)JsonNode.Parse(OnRecords(path)!)!["dates"]!["statusRead"]);
+    }
+
+    [Fact]
     public void Fresh_check_the_back_merge_skips_a_squashed_release_MR()
     {
         Script("shared");
@@ -625,6 +701,7 @@ public sealed partial class ReleaseHostTests : IDisposable
         public Dictionary<string, JsonObject[]> Checks { get; } = new(StringComparer.Ordinal);
         public bool FailOpen { get; set; }
         public bool FailRecordsRead { get; set; }
+        public bool FailChecks { get; set; }
         int next = 100;
 
         public void Close(JsonObject pr) => pr["state"] = "closed";
@@ -667,6 +744,7 @@ public sealed partial class ReleaseHostTests : IDisposable
             }
             if (parts.Length == 6 && parts[3] == "commits" && parts[5] == "check-runs")
             {
+                if (FailChecks) throw new StangentException("github_failed", "403: checks can't be read", ExitCodes.Failed);
                 var runs = Checks.GetValueOrDefault(parts[4]) ?? [];
                 var size = int.Parse(q.GetValueOrDefault("per_page", "30"));
                 var page = int.Parse(q.GetValueOrDefault("page", "1"));

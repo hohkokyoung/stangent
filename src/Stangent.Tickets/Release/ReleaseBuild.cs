@@ -484,14 +484,18 @@ public static partial class ReleaseBuild
         var settled = at is not null && (string)at["status"]! == Dropped;
         var rewriteStop = (string?)stopped?["kind"] == "rewrite";
         if (settled && !rewriteStop) Settle(state, stopped!, "drop");
-        // D628 (3): a rewrite not taken (rejected, or never run) leaves the ticket held back; its decision says so.
+        // D628 (3): a rewrite not taken (rejected, or never run) leaves the ticket held back; its decision says so. RL.3: one the
+        // AI said can't be done without the other ticket says that instead, and the adapter's words are the drop's reason.
+        var notPossible = stopped?["rewrite"] is JsonObject made && (string?)made["result"] == "notPossible" && (string?)made["ticket"] == key ? made : null;
         foreach (var d in state["decisions"]!.AsArray().OfType<JsonObject>().Where(d => (string)d["ticket"]! == key && (string)d["choice"]! == "rewrite" && d["rewrite"] is null))
-            d["rewrite"] = "rejected";
+            d["rewrite"] = notPossible is null ? "rejected" : "notPossible";
         // A rewrite accepted earlier goes with its ticket (fresh check: the record still said "rewritten by AI").
         if (state["rewritten"] is JsonArray rewrittenList)
             foreach (var r in rewrittenList.OfType<JsonObject>().Where(r => (string)r["ticket"]! == key).ToList()) rewrittenList.Remove(r);
         ReleaseRewrite.RemoveScratch(root, state);
-        var reason = why is { Length: > 0 } ? why : settled ? $"dropped at the conflict on {Short(Origin(at!))}" : "dropped by the person running the release";
+        var reason = why is { Length: > 0 } ? why
+            : notPossible is not null ? $"the AI said it can't be rewritten without {ReleaseRewrite.Needs(state, stopped!) ?? "the ticket it was built on"}: {notPossible["summary"]}"
+            : settled ? $"dropped at the conflict on {Short(Origin(at!))}" : "dropped by the person running the release";
         ticket["in"] = false;
         ticket["why"] = reason;
         state["dropped"] ??= new JsonArray();
@@ -635,6 +639,9 @@ public static partial class ReleaseBuild
             throw new StangentException("not_stopped", $"{state["branch"]} isn't stopped: there is no rewrite to accept.", ExitCodes.Usage);
         if (stopped["rewrite"] is not JsonObject rewrite)
             throw new StangentException("not_rewritten", "No rewrite was made at this stop: run plugin/scripts/release-run.sh rewrite first (under a cost cap).", ExitCodes.Usage);
+        if ((string)rewrite["result"]! == "notPossible")
+            throw new StangentException("rewrite_not_possible", $"The AI said {rewrite["ticket"]} can't be rewritten without {ReleaseRewrite.Needs(state, stopped) ?? "the ticket it was built on"}, " +
+                $"so there is no rewrite to accept (RL.3): {rewrite["summary"]} Hold it back with `stangent release drop {rewrite["ticket"]} --branch {state["branch"]}`, or add the other ticket to the release.", ExitCodes.Usage);
         if ((string)rewrite["result"]! != "passed")
             throw new StangentException("rewrite_failed", $"The rewrite failed code's checks, so it isn't offered (D628): {string.Join("; ", rewrite["checks"]!.AsArray().OfType<JsonObject>().Where(c => (string)c["result"]! == "failed").Select(c => $"{c["check"]}: {c["detail"]}"))}.",
                 ExitCodes.Usage);

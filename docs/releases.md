@@ -151,14 +151,21 @@ The result lists the target's own changes the source lacks and the back-merge co
 `specs/releases/`. Each change is one commit made through a scratch index (the checkout isn't touched): on top of the branch,
 unless everything on it is already in the default branch (its MR merged), then on the default branch's tip (pushed with the
 lease). A closed records MR or one that failed to open loses nothing; the next change opens a new one. One MR into the default branch, its description
-each record with its MR, merge and deploy. A person merges it. `release build --promote` finds a tested record there too.
+each record with its MR, merge, when its status was last read ("status read 2026-12-08 14:02 UTC", or "status not read
+yet", D656) and deploy. A person merges it. `release build --promote` finds a tested record there too.
 
 **`release status` (D623, D637 (5)).** Records are read from `stangent/releases` (else the default branch). Each with an MR that is
 open, or merged with its deploy not yet `passed` or `failed` (`--branch` reads one again even then): the MR's state, who merged it
 and when, its merge commit; then the checks on that commit, check runs and commit statuses: `release.deployChecks` names them (one not
 started yet counts as running: name them, so a deploy job not yet queued is never read as passed), else every one but
 Stangent's own `main.yml` jobs (`release-status`, `stangent`, `suite`). Any failed `failed`; any queued or running `running`; all done `passed`;
-none `unknown`; each check kept in `deploy.checks`. `--wait M` reads again every 30 s while one is running. `--push` writes the
+none `unknown`; each check kept in `deploy.checks`. `--wait M` reads again every 30 s while one is running. Every good read is kept as `dates.statusRead` and the
+record is written even when nothing else changed (D656, RL.4), so a record nobody has read for days can be told from one read
+an hour ago; its Markdown table and the records MR show it as a date, never "2 days ago" (the text is committed and an age
+would be wrong the day after); a read the host refused keeps the last good one. A read time alone goes only onto a records MR already open, never
+opens one: merging the records MR is a push to the default branch, which runs `release status --push` again, so it would open the
+next one forever (fresh check). So while the records MR is open, each `--push` run with a record to read is one commit on it; once
+it is merged, the committed read time stays until something new is read (a merge, a deploy result). `--push` writes the
 records; without it nothing leaves the machine. A release whose checks can't be read is named, the others go on. Phase 7's
 `main.yml` runs it after each push (docs/ci.md).
 
@@ -303,6 +310,17 @@ adapter could weaken the ticket's own tests, which only the person reading the d
 it was rewritten by AI and from which commits, the ticket's later picks dropped into it; the record (`ai.rewritten`,
 `commits[].rewritten`) and the release check (⚠ "Rewritten by AI") say so. `release drop KEY` rejects it (the ticket held back,
 its decision `rewrite: rejected`).
+
+**"Not possible without the other ticket" (D657, RL.3).** Bar 5b saw two rewrites pass every check without being the ticket
+(a stand-in class that always passes, a comment only), because what they change came with the left-out ticket. The adapter may
+now answer `possible: false`, editing nothing, its `summary` saying what the ticket can't work without and which ticket brings
+it. Code then builds and runs nothing, gives no retry (an answer, not a failure), throws away whatever the adapter left in the
+scratch copy, and records the rewrite `notPossible`: never offered, `release continue --rewrite` refuses it
+(`rewrite_not_possible`). The stop says to hold the ticket back (`release drop KEY`) or add the other one, planning the release again with every ticket
+still in it plus the other (`release plan PROJ-14 PROJ-2 PROJ-15 --source S --to T`); the other one is the finding's ticket at a
+rewrite stop, else the tickets of the left-out commits the clashes were written on, never the ticket itself or one already in. Dropped, its decision says `rewrite: notPossible` and the drop's reason is the adapter's words, so the
+release check's "Held back" says why. Once any rewrite was made at a stop, the stop's choices no longer list making one. It
+catches only a stub the adapter owns up to; one it doesn't is still for the person reading the diff.
 
 **Found building it, fixed in layer 2:** a conflict on a file a left-out commit renamed (PROJ-15 moved `Greeter.txt` to
 `Hello.txt`, PROJ-14 changed `Hello.txt`) read the commit's side under the branch's name, found nothing, and never named PROJ-15;

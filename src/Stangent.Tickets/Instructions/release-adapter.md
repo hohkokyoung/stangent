@@ -19,5 +19,12 @@ Code then checks four things: you changed only those files; it builds; every tes
 classes in the ticket's own changed test files run and pass. On a retry you get what failed; your edits are still in
 the folder. A person then reads your change beside the original and accepts or rejects it.
 
+Sometimes it can't be done: the ticket's change only makes sense with the left-out ticket's own change (it extends a class
+that ticket creates, or guards a feature that ticket brings), so writing it on the target would mean bringing that ticket
+across or faking it (a stand-in that always passes, a change to a comment only). Then don't: edit nothing, and answer
+`possible: false` with `files` empty and `summary` saying what the ticket can't work without and which left-out ticket
+brings it. Code then never offers a rewrite; the person holds the ticket back or adds the other one. This is an honest
+answer, not a failure.
+
 Return `summary` (what your version does differently from the original and why, plainly) and `files` (the files you
 changed). Never say the change is right: code checks that it runs; the team judges whether it's right.

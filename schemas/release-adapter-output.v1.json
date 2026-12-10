@@ -7,7 +7,8 @@
   "required": ["summary", "files"],
   "additionalProperties": false,
   "properties": {
-    "summary": { "description": "What the rewrite does differently from the original and why, in plain words, for the person deciding.", "type": "string", "minLength": 1, "maxLength": 1200 },
+    "possible": { "description": "RL.3: false when the ticket's change can't be written on the target without the left-out ticket's own change (a class or feature that ticket brings); then edit nothing, and `summary` says what is missing and which ticket brings it. Left out or true: the rewrite was made.", "type": "boolean" },
+    "summary": { "description": "What the rewrite does differently from the original and why, in plain words, for the person deciding; with `possible: false`, what the ticket can't work without and which left-out ticket brings it.", "type": "string", "minLength": 1, "maxLength": 1200 },
     "files": { "description": "The files you changed, from the repo's top.", "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1 } }
   }
 }

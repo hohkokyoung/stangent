@@ -550,6 +550,67 @@ public sealed class ReleaseAiTests : IDisposable
     }
 
     [Fact]
+    public void RL_3_the_adapter_may_answer_not_possible_then_nothing_runs_it_is_never_offered_and_the_stop_says_hold_it_or_add_the_other()
+    {
+        Script();
+        var repo = Repo();
+        var runner = new Recording();
+        ReleaseBuild.Start(repo, new ReleaseBuild.Options("uat", PlanWithFinding(),
+            Rewrite: new Dictionary<string, string> { ["PROJ-14"] = "the move isn't going out yet" }, MaxCost: "2", Date: Day), Hooks(runner));
+        var step = ReleaseAi.Rewrite(repo, null, null);
+        Assert.Contains("possible", Input(root, step));   // the schema it answers to offers the answer
+        var scratch = (string)step["next"]!["limits"]!["cwd"]!;
+        // A stub it then owns up to (bar 5b): the edit is left in the folder, the answer says it isn't the ticket.
+        Write("App/Greeter.txt", Greeting("# the greeting", "hello world"), scratch);
+        Answer(step, new JsonObject
+        {
+            ["possible"] = false, ["files"] = new JsonArray(),
+            ["summary"] = "PROJ-14 changes the greeting PROJ-15 moved into App/Greeter.txt; without PROJ-15 there is no such greeting to change.",
+        });
+        var done = ReleaseAi.Check(repo, Spent(0.3), Hooks(runner));
+        Assert.Equal("checked", (string)done["run"]!);   // an honest answer, not a failure: no retry
+        Assert.Equal("notPossible", (string)done["rewrite"]!["result"]!);
+        Assert.Empty(done["rewrite"]!["checks"]!.AsArray());
+        Assert.DoesNotContain(runner.Runs, x => x.Cwd.StartsWith(scratch, StringComparison.Ordinal));   // nothing built or run for it
+        Assert.Contains("without PROJ-15", (string)done["summary"]!);
+
+        // Never offered: the accept is refused, and the stop says to hold PROJ-14 back or add PROJ-15.
+        var refused = Assert.Throws<StangentException>(() => ReleaseBuild.AcceptRewrite(repo, null, Hooks(runner)));
+        Assert.Equal("rewrite_not_possible", refused.Code);
+        var shown = (string)ReleaseBuild.Show(repo, null)["summary"]!;
+        Assert.Contains("can't be rewritten without PROJ-15, so it isn't offered", shown);
+        Assert.Contains("PROJ-14 changes the greeting PROJ-15 moved", shown);
+        Assert.Contains("Hold PROJ-14 back: `stangent release drop PROJ-14 --branch ", shown);
+        // The whole release planned again with PROJ-15, PROJ-2 kept (fresh check: the first version dropped it).
+        Assert.Contains("add PROJ-15 to the release, planning it again with every ticket: `stangent release plan PROJ-14 PROJ-2 PROJ-15 --source dev --to uat`", shown);
+        Assert.DoesNotContain("release continue --rewrite", shown[shown.IndexOf("**The AI's rewrite", StringComparison.Ordinal)..]);
+        // A rewrite asked for again at this stop isn't made again (it was paid for once).
+        Assert.Contains("isn't made again", (string)ReleaseAi.Rewrite(repo, null, null)["summary"]!);
+
+        // Held back: the record says why in the adapter's words.
+        var dropped = ReleaseBuild.Drop(repo, "PROJ-14", null, null, Hooks(runner));
+        Assert.Equal("built", (string)dropped["state"]!);
+        var record = JsonNode.Parse(File.ReadAllText(Path.Combine(root, (string)dropped["record"]!)))!;
+        Assert.Equal("notPossible", (string?)record["decisions"]!.AsArray().Single(d => (string)d!["ticket"]! == "PROJ-14")!["rewrite"]);
+        Assert.Contains("the AI said it can't be rewritten without PROJ-15", (string)record["mr"]!["description"]!);
+    }
+
+    [Fact]
+    public void RL_3_at_a_conflict_with_a_left_out_ticket_not_possible_names_that_ticket()
+    {
+        Script();
+        var repo = Repo();
+        ReleaseBuild.Start(repo, new ReleaseBuild.Options("uat", Plan("PROJ-14", "PROJ-2"), MaxCost: "2", Date: Day), Hooks());
+        var step = ReleaseAi.Rewrite(repo, null, null);
+        Answer(step, new JsonObject { ["possible"] = false, ["files"] = new JsonArray(), ["summary"] = "the greeting it changes is PROJ-15's" });
+        var done = ReleaseAi.Check(repo, Spent(0.3), Hooks());
+        Assert.Equal("notPossible", (string)done["rewrite"]!["result"]!);
+        var shown = (string)ReleaseBuild.Show(repo, null)["summary"]!;
+        Assert.Contains("can't be rewritten without PROJ-15", shown);
+        Assert.Contains("`stangent release plan PROJ-14 PROJ-2 PROJ-15 --source dev --to uat`", shown);
+    }
+
+    [Fact]
     public void A_cap_passed_for_the_release_is_never_loosened_by_the_one_in_stangent_yaml()
     {
         Script(maxCost: "10");

@@ -69,11 +69,14 @@ public static class ReleaseRecords
 
     /// <summary>
     /// Commits <paramref name="files"/> (path from the stangent root → content, or null to remove) onto the records branch,
-    /// pushes it with a lease and opens or edits its one MR into the default branch. Null when nothing changed and no MR is open.
+    /// pushes it with a lease and opens or edits its one MR into the default branch. Null when nothing changed and no MR is open,
+    /// or when <paramref name="onlyOntoOpen"/> and no MR is open.
     /// </summary>
-    public static JsonObject? Publish(string root, ICodeHost host, Source src, IReadOnlyDictionary<string, string?> files, string message)
+    public static JsonObject? Publish(string root, ICodeHost host, Source src, IReadOnlyDictionary<string, string?> files, string message, bool onlyOntoOpen = false)
     {
         var existing = host.Find(Branch, src.DefaultBranch);
+        // RL.4: a change that only moves read times goes onto the open records MR, never opens one (ReleaseHost.Status).
+        if (onlyOntoOpen && existing?.State != "open") return null;
         // Start again from the default branch only when everything on the records branch is already there (its MR merged);
         // else build on it, whatever its MR's state: a closed MR, or one that failed to open, never loses a record (fresh check).
         var merged = src.BranchHead is null || ReleaseGit.Exec(root, ["merge-base", "--is-ancestor", src.BranchHead, src.DefaultHead]).Code == 0;
@@ -131,7 +134,8 @@ public static class ReleaseRecords
             var mr = r["mr"]!;
             var link = (int?)mr["number"] is { } n ? $"[!{n}]({mr["url"]})" : "no MR yet";
             var merged = (string?)r["dates"]?["merged"] is { } at2 ? $"merged {at2}{((string?)r["mergedBy"] is { } by ? $" by {by}" : "")}" : (string?)mr["state"] == "closed" ? "closed unmerged" : "not merged";
-            sb.Append($"- `{path}`: {mr["title"]}, {link}, {merged}, deploy {r["deploy"]?["result"]}\n");
+            var read = ReleaseRecord.StatusRead(r) is { } at3 ? $"status read {at3}" : "status not read yet";
+            sb.Append($"- `{path}`: {mr["title"]}, {link}, {merged} ({read}), deploy {r["deploy"]?["result"]}\n");
         }
         return sb.ToString();
     }

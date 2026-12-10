@@ -32,7 +32,10 @@ running, not for being right). Proposed in `improvements.md` RL.3: let the adapt
 
 **Harness faults found on the way, each fixed and committed before the pairs it touched ran:** the ledger reset between pairs;
 `stangent.yaml` ignored by the clone; a "conflicts" pair that also had a dependency finding stopped at `decision_needed` (now
-answered with `--rewrite`, resumed keeping settled pairs; nothing had been spent on those). `show-*.md` hold the stop's summary
-cut at 800 characters (the harness read Markdown as JSON); the full summary is in each release's state under the work tree.
+answered with `--rewrite`, resumed keeping settled pairs; nothing had been spent on those). `show-*.md` first held the stop's summary
+cut at 800 characters (the harness read Markdown as JSON): RL.5 fixed the harness (`stangent_md`, tested by
+`benchmark/releases/test_run_rewrites.py`) and the ten files were made again on 2026-12-10 with `release show --format md`
+(read-only) on each release's saved state, by the build of that day (so the stop no longer lists the rewrite choice once one
+was made, RL.3).
 
 Files: `results.json` (each pair, its checks and the adapter's summary), `rewrite-*.log` (the driver), `show-*.md`.

@@ -244,6 +244,36 @@ Marked down, not built. A ☑️ with a test note is taken in and stays off unti
 - J.2 · The FSD's journeys and scenarios stay.  
   *Extraction built; Sonarr gave 0 journeys from 109 requirements, and no real document has produced one yet.*
 
+## 12. From building Phase 7b layer 1 (2026-12-05)
+
+- RL.3 · The rewrite may answer "can't without the other ticket" (D649).  
+  *Bar 5b: of 10 rewrites passing code's four checks, one stubbed the class the left-out commit created (an allowed-hosts check
+  that always passes) and one changed only a comment, because the feature it guards came with the left-out commit. Both said so
+  in their summary, but both would be offered. Recommend: the adapter's answer gains `possible: false` with why; code then
+  records the rewrite as not possible, never offered, and the person holds the ticket back or adds the other one. Cheap; it
+  doesn't catch a stub the adapter doesn't own up to (only the person reading it does).
+  Built 2026-12-10 (D657): the adapter may answer `possible: false`, editing nothing, `summary` saying what's missing and
+  which ticket brings it; code then runs nothing, gives no retry, records `notPossible`, never offers it (`release continue
+  --rewrite` refuses), and the stop says hold the ticket back or add the other one; dropped, the record says why in the
+  adapter's words.*
+
+- RL.4 · A release record says when it was last read (D651).  
+  *On the Sonarr fork, PR #11 and #14 were merged, but their records on `stangent/releases` still say "not merged": no
+  `release status` ran for them after the merge, and the fork has no `release-status` job. A reader can't tell a stale record
+  from a true one. Recommend: each record keeps `status.readAt`; the records MR's list and the record's table show it ("read
+  2 days ago"), and `release status` with no `--branch` reads every record not yet `passed` or `failed`, as D637 (5) says.
+  Built 2026-12-10 (D656): `dates.statusRead`, stamped on every good read and written even when nothing else changed;
+  shown as a date ("status read 2026-12-08 14:02 UTC"), not an age, in the record's table and the records MR; a read
+  time alone only goes onto an open records MR (else merging it never ends). `release status` with no `--branch` already read
+  every record not final.*
+
+- RL.5 · `release show` after a passed rewrite printed an error cut at its start (D651).  
+  *Bar 5b's `show-*.md` files hold `{"ok": false, "error": {"message": "ealthCheckReason.AllowedHostsNotConfigured, …"}}`:
+  the rewrite's own text, its first part lost, returned as an error. Not looked into; the runs' `rewrite-*.log` say each passed.
+  Recommend: reproduce on the 5b clone, fix at its cause, a test.
+  Built 2026-12-10 (D655): Stangent was right; the bar 5b harness read `release show --format md`'s Markdown as JSON and
+  kept its last 800 characters as an error. Fixed in `run_rewrites.py`, tested, and the ten `show-*.md` made again.*
+
 ## 15. From adding YouTrack (2026-12-09, D642)
 
 - YT.1 · `release jira` gets a tracker-neutral name.  

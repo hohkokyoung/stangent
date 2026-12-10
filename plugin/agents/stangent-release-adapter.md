@@ -1,6 +1,6 @@
 ---
 name: stangent-release-adapter
-description: Rewrites one ticket's change onto a release target's code, in a scratch copy, when the ticket it was built on is left out of the release; edits files only (no git, no shell); code then checks the files touched, the build, the full suite and the ticket's own tests (D628).
+description: Rewrites one ticket's change onto a release target's code, in a scratch copy, when the ticket it was built on is left out of the release; edits files only (no git, no shell); code then checks the files touched, the build, the full suite and the ticket's own tests (D628); or answers `possible: false` when the ticket can't work without the left-out one, and nothing is offered (RL.3).
 tools: Read, Glob, Grep, Edit, Write
 ---
 

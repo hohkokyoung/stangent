@@ -255,9 +255,11 @@ tracker post live, after closing). See
   was met on YouTrack on 2026-12-10 (D652); Jira's own status move (`transitionJiraIssue`) still hasn't met Atlassian's real
   MCP, and a move YouTrack's workflow refuses wasn't tried live.
 - **Bar 6 accepted, not shown:** nobody read all five items without asking; the promotion layout was never read by a person.
-- A rewrite is checked for running, not for being the ticket: bar 5b saw two that weren't (RL.3).
-- A record is only as fresh as the last `release status` run for it (RL.4); `release show` printed a cut error after a passed
-  rewrite once (RL.5).
+- A rewrite is checked for running, not for being the ticket: bar 5b saw two that weren't. The adapter may now say "not
+  possible without the other ticket" and nothing is offered (RL.3, D657), but a stub it doesn't own up to is still for the
+  person reading it.
+- A record is only as fresh as the last `release status` run for it; it now says when that was (RL.4, D656). The cut error
+  after a passed rewrite was bar 5b's harness, not Stangent (RL.5, D655).
 - The rest as grilled (above): no deploy or smoke tests, no unattended release, commits naming no ticket are invisible, the
   dependency check's blind spots, tracker status moves follow the team's mapping, Phase 6's review and CI recipe GitHub-only.
 
@@ -268,6 +270,6 @@ No contract changed version. Phase 6's `PrReview.StaleWarning` is public with a 
 
 ### 6. Follow-ups
 
-The owed live check (D644; D639's met by D652); `improvements.md` RL.1–RL.5 (YT.3 and YT.1, a tracker-neutral `release tickets`, built after closing, D653, D654);
+The owed live check (D644; D639's met by D652); `improvements.md` RL.1–RL.2 (YT.3 and YT.1, a tracker-neutral `release tickets`, built after closing, D653, D654; RL.3–RL.5 built after closing, D655–D657);
 the guardrail and audit gaps of §13–14 that touch releases (pushes, posting, records kept on one machine).
 

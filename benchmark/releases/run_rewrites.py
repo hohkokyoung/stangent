@@ -61,11 +61,19 @@ WANT = 10
 
 
 def stangent(cmd, args, work, env):
+    """A command that prints the JSON envelope. Output that isn't JSON is kept whole under its own code, never cut."""
     code, out, err = run(shlex.split(cmd) + args + ["--repo", work], work, env, timeout=4 * 3600)
     try:
         return code, json.loads(out), err
     except ValueError:
-        return code, {"ok": False, "error": {"message": (out + err)[-800:]}}, err
+        return code, {"ok": False, "error": {"code": "not_json", "message": out + err}}, err
+
+
+def stangent_md(cmd, args, work, env):
+    """A `--format md` command (RL.5): on success it prints the Markdown itself, not the envelope (docs/cli-conventions.md),
+    so its stdout is the result as it is; a failure prints the envelope, kept as printed."""
+    code, out, err = run(shlex.split(cmd) + args + ["--repo", work], work, env, timeout=4 * 3600)
+    return code, out if out.strip() else err
 
 
 def main():
@@ -178,8 +186,8 @@ def main():
             r["rewrite"] = rw.get("result", "no result")
             r["checks"] = rw.get("checks")
             r["summary"] = rw.get("summary")
-            code, shown, _ = stangent(a.stangent, ["release", "show", "--branch", branch, "--format", "md"], work, env)
-            open(os.path.join(out, f"show-{B[:10]}.md"), "w").write(json.dumps(shown, indent=1, ensure_ascii=False))
+            code, shown = stangent_md(a.stangent, ["release", "show", "--branch", branch, "--format", "md"], work, env)
+            open(os.path.join(out, f"show-{B[:10]}.md"), "w").write(shown)
             if r["rewrite"] != "passed":
                 code, acc, _ = stangent(a.stangent, ["release", "continue", "--rewrite", "--branch", branch], work, env)
                 r["acceptRefused"] = acc.get("ok") is False

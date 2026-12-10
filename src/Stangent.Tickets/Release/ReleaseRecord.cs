@@ -339,9 +339,13 @@ public static partial class ReleaseRecord
                 else
                 {
                     sb.Append($"- **Why:** {Needs(held, target)}\n");
-                    sb.Append((string?)held["rewrite"] == "rejected"
-                        ? $"- **Decided when the release was built:** rewrite it onto `{target}` by AI, with the note \"{held["why"]}\"; the rewrite wasn't taken, so it's held back. Settled; nothing to answer.\n"
-                        : $"- **Decided when the release was built:** held back, with the note \"{held["why"]}\". Settled; nothing to answer.\n");
+                    sb.Append((string?)held["rewrite"] switch
+                    {
+                        "rejected" => $"- **Decided when the release was built:** rewrite it onto `{target}` by AI, with the note \"{held["why"]}\"; the rewrite wasn't taken, so it's held back. Settled; nothing to answer.\n",
+                        // RL.3: never offered; the ticket's own why holds the adapter's words.
+                        "notPossible" => $"- **Decided when the release was built:** rewrite it onto `{target}` by AI, with the note \"{held["why"]}\"; {t["why"]}. So it's held back. Settled; nothing to answer.\n",
+                        _ => $"- **Decided when the release was built:** held back, with the note \"{held["why"]}\". Settled; nothing to answer.\n",
+                    });
                     if (held["recommendation"] is JsonObject rec)
                     {
                         var words = ChoiceWords((string)rec["choice"]!, key, (string)held["needs"]!);
@@ -652,11 +656,18 @@ public static partial class ReleaseRecord
         sb.Append($"| Built | {record["dates"]!["built"]} |\n");
         sb.Append($"| Merged | {(string?)record["dates"]!["merged"] ?? "not yet"}{((string?)record["mergedBy"] is { } by ? $" by {by}" : "")} |\n");
         sb.Append($"| Deploy | {record["deploy"]!["result"]} |\n");
+        sb.Append($"| Status read | {(StatusRead(record) is { } read ? read : (int?)mr["number"] is null ? "not yet: `stangent release status` reads it once its MR is open" : "not yet: `stangent release status` reads it")} |\n");
         if (record["promotes"] is JsonObject p)
             sb.Append($"| Promotes | `{p["branch"]}`{((string?)p["record"] is { } r ? $" ({r})" : "")}: {((bool)p["sameAsTested"]! ? "same changes as tested" : $"{p["differences"]!.AsArray().Count} difference(s)")} |\n");
         sb.Append('\n').Append(Current(record));
         return sb.ToString();
     }
+
+    /// <summary>When <c>release status</c> last read the record (RL.4), as "2026-12-08 14:02 UTC"; null when never. A date, not
+    /// "2 days ago": the text is committed, and an age would be wrong the day after.</summary>
+    internal static string? StatusRead(JsonObject record) =>
+        (string?)record["dates"]?["statusRead"] is { } at && DateTimeOffset.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var t)
+            ? t.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC" : null;
 
     /// <summary>The check with its next steps as they stand now (bar 6's read: a merged release with a failed deploy said "merge
     /// this MR"); a check written before bar 6 has no such section and is kept as it is.</summary>
