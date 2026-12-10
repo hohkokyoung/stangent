@@ -235,6 +235,29 @@ public sealed class TruthVerdictTests : IDisposable
         Assert.Contains("nothing in the FSD or the agreed rules says", TicketDrafts.TruthQuestion(new JsonObject { ["verdict"] = "unclear", ["entry"] = null }, "internal"));
     }
 
+    /// <summary>D659: Phase 3's open check from phase fs (D394). A ruling `fsd write` put into the FSD is a confirmed match on
+    /// its new sentence, with <c>writtenFrom</c>: the bundle shows it as one that can back a ticket, quoting the FSD's new
+    /// words, and the PM's question on a contradicted ticket quotes those words, never "nobody has ruled".</summary>
+    [Fact]
+    public void A_ruling_written_into_the_fsd_reads_right_in_the_bundle_and_the_question()
+    {
+        const string Sentence = "Orders over 100 wait for a manager's approval.";
+        var written = Entry(1, "match", "confirmed", "confirmed", Sentence, "Core/OrderService.cs:5");
+        written["writtenFrom"] = new JsonObject { ["state"] = "conflict", ["section"] = "S-0001", ["quote"] = Rule, ["ruling"] = "restated", ["statement"] = Sentence };
+        Map(written);
+        var t1 = Assert.Single(TicketBundle.LoadOrFail(Root, Key)["truth"]!["entries"]!.AsArray())!;
+        Assert.Equal(("match", "confirmed", true), ((string)t1["state"]!, (string)t1["standing"]!, (bool)t1["usable"]!));
+        var md = File.ReadAllText(new TicketPaths(Root, Key).BundleMarkdown);
+        Assert.Contains("**T1**", md);
+        Assert.Contains($"The FSD says: “{Sentence}”", md);
+        Assert.DoesNotContain("can't back a ticket", md);
+
+        var contradicted = new JsonObject { ["verdict"] = "contradicted", ["forced"] = false, ["entry"] = t1.DeepClone() };
+        var text = TicketDrafts.TruthQuestion(contradicted, "internal");
+        Assert.Contains($"says “{Sentence}”, and the agreed rule is that the code does what the FSD says", text);
+        Assert.DoesNotContain("nobody has ruled", text);
+    }
+
     [Fact]
     public void A_verdict_that_goes_against_its_entrys_ruling_gets_the_retry()
     {

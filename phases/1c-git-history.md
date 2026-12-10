@@ -1,8 +1,8 @@
 ---
 phase: 1c
 name: git-history
-status: needs review
-consumes: { store: 1, artifact-base: 1, telemetry-event: 2, cli-conventions: 3, benchmark: 1, code-graph: 4 }
+status: done
+consumes: { store: 1, artifact-base: 1, telemetry-event: 3, cli-conventions: 4, benchmark: 1, code-graph: 7 }
 provides: {}
 ---
 
@@ -305,3 +305,7 @@ v4 added `opens-screen` lines, kept apart from the walked lines, and `meta.dirty
 Checked 2026-11-04 (D20): by grep, `HistoryStep` and 📜 lines read none of the new values. All tests pass, so this now consumes `code-graph: 4`.
 
 Checked 2026-11-04 (D20, D121): `telemetry-event` v1 → v2 and `cli-conventions` v2 → v3. By grep, nothing here reads telemetry, and results are read by name, so `components` beside `result` changes nothing. Moved.
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`cli-conventions` 3 → 4 and `telemetry-event` 2 → 3 (D381: the `components` envelope field and telemetry's component attributes gone): by grep over `src/`, `benchmark/` and `plugin/`, nothing reads either; results are read by name and the one telemetry reader, `CostHistory`, reads only `stangent.command` and the cost. `code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. `HistoryReader` puts on the map only `file` and `template` points, so nothing broke. **Known gap:** v7's email template files (`template-file` points) get no 📜 "usually changes with" hint; they had none before v7 either (`improvements.md` §16). Back to done.

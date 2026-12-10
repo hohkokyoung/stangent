@@ -1,8 +1,8 @@
 ---
 phase: 2c
 name: spec
-status: needs review
-consumes: { store: 1, artifact-base: 1, telemetry-event: 2, cli-conventions: 3, benchmark: 1, code-graph: 4, impact-report: 5, reference-page: 1, source-document: 3, trace-links: 4, ticket-bundle: 2, bug-proof: 1 }
+status: done
+consumes: { store: 1, artifact-base: 1, telemetry-event: 3, cli-conventions: 4, benchmark: 1, code-graph: 7, impact-report: 5, reference-page: 1, source-document: 4, trace-links: 4, ticket-bundle: 3, bug-proof: 2 }
 provides: { fsd-claims: 1 }
 ---
 
@@ -677,3 +677,7 @@ U5 and U10, settings options on a form (Exclude Patterns, Blur Unread Summaries)
 from On Deck, an action-menu entry) found by none and not in layer 3's clicks either. Merging two runs gives 28 or 29.
 So a code-made inventory as layer 3 has it today would have held 1 of the 4 unstable or missed items; options on forms and
 menu actions with no server call of their own are outside it.
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`cli-conventions` 3 → 4 and `telemetry-event` 2 → 3 (D381: the `components` envelope field and telemetry's component attributes gone): by grep over `src/`, `benchmark/` and `plugin/`, nothing reads either; results are read by name and the one telemetry reader, `CostHistory`, reads only `stangent.command` and the cost. `code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. `source-document` 3 → 4, `ticket-bundle` 2 → 3 and `bug-proof` 1 → 2: this phase's readers of all three (the requirement writer, checker and judge, `req …`, `ticket match`) were cut by D342, so nothing of 2c reads them; the `claims` left in `Drafts.cs` are a draft's own claims, not 2c's. `consumes` moved so the check is clean; **closed as done, cut (D342, D659):** nothing of 2c runs, and its history stays above.

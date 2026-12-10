@@ -1,8 +1,8 @@
 ---
 phase: 2b
 name: fsd
-status: needs review
-consumes: { store: 1, artifact-base: 1, telemetry-event: 2, cli-conventions: 3, benchmark: 1, code-graph: 4, impact-report: 5, reference-page: 1, reference-lines: 1, evidence: 2 }
+status: done
+consumes: { store: 1, artifact-base: 1, telemetry-event: 3, cli-conventions: 4, benchmark: 1, code-graph: 7, impact-report: 5, reference-page: 1, reference-lines: 1, evidence: 2 }
 provides: { source-document: 4, trace-links: 4, table-map: 1 }
 ---
 
@@ -425,3 +425,7 @@ C.2, C.4, C.6 and E.2, each behind a switch that's off (D124). `dotnet test`, th
 **C.6, grouping.** Not checked: any real AI reading a unit, so whether a rule split across sections is really caught, and whether a long bundle costs quality, are unknown. The limit, 4000 characters, has no measurement behind it. The benchmark's `Cost` reads a section's own usage and not a unit's, so a scored grouped run would understate its cost. No contract moved: `trace-runs.json` has no schema, and `trace-links` didn't change for this.
 
 **E.2, asking.** It belongs to 2a's pages; it's noted here with its batch. Not checked: any real AI's answers, so whether a sentence says what its citation says (code proves the id exists, not that it supports the sentence); how often picking by words misses the right page; the plugin command in a real Claude Code session. New contract: `page-asker-output` v1. No existing contract moved.
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`cli-conventions` 3 → 4 and `telemetry-event` 2 → 3 (D381: the `components` envelope field and telemetry's component attributes gone): by grep over `src/`, `benchmark/` and `plugin/`, nothing reads either; results are read by name and the one telemetry reader, `CostHistory`, reads only `stangent.command` and the cost. `code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. `TableFacts` finds an endpoint by `|VERB route`, which v5's real verbs make more exact and which says so when none or several match; `TruthLinks` (tm's) maps any point with lines, template files included; `TraceCheck` only asks whether an id exists. `specs/trace.yaml` is frozen (D342). FSD tests pass. Back to done.

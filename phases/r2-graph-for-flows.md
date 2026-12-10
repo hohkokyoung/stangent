@@ -1,8 +1,8 @@
 ---
 phase: r2
 name: graph-for-flows
-status: needs review
-consumes: { code-graph: 6 }
+status: in progress
+consumes: { code-graph: 7 }
 provides: {}
 ---
 
@@ -560,3 +560,7 @@ Owner: "Yes, fix Z1". Code only, commit `6910875`. A `switch` case's statements 
 under `unless`, before the case itself (C# and TypeScript). Tests: 2,165 .NET + 55 extractor pass (a case added to each). Kavita: 11 more calls
 and exits carry an `unless` (12,397 → 12,408), `ScrobblingService.cs:2007` now under `unless auditEntry.SeriesId == null || auditEntry.UserId == null`;
 Sonarr and nopCommerce unchanged (no such guards). Lines and blind spots unchanged. No further check (the owner chose the fix without one).
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. v6 and v7 add kinds only; this phase's checks (`graph-crosscheck`) compare endpoints and tables, neither changed. Back to in progress, as before (its sections 1–21 stand).

@@ -104,3 +104,39 @@
   becomes a ticket draft (Phase 3's drafts) holding the case's words, the PM's note and the cited lines, so the fix loop takes
   it test-first (D346): a test failing on today's code proves the gap, then the fix. Free to draft; the fix itself is paid as
   any ticket.
+
+## Moved by phase hk (2026-12-10, D660)
+
+Each was still listed in `questions.md`; its subject was since built, cut or answered. The full text is in git history
+(`questions.md` before D660).
+
+- **How the truth map is built (D361):** built. Phase tm done 2026-11-19 (D367–D409).
+- **A screen's disprove bundle doesn't hold the backend behind it:** cut. The disprove step went with D342.
+- **The batch judge skips sentences:** cut. The link judge went with D342.
+- **`cant-tell` holds most of the false alarms:** cut. The disprove step and the findings queue went (D342, D388).
+- **Use cases run by a script, or in a component with no page:** cut. The candidate finder went with D342, and the
+  cyberbullying project is retired (D137).
+- **Flow titles that state a rule (`claim-links`):** cut. Claims and claim links went with D342.
+- **A decision is lost when a re-judge quotes less of the same statement:** cut. The link route and `claim-links` went
+  with D342; `specs/trace.yaml` is frozen.
+- **Under D137, who answers "is it true?":** cut. The disprove step went with D342; the PM rules on the FSD review's
+  findings instead (D361).
+- **A first real pilot, a cut rule, a cap and an earlier bundle test:** answered, each part: (a) D423, (b) D138,
+  (c) D139, (d) D345.
+- **A bigger spec for the test material (`umbraco/UmbracoDocs`):** answered by D423: no real-project pilot for now.
+- **May a "nearby" FSD link count toward "working as agreed"?** Answered by D361 and D410: a ticket is judged against the
+  truth map, and an entry reaches it by file, by flow or by screen; the trace links are frozen (D342).
+- **Recommended, not confirmed (2026-11-04):** answered. BAs edit the FSD in the repo (D376–D388); table comparison is on
+  (D381); journey pages D144. The installer waits for BAs as users (Phase 8).
+- **Waiting on the owner after the overhaul (2026-11-04):** (a) superseded by "What's next" (D660); (c) and (d) cut with
+  the disprove step and 2c (D342); (e) agreed then; (g) built: the client-terms file sits outside the repo
+  (`docs/foundation.md`, "Client terms").
+- **Table facts compared by code, a second route to code:** answered by D381: `table-facts` is on. Its check on a real
+  document waits with the real-FSD dry run (D56, "Checks owed").
+- **Evidence beyond the FSD for "looks intended":** answered by D361: the judge of a ticket is the truth map, which holds
+  the PM's rulings on the code.
+- **The not-bug bar on Sonarr:** superseded. The truth-map verdict was measured on Kavita's planted tickets, whose FSD
+  covers them (D407–D409); Phase 3's proof ships as advice only (D109).
+- **"ministack" vs LocalStack vs Testcontainers (Phase 5):** answered by D490 and D524: Stangent picks none; code finds how
+  the repo already starts what its tests need (a compose file, an Aspire AppHost, a container in a test base class) and a
+  developer confirms it once.

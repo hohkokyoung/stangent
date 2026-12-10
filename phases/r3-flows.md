@@ -1,8 +1,8 @@
 ---
 phase: r3
 name: flows
-status: needs review
-consumes: { code-graph: 6 }
+status: in progress
+consumes: { code-graph: 7 }
 provides: { flows: 9, areas: 1 }
 ---
 
@@ -732,3 +732,7 @@ scratch copies above (Sonarr 2 known wrong ✅ and 262 / 275; Kavita 0 and 484 /
 `backTo`, `sameAs` and the `step` of links, guesses, unknowns, exits and handled errors name (file v9, D602); `FlowFiles.Load`
 gives readers v8's numbered view. Phase r3 provides `flows` 9 (8 → 9 for D598's and D602's new shape; D598 left the phase's
 number at 8). Consumers r4 and tm were already `needs review`.
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. The walker follows lines by name (`calls`, `routes-to`, `queues`, `writes`, `reads`, …) and never `sends-template`, so a flow stays as it was. **Known gap:** a flow doesn't say which email template its code sends (`improvements.md` §16). Flow tests pass. Back to in progress, as before.

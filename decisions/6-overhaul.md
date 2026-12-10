@@ -5165,3 +5165,75 @@ dropping the rest of the release (PROJ-2); fixed. My two new RL.3 tests expected
 expected text to keep PROJ-2, said to the owner. **Tests:** `ReleaseAiTests.RL_3_…` (two), failing before the fix. **Cost:**
 it catches only a stub the adapter owns up to; one it doesn't is still for the person reading the diff. Not tried live (no paid
 run). [`decisions.md`](../decisions.md).
+
+## D658 · Phase hk, housekeeping: the project's records back in step with the code, before the guardrail gaps
+
+**Date:** 2026-12-10. **Who:** the owner ("can ignore 1 already, lets do some housekeepings on a new phase before we think
+about G phases"; "lets do ABCD"; on worktrees: "i dont care the worktrees if they are already in main or already no needed");
+the details my calls under the standing rule. **What:** a phase of its own, `hk` ([plan](../phases/hk-housekeeping.md)), free:
+(A) clear the ten "needs review" phases by D20 step 4 (each consumed contract's change read, its readers checked or fixed at
+the root, `consumes` bumped, targeted tests, the full suite once at the end); (B) the roadmap's "Where we are", "What's next"
+(now: this phase, the guardrail gaps G.1–G.3, the audit gaps, Phase 8) and "Checks owed", and `questions.md`, brought to today,
+moot items moved out with why; (C) r4 done with known gaps (layer 4 parked, D323), 1d's part 2 dropped (Phase 4 answered it);
+(D) a worktree removed when its branch is already in `main` and it has nothing uncommitted, the rest listed. **"Ignore 1":**
+read as set aside, not dropped: Phase 7b's owed live checks (a real GitLab deploy result, D644; Jira's own move) stay as known
+gaps and block nothing. **Why:** ten phases have said "needs review" for weeks and the roadmap's plan is from 2026-11-04, so a
+new session reads stale plans as current. **Cost:** a session of work, no paid step; deleted worktrees can't be brought back
+(only merged, clean ones go). [`decisions.md`](../decisions.md).
+
+## D659 · The ten "needs review" phases reviewed: no reader broke; one open check closed by a test; two gaps listed
+
+**Date:** 2026-12-10. **Who:** me, phase hk part A (D658, D20 step 4). **What:** 1a, 1b, 1c, 1d, 2a, 2b, 2c, 3, r2 and r3
+checked against every newer contract they consume, each verdict a dated "Reviewed 2026-12-10" section in its phase file.
+`cli-conventions` 4 and `telemetry-event` 3: nothing in `src/`, `benchmark/` or `plugin/` reads the gone `components` field or
+component attributes (`CostHistory` reads only the command and the cost). `code-graph` 7 (v5–v7): every reader picks point and
+line kinds by name and none throws on a new one; `Propagating` gained `queues` (v5) and `sends-template` (v7), so 2a's page
+slices and 1d's splitter now also reach queued jobs and template files (right, or harmless: a page bundle leaves a `template-file` point
+out, and it isn't a member to split). `source-document` 4, `ticket-bundle` 3, `bug-proof` 2 in 2c: its readers were cut
+by D342. Phase 3's left check from phase fs (D394, D409: a ruling `fsd write` put into the FSD, in a bundle and a draft, never
+run) **closed by a new test** (`TruthVerdictTests.A_ruling_written_into_the_fsd_reads_right_in_the_bundle_and_the_question`):
+the entry is a confirmed match on its new sentence, usable, quoted in the bundle, and the PM's question says "the agreed rule is
+that the code does what the FSD says", never "nobody has ruled". Two known gaps, not faults (nothing reads them wrongly; neither
+existed before v7): email template files get no 📜 history hint (HK.1) and a flow doesn't say which email its code sends
+(HK.2), both in `improvements.md` §16. **Statuses:** 1a, 1b, 1c, 1d, 2a, 2b, 3 done; **2c done, closed as cut** (D342: nothing
+of it runs; the status list has no "cut"); r2 and r3 back to in progress. **Checked:** `phases check` lists no stale phase and no
+problem; the ten phases' 43 test classes pass (749 tests, the one failure `WholeFlowTests.Stage_10` caught the roadmap mid-edit
+and passes now), and the benchmark tests (40). **Cost:** none.
+
+## D660 · The roadmap's top, "Checks owed" and `questions.md` brought to today; r4 and 1d closed
+
+**Date:** 2026-12-10. **Who:** me, phase hk parts B and C (D658). **What:** (1) "Where we are" rewritten in a few lines: what is
+done, closed as cut, done with gaps, in progress and set aside; the old dated bullets live in the phase reports and decisions,
+and the two facts that lived only there, layer 4's first fixes (a)–(c), moved into r4's report. (2) "What's next" is now
+decided, not proposed: hk, then grill G.1–G.3, then the audit gaps (D638), then Phase 8; the 2026-11-04 list goes (its items are
+built, cut, or open in `questions.md`). (3) "Checks owed" as a list: kept what is still owed; moved out with why D161's and
+D126's real-Claude-Code checks (met by every paid run since 2026-11-13 and D402), 1d part 2, 2b's noise re-measure (findings
+removed, D388) and the hand checks on 1b and 2b. (4) `questions.md`: 18 questions moved to `decisions/answered-questions.md`
+with a line each (nine cut by D342, the rest built or answered); five stay live, the parallel-subagents one moved to "When
+something needs it" since Phase 4 is done. (5) **r4 done, with known gaps**, its end-of-phase report written (gates 1 and 2
+pass, gate 3 not; back only on D323's tests). (6) **1d done**, part 2 dropped: Phase 4 built and measured the agents with the
+graph (D343–D484). `OVERVIEW.md`'s layer 4 line and "where things stand" updated. **Cost:** none.
+
+## D661 · Merged, clean worktrees removed; the rest listed
+
+**Date:** 2026-12-10. **Who:** me, phase hk part D (D658, owner: "i dont care the worktrees if they are already in main or
+already no needed"). **What:** every one of the 19 worktrees' branches is in `main`. Removed with `git worktree remove` and
+`git branch -d`, each clean: admiring-edison, dreamy-noether, elegant-wing, flows-shared-steps, relaxed-bouman,
+vibrant-varahamihira, vibrant-volhard, zealous-sutherland; `phase2c-spec`'s folder too, but its branch stays (git refused `-d`:
+the local branch differs from its remote copy; all of it is in `main`); one stale entry pruned. **Kept:** this one (in use);
+determined-spence, focused-lichterman, optimistic-almeida, phase7b-layer6, clean but each with its session still open (removing
+the folder would break it if resumed: archive the session first, then remove); elastic-khorana, gifted-robinson, phase3-build,
+post-phase7-cleanup, practical-mcclintock, each with uncommitted changes. No remote branch touched (PRs #1 and #5 on GitHub still
+name two removed local branches). The main checkout's `.claude/handoff.md` lists them. **Cost:** a removed worktree can't come
+back; its commits are all in `main`.
+
+## D662 · Phase hk's fresh check: one wrong claim in 2a's verdict, corrected; no fault
+
+**Date:** 2026-12-10. **Who:** me (D158; one separate Sonnet agent, read-only, given only A's verdicts and the contract changes;
+about 88K tokens). **Found:** nothing reads the gone `components` field or attributes; no kind switch breaks on a new kind; no
+reader of `document.json`'s gone `sections`; the new Phase 3 test tests what its verdict says. **One wrong claim:** 2a's verdict
+said a page bundle lists a `template-file` point by name; `Bundle.Listed` leaves it out (not in `WithBody` or `NamedKinds`), and
+its `sends-template` line with it. **Fixed:** the verdict, its roadmap row and D659 corrected; the behaviour listed as HK.3 beside
+HK.1 and HK.2, not changed: it breaks nothing, pages never showed template files before v7, and reference pages are frozen
+(D342). No code changed, so no test. **Not checked by it:** `ValuePath`'s handling of `sends-template` (named in no verdict;
+`graph value` follows values, not templates). **Cost:** about 88K agent tokens, no paid step.

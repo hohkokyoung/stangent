@@ -1,14 +1,14 @@
 ---
 phase: 1d
 name: agent-fitness
-status: needs review
-consumes: { store: 1, artifact-base: 1, telemetry-event: 2, cli-conventions: 3, benchmark: 1, code-graph: 4 }
+status: done
+consumes: { store: 1, artifact-base: 1, telemetry-event: 3, cli-conventions: 4, benchmark: 1, code-graph: 7 }
 provides: {}
 ---
 
 # Phase 1d · Agent-fitness pilot
 
-**Approved 2026-10-19. Part 1 reported 2026-10-20: safe fails (D64); part 2 open.**
+**Approved 2026-10-19. Part 1 reported 2026-10-20: safe fails (D64). Part 2 dropped 2026-12-10 (D660): Phase 4 built and measured the agents with the graph (D343–D484), which is what it was to find out. Done.**
 
 Builds on D45–D49. Every benchmark so far scores the graph's predictions; this pilot checks whether the graph
 can do its jobs in Phase 4 (D45). **Part 1, this plan, is the split check (job 1):** can the graph cut a real
@@ -261,3 +261,7 @@ v4 added `opens-screen` lines, kept apart from the walked lines, and `meta.dirty
 Checked 2026-11-04 (D20): by grep, the splitter reads `AllNodes` and `AllEdges`, which the new lines stay out of. All tests pass, so this now consumes `code-graph: 4`.
 
 Checked 2026-11-04 (D20, D121): `telemetry-event` v1 → v2 and `cli-conventions` v2 → v3. By grep, nothing here reads telemetry, and results are read by name, so `components` beside `result` changes nothing. Moved.
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`cli-conventions` 3 → 4 and `telemetry-event` 2 → 3 (D381: the `components` envelope field and telemetry's component attributes gone): by grep over `src/`, `benchmark/` and `plugin/`, nothing reads either; results are read by name and the one telemetry reader, `CostHistory`, reads only `stangent.command` and the cost. `code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. The splitter (`benchmark/Stangent.Benchmark/Split/GraphView.cs`) joins members along `Propagating` lines, so a rerun would also join code that queues a job with the job (right) and skip `template-file` points (not members). Part 1's numbers are a frozen measurement and stand. Part 2 dropped (phase hk C): Phase 4 built and measured the agents with the graph (D343–D484). Done.

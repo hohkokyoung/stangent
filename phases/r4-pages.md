@@ -1,7 +1,7 @@
 ---
 phase: r4
 name: pages
-status: in progress
+status: done
 consumes: { flows: 9, areas: 1 }
 provides: { pages: 2 }
 ---
@@ -644,3 +644,25 @@ later layer will really be given, asked of the owner (Q-L6 in `questions.md`).
 
 ## Parked (2026-11-15, D323)
 Layer 4 is parked by the owner, not cut (D138 set aside): code and tests kept, `components.pages` off, no further work. Gate 3 not passed (task test 17 and 21 of 27). Comes back only on one of D323's four tests: `pages summary` items as D322's checklist; the task test on a much larger repo; the owner on a real ticket; page diffs in layer 6. Layer 5 no longer reads pages (D322) after a source-only agent beat the old page-based linking (D321).
+
+## End-of-phase report (2026-12-10, phase hk, D660)
+
+Closed as **done, with known gaps**: parked since 2026-11-15 (D323), never cut. Nothing was built for this report.
+
+1. **What was built.** `stangent pages summary`, `pages chart`, the developer page per area (`page.md`, by code, D285), the
+   "Elsewhere" list (D316), gates 1–3 and their harness; `pages` v2 (D285). Code in `AreaPages`, `PageChart`, `PageElsewhere`,
+   `PageGate`, `PageSummary`; `docs/pages.md`. Since D381 there is no switch: the commands are there and tested.
+2. **Benchmark results.** Gate 1 passes on every area of Sonarr, Kavita and nopCommerce. Gate 2 passes (runs 3–8: 34–36 of 36).
+   Gate 3 not passed: as a reading gate after eight runs (D317), then as a task test, 17 of 27 (D318) and 21 of 27 with the
+   impact answer beside the page (D319), against a bar of 25. The AI-worded paragraphs of the original plan were never piloted
+   past run 1 (D270).
+3. **Decisions.** D251–D270, D277–D319, D323; reviewed against `flows` 9 by D608.
+4. **Known gaps.** Gate 3. A page gets an agent to the place to change but doesn't say who else depends on it (D318); a source-only
+   agent did as well for as many tokens (D319). Three first fixes, if it comes back (noted 2026-11-15 and 2026-12-04, moved here
+   from `roadmap.md` by D660): (a) a summary line keeps the conditions on its way ("saves EpisodeFiles, only when
+   episodeFile.Id ≠ 0", `UpdateMediaInfoService.cs:89`) and stops stating it as certain, about half a day; (b) Razor button
+   names, done by D333 (flows v6); (c) a start flow's push to the browser and file written or deleted become items like saves
+   (D608).
+5. **Impact on other phases.** `pages` v2 has no consumer: layer 5 reads the source, not pages (D322). Nothing needs review.
+6. **Follow-ups.** It comes back only on one of D323's four tests: `pages summary` items as D322's checklist; the task test on a
+   much larger repo; the owner on a real ticket; page diffs in layer 6. Each run only on the owner's word.

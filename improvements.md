@@ -317,3 +317,17 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 - YT.2 · YouTrack wiki-markup text converted to Markdown.  
   *A YouTrack ticket written before its instance moved to Markdown comes as `youtrack-wiki` and reaches agents as
   written. Recommend: only when a real ticket shows up in that format; most instances use Markdown now.*
+
+## 16. From housekeeping (2026-12-10, D659)
+
+- HK.1 · Email template files get 📜 history hints.  
+  *`HistoryReader` maps only `file` and `template` points, so v7's `template-file` points (Kavita's `EmailConfirm.html`)
+  never get "usually changes with". Nothing broke: before v7 they weren't on the map at all. Recommend: add the kind when a
+  ticket or review on an app with email templates shows the hint would have helped.*
+- HK.2 · A flow says which email template its code sends.  
+  *The flows walker never follows `sends-template`, so "sends the Email Confirm email" isn't a step. The truth map already
+  reaches template rulings through the graph. Recommend: only if a PM's view or a ticket needs it.*
+- HK.3 · A reference page says which email template its code sends.  
+  *A page slice reaches a `template-file` point through `sends-template`, but `Bundle.Listed` leaves it out, and the line with
+  it. Found by phase hk's fresh check (D662). Recommend: only with HK.2, if a PM's view or a ticket needs it; reference pages are
+  frozen (D342) and a change marks every such page stale.*

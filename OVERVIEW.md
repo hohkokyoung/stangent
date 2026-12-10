@@ -44,7 +44,7 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 **Example flow:** Kavita's "Want to Read": the button → the frontend call → the endpoint → the user check → the save to the user's list.
 **Where it stands:** finds 95–96% of what hand-checked answer keys hold, with no wrong ✅. Flows are grouped into **areas**, the app's parts as its menu names them (Sonarr 63, Kavita 28, nopCommerce 142), which you confirmed. Gate 2 of layer 4 then showed real effects layer 3 didn't mark, so it learned them (D291–D305): browser pushes, file writes, timers, plugin calls to outside services, and errors that are caught further up ("handled", not stops). Its file format went to `flows` v2.
 
-### Layer 4 — Developer pages ⏸ parked (D323)
+### Layer 4 — Developer pages ⏸ done with known gaps, parked (D323, D660)
 **What it does:** writes one `page.md` per area for a **developer**, by code, no AI (D278, D285). For each click that changes something: a chart with the code's own labels and step numbers, a table of every way it can go (refused, outside service failing, skipped), what runs afterwards on its own, and what happens in shared code.
 **Example:** Sonarr's Series › Add New page, click "Add {title}": "calls SkyHookProxy, outside (step 37)", "saves Series (step 133)", and afterwards the three handlers of `SeriesAddedEvent`.
 **Where it stands:** it passed gates 1 and 2 (nothing lost; a fresh reader got 35 of 36 answers right from the page). Gate 3, "would a developer open it before the code", didn't pass after eight runs, and in a task test the page helped an agent no more than the code alone, so it's parked: code kept, no further work (it's written with everything else now that switches are gone, D381).
@@ -103,13 +103,14 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 - **Fresh checks:** after building, a separate agent with a clean context looks for mistakes. That way the agent that built something never grades its own work (D61, D158).
 - **General fixes only:** a fix that helps only one of the three test apps counts as a fault, because the rules have to work on any project.
 
-## Where things stand today (2026-11-19)
+## Where things stand today (2026-12-10)
 
-- Work is on `claude/fsd-source` (worktree `admiring-edison-d9620d`), 362 commits ahead of `main` and never pushed.
-- Done: phase fs (the FSD in the repo) and phase tm (the truth map); layer 5's review is live. 1,982 tests, all passing (run 2026-11-19).
-- Open, your calls: how "left out" findings reach the PM (D404 (5)); pushing the branch and a PR to `main`.
-- Still owed, paid and asked first: a live `fsd write`, a ticket run without the old pages, the bug-proof re-run.
-- Recent calls left to me, worth re-reading: D406 (the measurement adapted to the live review), D409 (what closing tm cleared and left), D390, D393–D396 (phase fs's rules).
+- Everything is merged into `main`. Phases 4, 5, 6, 7 and 7b (agents, testing, PR review, CI, releases) are done since this page's
+  last full rewrite; their rows above are current.
+- Phase hk, housekeeping (D658–D662), done: every phase reads the newest version of what it uses (D659); the roadmap and open
+  questions brought to today (D660); the developer pages (layer 4) closed as done with known gaps; 1d's part 2 dropped.
+- Next: grill the guardrail gaps G.1–G.3, then the audit gaps, then Phase 8 (the dashboard).
+- Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 
 ## Words you'll see
 

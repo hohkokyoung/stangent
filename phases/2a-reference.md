@@ -1,8 +1,8 @@
 ---
 phase: 2a
 name: reference
-status: needs review
-consumes: { store: 1, artifact-base: 1, telemetry-event: 2, cli-conventions: 3, benchmark: 1, code-graph: 4, impact-report: 5 }
+status: done
+consumes: { store: 1, artifact-base: 1, telemetry-event: 3, cli-conventions: 4, benchmark: 1, code-graph: 7, impact-report: 5 }
 provides: { reference-page: 1, reference-lines: 1, page-corrections: 1, page-exclusions: 1, page-shape: 1 }
 ---
 
@@ -313,3 +313,7 @@ Checked 2026-11-04 (D20): by grep, `Stangent.Spec` reads none of the new values,
 Checked 2026-11-04 (D20, D121): `telemetry-event` v1 → v2 and `cli-conventions` v2 → v3. By grep, nothing here reads telemetry, and results are read by name, so `components` beside `result` changes nothing. Moved.
 
 §8 F.1 (D121): `reference-page` v1 grew `verification.off`, absent on every page a verifier checked, and `page-verifier` and `line-citations` have switches. A page written with one off isn't checked again by turning it on. Not checked with a real AI.
+
+### Reviewed 2026-12-10 (phase hk, D659)
+
+`cli-conventions` 3 → 4 and `telemetry-event` 2 → 3 (D381: the `components` envelope field and telemetry's component attributes gone): by grep over `src/`, `benchmark/` and `plugin/`, nothing reads either; results are read by name and the one telemetry reader, `CostHistory`, reads only `stangent.command` and the cost. `code-graph` → 7 (v5, D156 layer 2: endpoint ids carry real verbs, handler points, `writes`/`reads`/`sends`/`listens`/`queues` lines and new facts; v6, D329: form fields, field choices, menu actions, screen titles; v7, D370: `template-file` points and walked 🟡 `sends-template` lines): every graph reader picks point kinds by name and no switch throws on a new one; `EdgeKind.Propagating` gained `queues` and `sends-template`. Page slices (`SliceBuilder`) walk `Propagating` forward, so a page now reaches a job its code queues and an email template file its constants name. The bundle leaves a `template-file` point out (not in `WithBody` or `NamedKinds`), and its `sends-template` line with it, since a line is shown only when both ends are listed. **Known gap (HK.3):** a page doesn't say which email template its code sends; pages never did before v7 (found by the fresh check, D662). v5's new endpoint ids leave an exclusion on an old id listed under `gone` by `spec coverage` (rule 10), never dropped. Page tests pass. Back to done.
