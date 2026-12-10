@@ -1,7 +1,7 @@
 ---
 phase: 7b
 name: releases
-status: planned
+status: done
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 9, pr-review: 1, ci-recipe: 1, ticket-update: 1 }
 provides: { release-record: 1, code-host: 1 }
 ---
@@ -28,7 +28,10 @@ pass every test, one run (D646). **Bar 5 met live 2026-12-10 (D648):** on bar 3'
 every kept sentence and recommendation checked again by code, $0.08 ([results](../benchmark/results/2026-12-10-release-bar5/README.md)).
 **Bar 5b met live 2026-12-10 (D649):** 10 of 10 rewrites passed code's four checks on real Sonarr pairs, $1.10
 ([results](../benchmark/results/2026-12-10-release-5b/README.md)); two pass without really being the ticket (a stub, a comment), each
-saying so: D628's known gap, seen; `improvements.md` RL.3 proposed. Next: layer 6, the owner's read.
+saying so: D628's known gap, seen; `improvements.md` RL.3 proposed. **Layer 6, the owner's read, 2026-12-10 (D650, D651):** the
+first read stopped on noise; the release check was laid out again for the reader, fresh-checked, and read again; the owner read
+item 1 right and accepted the rest without reading it: **accepted, not met as frozen**. **Phase 7b done 2026-12-10**
+([report](#end-of-phase-report)).
 
 Phase 7 runs Stangent on every push and merge, but nothing helps a team ship a chosen set of tickets from `dev` to `uat`
 and then to prod. Teams do it by hand: find each ticket's commits, cherry-pick them, hope nothing a left-out ticket added is
@@ -139,7 +142,9 @@ it.
 
 ### Layer 6: the owner's read (a person approves, D18)
 
-The owner reads release MRs, a conflict summary and the records from layers 3–5.
+The owner reads release MRs, a conflict summary and the records from layers 3–5. Built from it (D650): the release check laid
+out for the reader (what goes, what stays and why, what to do next on top; what found nothing folded), and a record that shows
+the step its release is at now.
 
 ## Bars (frozen 2026-12-05, D630)
 
@@ -183,3 +188,83 @@ The owner reads release MRs, a conflict summary and the records from layers 3–
 - Jira's status moves follow a mapping the team writes; a workflow that can't reach the status is listed, not forced (D624).
 - Phase 6's review and Phase 7's CI recipe stay GitHub-only (D613); on GitLab a release MR gets the release check but no CI job.
 - Phase 3 is `needs review` (its contracts are behind Phase 1a's); 7b uses only its Jira adapter and posting under a login.
+
+## End-of-phase report
+
+Written 2026-12-10. **Closed on the owner's word (D651: "lets just say its good")** after bar 6's second read, partly done. Bars
+1–5b met (bar 3 and bar 4 live but for two parts owed, below); bar 6 accepted by the owner, not met as frozen. Live runs on the
+public fork `hohkokyoung/Sonarr` and a gitlab.com copy; nothing pushed to a client's repo.
+
+### 1. What was built
+
+**Layer 1, the plan (D631, D632).** `stangent release plan <KEY>... --source dev --to uat`: each ticket's commits (keys in
+messages and trailers, merge commits' branch names, MR titles through the code host), what the target lacks by change (patch
+ids), the dependency check on the code map (a left-out ticket's code a released one needs, "added" or "changed", 🟡 when
+guessed), migrations in order, changes on the target the source lacks, the unplaced listed. Reads only.
+
+**Layer 2, the branch (D633).** `release build | continue | drop`: the branch cut from the target in a worktree of its own,
+cherry-picks with `-x`; a conflict stops with a summary by code and four choices; the full suite; the release check; the
+record. Separate prod branches copy the tested uat branch and name each difference. Nothing pushed.
+
+**Layer 3, GitHub, the deploy and the tracker (D637).** `release open` (push, one MR per release found by a hidden key, the
+record to the standing `stangent/releases` MR), `release status` (merged, by whom, the deploy's checks on the merge commit;
+`main.yml`'s `release-status` job), `release jira` (the list after a passed deploy, `--post` posts exactly it), `release
+back-merge`; the shared promotion.
+
+**Layer 4, GitLab (D643).** The same `code-host` contract through the person's own `glab` sign-in, self-managed included.
+
+**Layer 5, the AI steps (D645–D647).** `release advise | explain | rewrite | ai-check | show`, `release build --rewrite`,
+`release continue --rewrite`, `plugin/scripts/release-run.sh`, `/stangent:release`; agents `stangent-release-adviser` and
+`stangent-release-adapter`; one cap and ledger per release; every kept sentence and recommendation checked by code.
+
+**Layer 6, the owner's read (D650, D651).** The release check laid out for the reader: a summary of what goes and what
+stays, what to do next, held back after what each ticket changes with the AI's pick marked taken or not, the target-only
+changes as an optional item that this release doesn't move, what found nothing folded; Phase 6's review hands over its headline
+(`ReleaseBuild.BranchReview`); a record's Markdown shows the step its release is at now.
+
+**Contracts.** Provides `release-record` 1 (widened twice, optional fields only: D637 (9), D647 (6); no reader yet) and
+`code-host` 1. Consumes as declared above; `ci-recipe` stays 1 (the `release-status` job is additive).
+
+### 2. Benchmark results
+
+| Bar | Result |
+|---|---|
+| 1 (D631) | met on the scripted repo: every ticket's commits right, the one already on uat skipped and named, the doubtful three listed, both planted findings flagged |
+| 1b (D632) | Sonarr, 10 real pairs: 3 of 3 that wouldn't build flagged, 0 false flags of 10 ([report](../benchmark/results/2026-12-05-release-1b/README.md)) |
+| 2 (D633) | met on the scripted repo: the planted conflict stops, each of the four choices carries on, `-x` lines, the suite in the check, the record valid, the prod branch names its planted difference |
+| 3 (D640) | live on the Sonarr fork: (a)–(f) and (h) met; (g) refused a failed deploy live, the post itself owed (D639) ([results](../benchmark/results/2026-12-09-release-bar3/README.md)) |
+| 4 (D644) | live on a gitlab.com copy: (a), (b), (c), (f) met; (e) read the merge, a real pipeline's result owed ([results](../benchmark/results/2026-12-09-release-bar4/README.md)) |
+| 5 (D648) | met live: 3 before → after sentences, 2 "what each side does", 2 recommendations, each re-checked by code; $0.08 (bar: under $2) ([results](../benchmark/results/2026-12-10-release-bar5/README.md)) |
+| 5b (D649) | met live: 10 of 10 rewrites pass code's four checks on real Sonarr pairs, $1.10 (bar: 7 of 10, under $5); two pass without really being the ticket ([results](../benchmark/results/2026-12-10-release-5b/README.md)) |
+| 6 (D650, D651) | first read missed (noise; three misreads and a check question on the mock); after the new layout, item 1 read right, the rest not read: accepted by the owner, not met as frozen ([pack](../benchmark/results/2026-12-10-release-bar6/reading.md), [notes](../benchmark/results/2026-12-10-release-bar6/read-notes.md)) |
+
+Paid AI steps in all: $1.26 (bar 5 $0.16 with its first run, bar 5b $1.10). Bar 6's two fresh checks (the mock, the code) ran
+as agents in the session, about 67K and 98K tokens. Not measured on the other D6 repos: releases need a team's branches, and only Sonarr's fork has them.
+
+### 3. Decisions made or changed
+
+D611–D630 (grilled, bars frozen), D631–D633 (layers 1–2), D637–D641 (layer 3, the live run, Jira skipped, the revert left),
+D642 (YouTrack beside Jira), D643–D644 (layer 4), D645–D649 (layer 5 and its live runs), D650–D651 (layer 6). See
+[`decisions.md`](../decisions.md).
+
+### 4. Known gaps
+
+- **Owed before a team relies on it:** a live tracker post (D639; on YouTrack now, D642) and a real GitLab pipeline's passing
+  and failing result (D644).
+- **Bar 6 accepted, not shown:** nobody read all five items without asking; the promotion layout was never read by a person.
+- A rewrite is checked for running, not for being the ticket: bar 5b saw two that weren't (RL.3).
+- A record is only as fresh as the last `release status` run for it (RL.4); `release show` printed a cut error after a passed
+  rewrite once (RL.5).
+- The rest as grilled (above): no deploy or smoke tests, no unattended release, commits naming no ticket are invisible, the
+  dependency check's blind spots, tracker status moves follow the team's mapping, Phase 6's review and CI recipe GitHub-only.
+
+### 5. Impact on other phases
+
+No contract changed version. Phase 6's `PrReview.StaleWarning` is public with a `releaseBranch` wording (no change for a PR);
+`pr-review` stays 1. Phase 8 (the dashboard) is the first reader of `release-record` 1.
+
+### 6. Follow-ups
+
+The two owed live checks (D639, D644); `improvements.md` RL.1–RL.5 and YT.1 (a tracker-neutral name for `release jira`);
+the guardrail and audit gaps of §13–14 that touch releases (pushes, posting, records kept on one machine).
+

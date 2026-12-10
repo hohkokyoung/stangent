@@ -110,7 +110,8 @@ public static partial class PrReview
 
     /// <summary>D563 (1): one ⚠ line under the top line when an input was made at another commit, naming the sections it may
     /// throw off; the details stay in the setup notes. Null when none was.</summary>
-    internal static string? StaleWarning(JsonArray? staleInputs)
+    /// <param name="releaseBranch">Bar 6: on a release branch the remedy is building the release again, not a rebase.</param>
+    public static string? StaleWarning(JsonArray? staleInputs, bool releaseBranch = false)
     {
         // D565 (3): from `staleInputs`, which holds an input only when the PR's own files differ at its commit.
         var sentences = new List<string>();
@@ -128,7 +129,9 @@ public static partial class PrReview
             var plural = names.Count > 1 || names[0] == "flows";
             sentences.Add((string?)s["when"] switch
             {
-                "ahead" => $"`{(string?)s["baseRef"] ?? "main"}` changed {files} since this PR started, so {ordered} may be off: rebase and the review reruns.",
+                "ahead" => releaseBranch
+                    ? $"`{(string?)s["baseRef"] ?? "main"}` changed {files} after this release branch was built, so the review's {ordered} may be off: build the release again to read them afresh."
+                    : $"`{(string?)s["baseRef"] ?? "main"}` changed {files} since this PR started, so {ordered} may be off: rebase and the review reruns.",
                 "before" => $"{Capital(nouns)} {(plural ? "were" : "was")} made before {files} last changed, so {ordered} may be off.",
                 "elsewhere" => $"{Capital(nouns)} {(plural ? "were" : "was")} made on a commit not on `{(string?)s["baseRef"] ?? "main"}`, where {files} {(list.Count == 1 ? "differs" : "differ")}, so {ordered} may be off.",
                 _ => $"{Capital(nouns)} {(plural ? "were" : "was")} made at a commit this repo doesn't have, so {ordered} may be off.",

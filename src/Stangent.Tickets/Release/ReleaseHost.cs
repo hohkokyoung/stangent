@@ -167,21 +167,27 @@ public static class ReleaseHost
     {
         var testedTarget = (string)tested["target"]!["ref"]!;
         var description = (string)tested["mr"]!["description"]!;
-        var firstBreak = description.IndexOf('\n');
-        var rest = firstBreak >= 0 ? description[(firstBreak + 1)..].TrimStart('\n') : "";
         var mrNumber = (int?)tested["mr"]!["number"];
-        var check = $"# Release `{branch}` into `{to}`\n\n## Against what was tested\n\nSame branch as tested on `{testedTarget}`: `{branch}` at `{ReleaseBuild.Short(head)}`, " +
-            $"the head its record tested (`{testedPath}`{(mrNumber is { } n ? $", MR !{n}" : "")}). The release check below is the one made against `{testedTarget}`.\n\n" + rest;
+        var same = $"Same branch as tested on `{testedTarget}`: `{branch}` at `{ReleaseBuild.Short(head)}`, the head its record tested " +
+            $"(`{testedPath}`{(mrNumber is { } n ? $", MR !{n}" : "")}). The details below are the ones made against `{testedTarget}`";
         var record = tested.DeepClone().AsObject();
         record["kind"] = "promotion";
         record["target"] = new JsonObject { ["ref"] = to, ["commit"] = ReleaseGit.RunOrFail(root, "rev-parse", $"refs/remotes/origin/{to}").Trim() };
         record["source"] = new JsonObject { ["ref"] = branch, ["commit"] = head };
-        record["mr"] = new JsonObject { ["number"] = null, ["url"] = null, ["title"] = $"Release {branch} into {to}", ["description"] = check };
+        record["mr"] = new JsonObject { ["number"] = null, ["url"] = null, ["title"] = $"Release {branch} into {to}", ["description"] = "" };
         record["dates"] = new JsonObject { ["built"] = (string?)tested["dates"]!["built"], ["mrOpened"] = null, ["merged"] = null };
         record["mergedBy"] = null;
         record["deploy"] = new JsonObject { ["result"] = "unknown", ["at"] = null, ["url"] = null };
         record["promotes"] = new JsonObject { ["branch"] = branch, ["record"] = testedPath, ["sameAsTested"] = true, ["differences"] = new JsonArray() };
         record.Remove("jira");
+        // Bar 6: prod's own head (merge into prod, its deploy), then the tested check's details; one written before bar 6 has no
+        // marker, so all of it below its title.
+        var at = description.IndexOf(ReleaseRecord.BodyMarker, StringComparison.Ordinal);
+        var firstBreak = description.IndexOf('\n');
+        var rest = at >= 0 ? description[at..] : firstBreak >= 0 ? description[(firstBreak + 1)..].TrimStart('\n') : "";
+        // The tested head's ⚠ line (its review made against an older target) stays: prod's MR is read from the same check.
+        var stale = at < 0 ? null : description[..at].Split('\n').LastOrDefault(l => l.StartsWith("⚠ ", StringComparison.Ordinal));
+        record["mr"]!["description"] = ReleaseRecord.Head(record, stale, same) + rest;
         return record;
     }
 

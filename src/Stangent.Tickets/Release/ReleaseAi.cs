@@ -653,7 +653,7 @@ public static partial class ReleaseAi
         var rewritten = ai["rewritten"]!.AsArray().OfType<JsonObject>().ToList();
         if (rewritten.Count > 0)
         {
-            sb.Append("## Rewritten by AI (D628)\n\n");
+            sb.Append("## Rewritten by AI\n\n");
             foreach (var r in rewritten)
                 sb.Append($"- ⚠ **{r["ticket"]}** was rewritten by AI (stangent-release-adapter) onto `{target}`'s code as `{ReleaseBuild.Short((string)r["commit"]!)}`, " +
                     $"standing for {string.Join(", ", r["from"]!.AsArray().Select(c => $"`{ReleaseBuild.Short((string)c!)}`"))}: {r["summary"]} Code checked that it touches only " +
@@ -680,11 +680,14 @@ public static partial class ReleaseAi
     internal static string Cites(JsonNode? cites) => string.Join(", ", (cites as JsonArray ?? []).Select(c => $"`{c}`"));
 
     /// <summary>A kept recommendation in plain words: what it picks, why, the lines it rests on.</summary>
-    internal static string Recommended(JsonNode rec, string choiceWords)
+    internal static string Recommended(JsonNode rec, string choiceWords) => $"AI recommended: {Reasoned(rec, choiceWords)}";
+
+    /// <summary>"add REL-6 to the release, because … (`cites`)": the pick, its reason and the lines it rests on.</summary>
+    internal static string Reasoned(JsonNode rec, string choiceWords)
     {
         // "because Both commits …" (bar 5): the reason's first word lowered, unless it reads as a name (REL-6, API).
         var why = ((string)rec["why"]!).TrimEnd('.');
         if (why.Length > 1 && char.IsUpper(why[0]) && char.IsLower(why[1])) why = char.ToLowerInvariant(why[0]) + why[1..];
-        return $"AI recommended: {choiceWords}, because {why} ({Cites(rec["cites"])})";
+        return $"{choiceWords}, because {why} ({Cites(rec["cites"])})";
     }
 }

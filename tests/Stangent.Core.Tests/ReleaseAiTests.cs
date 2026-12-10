@@ -162,11 +162,15 @@ public sealed class ReleaseAiTests : IDisposable
         var rewrite = Assert.Throws<StangentException>(() => ReleaseAi.Rewrite(repo, null, null));
         Assert.Equal("no_cap", rewrite.Code);
 
-        ReleaseBuild.Drop(repo, "PROJ-14", null, "the move waits", Hooks());
+        // Bar 6 (D650): a review that found nothing folds under its own headline.
+        ReleaseBuild.Drop(repo, "PROJ-14", null, "the move waits", new ReleaseBuild.Hooks(new ShellRunner(),
+            (_, _) => new ReleaseBuild.BranchReview("## Stangent review\n\n**Nothing found worth checking (the change wasn't read by AI).**\n",
+                "Nothing found worth checking (the change wasn't read by AI)."), new FixedTime(new DateTimeOffset(2026, 12, 9, 9, 0, 0, TimeSpan.Zero))));
         var built = ReleaseBuild.Load(root, (string)r["branch"]!);
         Assert.Equal("built", (string)built["state"]!);
         var check = File.ReadAllText(Path.Combine(root, (string)built["record"]!).Replace(".json", ".md"));
         Assert.Contains("No AI ran: no cost limit set (`--max-cost`, or `release.maxCost` in stangent.yaml).", check);
+        Assert.Contains("<details><summary>Stangent review: nothing found worth checking (the change wasn't read by AI)</summary>", check);
         Assert.Equal("no cost limit set", (string)ReleaseAi.Explain(repo, (string)r["branch"]!, null)["ai"]!["why"]!);
     }
 
@@ -215,8 +219,56 @@ public sealed class ReleaseAiTests : IDisposable
         var decision = record["decisions"]![0]!;
         Assert.Equal("hold", (string)decision["choice"]!);
         Assert.Equal("hold", (string)decision["recommendation"]!["choice"]!);
-        Assert.Contains("AI recommended: hold PROJ-14 back", (string)r["check"]!);
+        // Bar 6 (D650): the AI's pick beside the settled decision, named as agreeing; the ticket it needs, not asked for, stays too.
+        var check = (string)r["check"]!;
+        Assert.Contains("- **Decided when the release was built:** held back, with the note \"waits for PROJ-15\". Settled; nothing to answer.\n- **AI recommended the same:** hold PROJ-14 back, because", check);
+        Assert.Contains("- **Not going:** PROJ-14 stays on `dev`: it needs PROJ-15, which wasn't asked for and stays there too.\n", check);
+        Assert.Contains("`stangent release plan PROJ-14 PROJ-15 --source dev --to uat`", check);
         Assert.Equal(0.04, (double)record["ai"]!["spentUsd"]!, 6);
+    }
+
+    [Fact]
+    public void Bar_6_the_check_names_the_AIs_other_suggestion_as_not_taken_shows_a_review_that_found_something_and_lifts_its_warning()
+    {
+        // D650: the owner misread "AI recommended: add PROJ-15" beside a held-back ticket as the release adding it; a review
+        // that found something stays open, one that found nothing folds, and the ⚠ line of a review made on an older target
+        // goes up top either way.
+        Script();
+        var repo = Repo();
+        var plan = PlanWithFinding();
+        var step = ReleaseAi.AdvisePlan(repo, plan, "1");
+        Answer(step, new JsonObject
+        {
+            ["recommendations"] = new JsonArray(new JsonObject
+            {
+                ["item"] = "finding-1", ["choice"] = "add", ["why"] = "PROJ-15 is small; ship it too", ["cites"] = new JsonArray("App/Hello.txt:2"),
+            }),
+        });
+        Assert.Equal("checked", (string)ReleaseAi.Check(repo, Spent(0.04), Hooks())["run"]!);
+        var found = new ReleaseBuild.BranchReview("## Stangent review\n\n**1 thing to check.**\n", "1 thing to check.", "⚠ `uat` changed `Hello.txt` since this PR started.", Found: true);
+        var r = ReleaseBuild.Start(repo, new ReleaseBuild.Options("uat", plan, Hold: new Dictionary<string, string> { ["PROJ-14"] = "waits for PROJ-15" }, Date: Day),
+            new ReleaseBuild.Hooks(new ShellRunner(), (_, _) => found, new FixedTime(new DateTimeOffset(2026, 12, 9, 9, 0, 0, TimeSpan.Zero))));
+        var check = (string)r["check"]!;
+        Assert.Contains("- **AI's other suggestion (not taken):** add PROJ-15 to the release, because PROJ-15 is small; ship it too (`App/Hello.txt:2`)", check);
+        Assert.DoesNotContain("AI recommended the same", check);
+        // The warning sits under what to do next, before the details; the review is open, not folded.
+        Assert.True(check.IndexOf("⚠ `uat` changed `Hello.txt`", StringComparison.Ordinal) < check.IndexOf(ReleaseRecord.BodyMarker, StringComparison.Ordinal));
+        Assert.Contains("\n## Stangent review\n\n**1 thing to check.**", check);
+        Assert.DoesNotContain("<details><summary>Stangent review", check);
+        // What found nothing is folded, and named so.
+        Assert.Contains("<details><summary>Checked, nothing found</summary>\n\n- No config file changes, and no changed line looks like an access rule.", check);
+        Assert.Contains("<details><summary>How this release was built</summary>", check);
+    }
+
+    [Fact]
+    public void Bar_6_a_review_that_couldnt_run_is_shown_open_never_folded()
+    {
+        Script();
+        var r = ReleaseBuild.Start(Repo(), new ReleaseBuild.Options("uat", Plan("PROJ-2"), Date: Day),
+            new ReleaseBuild.Hooks(new ShellRunner(), (_, _) => throw new InvalidOperationException("no code map"), new FixedTime(new DateTimeOffset(2026, 12, 9, 9, 0, 0, TimeSpan.Zero))));
+        var check = (string)r["check"]!;
+        Assert.Contains("\n## Stangent review\n\n_Phase 6's review couldn't run: no code map_\n\n## Details", check);
+        Assert.DoesNotContain("<details><summary>Stangent review", check);
     }
 
     [Fact]
@@ -303,6 +355,9 @@ public sealed class ReleaseAiTests : IDisposable
         Assert.Equal("drop", (string)conflict["choice"]!);
         Assert.Equal("rewrite", (string)conflict["recommendation"]!["choice"]!);
         Assert.NotNull(conflict["sides"]);
+        // Bar 6 (D650): the check names the decision, and the AI's pick apart from it as not taken.
+        var check = (string)record["mr"]!["description"]!;
+        Assert.Contains("  - **Decided when the release was built:** the ticket dropped.\n  - **AI's other suggestion (not taken):** rewrite PROJ-14's change", check);
     }
 
     // ---- the words: before → after per ticket (D561's step) ------------------------------------------------------------

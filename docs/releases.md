@@ -95,17 +95,26 @@ its lifecycle `release-build` (building, stopped, built) on the state module.
 the worktree; Phase 6's free review of the branch against the target; then the release check and the record. A failing suite
 leads the check and stops nothing.
 
-**The release check** (the MR's description, Markdown): the suite's result first; for a promotion, "same changes as tested"
-or each difference; tickets in and left out with why; each conflict, what it clashed with and the choice; the dependency
-findings and their choices; migrations; config files changed and lines that look like access rules (🟡); changes on the
-target the source lacks (D621); services; the blind spots; then Phase 6's review.
+**The release check** (the MR's description, Markdown), laid out for the person reading it (D650, bar 6). The head: a title
+naming the tickets; the suite's result; a summary as a labelled list (going out; not going, each with where it stays and why,
+a needed ticket not asked for "stays there too"; conflicts; for a promotion, "same changes as tested" or how many differ); what
+to do next (failing tests first; merge into the target; after the deploy `release status`, then `release jira`; how to ship
+what was held back later); and Phase 6's ⚠ line when its inputs were made on an older target, in a release's words. Then,
+after a hidden marker (`ReleaseRecord.BodyMarker`): what each ticket changes (layer 5), rewrites, each conflict with "Decided
+when the release was built" and the AI's pick as "AI recommended the same" or "AI's other suggestion (not taken)"; held back,
+one heading per ticket (why, the decision, the AI's pick, the same way); dependencies released despite a finding; migrations;
+config and access, and services, only when they found something; "Optional, not part of this release: uat → dev" for changes
+on the target the source lacks (D621), saying the release doesn't move them. Folded at the end (`<details>`): Phase 6's review
+when it found nothing (open when it found something or couldn't run), the checks that found nothing, the blind spots, how the
+release was built. No decision ids. A shared promotion writes prod's own head over the tested check's details.
 
 **The record (D612, D633 (8), contract `release-record` v1).** `specs/releases/<target>/<date>-local.json` and its `.md`,
 written in the checkout and left uncommitted; `local` becomes the MR's number with layer 3. Target, source, branch (base and
 head), the MR (its description the check), tickets in and out with why, the branch's commits with the commit each came from,
 the conflicts with their choices, the findings' choices, services (D622: `release.services`, else found by code, 🟡), tests,
 migrations, dates, the deploy (`unknown` until layer 3), and for a promotion the tested branch, its record and each
-difference.
+difference. The `.md` is the facts as a table, then the check with its next steps as the release stands now (D650): merged
+and the deploy failed, "find out why"; passed, the tracker; told, nothing left; never "merge" again.
 
 **Promotion (D617 (3), D633 (10)).** Separate branches only: the tested branch's record must match its head; its commits are
 copied with `-x`; `--hold` leaves tickets out. Each is compared with its copy, by patch id, then by the lines it adds; each
@@ -260,7 +269,8 @@ name. **Code keeps a recommendation only when** it names an item given, once, an
 at least one line those commits add or remove (a cite that isn't one is trimmed); else it is dropped and the choices show bare.
 At a conflict it also says what each side does, each side kept only with such a cite. The build keeps the plan's kept advice
 beside each finding's choice (`decisions[].recommendation`) and a conflict's beside its choice (`conflicts[].recommendation`,
-`sides`); the release check says "AI recommended: …, because … (cites)".
+`sides`); the release check shows it beside the decision as "AI recommended the same" or "AI's other suggestion (not taken)"
+(D650), and a conflict's summary as "AI recommended: …, because … (cites). You decide."
 
 **The words (D561's step).** Once built, `stangent-change-explainer` per ticket on its commits on the branch, checked exactly as a
 PR's (every change and risk cites a line the ticket adds or removes). When every ticket is done, or the cap runs out, the record

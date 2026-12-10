@@ -305,7 +305,10 @@ static class ReleaseCommands
     static ReleaseBuild.Hooks Hooks(CliContext ctx) => new(new ShellRunner(), (target, branch) =>
     {
         var review = PrCommands.Review(ctx.Repo, target, branch, null, freeOnly: true);
-        return PrReview.Markdown(review);
+        var summary = (string?)review["summary"];
+        // Bar 6: the release check folds a review that found nothing and lifts its ⚠ line up top.
+        return new ReleaseBuild.BranchReview(PrReview.Markdown(review), summary, PrReview.StaleWarning(review["staleInputs"] as System.Text.Json.Nodes.JsonArray, releaseBranch: true),
+            summary is not null && !summary.StartsWith("Nothing found", StringComparison.Ordinal));
     }, Log: line => Console.Error.WriteLine("stangent: " + line));
 
     /// <summary>Each ticket's title through Phase 3's adapter (Jira, or its replay); a ticket that can't be read says why, and

@@ -73,6 +73,10 @@ public sealed partial class ReleaseHostTests
         var into = Assert.Single(gl.Mrs, m => (string)m["target_branch"]! == "main");
         Assert.Equal("release/2026-12-07", (string)into["source_branch"]!);
         Assert.Contains("Same branch as tested on `uat`", (string)into["description"]!);
+        // Bar 6 (D650): prod's own head (merge into main), then the tested check's details, never uat's next steps.
+        Assert.Contains("1. **Read and merge this MR into `main`.**", (string)into["description"]!);
+        Assert.DoesNotContain("Read and merge this MR into `uat`", (string)into["description"]!);
+        Assert.Contains(ReleaseRecord.BodyMarker, (string)into["description"]!);
         var record = JsonNode.Parse(OnRecords((string)prod["record"]!)!)!.AsObject();
         Assert.Equal("promotion", (string)record["kind"]!);
         Assert.Equal((string)uat["record"]!, (string?)record["promotes"]!["record"]);

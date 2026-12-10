@@ -1,0 +1,33 @@
+// One-off (bar 6): the release check written again from a saved build state, with the new layout. Reads only.
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Stangent.Core;
+using Stangent.Tickets.Release;
+
+var root = args[0]; var slug = args[1]; var outFile = args[2];
+// args[3]: the record as published (its facts, and its tests for a state saved before layer 5 kept them); args[4] "md": write the record's Markdown twin.
+var published = JsonNode.Parse(File.ReadAllText(args[3]))!.AsObject();
+var state = JsonNode.Parse(File.ReadAllText(Path.Combine(root, ".stangent/releases", slug, "state.json")))!.AsObject();
+// A state saved before layer 5 kept no review: REVIEW_FILE gives the one its MR showed.
+var text = (string?)state["reviewText"] ?? (Environment.GetEnvironmentVariable("REVIEW_FILE") is { Length: > 0 } rf ? File.ReadAllText(rf) : null);
+ReleaseBuild.BranchReview? review = null;
+if (text is not null)
+{
+    // Built before the review handed over its headline: read it from its own Markdown (the bold line, the ⚠ line).
+    var summary = Regex.Match(text, @"^\*\*(.+?)\*\*", RegexOptions.Multiline) is { Success: true } m ? m.Groups[1].Value : null;
+    var stale = Regex.Match(text, @"^⚠ .+$", RegexOptions.Multiline) is { Success: true } w ? w.Value : null;
+    // The same line in the release branch's words (PrReview.StaleWarning(releaseBranch: true)); the folded review keeps the saved text.
+    if (stale is not null) stale = Regex.Replace(stale, @" since this PR started, so (.+) may be off: rebase and the review reruns\.$",
+        " after this release branch was built, so the review's $1 may be off: build the release again to read them afresh.");
+    review = new(text, summary, stale, summary is not null && !summary.StartsWith("Nothing found", StringComparison.Ordinal));
+}
+var record = ReleaseRecord.Build(StangentRepo.Discover(root), state, (string)state["head"]!, (state["tests"] ?? published["tests"])!.AsObject(), review, DateTimeOffset.UtcNow);
+var description = (string)record["mr"]!["description"]!;
+if (args.Length > 4)
+{
+    // A record as published: its facts kept, the check written again, its Markdown twin made from it.
+    published["mr"]!["description"] = description;
+    File.WriteAllText(outFile, ReleaseRecord.Markdown(published));
+}
+else File.WriteAllText(outFile, description);
+Console.WriteLine($"{slug}: {outFile}");

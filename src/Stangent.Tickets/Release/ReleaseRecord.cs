@@ -16,7 +16,7 @@ public static partial class ReleaseRecord
     public const string Contract = "release-record.v1.json";
     static readonly StringComparer O = StringComparer.Ordinal;
 
-    public static JsonObject Build(StangentRepo repo, JsonObject state, string head, JsonObject tests, string? review, DateTimeOffset now)
+    public static JsonObject Build(StangentRepo repo, JsonObject state, string head, JsonObject tests, ReleaseBuild.BranchReview? review, DateTimeOffset now)
     {
         var root = repo.Root;
         var top = ReleaseBuild.Top(root, state);
@@ -127,8 +127,18 @@ public static partial class ReleaseRecord
         // Once the MR is open (or merged, or deployed) the record is the records MR's: never written over from here (fresh check).
         if (old["mr"]?["number"] is not null || old["dates"]?["mrOpened"] is not null || (string?)old["deploy"]?["result"] is not (null or "unknown")) return;
         var built = DateTimeOffset.Parse((string)old["dates"]!["built"]!, CultureInfo.InvariantCulture);
-        var record = Build(repo, state, (string)state["head"]!, tests, (string?)state["reviewText"], built);
+        var record = Build(repo, state, (string)state["head"]!, tests, SavedReview(state), built);
         Write(repo, record, (string)state["date"]!);
+    }
+
+    /// <summary>Phase 6's review as the build saved it. A state saved before bar 6 has no headline: its review shows open, never
+    /// folded shut over something it found (fresh check).</summary>
+    internal static ReleaseBuild.BranchReview? SavedReview(JsonObject state)
+    {
+        if ((string?)state["reviewText"] is not { } text) return null;
+        var summary = (string?)state["reviewSummary"];
+        return new(text, summary, (string?)state["reviewStale"],
+            (bool?)state["reviewFound"] ?? summary is null || !summary.StartsWith("Nothing found", StringComparison.Ordinal));
     }
 
     /// <summary>D617 (3): each tested commit against its copy here. Same by patch id, or by the lines it adds (the same change
@@ -244,55 +254,43 @@ public static partial class ReleaseRecord
     [GeneratedRegex(@"(?i)\[(Authorize|AllowAnonymous)\b|RequireAuthorization|\bRoles\s*=|\bPolicy\s*=|\bIsInRole\b|@PreAuthorize|login_required|permission")]
     private static partial Regex AccessLine();
 
-    /// <summary>The release check in Markdown (the MR's description): the suite's result first (D619), then the release's own
-    /// parts, then Phase 6's review of the branch against its target.</summary>
-    static string Check(StangentRepo repo, JsonObject state, JsonObject record, string top, List<string> changed, string? review)
+    /// <summary>Between the release check's head (what goes, what to do) and its body: hidden in the rendered MR; a shared
+    /// promotion keeps the body and writes its own head (bar 6).</summary>
+    public const string BodyMarker = "<!-- stangent: the release check's details -->";
+
+    /// <summary>The release check in Markdown (the MR's description), laid out for a person reading it (bar 6): the suite's
+    /// result (D619), a summary of what goes and what doesn't, what to do next; then what each ticket changes, what was held back
+    /// and why, anything else found; the checks that found nothing, the blind spots and how it was built folded at the end.</summary>
+    static string Check(StangentRepo repo, JsonObject state, JsonObject record, string top, List<string> changed, ReleaseBuild.BranchReview? review)
     {
         var sb = new StringBuilder();
         var target = (string)state["target"]!["ref"]!;
-        var branch = (string)state["branch"]!;
-        var tests = record["tests"]!;
-        sb.Append((string)state["kind"]! == "backMerge"
-            ? $"# Back-merge `{state["source"]!["ref"]}` into `{target}` (`{branch}`)\n\nThe changes on `{state["source"]!["ref"]}` that `{target}` lacks, compared by change, brought back so the next release's base holds them (D621).\n\n"
-            : $"# Release `{branch}` into `{target}`\n\n");
-        sb.Append($"{((bool)tests["passed"]! ? "✅" : "❌")} **Tests:** {tests["summary"]}");
-        if (tests["failed"] is JsonArray { Count: > 0 } failed) sb.Append($" Failing: {string.Join(", ", failed.Take(10).Select(f => $"`{f}`"))}{(failed.Count > 10 ? $" and {failed.Count - 10} more" : "")}.");
-        sb.Append("\n\n");
+        var source = (string)state["source"]!["ref"]!;
+        var plan = state["plan"] as JsonObject;
         var commits = record["commits"]!.AsArray().OfType<JsonObject>().ToList();
-        sb.Append($"Cut from `{state["baseRef"]}` at `{ReleaseBuild.Short((string)state["base"]!)}`; {commits.Count} commit(s) cherry-picked from `{state["source"]!["ref"]}` with `-x` (D616). " +
-            "Built and tested locally by Stangent; nothing merged.\n\n");
+        var decisions = record["decisions"]!.AsArray().OfType<JsonObject>().ToList();
+        var against = record["promotes"] is JsonObject pr
+            ? (bool)pr["sameAsTested"]! ? $"Same changes as tested on `{pr["branch"]}`{((string?)pr["record"] is { } recPath ? $" (`{recPath}`)" : "")}"
+                : $"⚠ {pr["differences"]!.AsArray().Count} difference(s) from what was tested on `{pr["branch"]}`: below"
+            : null;
+        sb.Append(Head(record, review?.Stale, against));
+        sb.Append(BodyMarker).Append("\n\n");
 
-        if (record["promotes"] is JsonObject pr)
+        if (record["promotes"] is JsonObject p && !(bool)p["sameAsTested"]!)
         {
             sb.Append("## Against what was tested\n\n");
-            if ((bool)pr["sameAsTested"]!) sb.Append($"Same changes as tested on `{pr["branch"]}`.\n\n");
-            else
+            sb.Append($"⚠ Not the same as tested on `{p["branch"]}`:\n\n");
+            foreach (var d in p["differences"]!.AsArray().OfType<JsonObject>())
             {
-                sb.Append($"⚠ Not the same as tested on `{pr["branch"]}`:\n\n");
-                foreach (var d in pr["differences"]!.AsArray().OfType<JsonObject>())
-                {
-                    var keys = Keys(d["tickets"]);
-                    if ((string)d["what"]! == "dropped") { sb.Append($"- `{ReleaseBuild.Short((string)d["from"]!)}`{keys} isn't here.\n"); continue; }
-                    foreach (var f in d["files"]!.AsArray().OfType<JsonObject>())
-                        sb.Append($"- `{ReleaseBuild.Short((string)d["from"]!)}`{keys}, `{f["path"]}`: tested adds {Quote(f["tested"])}, this branch adds {Quote(f["here"])}.\n");
-                }
-                sb.Append('\n');
+                var keys = Keys(d["tickets"]);
+                if ((string)d["what"]! == "dropped") { sb.Append($"- `{ReleaseBuild.Short((string)d["from"]!)}`{keys} isn't here.\n"); continue; }
+                foreach (var f in d["files"]!.AsArray().OfType<JsonObject>())
+                    sb.Append($"- `{ReleaseBuild.Short((string)d["from"]!)}`{keys}, `{f["path"]}`: tested adds {Quote(f["tested"])}, this branch adds {Quote(f["here"])}.\n");
             }
-            if ((string?)pr["record"] is { } r) sb.Append($"Tested release: `{r}`.\n\n");
+            sb.Append('\n');
+            if ((string?)p["record"] is { } r) sb.Append($"Tested release: `{r}`.\n\n");
         }
 
-        sb.Append("## Tickets\n\n");
-        var rewrittenKeys = record["ai"]!["rewritten"]!.AsArray().Select(r => (string)r!["ticket"]!).ToHashSet(O);
-        foreach (var t in record["tickets"]!.AsArray().OfType<JsonObject>().Where(t => (bool)t["in"]!))
-            sb.Append($"- ✅ **{t["key"]}**{Title(t)}: {t["commits"]!.AsArray().Count} commit(s){(rewrittenKeys.Contains((string)t["key"]!) ? ", ⚠ rewritten by AI onto `" + target + "` (below)" : "")}\n");
-        foreach (var t in record["tickets"]!.AsArray().OfType<JsonObject>().Where(t => !(bool)t["in"]!))
-            sb.Append($"- ⏸ **{t["key"]}**{Title(t)} is left out: {t["why"]}\n");
-        if (state["dropped"] is JsonArray { Count: > 0 } dropped)
-            foreach (var d in dropped.OfType<JsonObject>().Where(d => d["dependants"]!.AsArray().Count > 0))
-                sb.Append($"- {d["key"]} was dropped; after it, {string.Join(", ", d["dependants"]!.AsArray().Select(x => (string)x!))} {ReleaseBuild.Verb(d["dependants"]!.AsArray().Count)} the same files: read them.\n");
-        if (commits.Any(c => c["tickets"]!.AsArray().Count == 0))
-            sb.Append($"- Added by id, naming no ticket: {string.Join(", ", commits.Where(c => c["tickets"]!.AsArray().Count == 0).Select(c => $"`{c["short"]}`"))}\n");
-        sb.Append('\n');
         ReleaseAi.WordsSections(sb, state, record["ai"]!.AsObject());
 
         var conflicts = state["conflicts"]!.AsArray().OfType<JsonObject>().ToList();
@@ -310,36 +308,68 @@ public static partial class ReleaseRecord
                 };
                 var last = c["files"]!.AsArray().OfType<JsonObject>().SelectMany(f => f["clashes"]!.AsArray().OfType<JsonObject>())
                     .Select(x => x["leftOut"] as JsonObject ?? x["last"] as JsonObject).FirstOrDefault(x => x is not null);
-                sb.Append($"- `{c["short"]}`{Keys(c["tickets"])} with {ReleaseConflict.WithWords((string)c["with"]!, target)}");
+                // Bar 6: the decision and the AI's pick apart, as for a held-back ticket, so the pick never reads as what was done.
+                sb.Append($"- **`{c["short"]}`{Keys(c["tickets"])} clashed with {ReleaseConflict.WithWords((string)c["with"]!, target)}**");
                 if (last is not null) sb.Append($" (`{last["short"]}`{Keys(last["tickets"])})");
-                sb.Append($" in {string.Join(", ", places)}: {choice}.");
+                sb.Append($" in {string.Join(", ", places)}.\n");
+                sb.Append($"  - **Decided when the release was built:** {choice}.\n");
                 if (c["advice"]?["recommendation"] is JsonObject rec)
                 {
                     var what = (string?)c["choices"]?.AsArray().OfType<JsonObject>().FirstOrDefault(x => (string)x["choice"]! == (string)rec["choice"]!)?["what"] ?? (string)rec["choice"]!;
-                    sb.Append($" {ReleaseAi.Recommended(rec, what)}.");
+                    sb.Append((string)rec["choice"]! == (string)c["choice"]!
+                        ? $"  - **AI recommended the same:** {ReleaseAi.Reasoned(rec, Lower(what))}\n"
+                        : $"  - **AI's other suggestion (not taken):** {ReleaseAi.Reasoned(rec, Lower(what))}\n");
                 }
-                sb.Append('\n');
             }
             sb.Append('\n');
         }
 
-        var decisions = record["decisions"]!.AsArray().OfType<JsonObject>().ToList();
-        var plan = state["plan"] as JsonObject;
-        if (decisions.Count > 0 || plan is not null)
+        // What was held back, each with why (D627): code's finding, the person's decision, the AI's suggestion beside it.
+        var outs = record["tickets"]!.AsArray().OfType<JsonObject>().Where(t => !(bool)t["in"]!).ToList();
+        var dropped = (state["dropped"] as JsonArray ?? []).OfType<JsonObject>().Where(d => d["dependants"]!.AsArray().Count > 0).ToList();
+        if (outs.Count > 0)
+        {
+            sb.Append("## Held back\n\n");
+            foreach (var t in outs)
+            {
+                var key = (string)t["key"]!;
+                sb.Append($"### {key}{Title(t)} (stays on `{source}`)\n\n");
+                var held = decisions.FirstOrDefault(d => (string)d["ticket"]! == key);
+                if (held is null) sb.Append($"- **Why left out:** {t["why"]}\n");
+                else
+                {
+                    sb.Append($"- **Why:** {Needs(held, target)}\n");
+                    sb.Append((string?)held["rewrite"] == "rejected"
+                        ? $"- **Decided when the release was built:** rewrite it onto `{target}` by AI, with the note \"{held["why"]}\"; the rewrite wasn't taken, so it's held back. Settled; nothing to answer.\n"
+                        : $"- **Decided when the release was built:** held back, with the note \"{held["why"]}\". Settled; nothing to answer.\n");
+                    if (held["recommendation"] is JsonObject rec)
+                    {
+                        var words = ChoiceWords((string)rec["choice"]!, key, (string)held["needs"]!);
+                        sb.Append((string)rec["choice"]! == "hold"
+                            ? $"- **AI recommended the same:** {ReleaseAi.Reasoned(rec, words)}\n"
+                            : $"- **AI's other suggestion (not taken):** {ReleaseAi.Reasoned(rec, words)}\n");
+                    }
+                }
+                foreach (var d in dropped.Where(d => (string)d["key"]! == key))
+                    sb.Append($"- **Read these:** after it, {string.Join(", ", d["dependants"]!.AsArray().Select(x => (string)x!))} {ReleaseBuild.Verb(d["dependants"]!.AsArray().Count)} the same files.\n");
+                sb.Append('\n');
+            }
+        }
+
+        // Tickets released despite a finding (released without the left-out one, or rewritten), and a check that couldn't run.
+        var released = decisions.Where(d => outs.All(t => (string)t["key"]! != (string)d["ticket"]!)).ToList();
+        // A back-merge never runs the dependency check; saying so on every one is a worry with nothing to do (fresh check).
+        var skipped = (string)state["kind"]! == "backMerge" ? null : plan?["dependencies"]?["skipped"];
+        if (released.Count > 0 || skipped is not null)
         {
             sb.Append("## Dependencies between tickets\n\n");
-            if (decisions.Count == 0) sb.Append(plan?["dependencies"]?["skipped"] is { } skipped ? $"Not checked: {skipped}.\n" : "No released ticket uses code a left-out one wrote.\n");
-            foreach (var d in decisions)
+            if (skipped is not null) sb.Append($"⚠ Not checked: {skipped}.\n");
+            foreach (var d in released)
             {
                 var done = (string)d["choice"]! switch
                 {
-                    "hold" => "held back",
-                    "rewrite" => (string?)d["rewrite"] switch
-                    {
-                        "accepted" => "released without it, its change rewritten onto the target by AI and accepted",
-                        "rejected" => "held back after all: its rewrite wasn't taken",
-                        _ => "to be rewritten onto the target by AI",
-                    },
+                    "rewrite" => (string?)d["rewrite"] == "accepted"
+                        ? "released without it, its change rewritten onto the target by AI and accepted" : "to be rewritten onto the target by AI",
                     _ => "released without it",
                 };
                 sb.Append($"- **{d["ticket"]} needs {d["needs"]}** ({d["kind"]}): {done}, because {d["why"]}.");
@@ -349,7 +379,7 @@ public static partial class ReleaseRecord
             sb.Append('\n');
         }
 
-        if (record["migrations"] is JsonArray { Count: > 0 } migrations || plan?["migrations"]?["outOfOrder"] is JsonArray { Count: > 0 })
+        if (record["migrations"] is JsonArray { Count: > 0 } || plan?["migrations"]?["outOfOrder"] is JsonArray { Count: > 0 })
         {
             sb.Append("## Migrations\n\n");
             foreach (var m in record["migrations"]!.AsArray().OfType<JsonObject>())
@@ -359,42 +389,190 @@ public static partial class ReleaseRecord
             sb.Append('\n');
         }
 
+        var nothing = new List<string>();
         var configs = changed.Where(f => ConfigFile().IsMatch(f)).ToList();
         var access = AccessLines(Path.Combine(top, (string)state["prefix"]!), (string)state["base"]!, (string)record["branch"]!["head"]!);
-        sb.Append("## Config and access\n\n");
-        if (configs.Count == 0 && access.Count == 0) sb.Append("No config file changes, and no changed line looks like an access rule.\n");
-        if (configs.Count > 0) sb.Append($"Config files changed: {string.Join(", ", configs.Select(f => $"`{f}`"))}.\n");
-        if (access.Count > 0)
+        if (configs.Count == 0 && access.Count == 0) nothing.Add("No config file changes, and no changed line looks like an access rule.");
+        else
         {
-            sb.Append("🟡 Changed lines that look like access rules (found by their words, not checked):\n\n");
-            foreach (var a in access.Take(20)) sb.Append($"- {a}\n");
-            if (access.Count > 20) sb.Append($"- and {access.Count - 20} more\n");
+            sb.Append("## Config and access\n\n");
+            if (configs.Count > 0) sb.Append($"Config files changed: {string.Join(", ", configs.Select(f => $"`{f}`"))}.\n");
+            if (access.Count > 0)
+            {
+                sb.Append("🟡 Changed lines that look like access rules (found by their words, not checked):\n\n");
+                foreach (var a in access.Take(20)) sb.Append($"- {a}\n");
+                if (access.Count > 20) sb.Append($"- and {access.Count - 20} more\n");
+            }
+            sb.Append('\n');
         }
-        sb.Append('\n');
+        if (decisions.Count == 0 && skipped is null && plan is not null && (string)state["kind"]! != "backMerge") nothing.Add("No released ticket uses code a left-out one wrote.");
+
+        // A repo of one service (or none named) says nothing worth an open section: it goes with how the release was built.
+        var services = record["services"]!.AsArray().OfType<JsonObject>().ToList();
+        var serviceLines = services.Select(s => $"{((bool)s["guessed"]! ? "🟡 " : "")}**{s["name"]}**{Folders(s)}").ToList();
+        if (services.Count > 1 || services.Any(s => !(bool)s["guessed"]!))
+            sb.Append("## Services touched\n\n").Append(string.Concat(serviceLines.Select(l => $"- {l}\n"))).Append('\n');
 
         var targetOnly = plan?["targetOnly"]?.AsArray().OfType<JsonObject>().ToList()
             ?? TargetOnly(top, (string)state["target"]!["commit"]!, (string)state["source"]!["commit"]!);
         if (targetOnly.Count > 0)
         {
-            sb.Append($"## On `{target}`, not on `{state["source"]!["ref"]}` (D621)\n\n");
+            // Bar 6: read twice as part of the release; it moves nothing, so it says so and which way a back-merge goes.
+            sb.Append($"## Optional, not part of this release: `{target}` → `{source}`\n\n");
+            sb.Append($"`{source}` is missing {targetOnly.Count} change(s) already on `{target}`. This release doesn't move them:\n\n");
             foreach (var c in targetOnly) sb.Append($"- `{c["short"]}` {c["subject"]}{Keys(c["tickets"])}\n");
-            sb.Append($"\nBring them back into `{state["source"]!["ref"]}` with `stangent release back-merge --from {target} --into {state["source"]!["ref"]}`, " +
-                "its own branch and MR (D621).\n\n");
+            sb.Append($"\nUntil `{source}` has them, a later ticket that touches the same lines will clash on its way to `{target}`. To copy them " +
+                $"`{target}` → `{source}`: `stangent release back-merge --from {target} --into {source}` (a separate MR into `{source}`).\n\n");
         }
 
-        var services = record["services"]!.AsArray().OfType<JsonObject>().ToList();
-        sb.Append("## Services\n\n");
-        sb.Append(services.Count == 0 ? "The release changes no service's folders.\n\n"
-            : string.Join("", services.Select(s => $"- {((bool)s["guessed"]! ? "🟡 " : "")}**{s["name"]}** ({string.Join(", ", s["folders"]!.AsArray().Select(f => $"`{f}`"))})\n")) + "\n");
-
-        sb.Append("## What the checks can't see\n\n");
-        foreach (var b in ReleaseDeps.BlindSpots) sb.Append($"- {char.ToUpperInvariant(b[0])}{b[1..]}\n");
-        sb.Append('\n');
-        ReleaseAi.CapLine(sb, state, record["ai"]!.AsObject());
-
-        sb.Append(review is { Length: > 0 } ? review.TrimEnd() + "\n" : "_Phase 6's review of the branch wasn't run._\n");
+        if (review is { Found: true }) sb.Append(review.Markdown.TrimEnd()).Append("\n\n");
+        sb.Append("## Details\n\n");
+        if (review is { Found: false })
+            Fold(sb, review.Summary is { } s ? $"Stangent review: {Lower(s.TrimEnd('.'))}" : "Stangent review of the branch", review.Markdown.TrimEnd());
+        else if (review is null) Fold(sb, "Stangent review: not run", "_Phase 6's review of the branch wasn't run._");
+        if (nothing.Count > 0) Fold(sb, "Checked, nothing found", string.Join("\n", nothing.Select(n => $"- {n}")));
+        Fold(sb, "What Stangent can't see (check these yourself if the change could touch them)",
+            string.Join("\n", ReleaseDeps.BlindSpots.Select(b => $"- {char.ToUpperInvariant(b[0])}{b[1..]}")));
+        var how = new StringBuilder();
+        how.Append($"- Cut from `{state["baseRef"]}` at `{ReleaseBuild.Short((string)state["base"]!)}`; {commits.Count} commit(s) cherry-picked from `{source}`, " +
+            "each naming the commit it came from (`git cherry-pick -x`).\n");
+        if (services.Count <= 1 && services.All(s => (bool)s["guessed"]!))
+            how.Append(services.Count == 0 ? "- Services: the release changes no service's folders.\n" : $"- Services: {serviceLines[0]}\n");
+        var cap = new StringBuilder();
+        ReleaseAi.CapLine(cap, state, record["ai"]!.AsObject());
+        how.Append($"- {cap.ToString().Trim()}");
+        Fold(sb, "How this release was built", how.ToString());
         return sb.ToString();
     }
+
+    /// <summary>The check's head (bar 6), made from the record alone so a shared promotion can write its own: the title, the
+    /// suite's result, the summary table, what to do next, the ⚠ line of a review made against an older target.</summary>
+    internal static string Head(JsonObject record, string? stale, string? against)
+    {
+        var sb = new StringBuilder();
+        var kind = (string)record["kind"]!;
+        var target = (string)record["target"]!["ref"]!;
+        var source = (string)record["source"]!["ref"]!;
+        var branch = (string)record["branch"]!["name"]!;
+        var tests = record["tests"]!;
+        var tickets = record["tickets"]!.AsArray().OfType<JsonObject>().ToList();
+        var ins = tickets.Where(t => (bool)t["in"]!).ToList();
+        var outs = tickets.Where(t => !(bool)t["in"]!).ToList();
+        var commits = record["commits"]!.AsArray().OfType<JsonObject>().ToList();
+        var decisions = record["decisions"]!.AsArray().OfType<JsonObject>().ToList();
+        var rewritten = record["ai"]?["rewritten"]?.AsArray().Select(r => (string)r!["ticket"]!).ToHashSet(O) ?? [];
+        var keys = string.Join(", ", ins.Select(t => (string)t["key"]!));
+        sb.Append(kind == "backMerge"
+            ? $"# Back-merge `{source}` into `{target}` (`{branch}`)\n\nThe changes on `{source}` that `{target}` lacks, compared by change, brought back so the next release's base holds them.\n\n"
+            : $"# Release `{branch}` into `{target}`{(keys.Length > 0 ? ": " + keys : "")}\n\n");
+        var passed = (bool)tests["passed"]!;
+        sb.Append($"{(passed ? "✅" : "❌")} **Tests:** {tests["summary"]}");
+        if (tests["failed"] is JsonArray { Count: > 0 } failed) sb.Append($" Failing: {string.Join(", ", failed.Take(10).Select(f => $"`{f}`"))}{(failed.Count > 10 ? $" and {failed.Count - 10} more" : "")}.");
+        sb.Append("\n\n");
+
+        // A labelled list, not a table: a two-column table needs a header row, which GitHub draws as an empty box (bar 6's read).
+        sb.Append("## Summary\n\n");
+        var going = ins.Select(t =>
+        {
+            var n = t["commits"]!.AsArray().Count;
+            return $"{t["key"]}{Title(t)} ({n} commit{(n == 1 ? "" : "s")}{(rewritten.Contains((string)t["key"]!) ? ", ⚠ rewritten by AI" : "")})";
+        }).ToList();
+        var loose = commits.Where(c => c["tickets"]!.AsArray().Count == 0).Select(c => $"`{c["short"]}`").ToList();
+        if (loose.Count > 0) going.Add($"{string.Join(", ", loose)}, naming no ticket");
+        // A title or reason with a line break would end its item early (fresh check): each kept on one line.
+        sb.Append($"- **Going out:** {(going.Count > 0 ? string.Join(", ", going.Select(OneLine)) : "nothing")}\n");
+        if (outs.Count == 1) sb.Append($"- **Not going:** {OneLine(NotGoing(outs[0], decisions, outs, source))}\n");
+        else if (outs.Count > 1)
+            sb.Append("- **Not going:**\n").Append(string.Concat(outs.Select(t => $"  - {OneLine(NotGoing(t, decisions, outs, source))}\n")));
+        if (record["conflicts"]!.AsArray().Count is > 0 and var nc)
+            sb.Append($"- **Conflicts:** {nc}, settled when it was built: below\n");
+        if (against is not null) sb.Append($"- **Against what was tested:** {OneLine(against)}\n");
+        sb.Append('\n');
+
+        sb.Append("## What to do next\n\n").Append(Steps(record, loose.Count));
+        if (stale is not null) sb.Append(stale).Append("\n\n");
+        return sb.ToString();
+    }
+
+    /// <summary>What to do next, numbered, from where the release stands (bar 6): before its merge, fix failing tests and merge;
+    /// after, the deploy and the tracker, or a failed deploy to look into; a record shows the step it is at now, never "merge"
+    /// again (bar 6's read). The held-back tickets' way out, last.</summary>
+    internal static string Steps(JsonObject record, int loose = -1)
+    {
+        var sb = new StringBuilder();
+        var kind = (string)record["kind"]!;
+        var target = (string)record["target"]!["ref"]!;
+        var source = (string)record["source"]!["ref"]!;
+        var branch = (string)record["branch"]!["name"]!;
+        var tickets = record["tickets"]!.AsArray().OfType<JsonObject>().ToList();
+        var outs = tickets.Where(t => !(bool)t["in"]!).ToList();
+        var keys = string.Join(", ", tickets.Where(t => (bool)t["in"]!).Select(t => (string)t["key"]!));
+        var commits = record["commits"]!.AsArray().OfType<JsonObject>().ToList();
+        if (loose < 0) loose = commits.Count(c => c["tickets"]!.AsArray().Count == 0);
+        var decisions = record["decisions"]!.AsArray().OfType<JsonObject>().ToList();
+        var merged = (string?)record["dates"]?["merged"];
+        var deploy = (string?)record["deploy"]?["result"] ?? "unknown";
+        var step = 1;
+        if (merged is null)
+        {
+            if (!(bool)record["tests"]!["passed"]!) sb.Append($"{step++}. **Fix the failing tests first:** the branch isn't ready to merge.\n");
+            var carries = keys.Length == 0 ? $"{commits.Count} commit(s)" : loose == 0 ? $"{keys} only" : $"{keys}, plus {loose} commit(s) naming no ticket";
+            sb.Append($"{step++}. **Read and merge this MR into `{target}`.** It carries {carries}." +
+                (kind == "backMerge" ? "\n" : $" Your pipeline deploys `{target}` after the merge.\n"));
+            if (kind != "backMerge")
+                sb.Append($"{step++}. **After the deploy,** `stangent release status` reads its result. If it passed, `stangent release jira --branch {branch}` " +
+                    "shows the ticket updates and posts them on your yes.\n");
+        }
+        else if (kind == "backMerge") sb.Append($"{step++}. **Nothing left:** merged into `{target}` {merged}.\n");
+        else
+        {
+            var link = (string?)record["deploy"]?["url"] is { } url ? $" ([the run]({url}))" : "";
+            sb.Append(deploy switch
+            {
+                "failed" => $"{step++}. **The deploy failed{link}:** find out why and fix it, then release again. The tracker isn't told about a failed deploy.\n",
+                "passed" when record["jira"] is JsonObject told => $"{step++}. **Nothing left:** deployed, and the tracker was told by {told["by"]} at {told["at"]}.\n",
+                "passed" => $"{step++}. **Deployed{link}.** `stangent release jira --branch {branch}` shows the ticket updates and posts them on your yes.\n",
+                _ => $"{step++}. **Wait for the deploy:** `stangent release status` reads its result.\n",
+            });
+        }
+        if (kind == "release" && outs.Count > 0)
+        {
+            var later = outs.Select(t => (string)t["key"]!)
+                .Concat(decisions.Where(d => outs.Any(t => (string)t["key"]! == (string)d["ticket"]!)).Select(d => (string)d["needs"]!))
+                .Distinct(O).Order(O).ToList();
+            sb.Append($"{step++}. **To ship what was held back later,** release it with what it needs: `stangent release plan {string.Join(" ", later)} --source {source} --to {target}`.\n");
+        }
+        return sb.Append('\n').ToString();
+    }
+
+    /// <summary>One held-back ticket in the summary: where it stays and why, in a few words; a ticket it needs that wasn't asked
+    /// for is named as staying too, never as held back (bar 6).</summary>
+    static string NotGoing(JsonObject t, List<JsonObject> decisions, List<JsonObject> outs, string source)
+    {
+        var key = (string)t["key"]!;
+        if (decisions.FirstOrDefault(d => (string)d["ticket"]! == key) is not { } d) return $"{key} stays on `{source}`: {t["why"]}";
+        var needs = (string)d["needs"]!;
+        return $"{key} stays on `{source}`: it needs {needs}, " + (outs.Any(x => (string)x["key"]! == needs) ? "which is held back too." : "which wasn't asked for and stays there too.");
+    }
+
+    /// <summary>A finding in plain words (D620): what the held-back ticket needs from the left-out one.</summary>
+    static string Needs(JsonObject d, string target) => (string)d["kind"]! == "added"
+        ? $"it uses code that {d["needs"]} adds. Without {d["needs"]} it won't build."
+        : $"it relies on a change {d["needs"]} makes. Without {d["needs"]} it runs on `{target}`'s older version.";
+
+    static string Folders(JsonObject s)
+    {
+        var folders = s["folders"]!.AsArray().Select(f => (string?)f ?? "").Where(f => f.Length > 0).ToList();
+        return folders.Count == 0 ? "" : $" ({string.Join(", ", folders.Select(f => $"`{f}`"))})";
+    }
+
+    /// <summary>A closed section; GitHub and GitLab both render Markdown inside it after a blank line.</summary>
+    static void Fold(StringBuilder sb, string summary, string body) =>
+        sb.Append($"<details><summary>{summary}</summary>\n\n{body}\n\n</details>\n\n");
+
+    static string OneLine(string s) => s.ReplaceLineEndings(" ");
+
+    static string Lower(string s) => s.Length > 1 && char.IsUpper(s[0]) && char.IsLower(s[1]) ? char.ToLowerInvariant(s[0]) + s[1..] : s;
 
     /// <summary>A finding's choice in words (D627, D628).</summary>
     static string ChoiceWords(string choice, string ticket, string needs) => choice switch
@@ -459,7 +637,7 @@ public static partial class ReleaseRecord
         var branch = record["branch"]!;
         var mr = record["mr"]!;
         sb.Append($"# {mr["title"]}\n\n<!-- Made by Stangent from the JSON beside it (contract release-record v1). -->\n\n");
-        sb.Append($"| | |\n|---|---|\n");
+        sb.Append($"| Fact | |\n|---|---|\n");
         sb.Append($"| Kind | {record["kind"]} |\n");
         sb.Append($"| Target | `{record["target"]!["ref"]}` at `{ReleaseBuild.Short((string)record["target"]!["commit"]!)}` |\n");
         sb.Append($"| Source | `{record["source"]!["ref"]}` at `{ReleaseBuild.Short((string)record["source"]!["commit"]!)}` |\n");
@@ -476,8 +654,19 @@ public static partial class ReleaseRecord
         sb.Append($"| Deploy | {record["deploy"]!["result"]} |\n");
         if (record["promotes"] is JsonObject p)
             sb.Append($"| Promotes | `{p["branch"]}`{((string?)p["record"] is { } r ? $" ({r})" : "")}: {((bool)p["sameAsTested"]! ? "same changes as tested" : $"{p["differences"]!.AsArray().Count} difference(s)")} |\n");
-        sb.Append('\n').Append((string)mr["description"]!);
+        sb.Append('\n').Append(Current(record));
         return sb.ToString();
+    }
+
+    /// <summary>The check with its next steps as they stand now (bar 6's read: a merged release with a failed deploy said "merge
+    /// this MR"); a check written before bar 6 has no such section and is kept as it is.</summary>
+    static string Current(JsonObject record)
+    {
+        var description = (string)record["mr"]!["description"]!;
+        const string heading = "## What to do next\n\n";
+        var at = description.IndexOf(heading, StringComparison.Ordinal);
+        var end = at < 0 ? -1 : description.IndexOf("\n\n", at + heading.Length, StringComparison.Ordinal);
+        return end < 0 ? description : description[..(at + heading.Length)] + Steps(record) + description[(end + 2)..];
     }
 
     /// <summary>Writes the record and its twin; the file a record of the same branch already has is kept, else the date's next

@@ -5018,3 +5018,50 @@ it guards came with the left-out commit. Both say so in their summary. Results: 
 **Why it matters:** D628's known gap is real, not theoretical: code checks a rewrite runs, the person must read whether it is
 the ticket. **Raised, not decided:** let the adapter answer "can't without the other ticket" so such a rewrite is never offered
 (`improvements.md` RL.3). **Cost:** none beyond the run.
+
+## D650 · Bar 6's first read missed: the release check is laid out for the reader, and read again
+
+**Date:** 2026-12-10. **Who:** the owner ("feel like there's too many noises", "i prefer it being structure properly", "held back
+can be put after the what each ticket changes", "ok build it"); the details my calls, checked by a fresh agent on the mock and a
+second on the code. **What happened:** the first read (`benchmark/results/2026-12-10-release-bar6/reading-v1.md`: PR #11, PR #15,
+record uat/2026-12-09-18, bar 5's REL-9 record, bar 5's conflict) stopped before the first question: too much noise. On the mock
+that followed, three misreads and one check: "did we add REL-7?" (a held-back ticket beside "AI recommended: add REL-6" read as
+going); "what does this mean?" on the uat-only hotfixes; "so we bring REL-9, REL-30 and REL-31?" (the same item read as part of
+the release, it had the MR's only checkbox); "we didn't take REL-6?" (right, but unsaid). A fresh agent, told none of these, found
+the same two weak spots. **Bar 6 not met on the old wording.** **What:** (1) The check's head: a title naming the tickets, the
+tests, a summary as a labelled list, not a table (GitHub draws a table's empty header row as a blank box, the owner's read) (going out; not going, each with where it stays and why, a needed ticket not asked for "stays there
+too", never "held back"; conflicts; against what was tested), what to do next (failing tests first; merge into the target;
+after the deploy `release status`, then `release jira`; how to ship what was held back later), and the review's ⚠ line when it
+was made on an older target, in a release's words ("build the release again", not "rebase"). (2) The body: what each ticket
+changes, rewrites, conflicts, then held back, one heading per ticket: why (code's finding), "Decided when the release was built
+… Settled; nothing to answer", and the AI's pick as "AI recommended the same" or "AI's other suggestion (not taken)"; settled
+conflicts the same way. Changes on the target the source lacks under "Optional, not part of this release: uat → dev", saying
+the release doesn't move them and what goes wrong if they stay. Config, access, services and dependencies only when they found
+something. (3) Folded at the end: Phase 6's review when it found nothing (open when it found something or couldn't run; the
+review now hands its headline and ⚠ line to the release, `ReleaseBuild.BranchReview`), the checks that found nothing, the blind
+spots, how it was built. (4) No decision ids where a team reads. (5) A record's Markdown shows the step the release is at now
+(merged and the deploy failed: "find out why", never "merge" again; passed: the tracker; told: nothing left). (6) A shared
+promotion writes prod's own head over the tested check's details (`ReleaseRecord.BodyMarker`). **Cost:** the check's text changed
+for every reader (`release-record` v1 unchanged: the description was always free text); three old test assertions changed on
+purpose, said to the owner. A state built before bar 6 shows its review open (no headline saved). **Fresh check (D61, 2026-12-10,
+one Sonnet agent, ~98K tokens):** five faults, all fixed with tests: a `|` in a title or reason split the table; a review that
+couldn't run, or one saved before bar 6, folded shut; "carries PROJ-1 only" beside commits naming no ticket; every back-merge
+warned its dependency check didn't run; a promotion dropped the tested head's ⚠ line. Then, from the regenerated pack: a merged
+record with a failed deploy still said "merge this MR" (fixed, (5)), and settled conflicts kept the old "AI recommended:" beside
+the decision (fixed, (2)). Bar 6 is read again on the same builds, written with the new layout (`reading.md`).
+
+## D651 · Bar 6 accepted by the owner after a partial read; Phase 7b done
+
+**Date:** 2026-12-10. **Who:** the owner ("idw to read anymore, lets just say its good"). **What:** the second read
+(`benchmark/results/2026-12-10-release-bar6/reading.md`, the new layout of D650; item 1 read on GitHub as PR #11, its description
+updated on the owner's yes) stopped during the first question. On the way: the owner noticed PR #11 still had the old text
+(updated), and a blank box over the summary (a table's empty header row: the summary became a labelled list). Asked what is
+going out, the owner named item 1's tickets right ("rel-1 and rel-2 into uat") and stopped before items 2–5; the other two
+questions weren't asked. Every place they hesitated or misread is in `read-notes.md`. **Bar 6 is accepted by the owner, not met
+as frozen:** a person approved (D18), but nobody showed the five items can be read without asking. Said plainly to the owner
+before recording. **Phase 7b is done** ([report](../phases/7b-releases.md#end-of-phase-report)); still owed before a team relies
+on it: a live tracker post (D639, now on YouTrack, D642) and a real GitLab pipeline's result (D644). **Found while gathering,
+not fixed:** the fork's records for PR #11 and #14 still say "not merged" (no `release status` ran for them after their merge;
+the fork has no `release-status` job), and bar 5b's `show-*.md` hold an error whose message is cut at its start:
+`improvements.md` RL.4, RL.5. **Cost:** the new layout rests on the owner's word and on tests, not on a full read; the
+promotion layout was never read by a person (PR #15's build state was gone).

@@ -215,13 +215,20 @@ public sealed class ReleaseBuildTests : IDisposable
 
         // The release check: the suite's result first, the tickets, the conflicts and their choices, Phase 6's review.
         var check = (string)r["check"]!;
-        Assert.StartsWith("# Release `release/uat-2026-12-05` into `uat`\n\n✅ **Tests:** Tests on ", check, StringComparison.Ordinal);
+        // Bar 6 (D650): the title names what goes, the summary says what stays and why, held-back tickets get a section.
+        Assert.StartsWith("# Release `release/uat-2026-12-05` into `uat`: PROJ-1, PROJ-2, PROJ-5, PROJ-6\n\n✅ **Tests:** Tests on ", check, StringComparison.Ordinal);
         Assert.Contains("passed", check.Split('\n')[2], StringComparison.Ordinal);
-        Assert.Contains("- ⏸ **PROJ-3** is left out: dropped at the conflict on " + sha["p3b"][..10] + "\n", check, StringComparison.Ordinal);
-        Assert.Contains("with a ticket this release leaves out (`" + sha["p9"][..10] + "` (PROJ-9)) in `App/Notes.txt` line 2: the ticket dropped.", check, StringComparison.Ordinal);
+        Assert.Contains("- **Not going:** PROJ-3 stays on `dev`: dropped at the conflict on " + sha["p3b"][..10] + "\n", check, StringComparison.Ordinal);
+        Assert.Contains("### PROJ-3 (stays on `dev`)\n\n- **Why left out:** dropped at the conflict on " + sha["p3b"][..10] + "\n", check, StringComparison.Ordinal);
+        Assert.Contains("1. **Read and merge this MR into `uat`.** It carries PROJ-1, PROJ-2, PROJ-5, PROJ-6 only.", check, StringComparison.Ordinal);
+        Assert.Contains("`stangent release plan PROJ-3 --source dev --to uat`", check, StringComparison.Ordinal);
+        Assert.Contains("clashed with a ticket this release leaves out** (`" + sha["p9"][..10] + "` (PROJ-9)) in `App/Notes.txt` line 2.\n  - **Decided when the release was built:** the ticket dropped.\n", check, StringComparison.Ordinal);
         Assert.Contains("fixed by hand", check, StringComparison.Ordinal);
-        Assert.Contains("## On `uat`, not on `dev` (D621)", check, StringComparison.Ordinal);
-        Assert.Contains("Phase 6's review of the branch (stubbed here).", check, StringComparison.Ordinal);
+        Assert.Contains("## Optional, not part of this release: `uat` → `dev`", check, StringComparison.Ordinal);
+        Assert.Contains("This release doesn't move them", check, StringComparison.Ordinal);
+        // A review with no headline folds into the details; no decision ids where a team reads.
+        Assert.Contains("<details><summary>Stangent review of the branch</summary>\n\n## Stangent review\n\nPhase 6's review of the branch (stubbed here).", check, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"\(D\d+", check);
         Assert.Equal([("uat", branch)], reviewed);
 
         // The record: JSON under release-record v1, its Markdown made from it.
@@ -273,7 +280,11 @@ public sealed class ReleaseBuildTests : IDisposable
         var prodCheck = (string)prod["mr"]!["description"]!;
         Assert.Contains("`App/Price.txt`: tested adds `price = 13`, this branch adds `price = 14`.", prodCheck, StringComparison.Ordinal);
         // Prod lacks uat's mode hotfix, so the suite fails there: it leads the check and stops nothing (D619).
-        Assert.StartsWith("# Release `release/main-2026-12-05` into `main`\n\n❌ **Tests:**", prodCheck, StringComparison.Ordinal);
+        Assert.StartsWith("# Release `release/main-2026-12-05` into `main`: ", prodCheck, StringComparison.Ordinal);
+        Assert.StartsWith("❌ **Tests:**", prodCheck.Split('\n')[2], StringComparison.Ordinal);
+        // Bar 6 (D650): a failed suite comes first in what to do next; a promotion that differs says so in its summary.
+        Assert.Contains("1. **Fix the failing tests first:** the branch isn't ready to merge.\n2. **Read and merge this MR into `main`.**", prodCheck, StringComparison.Ordinal);
+        Assert.Contains("- **Against what was tested:** ⚠ 1 difference(s) from what was tested on `release/uat-2026-12-05`: below\n", prodCheck, StringComparison.Ordinal);
         Assert.False((bool)prod["tests"]!["passed"]!);
 
         // Nothing was pushed, and the person's checkout is as it was.

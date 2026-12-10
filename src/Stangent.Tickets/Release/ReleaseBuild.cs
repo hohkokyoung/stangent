@@ -16,8 +16,16 @@ namespace Stangent.Tickets.Release;
 public static partial class ReleaseBuild
 {
     /// <summary>What a build runs that tests replace: the suite's runner, Phase 6's review of the branch against its target
-    /// (target ref, branch → its Markdown), the clock, and a progress log.</summary>
-    public sealed record Hooks(ICommandRunner Runner, Func<string, string, string?>? Review = null, TimeProvider? Time = null, Action<string>? Log = null);
+    /// (target ref, branch → its Markdown and headline), the clock, and a progress log.</summary>
+    public sealed record Hooks(ICommandRunner Runner, Func<string, string, BranchReview?>? Review = null, TimeProvider? Time = null, Action<string>? Log = null);
+
+    /// <summary>Phase 6's review of the branch as the release check shows it (bar 6): its Markdown, its one-line summary, its ⚠
+    /// line when an input was made at another commit, and whether it found anything worth checking. A review that found nothing
+    /// folds into the check's details; the ⚠ line goes up top either way.</summary>
+    public sealed record BranchReview(string Markdown, string? Summary = null, string? Stale = null, bool Found = false)
+    {
+        public static implicit operator BranchReview(string markdown) => new(markdown);
+    }
 
     /// <param name="Target">The branch the release goes into (<c>--to</c>).</param>
     /// <param name="Plan">Layer 1's plan (<c>release plan</c>'s result); null for a promotion.</param>
@@ -531,13 +539,20 @@ public static partial class ReleaseBuild
         var head = Head(top);
         h.Log?.Invoke($"release: every commit picked; the full suite runs on {state["branch"]}");
         var tests = Suite(repo, state, head, h);
-        string? review;
+        BranchReview? review;
         try { review = h.Review?.Invoke((string)state["target"]!["ref"]!, (string)state["branch"]!); }
-        catch (Exception e) when (e is not OperationCanceledException) { review = $"_Phase 6's review couldn't run: {e.Message}_\n"; }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Shown open: a review that didn't run is something to know, not a fold to miss (fresh check).
+            review = new BranchReview($"## Stangent review\n\n_Phase 6's review couldn't run: {e.Message}_\n", $"Stangent review couldn't run: {e.Message}", Found: true);
+        }
         state["head"] = head;
         // Kept so layer 5's words can write the record again later (D647 (4)) without running the suite again.
         state["tests"] = tests.DeepClone();
-        state["reviewText"] = review;
+        state["reviewText"] = review?.Markdown;
+        state["reviewSummary"] = review?.Summary;
+        state["reviewStale"] = review?.Stale;
+        state["reviewFound"] = review?.Found;
         var record = ReleaseRecord.Build(repo, state, head, tests, review, (h.Time ?? TimeProvider.System).GetUtcNow());
         var path = ReleaseRecord.Write(repo, record, (string)state["date"]!);
         state["record"] = path;

@@ -176,6 +176,17 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
   records the rewrite as not possible, never offered, and the person holds the ticket back or adds the other one. Cheap; it
   doesn't catch a stub the adapter doesn't own up to (only the person reading it does).*
 
+- RL.4 · A release record says when it was last read (D651).  
+  *On the Sonarr fork, PR #11 and #14 were merged, but their records on `stangent/releases` still say "not merged": no
+  `release status` ran for them after the merge, and the fork has no `release-status` job. A reader can't tell a stale record
+  from a true one. Recommend: each record keeps `status.readAt`; the records MR's list and the record's table show it ("read
+  2 days ago"), and `release status` with no `--branch` reads every record not yet `passed` or `failed`, as D637 (5) says.*
+
+- RL.5 · `release show` after a passed rewrite printed an error cut at its start (D651).  
+  *Bar 5b's `show-*.md` files hold `{"ok": false, "error": {"message": "ealthCheckReason.AllowedHostsNotConfigured, …"}}`:
+  the rewrite's own text, its first part lost, returned as an error. Not looked into; the runs' `rewrite-*.log` say each passed.
+  Recommend: reproduce on the 5b clone, fix at its cause, a test.*
+
 ## 13. Guardrail gaps (found 2026-12-09)
 
 Found scouring the code for `docs/guardrails.md`, which says what holds today. Ranked by harm. G.1–G.3 are the ones that
