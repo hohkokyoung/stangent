@@ -340,7 +340,3 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 - YT.2 · YouTrack wiki-markup text converted to Markdown.  
   *A YouTrack ticket written before its instance moved to Markdown comes as `youtrack-wiki` and reaches agents as
   written. Recommend: only when a real ticket shows up in that format; most instances use Markdown now.*
-- YT.3 · `release jira` says when a release was already told.  
-  *Found live (D652): run without `--post` on a release whose record already has `jira`, it shows the list and saves it as
-  if it could be posted; only `--post` refuses (`already_posted`). Nothing is posted twice, but the person reads a list that
-  won't go anywhere. Recommend: show what was posted (by whom, when, each comment and move) and save nothing.*

@@ -5083,3 +5083,13 @@ itself: `transitionJiraIssue` still hasn't met Atlassian's real MCP (the site la
 summary says "Jira login" and the help "Atlassian's MCP" while posting to YouTrack (YT.1, now seen live); `release jira`
 without `--post` on a release already told still shows and saves the list, and only `--post` refuses (YT.3).
 **Cost:** none; test PRs #19–#21 stay on the public fork, DEMO-21..23 in YouTrack.
+
+## D653 · YT.3 built: `release jira` on a release already told shows what was posted
+
+**Date:** 2026-12-10. **Who:** the owner ("build YT.3"); the details my calls. **What:** found live in D652: shown again
+after `--post`, `release jira` listed and saved the list as if it could still be posted, and only `--post` refused. Now a
+release whose record has `jira` shows, from the record, who posted when, each comment's id and move (or "no move", or the
+move's error) and each failure; it reads nothing from the tracker, saves nothing under `.stangent/releases/jira/`, and its
+`next` is empty. The told check comes before the deploy check, as in `--post`: a post that happened is shown even if the
+deploy is later read again. Test: `ReleaseHostTests.YT_3_…` (a tracker that fails on any use; fails without the change);
+37 of 37 `ReleaseHostTests` pass. **Fresh check (D158, Sonnet, one agent, ~73K tokens):** no faults. **Cost:** none.

@@ -16,6 +16,7 @@ public static class ReleaseJira
     public static JsonObject Show(StangentRepo repo, ICodeHost host, IIssueTracker tracker, string branch, string? target)
     {
         var (_, path, record) = Locate(repo.Root, host, branch, target);
+        if (record["jira"] is JsonObject told) return Told(record, path, told);
         Gate(record, path);
         var items = List(repo, record, tracker);
         var file = SavedPath(repo.Root, path);
@@ -94,6 +95,30 @@ public static class ReleaseJira
             ["summary"] = $"Posted {posted.Count} comment(s) and {moves} status move(s) under {who}'s Jira login." +
                 (failed.Count > 0 ? $" {failed.Count} failed: {string.Join("; ", failed.OfType<JsonObject>().Select(f => $"{f["key"]}: {f["error"]}"))}." : "") +
                 (moveErrors.Count > 0 ? $" Commented, not moved: {string.Join("; ", moveErrors)}." : ""),
+        };
+    }
+
+    /// <summary>YT.3 (D653): a release already told shows what was posted, from its record: who, when, each comment and move,
+    /// each failure. Nothing is read from the tracker, nothing is saved, and there is no next step: Stangent posts once.</summary>
+    static JsonObject Told(JsonObject record, string path, JsonObject told)
+    {
+        var parts = new List<string>();
+        foreach (var p in told["posted"] as JsonArray ?? [])
+        {
+            if (p is not JsonObject e) continue;
+            var move = e["moved"] is JsonObject m ? $", {m["from"]} → {m["to"]}"
+                : (string?)e["moveError"] is { } me ? $", not moved ({me})" : ", no move";
+            parts.Add($"{e["key"]}: comment {e["commentId"]}{move}");
+        }
+        foreach (var f in told["failed"] as JsonArray ?? [])
+            if (f is JsonObject e) parts.Add($"{e["key"]}: failed ({e["error"]})");
+        return new JsonObject
+        {
+            ["record"] = path, ["target"] = (string?)record["target"]!["ref"], ["deploy"] = record["deploy"]?.DeepClone(),
+            ["told"] = told.DeepClone(), ["items"] = new JsonArray(), ["next"] = null,
+            ["summary"] = $"Already told by {told["by"]} at {told["at"]}: " +
+                (parts.Count == 0 ? "nothing was posted." : string.Join("; ", parts) + ".") +
+                " Nothing more to post: Stangent posts once, so --post is refused.",
         };
     }
 

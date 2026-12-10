@@ -363,6 +363,54 @@ public sealed partial class ReleaseHostTests : IDisposable
         Assert.Contains("may still refuse", (string?)listed["status"]!["note"]);
     }
 
+    [Fact]
+    public void YT_3_a_release_already_told_shows_what_was_posted_reads_no_tracker_and_saves_nothing()
+    {
+        Script("shared");
+        var gh = new FakeGitHub(remote);
+        var host = new GitHubHost(gh, "acme/shop");
+        Build("PROJ-1", "PROJ-2");
+        var opened = ReleaseHost.Open(Repo(), host, new ReleaseHost.OpenOptions(), Clock);
+        gh.Merge((int)opened["mr"]!["number"]!, "bob", "mergesha0000000000000000000000000000000e");
+        gh.Checks["mergesha0000000000000000000000000000000e"] = [Run("deploy-uat", "completed", "success")];
+        ReleaseHost.Status(Repo(), host, new ReleaseHost.StatusOptions(Push: true), Clock);
+        var jira = new FakeJira();
+        jira.Issue("PROJ-1", "In Progress", ("31", "Move to UAT", "In UAT"));
+        jira.Issue("PROJ-2", "Blocked", ("11", "Unblock", "In Progress"));
+        var tracker = new JiraTracker(new StangentConfig.TicketsConfig { Site = "acme.atlassian.net", Projects = ["PROJ"] }, _ => Task.FromResult<IJiraTools>(jira), null);
+        ReleaseJira.Show(Repo(), host, tracker, "release/2026-12-07", null);
+        ReleaseJira.Post(Repo(), host, tracker, "release/2026-12-07", "Alice", Clock);
+        var saved = Path.Combine(root, ".stangent", "releases", "jira");
+
+        // Shown again after the post: what was posted, from the record; the tracker never asked, nothing saved, no next step.
+        var told = ReleaseJira.Show(Repo(), host, new NoTracker(), "release/2026-12-07", null);
+        Assert.Equal("Alice", (string?)told["told"]!["by"]);
+        Assert.Empty(told["items"]!.AsArray());
+        Assert.Null(told["next"]);
+        var summary = (string)told["summary"]!;
+        Assert.Contains("Already told by Alice", summary);
+        Assert.Contains("PROJ-1: comment", summary);
+        Assert.Contains("In Progress → In UAT", summary);
+        Assert.Contains("PROJ-2: comment", summary);
+        Assert.Contains("no move", summary);
+        Assert.False(Directory.Exists(saved) && Directory.EnumerateFiles(saved).Any());
+        Assert.Equal("already_posted", Assert.Throws<StangentException>(() => ReleaseJira.Post(Repo(), host, tracker, "release/2026-12-07", "Alice", Clock)).Code);
+    }
+
+    /// <summary>A tracker that fails on any use: proves a step reads nothing from it.</summary>
+    sealed class NoTracker : IIssueTracker
+    {
+        static Exception Used() => new InvalidOperationException("the tracker was used");
+        public string Source => "none";
+        public bool Replaying => false;
+        public Task<Ticket> GetAsync(string key, CancellationToken ct = default) => throw Used();
+        public Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default) => throw Used();
+        public Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default) => throw Used();
+        public Task<IReadOnlyList<TicketTransition>> TransitionsAsync(string key, CancellationToken ct = default) => throw Used();
+        public Task TransitionAsync(string key, string transitionId, CancellationToken ct = default) => throw Used();
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
     sealed class EveryStatus(IIssueTracker inner) : IIssueTracker
     {
         public string Source => "youtrack";

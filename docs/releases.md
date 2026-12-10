@@ -171,7 +171,8 @@ is saved under `.stangent/releases/jira/` with its hash; `--post` notes each pos
 fails before the record is written posts only what's left when run again. `--post` reads the list again, refuses if it differs (`list_changed`) or
 was never shown (`not_shown`), posts each comment and move under the person's login (`transitionJiraIssue`, directly or through
 the MCP's `executeWrite`), one ticket's failure naming it and the others going on, then writes `jira` (who, when, each comment id
-and move) into the record: a second post is refused (`already_posted`).
+and move) into the record: a second post is refused (`already_posted`). Shown again after that, `release jira` lists what was
+posted from the record (who, when, each comment and move, each failure), reads nothing from the tracker and saves nothing (D653).
 
 **The back-merge (D621, D637 (7)).** `release back-merge --from uat --into dev`: the commits on uat that dev lacks by change (merges
 never), on `release/back-merge-uat-<date>` cut from dev, with `-x`; keys from their messages, a commit naming none added by id;

@@ -244,6 +244,15 @@ Marked down, not built. A ☑️ with a test note is taken in and stays off unti
 - J.2 · The FSD's journeys and scenarios stay.  
   *Extraction built; Sonarr gave 0 journeys from 109 requirements, and no real document has produced one yet.*
 
+## 15. From adding YouTrack (2026-12-09, D642)
+
+- YT.3 · `release jira` says when a release was already told.  
+  *Found live (D652): run without `--post` on a release whose record already has `jira`, it shows the list and saves it as
+  if it could be posted; only `--post` refuses (`already_posted`). Nothing is posted twice, but the person reads a list that
+  won't go anywhere. Recommend: show what was posted (by whom, when, each comment and move) and save nothing.
+  Built 2026-12-10 (D653): `release jira` on a release already told shows, from its record, who posted when, each comment
+  and move and each failure; it reads nothing from the tracker, saves nothing and offers no next step.*
+
 ## Two caveats
 
 - Most of the accuracy evidence comes from one app and small samples (one chapter, 22 findings). Stangent is tested on more codebases.
