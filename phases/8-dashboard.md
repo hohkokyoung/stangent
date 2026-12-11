@@ -131,5 +131,31 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
     each result two lines (name, then what it is), the first one highlighted, a key hint at the bottom.
 11. **Settled into `DESIGN.md` (D671):** at the repo's root with `design/tokens.css`; answers item 4's "where Stangent's
     own DESIGN.md and tokens live".
-12. Next: the owner's comments; then settle the look into a `DESIGN.md` for Stangent's own UI (D667), where it lives first;
-    still not drawn: a table of contents, settings and spend, FSD editing (D12, D58), agent runs (later).
+12. **Three more pages (2026-12-11, owner "just continue here"), my calls, for the owner to look at:**
+    - **Contents** (the brief's table of contents, `spec.md` item 8): every FSD section and where it leads, from Kavita's truth
+      map: one line each with its screen address; open a line for what the app does there (its linked flows), its test area
+      and coverage word, releases and its truth-map status. A second tab lists screens with the sections that describe them;
+      a filter box. A page of its own, not the sidebar, because the sidebar holds jobs and Contents holds places. Sections
+      join to test areas by name in the mockup; built, that needs DB.2.
+    - **Editing a section** (D12, D58): from the section page's "Edit section"; the section's text editable, the words a
+      ruling still needs beside it with a free draft to insert, the open ruling named; checks as you edit (heading kept, no
+      ruled sentence changed); "Propose change" sends it as a change request (pull request) that touches only the FSD.
+    - **Settings and spend:** each AI step's limit (comparing the FSD: $1.50 a run; after a merge, PR review and release
+      help: not set, with what that means), what Kavita has spent ($15.24 since 7 Nov, from its telemetry, by step), the
+      tracker, code host and CI (none connected on Kavita), and the AI model. A change goes for review as a change to
+      `stangent.yaml`, like the FSD. **Open:** who may change a limit; sign-in is still open (`questions.md`).
+    - "Contents" second and "Settings" at the bottom of every page's sidebar. Checked: each page's script run under node,
+      tags balanced, the detector (one "cramped padding" false positive as before); a fresh Sonnet reviewer read the three
+      pages' source against `DESIGN.md`. Fixed from it: typing in the editor counts as a change; one notice style;
+      no internal ids or file paths; "Not set" as a tag; the AI model tab says it's for reference; visible labels and 44 px
+      buttons. Kept: tabs as on Questions; "Releases: none yet" (true on Kavita). Agent runs: later (D666).
+13. **A Chart view on the app map (2026-12-11, owner: "i thought we have a flow chart per area? didnt we show?", then "Yes,
+    add Chart view").** The flowcharts exist on layer 4's area pages, parked (D323): one per click that changes something,
+    drawn by code (D273, `PageChart`), labels in the code's own words. The app map now has two tabs, Steps (the plain words)
+    and Chart, from Kavita's real Remove Read chart (`specs/areas/reading-lists/page.md`): every check that can stop it and
+    every change it makes, top to bottom, each check's other outcome beside it (Refused, Skips the save, Ends with nothing
+    changed, from the page's scenario table); "Show code lines" adds each file and line. Drawn as a ladder in HTML, not
+    Mermaid, since the page can't load it and long code labels read better in rows. Built, the dashboard would take the chart
+    from `PageChart` alone (code, free); layer 4's words stay parked. Checked: script run under node, tags balanced, detector
+    0 findings. Also fixed on that board: the capsule pill for "Not in the FSD" is a tag.
+14. Next: the owner's comments on these pages.

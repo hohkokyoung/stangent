@@ -341,3 +341,8 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   sections on one route, no suggestion. Never placed without the PM's yes. **Measured on Kavita (2026-12-11):** 51 of the 55
   are on `/settings`, whose tabs belong to sections 9.1, 9.2 and 10.x, so a route alone suggests nothing for them; it would
   need the tab (a screen as route plus tab) from the inventory. Worth it only with that.*
+- DB.2 · Join each FSD section to the test areas that cover it.  
+  *The Contents page shows, per section, its screen, what the app does there and its tests. The first two come from the truth
+  map's links; the test map knows areas and their flows, but nothing joins a section to a test area. The mockup matched them by
+  name (Reading list details to the Reading Lists area). Recommend: code joins through the flows a section links to, which the
+  test map already places in areas; a section with no linked flow says "not linked yet". Needed before Contents is built.*
