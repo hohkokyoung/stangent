@@ -1,0 +1,45 @@
+using System.CommandLine;
+using System.Text.Json.Nodes;
+using Stangent.Core;
+using Stangent.Dashboard;
+
+/// <summary><c>stangent dashboard</c> (Phase 8, D665, D673, D674): the PM's and developers' pages on this machine, read only.</summary>
+static class DashboardCommands
+{
+    public static void Add(RootCommand root)
+    {
+        var port = new Option<int>("--port") { Description = "The port to answer on, on 127.0.0.1 only (default: a free one).", DefaultValueFactory = _ => 0 };
+        var dashboard = new Command("dashboard",
+            "Serve the dashboard on 127.0.0.1 until stopped (Ctrl+C): the pages and a JSON API over the repo's own files, read only. " +
+            "Prints one envelope with the address as soon as it answers.") { port };
+        dashboard.SetAction(pr => Cli.Run(pr, "dashboard", ctx => TicketCommands.Async<JsonNode?>(async () =>
+        {
+            var root = ctx.Repo.Root;
+            var pages = DashboardServer.PagesDir();
+            var wanted = pr.GetValue(port);
+            if (wanted is < 0 or > 65535) throw new StangentException("usage", "--port must be between 0 and 65535.", ExitCodes.Usage);
+            DashboardServer server;
+            try { server = await DashboardServer.StartAsync(root, wanted, pages, DashboardServer.TokensFile()); }
+            catch (IOException e) { throw new StangentException("port_in_use", $"Port {wanted} on 127.0.0.1 is taken: {e.Message} Leave --port out to take a free one.", ExitCodes.Usage); }
+            await using (server)
+            {
+                var docs = DashboardServer.Docs(root)["docs"]!.AsArray();
+                // Printed now, not at the end: the server runs until stopped, and whoever started it needs the address.
+                Cli.Announce(new JsonObject
+                {
+                    ["url"] = server.Url.ToString(),
+                    ["docs"] = new JsonArray([.. docs.Select(d => (JsonNode)(string)d!["id"]!)]),
+                    ["pagesBuilt"] = DashboardServer.PagesBuilt(pages),
+                    ["stop"] = "Ctrl+C",
+                });
+                if (!DashboardServer.PagesBuilt(pages))
+                    Console.Error.WriteLine($"warning: the dashboard's pages aren't built in {pages}; only the API answers. Run: npm --prefix tools/dashboard ci && npm --prefix tools/dashboard run build");
+                if (docs.Count == 0)
+                    Console.Error.WriteLine("warning: no FSD here has a truth map (specs/fsd/<doc>/truth-map.json); the truth map page will say so.");
+                await server.WaitForShutdownAsync();
+            }
+            return null;
+        }), _ => string.Empty));
+        root.Subcommands.Add(dashboard);
+    }
+}

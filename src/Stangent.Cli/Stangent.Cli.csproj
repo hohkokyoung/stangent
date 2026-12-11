@@ -14,5 +14,6 @@
     <ProjectReference Include="..\Stangent.Flows\Stangent.Flows.csproj" />
     <ProjectReference Include="..\Stangent.Spec\Stangent.Spec.csproj" />
     <ProjectReference Include="..\Stangent.Tickets\Stangent.Tickets.csproj" />
+    <ProjectReference Include="..\Stangent.Dashboard\Stangent.Dashboard.csproj" />
   </ItemGroup>
 </Project>

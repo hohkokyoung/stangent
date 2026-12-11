@@ -19,6 +19,9 @@ jobs:
           node-version: 24
       - run: npm ci --no-audit --no-fund && npm test && npm run build
         working-directory: tools/ts-extractor
+      # The dashboard's pages (D673, D674): the colour test and the page tests, then the build the dotnet build ships.
+      - run: npm ci --no-audit --no-fund && npm test && npm run build
+        working-directory: tools/dashboard
       - run: dotnet build --configuration Release
       - run: dotnet test --configuration Release --no-build
       - run: dotnet run --project src/Stangent.Cli --configuration Release --no-build -- phases check

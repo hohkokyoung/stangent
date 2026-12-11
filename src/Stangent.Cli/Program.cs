@@ -313,6 +313,7 @@ SkillsCommands.Add(root);
 AreaCommands.Add(root);
 PageCommands.Add(root);
 ReleaseCommands.Add(root);
+DashboardCommands.Add(root);
 
 return Cli.Execute(root, args, prettyOption);
 
@@ -436,6 +437,14 @@ static class Cli
             return exit;
         }
         return Write(output, exit);
+    }
+
+    /// <summary>For a command that keeps running (<c>dashboard</c>): its success envelope now, before it ends. The command
+    /// then renders nothing at the end, so stdout still holds one envelope.</summary>
+    public static void Announce(JsonNode result)
+    {
+        Write(Envelope(true, result, null, null, []), ExitCodes.Ok);
+        Console.Out.Flush();
     }
 
     public static JsonNode? ReadJson(string? file)

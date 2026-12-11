@@ -1,0 +1,293 @@
+/*
+ * The dashboard's styles (D673). Every colour, font, type size, space, radius and shadow is a var(--…) from
+ * design/tokens.css (DESIGN.md, D672); a colour written here fails src/colours.test.ts. What's left as a literal is
+ * layout only: hairline widths (1px, 2px), the chevron's indent and the phone breakpoint.
+ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+code { font-family: var(--font-mono); font-size: var(--text-meta); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-strong); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Native parts (scrollbars, the select's list) follow the theme too. */
+:root { color-scheme: light; }
+[data-theme='dark'] { color-scheme: dark; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h2:focus-visible { outline-offset: 4px; }
+
+/* ---- shell ---------------------------------------------------------------------------------------------------- */
+
+.shell { display: flex; min-height: 100vh; }
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-7) var(--space-10) calc(var(--space-10) + var(--space-6));
+}
+.page { max-width: var(--content-max); display: flex; flex-direction: column; gap: var(--space-7); }
+
+/* ---- sidebar -------------------------------------------------------------------------------------------------- */
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  padding: var(--space-5) var(--space-3);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.wordmark { padding: 0 var(--space-3); font-weight: 700; font-size: var(--text-read); color: var(--ink); }
+.pages-toggle { display: none; }
+.sidebar-pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  min-height: calc(100% - var(--space-10));
+}
+/* Not a switcher yet (one project): plain text, no control's frame. */
+.project { display: flex; flex-direction: column; padding: 0 var(--space-3); }
+.project-label { font-size: var(--text-meta); color: var(--ink-muted); }
+.project-name { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.nav { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-small); font-weight: 500; }
+.nav-bottom { margin-top: auto; }
+.nav-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--ink-body);
+}
+a.nav-item:hover { background: var(--subtle); color: var(--ink); }
+.nav-item[aria-current='page'] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.nav-off { color: var(--ink-muted); cursor: default; }
+.nav-note { font-size: var(--text-meta); font-weight: 400; color: var(--ink-muted); }
+
+/* ---- page header ---------------------------------------------------------------------------------------------- */
+
+.page-header { display: flex; flex-direction: column; gap: var(--space-1); }
+h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+.subtitle { font-size: var(--text-body); line-height: 1.5; color: var(--ink-muted); }
+.doc-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+.doc-picker select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+}
+
+/* ---- notice: the one thing that waits ------------------------------------------------------------------------- */
+
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.notice-icon { color: var(--accent); }
+.notice-text { font-size: var(--text-small); line-height: 1.5; }
+.notice-text strong { font-weight: 600; }
+.link-button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--accent);
+}
+.link-button:hover { color: var(--accent-strong); }
+
+/* ---- sections and the filter ---------------------------------------------------------------------------------- */
+
+.sections { display: flex; flex-direction: column; gap: var(--space-4); }
+.sections-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; column-gap: var(--space-5); border-bottom: 1px solid var(--rule); }
+.tab {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  min-height: 36px;
+  padding: var(--space-2) 0 var(--space-2);
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.tab:hover { color: var(--ink); }
+.tab:focus-visible { outline-offset: -2px; }
+.tab[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.empty { font-size: var(--text-small); color: var(--ink-muted); }
+
+.chapters { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* ---- list: one container, rows split by hairlines ------------------------------------------------------------- */
+
+.list {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-container);
+  overflow: hidden;
+}
+.list-title {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+.num { color: var(--ink-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+/* The first row has no top line: the container's border is the only line there (DESIGN.md, List). */
+.row + .row { border-top: 1px solid var(--rule-soft); }
+.row { scroll-margin-top: var(--space-4); }
+.row-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.row-head:hover { background: var(--subtle); }
+.row-head:focus-visible { outline-offset: -2px; }
+.chevron { flex-shrink: 0; color: var(--ink-icon); transition: transform 0.15s; }
+.chevron.open { transform: rotate(90deg); }
+.row-name { flex: 1; min-width: 0; display: flex; gap: var(--space-2); font-size: var(--text-body); font-weight: 500; color: var(--ink); }
+.row-detail { padding: 0 var(--space-5) var(--space-4) calc(var(--space-5) + 14px + var(--space-3)); }
+.note { font-size: var(--text-small); color: var(--ink-muted); }
+
+/* ---- status tags: tinted, small corners, a word always ------------------------------------------------------- */
+
+.tag {
+  flex-shrink: 0;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border-radius: var(--radius-tag);
+  padding: 2px var(--space-2);
+}
+.tag-ruling-needed { background: var(--accent); color: var(--on-accent); }
+.tag-words-needed, .tag-not-in-fsd { background: var(--info-bg); color: var(--info-fg); }
+.tag-settled, .tag-agreed { background: var(--ok-bg); color: var(--ok-fg); }
+.tag-differs { background: var(--warn-bg); color: var(--warn-fg); }
+.tag-not-checked, .tag-not-in-app, .tag-not-a-match { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+/* ---- findings inside an opened row ---------------------------------------------------------------------------- */
+
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+/* Each finding is a row of the list's grid, so every finding's words start at the same place. */
+.finding { display: contents; }
+.finding .tag { justify-self: start; }
+.finding-text code { font-size: var(--text-meta); color: var(--ink); }
+.finding-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.finding-fsd, .finding-app { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.finding-label { font-weight: 600; color: var(--ink); }
+.finding-ruling { font-size: var(--text-meta); color: var(--ink-muted); }
+.finding-ruling.waiting { font-weight: 600; color: var(--ink); }
+
+/* ---- phone width: the sidebar folds under "Pages", content first ---------------------------------------------- */
+
+@media (max-width: 767px) {
+  .shell { flex-direction: column; }
+  .sidebar {
+    width: auto;
+    height: auto;
+    position: static;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: var(--space-2) var(--space-3);
+  }
+  .wordmark { padding: 0; }
+  .pages-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .chevron-down { color: var(--ink-icon); transition: transform 0.15s; }
+  .chevron-down.open { transform: rotate(180deg); }
+  .sidebar-pages { display: none; min-height: 0; padding-bottom: var(--space-2); }
+  .sidebar-pages.open { display: flex; }
+  .main { padding: var(--space-5) var(--space-4) var(--space-10); }
+  h1 { font-size: var(--text-h1); }
+  .row-head { padding: var(--space-3) var(--space-4); }
+  /* The notice's icon keeps beside its words; "Open" goes under them, still a full-size target. */
+  .notice { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: var(--space-3) var(--space-3) var(--space-1) var(--space-3); }
+  .notice-icon { margin-top: 2px; }
+  .notice .link-button { grid-column: 2; justify-self: start; min-height: 44px; margin-left: calc(-1 * var(--space-3)); }
+  /* The filter stays one line and scrolls sideways; the fade at the right says there is more. */
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    column-gap: var(--space-4);
+    max-width: 100%;
+    padding-block: 2px;
+    mask-image: linear-gradient(to right, var(--ink) 85%, transparent);
+  }
+  .tab { white-space: nowrap; }
+  .row-detail { padding: 0 var(--space-4) var(--space-4); }
+  .findings { grid-template-columns: minmax(0, 1fr); gap: var(--space-1) 0; }
+  .finding-text { padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--rule-soft); }
+  .finding:last-child .finding-text { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .list-title { padding: var(--space-4) var(--space-4) var(--space-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron, .chevron-down { transition: none; }
+}

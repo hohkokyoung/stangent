@@ -5395,3 +5395,70 @@ page is checked as Stangent checks any app: `design page --screens` with the das
 look at 375px. **Why:** one copy of each value (D25's rule for anything code can regenerate doesn't apply: people decide
 these); dark because developers asked for it in the brief's spirit and UI UX Pro Max advised it, not as the default since
 the PM works in daylight. **Cost:** a test and a copy step in the build; the canvas mockups stay light only.
+
+## D673 · The dashboard: a small web server inside the C# CLI, pages in React
+
+**Date:** 2026-12-11. **Who:** the owner ("c# server with react front-end"), asked before the first page is built; I had
+recommended plain pages with no framework. **What:** (1) **Server:** `stangent dashboard` starts ASP.NET Core inside the C#
+CLI (D110: the core stays C#), bound to 127.0.0.1 only (D665), serving a JSON API over the files Stangent already writes
+in the repo (the truth map, rulings, test map, release records) and the built pages. No new store: the files stay the
+source (D12, D58). (2) **Pages:** React with TypeScript, built by npm, like the TypeScript extractor: sources in
+`tools/dashboard/`, the built files copied beside the `stangent` assemblies (built automatically when missing, a build
+warning otherwise), so `stangent dashboard` needs no Node at run time. `design/tokens.css` served at `/tokens.css` and
+linked first (D672); components use `var(--…)` only. (3) **First page:** the truth map, read only, from a project's
+`specs/fsd/<doc>/truth-map.json` (Kavita's for trying it), as the mockup draws it (D671's `DESIGN.md` is the bar).
+**Why:** the owner expects many interactive pages; a framework keeps them consistent and is easier to grow than hand-written
+page code. **Cost:** an npm build and React's dependencies in the repo; Node needed to build Stangent from source (already
+true for the extractor); a second language in the dashboard's own code.
+
+## D674 · The truth map page built: `stangent dashboard`, the status rule in code, and where it departs from the mockup
+
+**Date:** 2026-12-11. **Who:** built by a side session on the owner's task ("build Stangent's dashboard's first page, the
+truth map, read only"); the calls below are mine (memory "keep going on my calls"), for the owner to look at. **What:**
+(1) **The command.** `stangent dashboard [--port N]`: ASP.NET Core inside the CLI (D673) on 127.0.0.1 only, a free port
+unless `--port` names one (a taken port is exit 2, `port_in_use`); one envelope on stdout as soon as it answers (`url`,
+`docs`, `pagesBuilt`), then it serves until Ctrl+C and prints nothing more (docs/cli-conventions.md: the envelope is
+printed early because the command doesn't end on its own). Its logs are off, its content root is Stangent's own folder
+(nothing in the user's repo configures it), and a request naming any host but `127.0.0.1` or `localhost` is refused (400),
+so a web page elsewhere can't reach it through a name pointing at this machine. A new project, `src/Stangent.Dashboard`,
+holds the server and the page's data.
+(2) **The API, read only.** `GET /api/docs` (the project's name, from its folder, and every FSD with a
+`truth-map.json`), `GET /api/truth-map/<doc>` (the page's data, cut from the file on each request; a doc id is only ever
+one the listing names, never a path), `/tokens.css` (the build's copy of `design/tokens.css`, D672), the built pages, and
+`index.html` for any other address. No new store; nothing writes.
+(3) **The status rule lives in C#** (`TruthMapPage`), the page only draws it. A finding **waits for a ruling** when its
+standing is blank and it isn't a keep owing words, or it is flagged, not found again, or an unconfirmed match; a listed
+control nobody ruled on (D414) does not wait, since it is asked only when a ticket reaches it. A section: any finding
+waiting → **Ruling needed**; else any keep owing words (D417) → **Words needed**; else any finding → **Settled**; else
+**Not checked**. A section counts when it has findings of its own or no sections under it; a chapter heading with nothing
+of its own is the list's title, not a row. On Kavita: 23 sections, 11 settled, one ruling in 7.2, the mockup's figures.
+(4) **Where it departs from the mockup ("Truth map (Kavita)"):** chapters stacked in one column, not a two-column grid
+(an opened row had about 240px for its words); the header's search left out (not built); the project switcher shown
+without a chevron (one project, nothing to switch); the other pages in the sidebar plain lines saying "Not built", not
+links; the notice's "Open" opens 7.2's row in place (glance, then open) since Questions isn't built; in an opened row a
+difference shows the FSD's sentence then "In the app: …", a match only the sentence (its notes are the review's
+checklist), a "not a match" is shown, not hidden (D111); the code no section covers is the last list, "Not in any
+section", opened in place (Kavita's 57). The filter reads All, Ruling needed, Words needed, Differs or not in the app
+(conflicts and gaps), the tags' own words. Rulings read as rule 8 words the choices: "Ruled: the app is right", "Ruled:
+the FSD is right, the app changes", "Kept: words still to write" (the mockup's "app kept" read two ways).
+(5) **The pages:** Vite, React 19, TypeScript in `tools/dashboard/`; IBM Plex bundled from npm, so the page loads nothing
+from the web (D665); `/tokens.css` linked first, untouched by the build (`vite-ignore`); every colour a `var(--…)`;
+`data-theme` set before the first paint from the browser's `stangent.theme`, else the system's scheme (the Settings
+switch, D672, comes with Settings). Below 768px the sidebar folds under a "Pages" button.
+(6) **Build:** MSBuild runs the npm build when the pages' sources are newer than `dist/` (not only when missing, as the
+extractor does: a stale page would be silent), warns if it couldn't, and copies `dist/` and `tokens.css` to `dashboard/`
+beside the assemblies; `STANGENT_DASHBOARD_DIR` points elsewhere for development. CI runs the pages' npm tests and build.
+(7) **Tests:** npm: a colour test failing on any hex, `rgb()`-style function or colour name in the dashboard's files and
+checking `/tokens.css` is the first stylesheet (D672), and the page's behaviour (status words, open in place, filter,
+notice); xUnit `DashboardTests`: the status rule, waiting, words, the API, host refusal, tokens served as they are, no
+pages, the real command's envelope.
+**Why:** the owner's first look at the dashboard should show real data the way the mockup promised; the rule in code
+keeps the page from deciding anything (D18) and is what Questions and Home will reuse. **Cost:** ASP.NET Core in the
+tool (it needs the ASP.NET Core runtime, part of the .NET SDK); about 230KB of page script; not done: `design page
+--screens` on the dashboard (it needs the dashboard registered as an app; checked by hand instead, desktop and 375px,
+light and dark), the theme switch in Settings. A fresh Sonnet reviewer read it against DESIGN.md (~100K tokens); fixed:
+the filter's and rulings' words, focus on the phone filter, "Open" with several rulings, routes in monospace, the project
+box no longer framed like a control, chapter groups not landmarks, `color-scheme` per theme, findings split on phones.
+Left for the owner: tokens for dense targets (36px) and line heights, chapters as one container instead of one per
+chapter, and DESIGN.md's status table gaining "Not a match" and "Waiting for a ruling". A row's word travels as `sectionStatus`, not
+`status`: `StateChangesTests` keeps that name for stored lifecycle state, and the full suite caught it (2,645 pass after).

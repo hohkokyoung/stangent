@@ -96,6 +96,15 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 **Safe before merge (D564–D567):** the PR is laid on a map of `main` as it is now; other open PRs on the same code are named; a change that seems to go against one of the PM's rules is listed first (⚖️).
 **Caveat:** it points at risk, it never says whether the code is right; the senior still reads the code. The AI's wording and ratings still vary between runs (#4's risk came back ⚪, confirmed, where the bar wanted it ruled out).
 
+### Phase 8 — The dashboard 🚧 started (D664–D674)
+
+Web pages for the PM and the developers, run on your own machine with `stangent dashboard`. It prints an address such as
+`http://127.0.0.1:53124/`; open it in a browser. Only the truth map is built so far, read only: one line per FSD section
+with one word for where it stands (Ruling needed, Words needed, Settled, Not checked), and a line opens to what was found
+and how it was ruled. Example on Kavita: "11 of 23 sections are settled", and a notice that 7.2 needs a ruling on the
+filter box (the FSD says 25 items, the app uses 10). The look follows `DESIGN.md`. The other pages are drawn as mockups,
+not built. How it works: `docs/dashboard.md`.
+
 ## How work gets checked (why things take the time they do)
 
 - **The bar, set before building:** each layer gets a target agreed in advance, and it can't move afterwards. Layer 3's was: no wrong ✅, at least 95% of steps found, every guess explained, rebuilds byte-for-byte identical, nothing skipped silently (D177).
@@ -109,7 +118,8 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
   last full rewrite; their rows above are current.
 - Phase hk, housekeeping (D658–D662), done: every phase reads the newest version of what it uses (D659); the roadmap and open
   questions brought to today (D660); the developer pages (layer 4) closed as done with known gaps; 1d's part 2 dropped.
-- Next: grill the guardrail gaps G.1–G.3, then the audit gaps, then Phase 8 (the dashboard).
+- Phase 8, the dashboard: grilled and designed (D664–D673); its first page, the truth map, built read only (D674).
+- Next: your look at the truth map page; the guardrail gaps G.1–G.3 and the audit gaps are still waiting.
 - Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 
 ## Words you'll see

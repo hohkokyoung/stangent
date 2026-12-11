@@ -1,0 +1,269 @@
+using System.Diagnostics;
+using System.Net;
+using System.Text.Json.Nodes;
+using Stangent.Dashboard;
+
+namespace Stangent.Core.Tests;
+
+/// <summary><c>stangent dashboard</c> (Phase 8, D673, D674): the truth map page's data, the server's API and the command.</summary>
+public class DashboardTests
+{
+    static JsonObject Entry(string state, string standing, string? ruling = null, bool needsWords = false, bool onDemand = false,
+        string? quote = "The FSD's sentence.", string[]? notes = null, string? flagged = null, string? statement = null)
+    {
+        var e = new JsonObject
+        {
+            ["key"] = quote is null ? new JsonObject { ["section"] = null, ["link"] = "flow:x" } : new JsonObject { ["section"] = "S-1", ["quote"] = quote },
+            ["state"] = state, ["standing"] = standing, ["ruling"] = ruling, ["statement"] = statement, ["flagged"] = flagged,
+            ["link"] = new JsonObject { ["kind"] = "flow", ["id"] = "x", ["title"] = "Remove Read" },
+            ["notes"] = new JsonArray([.. (notes ?? []).Select(n => (JsonNode)n)]),
+        };
+        if (needsWords) e["needsWords"] = true;
+        if (onDemand) e["onDemand"] = true;
+        return e;
+    }
+
+    static JsonObject Section(string number, int level, string title, params JsonObject[] entries) => new()
+    {
+        ["section"] = number, ["sectionId"] = "S-" + number, ["level"] = level, ["title"] = title, ["text"] = "Words.",
+        ["entries"] = new JsonArray([.. entries.Select(e => (JsonNode)e)]),
+    };
+
+    /// <summary>Shaped like Kavita's: a chapter heading with nothing of its own, one ruling waiting, words owed, a section
+    /// nothing was compared with, a settled one, a chapter with entries of its own and the code no section covers.</summary>
+    static JsonObject Map() => new()
+    {
+        ["contract"] = "truth-map", ["version"] = 3, ["doc"] = "shop-fsd", ["title"] = "Shop FSD",
+        ["review"] = new JsonObject { ["commit"] = "f4abc65c5e04bf2ccdbd681550c92a3ed1b50893" },
+        ["sections"] = new JsonArray(
+            Section("1", 1, "Home", Entry("conflict", "ruled", "code-right", notes: ["The app shows 20."])),
+            Section("7", 1, "Reading lists"),
+            Section("7.1", 2, "Reading lists screen", Entry("undocumented", "blank", "keep", needsWords: true, onDemand: true, quote: null, notes: ["Selects a card."])),
+            Section("7.2", 2, "Reading list details",
+                Entry("match", "confirmed"),
+                Entry("undocumented", "blank", "keep", needsWords: true, quote: null, notes: ["Remove Read."]),
+                Entry("conflict", "blank", notes: ["The filter box appears after 10 items."])),
+            Section("7.3", 2, "Sharing"),
+            Section("8", 1, "Browse", Entry("undocumented", "blank", "keep", needsWords: true, quote: null, notes: ["A Browse Genres screen."])),
+            Section("8.1", 2, "People", Entry("match", "not-a-match", "not-a-match"), Entry("gap", "ruled", "restated", statement: "Only admins see it."))),
+        ["undocumented"] = new JsonArray(Entry("undocumented", "blank", "keep", needsWords: true, quote: null, notes: ["Remove OIDC link."])),
+    };
+
+    static JsonObject Row(JsonObject page, string number) =>
+        page["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).OfType<JsonObject>().Single(r => (string)r["number"]! == number);
+
+    [Fact]
+    public void Each_section_gets_one_status_by_the_rule()
+    {
+        var page = TruthMapPage.Build(Map(), "Shop");
+        Assert.Equal("settled", (string?)Row(page, "1")["sectionStatus"]);
+        Assert.Equal("words-needed", (string?)Row(page, "7.1")["sectionStatus"]);
+        Assert.Equal("ruling-needed", (string?)Row(page, "7.2")["sectionStatus"]);   // an open conflict wins over the words it also owes
+        Assert.Equal("not-checked", (string?)Row(page, "7.3")["sectionStatus"]);
+        Assert.Equal("words-needed", (string?)Row(page, "8")["sectionStatus"]);
+        Assert.Equal("settled", (string?)Row(page, "8.1")["sectionStatus"]);
+        Assert.True((bool)Row(page, "7.2")["needsWords"]!);                 // so the "Words needed" filter still finds it
+        Assert.True((bool)Row(page, "8.1")["differsOrMissing"]!);
+    }
+
+    [Fact]
+    public void A_heading_with_nothing_of_its_own_is_not_a_row_and_sections_are_counted()
+    {
+        var page = TruthMapPage.Build(Map(), "Shop");
+        var numbers = page["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).Select(r => (string)r!["number"]!).ToList();
+        Assert.DoesNotContain("7", numbers);
+        Assert.Equal(["1", "7.1", "7.2", "7.3", "8", "8.1", ""], numbers);
+        Assert.Equal((6, 2), ((int)page["sections"]!, (int)page["settled"]!));   // the code no section covers isn't a section
+        Assert.True((bool)Row(page, "8")["whole"]!);
+        Assert.Equal("f4abc65", (string?)page["commit"]);
+        var last = page["chapters"]!.AsArray().Last()!;
+        Assert.Equal(("Not in any section", true), ((string?)last["title"], (bool)last["extra"]!));
+    }
+
+    [Fact]
+    public void The_one_waiting_ruling_is_named_in_words()
+    {
+        var waiting = TruthMapPage.Build(Map(), "Shop")["waiting"]!.AsArray();
+        var only = Assert.Single(waiting)!;
+        Assert.Equal(("7.2", "Reading list details", "The FSD and the app disagree."), ((string?)only["number"], (string?)only["title"], (string?)only["what"]));
+    }
+
+    [Fact]
+    public void Findings_are_in_words_with_the_waiting_one_first()
+    {
+        var findings = Row(TruthMapPage.Build(Map(), "Shop"), "7.2")["findings"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(["differs", "not-in-fsd", "agreed"], findings.Select(f => (string)f["kind"]!));
+        Assert.Equal(("The FSD's sentence.", "The filter box appears after 10 items.", "Waiting for a ruling"),
+            ((string?)findings[0]["fsd"], (string?)findings[0]["app"]![0], (string?)findings[0]["ruling"]));
+        Assert.Equal(("Kept: words still to write", "Confirmed"), ((string?)findings[1]["ruling"], (string?)findings[2]["ruling"]));
+        Assert.Empty(findings[2]["app"]!.AsArray());   // a match's notes are the review's checklist, not the app
+
+        var people = Row(TruthMapPage.Build(Map(), "Shop"), "8.1")["findings"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(("not-in-app", "Ruled: new words", "Only admins see it."), ((string?)people[0]["kind"], (string?)people[0]["ruling"], (string?)people[0]["words"]));
+        Assert.Equal(("not-a-match", "Ruled: not a match"), ((string?)people[1]["kind"], (string?)people[1]["ruling"]));
+    }
+
+    [Theory]
+    [InlineData("flagged", null, false, false, true)]
+    [InlineData("not-found", "code-right", false, false, true)]
+    [InlineData("unconfirmed", null, false, false, true)]
+    [InlineData("blank", null, false, true, false)]   // a listed control nobody ruled on is asked only when a ticket reaches it (D414)
+    [InlineData("ruled", "fsd-right", false, false, false)]
+    public void What_counts_as_waiting_for_a_ruling(string standing, string? ruling, bool needsWords, bool onDemand, bool waiting)
+    {
+        var map = Map();
+        map["sections"] = new JsonArray(Section("1", 1, "Home", Entry("gap", standing, ruling, needsWords, onDemand, flagged: standing == "flagged" ? "link changed since ruled" : null)));
+        map["undocumented"] = new JsonArray();
+        var row = Row(TruthMapPage.Build(map, "Shop"), "1");
+        Assert.Equal(waiting, (bool)row["needsRuling"]!);
+        Assert.Equal(waiting ? "ruling-needed" : "settled", (string?)row["sectionStatus"]);
+    }
+
+    [Fact]
+    public void A_flagged_ruling_says_why_in_words()
+    {
+        var map = Map();
+        map["sections"] = new JsonArray(Section("1", 1, "Home", Entry("gap", "flagged", "code-right", flagged: "link changed since ruled")));
+        var f = Row(TruthMapPage.Build(map, "Shop"), "1")["findings"]![0]!;
+        Assert.Equal("Look again: the code it points at changed since it was answered", (string?)f["ruling"]);
+    }
+
+    // ---- the server ---------------------------------------------------------------------------------------------------
+
+    static string Repo(bool withMap = true)
+    {
+        var root = Directory.CreateTempSubdirectory("stangent-dash-").FullName;
+        var dir = Path.Combine(root, "specs", "fsd", "shop-fsd");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "document.json"), """{"title":"Shop FSD"}""");
+        if (withMap) File.WriteAllText(Path.Combine(dir, "truth-map.json"), Map().ToJsonString());
+        File.WriteAllText(Path.Combine(root, "stangent.yaml"), "version: 1\n");
+        return root;
+    }
+
+    static string Tokens() => Path.Combine(RepoRoot.Find(), "design", "tokens.css");
+
+    static async Task<(HttpStatusCode Status, string Body, string? Type)> Get(DashboardServer server, string path, string? host = null)
+    {
+        using var http = new HttpClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(server.Url, path));
+        if (host is not null) request.Headers.Host = host;
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task The_server_answers_on_127_0_0_1_only_with_the_truth_map_and_the_tokens()
+    {
+        var root = Repo();
+        var pages = Directory.CreateTempSubdirectory("stangent-pages-").FullName;
+        File.WriteAllText(Path.Combine(pages, "index.html"), "<!doctype html><title>pages</title>");
+        try
+        {
+            await using var server = await DashboardServer.StartAsync(root, 0, pages, Tokens(), TestContext.Current.CancellationToken);
+            Assert.Equal("127.0.0.1", server.Url.Host);
+            Assert.NotEqual(0, server.Url.Port);
+
+            var docs = JsonNode.Parse((await Get(server, "/api/docs")).Body)!;
+            Assert.Equal("shop-fsd", (string?)docs["docs"]![0]!["id"]);
+            Assert.Equal("Shop FSD", (string?)docs["docs"]![0]!["title"]);
+
+            var map = await Get(server, "/api/truth-map/shop-fsd");
+            Assert.Equal((HttpStatusCode.OK, "application/json"), (map.Status, map.Type));
+            Assert.Equal(6, (int?)JsonNode.Parse(map.Body)!["sections"]);
+
+            Assert.Equal(HttpStatusCode.NotFound, (await Get(server, "/api/truth-map/other")).Status);
+            Assert.Equal(HttpStatusCode.NotFound, (await Get(server, "/api/truth-map/..%2F..%2Fstangent.yaml")).Status);
+            Assert.Equal(HttpStatusCode.NotFound, (await Get(server, "/api/nothing")).Status);
+
+            var tokens = await Get(server, "/tokens.css");
+            Assert.Equal((HttpStatusCode.OK, "text/css"), (tokens.Status, tokens.Type));
+            Assert.Equal(File.ReadAllText(Tokens()), tokens.Body);   // the one file, as it is (D672)
+
+            var page = await Get(server, "/truth-map");
+            Assert.Equal((HttpStatusCode.OK, "<!doctype html><title>pages</title>"), (page.Status, page.Body));
+
+            // A name that points at this machine from a web page elsewhere is refused.
+            Assert.Equal(HttpStatusCode.BadRequest, (await Get(server, "/api/docs", host: "evil.example")).Status);
+            Assert.Equal(HttpStatusCode.OK, (await Get(server, "/api/docs", host: $"localhost:{server.Url.Port}")).Status);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+            Directory.Delete(pages, true);
+        }
+    }
+
+    [Fact]
+    public async Task Without_built_pages_or_a_truth_map_it_says_so()
+    {
+        var root = Repo(withMap: false);
+        var pages = Directory.CreateTempSubdirectory("stangent-pages-").FullName;
+        try
+        {
+            await using var server = await DashboardServer.StartAsync(root, 0, pages, Tokens(), TestContext.Current.CancellationToken);
+            Assert.Empty(JsonNode.Parse((await Get(server, "/api/docs")).Body)!["docs"]!.AsArray());
+            var page = await Get(server, "/truth-map");
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, page.Status);
+            Assert.Contains("npm --prefix tools/dashboard", page.Body);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+            Directory.Delete(pages, true);
+        }
+    }
+
+    [Fact]
+    public void The_project_is_named_by_its_folder()
+    {
+        Assert.Equal("Kavita", DashboardServer.ProjectName("/x/kavita"));
+        Assert.Equal("Kavita", DashboardServer.ProjectName("/x/kavita/"));
+    }
+
+    [Fact]
+    public async Task The_command_prints_one_envelope_with_the_address_and_keeps_serving()
+    {
+        var root = Repo();
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        var dll = Path.Combine(RepoRoot.Find(), "src", "Stangent.Cli", "bin", dir.Parent!.Name, dir.Name, "stangent.dll");
+        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in new[] { dll, "dashboard" }) psi.ArgumentList.Add(a);
+        psi.Environment["STANGENT_TELEMETRY_DIR"] = Path.Combine(root, ".telemetry");
+        using var p = Process.Start(psi)!;
+        try
+        {
+            var line = await p.StandardOutput.ReadLineAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+            var envelope = JsonNode.Parse(line!)!;
+            Assert.True((bool)envelope["ok"]!);
+            var url = new Uri((string)envelope["result"]!["url"]!);
+            Assert.Equal("127.0.0.1", url.Host);
+            Assert.Equal("shop-fsd", (string?)envelope["result"]!["docs"]![0]);
+            using var http = new HttpClient();
+            var map = JsonNode.Parse(await http.GetStringAsync(new Uri(url, "/api/truth-map/shop-fsd"), TestContext.Current.CancellationToken))!;
+            Assert.Equal(2, (int?)map["settled"]);
+            Assert.False(p.HasExited);
+        }
+        finally
+        {
+            p.Kill(entireProcessTree: true);
+            await p.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void A_taken_port_is_a_usage_error_not_a_crash()
+    {
+        using var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var root = Repo();
+        try
+        {
+            var ex = Assert.ThrowsAny<IOException>(() => DashboardServer.StartAsync(root, port, root, Tokens(), TestContext.Current.CancellationToken).GetAwaiter().GetResult());
+            Assert.NotNull(ex);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+}

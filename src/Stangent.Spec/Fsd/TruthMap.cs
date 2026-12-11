@@ -451,7 +451,7 @@ public static partial class TruthMap
     }
 
     /// <summary>Why an item needs another look, in plain words (the reasons <c>fsd rulings</c> writes).</summary>
-    internal static string FlagWords(string flag)
+    public static string FlagWords(string flag)
     {
         if (flag == Rulings.LinkChanged) return "the code it points at changed since it was answered";
         if (FlagReason().Match(flag) is { Success: true } m)

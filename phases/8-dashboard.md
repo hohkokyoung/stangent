@@ -166,4 +166,13 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
 15. **DESIGN.md's open items settled (D672):** a dark theme in the tokens file (`[data-theme="dark"]`, `--on-accent`
     added), chosen in Settings; the tokens file served as it is at `/tokens.css`; Stangent's own `design page` read rendered
     in the browser pane (75 tokens, light and dark side by side, no problems). Building it is a roadmap row (phase 8).
-16. Next: the owner's comments; agent runs later (D666).
+16. **The stack (D673):** a C# server inside the CLI, pages in React (owner; I had recommended plain pages). First page to
+    build: the truth map, read only, from Kavita's truth map.
+17. **The truth map page built (D674, 2026-12-11), read only:** `stangent dashboard` serves it on 127.0.0.1 from
+    `src/Stangent.Dashboard` (API `/api/docs`, `/api/truth-map/<doc>`, `/tokens.css`) with the pages from `tools/dashboard/`
+    (Vite, React, TypeScript). The status rule is code: Kavita shows 23 sections, 11 settled, one ruling waiting in 7.2.
+    Departures from the mockup, my calls: one column of chapter lists (an opened row was cramped in two), no search yet,
+    the other pages "Not built", "Open" opens the row in place. Looked at on Kavita at desktop and 375px, light and dark;
+    read against `DESIGN.md` by a fresh reviewer. How it works: `docs/dashboard.md`.
+18. Next: the owner's look at the built page; then the next page (Questions, so a ruling can be made from it, D371).
+    Agent runs later (D666).

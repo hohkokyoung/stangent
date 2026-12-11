@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\src\Stangent.Flows\Stangent.Flows.csproj" />
     <ProjectReference Include="..\..\src\Stangent.Spec\Stangent.Spec.csproj" />
     <ProjectReference Include="..\..\src\Stangent.Tickets\Stangent.Tickets.csproj" />
+    <ProjectReference Include="..\..\src\Stangent.Dashboard\Stangent.Dashboard.csproj" />
     <!-- Built first, not referenced: WholeFlowTests runs the real tool. -->
     <ProjectReference Include="..\..\src\Stangent.Cli\Stangent.Cli.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
