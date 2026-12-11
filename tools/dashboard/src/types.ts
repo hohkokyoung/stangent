@@ -4,6 +4,16 @@
 export type Status = 'ruling-needed' | 'words-needed' | 'settled' | 'not-checked';
 export type Kind = 'differs' | 'not-in-app' | 'not-in-fsd' | 'not-a-match' | 'agreed';
 
+/** A control the FSD doesn't mention, read back from the review's own sentence (D677). */
+export interface Control {
+  kind: string;
+  label: string | null;
+  code: string | null;
+  screen: string;
+  /** What it does, in the reviewer's words. */
+  does: string | null;
+}
+
 export interface Finding {
   kind: Kind;
   standing: string;
@@ -13,10 +23,16 @@ export interface Finding {
   fsd: string | null;
   /** What the app does, in the review's words. */
   app: string[];
-  /** Where it stands, in words: "Ruled: app kept", "Waiting for a ruling". */
+  /** Controls the FSD doesn't mention, when the finding is about them. */
+  controls: Control[];
+  /** Where it stands, in words: "Ruled: the app is right", "Waiting for a ruling". */
   ruling: string;
   /** The PM's own words, when a ruling has them. */
   words: string | null;
+  /** Who answered and on what day (from git), and whether that answer is committed (final) or a draft. */
+  by: string | null;
+  on: string | null;
+  committed: boolean | null;
 }
 
 export interface Row {
@@ -53,6 +69,8 @@ export interface TruthMapData {
   title: string;
   project: string;
   commit: string | null;
+  /** Whether the app's code changed after that commit (git; Stangent's own files left out); null when git can't tell. */
+  codeChanged?: boolean | null;
   sections: number;
   settled: number;
   waiting: Waiting[];

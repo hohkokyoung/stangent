@@ -54,7 +54,15 @@ Built from `truth-map.json` (contract `truth-map` v3, written by `stangent fsd r
 - **An opened row:** each finding with its kind (Differs, Not in the app, Not in the FSD, Not a match, Agreed), the FSD's
   sentence, what the app does ("In the app: …"), the new words a ruling gave, if any, and where it stands ("Ruled: the app
   is right", "Ruled: the FSD is right, the app changes", "Kept: words still to write", "Waiting for a ruling",
-  "Confirmed"), worded as DESIGN.md rule 8 words the choices. The waiting one comes first. Routes and code names show in
+  "Confirmed"), worded as DESIGN.md rule 8 words the choices. Who answered and when follow each ruling, "(Planter PM, 18 Nov 2026)", from git; an answer not
+  committed yet says "not committed yet, a draft". The waiting one comes first.
+- **Controls the FSD doesn't mention:** the review writes each as one sentence in a fixed shape
+  (`FsdReview.LeftOutNote`); `FsdReview.ReadLeftOutNote` reads it back, so the page shows the screen once and "“Next”
+  button: Goes to the next chapter" per control. Findings that only list controls and stand the same way are shown as one
+  group, every control kept (D677).
+- **Out of date?** A ruling whose code or FSD sentence changed since shows "Look again: …" (flagged by
+  `fsd rulings-check`). The subtitle also says whether the app's code changed after the compared commit (`git diff`,
+  Stangent's own files left out); if it did, some rulings may be out of date until `stangent fsd rulings-check` runs. Routes and code names show in
   monospace.
 
 ## The pages

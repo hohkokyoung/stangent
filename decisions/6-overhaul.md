@@ -5462,3 +5462,57 @@ box no longer framed like a control, chapter groups not landmarks, `color-scheme
 Left for the owner: tokens for dense targets (36px) and line heights, chapters as one container instead of one per
 chapter, and DESIGN.md's status table gaining "Not a match" and "Waiting for a ruling". A row's word travels as `sectionStatus`, not
 `status`: `StateChangesTests` keeps that name for stored lifecycle state, and the full suite caught it (2,645 pass after).
+
+## D675 · A filter sitting on a list has no grey baseline
+
+**Date:** 2026-12-11. **Who:** the owner, on the built truth map page ("the lines here feels redundant", a screenshot of the
+filter above the first chapter list). **What:** the filter's tabs keep the 2px `--accent` underline on the current one and
+lose the 1px `--rule` baseline when they sit right on a list; tabs heading a panel of their own keep it. `DESIGN.md`'s Tabs
+component says so. **Why:** the baseline and the list's top border were two grey lines a few pixels apart doing one job, the
+same "two lines" the owner flagged on the mockups (phase 8 item 14). **Cost:** none; the mockup boards still draw it.
+
+## D676 · Pages inside one address: each control tagged with its page, placed by exact title, scope by page, old findings re-sorted
+
+**Date:** 2026-12-11. **Who:** the owner, grilled one question at a time after seeing 57 findings sit outside any section on
+the truth map page ("feels like some of them have obvious sections no? is it because of our earlier phase"); each answer
+the recommended one. **The cause:** the FSD review's checklist (D403) knows a screen by its address. Kavita's ~20 settings
+pages share `/settings`; the part after `#` picks the page (`@switch (fragment)` with `@case (SettingsTabId.Account)` in
+`settings.component.html`, titles through `settings.<fragment>` in `en.json`). So code couldn't place a control by page, the
+reviewer left the section blank for 51 of them, and `fsd.scope` couldn't leave a page out though the FSD says "Other
+settings pages are outside this document". **What:** (1) **Tag, don't split:** `/settings` stays one screen (its id, and every
+ruling and flow link to it, unchanged: D117); each control on it also records its page (value and shown title), read by
+code from the switch that picks the page on the address's `#` part or a query value. (2) **Placing:** code puts a left-out
+control's finding in the section whose title equals its page's title, case folded, when exactly one does (Kavita: Account,
+Preferences, Users); otherwise no section, and the PM sees the page named beside it. Free, the same every run; no AI.
+(3) **Scope:** `fsd.scope` may name a page, `'/settings#account'`; a scope naming pages of an address reviews only those;
+the pages left out are listed by name as not in scope, never dropped silently (D111). A person writes it in
+`stangent.yaml` and commits it. (4) **Findings already ruled:** re-sorted by code from the recorded review, no new paid
+review: a finding on a page now placed moves into its section with its ruling carried over; one on a page out of scope
+leaves the words to write and is listed as not in scope, its ruling kept on record. **Why:** fix the cause where it lives
+(layer 2's inventory and layer 5's checklist), not the page; tagging keeps every permanent id. Of the three bench apps only
+Kavita has pages inside one address (Sonarr and nopCommerce give each its own); the owner chose it as a common shape in
+Angular and React apps. **Cost:** an `inventory` contract version (a page on each line) and a change to the review's
+checklist and `fsd rulings`' refresh, each consumer marked `needs review` (D20); how the page is read from the code (which
+switch shapes) is grilled when built. Not built.
+
+## D677 · Controls listed under their screen once; who answered, when, and whether final; whether the code moved since
+
+**Date:** 2026-12-11. **Who:** the owner, on the built page ("what are these, so hard to read", the book reader's 14 left-out
+controls; then "i wanna know when was the ruling made and was it final or outdated (can we check this)"); the shape is my
+call. **What:** (1) A left-out control's sentence ("The FSD doesn't mention the button “Next” on /library/…/book/:chapterId.
+Goes to the next chapter.") is read back into its parts by `FsdReview.ReadLeftOutNote`, kept beside `LeftOutNote` that
+writes it, with a test writing one and reading it back; the page shows the screen once and one line per control,
+"“Next” button: Goes to the next chapter". Notes in any other shape stay as written (Kavita: 334 of 344 read back).
+Findings in one row that only list controls and stand the same way (kind, ruling, who, when, committed) show their tag
+and ruling once: Kavita's "Not in any section" goes from 57 repeated lines to 7 groups, all 295 controls kept. (2) Each
+ruling says who answered and on what day, from `git blame` as the truth map already records it: "Ruled: the app is right
+(Planter PM, 18 Nov 2026)"; an answer not committed yet adds "not committed yet, a draft". Outdated rulings already
+showed as "Look again: …" (flagged: the code or the FSD sentence changed since), and "The last review didn't find this
+again". (3) The subtitle says whether the app's code changed after the commit it was compared at (`git diff --quiet`,
+Stangent's own `specs/`, `.stangent/`, `stangent.yaml` left out): "hasn't changed since, so every ruling still stands on
+the code it was made on", or "has changed since, so some rulings may be out of date until `stangent fsd rulings-check`
+runs again". Read only. **Why:** the PM reads what each control does, not the same sentence fourteen times; and a ruling
+is trusted only with who, when and whether it still holds. **Cost:** the sentence's shape now has a reader; a change to
+one without the other fails the test. Kavita: all 118 answers dated 2026-11-18 and committed, none flagged, and the app's
+code unchanged since `f4abc65` (the four later commits are rulings only). The 23 match confirmations are by "Test PM
+(Claude, D405)", Claude standing in, shown as git has it.

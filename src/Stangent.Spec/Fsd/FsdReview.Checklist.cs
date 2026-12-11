@@ -275,7 +275,7 @@ public static partial class FsdReview
 
     /// <summary>Code's words for a left-out item, naming it as the app does, so the finding says what it is whatever the
     /// agent adds.</summary>
-    static string LeftOutNote(JsonObject item)
+    internal static string LeftOutNote(JsonObject item)
     {
         var kind = (string)item["kind"]!;
         var screen = (string)item["screen"]!;
@@ -283,6 +283,21 @@ public static partial class FsdReview
         var name = (string?)item["label"] is { } label ? $"“{label}”" : $"with no label (`{(string?)item["code"] ?? "?"}` in the code)";
         return $"The FSD doesn't mention the {kind.Replace('-', ' ')} {name} on {screen}.";
     }
+
+    /// <summary>A left-out control as <see cref="LeftOutNote"/> wrote it, read back into its parts, with what the reviewer
+    /// added after it (<c>Does</c>), so a page can show "“Next” button: Goes to the next chapter" instead of the whole
+    /// sentence (D677). Null for any other note: a screen, or the reviewer's own words.</summary>
+    public sealed record LeftOutControl(string Kind, string? Label, string? Code, string Screen, string? Does);
+
+    public static LeftOutControl? ReadLeftOutNote(string note) => LeftOutNoteShape().Match(note) is { Success: true } m
+        ? new LeftOutControl(m.Groups["kind"].Value, m.Groups["label"].Success ? m.Groups["label"].Value : null,
+            m.Groups["code"].Success ? m.Groups["code"].Value : null, m.Groups["screen"].Value,
+            m.Groups["does"].Success && m.Groups["does"].Value.Trim() is { Length: > 0 } d ? d : null)
+        : null;
+
+    // LeftOutNote's sentence: kept beside it, so the two change together (a test writes one and reads it back).
+    [GeneratedRegex(@"^The FSD doesn't mention the (?<kind>[a-z][a-z ]*?) (?:“(?<label>[^”]*)”|with no label \(`(?<code>[^`]*)` in the code\)) on (?<screen>\S+?)\.(?:\s+(?<does>.*))?$", RegexOptions.Singleline)]
+    private static partial Regex LeftOutNoteShape();
     /// <summary>D405: matches back, from the checklist. An item a run covered with a checked quote, and no run left out, is a
     /// claim that the code does what that sentence says: a match finding per covering run (joined by item in the merge), for
     /// the PM to confirm or answer no (D402 (2)). Code checked the quote and the line, not that the code does it.</summary>

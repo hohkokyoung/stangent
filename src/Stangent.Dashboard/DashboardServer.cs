@@ -129,7 +129,28 @@ public sealed class DashboardServer : IAsyncDisposable
         catch (System.Text.Json.JsonException e) { return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", e.Message); }
         if (map is null || (string?)map["contract"] != TruthMap.Contract)
             return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", $"specs/fsd/{doc}/truth-map.json isn't a truth map.");
-        return Json(TruthMapPage.Build(map, ProjectName(repoRoot)));
+        var page = TruthMapPage.Build(map, ProjectName(repoRoot));
+        page["codeChanged"] = CodeChangedSince(repoRoot, (string?)map["review"]?["commit"]);
+        return Json(page);
+    }
+
+    /// <summary>Has the app's own code changed since the commit the FSD was compared at? Stangent's own files (specs/,
+    /// .stangent/, stangent.yaml) don't count: rulings and maps change there all the time. True, false, or null when git
+    /// can't tell (no commit, not a git repo). Read only: `git diff --quiet`.</summary>
+    public static bool? CodeChangedSince(string repoRoot, string? commit)
+    {
+        if (string.IsNullOrWhiteSpace(commit)) return null;
+        var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = repoRoot, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in new[] { "diff", "--quiet", commit, "HEAD", "--", ".", ":(exclude)specs", ":(exclude).stangent", ":(exclude)stangent.yaml" }) psi.ArgumentList.Add(a);
+        try
+        {
+            using var p = System.Diagnostics.Process.Start(psi)!;
+            p.StandardOutput.ReadToEnd();
+            p.StandardError.ReadToEnd();
+            p.WaitForExit();
+            return p.ExitCode switch { 0 => false, 1 => true, _ => null };
+        }
+        catch (System.ComponentModel.Win32Exception) { return null; }
     }
 
     static IResult Json(JsonNode node) => Results.Text(node.ToJsonString(), "application/json; charset=utf-8");

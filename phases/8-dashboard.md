@@ -54,7 +54,7 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
    things in no section, the biggest job, get a proper card instead of a dashed footnote. **Open:** the mockup says
    Stangent suggests a section for each of those from its screen; not checked whether that exists, to grill.
    **Checked:** Stangent doesn't suggest a section for code no section covers; `fsd write` needs `--section` and never
-   guesses (docs/spec.md). The mockup now says the PM picks; a suggestion by screen is DB.1 in `improvements.md`.
+   guesses (docs/spec.md). The mockup now says the PM picks; a suggestion by screen was DB.1, decided as D676 (pages inside one address).
 6. **The other pages, first look (2026-12-11, owner "keep going"),** same style, the job-first rule:
    - Home (Kavita): search that filters as you type (sections, screens, flows, files); "Waiting on you" (1 decision, 70
      words); cards for the truth map's progress, the last comparison (comparing again is paid, a cap asked first), releases
@@ -174,5 +174,12 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
     Departures from the mockup, my calls: one column of chapter lists (an opened row was cramped in two), no search yet,
     the other pages "Not built", "Open" opens the row in place. Looked at on Kavita at desktop and 375px, light and dark;
     read against `DESIGN.md` by a fresh reviewer. How it works: `docs/dashboard.md`.
-18. Next: the owner's look at the built page; then the next page (Questions, so a ruling can be made from it, D371).
+18. **On the built page (owner, 2026-12-11):** an opened row's findings start below the heading's hover band; the filter
+    drops its grey baseline above a list (D675). 57 findings sat in no section: Kavita's settings pages share `/settings`, so
+    the review couldn't place them by page; grilled into D676 (each control tagged with its page, placed by exact title,
+    scope by page, old findings re-sorted by code), on `roadmap.md`, not built.
+    Then "so hard to read" (the book reader's 14 left-out controls) and "when was the ruling made and was it final or
+    outdated": D677, controls listed under their screen once, who answered and when after each ruling, a draft named as
+    one, and the subtitle saying whether the app's code changed since the comparison (Kavita: unchanged, all committed).
+19. Next: the owner's look at the built page; then the next page (Questions, so a ruling can be made from it, D371).
     Agent runs later (D666).

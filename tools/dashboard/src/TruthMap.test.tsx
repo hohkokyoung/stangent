@@ -6,7 +6,8 @@ import type { Finding, Row, TruthMapData } from './types';
 afterEach(cleanup);
 
 const finding = (over: Partial<Finding>): Finding => ({
-  kind: 'agreed', standing: 'confirmed', waiting: false, needsWords: false, fsd: 'A sentence.', app: [], ruling: 'Confirmed', words: null, ...over,
+  kind: 'agreed', standing: 'confirmed', waiting: false, needsWords: false, fsd: 'A sentence.', app: [], controls: [], ruling: 'Confirmed',
+  words: null, by: null, on: null, committed: null, ...over,
 });
 const row = (over: Partial<Row>): Row => ({
   key: 'S-1', number: '1.1', title: 'A section', whole: false, sectionStatus: 'settled', needsRuling: false, needsWords: false,
@@ -102,5 +103,46 @@ describe('code names in the review\'s words', () => {
     cleanup();
     const odd = render(<p><Inline text="one ` alone" /></p>);
     expect(odd.container.textContent).toBe('one ` alone');
+  });
+});
+
+describe('controls the FSD doesn\'t mention', () => {
+  const control = (label: string | null, does: string, screen = '/book') => ({ kind: 'button', label, code: label ? null : 'closeReader', screen, does });
+  const kept = (controls: ReturnType<typeof control>[]) =>
+    finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, needsWords: true, ruling: 'Kept: words still to write', by: 'Pat', on: '2026-11-18', committed: true, controls });
+
+  it('names the screen once and each control in one short line', () => {
+    const row0 = row({ key: 'S-9', number: '4.2', title: 'Book reader', sectionStatus: 'words-needed', findings: [kept([control('Next', 'Goes to the next chapter.'), control(null, 'Closes the reader.')])] });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '4', title: 'Readers', extra: false, rows: [row0] }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Book reader/ }));
+    const detail = document.getElementById('row-S-9-detail')!;
+    expect(detail.textContent).toContain('“Next” button: Goes to the next chapter.');
+    expect(detail.textContent).toContain('Button with no label (closeReader): Closes the reader.');
+    expect(detail.textContent!.match(/On \/book/g)).toHaveLength(1);
+    expect(detail.textContent).not.toContain("doesn't mention");
+  });
+
+  it('shows the tag and ruling once for findings that stand the same way, keeping every control', async () => {
+    const { mergeFindings } = await import('./TruthMap');
+    const merged = mergeFindings([kept([control('A', 'a.')]), kept([control('B', 'b.', '/other')]), finding({})]);
+    expect(merged).toHaveLength(2);
+    expect(merged[0].controls.map((c) => c.label)).toEqual(['A', 'B']);
+  });
+
+  it('says who answered, when, and whether it is only a draft', async () => {
+    const { answeredWords } = await import('./TruthMap');
+    expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: true, waiting: false })).toBe(' (Pat, 18 Nov 2026)');
+    expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: false, waiting: false })).toBe(' (Pat, 18 Nov 2026, not committed yet, a draft)');
+    expect(answeredWords({ by: null, on: null, committed: null, waiting: true })).toBe('');
+  });
+});
+
+describe('whether the rulings may be out of date', () => {
+  it('says so when the app changed since the comparison, and says it still stands when not', () => {
+    render(<TruthMap data={{ ...data, codeChanged: true }} />);
+    expect(screen.getByText(/some rulings may be out of date/)).toBeTruthy();
+    cleanup();
+    render(<TruthMap data={{ ...data, codeChanged: false }} />);
+    expect(screen.getByText(/every ruling still stands/)).toBeTruthy();
   });
 });

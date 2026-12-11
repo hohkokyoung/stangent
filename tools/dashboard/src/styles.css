@@ -136,7 +136,8 @@ h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; colo
 .sections { display: flex; flex-direction: column; gap: var(--space-4); }
 .sections-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
 h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-.tabs { display: flex; flex-wrap: wrap; column-gap: var(--space-5); border-bottom: 1px solid var(--rule); }
+/* No grey baseline: the filter sits on the list, whose border is already the line there (D675). */
+.tabs { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
 .tab {
   border: 0;
   background: transparent;
@@ -191,7 +192,8 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
 .chevron { flex-shrink: 0; color: var(--ink-icon); transition: transform 0.15s; }
 .chevron.open { transform: rotate(90deg); }
 .row-name { flex: 1; min-width: 0; display: flex; gap: var(--space-2); font-size: var(--text-body); font-weight: 500; color: var(--ink); }
-.row-detail { padding: 0 var(--space-5) var(--space-4) calc(var(--space-5) + 14px + var(--space-3)); }
+/* Space at the top, so the heading's hover band never touches the first finding. */
+.row-detail { padding: var(--space-3) var(--space-5) var(--space-4) calc(var(--space-5) + 14px + var(--space-3)); }
 .note { font-size: var(--text-small); color: var(--ink-muted); }
 
 /* ---- status tags: tinted, small corners, a word always ------------------------------------------------------- */
@@ -229,6 +231,10 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
 .finding-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 .finding-fsd, .finding-app { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .finding-label { font-weight: 600; color: var(--ink); }
+/* A finding's controls: the screen once, then one short line each (D677). */
+.controls { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.controls ul { margin: 0; padding: 0 0 0 var(--space-4); display: flex; flex-direction: column; gap: 2px; }
+.control-name { color: var(--ink); font-weight: 500; }
 .finding-ruling { font-size: var(--text-meta); color: var(--ink-muted); }
 .finding-ruling.waiting { font-weight: 600; color: var(--ink); }
 
@@ -281,7 +287,7 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
     mask-image: linear-gradient(to right, var(--ink) 85%, transparent);
   }
   .tab { white-space: nowrap; }
-  .row-detail { padding: 0 var(--space-4) var(--space-4); }
+  .row-detail { padding: var(--space-3) var(--space-4) var(--space-4); }
   .findings { grid-template-columns: minmax(0, 1fr); gap: var(--space-1) 0; }
   .finding-text { padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--rule-soft); }
   .finding:last-child .finding-text { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }

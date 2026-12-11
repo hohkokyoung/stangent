@@ -112,8 +112,9 @@ What the mockups settled; the dashboard's code reuses one of each.
   Not a grid of cards.
 - **Row that opens.** A chevron (`--ink-icon`) that turns 90° when open; `aria-expanded`; the detail indented under the
   name.
-- **Tabs.** Text tabs on a `--rule` baseline; the current one has a 2px `--accent` underline. Counts on tabs are fine
-  ("Waiting 1"). Not pills in a grey track.
+- **Tabs.** Text tabs; the current one has a 2px `--accent` underline. A `--rule` baseline only when the tabs head a
+  panel of their own; a filter sitting on a list has none, since the list's border is already the line there (D675,
+  owner: "the lines here feels redundant"). Counts on tabs are fine ("Waiting 1"). Not pills in a grey track.
 - **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
   link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows.
 - **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.

@@ -147,14 +147,27 @@ public static class TruthMapPage
         var fsd = (string?)e["key"]?["quote"];
         // The review's notes on a match are its checklist, not the app's behaviour; the FSD's sentence says it all.
         var app = state == "match" ? [] : notes;
-        if (state == "undocumented" && app.Count == 0) app = [(string?)e["link"]?["title"] ?? "(no description)"];
+        // A left-out control's sentence comes from code in one shape (FsdReview.LeftOutNote): read back into its parts, the
+        // page lists "“Next” button: Goes to the next chapter" under its screen once (D677). Other notes stay as written.
+        var controls = new JsonArray();
+        if (state == "undocumented")
+        {
+            var read = app.Select(n => (Note: n, Control: FsdReview.ReadLeftOutNote(n))).ToList();
+            foreach (var c in read.Select(x => x.Control).OfType<FsdReview.LeftOutControl>())
+                controls.Add((JsonNode)new JsonObject { ["kind"] = c.Kind, ["label"] = c.Label, ["code"] = c.Code, ["screen"] = c.Screen, ["does"] = c.Does });
+            app = [.. read.Where(x => x.Control is null).Select(x => x.Note)];
+            if (app.Count == 0 && controls.Count == 0) app = [(string?)e["link"]?["title"] ?? "(no description)"];
+        }
         return new JsonObject
         {
             ["kind"] = kind, ["standing"] = standing, ["waiting"] = waiting, ["needsWords"] = needsWords,
             ["fsd"] = fsd,
             ["app"] = new JsonArray([.. app.Select(a => (JsonNode)a)]),
+            ["controls"] = controls,
             ["ruling"] = RulingWords(standing, ruling, needsWords, listed, e),
             ["words"] = (string?)e["statement"],
+            // Who answered and when come from git blame on the ruling's line (TruthMap); not committed is a draft.
+            ["by"] = (string?)e["by"], ["on"] = (string?)e["on"], ["committed"] = (bool?)e["committed"],
         };
     }
 

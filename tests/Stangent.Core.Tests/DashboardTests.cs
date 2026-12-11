@@ -103,6 +103,31 @@ public class DashboardTests
         Assert.Equal(("not-a-match", "Ruled: not a match"), ((string?)people[1]["kind"], (string?)people[1]["ruling"]));
     }
 
+    [Fact]
+    public void A_left_out_control_is_read_back_into_its_parts()
+    {
+        // Written by the review's own code, read back by the same file's rule (D677): the two can't drift apart.
+        var written = Stangent.Spec.Fsd.FsdReview.LeftOutNote(new JsonObject { ["kind"] = "menu-entry", ["label"] = "Incognito mode is on. Toggle to turn off.", ["screen"] = "/library/:id/book/:chapterId" });
+        var c = Stangent.Spec.Fsd.FsdReview.ReadLeftOutNote(written + " Turns incognito mode off.")!;
+        Assert.Equal(("menu entry", "Incognito mode is on. Toggle to turn off.", null, "/library/:id/book/:chapterId", "Turns incognito mode off."), (c.Kind, c.Label, c.Code, c.Screen, c.Does));
+        var unlabelled = Stangent.Spec.Fsd.FsdReview.ReadLeftOutNote(Stangent.Spec.Fsd.FsdReview.LeftOutNote(new JsonObject { ["kind"] = "button", ["label"] = null, ["code"] = "closeReader", ["screen"] = "/settings" }))!;
+        Assert.Equal(("button", null, "closeReader", "/settings", null), (unlabelled.Kind, unlabelled.Label, unlabelled.Code, unlabelled.Screen, unlabelled.Does));
+        Assert.Null(Stangent.Spec.Fsd.FsdReview.ReadLeftOutNote("A Browse Genres screen exists but the FSD does not describe it."));
+        Assert.Null(Stangent.Spec.Fsd.FsdReview.ReadLeftOutNote(Stangent.Spec.Fsd.FsdReview.LeftOutNote(new JsonObject { ["kind"] = "screen", ["label"] = "Genres", ["screen"] = "/browse/genres" })));
+    }
+
+    [Fact]
+    public void A_finding_lists_its_controls_and_keeps_other_notes_as_written()
+    {
+        var map = Map();
+        map["sections"] = new JsonArray(Section("4.2", 2, "Book reader", Entry("undocumented", "blank", "keep", needsWords: true, quote: null, notes:
+            ["The FSD doesn't mention the button “Next” on /book. Goes to the next chapter.", "A drawer for notes exists."])));
+        var f = Row(TruthMapPage.Build(map, "Shop"), "4.2")["findings"]![0]!;
+        var control = f["controls"]![0]!;
+        Assert.Equal(("button", "Next", "/book", "Goes to the next chapter."), ((string?)control["kind"], (string?)control["label"], (string?)control["screen"], (string?)control["does"]));
+        Assert.Equal("A drawer for notes exists.", (string?)Assert.Single(f["app"]!.AsArray()));
+    }
+
     [Theory]
     [InlineData("flagged", null, false, false, true)]
     [InlineData("not-found", "code-right", false, false, true)]
@@ -212,6 +237,44 @@ public class DashboardTests
             Directory.Delete(root, true);
             Directory.Delete(pages, true);
         }
+    }
+
+    [Fact]
+    public void Whether_the_app_changed_since_the_comparison_comes_from_git_and_ignores_stangents_own_files()
+    {
+        var root = Directory.CreateTempSubdirectory("stangent-dash-git-").FullName;
+        void Git(params string[] args)
+        {
+            var psi = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in new[] { "-c", "user.name=T", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false" }.Concat(args)) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi)!;
+            p.WaitForExit();
+        }
+        string Head()
+        {
+            var psi = new ProcessStartInfo("git", "rev-parse HEAD") { WorkingDirectory = root, RedirectStandardOutput = true };
+            using var p = Process.Start(psi)!;
+            var h = p.StandardOutput.ReadToEnd().Trim();
+            p.WaitForExit();
+            return h;
+        }
+        try
+        {
+            Git("init", "-q");
+            File.WriteAllText(Path.Combine(root, "app.ts"), "a");
+            Git("add", "."); Git("commit", "-q", "-m", "app");
+            var compared = Head();
+            Directory.CreateDirectory(Path.Combine(root, "specs"));
+            File.WriteAllText(Path.Combine(root, "specs", "rulings.yaml"), "x");
+            Git("add", "."); Git("commit", "-q", "-m", "rulings");
+            Assert.False(DashboardServer.CodeChangedSince(root, compared));   // only Stangent's own files changed
+            File.WriteAllText(Path.Combine(root, "app.ts"), "b");
+            Git("add", "."); Git("commit", "-q", "-m", "app changed");
+            Assert.True(DashboardServer.CodeChangedSince(root, compared));
+            Assert.Null(DashboardServer.CodeChangedSince(root, null));
+            Assert.Null(DashboardServer.CodeChangedSince(root, "0000000"));
+        }
+        finally { Directory.Delete(root, true); }
     }
 
     [Fact]

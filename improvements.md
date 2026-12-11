@@ -334,13 +334,6 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 
 ## 18. From designing the dashboard (2026-12-11, D668)
 
-- DB.1 · Suggest a section for code no section covers.  
-  *Kavita's truth map has 55 kept items that need words but sit in no section; `fsd write` needs the PM to name one with
-  `--section` and never guesses (D387). Most carry a screen route, and sections already link to screens. Recommend: code
-  proposes the section whose linked screen has the same route, shown as a suggestion the PM confirms; no route or two
-  sections on one route, no suggestion. Never placed without the PM's yes. **Measured on Kavita (2026-12-11):** 51 of the 55
-  are on `/settings`, whose tabs belong to sections 9.1, 9.2 and 10.x, so a route alone suggests nothing for them; it would
-  need the tab (a screen as route plus tab) from the inventory. Worth it only with that.*
 - DB.2 · Join each FSD section to the test areas that cover it.  
   *The Contents page shows, per section, its screen, what the app does there and its tests. The first two come from the truth
   map's links; the test map knows areas and their flows, but nothing joins a section to a test area. The mockup matched them by

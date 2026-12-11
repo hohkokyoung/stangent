@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type React from 'react';
 
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-import type { Finding, Row, TruthMapData } from './types';
+import type { Control, Finding, Row, TruthMapData } from './types';
 import { kindWords, statusWords } from './words';
 import { Attention, ChevronRight } from './icons';
 
@@ -60,7 +60,10 @@ export function TruthMap({ data }: { data: TruthMapData }) {
         <h1>Truth map</h1>
         <p className="subtitle">
           {data.project}'s FSD compared with the app's code{data.commit ? <> at <code>{data.commit}</code></> : null}.{' '}
-          {data.settled} of {data.sections} sections are settled. Open a section to see what was found.
+          {data.settled} of {data.sections} sections are settled.{' '}
+          {data.codeChanged === false && "The app's code hasn't changed since, so every ruling still stands on the code it was made on. "}
+          {data.codeChanged === true && <>The app's code has changed since, so some rulings may be out of date until <code>stangent fsd rulings-check</code> runs again. </>}
+          Open a section to see what was found.
         </p>
       </header>
 
@@ -138,7 +141,7 @@ function SectionRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle
             <p className="note">Stangent found no code to compare these sentences with.</p>
           ) : (
             <ul className="findings">
-              {row.findings.map((f, i) => (
+              {mergeFindings(row.findings).map((f, i) => (
                 <FindingLine key={i} f={f} />
               ))}
             </ul>
@@ -175,11 +178,66 @@ function Routes({ text }: { text: string }) {
   return <>{out}</>;
 }
 
+/** Findings that only list controls and stand the same way (same kind, ruling, who, when) read as one: the tag and the
+ * ruling once, the controls under their screen (D677). Nothing is dropped: every control of every finding stays. */
+export function mergeFindings(findings: Finding[]): Finding[] {
+  const out: Finding[] = [];
+  const onlyControls = (f: Finding) => f.controls.length > 0 && !f.fsd && f.app.length === 0 && !f.words;
+  for (const f of findings) {
+    const last = out[out.length - 1];
+    if (last && onlyControls(last) && onlyControls(f) && last.kind === f.kind && last.ruling === f.ruling && last.waiting === f.waiting
+      && last.by === f.by && last.on === f.on && last.committed === f.committed)
+      out[out.length - 1] = { ...last, controls: [...last.controls, ...f.controls] };
+    else out.push(f);
+  }
+  return out;
+}
+
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** Who answered and when, and whether the answer is final (committed) or still a draft: "(Planter PM, 18 Nov 2026)". */
+export function answeredWords(f: Pick<Finding, 'by' | 'on' | 'committed' | 'waiting'>): string {
+  if (f.waiting && f.committed !== false) return '';
+  const parts = [f.by, f.on ? day.format(new Date(`${f.on}T00:00:00Z`)) : null].filter(Boolean) as string[];
+  if (f.committed === false) parts.push('not committed yet, a draft');
+  return parts.length ? ` (${parts.join(', ')})` : '';
+}
+
+function controlName(c: Control) {
+  const kind = c.kind;
+  return c.label !== null ? (
+    <>“<Inline text={c.label} />” {kind}</>
+  ) : (
+    <>{kind[0].toUpperCase() + kind.slice(1)} with no label (<code>{c.code}</code>)</>
+  );
+}
+
+function ControlList({ controls }: { controls: Control[] }) {
+  const screens = [...new Set(controls.map((c) => c.screen))];
+  return (
+    <>
+      {screens.map((screen) => (
+        <div key={screen} className="controls">
+          <span className="finding-label">On <code>{screen}</code></span>
+          <ul>
+            {controls.filter((c) => c.screen === screen).map((c, i) => (
+              <li key={i}>
+                <span className="control-name">{controlName(c)}</span>
+                {c.does && <>: <Inline text={c.does} /></>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function FindingLine({ f }: { f: Finding }) {
   return (
     <li className="finding">
       <span className={`tag tag-${f.kind}`}>{kindWords[f.kind]}</span>
-      <span className="finding-text">
+      <div className="finding-text">
         {f.fsd && <span className="finding-fsd"><Inline text={f.fsd} /></span>}
         {f.app.map((a, i) => (
           <span key={i} className="finding-app">
@@ -187,9 +245,13 @@ function FindingLine({ f }: { f: Finding }) {
             <Inline text={a} />
           </span>
         ))}
+        {f.controls.length > 0 && <ControlList controls={f.controls} />}
         {f.words && <span className="finding-app"><span className="finding-label">The new words: </span>“<Inline text={f.words} />”</span>}
-        <span className={f.waiting ? 'finding-ruling waiting' : 'finding-ruling'}>{f.ruling}</span>
-      </span>
+        <span className={f.waiting ? 'finding-ruling waiting' : 'finding-ruling'}>
+          {f.ruling}
+          {answeredWords(f)}
+        </span>
+      </div>
     </li>
   );
 }
