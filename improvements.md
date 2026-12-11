@@ -331,3 +331,11 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   *A page slice reaches a `template-file` point through `sends-template`, but `Bundle.Listed` leaves it out, and the line with
   it. Found by phase hk's fresh check (D662). Recommend: only with HK.2, if a PM's view or a ticket needs it; reference pages are
   frozen (D342) and a change marks every such page stale.*
+
+## 18. From designing the dashboard (2026-12-11, D668)
+
+- DB.1 · Suggest a section for code no section covers.  
+  *Kavita's truth map has 55 kept items that need words but sit in no section; `fsd write` needs the PM to name one with
+  `--section` and never guesses (D387). Most carry a screen route, and sections already link to screens. Recommend: code
+  proposes the section whose linked screen has the same route, shown as a suggestion the PM confirms; no route or two
+  sections on one route, no suggestion. Never placed without the PM's yes.*

@@ -5249,3 +5249,115 @@ Kept: 15 rows still not built, five of them re-placed from the done Phases 4 and
 leftovers; YouTrack's live attachment read added to "Checks owed". **Not done:** the other X items and "Also built" items stay
 as listed (each still owes the test it names); whether Phase 4's loop already covers "an agent waits for a person's go on a
 ticket with no proof" wasn't checked. **Cost:** none.
+
+## D664 · Phase 8's dashboard serves the PM and the developer from day one
+
+**Date:** 2026-12-11. **Who:** the owner ("both"), the phase's first grill question (D22). **Context:** the owner asked to
+start Phase 8 ahead of the order D660 set (G.1–G.3, then the audit gaps, then Phase 8); grilling is free, so it runs now, and
+which is built first is still the owner's call. **What:** the first version has screens for both readers, not one reader
+first: the PM (the FSD, open rulings answered by clicking as D12 and D371 planned, which tickets went out in which release)
+and the developer (per ticket: its bundle, branch, tests, PR review, the release it's in). I recommended the PM first (the only
+reader with no way in today; developers have the CLI and Claude Code); the owner chose both. **Why it matters:** the brief
+(`spec.md` item 8) names both, and the links that make the dashboard Stangent's own (ruling → ticket → code → test → release)
+are read by both. **Challenge kept for the rest of the grill:** GitHub, the tracker and CI already show their own parts; a
+screen only earns its place if it shows a link none of them can. **Cost:** about twice the screens before anyone tries it;
+the grill must keep the first version small per reader.
+
+## D665 · The dashboard runs on the user's own machine first
+
+**Date:** 2026-12-11. **Who:** the owner ("local first"), Phase 8's second grill question; local was my recommendation.
+**What:** `stangent dashboard` serves a page on the user's machine (localhost), reading the repo it runs in, and GitHub,
+GitLab and the tracker through the sign-ins Stangent already has (`gh`/`glab`, the keychain token). No server to host, no new
+sign-in; the `questions.md` sign-in question (SSO or GitHub accounts) waits for a hosted version. Built so the same page can
+later be served by a team server without a rewrite. **Rejected for now:** a team-hosted server (someone runs and secures it,
+and it needs sign-in); a read-only site built by CI (no writing, so a PM still needs Claude Code to rule). **Why:** a PM already
+rules from a local repo with Claude Code (D371), and personal projects have no team or server. **Cost:** the PM needs the repo
+and Stangent installed, as today; "watch the agents run" shows only runs on this machine; a developer's run on their laptop is
+invisible to the PM's dashboard until a hosted version exists.
+
+## D666 · The dashboard's pages: the truth map at the centre, no ticket page, the app map bare
+
+**Date:** 2026-12-11. **Who:** the owner (Phase 8's third grill question: "i dont think we need the ticket page per se because
+we have jira/youtrack, we can just link to there, but things like truth map is very important to visualize"; on the app map:
+"lets keep it bare now"); the page list my proposal. **What:** (1) A **search bar** on every page: a ticket key, FSD section,
+screen or file → every place Stangent holds it, a ticket's lines linking out to the tracker. (2) **Home**: where things stand
+(open questions, releases in flight, the review's age). (3) **The truth map**, the centre: (a) the map, every FSD chapter with
+each section a tile coloured by status (agreed, open question, changed since ruled, built but not in the spec); (b) a section
+page, the FSD text beside what the app does (the linked flow's steps, each to its code line), the ruling with who and when, the
+tickets judged against it linking out to the tracker; (c) the open questions as a list the PM answers by clicking. (4) **The app
+map**, bare: areas → flows → steps with code lines, only as the place the truth map's links land; grown only if people open it
+on its own. (5) **Releases**: the list, then each release's tickets, deploy result and next step (D612's records). Later:
+agent runs live. **No ticket page:** the tracker shows the ticket; what Stangent knows about one (the ruling it was judged
+against, its bug proof, the release that took it) sits on the section page, the release page and search. **Why the app map
+stays bare:** developer pages were parked when an agent did no better with them than with the code (D318, D319, D323); this
+page's job is narrower, a landing for the truth map's flow links. No real developer has tried either. **Cost:** a developer
+wanting a ticket's whole chain on one screen searches for it instead.
+
+## D667 · The design tools DS.1–DS.3 now, for Stangent's own dashboard as well as target projects
+
+**Date:** 2026-12-11. **Who:** the owner ("yes add DS.3, yes and i kinda wanna do these now because we gonna design the
+dashbaord soon, i wanna use all these together for stangent, not just the project itself"); the three items' shapes were my
+recommendations, written as ideas the same day. **What:** three design tools, taken up now, before Phase 8's dashboard gets
+its look, and used on Stangent's own UI (the dashboard first) as well as on the projects Stangent works on:
+(1) **DS.1, a palette from one colour:** its scale, a dark-mode pair for each, roles (background, surface, text, accent,
+success, warning, danger), every text-on-background pair's WCAG contrast checked by code. (2) **DS.2, designs in a Claude
+artifact:** the design system and mockups of screens not built yet on one shared page people comment on and Claude reads;
+`DESIGN.md` and the token files in git stay the source (D7), the artifact is the published view. (3) **DS.3, reference-driven
+design:** real screens looked at before designing, from, cheapest first: the app's own screens (`design page --screens`),
+links the user picks screenshotted by Playwright into `.stangent/` (never git: other people's screens are their copyright),
+open design systems with a licence pinned like the packs (D432), a paid library such as pixlpin only on a measured need and
+a cost choice (D126). **Still to grill (Phase 8, D22):** how each is built, in what order, where Stangent's own `DESIGN.md`
+lives. **Why:** the dashboard is Stangent's first UI people use daily, and it has no design to pull from (D429 (1)'s "never
+designed fresh" is for an existing app; this is a new one). **Cost:** grilling and building them comes before the dashboard's
+look; client data in DS.2 and DS.3 is a per-project choice (D113), none for Stangent's own UI.
+
+## D668 · The dashboard's look by hand first: Claude finds the references, adapts them to Stangent's own information
+
+**Date:** 2026-12-11. **Who:** the owner ("i kinda prefer u go find references for me, pick a couple, and find out that is
+most suitable but also not follow 100%, use ur discretion to find the best way to display our information especially since
+stangent is not common"), answering D667's open question; by hand first was my recommendation. **What:** D667's three tools
+are first done by hand on the dashboard, no new commands: Claude looks at real screens in the browser, picks two or three
+references, says what each lends and what it doesn't, and draws Stangent's own pages from them with real data (Kavita's truth
+map), published as a Claude artifact for the owner to comment on (DS.2 by hand); the palette is made the same way (DS.1).
+References are borrowed for how they show information, never copied: Stangent's information (an FSD's sentences against what
+the app does, ruled by a person) has no common screen of its own. The commands are built afterwards from the steps that helped.
+**Cost:** the first round can't be re-run on another project by one command; the references and why each was picked are
+written down in `phases/8-dashboard.md` so the round can be repeated by hand.
+
+## D669 · A release shows the FSD sections it touches, and is reconciled with the truth map once it reaches main
+
+**Date:** 2026-12-11. **Who:** the owner ("release wise, we need to be able to see more info inside, like what sections
+are updated also after fully merged, i think we have a reconciliation phase right"); the shape is my call (D668's round,
+memory "keep going on my calls"). **The answer to the question:** a reconciliation step was planned, `fsd reconcile` in phase
+2c (D99), and was cut with 2c (D342). Part of its job runs today: after every merge to main, `ci main` reruns
+`fsd rulings-check`, which flags a ruling whose linked code changed ("link changed since ruled", the truth map's
+"changed since ruled") and lists rulings whose flow is gone. Nothing ties those flags to the release that caused them, and no
+release record names a section. **What:** (1) **A release's own page** on the dashboard: tickets in and left out, commits,
+tests, MR, deploy, tracker, all from D612's records (kept today). (2) **Sections it touches, by code, before merging:** the
+release's changed lines against the truth map's links, each fingerprinted (flow file, screen lines, node lines, file); every
+ruling whose linked code the release changes is listed under its section, in the release record and the MR's release check.
+No AI. (3) **Reconciled after it reaches main:** the flags `ci main` raises are grouped under the release that caused them,
+and the PM answers each on the release's page: still right (re-confirmed, the fingerprint moves on) or changed (re-ruled,
+words or a ticket follow as for any ruling). A ticket made from an "the FSD is right" ruling shows whether its conflict is
+gone only after the FSD and app are compared again, which is paid (a cost cap first, D126); code alone can't say a sentence
+now agrees. **Not reopened:** 2c's requirement layer stays cut. **Cost:** a code step in `release plan`/`build` and in
+`ci main`; the release record gains a `sections` field (contract release-record v1 → v2, D20). **Not built**; shown on the
+canvas as a made-up example on Kavita's real truth map.
+
+## D670 · After a merge to main, the sections it touched are compared again on their own, under a standing cap
+
+**Date:** 2026-12-11. **Who:** the owner ("Yes, capped re-compare", on my recommendation, over "the PM starts it").
+**Why:** on a merge, `ci main` rebuilds the graph and flows and `rulings-check` flags rulings whose linked code changed, but
+agree or differ is decided only by the FSD review, an AI step run by hand on the whole FSD. Without a re-compare the "changed
+since ruled" flags pile up with every release and the truth map grows less true the more is shipped. **What:** (1) after
+`ci main`, the sections D669's code step finds touched by the merge (rulings whose linked code changed) are compared again,
+those alone. (2) **The cap is a standing choice in `stangent.yaml`** (a per-merge dollar cap, or `none`); with no value the
+step doesn't run and the run's PR lists the sections as waiting (D126). Over the cap it stops; what's left is listed as
+waiting, never dropped (D111). (3) The new findings go through the review's own code checks and replace only those sections'
+findings; `rulings-check` then does what it does today: a conflict that is now a match has its ruling blanked and flagged,
+and **the PM confirms "Agreed"** on the dashboard (D18: the AI proposes, a person confirms). (4) The run's PR and the
+release's page (D669) say what was compared, what changed, what it cost. **New work:** the review today covers the whole FSD
+and code checks every section is accounted for (D400); a section-scoped review needs that check narrowed to the named
+sections and a merge that replaces only their findings (`review` contract bump, D20). Two reviewer runs per section stay the
+rule (D341) unless a measurement says one is enough. **Cost:** each merge that touches ruled code spends up to the cap; the
+cap's size waits on a measured per-section cost (Kavita's 30-section review is the base to divide). **Not built.**
