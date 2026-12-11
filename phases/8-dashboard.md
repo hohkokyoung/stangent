@@ -70,4 +70,66 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
    "still right?" or, for a ticket made from an "FSD is right" ruling, "fixed?" (confirming needs a paid compare).
    **Settled after (D670):** a merge to main compares the touched sections again on its own, under a standing cap; the
    PM still confirms "Agreed". So the release page's "Fixed?" card becomes "Compared again: now agrees, confirm?".
-8. Next: the owner's comments; then settle the look into `DESIGN.md` for Stangent's own UI (D667).
+8. **The PM's pages (2026-12-11, owner "pm pages"),** from Kavita's real truth map: **Questions** (tabs Waiting 1,
+   Changed since ruled 0, Answered 19; answer in place) and **Words to write** (Ready 15 by section, each to write or
+   draft, "Draft all" paid; Needs a section 55: 51 on `/settings`, picked per item since its tabs span sections, 4 on
+   screens the FSD never mentions). Both under Truth map in the sidebar. Not drawn yet: tests and CI, a table of contents,
+   FSD editing (D12, D58), settings and spend, agent runs (later, D666).
+9. **Glance, then open (2026-12-11, owner: "easy to read, but also informative on first glance, but expandable if
+   needed").** Rule for every page: a sentence under the title says where things stand in numbers and words; lists are
+   one line per item; the detail opens in place under a chevron, never on another page first. Applied: truth map rows open
+   to each finding in words with its ruling; releases are one line each (status pill), the one needing you open; words to
+   write are folded groups, the first open; the settings list shows 4, then more; one sidebar everywhere with Questions
+   and Words to write under Truth map. Each page's script was run under node: it parses and every shown value is defined.
+   Not seen rendered.
+10. **Tests (and CI) page (2026-12-11, owner "keep going"; brief item 8 asked for it, D666 hadn't).** Real data: Kavita's
+   test map (`kavita-testmap`, map 9eb6022b): 28 areas, 1,329 paths, 11 tested, 143 partly, 946 not, 229 not measured;
+   0 of 28 areas ranked. The PM's job leads: rank the areas (`tests answer`; fill and words start from critical, then
+   important); 1 edge case to answer. Areas one line each with a bar and a rank picker, Reading Lists opened to its 9
+   behaviours. CI: Kavita has none set up, said so. "Tests" added to every page's sidebar.
+    **Reworked (owner: "i dont get the tests page supposed to be?").** Titled by its question, "If something breaks, will
+    we know?", answered "Mostly not"; the PM's one job (rank each area) as the lead card; each area one line with a plain
+    answer (Sometimes: a test would catch some breaks; Rarely: tests run it but check almost nothing; No: nothing tests it)
+    and the rank picker beside it; opening an area gives one plain sentence, then developer numbers in small type; paths,
+    partly and not measured only under "The numbers, for developers". The three Kavita.Services areas shown as one,
+    "Background jobs" (26 rows, not 28): ranking that row would rank all three.
+    **Reworked again (owner: "feels like a quiz page, not professional or working env").** Now a work tool: title
+    "Test coverage", factual subtitle, two figures (0.8% caught, areas prioritized), one info line on what priority does,
+    filter (All, Not set, Critical, Important), a table (Area · Caught by tests with a bar and "2 / 53 (4%)" · Paths ·
+    Priority), rows opening to the breakdown and behaviours. No question titles, no "your job" boxes, no verdict words.
+    **Fewer numbers (owner: "too much numbers, so hard to read").** The table is Area · Coverage · Priority; coverage is
+    one word, Low (some breaks would fail a test), Very low (tests run it, check almost nothing), None; the only figure at
+    the top is areas prioritized; counts appear only in one sentence when a row is opened.
+    **Applied to every page (owner "Yes, all pages").** Truth map: the four number cards and the findings line gone, one
+    header figure (11 / 23 sections settled), a slim "Ruling needed" notice, no count line under each section, statuses
+    "Ruling needed" / "Words needed" / "Settled" / "Not checked". Home: "Open items" (ruling needed, FSD wording to
+    update) with icons, not counts. Section 7.2, Words to write: headings without counts ("Ruling needed", "Wording to
+    update", "Ready to write", "Needs a section"). Questions, Releases, the release page: neutral subtitles. Tab counts
+    (Waiting 1, Answered 19) kept, as work tools show them.
+    **Polished with the design skill (owner: "feels AI, i guess we havent use our skill yet"; impeccable 4.7.1, polish,
+    its craft floor and detector).** Out: the coloured left border on cards (a banned AI tell; also on section 7.2's folded
+    lists), the five heavy coloured step bars, the loud filled status pill and orange button. In: a pipeline of small
+    icons on a hairline (done, failed, current, waiting), branch/tickets/kind as a small definition list, the next step in
+    a quiet panel with one outlined button. Detector fixes on every page: grey text #7b8187 (3.9:1) → #646970 (5.5:1);
+    Inter, flagged as the face of AI-made pages, → IBM Plex Sans with Plex Mono for code. Three "cramped padding" flags
+    left: list cards whose rows carry their own padding. The skill has no PRODUCT.md or DESIGN.md for the dashboard yet.
+    **All three stages of the ui-design pack run (owner: "use the front-end skills we have, the 3 thing … check
+    extensively").** Before, UI UX Pro Max (pinned copy from a bench clone, `--design-system`): Minimalism & Swiss, IBM
+    Plex Sans, dark by default for dev tools (not taken: the PM works in daylight; dark stays a later theme). During,
+    frontend-design: its AI tells found and removed (the SaaS card kit with one radius and soft shadows on every block,
+    "→" on links, middle-dot meta strings, ALL-CAPS labels). After, impeccable critique: a fresh Sonnet reviewer read all
+    nine pages' source (degraded: the canvas can't be rendered here; ~104K tokens), verdict "Swiss restraint holds, but the
+    structure is still the stock dashboard kit"; fixed: visible keyboard focus, one sidebar and one count style on every
+    page, underlined tabs instead of pill-in-a-track, three button styles (teal outline gone), the ruling buttons equal,
+    in card order and named by outcome ("The FSD is right: change the app to 25"), no big-number headers (Home is open
+    items plus one status line), text at 13 px or more in #51565c, decision codes and "bar 3" out of the PM's copy, one
+    verb "Open", "Not in the app" neutral. Detector: only the three padding false positives remain.
+    **Two spots fixed from screenshots (owner: "looks very weird here", "too mesh together").** The release page's
+    reconcile items: one bordered list with hairlines instead of blue-framed cards, status as a dot and word ("To
+    confirm"), Ruling, Changed and Code as a small definition list with the code path on one line, smaller buttons with
+    the hint beside them. Home's search results: a real dropdown over the page with a shadow, groups split by hairlines,
+    each result two lines (name, then what it is), the first one highlighted, a key hint at the bottom.
+11. **Settled into `DESIGN.md` (D671):** at the repo's root with `design/tokens.css`; answers item 4's "where Stangent's
+    own DESIGN.md and tokens live".
+12. Next: the owner's comments; then settle the look into a `DESIGN.md` for Stangent's own UI (D667), where it lives first;
+    still not drawn: a table of contents, settings and spend, FSD editing (D12, D58), agent runs (later).

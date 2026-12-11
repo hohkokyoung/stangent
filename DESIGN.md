@@ -1,0 +1,138 @@
+---
+# Read by stangent (D429): this repo's own token files, and values new code may not use.
+tokens:
+  - design/tokens.css
+legacy: []
+---
+
+# Stangent's design system
+
+For every page Stangent draws for itself: first the dashboard (Phase 8), later anything else. Decided by the owner, round by
+round, on the mockups of 2026-12-11 (D667, D668, D671), and checked with the three stages of the `ui-design` pack (UI UX
+Pro Max, frontend-design, impeccable). The values live in [`design/tokens.css`](design/tokens.css); this page says when to
+use them and why. The mockups: <https://claude.ai/artifact/LoahFBzKqGLioYMMTnMPW9>.
+
+This is not the design system of a project Stangent works on. Those keep their own `DESIGN.md`, pulled from their CSS
+(`docs/design.md`).
+
+## Who it's for
+
+A PM and developers, at work, in daylight, with a task to finish. The PM rules on differences between the FSD and the app
+and gets words written; developers follow tests, releases and the app map. So it is a work tool: calm, exact, familiar.
+Nothing on a page is there to impress.
+
+## The rules, and why
+
+Each rule comes from something the owner rejected. The quote is the reason.
+
+1. **Lead with the person's job; what Stangent found comes second.** A page opens on what waits for someone (a ruling,
+   words to write, a priority to set), then the findings. *"from ur perspective, based on what the PM needs to do … is it
+   good or overwhelming"*: nine equal cards for one decision was overwhelming.
+2. **First glance, then open.** A line under the title says where things stand. A list is one line per item. Detail opens
+   in place under a chevron; a separate page only when the person asks for it. *"easy to read, but also informative on
+   first glance, but expandable if needed."*
+3. **Few numbers.** At most one figure in a page's header, and usually none: put it in the subtitle as words ("11 of 23
+   sections are settled"). A row shows one status word; counts appear only inside an opened row, in a sentence. *"too much
+   numbers, so hard to read??"*
+4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Questions"), never questions; no verdict words
+   ("Mostly not."); no "Your job" boxes. Guidance is one plain line. *"feels like a quiz page, not professional or working
+   env."*
+5. **Status is a word.** Colour backs the word up, never replaces it: a tinted tag, or a dot and a word. Shape alone, a
+   coloured bar alone, or struck-through text never carry meaning. *"reading list hard to read"*: the first mockup's tiny
+   marks and struck text.
+6. **One loud thing per page, or none.** Only what needs a person gets the accent: the current page, a primary button,
+   "To confirm". Everything settled is plain text.
+7. **None of the marks of a generated page** (frontend-design's list and impeccable's bans; the owner: *"feels AI"*):
+   - no identical rounded cards as the page's structure, no soft grey shadow under every block, no one radius on
+     everything;
+   - no coloured border on one side of a card, row or notice;
+   - no capsules (999px pills) for status: tags have small corners;
+   - no ALL-CAPS labels, no eyebrow above a heading;
+   - no "→" or "←" added to link text, no "A · B · C" strings of facts;
+   - no big number with a small label as a page's hero;
+   - no Inter; no emoji or text glyphs as icons;
+   - monospace only for code (paths, branches, commits, routes), never as a "technical" costume.
+8. **Decisions are fair.** When the PM chooses between the FSD and the app, both buttons look the same, sit in the order of
+   the cards above them, and name what happens: "The FSD is right: change the app to 25", "The app is right: change the
+   FSD to 10". Neither side is tinted as wrong.
+9. **Plain words, the PM's words.** Sentence case. No decision numbers (D669), benchmark names or internal codes in the
+   UI. One verb per action across pages: "Open" to go somewhere.
+
+## Tokens
+
+All in [`design/tokens.css`](design/tokens.css). Light only for now.
+
+| Group | Tokens | When |
+|---|---|---|
+| Text | `--ink`, `--ink-body`, `--ink-muted` | names and headings; body and values; notes, labels, and any text under 14px |
+| Icons | `--ink-icon` | chevrons and icons only; 3.9:1 is too faint for text |
+| Surfaces | `--surface`, `--canvas`, `--subtle` | content; the page behind it and quiet panels; hover and neutral tags |
+| Lines | `--rule`, `--rule-soft`, `--control-border` | outer borders; lines between rows; outlines of controls (3:1) |
+| Accent | `--accent`, `--accent-strong`, `--accent-soft`, `--accent-line` | primary action, links, current page, focus; link hover; current page and notices; a notice's border |
+| Status | `--ok-*`, `--warn-*`, `--info-*`, `--low-*`, `--neutral-*` | see Status words |
+| Type | `--font-sans` (IBM Plex Sans), `--font-mono` (IBM Plex Mono), `--text-*` | 13 / 14 / 15 / 16 / 18 / 28 px; 13px is the floor |
+| Space | `--space-1` … `--space-10` | 4px steps; tight inside a group, generous between groups |
+| Shape | `--radius-tag` 4, `--radius-control` 6, `--radius-container` 8 | radius follows the thing's role, not one value everywhere |
+| Shadow | `--shadow-popover` | the only shadow: things that float over the page |
+
+Every text colour pair is 6.5:1 or better (checked 2026-12-11; the numbers are beside each token).
+
+## Status words
+
+The same word means the same thing on every page.
+
+| Word | Tokens | Meaning |
+|---|---|---|
+| Ruling needed, To confirm | `--accent` | waits on a person's decision |
+| Words needed, Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
+| Differs, Deploy failed | `--warn-*` | the FSD and the app disagree; a step failed |
+| Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
+| Not in the app, Not checked, In review, Not set | `--neutral-*` | facts with no action from this person |
+| Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
+
+## Components
+
+What the mockups settled; the dashboard's code reuses one of each.
+
+- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, Truth map, Questions, Words to
+  write, App map, Tests, Releases. The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
+  A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
+- **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
+- **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
+  waits ("Ruling needed in 7.2 …"), with "Open". Never a big coloured banner.
+- **List.** One `--surface` container with a `--rule` border and `--radius-container`; rows split by `--rule-soft`. A row:
+  name on the left, one status tag on the right. Not a grid of cards.
+- **Row that opens.** A chevron (`--ink-icon`) that turns 90° when open; `aria-expanded`; the detail indented under the
+  name.
+- **Tabs.** Text tabs on a `--rule` baseline; the current one has a 2px `--accent` underline. Counts on tabs are fine
+  ("Waiting 1"). Not pills in a grey track.
+- **Buttons.** Three kinds only: primary (`--accent` fill, white text), secondary (`--surface` with `--control-border`),
+  link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows.
+- **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.
+- **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,
+  Branch, Tickets.
+- **Steps (a release's pipeline).** Small round icons on a hairline: done (check on `--ok-bg`), failed (cross on
+  `--warn-bg`), current (filled ring in `--accent`), waiting (dashed ring). Not coloured bars.
+- **Search dropdown.** Floats under the field with `--shadow-popover`; groups split by `--rule-soft`; each result on two
+  lines (name, then what it is); the first highlighted on `--subtle`; a key hint at the bottom.
+- **Focus.** Every interactive thing shows `outline: 2px solid var(--accent); outline-offset: 2px` on `:focus-visible`;
+  a field's frame takes `--accent` on `:focus-within`. Never `outline: none` without a replacement.
+
+## How a page is made
+
+The three stages of the `ui-design` pack, in order (D429 (6), D667):
+
+1. **Before:** UI UX Pro Max for direction. For Stangent it gave Minimalism & Swiss style and IBM Plex Sans; it also
+   advised dark by default for developer tools, not taken for a PM in daylight.
+2. **During:** frontend-design's plan, then build; its list of generated-page marks is rule 7.
+3. **After:** impeccable: `impeccable detect` on every page, and its critique by a separate reviewer with a fresh context
+   (D61), whose findings are fixed before the owner sees the page.
+
+Real data from a bench project, never invented; anything not built is labelled so on the page.
+
+## Open
+
+- **Dark theme.** Wanted for developers; not designed. The tokens are named by role so a dark set can follow.
+- **Where the dashboard's code imports these tokens.** Decided when Phase 8 is built.
+- **Rendering check.** The 2026-12-11 mockups were checked by code and source review only; the first built page is checked
+  in a browser at desktop and phone widths.

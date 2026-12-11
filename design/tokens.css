@@ -1,0 +1,66 @@
+/*
+ * Stangent's own design tokens (D671): the dashboard and any page Stangent draws for itself.
+ * The rules and reasons are in DESIGN.md at the repo's root; this file holds the values.
+ * Light only for now; a dark theme is open (DESIGN.md, "Open").
+ * Contrast is against --surface (#ffffff) unless noted; checked 2026-12-11.
+ */
+:root {
+  /* Text */
+  --ink: #181b1f;            /* headings, names, primary text: 17.3:1 */
+  --ink-body: #2a2e34;       /* body text, values: 13.7:1 */
+  --ink-muted: #51565c;      /* secondary text, labels, notes; any text under 14px: 7.4:1 (6.5:1 on --subtle) */
+  --ink-icon: #7b8187;       /* icons and chevrons only, never text: 3.9:1 */
+
+  /* Surfaces and lines */
+  --surface: #ffffff;        /* content: lists, panels, the sidebar */
+  --canvas: #f7f8fa;         /* the page behind content; quiet panels inside content */
+  --subtle: #f1f3f5;         /* hover, the highlighted search result, neutral tags */
+  --rule: #e3e6ea;           /* outer borders of lists and panels, the sidebar's edge */
+  --rule-soft: #eef0f3;      /* lines between rows and groups */
+  --control-border: #868c93; /* outline of buttons, selects, inputs: 3.4:1 (non-text minimum 3:1) */
+
+  /* The one accent */
+  --accent: #0c54a0;         /* primary buttons, links, the current page, focus, "To confirm": 7.5:1 */
+  --accent-strong: #003f8a;  /* link hover */
+  --accent-soft: #e8f3ff;    /* the current page's background in the sidebar, notices */
+  --accent-line: #afdeff;    /* a notice's border */
+
+  /* Status: always a word, the colour only backs it up */
+  --ok-fg: #154f27;    --ok-bg: #e7f6ea;      /* Agreed, Settled, Done, Confirmed: 8.6:1 */
+  --warn-fg: #923100;  --warn-bg: #fdece4;    /* Differs, Deploy failed: 6.9:1 */
+  --info-fg: #005055;  --info-bg: #d6f4f5;    /* Words needed, Not in the FSD: 8.0:1 */
+  --low-fg: #7a4a00;   --low-bg: #fff7e6;     /* Low coverage: 7.0:1 */
+  --neutral-fg: #2a2e34; --neutral-bg: #eef0f3; /* Not in the app, Not checked, In review: 12.0:1 */
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace; /* code only: paths, branches, commits, routes */
+  --text-meta: 13px;   /* the floor: notes, tags, labels */
+  --text-small: 14px;  /* rows, buttons, links */
+  --text-body: 15px;   /* subtitles, row titles */
+  --text-read: 16px;   /* a sentence the PM reads: FSD text, rulings */
+  --text-h2: 18px;
+  --text-h1: 28px;
+  --line-read: 1.6;
+
+  /* Space: 4px steps */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-10: 40px;
+
+  /* Shape */
+  --radius-tag: 4px;        /* status tags, environment tags */
+  --radius-control: 6px;    /* buttons, inputs, selects, sidebar links */
+  --radius-container: 8px;  /* lists, panels, the search dropdown */
+  --shadow-popover: 0 8px 24px rgba(16, 24, 40, 0.12); /* the only shadow: things that float (dropdowns) */
+
+  /* Layout */
+  --sidebar-width: 220px;
+  --content-max: 880px;     /* reading pages; lists and tables may run to 1000px */
+  --target-min: 44px;       /* primary actions; dense rows and tabs no less than 36px */
+}

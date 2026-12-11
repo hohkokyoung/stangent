@@ -5361,3 +5361,20 @@ and code checks every section is accounted for (D400); a section-scoped review n
 sections and a merge that replaces only their findings (`review` contract bump, D20). Two reviewer runs per section stay the
 rule (D341) unless a measurement says one is enough. **Cost:** each merge that touches ruled code spends up to the cap; the
 cap's size waits on a measured per-section cost (Kavita's 30-section review is the base to divide). **Not built.**
+
+## D671 · Stangent's own design system: `DESIGN.md` at the repo's root, values in `design/tokens.css`
+
+**Date:** 2026-12-11. **Who:** the owner ("Yes, DESIGN.md"); where it lives and its wording are my call (memory "keep going on
+my calls"), its rules are the owner's own rejections from the day's mockup rounds (D668), each quoted in the file.
+**What:** (1) **Where:** `DESIGN.md` at the repo's root, as Stangent asks of every project (D429 (2)), front matter
+`tokens: [design/tokens.css]`, `legacy: []`; the values in `design/tokens.css` as CSS custom properties, since Stangent's
+token reader takes `.css`, `.scss`, `.less`, `.ts` and `.js`, not JSON (D429 (4)'s `design/tokens.json` was never built).
+So Stangent's own `design page`, `skills check` and the style check read its system like anyone else's. (2) **What it
+holds:** who the pages are for; nine rules with their reasons (lead with the person's job; first glance then open; few
+numbers; a work tool, not a quiz; status is a word; one loud thing; none of the marks of a generated page; fair decision
+buttons; plain words); the tokens (IBM Plex Sans and Mono, one accent #0c54a0, five status pairs, a 13px text floor, radius
+by role, one shadow for floating things); the status vocabulary; the components the mockups settled; how a page is made
+(the three `ui-design` stages, the critique by a fresh reviewer, D61); what's open (dark theme, where the dashboard imports
+the tokens, a rendered check). **Checked:** every text pair 6.5:1 or better; a control's outline moved from the mockups'
+#c9cdd3 (1.6:1) to #868c93 (3.4:1) for the 3:1 non-text minimum; read by Stangent's own `design page` in a throwaway copy:
+48 tokens, no problems. **Cost:** the mockups on the canvas still use #c9cdd3 for control outlines; the tokens file wins.
