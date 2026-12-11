@@ -60,7 +60,8 @@ Each rule comes from something the owner rejected. The quote is the reason.
 
 ## Tokens
 
-All in [`design/tokens.css`](design/tokens.css). Light only for now.
+All in [`design/tokens.css`](design/tokens.css): light in `:root`, dark in `[data-theme="dark"]` with the same names
+(D672). A page uses only `var(--…)`; a colour or size written into a component is a bug.
 
 | Group | Tokens | When |
 |---|---|---|
@@ -68,14 +69,20 @@ All in [`design/tokens.css`](design/tokens.css). Light only for now.
 | Icons | `--ink-icon` | chevrons and icons only; 3.9:1 is too faint for text |
 | Surfaces | `--surface`, `--canvas`, `--subtle` | content; the page behind it and quiet panels; hover and neutral tags |
 | Lines | `--rule`, `--rule-soft`, `--control-border` | outer borders; lines between rows; outlines of controls (3:1) |
-| Accent | `--accent`, `--accent-strong`, `--accent-soft`, `--accent-line` | primary action, links, current page, focus; link hover; current page and notices; a notice's border |
+| Accent | `--accent`, `--accent-strong`, `--accent-soft`, `--accent-line`, `--on-accent` | primary action, links, current page, focus; link hover; current page and notices; a notice's border; text on an accent fill |
 | Status | `--ok-*`, `--warn-*`, `--info-*`, `--low-*`, `--neutral-*` | see Status words |
 | Type | `--font-sans` (IBM Plex Sans), `--font-mono` (IBM Plex Mono), `--text-*` | 13 / 14 / 15 / 16 / 18 / 28 px; 13px is the floor |
 | Space | `--space-1` … `--space-10` | 4px steps; tight inside a group, generous between groups |
 | Shape | `--radius-tag` 4, `--radius-control` 6, `--radius-container` 8 | radius follows the thing's role, not one value everywhere |
 | Shadow | `--shadow-popover` | the only shadow: things that float over the page |
 
-Every text colour pair is 6.5:1 or better (checked 2026-12-11; the numbers are beside each token).
+Every text colour pair is 6.5:1 or better, light and dark (checked 2026-12-11; the numbers are beside each token).
+
+**Dark theme (D672).** The same roles, for developers who work in dark mode; the PM's daylight look stays the default.
+Near-black surfaces (`--surface` #16181c on `--canvas` #0e1013), light text, a lighter blue accent (#7ab8ff) with
+dark text on it (`--on-accent`), and each status pair turned round: a light word on a deep tint. The page sets
+`data-theme` on `<html>` from the person's own choice, else from the system's colour scheme; there is one copy of each
+dark value, no `prefers-color-scheme` block repeating it.
 
 ## Status words
 
@@ -94,19 +101,20 @@ The same word means the same thing on every page.
 
 What the mockups settled; the dashboard's code reuses one of each.
 
-- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, Truth map, Questions, Words to
-  write, App map, Tests, Releases. The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
+- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, Contents, Truth map,
+  Questions, Words to write, App map, Tests, Releases; Settings at the bottom. The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
   A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
   waits ("Ruling needed in 7.2 …"), with "Open". Never a big coloured banner.
-- **List.** One `--surface` container with a `--rule` border and `--radius-container`; rows split by `--rule-soft`. A row:
-  name on the left, one status tag on the right. Not a grid of cards.
+- **List.** One `--surface` container with a `--rule` border and `--radius-container`; rows split by `--rule-soft`, the first row
+  with no top line (the container's border is the only line there). A row: name on the left, one status tag on the right.
+  Not a grid of cards.
 - **Row that opens.** A chevron (`--ink-icon`) that turns 90° when open; `aria-expanded`; the detail indented under the
   name.
 - **Tabs.** Text tabs on a `--rule` baseline; the current one has a 2px `--accent` underline. Counts on tabs are fine
   ("Waiting 1"). Not pills in a grey track.
-- **Buttons.** Three kinds only: primary (`--accent` fill, white text), secondary (`--surface` with `--control-border`),
+- **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
   link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows.
 - **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.
 - **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,
@@ -130,9 +138,14 @@ The three stages of the `ui-design` pack, in order (D429 (6), D667):
 
 Real data from a bench project, never invented; anything not built is labelled so on the page.
 
-## Open
+## How the dashboard uses these (D672)
 
-- **Dark theme.** Wanted for developers; not designed. The tokens are named by role so a dark set can follow.
-- **Where the dashboard's code imports these tokens.** Decided when Phase 8 is built.
-- **Rendering check.** The 2026-12-11 mockups were checked by code and source review only; the first built page is checked
-  in a browser at desktop and phone widths.
+- **One file, served as it is.** The build copies `design/tokens.css` beside the `stangent` assemblies, as it does the
+  TypeScript and Python extractors, and `stangent dashboard` serves it at `/tokens.css`. Every page links it before its
+  own styles. No second copy, no values pasted into component code; a test fails on a colour written anywhere else in the
+  dashboard's files.
+- **The theme switch** sits in Settings: System (the default), Light, Dark. The choice is kept in the browser.
+- **Checked rendered.** `stangent design page` shows every token light and dark with its contrast; read rendered on
+  2026-12-11 (75 tokens, no problems, the dark selector found). Each built page is then checked the way Stangent checks any
+  app: `stangent design page --screens` with the dashboard as the app, every screen light and dark, plus a look at phone
+  width (375px). The canvas mockups were checked by code and source review only; they use the light set.

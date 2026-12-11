@@ -5378,3 +5378,20 @@ by role, one shadow for floating things); the status vocabulary; the components 
 the tokens, a rendered check). **Checked:** every text pair 6.5:1 or better; a control's outline moved from the mockups'
 #c9cdd3 (1.6:1) to #868c93 (3.4:1) for the 3:1 non-text minimum; read by Stangent's own `design page` in a throwaway copy:
 48 tokens, no problems. **Cost:** the mockups on the canvas still use #c9cdd3 for control outlines; the tokens file wins.
+
+## D672 · DESIGN.md's open items: a dark theme, one tokens file served as it is, a rendered check by Stangent's own tools
+
+**Date:** 2026-12-11. **Who:** the owner ("do the DESIGN.md open items"); the answers are my call (memory "keep going on my
+calls"). **What:** (1) **Dark theme:** the same token names in `[data-theme="dark"]` in `design/tokens.css`: near-black
+surfaces (#16181c on #0e1013), light text, a lighter accent #7ab8ff with dark text on it (a new token `--on-accent`, #ffffff
+in light), each status pair turned round (a light word on a deep tint). Every text pair 6.5:1 or better, controls 4.1:1.
+Light stays the default look; the page sets `data-theme` on `<html>` from the person's choice (Settings: System, Light,
+Dark, kept in the browser), else the system's colour scheme; no `prefers-color-scheme` block repeating the dark values.
+(2) **Where the dashboard gets the tokens:** the build copies `design/tokens.css` beside the `stangent` assemblies, as it
+does the extractors; `stangent dashboard` serves it at `/tokens.css`; every page links it first; a test fails on a colour
+written anywhere else in the dashboard's files. (3) **Rendered check:** `stangent design page` on the new file, read in a
+browser: 75 tokens, no problems, the dark selector found, every colour shown light and dark with its contrast. Each built
+page is checked as Stangent checks any app: `design page --screens` with the dashboard as the app, light and dark, plus a
+look at 375px. **Why:** one copy of each value (D25's rule for anything code can regenerate doesn't apply: people decide
+these); dark because developers asked for it in the brief's spirit and UI UX Pro Max advised it, not as the default since
+the PM works in daylight. **Cost:** a test and a copy step in the build; the canvas mockups stay light only.

@@ -158,4 +158,12 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
     Mermaid, since the page can't load it and long code labels read better in rows. Built, the dashboard would take the chart
     from `PageChart` alone (code, free); layer 4's words stay parked. Checked: script run under node, tags balanced, detector
     0 findings. Also fixed on that board: the capsule pill for "Not in the FSD" is a tag.
-14. Next: the owner's comments on these pages.
+14. **Two fixes from screenshots (owner: "this weird 2 bar thingy, and the release design here inconsistent").** Lists drew
+    two lines at the top (the box's border and the first row's own top line, 4px apart on Releases): every list box now
+    hides its first row's top line, on every board, and its border is `--rule`; DESIGN.md's List says so. The release page
+    had the old coloured bars: it now uses the Releases list's step row (small icons on a hairline) and the same Branch,
+    Merge request and Tickets details; the "example only" label is neutral, not orange; environment tags the same on both.
+15. **DESIGN.md's open items settled (D672):** a dark theme in the tokens file (`[data-theme="dark"]`, `--on-accent`
+    added), chosen in Settings; the tokens file served as it is at `/tokens.css`; Stangent's own `design page` read rendered
+    in the browser pane (75 tokens, light and dark side by side, no problems). Building it is a roadmap row (phase 8).
+16. Next: the owner's comments; agent runs later (D666).

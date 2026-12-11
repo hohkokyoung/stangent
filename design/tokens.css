@@ -1,8 +1,9 @@
 /*
  * Stangent's own design tokens (D671): the dashboard and any page Stangent draws for itself.
  * The rules and reasons are in DESIGN.md at the repo's root; this file holds the values.
- * Light only for now; a dark theme is open (DESIGN.md, "Open").
- * Contrast is against --surface (#ffffff) unless noted; checked 2026-12-11.
+ * Light in :root; dark in [data-theme="dark"], which the page sets on <html> from the person's choice, else from the
+ * system's colour scheme. One copy of each value: no prefers-color-scheme block repeating the dark set.
+ * Contrast is against --surface unless noted; light and dark checked 2026-12-11.
  */
 :root {
   /* Text */
@@ -24,6 +25,7 @@
   --accent-strong: #003f8a;  /* link hover */
   --accent-soft: #e8f3ff;    /* the current page's background in the sidebar, notices */
   --accent-line: #afdeff;    /* a notice's border */
+  --on-accent: #ffffff;      /* text on an --accent fill (primary button, "Ruling needed"): 7.5:1 */
 
   /* Status: always a word, the colour only backs it up */
   --ok-fg: #154f27;    --ok-bg: #e7f6ea;      /* Agreed, Settled, Done, Confirmed: 8.6:1 */
@@ -63,4 +65,33 @@
   --sidebar-width: 220px;
   --content-max: 880px;     /* reading pages; lists and tables may run to 1000px */
   --target-min: 44px;       /* primary actions; dense rows and tabs no less than 36px */
+}
+
+/* Dark (D672): the same roles, for developers who work in dark mode. */
+[data-theme="dark"] {
+  --ink: #e8eaed;            /* 14.8:1 on --surface */
+  --ink-body: #c9cdd3;       /* 11.1:1 */
+  --ink-muted: #a1a7ae;      /* 7.3:1 (6.5:1 on --subtle) */
+  --ink-icon: #7d848b;       /* icons only: 4.7:1 */
+
+  --surface: #16181c;
+  --canvas: #0e1013;
+  --subtle: #1f2328;
+  --rule: #2e3339;
+  --rule-soft: #24282d;
+  --control-border: #737a82; /* 4.1:1 */
+
+  --accent: #7ab8ff;         /* 8.6:1 */
+  --accent-strong: #a8d0ff;
+  --accent-soft: #132a44;    /* --accent on it 7.0:1, --ink 12.1:1 */
+  --accent-line: #2b5582;
+  --on-accent: #0e1013;      /* dark text on the light accent fill: 9.2:1 */
+
+  --ok-fg: #86d39f;    --ok-bg: #15301e;      /* 8.0:1 */
+  --warn-fg: #ffaa82;  --warn-bg: #3b1d10;    /* 8.3:1 */
+  --info-fg: #6fd3d9;  --info-bg: #0f2f31;    /* 8.2:1 */
+  --low-fg: #f0c46e;   --low-bg: #33280f;     /* 8.8:1 */
+  --neutral-fg: #c9cdd3; --neutral-bg: #262a30; /* 9.0:1 */
+
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
