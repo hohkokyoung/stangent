@@ -63,9 +63,9 @@ public static partial class TicketDrafts
         // D106: an attempt that only ran out says nothing about the bug, so it isn't the reporter's to answer.
         if (proof?["attempts"]?.AsArray().LastOrDefault() is JsonObject last && BugProof.NoProof(last) == "ran-out") facts["proofRanOut"] = true;
         facts["pr"] = prRange is null ? null : new JsonObject { ["range"] = prRange, ["url"] = prUrl };
-        // Truth map layer 4 (D364): the proof stopped because no agreed rule backs the ticket; code adds the PM's question.
+        // Truth map layer 4 (D364, D702): no agreed rule backs the ticket (the proof stopped, or took the ticket as the temporary truth); code adds the PM's question.
         if (kind == "questions" && proof?["attempts"]?.AsArray().LastOrDefault() is JsonObject stop
-            && BugProof.NoProof(stop) is "contradicted" or "unclear" && stop["verdict"] is JsonObject verdict)
+            && BugProof.TruthQuestion(stop) is { } verdict)
             facts["truth"] = verdict.DeepClone();
         return (facts, Input(Step(kind), kind, tone, pulled, facts, proof, ctx));
     }

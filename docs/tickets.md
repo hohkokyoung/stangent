@@ -265,17 +265,22 @@ as no truth map. The sections' text is the committed FSD's (D380), as `fsd rulin
 - **The verdict** (truth map layer 4, D361, D364, D372; a truth map built): it comes before the test check (D408): with
   no test target but an entry that can back the ticket, the reproducer gives the verdict only and returns `stopped`;
   backed is then recorded `not-provable` with its verdict and no test. With no entry that
-  can back the ticket, nothing is asked of an AI: the attempt is recorded `not-provable` with `noProof: unclear` and the
-  entry it stopped on (or none: not covered). Otherwise the reproducer reads `bug-reproducer-output` v2 and gives
+  can back the ticket, no verdict is asked for: **the ticket is the temporary truth (D702)**, the reproducer writes the test
+  from the ticket's own words (`# No agreed rule yet` in its input), and the attempt keeps the unclear verdict (the entry it
+  stopped on, or none: not covered) with `temporaryTruth: true`. With no test target as well, nothing is asked of an AI:
+  `not-provable`, `noProof: unclear`. Otherwise the reproducer reads `bug-reproducer-output` v2 and gives
   `verdict` (`backed`, `contradicted`, `unclear`) with the entry (`T1` …) and words from it (its FSD sentence, the PM's
   words, its section's text, the review's note), word for word. Code checks the entry is in the input and the quote in
-  it (one retry), that backed comes with the test and the others with outcome `stopped`, and makes it **unclear**
+  it (one retry), that backed and unclear come with the test and contradicted with outcome `stopped`, and makes it **unclear**
   (`forced`, `said` kept) when the cited entry can't back a ticket. A verdict that goes against its entry's ruling
   (backed on "the code is right" or "keep"; contradicted on "the FSD is right", "remove" or "not a match") gets the
   retry, with one exception (D411): **backed on a "keep" entry whose quote is at least four of the PM's own words in
   it** stands, since "keep this code" on undocumented code keeps the feature and the words say how it should work; the
-  input and `bundle.md` say so. Every other pairing keeps the check. Contradicted and unclear write no test and run
-  none: `not-provable`, `noProof: contradicted | unclear`, `verdict` on the attempt (`bug-proof` v2). Backed goes on to
+  input and `bundle.md` say so. Every other pairing keeps the check. Contradicted writes no test and runs none:
+  `not-provable`, `noProof: contradicted`, `verdict` on the attempt (`bug-proof` v2). **Unclear goes on to the test
+  (D702)**, the ticket as the temporary truth: `temporaryTruth: true` beside its verdict; a forced unclear the reproducer
+  stopped on gets the retry, told to write the test. Either way the questions draft still asks the PM
+  (`BugProof.TruthQuestion`), and the fix report says "No ruling yet". Backed goes on to
   the test as before, its verdict kept, `pmConfirmed: false` on an unconfirmed high match. Off, the reproducer reads
   exactly what it read before (v1).
 - **Outcomes** (`bug-proof.json`): `reproduced` (with the other tests already failing at that commit, the baseline),

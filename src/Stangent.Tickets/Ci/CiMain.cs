@@ -91,6 +91,19 @@ public static partial class CiMain
                     stale.Add($"{n} flow(s) in {doc}'s PM view lost their plain words: `plugin/scripts/fsd-view-run.sh --max-cost 1 {doc}` (paid)");
             }
 
+        // D704 (2): pinned skill packs whose own files changed upstream, grew old, or whose repo was archived. Listed for a
+        // developer to update and read (`skills add --update`); CI never updates one, as an update can carry new instructions.
+        if (Directory.Exists(Path.Combine(root, ".claude", "skills")))
+        {
+            var sk = Envelope(o.Runner.RunAsync($"{o.Stangent} skills check", root, StepTimeout).GetAwaiter().GetResult().Output);
+            var upstream = (sk?["result"]?["upstream"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+            foreach (var u in upstream.Where(u => (bool?)u["attention"] == true))
+                stale.Add($"skill pack `{u["copy"]}`: {(string?)u["says"]}");
+            // Unread is never "current": say it, so a run that hit GitHub's limit doesn't pass for a clean one.
+            if (upstream.Where(u => (string?)u["status"] == "unreachable").ToList() is { Count: > 0 } unread)
+                stale.Add($"{unread.Count} skill pack(s) couldn't be checked upstream: {(string?)unread[0]["says"]}");
+        }
+
         // 3. What changed, and the one PR.
         var changed = ChangedSpecs(root);
         JsonObject? pr = null;
@@ -267,7 +280,7 @@ public static partial class CiMain
         }
         if (stale.Count > 0)
         {
-            sb.Append("**Went stale, not refreshed here** (CI doesn't pay for AI after a merge; each shows the code's own words until refreshed):\n\n");
+            sb.Append("**Went stale, not refreshed here** (CI doesn't pay for AI after a merge, and never updates a skill pack; AI words show the code's own until refreshed):\n\n");
             foreach (var s in stale) sb.Append($"- {s}\n");
             sb.Append('\n');
         }

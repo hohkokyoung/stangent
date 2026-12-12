@@ -169,4 +169,95 @@ public class SkillPacksTests : IDisposable
         var flags = SkillPacks.Flags(dir);
         Assert.Equal([1, 3], flags.Where(f => f.Kind == "touches a secret").Select(f => f.Line));
     }
+
+    [Fact]
+    public void D703_areas_come_from_package_references_and_offer_their_packs()
+    {
+        Write(Path.Combine(root, "Ml", "Ml.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Microsoft.ML.OnnxRuntime\" Version=\"1.20.0\" /><PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" /></ItemGroup></Project>\n");
+        Write(Path.Combine(root, "Directory.Build.props"), "<Project><ItemGroup><PackageReference Include=\"Microsoft.NET.Test.Sdk\" /></ItemGroup></Project>\n");
+        Write(Path.Combine(root, "Other", "Other.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Microsoft.MLKit\" /></ItemGroup></Project>\n");   // not Microsoft.ML
+        Git("add", "-A", "Ml", "Directory.Build.props", "Other");
+        Git("commit", "-q", "-m", "app");
+        Assert.Equal(["dotnet-ai", "dotnet-simd", "dotnet-tests", "efcore"], SkillPacks.Detect(root));
+        foreach (var area in new[] { "dotnet-ai", "dotnet-simd", "dotnet-tests", "efcore" })
+            Assert.Single(SkillPacks.AllowList, p => p.Stack == area);
+        Assert.True((bool)SkillPacks.AddPack(root, "optimizing-ef-core-queries", update: false)["stackDetected"]!);
+        // A database with no EF Core reference, or a repo with no web API, gets no such pack offered; the secure-coding gap
+        // is said only for a web API.
+        Assert.Contains(SkillPacks.Gaps, g => g.Stack == "aspnetcore" && g.Area.StartsWith("secure coding", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void D704_a_pin_is_judged_by_its_own_files_upstream()
+    {
+        var now = DateTimeOffset.Parse("2026-12-13T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+        var pin = now.AddDays(-30);
+        string Status(SkillUpstream.Read r, string? kept = null) => (string)SkillUpstream.Judge("p", "0123456789", r, now, kept)["status"]!;
+        Assert.Equal("current", Status(new(null, PinnedAt: pin, LastChanged: pin.AddDays(-100))));
+        Assert.Equal("changed", Status(new(null, PinnedAt: pin, LastChanged: now, ChangedSince: 2)));
+        Assert.Equal("old", Status(new(null, PinnedAt: pin, LastChanged: now.AddDays(-400))));
+        Assert.Equal("kept", Status(new(null, PinnedAt: pin, LastChanged: now.AddDays(-400)), "finished and stable"));
+        Assert.Equal("archived", Status(new(null, Archived: true)));
+        Assert.Equal("kept", Status(new(null, Archived: true), "no replacement yet"));
+        Assert.Equal("unreachable", Status(new("GitHub answered 403")));
+        var changed = SkillUpstream.Judge("p", "0123456789", new(null, PinnedAt: pin, LastChanged: now, ChangedSince: 2), now, null);
+        Assert.True((bool)changed["attention"]!);
+        Assert.Contains("moves the pin in Stangent's allow-list; then `stangent skills add p --update`", (string)changed["says"]!);
+        Assert.False((bool)SkillUpstream.Judge("p", "0", new("offline"), now, null)["attention"]!);   // can't tell: nothing assumed
+    }
+
+    sealed class FakeSource(SkillUpstream.Read read) : SkillUpstream.ISource
+    {
+        public List<(string Repo, string Commit, string Path)> Asked { get; } = [];
+        public SkillUpstream.Read Of(string repo, string commit, string path) { Asked.Add((repo, commit, path)); return read; }
+    }
+
+    [Fact]
+    public void D704_check_reads_each_pinned_copy_upstream_and_names_a_newer_allow_list_pin()
+    {
+        SkillPacks.AddPack(root, "vectorization", update: false);
+        var pinFile = Path.Combine(root, ".claude", "skills", "vectorization", SkillPacks.PinFile);
+        var pack = SkillPacks.AllowList.Single(p => p.Id == "vectorization");
+        Assert.Null(SkillPacks.Check(root)["upstream"]);   // no source given: nothing read over the network
+        var source = new FakeSource(new(null, PinnedAt: DateTimeOffset.UtcNow.AddDays(-10), LastChanged: DateTimeOffset.UtcNow.AddDays(-60)));
+        var current = Assert.Single(SkillPacks.Check(root, source)["upstream"]!.AsArray())!;
+        Assert.Equal(("current", ".claude/skills/vectorization", false), ((string)current["status"]!, (string)current["copy"]!, (bool)current["attention"]!));
+        Assert.Equal((pack.Repo, pack.Commit, pack.Path), Assert.Single(source.Asked));
+
+        File.WriteAllText(pinFile, File.ReadAllText(pinFile).Replace(pack.Commit, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));   // an older pin
+        var older = Assert.Single(SkillPacks.Check(root, source)["upstream"]!.AsArray())!;
+        Assert.True((bool)older["attention"]!);
+        Assert.Equal($"the allow-list now pins {pack.Commit[..7]}: `stangent skills add vectorization --update`", (string)older["allowList"]!);
+        Assert.StartsWith($"the allow-list now pins {pack.Commit[..7]}, newer than this copy's aaaaaaa", (string)older["says"]!);
+    }
+
+    sealed class GitHubStub(Dictionary<string, string> answers) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var url = request.RequestUri!.PathAndQuery.TrimStart('/');
+            return Task.FromResult(answers.TryGetValue(url, out var body)
+                ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(body) }
+                : new HttpResponseMessage(System.Net.HttpStatusCode.NotFound));
+        }
+    }
+
+    [Fact]
+    public void D704_github_counts_only_commits_that_touched_the_packs_path_after_the_pin()
+    {
+        static string Commit(string sha, string date) => $"{{\"sha\":\"{sha}\",\"commit\":{{\"committer\":{{\"date\":\"{date}\"}}}}}}";
+        using var gh = new SkillUpstream.GitHub(new GitHubStub(new()
+        {
+            ["repos/acme/skills"] = "{\"archived\":false}",
+            ["repos/acme/skills/commits/pin1"] = Commit("pin1", "2026-11-20T00:00:00Z"),
+            ["repos/acme/skills/commits?path=packs%2Fdb&per_page=100"] = $"[{Commit("c3", "2026-12-10T00:00:00Z")},{Commit("c2", "2026-12-01T00:00:00Z")},{Commit("c1", "2026-06-08T00:00:00Z")}]",
+            ["repos/old/skills"] = "{\"archived\":true}",
+        }));
+        var read = gh.Of("https://github.com/acme/skills", "pin1", "packs/db");
+        Assert.Equal((null, false, 2), (read.Error, read.Archived, read.ChangedSince));
+        Assert.Equal(DateTimeOffset.Parse("2026-12-10T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture), read.LastChanged);
+        Assert.True(gh.Of("https://github.com/old/skills", "x", "y").Archived);
+        Assert.Contains("isn't there any more", gh.Of("https://github.com/acme/skills", "gone", "packs/db").Error);
+        Assert.NotNull(gh.Of("https://gitlab.com/a/b", "x", "y").Error);
+    }
 }

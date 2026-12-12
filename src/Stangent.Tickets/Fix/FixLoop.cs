@@ -1030,10 +1030,11 @@ public static partial class FixLoop
             sb.Append($"- **Branch:** `{run["branch"]}` from `{baseCommit[..7]}`{(edited > 0 || run["commits"]!.AsArray().Count > 0 ? "" : " (no edits)")}; never pushed, no pull request (D347).\n");
         if ((string?)run["worktree"] is { } wt) sb.Append($"- **Worktree:** `{wt}`\n");
         if ((string?)run["context"] is { } ctx) sb.Append($"- **Given:** {ctx switch { "bundle" => "the ticket, the code, the failing test and the ticket bundle", "files" => "the ticket, the code, the failing test and the finder's files", _ => "the ticket, the code and the failing test" }} (`--context {ctx}`)\n");
-        if (Load(paths) is { } st && WorktreeRoot(paths, st) is var wtRoot && Directory.Exists(wtRoot)
-            && Skills.ProjectInstructions.Find(wtRoot).PinnedLeftOut is { Count: > 0 } pinned)
-            sb.Append($"- **Left out of the fixer's input:** pinned skill packs {string.Join(", ", pinned.Select(s => $"`{s.Folder}`"))}, for the developer's own session (D435)\n");
         if ((string?)run["ticketVersion"] is { } tv) sb.Append($"- **Ticket version:** `{tv}` (`stangent ticket history {paths.Key}` shows what changed since)\n");
+        // D702: the failing test came from the ticket's own words, with no ruling behind it yet.
+        if (BugProof.Load(new TicketPaths(repo.Root, paths.Key))?["attempts"]?.AsArray().OfType<JsonObject>().LastOrDefault(a => (string?)a["outcome"] == "reproduced") is { } proved
+            && (bool?)proved["temporaryTruth"] == true)
+            sb.Append($"- **No ruling yet:** the failing test was written from the ticket's own words, the temporary truth until the PM rules (D702). Ask with `stangent ticket draft {paths.Key} --kind questions`; a later ruling that disagrees shows on the PR review.\n");
         if ((string?)run["model"] is { } model) sb.Append($"- **Model:** {model}{((string?)run["effort"] is { } e ? $", {e} effort" : "")}\n");
         var proof = run["steps"]!.AsArray().OfType<JsonObject>().Where(s => (string)s["name"]! == "proof").Sum(s => (double)s["costUsd"]!);
         var reviewerCalls = run["steps"]!.AsArray().Count(s => (string)s!["name"]! == "reviewer");

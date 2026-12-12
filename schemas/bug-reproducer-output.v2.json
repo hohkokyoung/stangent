@@ -10,7 +10,7 @@
   "additionalProperties": false,
   "properties": {
     "outcome": {
-      "description": "stopped (v2): no test, because the truth map contradicts the ticket or leaves it unclear (verdict), or, with no test target, whatever the verdict (D408).",
+      "description": "stopped (v2): no test, because the truth map contradicts the ticket (verdict), or, with no test target, whatever the verdict (D408). Since D702 an unclear verdict writes the test from the ticket's words.",
       "enum": [
         "test-written",
         "not-provable",

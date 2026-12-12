@@ -18,7 +18,7 @@ public static partial class SkillPacks
 {
     /// <summary>One allow-listed pack: where it is, pinned, and why it's there.</summary>
     /// <param name="Stage">before, during or after for a design pack (into <c>ui-design/</c>); "" for a stack pack (its own folder).</param>
-    /// <param name="Stack">The stack a stack pack is for (<see cref="Detect"/>); null for the design packs.</param>
+    /// <param name="Stack">The stack or area a pack is for (<see cref="Detect"/>); null for the design packs.</param>
     public sealed record Pack(string Id, string Name, string Repo, string Commit, string Path, string License, string Stage, string Why, string? Stack = null);
 
     /// <summary>
@@ -46,9 +46,49 @@ public static partial class SkillPacks
         new("angular-developer", "angular-developer (Angular team)", "https://github.com/angular/skills", "2f2b8d08818b050baaf2d0f7f2b97594f50e4f30",
             "angular-developer", "MIT", "",
             "the Angular team's official skill: signals, components, services, testing, the CLI", "angular"),
+        // D703 (2): packs by area, offered where the codebase's packages show the area; each vetted to D704's bar (the
+        // framework's own team, its own files changed within 12 months, a licence that allows copying), all from Microsoft's
+        // `dotnet/skills` (MIT), checked 2026-12-13. Not taken: `csharp-expert`, which only routes to plugins to install.
+        new("optimizing-ef-core-queries", "optimizing-ef-core-queries (Microsoft)", "https://github.com/dotnet/skills", "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+            "plugins/dotnet-data/skills/optimizing-ef-core-queries", "MIT", "",
+            "Microsoft's own: EF Core queries, round trips, tracking, bulk writes, DbContext lifetime, raw SQL, indexes", "efcore"),
+        new("technology-selection", "technology-selection (Microsoft)", "https://github.com/dotnet/skills", "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+            "plugins/dotnet-ai/skills/technology-selection", "MIT", "",
+            "Microsoft's own: AI and machine learning in .NET (ML.NET, ONNX Runtime, Microsoft.Extensions.AI), picked and used", "dotnet-ai"),
+        new("vectorization", "vectorization (Microsoft)", "https://github.com/dotnet/skills", "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+            "plugins/dotnet-advanced/skills/vectorization", "MIT", "",
+            "Microsoft's own: fast number-crunching loops in .NET (SIMD, TensorPrimitives), checked for correctness and measured", "dotnet-simd"),
+        new("test-authoring", "test-authoring (Microsoft)", "https://github.com/dotnet/skills", "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+            "plugins/dotnet-test/skills/test-authoring", "MIT", "",
+            "Microsoft's own: writing and fixing tests (MSTest, xUnit, NUnit), following the repo's existing conventions", "dotnet-tests"),
     ];
 
-    /// <summary>The stacks a repo uses, from its tracked files: an ASP.NET Core project (the web SDK or a Microsoft.AspNetCore reference), React or Angular in a package.json, Flask in Python requirements.</summary>
+    /// <summary>
+    /// D704 (4): an area the codebase shows where no pack passes the bar. Said, never filled with a weaker pack.
+    /// </summary>
+    public sealed record Gap(string Stack, string Area, string Why);
+
+    public static readonly Gap[] Gaps =
+    [
+        new("aspnetcore", "secure coding for a web API (input checks, sign-in and roles, secrets)",
+            "no pack for writing secure ASP.NET Core code passes the bar yet: no standards body publishes one, and Trail of Bits' security packs are for reviewing code, not writing it (D704)"),
+        new("flask", "Flask", "no official pack, and the best community one (about 300 stars) is under the bar (D433)"),
+    ];
+
+    /// <summary>D703 (2): areas read from a .NET project's package references (Directory.Packages.props and Directory.Build.props too).</summary>
+    static readonly (string Area, string[] Packages)[] PackageAreas =
+    [
+        ("efcore", ["Microsoft.EntityFrameworkCore"]),
+        ("dotnet-ai", ["Microsoft.ML", "Microsoft.Extensions.AI", "Microsoft.SemanticKernel", "Microsoft.Agents.AI", "OllamaSharp"]),
+        ("dotnet-simd", ["System.Numerics.Tensors", "Microsoft.ML"]),
+        ("dotnet-tests", ["Microsoft.NET.Test.Sdk"]),
+    ];
+
+    /// <summary>Whether a project file references a package, or one under it (<c>Microsoft.ML</c> covers <c>Microsoft.ML.OnnxRuntime</c>).</summary>
+    static bool References(string project, string package) =>
+        Regex.IsMatch(project, $@"Include\s*=\s*""{Regex.Escape(package)}(\.[^""]*)?""", RegexOptions.IgnoreCase);
+
+    /// <summary>The stacks and areas a repo uses, from its tracked files: an ASP.NET Core project (the web SDK or a Microsoft.AspNetCore reference), React or Angular in a package.json, Flask in Python requirements, and D703's areas from .NET package references.</summary>
     public static List<string> Detect(string root)
     {
         var r = Git.Run(root, "ls-files", "-z");
@@ -61,7 +101,13 @@ public static partial class SkillPacks
             var path = System.IO.Path.Combine(root, f);
             if (!File.Exists(path)) continue;
             string Text() { try { return File.ReadAllText(path); } catch (IOException) { return ""; } }
-            if (name.EndsWith(".csproj", StringComparison.Ordinal) && Text() is var proj && (proj.Contains("Microsoft.NET.Sdk.Web", StringComparison.Ordinal) || proj.Contains("Microsoft.AspNetCore", StringComparison.Ordinal))) found.Add("aspnetcore");
+            if (name.EndsWith(".csproj", StringComparison.Ordinal) || name is "Directory.Packages.props" or "Directory.Build.props")
+            {
+                var proj = Text();
+                if (name.EndsWith(".csproj", StringComparison.Ordinal) && (proj.Contains("Microsoft.NET.Sdk.Web", StringComparison.Ordinal) || proj.Contains("Microsoft.AspNetCore", StringComparison.Ordinal))) found.Add("aspnetcore");
+                foreach (var (area, packages) in PackageAreas)
+                    if (packages.Any(p => References(proj, p))) found.Add(area);
+            }
             else if (name == "angular.json") found.Add("angular");
             else if (name == "package.json")
             {
@@ -289,7 +335,7 @@ public static partial class SkillPacks
     /// <c>skills check</c>: each skill's format (front matter, a description, D430), each pinned copy against its hash, and
     /// the flagged text in every skill folder.
     /// </summary>
-    public static JsonObject Check(string root)
+    public static JsonObject Check(string root, SkillUpstream.ISource? upstream = null)
     {
         var found = ProjectInstructions.Find(root);
         var problems = new JsonArray();
@@ -318,11 +364,13 @@ public static partial class SkillPacks
         return new JsonObject
         {
             ["ok"] = problems.Count == 0,
-            ["skills"] = new JsonArray([.. found.Skills.Select(s => (JsonNode)new JsonObject { ["skill"] = s.Folder, ["path"] = s.Path, ["description"] = s.Description, ["agents"] = s.Problems.Count == 0 && !s.Pinned })]),
-            // D435: pinned packs are for the developer's session; Stangent's agents never get them. Listed, not a problem.
-            ["leftOutOfAgents"] = new JsonArray([.. found.PinnedLeftOut.Select(s => (JsonNode)$"{s.Path}: a pinned pack, for your own session only; Stangent's agents don't get it (D435)")]),
+            // D703: pinned packs go to the agents too, after the repo's own; `pinned` says which are online packs.
+            ["skills"] = new JsonArray([.. found.Skills.Select(s => (JsonNode)new JsonObject { ["skill"] = s.Folder, ["path"] = s.Path, ["description"] = s.Description, ["agents"] = s.Problems.Count == 0, ["pinned"] = s.Pinned })]),
             ["standing"] = new JsonArray([.. found.Standing.Select(s => (JsonNode)s.Path)]),
             ["pinned"] = pins, ["flags"] = flags, ["problems"] = problems,
+            // D704 (2): each pinned copy against its own files upstream; a person updates, never code. Not a problem: a
+            // pack that changed upstream still works as committed.
+            ["upstream"] = upstream is null ? null : SkillUpstream.Copies(root, upstream, DateTimeOffset.UtcNow),
         };
     }
 

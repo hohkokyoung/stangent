@@ -9,8 +9,10 @@ The fixer and the feature test writer get, in their input, the repo's **committe
 `.claude/CLAUDE.md`, `AGENTS.md`, each whole up to 16,000 characters) and a list of its committed skills
 (`.claude/skills/<folder>/SKILL.md`, and `DESIGN.md` as "design system"), with "read each that fits before you edit". The
 fixer may not edit any of them. Untracked or malformed ones are left out and `stangent skills check` names them. **Pinned
-packs are left out too (D435):** a skill folder with a `PINNED.md` anywhere in it (the stack packs, and `ui-design`, whose
-stages are pinned) is for the developer's own session; `skills check` lists it under `leftOutOfAgents`, the fix report names it.
+packs go in too (D703, reversing D435):** a skill folder with a `PINNED.md` anywhere in it (the stack and area packs, and
+`ui-design`, whose stages are pinned) is listed after the repo's own skills, marked "(online pack)", with the order that
+wins when two disagree: the repo's own files (`CLAUDE.md`, `AGENTS.md`, `DESIGN.md`), then its own skills, then the packs.
+`skills check` gives each skill `agents` and `pinned`.
 
 Not through Claude Code's own skill loader. Its init event (free to read: it comes before any model call) shows
 `--disable-slash-commands` loads no skill, and dropping it hands a locked-down step Claude Code's own ~20 skills. A skill's
@@ -84,6 +86,30 @@ tracked files (an ASP.NET Core project, React or Angular in a `package.json`, Fl
 | Angular | `angular-developer` | the Angular team, `angular/skills` | MIT (front matter) |
 | Flask | none | no official pack; the best community one is under the bar | |
 
+**Area packs (D703, D704)**: offered where a .NET project's package references (or `Directory.Packages.props`, `Directory.Build.props`) show the
+area, all from Microsoft's `dotnet/skills` (MIT, pinned `11b7f5f`, each one's own files changed within 12 months):
+
+| area | detected from | pack |
+|---|---|---|
+| `efcore` | `Microsoft.EntityFrameworkCore*` | `optimizing-ef-core-queries` |
+| `dotnet-ai` | `Microsoft.ML*`, `Microsoft.Extensions.AI*`, `Microsoft.SemanticKernel*`, `Microsoft.Agents.AI*`, `OllamaSharp*` | `technology-selection` |
+| `dotnet-simd` | `System.Numerics.Tensors*`, `Microsoft.ML*` | `vectorization` |
+| `dotnet-tests` | `Microsoft.NET.Test.Sdk` | `test-authoring` |
+
+Not taken: `csharp-expert` (it routes to plugins to install). **Gaps, said rather than filled** (`skills packs`'
+`notYet`, each with `fits`): secure coding for a web API, on an ASP.NET Core repo (no standards body publishes a pack;
+Trail of Bits' are for reviewing, not writing); Flask.
+
+**Reputable and current (D704).** A pack joins the allow-list on D433's order (the framework's own team, then a known
+security firm or standards body, then a well-used repo; stars alone never), its own files changed within 12 months, and a
+licence that allows copying, read per pack. `stangent skills check` (`upstream`, each pinned copy) and `skills packs`
+(`upstream`, each allow-list pin) read GitHub's API, free, three calls a pin (`GITHUB_TOKEN`/`GH_TOKEN` sent when set,
+never stored): `current`, `changed` (N upstream commits touched the pack's own files since the pin), `old` (no change in
+12 months), `archived` (either one becomes `kept` with a `- kept: <why>` line in PINNED.md), or `unreachable` (nothing assumed; `ci main` says how many couldn't be read, and a token lifts GitHub's 60-calls-an-hour limit). A copy older than
+the allow-list's pin says so. Nothing updates by itself: someone reads an upstream change and moves the pin in
+`SkillPacks.AllowList`, then a developer runs `skills add <id> --update`, reads the flagged diff and commits. `ci main`
+lists every pinned copy needing attention under "Went stale" in its saved-files PR.
+
 **The pin's hash (D436)** is SHA-256 over each file's path and content, first 16 hex. A text file is read with CRLF as LF, so
 git's line-ending normalisation (`* text=auto`) isn't an edit; a file with a NUL byte in its first 8000 bytes is binary
 (git's rule) and read as raw bytes. An older pin's raw-bytes hash (D432) is still accepted; `skills add … --update` writes
@@ -92,9 +118,9 @@ the new one, and is the fix for an old pin on a copy git has already normalised.
 **The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
 design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
 
-**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (built 2026-11-22). **D703 (2026-12-13, not built) reverses this:** pinned packs go back to the agents, and packs widen by area (secure coding, the database), offered per codebase.
+**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (built 2026-11-22). **D703 (2026-12-13) reversed this:** pinned packs go back to the agents, after the repo's own (above).
 
-**Not built:** a Flask pack (none meets the bar); learned-from-code skills (paid, with their own gate).
+**Not built:** a Flask pack and a secure-coding pack (none meets the bar); learned-from-code skills (paid, with their own gate).
 
 ## Skills learned from the code (D439, D424 (4))
 

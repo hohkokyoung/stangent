@@ -57,28 +57,29 @@ public static partial class BugProof
         if ((string?)bundle["truth"]?["state"] is null or "off")
             throw new StangentException("stale_bundle", $"{key}'s bundle was built before the truth map was always on (D381), so it has no truth map entries to judge the ticket by. Run `stangent ticket bundle {key}` again.", ExitCodes.Failed);
         var truth = bundle["truth"] is JsonObject { } t && (string?)t["state"] == "built" ? t : null;
+        // D702: rulings and code move together, so a ticket no agreed rule can back is taken as the temporary truth: its
+        // test is written from the ticket's own words, with no verdict to ask for (no AI judges it), and the PM is asked
+        // at the same time (the questions draft reads the unclear verdict kept on the attempt).
+        JsonObject? temporary = null;
+        string? unclearReason = null;
         if (truth is not null && !truth["entries"]!.AsArray().OfType<JsonObject>().Any(e => (bool)e["usable"]!))
         {
             var entries = truth["entries"]!.AsArray().OfType<JsonObject>().ToList();
-            var reason = entries.Count == 0
+            unclearReason = entries.Count == 0
                 ? "nothing in the truth map covers this ticket's files: no rule the PM agreed says what should happen (D364)"
                 : "no truth map entry for this ticket's files can back it yet: " + string.Join("; ", entries.Select(e => $"{e["id"]} ({e["doc"]} item {e["n"]}) {e["why"]}"));
-            var truthInputs = CanonicalJson.Hash(reason + CanonicalJson.Serialize(truth) + (hint ?? ""));
-            if (Latest(proof) is { } last && (string?)last["inputs"] == truthInputs) return new RunStep("current", "none");
             // A failure already reproduced (perhaps confirmed) isn't wiped because a rule it rested on now needs the PM:
             // the proof stands, and the developer is told to ask (D364).
-            if ((string?)proof?["outcome"] == "reproduced")
-                return new RunStep("current", "none", Warning: $"{reason}. The reproduced proof is kept; ask the PM with `stangent ticket draft {key} --kind questions` before relying on it.");
-            Record(repo, paths, new JsonObject
+            // One reproduced on the ticket's own words (D702) had no rule to lose: it goes through the input check below, so
+            // an edited ticket or a new hint makes a new attempt.
+            if ((string?)proof?["outcome"] == "reproduced" && (bool?)Latest(proof)?["temporaryTruth"] != true)
+                return new RunStep("current", "none", Warning: $"{unclearReason}. The reproduced proof is kept; ask the PM with `stangent ticket draft {key} --kind questions` before relying on it.");
+            temporary = new JsonObject
             {
-                ["outcome"] = "not-provable", ["noProof"] = "unclear", ["reason"] = reason, ["hint"] = hint, ["commit"] = Commit(repo.Root, null), ["inputs"] = truthInputs,
-                ["verdict"] = new JsonObject
-                {
-                    ["verdict"] = "unclear", ["forced"] = true, ["entry"] = entries.Count == 0 ? null : entries[0].DeepClone(), ["quote"] = null,
-                    ["why"] = entries.Count == 0 ? "not covered" : (string?)entries[0]["why"], ["pmConfirmed"] = false,
-                },
-            });
-            return new RunStep("recorded", "none", Errors: [reason]);
+                ["verdict"] = "unclear", ["forced"] = true, ["entry"] = entries.Count == 0 ? null : entries[0].DeepClone(), ["quote"] = null,
+                ["why"] = entries.Count == 0 ? "not covered" : (string?)entries[0]["why"], ["pmConfirmed"] = false,
+            };
+            truth = null;
         }
 
         var targets = Targets(repo, ctx, bundle);
@@ -92,23 +93,28 @@ public static partial class BugProof
             return new RunStep("current", "none", Warning: "no test target covers the code now, so no verdict-only attempt was made; the reproduced proof is kept (D408).");
         if (targets.Count == 0 && !verdictOnly)
         {
-            const string reason = "no unit-test project covers the code at the starting points, and tickets.app isn't set for Playwright (D76)";
-            var codeInputs = CanonicalJson.Hash(reason + (hint ?? ""));
+            const string noTarget = "no unit-test project covers the code at the starting points, and tickets.app isn't set for Playwright (D76)";
+            // D702: with no test target the temporary truth has nothing to be written in; the unclear verdict is kept, so
+            // the PM is still asked.
+            var reason = unclearReason is null ? noTarget : $"{unclearReason}; and {noTarget}, so no test was written";
+            var codeInputs = CanonicalJson.Hash(reason + (hint ?? "") + (temporary is null ? "" : CanonicalJson.Serialize(bundle["truth"]!)));
             if (Latest(proof) is { } last && (string?)last["inputs"] == codeInputs) return new RunStep("current", "none");
-            Record(repo, paths, new JsonObject
+            var record = new JsonObject
             {
                 ["outcome"] = "not-provable", ["reason"] = reason, ["hint"] = hint, ["commit"] = Commit(repo.Root, null), ["inputs"] = codeInputs,
-            });
+            };
+            if (temporary is not null) { record["noProof"] = "unclear"; record["verdict"] = temporary.DeepClone(); }
+            Record(repo, paths, record);
             return new RunStep("recorded", "none", Errors: [reason]);
         }
 
         // Playwright: the repo's specs that open the ticket's screens, and the script the reproducer runs its own with (D86).
         var related = targets.Any(t => t.Kind == TestTarget.Playwright) ? AppSession.RelatedSpecs(repo, bundle) : [];
         if (targets.Any(t => t.Kind == TestTarget.Playwright)) { AppSession.WriteScript(repo, paths, related); AppSession.WriteConfig(repo); }
-        var input = Input(repo, pulled, bundle, targets, related, hint, proof, truth is not null);
+        var input = Input(repo, pulled, bundle, targets, related, hint, proof, truth is not null, temporary is not null);
         // Earlier attempts are shown to the reproducer but aren't an input change: an unchanged ticket, bundle, targets
         // and hint make no new AI call (D18). A new hint does.
-        var hash = CanonicalJson.Hash(Input(repo, pulled, bundle, targets, related, hint, null, truth is not null));
+        var hash = CanonicalJson.Hash(Input(repo, pulled, bundle, targets, related, hint, null, truth is not null, temporary is not null));
         if (Latest(proof) is { } latest && (string?)latest["inputs"] == hash && (string?)latest["outcome"] != "failed") return new RunStep("current", "none");
         AiPolicy.EnsureAllowed(repo.Config, "ticket prove");
         var n = (proof?["attempts"]?.AsArray().Count ?? 0) + 1;
@@ -117,7 +123,7 @@ public static partial class BugProof
             ["attempt"] = n, ["hint"] = hint, ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)t.ToJson())]),
             ["related"] = new JsonArray([.. related.Select(r => (JsonNode)r)]),
             ["outside"] = new JsonArray([.. OutsidePart.Of(bundle).Select(o => o.Area).Distinct().Select(a => (JsonNode)a)]),
-            ["truth"] = truth?.DeepClone(), ["verdictOnly"] = verdictOnly,
+            ["truth"] = truth?.DeepClone(), ["verdictOnly"] = verdictOnly, ["temporaryTruth"] = temporary?.DeepClone(),
             ["before"] = ExistingTests.Snapshot(repo.Root),   // D447 (a)
         });
     }
@@ -219,7 +225,7 @@ public static partial class BugProof
         }
     }
 
-    static string Input(StangentRepo repo, JsonObject pulled, JsonObject bundle, List<TestTarget> targets, List<string> related, string? hint, JsonObject? proof, bool truth)
+    static string Input(StangentRepo repo, JsonObject pulled, JsonObject bundle, List<TestTarget> targets, List<string> related, string? hint, JsonObject? proof, bool truth, bool temporary = false)
     {
         var paths = new TicketPaths(repo.Root, (string)pulled["key"]!);
         var sb = AiStep.Header(truth ? StepSpec.ProveTruth : StepSpec.Prove);
@@ -239,11 +245,17 @@ public static partial class BugProof
                     : "or a match the code no longer keeps). Give the entry and words from it; there's no test to write (below).\n")
                 .Append("- **contradicted**: an entry says the code is right as it is (ruled \"the code is right\", or the PM's words say what the code does). ")
                 .Append("Write no test: return outcome `stopped` with the entry and words from it.\n")
-                .Append("- **unclear**: no entry settles what the ticket expects, or the ones that would can't back a ticket. Write no test: return outcome `stopped`.\n\n")
+                .Append(targets.Count > 0
+                    ? "- **unclear**: no entry settles what the ticket expects, or the ones that would can't back a ticket. The ticket is then the temporary truth until the PM rules (D702): write the test from the ticket's own words, as below, and the PM is asked at the same time.\n\n"
+                    : "- **unclear**: no entry settles what the ticket expects, or the ones that would can't back a ticket.\n\n")
                 .Append("An entry ruled \"keep this code\" that has the PM's words keeps the feature, working as the words say: judge the ticket against those words, ")
                 .Append("and if the code doesn't do what they say, the words back the ticket (quote at least four of them).\n\n")
                 .Append("Cite the entry by its id and copy `quote` word for word from it (its FSD sentence, the PM's words, its section's text or the review's note). ")
                 .Append("Code checks both, and makes the verdict unclear when the entry can't back a ticket.\n\n");
+        if (temporary)
+            sb.Append("# No agreed rule yet\n\n")
+                .Append("The truth map has no rule the PM agreed that settles this ticket, so the ticket is the temporary truth until the PM rules (D702): ")
+                .Append("write the test from what the ticket's own words expect. The PM is asked at the same time, and a later ruling can overturn it.\n\n");
         var mtp = UsesMtp(repo.Root);
         var report = paths.Relative(Path.Combine(AiStep.Work(paths, StepSpec.Prove), "your-run"));
         var budget = repo.Config.Tickets.ProveBudget;
@@ -306,6 +318,9 @@ public static partial class BugProof
         state["turns"] = ((int?)state["turns"] ?? 0) + (result["rounds"] is JsonValue rounds && rounds.TryGetValue<int>(out var n) ? n : 0);
         var targets = state["targets"]!.AsArray().Select(t => TestTarget.FromJson(t!)).ToList();
         var attempt = new JsonObject { ["n"] = (int)state["attempt"]!, ["hint"] = state["hint"]?.DeepClone(), ["inputs"] = state["inputs"]!.DeepClone() };
+        // D702: no agreed rule could back the ticket, so the reproducer worked from the ticket's words; the unclear verdict
+        // stays on the attempt so the PM is asked.
+        if (state["temporaryTruth"] is JsonObject temporary) { attempt["verdict"] = temporary.DeepClone(); attempt["temporaryTruth"] = true; }
         // D686: the variables the reproducer's commands got, by name, from the record the driver wrote beside the run.
         if (PageRun.LoadJson(Path.Combine(AiStep.Work(paths, StepSpec.Prove), AgentEnv.RecordFile)) is JsonObject env)
             attempt["agentEnv"] = new JsonObject { ["passed"] = env["passed"]?.DeepClone(), ["sandbox"] = env["sandbox"]?.DeepClone() };
@@ -345,7 +360,9 @@ public static partial class BugProof
             if (verdict is not null)
             {
                 attempt["verdict"] = verdict;
-                if ((string)verdict["verdict"]! != "backed")
+                // D702: an unclear verdict with a test target goes on to the test, the ticket as the temporary truth.
+                if ((string)verdict["verdict"]! == "unclear" && !verdictOnly) attempt["temporaryTruth"] = true;
+                else if ((string)verdict["verdict"]! != "backed")
                 {
                     attempt["noProof"] = (string)verdict["verdict"]!;
                     var cited = verdict["entry"] as JsonObject;
@@ -527,12 +544,18 @@ public static partial class BugProof
             errors.Add($"{id} is ruled \"{Stangent.Spec.Fsd.TruthMap.RulingWords(ruling!)}\": that says the code is right as it is, so it can't back this bug. Say contradicted, or cite the entry that backs it.");
         if (said == "contradicted" && ruling is "fsd-right" or "remove" or "not-a-match")
             errors.Add($"{id} is ruled \"{Stangent.Spec.Fsd.TruthMap.RulingWords(ruling!)}\": that says the code is wrong, so it can't contradict this bug. Say backed, or cite the entry that contradicts it.");
-        if (verdictOnly && outcome != "stopped") errors.Add("There's no test target, so no test can be written: give the verdict and return outcome `stopped` (D408).");
-        else if (said == "backed" && outcome == "stopped" && !verdictOnly) errors.Add("A backed verdict comes with the test: write it, or say contradicted or unclear.");
-        if (said != "backed" && outcome == "test-written") errors.Add($"A {said} verdict writes no test: return outcome `stopped`, or say backed if the entry backs the ticket.");
-        if (errors.Count > 0) return (null, errors);
+        // Known before the outcome checks: a verdict on an entry that can't back a ticket is made unclear, and an unclear
+        // ticket comes with its test (D702), so a contradicted one that wrote a test isn't told to stop.
         var usable = entry is not null && (bool)entry["usable"]!;
         var forced = said != "unclear" && !usable;
+        if (verdictOnly && outcome != "stopped") errors.Add("There's no test target, so no test can be written: give the verdict and return outcome `stopped` (D408).");
+        else if (said == "backed" && outcome == "stopped" && !verdictOnly) errors.Add("A backed verdict comes with the test: write it, or say contradicted or unclear.");
+        // D702: an unclear ticket is the temporary truth, so it comes with a test written from the ticket's own words.
+        else if (said == "unclear" && outcome == "stopped" && !verdictOnly) errors.Add("An unclear verdict takes the ticket as the temporary truth until the PM rules (D702): write the test from the ticket's own words, or say backed or contradicted if an entry settles it.");
+        if (said == "contradicted" && outcome == "test-written" && !forced) errors.Add("A contradicted verdict writes no test: return outcome `stopped`, or say backed if the entry backs the ticket.");
+        if (errors.Count > 0) return (null, errors);
+        if (forced && outcome == "stopped" && !verdictOnly)
+            return (null, [$"{id} can't back or contradict a ticket yet ({(string?)entry?["why"]}), so the verdict is unclear, and an unclear ticket is the temporary truth until the PM rules (D702): write the test from the ticket's own words, with verdict unclear."]);
         var result = new JsonObject
         {
             ["verdict"] = forced ? "unclear" : said, ["forced"] = forced, ["entry"] = entry?.DeepClone(), ["quote"] = quote, ["why"] = (string?)v["why"],
@@ -648,6 +671,14 @@ public static partial class BugProof
         Save(paths, proof);
         return proof;
     }
+
+    /// <summary>
+    /// The truth map verdict an attempt stopped on or went ahead without (D364, D702): contradicted (no test), or unclear,
+    /// with no test or with one written from the ticket's words. Either way the PM's question is due. Null otherwise.
+    /// </summary>
+    public static JsonObject? TruthQuestion(JsonObject attempt) =>
+        attempt["verdict"] is JsonObject v && (string?)v["verdict"] is "contradicted" or "unclear"
+        && (NoProof(attempt) is "contradicted" or "unclear" || (bool?)attempt["temporaryTruth"] == true) ? v : null;
 
     /// <summary>Why a not-reproduced attempt has no proof (D106): it <c>ran-out</c> of its cap, which says nothing about
     /// the bug, its <c>test-passed</c>, or it was <c>flaky</c>. Null for any other outcome. A record from before D106 is read

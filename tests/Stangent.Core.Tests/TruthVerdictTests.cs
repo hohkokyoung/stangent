@@ -149,36 +149,109 @@ public sealed class TruthVerdictTests : IDisposable
         Assert.Empty(runner.Commands);
     }
 
+    void Fails()
+    {
+        runner.Tests.Enqueue(TestReportTests.Trx((TestName, "Failed", "Assert.Throws() Failure: No exception was thrown", $"   at Shop.Tests.OrderTests.Rejects_orders_over_100() in /ci/{TestFile}:line 8")));
+        runner.All = TestReportTests.Trx((TestName, "Failed", "Assert.Throws() Failure", ""));
+    }
+
     [Fact]
     public void Code_makes_it_unclear_when_the_cited_entry_cannot_back_a_ticket()
     {
+        // D702 changed this on purpose (owner, 2026-12-13): an unclear ticket used to stop with its test unrun; it is now the
+        // temporary truth, so the test the reproducer wrote is run and the unclear verdict is kept for the PM's question.
         Map(Entry(1, "gap", "ruled", "fsd-right", "Refunds are manual.", "Core/OrderService.cs:9"),
             Entry(2, "match", "unconfirmed", null, Rule, "Core/OrderService.cs:5", confidence: "medium"));
         Prepare();
         WriteTest();
+        Fails();
         Assert.Equal("recorded", Check(Written(Verdict("backed", "T2"))).Status);
         var v = Attempt["verdict"]!;
         Assert.Equal(("unclear", true, "backed"), ((string)v["verdict"]!, (bool)v["forced"]!, (string)v["said"]!));
-        Assert.Equal("unclear", (string)Attempt["noProof"]!);
-        Assert.Contains("can't back a ticket (a match of medium confidence the PM hasn't confirmed)", (string)Attempt["reason"]!);
-        Assert.Empty(runner.Commands);   // the test it wrote isn't run
+        Assert.Equal(("reproduced", true), ((string)Attempt["outcome"]!, (bool)Attempt["temporaryTruth"]!));
+        Assert.Null(Attempt["noProof"]);
+        Assert.NotEmpty(runner.Commands);   // the test it wrote is run
+        Assert.Equal("unclear", (string)BugProof.TruthQuestion(Attempt)!["verdict"]!);   // the PM is still asked
     }
 
     [Fact]
-    public void With_nothing_that_can_back_it_there_is_no_ai_call()
+    public void An_unclear_verdict_writes_the_test_from_the_ticket_and_never_stops()
     {
-        Map(Entry(1, "gap", "blank", null, Rule, "Core/OrderService.cs:5"));
-        var step = Prepare();
-        Assert.Equal("recorded", step.Status);
-        Assert.False(File.Exists(Path.Combine(Root, ".stangent", "tickets", Key, "prove", "input.md")));
-        Assert.Equal("unclear", (string)Attempt["noProof"]!);
-        Assert.Contains("T1 (shop item 1) nobody has ruled on it", (string)Attempt["reason"]!);
-        Assert.Equal("current", Prepare().Status);
-        // Nothing on the ticket's files at all: not covered.
-        Map(Entry(1, "gap", "ruled", "fsd-right", Rule, "Web/Elsewhere.cs:5"));
+        // D702: unclear with a test target comes with a test; stopping gets the retry.
+        Map(Entry(1, "gap", "blank", null, "Refunds are manual.", "Core/OrderService.cs:9"),
+            Entry(2, "gap", "ruled", "fsd-right", Rule, "Core/OrderService.cs:5"));
+        Assert.Equal("prepared", Prepare().Status);
+        Assert.Contains("The ticket is then the temporary truth until the PM rules (D702)", File.ReadAllText(Path.Combine(Root, ".stangent", "tickets", Key, "prove", "input.md")));
+        JsonObject Unclear() => new() { ["verdict"] = "unclear", ["why"] = "No ruled entry settles it." };
+        var stop = Check(Stopped(Unclear()));
+        Assert.Equal("retry", stop.Status);
+        Assert.Contains(stop.Errors!, e => e.Contains("temporary truth until the PM rules (D702)", StringComparison.Ordinal));
+        WriteTest();
+        Fails();
+        Assert.Equal("recorded", Check(Written(Unclear())).Status);
+        Assert.Equal(("reproduced", "unclear", false, true), ((string)Attempt["outcome"]!, (string)Attempt["verdict"]!["verdict"]!, (bool)Attempt["verdict"]!["forced"]!, (bool)Attempt["temporaryTruth"]!));
+    }
+
+    [Fact]
+    public void A_contradicted_verdict_on_an_entry_that_cannot_contradict_gets_the_retry()
+    {
+        // D702: code makes it unclear, and an unclear ticket comes with its test.
+        Map(Entry(1, "gap", "ruled", "fsd-right", "Refunds are manual.", "Core/OrderService.cs:9"),
+            Entry(2, "match", "unconfirmed", null, Rule, "Core/OrderService.cs:5", confidence: "medium"));
         Prepare();
+        var stop = Check(Stopped(Verdict("contradicted", "T2")));
+        Assert.Equal("retry", stop.Status);
+        Assert.Contains(stop.Errors!, e => e.StartsWith("T2 can't back or contradict a ticket yet", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_contradicted_verdict_on_an_entry_that_cannot_contradict_keeps_the_test_it_wrote()
+    {
+        // The fresh check's finding: told to stop, then told to write the test, it ran out of retries. Now the test it wrote
+        // stands, as an unclear ticket's (D702).
+        Map(Entry(1, "gap", "ruled", "fsd-right", "Refunds are manual.", "Core/OrderService.cs:9"),
+            Entry(2, "match", "unconfirmed", null, Rule, "Core/OrderService.cs:5", confidence: "medium"));
+        Prepare();
+        WriteTest();
+        Fails();
+        Assert.Equal("recorded", Check(Written(Verdict("contradicted", "T2"))).Status);
+        Assert.Equal(("reproduced", "unclear", "contradicted", true), ((string)Attempt["outcome"]!, (string)Attempt["verdict"]!["verdict"]!, (string)Attempt["verdict"]!["said"]!, (bool)Attempt["temporaryTruth"]!));
+    }
+
+    [Fact]
+    public void With_nothing_that_can_back_it_the_ticket_is_the_temporary_truth()
+    {
+        // D702 changed this on purpose (owner, 2026-12-13): it used to be recorded with no AI call and no test. Now the
+        // reproducer writes the test from the ticket, with no verdict asked for, and the unclear verdict is kept.
+        Map(Entry(1, "gap", "blank", null, Rule, "Core/OrderService.cs:5"));
+        Assert.Equal("prepared", Prepare().Status);
+        var input = File.ReadAllText(Path.Combine(Root, ".stangent", "tickets", Key, "prove", "input.md"));
+        Assert.Contains("# No agreed rule yet", input);
+        Assert.DoesNotContain("# The truth map and your verdict", input);
+        WriteTest();
+        Fails();
+        Assert.Equal("recorded", Check(Written(null)).Status);
+        Assert.Equal(("reproduced", true), ((string)Attempt["outcome"]!, (bool)Attempt["temporaryTruth"]!));
+        Assert.Equal(("unclear", true), ((string)Attempt["verdict"]!["verdict"]!, (bool)Attempt["verdict"]!["forced"]!));
+        Assert.Contains("nobody has ruled on it", (string)Attempt["verdict"]!["why"]!);
+        Assert.NotNull(BugProof.TruthQuestion(Attempt));
+        // Unchanged, it is current; a new hint makes a new attempt (the fresh check: it used to stay "current" for good).
+        Assert.Equal("current", Prepare().Status);
+        Assert.Equal("prepared", BugProof.Prepare(app.Repo, TicketContext.Load(app.Repo), Key, "Try 150.").Status);
+    }
+
+    [Fact]
+    public void With_nothing_that_can_back_it_and_no_test_target_it_is_recorded_unclear_with_no_ai_call()
+    {
+        File.Delete(Path.Combine(Root, "Tests", "Shop.Tests.csproj"));
+        Map(Entry(1, "gap", "ruled", "fsd-right", Rule, "Web/Elsewhere.cs:5"));   // nothing on the ticket's files: not covered
+        Assert.Equal("recorded", Prepare().Status);
+        Assert.False(File.Exists(Path.Combine(Root, ".stangent", "tickets", Key, "prove", "input.md")));
+        Assert.Equal(("not-provable", "unclear"), ((string)Attempt["outcome"]!, (string)Attempt["noProof"]!));
         Assert.Contains("nothing in the truth map covers this ticket's files", (string)Attempt["reason"]!);
+        Assert.Contains("no unit-test project covers the code", (string)Attempt["reason"]!);
         Assert.Null(Attempt["verdict"]!["entry"]);
+        Assert.Equal("current", Prepare().Status);
     }
 
     [Fact]

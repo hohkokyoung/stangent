@@ -101,7 +101,7 @@
             "type": "string"
           },
           "noProof": {
-            "description": "Why a not-reproduced attempt has no proof (D106): ran-out, its cap, which says nothing about the bug; test-passed; flaky. Absent on records from before it. v2 (D361, D364): contradicted, the truth map's rule says the ticket's expectation is wrong; unclear, no agreed rule settles it. Either way no test was written (outcome not-provable).",
+            "description": "Why a not-reproduced attempt has no proof (D106): ran-out, its cap, which says nothing about the bug; test-passed; flaky. Absent on records from before it. v2 (D361, D364): contradicted, the truth map's rule says the ticket's expectation is wrong; unclear, no agreed rule settles it and no test was written (with no test target, D408; since D702 an unclear ticket with one gets its test from the ticket's words, temporaryTruth, and no noProof). Either way outcome not-provable.",
             "enum": [
               "ran-out",
               "test-passed",
@@ -117,6 +117,10 @@
           "advice": {
             "description": "What the developer can do about a setup failure (D91), chosen by code; stangent never installs anything itself.",
             "type": "string"
+          },
+          "temporaryTruth": {
+            "description": "D702: no agreed rule settled the ticket (its verdict is unclear), so the attempt took the ticket's own words as the temporary truth until the PM rules, and wrote its test from them. Absent otherwise.",
+            "type": "boolean"
           },
           "ticketVersion": {
             "description": "AU.1 (D699): the version of the ticket as pulled (the start of the hash of its ticket.json) this record worked from; `stangent ticket history` shows each version. Absent on records from before versions were kept.",
