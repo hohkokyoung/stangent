@@ -306,6 +306,9 @@ public static partial class BugProof
         state["turns"] = ((int?)state["turns"] ?? 0) + (result["rounds"] is JsonValue rounds && rounds.TryGetValue<int>(out var n) ? n : 0);
         var targets = state["targets"]!.AsArray().Select(t => TestTarget.FromJson(t!)).ToList();
         var attempt = new JsonObject { ["n"] = (int)state["attempt"]!, ["hint"] = state["hint"]?.DeepClone(), ["inputs"] = state["inputs"]!.DeepClone() };
+        // D686: the variables the reproducer's commands got, by name, from the record the driver wrote beside the run.
+        if (PageRun.LoadJson(Path.Combine(AiStep.Work(paths, StepSpec.Prove), AgentEnv.RecordFile)) is JsonObject env)
+            attempt["agentEnv"] = new JsonObject { ["passed"] = env["passed"]?.DeepClone(), ["sandbox"] = env["sandbox"]?.DeepClone() };
 
         // D89: Claude Code refused something stangent's own rules allow. Unless the test still reproduces the bug (code
         // checked that), the attempt says nothing about the reproducer: it's recorded as a setup failure, with no retry,

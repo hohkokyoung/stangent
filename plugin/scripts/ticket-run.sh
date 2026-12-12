@@ -202,7 +202,7 @@ multi_turn() {
   fi
   # No user or project settings (their allow rules would widen the reproducer's), no MCP but the browser given here.
   # Each command starts back in the repo (D89): a `cd src` mustn't make the repo-relative commands it may run miss.
-  agent_env "$limits"
+  agent_env "$limits" ".stangent/tickets/$key/prove/agent-env.json"
   agent_prepare "$limits" '{"autoMemoryEnabled":false}'
   env ${AGENT_ENV[@]+"${AGENT_ENV[@]}"} CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p --plugin-dir "$PLUGIN_DIR" --agent "stangent:$agent" --model "$AI_MODEL" --effort "$AI_EFFORT" ${mcp[@]+"${mcp[@]}"} \
     --setting-sources "" --settings "$AGENT_SETTINGS" --strict-mcp-config \

@@ -6060,3 +6060,17 @@ section titles in headings (FSD review, FSD writer), commit messages inside a re
 flow-step words in test-word facts; `Plain` would also unescape a source line already reading `<\/untrusted` (none in the
 repo). Tests: 571/571 in the 26 touched groups.
 
+**D686 report built (2026-12-12, owner "ok go"; uncommitted):** each run says what its agent's commands could see.
+`agent_env` (ai-run.sh) takes a record path and writes there the names it passed (never a value), where the code reads
+each (`readByCode`), the `agents.env` names, Claude's login names, how many reads have no fixed name, and whether the run
+had the sandbox. The fixer's record sits in `.stangent/fix/<KEY>/` (feature: `.stangent/feature/<KEY>/`), the
+reproducer's in its `prove/` folder, the test writer's in its area folder, the acceptance writer's beside its output.
+`AgentEnv.ReportSection` turns it into "What the agent's commands could see" in the fix report and the test-fill
+report, one line a name with why it was given; Claude's login says plainly when the run had no sandbox to hide it (a
+.NET run since "safe meanwhile"). The reproducer's attempt in `bug-proof.json` gains `agentEnv` (passed names,
+sandbox); schema bug-proof.v2 grown in place (additive, as D414). **Bug found by the new driver test and fixed:**
+`agent_env` added each name with `printenv NAME && …`; when the last name wasn't set on the machine the loop ended failing
+and a driver under `set -e` stopped silently before the agent ran (shown with a two-line script). Now an `if`. Tests:
+AgentEnvTests (the report's wording), FixRunDriverTests (the record holds names only, an unset last name is skipped and the
+run goes on); with the driver, proof, fix and schema groups 233/233.
+

@@ -94,7 +94,7 @@ fixer_call() {
   # back in the worktree (D89). Not `--agent stangent:stangent-fixer`: an agent's `tools:` list drops the StructuredOutput
   # tool `--json-schema` needs, and the plugin's read-only hook fires on its name (D354). Called as the file finder is;
   # the instructions are in the input.
-  agent_env "$limits"
+  agent_env "$limits" ".stangent/$kind/$key/agent-env.json"
   agent_prepare "$limits" '{"autoMemoryEnabled":false}'
   printf '%s' "$input" | (cd "$cwd" && env ${AGENT_ENV[@]+"${AGENT_ENV[@]}"} CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p \
     --model "$AI_MODEL" --effort "$AI_EFFORT" --tools "$(jq -r '.tools' <<<"$limits")" --allowedTools "${allowed[@]}" \

@@ -256,6 +256,41 @@ public sealed class FixRunDriverTests : IDisposable
         Assert.DoesNotContain("DROP_ME", rig.ClaudeEnv);
     }
 
+    // D686: the run's report lists what was passed: the driver records the names beside the run, never a value.
+    [Fact]
+    public void The_driver_records_the_passed_variables_by_name_beside_the_run_for_its_report()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var limited = Step("prepared", "run", limits: l =>
+        {
+            l["env"] = System.Text.Json.Nodes.JsonNode.Parse("""
+                {"names":["FAKE_DIR","FAKE_LOG","HOME","KEEP_ME","PATH","ZZ_ABSENT_LAST"],"prefixes":[],"hiddenFromCommands":[],"fromSettings":[],
+                 "readByCode":[{"name":"KEEP_ME","where":"src/App/Db.cs:12"}],"unnamedReads":["src/App/Env.cs:3"]}
+                """);
+            l["sandbox"] = System.Text.Json.Nodes.JsonNode.Parse("""{"available":false,"why":"no sandbox: test"}""");
+        });
+        rig.Stangent($"""
+            "fix start K-1") echo '{Started}' ;;
+            "fix prepare K-1 --context files") echo '{limited}' ;;
+            "fix check K-1 --usage "*) echo '{Step("fixed", "none")}' ;;
+            "fix report K-1") echo '{Report("fixed")}' ;;
+            """);
+        rig.Env["KEEP_ME"] = "s3cret-value";
+
+        var result = rig.Run(Script, "K-1");
+
+        Assert.True(result.Exit == 0, result.Err);
+        var record = File.ReadAllText(Path.Combine(rig.Work, ".stangent/fix/K-1", AgentEnv.RecordFile));
+        Assert.DoesNotContain("s3cret-value", record);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(record)!;
+        var passed = json["passed"]!.AsArray().Select(n => (string)n!).ToList();
+        Assert.Contains("KEEP_ME", passed);
+        Assert.Contains("PATH", passed);
+        Assert.DoesNotContain("ZZ_ABSENT_LAST", passed);   // named last and not set here: nothing passed, and the run goes on
+        Assert.Equal(1, (int)json["unnamedReads"]!);
+        Assert.False((bool)json["sandbox"]!);
+    }
+
     [Fact]
     public void Without_a_sandbox_the_agent_runs_and_a_warning_says_what_is_lost()
     {

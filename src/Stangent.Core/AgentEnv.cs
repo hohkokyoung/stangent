@@ -97,6 +97,41 @@ public static partial class AgentEnv
         };
     }
 
+    /// <summary>The record the driver writes beside a run (ai-run.sh <c>agent_env</c>): what was passed, by name only.</summary>
+    public const string RecordFile = "agent-env.json";
+
+    /// <summary>D686: the run report's list of every variable the agent's commands got and why each was given (read by the
+    /// code where, named in <c>agents.env</c>, a build basic, Claude's login), from the record beside the run; null when the
+    /// run passed none (no record: an older run, or an agent that runs no code).</summary>
+    public static string? ReportSection(string record)
+    {
+        if (!File.Exists(record)) return null;
+        JsonObject r;
+        try { r = JsonNode.Parse(File.ReadAllText(record))!.AsObject(); }
+        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or NullReferenceException) { return null; }
+        var passed = (r["passed"] as JsonArray ?? []).Select(n => (string)n!).ToList();
+        var read = (r["readByCode"] as JsonArray ?? []).OfType<JsonObject>().GroupBy(o => (string)o["name"]!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(o => (string)o["where"]!).ToList(), StringComparer.Ordinal);
+        var settings = (r["fromSettings"] as JsonArray ?? []).Select(n => (string)n!).ToHashSet(StringComparer.Ordinal);
+        var hidden = (r["hidden"] as JsonArray ?? []).Select(n => (string)n!).ToHashSet(StringComparer.Ordinal);
+        var sandbox = (bool?)r["sandbox"] == true;
+        var sb = new System.Text.StringBuilder("## What the agent's commands could see (D686)\n\n");
+        sb.Append(passed.Count == 0 ? "No environment variable from this machine.\n"
+            : $"{passed.Count} environment variable(s) from this machine, by name; nothing else was passed:\n\n");
+        foreach (var n in passed)
+        {
+            var why = hidden.Contains(n)
+                ? sandbox ? "Claude's login, hidden from its commands by the sandbox" : "Claude's login: this run had no sandbox, so its commands could read it"
+                : read.TryGetValue(n, out var at) ? $"the code reads it at {string.Join(", ", at.Take(2).Select(w => $"`{w}`"))}{(at.Count > 2 ? $" and {at.Count - 2} more" : "")}"
+                : settings.Contains(n) ? "named in stangent.yaml `agents.env`"
+                : "a build basic";
+            sb.Append($"- `{n}`: {why}\n");
+        }
+        if ((int?)r["unnamedReads"] is > 0 and var unnamed)
+            sb.Append($"\nThe code also reads {unnamed} variable(s) by a name built at run time; none of those was passed (add one to `agents.env` if a run needs it).\n");
+        return sb.ToString();
+    }
+
     /// <summary>.NET reads configuration from every variable, naming each by its settings key with <c>__</c> for <c>:</c>
     /// (<c>ConnectionStrings:Default</c> → <c>ConnectionStrings__Default</c>): those names, from HEAD's <c>appsettings*.json</c>.</summary>
     static IEnumerable<(string Name, string Where)> AppSettingsNames(string root)

@@ -762,6 +762,8 @@ public static class TestFill
             sb.Append($"\n## {title}\n\n");
             foreach (var d in list) sb.Append($"- **{d["path"]}** {(paths.TryGetValue((string)d["path"]!, out var p) ? $"{p["name"]} (`{p["place"]}`)" : "")}: {d["why"]}\n");
         }
+        // D686: what the writer's commands could see, from the record the driver wrote beside the area.
+        if (AgentEnv.ReportSection(Path.Combine(AreaDir(root, (string)area["slug"]!), AgentEnv.RecordFile)) is { } env) sb.Append('\n').Append(env);
         File.WriteAllText(Path.Combine(AreaDir(root, (string)area["slug"]!), "report.md"), sb.ToString());
     }
 

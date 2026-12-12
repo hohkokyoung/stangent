@@ -1069,6 +1069,8 @@ public static partial class FixLoop
                 sb.Append($"- `{((string)s["line"]!).Replace("`", "'")}` · {string.Join(", ", s["places"]!.AsArray().Select(p => $"`{p}`"))}\n");
             sb.Append('\n');
         }
+        // D686: what the fixer's commands could see, from the record the driver wrote beside the run.
+        if (AgentEnv.ReportSection(Path.Combine(paths.Dir, AgentEnv.RecordFile)) is { } env) sb.Append('\n').Append(env).Append('\n');
         sb.Append(stop switch
         {
             "fixed" => $"Next: a person reads the diff (`git diff {((string)run["baseCommit"]!)[..Math.Min(7, ((string)run["baseCommit"]!).Length)]}..{run["branch"]}`), then pushes and opens the pull request; stangent doesn't (D18, D347).\n",
