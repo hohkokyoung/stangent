@@ -5906,7 +5906,9 @@ targets use the `dotnet` runner runs as on a machine without one (D685): `AgentS
 the reason, `AgentSandbox.Limits(denyWrite, runners)` reports `available: false` with that reason, so the driver merges no
 sandbox and prints `warning\tsandbox\tno sandbox for .NET yet: …`. Packages are still restored first and only the named
 variables are passed (D686). Other runners (`npm`) keep the sandbox. The reproducer, fixer, test writer and acceptance-test
-writer pass their targets' runners. Removing `dotnet` from the list is the switch back once a measurement passes.
+writer pass their targets' runners. Removing `dotnet` from the list is the switch back once a measurement passes. **Fixed 2026-12-12 (CI on PR #19 failed):** the runner's reason
+is given even on a machine with no sandbox at all (GitHub's Linux runner has no `socat`): installing the sandbox's tools
+wouldn't help a .NET run, so the machine's reason misled; the test AgentSandboxTests already asked for this and failed there.
 AgentSandboxTests 4/4; with BugProof, FixLoop, TestFill, Feature and FixRunDriver tests 202/202.
 
 **D684 (4) Sonarr build tried in one process (2026-12-12; Haiku, $0.07; $0.43 of the owner's $1 in all):** inside the real

@@ -59,7 +59,9 @@ public static class AgentSandbox
     public static JsonObject Limits(IEnumerable<string> denyWrite, IEnumerable<string>? runners = null)
     {
         var (available, why) = Availability();
-        if (available && (runners ?? []).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+        // A runner the sandbox breaks is named first, even where the machine has none: installing the sandbox's tools
+        // wouldn't help that run, so the machine's reason would mislead (found on CI's Linux runner, which has no socat).
+        if ((runners ?? []).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
                 .Select(r => BrokenRunners.GetValueOrDefault(r)).FirstOrDefault(w => w is not null) is { } broken)
             (available, why) = (false, broken);
         var result = new JsonObject { ["available"] = available };
