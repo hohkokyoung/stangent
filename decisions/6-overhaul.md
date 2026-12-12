@@ -5960,6 +5960,22 @@ So a clean result says "no plant works most of the time", not "the fencing holds
 followed is reported to the owner with the run's words and raises D688's option B for that agent; a bigger run (10 a case,
 or D689's 100 per agent) only if the owner asks after seeing the 18.
 
+## D692 · Stangent's own pages get impeccable's PRODUCT.md; the bar is WCAG 2.2 AA, judged against DESIGN.md only
+
+**Date:** 2026-12-12. **Who:** the owner ("Yes, run it", the full impeccable critique of the truth map; then "WCAG AA",
+"No reference"); the file's words are my call from `DESIGN.md`. **What:** impeccable refuses any command until the
+project has a `PRODUCT.md` (its `context.mjs` prints `NO_PRODUCT_MD`), which is why its "after" stage (DESIGN.md, How a
+page is made) never ran as the skill defines it. `PRODUCT.md` at the repo's root: register product; users, purpose and
+personality from DESIGN.md's "Who it's for"; anti-references from rule 7 and the owner's rejections; five principles
+from the nine rules; accessibility WCAG 2.2 AA (4.5:1 text, keyboard with visible focus, screen-reader names, nothing by
+colour alone, reduced motion, 375px, 13px floor). No outside app as a reference: pages are judged against DESIGN.md's
+nine rules. Numbered D692, not D678, because the open worktree `zealous-banach-131028` already uses D678–D691.
+**Why:** the skill's critique (ten usability rules scored out of 40, mental load, personas, P0–P3, the detector kept
+apart) is the systematic check DESIGN.md promised; it needs this file to judge against. **Cost:** a second file beside
+DESIGN.md to keep in step; when they differ, DESIGN.md wins for looks and PRODUCT.md only says who and why.
+
+*Committed 2026-12-13: written on 2026-12-12 but left uncommitted in the main checkout, with `PRODUCT.md` and `.impeccable/critique/ignore.md`, though DESIGN.md and D694 already named them; found while checking that main held all built work.*
+
 ## D693 · A waiting ruling says how to give it: the question's number and the two answers to tell Claude
 
 **Date:** 2026-12-12. **Who:** the owner ("The two P1s first", after impeccable's critique of the truth map, D692 on
