@@ -208,7 +208,9 @@ run_log_start() {
   export STANGENT_RUN_ID
   GUARD_RUN_OWN=1
   GUARD_RUN_SPENT0="$(guard_spent_sum)"
-  GUARD_RUN_REFUSALS0="$(wc -l <"$STANGENT_COST_DIR/refusals" 2>/dev/null | tr -d ' ' || echo 0)"
+  # Checked first: a missing file's error comes from the `<` before any 2>/dev/null can hide it.
+  GUARD_RUN_REFUSALS0=0
+  [ ! -f "$STANGENT_COST_DIR/refusals" ] || GUARD_RUN_REFUSALS0="$(wc -l <"$STANGENT_COST_DIR/refusals" | tr -d ' ')"
   local who version
   who="$(git config user.name 2>/dev/null || true)"
   [ -n "$who" ] || who="${USER:-}"
