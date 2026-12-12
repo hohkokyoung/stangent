@@ -126,7 +126,7 @@ The frozen set is in `tickets/sonarr/`: `selection.json` (40 bugs, newest first,
 attachments, and `answer-key.json` (fix commits and files: read by the scoring only, never by the run).
 
 ```bash
-B=$HOME/stangent-bench                           # stays outside temp folders: the run spans days
+B=$HOME/Projects/stangent-bench                           # stays outside temp folders: the run spans days
 git clone --filter=blob:limit=200k https://github.com/Sonarr/Sonarr.git $B/sonarr && git -C $B/sonarr checkout -q 0bffefe7c8b7804068ab0844af218376e58b1acb
 dotnet build src/Stangent.Cli && cp -R src/Stangent.Cli/bin/Debug/net10.0 $B/stangent-bin
 (cd $B/sonarr && dotnet $B/stangent-bin/stangent.dll init && cp $OLDPWD/benchmark/configs/sonarr.tickets.yaml stangent.yaml \

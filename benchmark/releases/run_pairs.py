@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase 7b bar 1b (D630, D632): run `stangent release plan` on real Sonarr commit pairs and score it against the truth.
 
-  run_pairs.py --repo ~/stangent-bench/sonarr --pairs pairs.json --work ~/stangent-bench/sonarr-release-1b \\
+  run_pairs.py --repo ~/Projects/stangent-bench/sonarr --pairs pairs.json --work ~/Projects/stangent-bench/sonarr-release-1b \\
                --stangent "dotnet <bin>/stangent.dll" --out benchmark/results/<date>-release-1b
 
 For each pair from pick_pairs.py, in a git worktree of the clone (its branches named release1b/*):

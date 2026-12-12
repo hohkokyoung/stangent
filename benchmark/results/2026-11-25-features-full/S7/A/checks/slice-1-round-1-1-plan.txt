@@ -1,0 +1,1 @@
+src/NzbDrone.Common/Extensions/PathExtensions.cs · Sonarr.Common|M:NzbDrone.Common.Extensions.PathExtensions.IsPathValid(System.String)

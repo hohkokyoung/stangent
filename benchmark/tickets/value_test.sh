@@ -2,7 +2,7 @@
 # D458's bug measurement: does "Where the value goes" make the fixer fix the second place? The three D345 bugs whose green
 # fixes left part of the bug in a second place in every earlier run (D359, D435: SONB-15's second validator, SONB-23's
 # cookie jar, SONB-24's Discord and Slack builders) run once more, as D435's side A ran them: in the skills clone
-# (~/stangent-bench/<tickets>-skills), from the same "without" base (refs/bench/skills/A/<KEY>), --context files, the
+# (~/Projects/stangent-bench/<tickets>-skills), from the same "without" base (refs/bench/skills/A/<KEY>), --context files, the
 # parent's graph. The one change: each bug's bundle is built again at that graph by this stangent, so it holds the value
 # path, and the fixer gets it (D458 (2)). Side A is D435's own A run of each bug, copied in for the blind judge.
 # Bar, set before the run (D460): B passes with at least 2 of the 3 clean and green, judged blind beside the copied A
@@ -17,7 +17,7 @@
 # --test value-look3 (D465): again, the look given the ticket's text and the tests' names, in value-test-look3/; the same bar.
 # --test value-nine (D467): the same build on the other nine D345 bugs (--only them), in value-test-nine/; its bar: never
 #        less green or less clean than A.
-# env:   SKILLS_CLONE (default ~/stangent-bench/<tickets dir name>-skills), STANGENT, PLUGIN_DIR, BENCH_DOTNET
+# env:   SKILLS_CLONE (default ~/Projects/stangent-bench/<tickets dir name>-skills), STANGENT, PLUGIN_DIR, BENCH_DOTNET
 # out:   <tickets dir>/value-test/B/<KEY>/ agent-run.json, report.md, task-plan.json, checks/, fix.patch, value-path.json,
 #        input.md (the fixer's input); value-test/A/<KEY>/ copied from skills-test/A/<KEY>/; run.log
 set -euo pipefail
@@ -42,11 +42,11 @@ HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 case "$TEST" in value) DIR=value-test ;; value-look) DIR=value-test-look ;; value-look2) DIR=value-test-look2 ;; value-look3) DIR=value-test-look3 ;; value-nine) DIR=value-test-nine ;; *) usage ;; esac
 export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$TICKETS/$DIR/.ledger}"
 mkdir -p "$STANGENT_COST_DIR"
-export STANGENT="${STANGENT:?set STANGENT to the build under test, e.g. dotnet ~/stangent-bench/stangent-bin-features-d847d3f/stangent.dll}"
+export STANGENT="${STANGENT:?set STANGENT to the build under test, e.g. dotnet ~/Projects/stangent-bench/stangent-bin-features-d847d3f/stangent.dll}"
 export PLUGIN_DIR="${PLUGIN_DIR:-$HERE/plugin}"
-BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
+BENCH_DOTNET="${BENCH_DOTNET:-$HOME/Projects/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
-SC="${SKILLS_CLONE:-$HOME/stangent-bench/$(basename "$TICKETS")-skills}"
+SC="${SKILLS_CLONE:-$HOME/Projects/stangent-bench/$(basename "$TICKETS")-skills}"
 SDK="$HERE/benchmark/configs/$(basename "$TICKETS").global.json"
 OUT="$TICKETS/$DIR"
 mkdir -p "$OUT"

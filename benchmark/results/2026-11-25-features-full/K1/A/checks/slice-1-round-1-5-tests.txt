@@ -1,0 +1,6 @@
+passed  API.Tests.Parser.ChineseDefaultParserTests.Parse_DiJuanFilename_YieldsSeriesAndVolume (this slice's test)
+passed  API.Tests.Parser.ChineseDefaultParserTests.Parse_JuanNumberFilename_YieldsSeriesAndVolume (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_DiYuanJuan (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_JuanNumber (this slice's test)
+full run of dotnet:API.Tests/API.Tests.csproj: 4 newly failing
+problem: 4 test(s) newly failing in `dotnet:API.Tests/API.Tests.csproj`: API.Tests.Parser.BookParserTests.ParseSeriesTest(filename: "Gifting The Wonderful World With Blessings! - 3 Si"..., expected: "Gifting The Wonderful World With Blessings!"), API.Tests.Parser.ComicParserTests.ParseComicChapterTest(filename: "01 Spider-Man & Wolverine 01.cbr", expected: "1"), API.Tests.Parser.DefaultParserTests.ParseFromFallbackFolders_ShouldUseExistingSeriesName(inputFile: "/manga/Btooom!/Specials/Just a special SP01.cbz", expectedParseInfo: "Btooom!"), API.Tests.Parser.MangaParserTests.ParseSeriesTest(filename: "Beelzebub_Side_Story_02_RHS.zip", expected: "Beelzebub Side Story")

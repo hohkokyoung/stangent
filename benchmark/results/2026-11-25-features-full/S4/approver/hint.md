@@ -1,0 +1,3 @@
+The developer asked for these changes to the acceptance tests:
+- No test shows this yet: A negative test that ordinary titles containing similar substrings (e.g. 'Original Series Title', 'Originals', 'Origin') do not get Language.Original added. The ticket asks for the word 'Original' or 'ORIG' as a language token, and without this a naive pattern could add Original to unrelated releases.
+- No test shows this yet: A test that existing behaviour is unchanged: a title with only an explicit language, such as 'RUS' or 'ENG', still gives only that language. This guards against Original being added by default.

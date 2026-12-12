@@ -1,0 +1,122 @@
+{
+  "approvedBy": "approver stand-in (benchmark/features, D426 (5))",
+  "approvedOn": "2026-11-25",
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "268f54e8bf9e8bf7842afccda93d45b32f9c40e8",
+  "inputs": "a12843b97d14661dc4719af6a3ccb0db9586f29b616786d7178b929ade758952",
+  "key": "FEAT-10",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "schemaVersion": 1,
+  "status": "approved",
+  "tests": [
+    {
+      "assertion": {
+        "line": 17,
+        "text": "result.Quality.Should().Be(Quality.WEBDL2160p);"
+      },
+      "criterion": "Should be parsed as WEB-DL.",
+      "hash": "db2623614e3d382ee907f48725e3c2f4bd001b2507144b62d5d92b8b9e780a05",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/QualityParserWebEac3Fixture.cs",
+          "line": 17,
+          "message": "Expected object to be WEBDL-2160p, but found HDTV-2160p.",
+          "ms": 2055,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected object to be WEBDL-2160p, but found HDTV-2160p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S9/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/QualityParserWebEac3Fixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.QualityParserWebEac3Fixture.should_parse_web_eac3_2160p_season_pack_as_webdl",
+      "why": "QualityParser.ParseQuality is a single-class rule, so a unit test shows it."
+    },
+    {
+      "assertion": {
+        "line": 25,
+        "text": "result.Quality.Should().Be(Quality.WEBDL1080p);"
+      },
+      "criterion": "Should be parsed as WEB-DL.",
+      "hash": "db2623614e3d382ee907f48725e3c2f4bd001b2507144b62d5d92b8b9e780a05",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/QualityParserWebEac3Fixture.cs",
+          "line": 25,
+          "message": "Expected object to be WEBDL-1080p, but found HDTV-1080p.",
+          "ms": 1884,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected object to be WEBDL-1080p, but found HDTV-1080p.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S9/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/QualityParserWebEac3Fixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.QualityParserWebEac3Fixture.should_parse_web_eac3_1080p_as_webdl",
+      "why": "Same parser rule on the ticket's title at 1080p, still with the AD token."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 46368,
+    "cacheWriteTokens": 12999,
+    "calls": 1,
+    "costUsd": 0.073852,
+    "inputTokens": 6,
+    "model": "claude-sonnet-5-5",
+    "ms": 9863,
+    "outputTokens": 1257,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

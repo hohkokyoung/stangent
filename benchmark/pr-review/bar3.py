@@ -14,7 +14,7 @@ Frozen in bar3.md (SHA-256 in D558) before any paid run. Phases, in order; each 
 
 usage: bar3.py <phase>... [--max-cost USD] [--out FOLDER]
 env:   STANGENT (default: dotnet <this repo>/src/Stangent.Cli/bin/Debug/net10.0/stangent.dll), CLAUDE (default: claude),
-       BENCH (default: ~/stangent-bench/sonarr-pr3), CLONE (default: ~/stangent-bench/sonarr)
+       BENCH (default: ~/Projects/stangent-bench/sonarr-pr3), CLONE (default: ~/Projects/stangent-bench/sonarr)
 """
 import json
 import os
@@ -143,8 +143,8 @@ def ledger(cost_dir):
 
 class Run:
     def __init__(self, out, max_cost):
-        self.clone = Path(os.environ.get("CLONE", Path.home() / "stangent-bench" / "sonarr")).resolve()
-        self.bench = Path(os.environ.get("BENCH", Path.home() / "stangent-bench" / "sonarr-pr3"))
+        self.clone = Path(os.environ.get("CLONE", Path.home() / "Projects" / "stangent-bench" / "sonarr")).resolve()
+        self.bench = Path(os.environ.get("BENCH", Path.home() / "Projects" / "stangent-bench" / "sonarr-pr3"))
         self.out = Path(out).resolve()
         self.packs = self.bench.parent / (self.bench.name + "-packs")   # third-party copies stay out of stangent's repo
         self.out.mkdir(parents=True, exist_ok=True)
@@ -226,10 +226,10 @@ class Run:
         st.mkdir(exist_ok=True)
         graph = st / "graph.sqlite"
         if not graph.exists():
-            graph.symlink_to(Path.home() / "stangent-bench" / "sonarr-fill" / ".stangent" / "graph.sqlite")
+            graph.symlink_to(Path.home() / "Projects" / "stangent-bench" / "sonarr-fill" / ".stangent" / "graph.sqlite")
         cache = st / "skills" / "cache"
         if not cache.exists():
-            shutil.copytree(Path.home() / "stangent-bench" / "sonarr-skills" / ".stangent" / "skills" / "cache", cache)
+            shutil.copytree(Path.home() / "Projects" / "stangent-bench" / "sonarr-skills" / ".stangent" / "skills" / "cache", cache)
         (self.bench / "stangent.yaml").write_text(YAML)
         exclude = Path(git(self.bench, "rev-parse", "--git-path", "info/exclude").strip())
         if not exclude.is_absolute():

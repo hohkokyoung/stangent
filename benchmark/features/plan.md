@@ -47,7 +47,7 @@ check, not the level choice.
 ## Setup, per feature (free, code only)
 
 1. **A sealed checkout.** `git archive <commit>^` unpacked into a new folder and committed there as one commit, in a
-   fresh clone area (`~/stangent-bench/features/<id>/`), never in the benchmark clones (they hold local changes). The
+   fresh clone area (`~/Projects/stangent-bench/features/<id>/`), never in the benchmark clones (they hold local changes). The
    feature's commit isn't in that history at all, so no agent can find the answer in git.
 2. **The key.** The commit's diff of its test files, saved as `benchmark/features/sealed/<id>.patch` outside every
    checkout, its SHA-256 written into `benchmark/features/sealed/manifest.json` and committed before the run (as D421's

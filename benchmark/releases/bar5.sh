@@ -1,7 +1,7 @@
 #!/bin/bash
 # Phase 7b bar 5 (D630, D647): the AI steps on bar 3's releases. Paid, asked first; nothing is pushed.
 #   bar5.sh <out dir> [the whole run's cap, default 2]
-# A local clone of bar 3's fork setup (~/stangent-bench/sonarr-7b: main, uat, dev with REL-1 to REL-5). Bar 3's tickets give
+# A local clone of bar 3's fork setup (~/Projects/stangent-bench/sonarr-7b: main, uat, dev with REL-1 to REL-5). Bar 3's tickets give
 # the words but no choice, so two choices are planted on dev, each a real one code finds: REL-6 adds a string extension and
 # REL-7 calls it (a dependency finding, "added", when REL-7 goes without REL-6), and REL-8 changes README.md's first line,
 # which a hotfix on uat changed too (a conflict).
@@ -17,8 +17,8 @@ CAP="${2:-2}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DRIVER="$HERE/../../plugin/scripts/release-run.sh"
 export STANGENT="${STANGENT:-stangent}"
-SRC=~/stangent-bench/sonarr-7b
-B=~/stangent-bench/sonarr-7b-bar5
+SRC=~/Projects/stangent-bench/sonarr-7b
+B=~/Projects/stangent-bench/sonarr-7b-bar5
 EACH="$(awk -v c="$CAP" 'BEGIN { printf "%.2f", c / 2 }')"
 mkdir -p "$OUT"
 st() { $STANGENT "$@"; }

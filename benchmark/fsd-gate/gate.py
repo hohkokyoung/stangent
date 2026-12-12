@@ -100,7 +100,7 @@ def save(path, data):
 
 
 def denied_roots(clone):
-    return [os.path.realpath(p) for p in (REPO, clone, os.path.join(HOME, "stangent-bench"), os.path.join(HOME, "Projects"),
+    return [os.path.realpath(p) for p in (REPO, clone, os.path.join(HOME, "Projects", "stangent-bench"), os.path.join(HOME, "Projects"),
                                           os.path.join(HOME, ".claude"), "/private/tmp/claude-501")]
 
 

@@ -14,7 +14,7 @@ folder holds the runner, its prompts and one folder per app.
 
 ## Steps (Sonarr). Each paid step is asked for first, with its cap.
 
-Set `C=~/stangent-bench/sonarr`, `K=565c19204c0e6ea8c71aa2ae767bd8912e405b6a`, `A=benchmark/fsd-gate/sonarr` and
+Set `C=~/Projects/stangent-bench/sonarr`, `K=565c19204c0e6ea8c71aa2ae767bd8912e405b6a`, `A=benchmark/fsd-gate/sonarr` and
 `G="python3 -I benchmark/fsd-gate/gate.py"`. **One cap covers the whole app's run.** Every paid call is appended to
 `$A/ledger.json`, and a call starts only if its whole per-call cap is still left under `STANGENT_MAX_COST`. Use
 `STANGENT_MAX_COST=18` for every command. If a command stops on the cap or on a usage limit, run it again: nothing is

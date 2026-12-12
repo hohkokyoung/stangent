@@ -3,7 +3,7 @@
 Frozen 2026-11-29, before any run. Free, no AI except the fresh check in (c).
 
 Clones, each with its code graph, coverage and flows built at one commit (the **base** below):
-Sonarr `~/stangent-bench/sonarr-fill` (base `0bffefe7c8`), Kavita `~/stangent-bench/kavita-testmap` (its graph's commit).
+Sonarr `~/Projects/stangent-bench/sonarr-fill` (base `0bffefe7c8`), Kavita `~/Projects/stangent-bench/kavita-testmap` (its graph's commit).
 Every change is a commit made in a scratch `git worktree` of the clone on top of the base, reviewed from the clone with
 `stangent pr review --base <base> --head <commit>`; the worktree is removed afterwards. Nothing in the clones is committed.
 

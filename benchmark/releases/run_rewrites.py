@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase 7b bar 5b (D630, D645, D646): the AI rewrite (D628) on real Sonarr pairs whose B breaks on the target without A. Paid.
 
-  run_rewrites.py --repo ~/stangent-bench/sonarr --pairs benchmark/releases/breaking.json --work ~/stangent-bench/sonarr-release-5b \\
+  run_rewrites.py --repo ~/Projects/stangent-bench/sonarr --pairs benchmark/releases/breaking.json --work ~/Projects/stangent-bench/sonarr-release-5b \\
                   --stangent "dotnet <bin>/stangent.dll" --max-cost 5 --out benchmark/results/<date>-release-5b
 
 For each pair of pick_breaking.py's, in order, until 10 are valid, in a git worktree of the clone (branches release5b/*):

@@ -1,0 +1,394 @@
+{
+  "approvedBy": null,
+  "approvedOn": null,
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "7710ab8e27a656b324d80ad5ea3f6b51b113ae09",
+  "inputs": "3d48222c6f779f0f653b8e6a814ce68f44cab0c37822c797d24fa461949583aa",
+  "key": "FEAT-5",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 30,
+      "name": "ParsingService._logger",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.ParsingService._logger",
+      "notNeeded": "Only a logger field; logging the matched title follows from the parsed title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/Model/ParsedEpisodeInfo.cs",
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "leaves": [],
+      "line": 13,
+      "name": "ParsedEpisodeInfo.SeriesTitle",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Parser.Model.ParsedEpisodeInfo.SeriesTitle",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V3",
+      "leaves": [],
+      "line": 32,
+      "name": "ParsingService.ctor",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.#ctor(NzbDrone.Core.Tv.IEpisodeService,NzbDrone.Core.Tv.ISeriesService,NzbDrone.Core.DataAugmentation.Scene.ISceneMappingService,NLog.Logger)",
+      "notNeeded": "Constructor only stores the logger."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V4",
+      "leaves": [],
+      "line": 368,
+      "name": "ParsingService.FindSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.FindSeries(NzbDrone.Core.Parser.Model.ParsedEpisodeInfo,System.Int32,System.Int32,System.String,NzbDrone.Core.DataAugmentation.Scene.SceneMapping,NzbDrone.Core.IndexerSearch.Definitions.SearchCriteriaBase)",
+      "notNeeded": "Consumes the parsed title; fixed by the parser change."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V5",
+      "leaves": [],
+      "line": 532,
+      "name": "ParsingService.GetAnimeEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.GetAnimeEpisodes(NzbDrone.Core.Tv.Series,NzbDrone.Core.Parser.Model.ParsedEpisodeInfo,System.Int32,System.Boolean,NzbDrone.Core.IndexerSearch.Definitions.SearchCriteriaBase)",
+      "notNeeded": "Anime lookup logs only; unaffected by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V6",
+      "leaves": [],
+      "line": 75,
+      "name": "ParsingService.GetSeriesByAllTitles",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.GetSeriesByAllTitles(NzbDrone.Core.Parser.Model.ParsedEpisodeInfo)",
+      "notNeeded": "Title lookup consumes the parsed title; fixed upstream in the parser."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V7",
+      "leaves": [],
+      "line": 605,
+      "name": "ParsingService.GetStandardEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.GetStandardEpisodes(NzbDrone.Core.Tv.Series,NzbDrone.Core.Parser.Model.ParsedEpisodeInfo,System.Int32,System.Boolean,NzbDrone.Core.IndexerSearch.Definitions.SearchCriteriaBase)",
+      "notNeeded": "Standard episode lookup logs only; unaffected."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V8",
+      "leaves": [],
+      "line": 327,
+      "name": "ParsingService.ParseSpecialEpisodeTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.ParseSpecialEpisodeTitle(NzbDrone.Core.Parser.Model.ParsedEpisodeInfo,System.String,NzbDrone.Core.Tv.Series)",
+      "notNeeded": "Special episode path, not relevant to this release format."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/ParsingService.cs",
+      "how": "reads `ParsingService._logger`",
+      "id": "V9",
+      "leaves": [],
+      "line": 276,
+      "name": "ParsingService.ParseSpecialEpisodeTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.ParsingService.ParseSpecialEpisodeTitle(NzbDrone.Core.Parser.Model.ParsedEpisodeInfo,System.String,System.Int32,System.Int32,System.String,NzbDrone.Core.IndexerSearch.Definitions.SearchCriteriaBase)",
+      "notNeeded": "Special episode path, not relevant to this release format."
+    },
+    {
+      "file": "src/Sonarr.Api.V3/Indexers/ReleaseResource.cs",
+      "how": "reads `ParsedEpisodeInfo.SeriesTitle`",
+      "id": "V10",
+      "leaves": [],
+      "line": 99,
+      "name": "ReleaseResourceMapper.ToResource",
+      "node": "Sonarr.Api.V3|M:Sonarr.Api.V3.Indexers.ReleaseResourceMapper.ToResource(NzbDrone.Core.DecisionEngine.DownloadDecision)",
+      "notNeeded": "API mapping copies the title; corrected by the parser."
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/CustomFormatCalculationService.cs",
+      "how": "reads `ParsedEpisodeInfo.SeriesTitle`",
+      "id": "V11",
+      "leaves": [],
+      "line": 61,
+      "name": "CustomFormatCalculationService.ParseCustomFormat",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.CustomFormatCalculationService.ParseCustomFormat(NzbDrone.Core.Blocklisting.Blocklist,NzbDrone.Core.Tv.Series)",
+      "notNeeded": "Custom format matching just reads the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/CustomFormatCalculationService.cs",
+      "how": "reads `ParsedEpisodeInfo.SeriesTitle`",
+      "id": "V12",
+      "leaves": [],
+      "line": 87,
+      "name": "CustomFormatCalculationService.ParseCustomFormat",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.CustomFormatCalculationService.ParseCustomFormat(NzbDrone.Core.History.EpisodeHistory,NzbDrone.Core.Tv.Series)",
+      "notNeeded": "Custom format matching just reads the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/CustomFormatCalculationService.cs",
+      "how": "reads `ParsedEpisodeInfo.SeriesTitle`",
+      "id": "V13",
+      "leaves": [],
+      "line": 170,
+      "name": "CustomFormatCalculationService.ParseCustomFormat",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.CustomFormatCalculationService.ParseCustomFormat(NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Core.Tv.Series,System.Collections.Generic.List{NzbDrone.Core.CustomFormats.CustomFormat})",
+      "notNeeded": "Custom format matching just reads the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/CustomFormatCalculationService.cs",
+      "how": "reads `ParsedEpisodeInfo.SeriesTitle`",
+      "id": "V14",
+      "leaves": [],
+      "line": 117,
+      "name": "CustomFormatCalculationService.ParseCustomFormat",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.CustomFormatCalculationService.ParseCustomFormat(NzbDrone.Core.Parser.Model.LocalEpisode)",
+      "notNeeded": "Custom format matching just reads the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/DecisionEngine/DownloadDecisionMaker.cs",
+      "how": "reads `ParsedEpisodeInfo.SeriesTitle`",
+      "id": "V15",
+      "leaves": [],
+      "line": 58,
+      "name": "DownloadDecisionMaker.GetDecisions",
+      "node": "Sonarr.Core|M:NzbDrone.Core.DecisionEngine.DownloadDecisionMaker.GetDecisions(System.Collections.Generic.List{NzbDrone.Core.Parser.Model.ReleaseInfo},System.Boolean,NzbDrone.Core.IndexerSearch.Definitions.SearchCriteriaBase)",
+      "notNeeded": "Decision maker only logs the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByImdbId` calls it with the value (through `ISeriesRepository.FindByImdbId`)",
+      "id": "V16",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 77,
+      "name": "SeriesRepository.FindByImdbId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByImdbId(System.String)",
+      "notNeeded": "IMDb id lookup, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTitle` calls it with the value (through `ISeriesRepository.FindByTitle`)",
+      "id": "V17",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 36,
+      "name": "SeriesRepository.FindByTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTitle(System.String)",
+      "notNeeded": "Repository lookup by clean title works once the parser gives the right title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTitle` calls it with the value (through `ISeriesRepository.FindByTitle`)",
+      "id": "V18",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 46,
+      "name": "SeriesRepository.FindByTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTitle(System.String,System.Int32)",
+      "notNeeded": "Repository lookup by clean title works once the parser gives the right title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTvRageId` calls it with the value (through `ISeriesRepository.FindByTvRageId`)",
+      "id": "V19",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 72,
+      "name": "SeriesRepository.FindByTvRageId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTvRageId(System.Int32)",
+      "notNeeded": "TvRage id lookup, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTvdbId` calls it with the value (through `ISeriesRepository.FindByTvdbId`)",
+      "id": "V20",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 67,
+      "name": "SeriesRepository.FindByTvdbId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTvdbId(System.Int32)",
+      "notNeeded": "TVDB id lookup, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisode` calls it with the value (through `IEpisodeRepository.Find`)",
+      "id": "V21",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 59,
+      "name": "EpisodeRepository.Find",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.Find(System.Int32,System.Int32)",
+      "notNeeded": "Episode lookup by season and episode numbers, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisode` calls it with the value (through `IEpisodeRepository.Find`)",
+      "id": "V22",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 53,
+      "name": "EpisodeRepository.Find",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.Find(System.Int32,System.Int32,System.Int32)",
+      "notNeeded": "Episode lookup by season and episode numbers, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisodesBySceneNumbering` calls it with the value (through `IEpisodeRepository.FindEpisodesBySceneNumbering`)",
+      "id": "V23",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 148,
+      "name": "EpisodeRepository.FindEpisodesBySceneNumbering",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.FindEpisodesBySceneNumbering(System.Int32,System.Int32)",
+      "notNeeded": "Scene numbering lookup, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisodesBySceneNumbering` calls it with the value (through `IEpisodeRepository.FindEpisodesBySceneNumbering`)",
+      "id": "V24",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 143,
+      "name": "EpisodeRepository.FindEpisodesBySceneNumbering",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.FindEpisodesBySceneNumbering(System.Int32,System.Int32,System.Int32)",
+      "notNeeded": "Scene numbering lookup, not the title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisodeByTitle` calls it with the value (through `IEpisodeRepository.GetEpisodes`)",
+      "id": "V25",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 75,
+      "name": "EpisodeRepository.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.GetEpisodes(System.Int32,System.Int32)",
+      "notNeeded": "Episode title lookup, unrelated to the series title."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "written",
+  "tests": [
+    {
+      "assertion": {
+        "line": 16,
+        "text": "result.SeriesTitle.Should().Be(\"Star Wars Tripulación Perdida\");"
+      },
+      "criterion": "Just identify the Series without the year:",
+      "hash": "5df5d87de3d43301dfbeffacdcdfc9a89c417d2049e46dd32c2e1eb27b81c522",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/UnclosedYearParserFixture.cs",
+          "line": 16,
+          "message": "Expected string to be \"Star Wars Tripulación Perdida\" with a length of 29, but \"Star Wars Tripulación Perdida (2024/\" has a length of 36, differs near \" (2\" (index 29).",
+          "ms": 4530,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Star Wars Tripulación Perdida\" with a length of 29, but \"Star Wars Tripulación Perdida (2024/\" has a length of 36, differs near \" (2\" (index 29).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/UnclosedYearParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.UnclosedYearParserFixture.should_not_include_unclosed_year_in_series_title",
+      "why": "The parser alone decides the series title from the release string."
+    },
+    {
+      "assertion": {
+        "line": 27,
+        "text": "result.SeriesTitle.Should().Be(\"Some Series\");"
+      },
+      "criterion": "Just identify the Series without the year:",
+      "hash": "5df5d87de3d43301dfbeffacdcdfc9a89c417d2049e46dd32c2e1eb27b81c522",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/UnclosedYearParserFixture.cs",
+          "line": 27,
+          "message": "Expected string to be \"Some Series\" with a length of 11, but \"Some Series (2023/\" has a length of 18, differs near \" (2\" (index 11).",
+          "ms": 4396,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected string to be \"Some Series\" with a length of 11, but \"Some Series (2023/\" has a length of 18, differs near \" (2\" (index 11).",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S5/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/UnclosedYearParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.UnclosedYearParserFixture.should_not_include_unclosed_year_in_series_title_with_other_name",
+      "why": "Same rule on a different title and episode, still a pure parser decision."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 50803,
+    "cacheWriteTokens": 16014,
+    "calls": 1,
+    "costUsd": 0.105819,
+    "inputTokens": 6,
+    "model": "claude-sonnet-5-5",
+    "ms": 20357,
+    "outputTokens": 3159,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

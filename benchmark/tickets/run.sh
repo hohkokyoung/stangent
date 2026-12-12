@@ -37,11 +37,11 @@ done
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 # One ledger for every driver this run starts, so the cap is for the run and not for each ticket.
 export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$(mktemp -d)}"
-export STANGENT="${STANGENT:-dotnet $HOME/stangent-bench/stangent-bin/stangent.dll}"
+export STANGENT="${STANGENT:-dotnet $HOME/Projects/stangent-bench/stangent-bin/stangent.dll}"
 export PLUGIN_DIR="${PLUGIN_DIR:-$HERE/plugin}"
 # Older Sonarr commits target net8.0: a .NET with both the 10 SDK and the 8 runtimes, installed for the benchmark by
 # dotnet-install.sh (the system one has only 10, and adding 8 there needs an admin). Used when present.
-BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
+BENCH_DOTNET="${BENCH_DOTNET:-$HOME/Projects/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
 # The repo's SDK pin for old commits, when the benchmark has one (benchmark/configs/<tickets dir name>.global.json).
 SDK="$HERE/benchmark/configs/$(basename "$TICKETS").global.json"
