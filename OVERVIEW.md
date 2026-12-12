@@ -112,14 +112,22 @@ not built. How it works: `docs/dashboard.md`.
 - **Fresh checks:** after building, a separate agent with a clean context looks for mistakes. That way the agent that built something never grades its own work (D61, D158).
 - **General fixes only:** a fix that helps only one of the three test apps counts as a fault, because the rules have to work on any project.
 
-## Where things stand today (2026-12-10)
+## Where things stand today (2026-12-13)
 
 - Everything is merged into `main`. Phases 4, 5, 6, 7 and 7b (agents, testing, PR review, CI, releases) are done since this page's
   last full rewrite; their rows above are current.
 - Phase hk, housekeeping (D658–D662), done: every phase reads the newest version of what it uses (D659); the roadmap and open
   questions brought to today (D660); the developer pages (layer 4) closed as done with known gaps; 1d's part 2 dropped.
 - Phase 8, the dashboard: grilled and designed (D664–D673); its first page, the truth map, built read only (D674).
-- Next: your look at the truth map page; the guardrail gaps G.1–G.3 and the audit gaps are still waiting.
+- Guardrails G.1–G.3, built 2026-12-12 (D684–D691): agents that build and run code do it in a sandbox with the network
+  off (.NET still runs with the network, with a warning); text from tickets, comments, code and PRs is fenced as data, not
+  orders; run data can't be committed by accident. The cost cap now holds for parallel jobs whatever the timing (D700, D701).
+- The audit trail, built 2026-12-12 (D697–D699): every version of a ticket kept, runs never wiped, one run log
+  (`stangent audit PROJ-12` tells a ticket's story in order), posted text kept, a fix commit names its run, costs, stops
+  and refusals recorded.
+- Not built, by choice: guardrail gaps G.4–G.13 are proposals in `improvements.md`; audit AU.4–AU.6 and AU.10 only if a
+  client or regulator asks.
+- Next: the dashboard.
 - Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 
 ## Words you'll see

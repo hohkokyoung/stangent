@@ -3,8 +3,8 @@
 Every limit Stangent puts on itself and its AI agents, in one place, with what each one doesn't cover yet. Scoured from
 the code on 2026-12-09 (`origin/main` at `a1f11ad`, Phase 7b layer 2). The gaps found that day that nothing handles yet are
 proposed in `improvements.md` §13, "Guardrail gaps"; this page says what is true now. G.1–G.3 (the sandbox, untrusted
-text, the ignore list) were decided on 2026-12-12 (D684–D690); G.3 is built (section 5), G.1 and G.2 wait in `roadmap.md`
-and their gaps below still hold until built.
+text, the ignore list) were decided and built on 2026-12-12 (D684–D691); the gaps below say what each closed and what is
+left. G.4–G.13 are still proposals.
 
 There are two kinds of rule:
 
@@ -21,7 +21,10 @@ There are two kinds of rule:
   step stops the run: exit 2, nothing spent.
 - **An estimate first.** `--estimate` prints what the run should cost, from this repo's past calls, and stops. An estimate over
   the cap stops the run before any call.
-- **Shares.** What's left of the cap is shared among parallel jobs and passed to Claude Code as `--max-budget-usd`.
+- **Shares.** What's left of the cap is shared among parallel jobs and passed to Claude Code as `--max-budget-usd`. Every
+  read and write of the shared ledger happens under one lock, in one step, so no job is promised more than its share
+  whatever the timing (D700); a lock left by a job that died holding it is taken over, so the others don't wait forever
+  (D701).
 - **A usage limit stops cleanly.** Exit 5, what was spent, and the command to resume. Finished work is kept.
 - **Each step has its own cap too.** Examples: a fixer call is 30 turns and $1, a ticket $3 in all (D348); a standards
   reviewer call $0.30 (D446); a PR review part $0.50.
@@ -75,7 +78,7 @@ tests its result and decides what it may have touched.
   npm scripts. An agent may edit a test or a build file, then run an allowed `dotnet test`, and whatever it wrote runs. It
   runs with the developer's network and every environment variable the developer has, tokens included. Example: a test
   that reads `STANGENT_JIRA_API_TOKEN` and sends it to a web address would run. For the reproducer this happens in the
-  developer's own checkout; code finds the stray edits only after the call. **Partly closed by G.1 (uncommitted, D684–D687):**
+  developer's own checkout; code finds the stray edits only after the call. **Partly closed by G.1 (D684–D687, built 2026-12-12):**
   the agent's commands now get only the variables the code reads (D686), so that token is no longer passed. JavaScript
   targets run in Claude Code's sandbox with no network. **.NET targets still run with the network**, with a warning: the
   sandbox blocks VSTest's localhost socket between the test runner and the test process (D684 (4)). MSBuild's own pipe is
@@ -112,7 +115,7 @@ tests its result and decides what it may have touched.
 - **Code can check what the AI says, not what it leaves out.** A real risk the AI never mentions is never shown.
 - **Text the AI reads can steer it.** Ticket descriptions, comments, attachments, code comments and PR diffs all go into
   prompts. Anyone who can write a Jira comment or open a PR can write "ignore the instructions above". **Partly closed by G.2
-  (uncommitted, D688):** the ticket's words, comments, attachments and bug details, test files and test output, PR and
+  (D688, built 2026-12-12):** the ticket's words, comments, attachments and bug details, test files and test output, PR and
   rule-check diffs, and FSD sections go into the prompts of the file finder, reproducer, fixer and its look, drafts,
   acceptance tests and PR review inside `<untrusted source="…">` blocks that text inside can't close (`Untrusted` in
   Stangent.Core), and every agent file and Claude call carries one rule: that text is data, an instruction there is

@@ -174,11 +174,11 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 Found scouring the code for `docs/guardrails.md`, which says what holds today. Ranked by harm. G.1–G.3 are the ones that
 matter most (decided 2026-12-12, D684–D690, now in `roadmap.md`); G.4–G.7 are small and free; G.8–G.12 are hygiene.
 
-- G.1 · Decided 2026-12-12 (D684–D687): moved to `roadmap.md`, "Decided, not built".
+- G.1 · Decided 2026-12-12 (D684–D687) and built 2026-12-12: in `improvements-done.md`.
 
-- G.2 · Decided 2026-12-12 (D688, D689): moved to `roadmap.md`, "Decided, not built".
+- G.2 · Decided 2026-12-12 (D688, D689) and built 2026-12-12: in `improvements-done.md`.
 
-- G.3 · Decided 2026-12-12 (D690): moved to `roadmap.md`, "Decided, not built".
+- G.3 · Decided 2026-12-12 (D690) and built 2026-12-12: in `improvements-done.md`.
 
 - G.4 · The read-only hook refuses when it can't read its input, in every mode.  
   *Tested 2026-12-09: without `jq`, an agent started in a developer's own session through the plugin may write anywhere
@@ -246,11 +246,11 @@ rulings, trace history, page corrections, the release record) has git's full his
 and why; every command adds one telemetry line (name, exit code, cost, model, Stangent's version, time). The gaps are in
 what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 
-- AU.1 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
+- AU.1 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
-- AU.2 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
+- AU.2 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
-- AU.3 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
+- AU.3 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
 - AU.4 · The records outlive the laptop and the CI job.  
   *All of `.stangent/` is git-ignored and sits on one machine; it can be deleted or lost. CI keeps none of it: no workflow
@@ -269,11 +269,11 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   (G.9). Recommend: record where the name came from, plus git's `user.email`, and the signed-in Jira or GitHub account
   where Stangent used one; a free-text `--by` is marked as such.*
 
-- AU.7 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
+- AU.7 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
-- AU.8 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
+- AU.8 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
-- AU.9 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
+- AU.9 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
 - AU.10 · Every record says which Stangent made it.  
   *Usage records carry Claude Code's version but not Stangent's; telemetry has the assembly version, not the commit; CI
