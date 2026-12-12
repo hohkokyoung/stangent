@@ -17,7 +17,14 @@ public sealed class FixRunDriverTests : IDisposable
 
     public void Dispose() => rig.Dispose();
 
-    string Step(string status, string action, double budget = 1) => new System.Text.Json.Nodes.JsonObject
+    string Step(string status, string action, double budget = 1, Action<System.Text.Json.Nodes.JsonObject>? limits = null)
+    {
+        var step = StepNode(status, action, budget);
+        limits?.Invoke(step["result"]!["next"]!["limits"]!.AsObject());
+        return step.ToJsonString();
+    }
+
+    System.Text.Json.Nodes.JsonObject StepNode(string status, string action, double budget) => new System.Text.Json.Nodes.JsonObject
     {
         ["ok"] = status != "retry",
         ["result"] = new System.Text.Json.Nodes.JsonObject
@@ -36,7 +43,7 @@ public sealed class FixRunDriverTests : IDisposable
                 },
             },
         },
-    }.ToJsonString();
+    };
 
     static string Report(string reason) => "{\"ok\":true,\"result\":{\"key\":\"K-1\",\"stop\":{\"reason\":\"" + reason + "\",\"detail\":\"x\"}}}";
 
@@ -69,7 +76,9 @@ public sealed class FixRunDriverTests : IDisposable
         Assert.Contains("--max-turns 30 --max-budget-usd 1", claude);
         Assert.Contains($"--disallowedTools Edit(/{wt}/T/Test.cs)", claude);
         Assert.Contains("--json-schema", claude);
-        Assert.Contains("--setting-sources  --settings {\"autoMemoryEnabled\":false}", claude);
+        // D684 merges a sandbox into these settings when the limits carry one (tested on its own below): still no settings
+        // files and no auto memory.
+        Assert.Contains("--setting-sources  --settings {\"autoMemoryEnabled\":false", claude);
         Assert.Contains("claude-cwd " + rig.RealPath(wt), rig.Calls());
         Assert.Equal("FIX-INPUT", rig.ClaudeStdin);                               // on stdin: it never reads stangent's folder
         // Its plan is written where the step wants it, and the usage handed to check has the rounds and the settings.
@@ -213,6 +222,58 @@ public sealed class FixRunDriverTests : IDisposable
         Assert.Equal(5, result.Exit);
         Assert.Contains("stopped\tK-1", result.Out);
         Assert.Empty(rig.ClaudeCalls());
+    }
+
+    // G.1 (D684–D686): the limits' packages restored first, the sandbox merged into the settings, only the named variables.
+    [Fact]
+    public void An_agent_that_runs_code_gets_its_packages_first_the_sandbox_and_only_the_named_variables()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var limited = Step("prepared", "run", limits: l =>
+        {
+            l["env"] = new System.Text.Json.Nodes.JsonObject { ["names"] = new System.Text.Json.Nodes.JsonArray("PATH", "HOME", "FAKE_LOG", "FAKE_DIR", "KEEP_ME"), ["prefixes"] = new System.Text.Json.Nodes.JsonArray("KEEPS_") };
+            l["sandbox"] = System.Text.Json.Nodes.JsonNode.Parse("""{"available":true,"settings":{"sandbox":{"enabled":true,"network":{"allowedDomains":[]}}}}""");
+            l["restore"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["dir"] = rig.Work, ["command"] = "echo restored >restored.txt" });
+        });
+        rig.Stangent($"""
+            "fix start K-1") echo '{Started}' ;;
+            "fix prepare K-1 --context files") echo '{limited}' ;;
+            "fix check K-1 --usage "*) echo '{Step("fixed", "none")}' ;;
+            "fix report K-1") echo '{Report("fixed")}' ;;
+            """);
+        rig.Env["KEEP_ME"] = "1";
+        rig.Env["KEEPS_TOO"] = "2";
+        rig.Env["DROP_ME"] = "secret";
+
+        var result = rig.Run(Script, "K-1");
+
+        Assert.Equal(0, result.Exit);
+        Assert.True(File.Exists(Path.Combine(rig.Work, "restored.txt")));
+        var claude = Assert.Single(rig.ClaudeCalls());
+        Assert.Contains("--settings {\"autoMemoryEnabled\":false,\"sandbox\":{\"enabled\":true,\"network\":{\"allowedDomains\":[]}}}", claude);
+        Assert.Contains("KEEP_ME=1", rig.ClaudeEnv);
+        Assert.Contains("KEEPS_TOO=2", rig.ClaudeEnv);
+        Assert.DoesNotContain("DROP_ME", rig.ClaudeEnv);
+    }
+
+    [Fact]
+    public void Without_a_sandbox_the_agent_runs_and_a_warning_says_what_is_lost()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var limited = Step("prepared", "run", limits: l =>
+            l["sandbox"] = System.Text.Json.Nodes.JsonNode.Parse("""{"available":false,"why":"no sandbox on native Windows"}"""));
+        rig.Stangent($"""
+            "fix start K-1") echo '{Started}' ;;
+            "fix prepare K-1 --context files") echo '{limited}' ;;
+            "fix check K-1 --usage "*) echo '{Step("fixed", "none")}' ;;
+            "fix report K-1") echo '{Report("fixed")}' ;;
+            """);
+
+        var result = rig.Run(Script, "K-1");
+
+        Assert.Equal(0, result.Exit);
+        Assert.Contains("warning\tsandbox\tno sandbox on native Windows", result.Err);
+        Assert.Contains("--settings {\"autoMemoryEnabled\":false} ", Assert.Single(rig.ClaudeCalls()));
     }
 
     [Fact]

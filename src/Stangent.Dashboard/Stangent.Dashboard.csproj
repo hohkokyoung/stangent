@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The dashboard (Phase 8, D673): a small web server inside the CLI, over the repo's own files. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Stangent.Core\Stangent.Core.csproj" />
+    <ProjectReference Include="..\Stangent.Spec\Stangent.Spec.csproj" />
+  </ItemGroup>
+
+  <!-- The pages (React, D673): built by npm in tools/dashboard, shipped beside the stangent assemblies in dashboard/,
+       as the TypeScript extractor is. Rebuilt when its sources are newer than the build; Node is needed only to build. -->
+  <PropertyGroup>
+    <DashboardDir>$(MSBuildThisFileDirectory)../../tools/dashboard/</DashboardDir>
+    <DashboardIndex>$(DashboardDir)dist/index.html</DashboardIndex>
+    <DesignTokens>$(MSBuildThisFileDirectory)../../design/tokens.css</DesignTokens>
+  </PropertyGroup>
+  <ItemGroup>
+    <_DashboardSource Include="$(DashboardDir)src/**/*;$(DashboardDir)index.html;$(DashboardDir)package.json;$(DashboardDir)vite.config.ts" />
+    <!-- D672: the one tokens file, copied as it is and served at /tokens.css. -->
+    <None Include="$(DesignTokens)" Link="dashboard/tokens.css" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+  <Target Name="BuildDashboard" BeforeTargets="BeforeBuild" Inputs="@(_DashboardSource)" Outputs="$(DashboardIndex)">
+    <Message Importance="high" Text="stangent: building the dashboard's pages (needs Node)" />
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(DashboardDir)" Condition="!Exists('$(DashboardDir)node_modules')" ContinueOnError="true" />
+    <Exec Command="npm run build" WorkingDirectory="$(DashboardDir)" ContinueOnError="true" />
+  </Target>
+  <Target Name="IncludeDashboard" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildDashboard">
+    <ItemGroup Condition="Exists('$(DashboardIndex)')">
+      <_DashboardFile Include="$(DashboardDir)dist/**/*" />
+      <!-- Always: a stale copy must never shadow a new build (the extractor's lesson). -->
+      <None Include="@(_DashboardFile)" Link="dashboard/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
+    </ItemGroup>
+    <Warning Condition="!Exists('$(DashboardIndex)')" Text="stangent: the dashboard's pages weren't built, so `stangent dashboard` serves only its API. Run: npm --prefix tools/dashboard ci &amp;&amp; npm --prefix tools/dashboard run build" />
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Stangent.Core.Tests" />
+  </ItemGroup>
+</Project>

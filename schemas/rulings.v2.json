@@ -20,7 +20,8 @@
           "properties": {
             "section": { "type": ["string", "null"] },
             "quote": { "type": "string" },
-            "link": { "type": "string" }
+            "link": { "type": "string" },
+            "page": { "description": "D676: undocumented code linked to a whole screen, split by the page of it its controls are on (`#account`).", "type": "string" }
           },
           "oneOf": [{ "required": ["quote"] }, { "required": ["link"] }]
         },
@@ -45,7 +46,10 @@
         "notFound": { "description": "The review commit whose runs no longer found it; kept because it holds a ruling (D363).", "type": ["string", "null"] },
         "flagged": { "description": "Why the PM should look again (its link changed, its section changed, its state changed). The PM deletes the line.", "type": ["string", "null"] },
         "new": { "description": "A match added after its section's matches were confirmed. The PM deletes the line, or rules it.", "type": "boolean" },
+        "page": { "description": "D676: the page of its screen every finding is on, when one address shows several (its address and title). Set by code on each refresh.", "type": "object", "required": ["address", "title"], "additionalProperties": false, "properties": { "address": { "type": "string" }, "title": { "type": "string" } } },
+        "notInScope": { "description": "D676: its page is one `fsd.scope` leaves out: listed as not in scope, no words asked for, the ruling kept. Set by code on each refresh.", "type": "boolean" },
         "onDemand": { "description": "Code the checklist left out, every finding a control (D414): listed, not asked; asked in Jira when a ticket lands on it. Set by code on each refresh.", "type": "boolean" },
+        "carriedFrom": { "description": "D676: who made this ruling and when, read from git before code moved the entry (re-sorted by page); used only while the ruling is still this one. Set by code.", "type": "object", "required": ["ruling", "by", "on", "commit"], "additionalProperties": false, "properties": { "ruling": { "type": "string" }, "by": { "type": "string" }, "on": { "type": "string" }, "commit": { "type": "string" } } },
         "writtenFrom": {
           "description": "A ruling written into the FSD (D386, `stangent fsd write`): the entry is now a confirmed match on the new sentence, and this names what it replaced. state and quote (or link, for code no section covered) are the old entry's key; ruling is code-right or restated; statement the PM's words for restated; by and on who ruled, from git blame when the ruling was committed before it was written (null when the commit of the write is the ruling).",
           "type": "object",

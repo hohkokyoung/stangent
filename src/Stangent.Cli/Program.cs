@@ -26,7 +26,7 @@ init.SetAction(pr => Cli.Run(pr, "init", ctx =>
 {
     var (repo, created) = StangentRepo.Init(pr.GetValue(repoOption) ?? Directory.GetCurrentDirectory());
     ctx.UseRepo(repo);
-    return new JsonObject { ["root"] = repo.Root, ["created"] = created, ["store"] = Path.GetRelativePath(repo.Root, repo.StoreRoot) };
+    return new JsonObject { ["root"] = repo.Root, ["created"] = created, ["store"] = Path.GetRelativePath(repo.Root, repo.StoreRoot), ["ignore"] = GitIgnore.Status(repo) };
 }));
 root.Subcommands.Add(init);
 
@@ -46,9 +46,13 @@ status.SetAction(pr => Cli.Run(pr, "status", ctx =>
         ["ai"] = new JsonObject { ["enabled"] = ctx.Repo.Config.Ai.Enabled, ["model"] = ctx.Repo.Config.Ai.Model, ["effort"] = ctx.Repo.Config.Ai.Effort },
         ["artifacts"] = new JsonObject { ["total"] = entries.Count, ["byType"] = byType },
         ["telemetryDir"] = ctx.Telemetry.Dir,
+        ["ignore"] = GitIgnore.Status(ctx.Repo),
+        // D685: whether the agents that build and run code get Claude Code's sandbox on this machine, and if not, why.
+        ["sandbox"] = AgentSandbox.Availability() is var (ok, why) ? new JsonObject { ["available"] = ok, ["why"] = why } : null,
     };
 }));
 root.Subcommands.Add(status);
+
 
 var store = new Command("store", "Read and write artifacts.");
 root.Subcommands.Add(store);
@@ -313,6 +317,7 @@ SkillsCommands.Add(root);
 AreaCommands.Add(root);
 PageCommands.Add(root);
 ReleaseCommands.Add(root);
+DashboardCommands.Add(root);
 
 return Cli.Execute(root, args, prettyOption);
 
@@ -436,6 +441,14 @@ static class Cli
             return exit;
         }
         return Write(output, exit);
+    }
+
+    /// <summary>For a command that keeps running (<c>dashboard</c>): its success envelope now, before it ends. The command
+    /// then renders nothing at the end, so stdout still holds one envelope.</summary>
+    public static void Announce(JsonNode result)
+    {
+        Write(Envelope(true, result, null, null, []), ExitCodes.Ok);
+        Console.Out.Flush();
     }
 
     public static JsonNode? ReadJson(string? file)

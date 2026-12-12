@@ -545,6 +545,48 @@ public sealed class RulingsTests : IDisposable
     }
 
     [Fact]
+    public void A_ruling_stands_when_only_stangents_description_changed_and_is_flagged_when_the_apps_code_did()
+    {
+        // D682/D683: on Kavita, 75 rulings were flagged "look again" though only the flow files were rebuilt; the owner: settle them.
+        FirstReview();
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out _);
+        Answer(N("conflict"), "code");
+        Commit("rulings", "Pat PM");
+        var flow = Path.Combine(Root, "specs/flows/click-refund.json");
+        File.WriteAllText(flow, File.ReadAllText(flow).Replace("saves Refund", "saves Refund and Payment"));
+        var result = Rulings.Refresh(Repo, "shop");
+        Assert.Null(Entry(Read(), "conflict").Flagged);
+        Assert.Equal(1, (int)result["counts"]!["descriptionRebuilt"]!);
+        // The code the flow walks changes too (uncommitted counts): now it is flagged, and the words say the app's code changed.
+        File.AppendAllText(Path.Combine(Root, "src/orders.ts"), "\n// a change\n");
+        File.WriteAllText(flow, File.ReadAllText(flow).Replace("saves Refund and Payment", "saves Refund, Payment and Audit"));
+        Rulings.Refresh(Repo, "shop");
+        Assert.Equal(Rulings.LinkChanged, Entry(Read(), "conflict").Flagged);
+        TruthMap.Check(Repo, "shop", out _);
+        Assert.Contains("**look again**: the app's code it points at changed since it was answered", TruthView.ReadAll(Root, "shop"));
+        var map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+        Assert.Contains(map["sections"]!.AsArray().SelectMany(s => s!["entries"]!.AsArray()), e => (string?)e!["codeSince"] == "changed");
+    }
+
+    [Fact]
+    public void A_flag_made_before_is_cleared_when_the_apps_code_behind_it_is_unchanged()
+    {
+        // D683: Kavita's 75 flags were written before this check existed; the next refresh clears them.
+        FirstReview();
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out _);
+        Answer(N("conflict"), "code");
+        Commit("rulings", "Pat PM");
+        // As an older Stangent wrote it: a flag on the ruled entry, its own line under the ruling, same indent.
+        File.WriteAllText(RulingsPath, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(RulingsPath), @"^( *)ruling: code-right[^\n]*$",
+            m => $"{m.Value}\n{m.Groups[1].Value}flagged: \"{Rulings.LinkChanged}\"", System.Text.RegularExpressions.RegexOptions.Multiline));
+        Assert.Equal(Rulings.LinkChanged, Entry(Read(), "conflict").Flagged);
+        Rulings.Refresh(Repo, "shop");
+        Assert.Null(Entry(Read(), "conflict").Flagged);
+    }
+
+    [Fact]
     public void Answering_clears_a_flag_and_an_item_the_review_lost_can_be_dropped()
     {
         FirstReview();
@@ -794,5 +836,110 @@ public sealed class RulingsTests : IDisposable
         report = TruthMap.Check(Repo, "shop", out ok);
         Assert.True(ok);
         Assert.Empty(report["needsWords"]!.AsArray());
+    }
+
+    /// <summary>D676: /settings's three controls as the inventory gives them, with or without the pages it now reads.</summary>
+    void SettingsInventory(bool pages)
+    {
+        static string Page(string address, string title) => $$""", "page": { "address": "{{address}}", "title": "{{title}}" }""";
+        Write("specs/inventory.json", $$"""
+            { "screens": [ { "id": "page:p|/settings", "title": "Settings (/settings)", "lines": [
+                { "at": "web/settings.html:1"{{(pages ? Page("#general", "Settings") : "")}} },
+                { "at": "web/settings.html:2"{{(pages ? Page("#lists", "order LIST") : "")}} },
+                { "at": "web/settings.html:3"{{(pages ? Page("#beta", "Beta") : "")}} },
+                { "at": "web/settings.html:4" } ] } ],
+              "sharedParts": [], "appFrame": { "groups": [] } }
+            """);
+    }
+
+    [Fact]
+    public void A_pages_menu_heading_is_read_from_todays_inventory_by_address_and_two_headings_give_none()
+    {
+        // D679: the truth map's pages take their heading from the screens' `pages`; an address two screens head differently, none.
+        Write("specs/inventory.json", """
+            { "screens": [
+                { "id": "page:p|/settings", "lines": [], "pages": [
+                  { "address": "#admin-media", "title": "Media", "group": "Server" },
+                  { "address": "#account", "title": "Account", "group": "Account" },
+                  { "address": "#help", "title": "Help" } ] },
+                { "id": "page:p|/admin", "lines": [], "pages": [ { "address": "#account", "title": "Account", "group": "Admin" } ] } ],
+              "sharedParts": [] }
+            """);
+        Assert.Equal([KeyValuePair.Create("#admin-media", "Server")], FsdReview.PageGroups(Root));
+    }
+
+    /// <summary>A review recorded before D676: three left-out controls on /settings, no section, no page on the findings.</summary>
+    void UnsortedReview()
+    {
+        Review(
+            Item(F("F-010", "undocumented", null, null, null, "/settings", "The FSD doesn't mention the field “Currency” on /settings.", Both, "web/settings.html:1"), "S01.001"),
+            Item(F("F-011", "undocumented", null, null, null, "/settings", "The FSD doesn't mention the field “Page size” on /settings.", Both, "web/settings.html:2"), "S01.002"),
+            Item(F("F-012", "undocumented", null, null, null, "/settings", "The FSD doesn't mention the button “Try beta” on /settings.", Both, "web/settings.html:3"), "S01.003"),
+            Item(F("F-013", "undocumented", null, null, null, "/settings", "The FSD doesn't mention the button “Back” on /settings.", Both, "web/settings.html:4"), "S01.004"));
+        var review = JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "specs/fsd/shop/review.json")))!.AsObject();
+        review["checklist"] = new JsonObject
+        {
+            ["items"] = new JsonArray([.. new[] { 1, 2, 3, 4 }.Select(i => (JsonNode)new JsonObject { ["id"] = $"S01.00{i}", ["screen"] = "/settings", ["at"] = $"web/settings.html:{i}" })]),
+        };
+        Write("specs/fsd/shop/review.json", review.ToJsonString());
+    }
+
+    [Fact]
+    public void Findings_ruled_before_pages_are_re_sorted_by_code_placed_by_page_title_or_listed_as_not_in_scope_rulings_carried()
+    {
+        Write("web/settings.html", "<p>1</p>\n<p>2</p>\n<p>3</p>\n<p>4</p>\n");
+        SettingsInventory(pages: false);
+        UnsortedReview();
+        Rulings.Refresh(Repo, "shop");
+        var before = Assert.Single(Read().Undocumented);
+        Assert.Equal(("screen:page:p|/settings", 4), (before.KeyLink, before.Notes.Count));
+        Rule("screen:page:p|/settings", "ruling", "keep");
+        Rule("screen:page:p|/settings", "statement", "\"Kept as the app has it.\"");
+        Commit("PM rules", "Pat PM");
+
+        // Today: the inventory reads the pages, and fsd.scope names two of them (the bare route is gone).
+        SettingsInventory(pages: true);
+        Write("stangent.yaml", $"version: 1\nfsd: {{ archive: {{ name: a, path: '{archive.Root}', git: false }}, scope: ['/orders', '/settings#general', '/settings#LISTS'] }}\n");
+        var result = Rulings.Refresh(Repo, "shop");
+        Assert.Equal((2, 1, 0), ((int)result["counts"]!["placedByPage"]!, (int)result["counts"]!["splitByPage"]!, (int)result["counts"]!["notFoundNow"]!));
+        Assert.Contains("2 placed in a section by their page, 1 split by page, rulings carried; 1 on pages not in scope", (string)result["summary"]!);
+        var outOf = Assert.Single(result["notInScope"]!.AsArray())!;
+        Assert.Equal(("#beta", "Beta", 1), ((string)outOf["page"]!, (string)outOf["title"]!, (int)outOf["entries"]!));
+
+        var file = Read();
+        // "Settings" is section 2's title, "order LIST" section 1.1's ("Order list", case folded): placed, the ruling with them.
+        var placed = file.Sections.SelectMany(b => b.Entries.Select(e => (b.SectionId, e))).Where(x => x.e.IsUndocumented).ToList();
+        Assert.Equal([("S-0002", "#lists"), ("S-0003", "#general")], placed.Select(x => (x.SectionId, x.e.KeyPage!)).Order());
+        Assert.All(placed, x => Assert.Equal(("keep", "Kept as the app has it.", false), (x.e.Ruling, x.e.Statement, x.e.NotInScope)));
+        // The screen's controls are the same; only the pages read anew: no ruling is flagged for it.
+        Assert.All(Read().All, e => Assert.Null(e.Flagged));
+        // The page left out: still listed, its ruling kept, no words asked for.
+        // The control on no page stays where it was, under its unchanged key.
+        var rest = Assert.Single(file.Undocumented, e => e.KeyPage is null);
+        Assert.Equal(("keep", 1), (rest.Ruling, rest.Notes.Count));
+        var beta = Assert.Single(file.Undocumented, e => e.KeyPage is not null);
+        Assert.Equal(("#beta", "Beta", true, "keep"), (beta.KeyPage, beta.PageTitle, beta.NotInScope, beta.Ruling));
+        Assert.False(beta.NeedsWords);
+        var text = File.ReadAllText(RulingsPath);
+        Assert.Contains("- key: { section: null, link: \"screen:page:p|/settings\", page: \"#beta\" }", text);
+        Assert.Contains("page: { address: \"#beta\", title: \"Beta\" }", text);
+        Assert.Contains("notInScope: true", text);
+
+        // A second refresh changes nothing; the truth map carries the page and holds nothing up for the page left out.
+        Rulings.Refresh(Repo, "shop");
+        Assert.Equal(text, File.ReadAllText(RulingsPath));
+        // Who ruled stays the PM, as git had it before code moved the lines, whoever commits the move.
+        Assert.All(Read().All.Where(e => e.IsUndocumented), e => Assert.Equal(("keep", "Pat PM"), ((string?)e.CarriedFrom?["ruling"], (string?)e.CarriedFrom?["by"])));
+        Commit("re-sorted", "Claude");
+        var report = TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok, string.Join("; ", report["problems"]!.AsArray().Select(p => (string)p!)));
+        Assert.Equal(1, (int)report["counts"]!["notInScope"]!);
+        var map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+        var mapped = map["undocumented"]!.AsArray().Single(e => e!["page"] is not null)!;
+        Assert.Equal((true, "#beta", "Beta"), ((bool)mapped["notInScope"]!, (string)mapped["key"]!["page"]!, (string)mapped["page"]!["title"]!));
+        Assert.True((bool)report["done"]!);
+        Assert.All(map["sections"]!.AsArray().SelectMany(x => x!["entries"]!.AsArray()).OfType<JsonObject>(), e => Assert.Equal("Pat PM", (string?)e["by"]));
+        var view = TruthView.ReadAll(Root, "shop");
+        Assert.Contains("Code on the page Beta (page `#beta`), which `fsd.scope` leaves out of the spec (D676)", view);
     }
 }

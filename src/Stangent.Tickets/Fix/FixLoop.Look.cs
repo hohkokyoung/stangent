@@ -108,15 +108,13 @@ public static partial class FixLoop
         // D465: what a change's reason may cite, so the look can give one code accepts (D464 lost two right fixes to "SONB-15").
         var pulled = TicketPull.LoadOrFail(paths.Root, paths.Key);
         sb.Append($"# The ticket: {paths.Key}\n\n");
-        if (pulled["bug"] is JsonObject bug)
-            foreach (var part in TicketPull.BugParts)
-                sb.Append($"- **{part}:** {((string?)bug[part] is { } v ? v.Replace("\n", "\n  ") : "_not given_")}\n");
+        if (pulled["bug"] is JsonObject bug) sb.Append(TicketPull.FencedBug(bug, paths.Key));
         sb.Append('\n');
-        foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+        sb.Append(TicketText.From(pulled).FencedProse);
         sb.Append(IsFeature(state) ? "# The acceptance tests your fix turns green\n\n" : "# The failing test your fix turns green\n\n");
         foreach (var t in CurrentTests(state)) sb.Append($"- `{t.Name}` in `{t.File}`\n");
         sb.Append('\n');
-        sb.Append($"# Your change ({paths.Key})\n\nPassing every check, uncommitted in your current folder:\n\n```diff\n{Tail(FixDiff(paths, state), 12000)}\n```\n\n");
+        sb.Append($"# Your change ({paths.Key})\n\nPassing every check, uncommitted in your current folder:\n\n{Untrusted.Block("your change, with the app's code around it", Tail(FixDiff(paths, state), 12000))}\n");
         sb.Append("# The places to look at\n\nWhere the ticket's value may go (🟡: the graph records calls, not which argument carries what) and your change didn't touch. Answer each.\n\n");
         sb.Append("| place | where | how the value gets there | leaves the app here |\n|---|---|---|---|\n");
         foreach (var p in look["places"]!.AsArray().OfType<JsonObject>())
@@ -288,7 +286,7 @@ public static partial class FixLoop
                     // D463 (1): the look's one retry, with the check its edits failed; the edits stay, the fix's records go back.
                     RestoreRecords(paths, state, look);
                     look["attempt"] = 2;
-                    WriteLookInput(paths, state, $"- **{broke.Name}**: your edits failed it: {broke.Summary}\n\n````text\n{Tail(broke.Output, RetryChars)}\n````\n\nYour answer was:\n\n```json\n{Tail(raw, RetryChars)}\n```\n");
+                    WriteLookInput(paths, state, $"- **{broke.Name}**: your edits failed it: {broke.Summary}\n\n{Untrusted.Block($"output of {broke.Name}", Tail(broke.Output, RetryChars)).TrimEnd('\n')}\n\nYour answer was:\n\n```json\n{Tail(raw, RetryChars)}\n```\n");
                     if (File.Exists(LookOutput(paths))) File.Delete(LookOutput(paths));
                     Save(paths, state);
                     return LookStep(repo, paths, state, "look-retry");

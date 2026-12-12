@@ -1,0 +1,66 @@
+{
+  "attempt": 1,
+  "before": {
+    "global.json": "20c93ca7812d0a9825eef71217156f95ab2f4fe5aadfeb22ebc1c24b630018d3"
+  },
+  "hint": null,
+  "inputs": "08b70769b56c4ed6ab052d9c1c5373d8ad4339d2488084891ed3d5005cf97e93",
+  "outside": [],
+  "related": [],
+  "retries": 0,
+  "retryUsed": false,
+  "stage": "done",
+  "step": "prove",
+  "targets": [
+    {
+      "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr-g2/src/ -p:NuGetAudit=false",
+      "covers": [
+        "src/NzbDrone.Core/Sonarr.Core.csproj"
+      ],
+      "dir": "src/NzbDrone.Api.Test",
+      "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+      "id": "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "kind": "unit",
+      "patterns": [
+        "*.cs"
+      ],
+      "project": "src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "runner": "dotnet"
+    },
+    {
+      "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr-g2/src/ -p:NuGetAudit=false",
+      "covers": [
+        "src/NzbDrone.Core/Sonarr.Core.csproj"
+      ],
+      "dir": "src/NzbDrone.Core.Test",
+      "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+      "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "kind": "unit",
+      "patterns": [
+        "*.cs"
+      ],
+      "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "runner": "dotnet"
+    }
+  ],
+  "truth": null,
+  "turns": 11,
+  "usage": {
+    "cacheReadTokens": 204664,
+    "cacheWriteTokens": 20975,
+    "calls": 1,
+    "costUsd": 0.163837,
+    "inputTokens": 22,
+    "model": "claude-sonnet-5-5",
+    "ms": 35142,
+    "outputTokens": 3896,
+    "settings": {
+      "agent": "stangent-bug-reproducer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  },
+  "verdictOnly": false
+}

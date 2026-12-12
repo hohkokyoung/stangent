@@ -196,10 +196,11 @@ public static partial class SkillReview
         sb.Append("# The change\n\nEach file's changed lines: `+` added, with its line number on the new side; `-` removed; ` ` unchanged around them.\n\n");
         foreach (var f in files)
         {
-            sb.Append($"## `{f.Path}`\n\n```\n");
+            sb.Append($"## `{f.Path}`\n\n");
+            var lines = new StringBuilder();
             foreach (var (kind, line, text) in f.Lines)
-                sb.Append(kind).Append(' ').Append(line is { } n ? n.ToString(CultureInfo.InvariantCulture).PadLeft(5) : "     ").Append("  ").Append(text).Append('\n');
-            sb.Append("```\n\n");
+                lines.Append(kind).Append(' ').Append(line is { } n ? n.ToString(CultureInfo.InvariantCulture).PadLeft(5) : "     ").Append("  ").Append(text).Append('\n');
+            sb.Append(Untrusted.Block($"the change to {f.Path}", lines.ToString())).Append('\n');
         }
         sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(OutputSchema).TrimEnd('\n')).Append("\n```\n");
         return sb.ToString();

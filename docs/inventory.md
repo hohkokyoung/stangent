@@ -1,4 +1,4 @@
-# The PM inventory (layer 5, contract `inventory` v2: the App frame, D362)
+# The PM inventory (layer 5, contract `inventory` v3: the App frame, D362; pages inside one address, D676/D678)
 
 Every control a user can touch, named by the words they see, grouped per screen: built from the code graph by code, no AI
 (D325–D329, D334). It is the list layer 5's link step reads against an FSD (D325); it is also useful alone, e.g. diffed
@@ -27,7 +27,21 @@ Both need the code graph (code-graph v6, D329, D333); without one they fail `no_
 
 A line holds: `kind` (`button`, `menu-entry`, `field`, `server-field`), `name` (the words, or "❓ code: why"), `named`, `source`
 or `why`, `help`, `choices` (the names, or why they aren't listed), `at` (`file:line`), `code`, `handler` (buttons and menu
-entries), `part` (the part it is written in), and `merged` (display-name labels it shows, below).
+entries), `part` (the part it is written in), `merged` (display-name labels it shows, below), and `page` (v3, below).
+
+**Pages inside one address (v3, D676, D678).** A screen whose one address shows one of several pages (Kavita's `/settings#account`)
+stays one screen (its id unchanged, D117); it lists its `pages` (`address`, `value`, `via`, `param`, `title`, `titleFromCode`, `code`),
+from the graph's `address-page` facts, and each line on a page records `page`. A line inside a branch of the switching part takes
+that branch's page; a part reached from the screen only through one branch's components (drawn, dialogs opened, menus) takes it
+too; a part on two pages, or also outside the switch, gets none. The title is the words of `<transloco prefix>.<value>`, then
+`<value>`, else the case's code name said readable (marked code). Only a screen with pages has `pages`, so other screens read as
+before. The `.md` names the pages under the screen and "· page Account `#account`" on each line.
+
+**A page's menu heading (D679).** A page gains `group` (and `groupFromCode`) when the app's own menu lists it under one
+heading (Kavita's "Server"): the graph's `page-group` lists, kept only when two or more of a list's headings name pages of
+the one switch, by value and, when both are a constant's member, the same member. Named by two headings, or by two lists
+that disagree: none. The words are the heading's key's, else its name as written, else its code name (marked code). A page
+with none reads as before (v3 grown in place). The `.md` adds "(menu: Server)" after the page.
 
 ## Rules
 

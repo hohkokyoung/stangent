@@ -316,7 +316,7 @@ public static class TruthList
         foreach (var s in truth["sections"]!.AsArray().OfType<JsonObject>())
         {
             md.Append($"### {s["doc"]} §{s["section"]} {s["title"]}\n\n");
-            md.Append((string?)s["text"] is { } text ? $"````text\n{text.TrimEnd()}\n````\n\n" : "_Not in the FSD any more._\n\n");
+            md.Append((string?)s["text"] is { } text ? Untrusted.Block($"FSD {s["doc"]} §{s["section"]}", text) + "\n" : "_Not in the FSD any more._\n\n");
         }
     }
 }

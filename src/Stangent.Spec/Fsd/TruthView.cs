@@ -60,12 +60,23 @@ public static partial class TruthView
             current.Modules.Add(new Module(s, TruthMap.Heading(s), Unique(current, $"{name}-{Slug((string)s["title"]!)}.md"), entries));
         }
         areas.RemoveAll(a => a.Modules.Count == 0);
-        var loose = map["undocumented"]!.AsArray().OfType<JsonObject>().ToList();
+        var all = map["undocumented"]!.AsArray().OfType<JsonObject>().ToList();
+        var loose = all.Where(e => !OutOfScope(e)).ToList();
         if (loose.Count > 0)
         {
             var area = new Area("zz-not-in-the-spec", "Not in the spec", []);
             foreach (var g in loose.GroupBy(LinkTitle, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
                 area.Modules.Add(new Module(null, g.Key, Unique(area, $"screen-{Slug(g.Key)}.md"), [.. g]));
+            areas.Add(area);
+        }
+        // D676: code on a page fsd.scope leaves out: listed by page, nothing asked, its rulings kept on record.
+        var outOf = all.Where(OutOfScope).ToList();
+        if (outOf.Count > 0)
+        {
+            var area = new Area("zz-not-in-scope", "Not in scope (pages the spec leaves out)", []);
+            foreach (var g in outOf.GroupBy(e => $"{(string?)e["page"]?["title"]} (page `{(string?)e["page"]?["address"]}`)", StringComparer.Ordinal)
+                .OrderBy(g => g.Key, StringComparer.Ordinal))
+                area.Modules.Add(new Module(null, g.Key, Unique(area, $"page-{Slug(g.Key)}.md"), [.. g]));
             areas.Add(area);
         }
         return areas;
@@ -96,7 +107,8 @@ public static partial class TruthView
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex SlugRun();
 
-    internal static bool Listed(JsonObject e) => (bool?)e["onDemand"] == true;
+    internal static bool Listed(JsonObject e) => (bool?)e["onDemand"] == true || OutOfScope(e);
+    static bool OutOfScope(JsonObject e) => (bool?)e["notInScope"] == true;
     static bool IsMatch(JsonObject e) => (string)e["state"]! == "match";
     static bool Open(JsonObject e) => (string)e["standing"]! is "blank" or "flagged" or "not-found";
 
@@ -348,6 +360,7 @@ public static partial class TruthView
             if (text is null) sb.Append("_This section isn't in the spec any more; its answers are kept until you drop them._\n\n");
             else if (!string.IsNullOrWhiteSpace(text)) sb.Append(string.Join("\n", text.TrimEnd().Split('\n').Select(l => l.Length == 0 ? ">" : "> " + l))).Append("\n\n");
         }
+        else if (m.Entries.All(OutOfScope)) sb.Append($"Code on the page {m.Title}, which `fsd.scope` leaves out of the spec (D676): listed, nothing to answer; earlier answers are kept.\n\n");
         else sb.Append($"Code on `{m.Title}` that no section of the spec covers.\n\n");
         var c = Count(m);
         if (c.Questions == 0) sb.Append(c.Listed == 0 ? "**Nothing to answer.** The review found no difference here.\n\n" : "**Nothing to answer here.**\n\n");

@@ -276,7 +276,7 @@ Each doubtful section in `fsd diff` also has `suggestions`: the unmatched sectio
 
 - `stangent fsd outline <doc> [--format text]`: each section's level, permanent id, number, title and size in words and lines, with `chapter` on each top-level heading, its place in the list.
 - `stangent fsd show <doc> <section> [--format text]`: that section's text, by permanent id, number or heading path, with its `tables` and `figures` ids, and its `attachments` and generated `attachmentLines`.
-- `stangent fsd export <doc> [--out <dir>] [--max-lines N] [--whole]` writes the chapter files as they are on disk, without their id markers (D378): with `--whole`, one file `<doc>.md` holding the whole FSD; otherwise one Markdown file per top-level heading, into `.stangent/fsd/<doc>/export/` by default. Git ignores that folder only where the repo's `.gitignore` lists it. `stangent init` adds the line, so a clone set up any other way shows `.stangent/` as untracked, and nothing adds it later. `ignoredByGit` in the result says whether the folder is ignored, for any folder. The limit is `fsd.exportMaxLines` in `stangent.yaml`, 1500 by default, a stated setting and not a measured one. A chapter over it is cut at its next heading level and so on down: `01-00-s0001-rules.md` holds the text before its first sub-heading, `01-01-s0002-pay.md` the first sub-heading. One section over it with no sub-heading stays whole, and is in `overLimit`. Text before the first heading is `00-front-matter.md`. Each file's first line says it's generated, is never read back and names the source's hash. Empty sections keep their heading. The same document gives the same bytes. An export removes only what an earlier export wrote, by that first line. A test holds that nothing in `src/` reads these files.
+- `stangent fsd export <doc> [--out <dir>] [--max-lines N] [--whole]` writes the chapter files as they are on disk, without their id markers (D378): with `--whole`, one file `<doc>.md` holding the whole FSD; otherwise one Markdown file per top-level heading, into `.stangent/fsd/<doc>/export/` by default. Git ignores that folder only where the repo's `.gitignore` lists it. `stangent init` adds `.stangent/*` (everything there but the store, D690), so a clone set up any other way shows `.stangent/` as untracked until `init` runs; `stangent status` lists the lines a `.gitignore` lacks. `ignoredByGit` in the result says whether the folder is ignored, for any folder. The limit is `fsd.exportMaxLines` in `stangent.yaml`, 1500 by default, a stated setting and not a measured one. A chapter over it is cut at its next heading level and so on down: `01-00-s0001-rules.md` holds the text before its first sub-heading, `01-01-s0002-pay.md` the first sub-heading. One section over it with no sub-heading stays whole, and is in `overLimit`. Text before the first heading is `00-front-matter.md`. Each file's first line says it's generated, is never read back and names the source's hash. Empty sections keep their heading. The same document gives the same bytes. An export removes only what an earlier export wrote, by that first line. A test holds that nothing in `src/` reads these files.
 
 ### A new file: compared, never imported over (D117, D385, D388; phase fs layer 5, D395, D396)
 
@@ -347,7 +347,10 @@ stangent fsd review-merge <doc>          # → specs/fsd/<doc>/review.json and r
   is `current`, no AI; `--again` runs it anyway. AI off (`ai.enabled: false`) refuses.
 - **The checklist** (D403): "left out" comes from a list code makes, because the live reviewer working from the FSD's
   sentences found 2 of 10 left-out items (D401). With `specs/inventory.json` built, `fsd review` lists every screen in
-  scope (the inventory's routes equal to an `fsd.scope` prefix or under it; all with an empty scope or `/`) and every
+  scope (the inventory's routes equal to an `fsd.scope` prefix or under it; all with an empty scope or `/`; D676/D678: an
+  entry naming a page, `'/settings#account'` or `'/settings?tab=x'`, keeps only the named pages of that route and its controls
+  on no page, unless a bare entry covers the route; the other pages are listed by name with their control counts,
+  `pagesNotInScope`, and in `checklist.md`'s "Pages not in scope") and every
   control on it (the screen's `lines`: buttons, fields, menu entries, a control listed twice on one screen kept once), each
   with an id: `S03` for a screen, `S03.012` for a control. Code ticks off an item whose name a section already says word
   for word (case folded, emphasis, table bars and list marks ignored, whole words): a label of two words or more
@@ -450,7 +453,13 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   section"); an edit in a subsection alone leaves the parent's other rulings as they are. Either way a `restated`
   statement the new text holds word for word is simply a match (D386): the entry becomes a confirmed match on it, with
   `writtenFrom`, as `fsd write` would have made it (counted `writtenByHand`); a ruled entry whose link's fingerprint changed gets
-  `flagged: "link changed since ruled"`; a ruling of the wrong kind after the review changed its state (a conflict now a
+  `flagged: "link changed since ruled"` (D682: `rulings-check` then asks git whether the app's files behind it, those its
+  evidence and its flow file cite, changed since the ruling's commit, and `truth-map.json` says `codeSince: changed` or
+  `same`; the words follow: "the app's code it points at changed since it was answered" or "Stangent rebuilt its
+  description of this code since it was answered, but the app's code itself is unchanged"). D683: `fsd rulings` itself asks
+  git first: when the app's files behind a ruling are unchanged since the commit its ruling was made in, no flag is made
+  and the new fingerprint is taken (counted `descriptionRebuilt`, said in the summary), and a `link changed since ruled`
+  flag made before is cleared on the same check; a draft ruling (no commit) is flagged as before; a ruling of the wrong kind after the review changed its state (a conflict now a
   match) is blanked and flagged. A file that needs fixing (not YAML, schema errors, an entry with no key, two entries with one
   key) is refused, and nothing is written. The PM's `ruling` and `matches` lines are written back as typed (quotes, a
   comment), and the file's line endings are kept, so `git blame` keeps naming them; other comments aren't kept. Text
@@ -480,6 +489,17 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   it. A ticket that lands on one finds it blank, so `ticket prove` says unclear and the questions draft asks the PM about
   that control in Jira; the `Ruling:` reply fills it (D364, D374). An answer given anyway is kept. Kavita: about 38
   questions up front instead of 105.
+- **Pages inside one address** (D676, D678; `rulings` v2 and `truth-map` v3 gain optional `key.page`, `page`, `notInScope`,
+  `carriedFrom` in place, as D414's `onDemand`): a left-out control's page is the one the review recorded (`page`,
+  `pageTitle` on the finding; the settle step already places it, `placedBy: page`), else today's inventory line at its
+  checklist item's screen and line, so an old review is re-sorted by code with no new paid review. With no section, it goes
+  to the one section whose title equals its page's title (case folded; none or two place nothing). Undocumented code linked
+  to a whole screen is split by page (`key.page`). An entry whose page `fsd.scope` leaves out is marked `notInScope`: not
+  placed, no words asked for, listed with the listed ones and in the view's "Not in scope", `done` doesn't wait for it, its
+  ruling kept. A ruling made before pages carries to every entry it is re-sorted into, and code reads git blame before
+  moving it: `carriedFrom: {ruling, by, on, commit}` says who ruled while the ruling is still that one (otherwise the moved
+  line reads as a draft and D417 refuses a bare keep). A screen link's fingerprint leaves out page fields. The refresh's
+  result counts `placedByPage`, `splitByPage` and lists `notInScope` by page. Kavita: 6 placed, 28 split, 66 not in scope.
 - **Keep comes with the PM's sentence** (D417): `keep` needs `statement`, what the kept code should do. `fsd rule … keep`
   without `--words` is refused; `rulings-check` refuses a bare keep whose `ruling` line isn't committed, and one already
   committed is listed (`needsWords`, a warning) and counts as blank (`standing: blank`, `needsWords: true` in the map)

@@ -268,11 +268,9 @@ public static partial class FixLoop
         var sb = new StringBuilder("# Instructions\n\n").Append(AiStep.Instructions("fixer.md"));
         sb.Append("\n# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(OutputSchema).TrimEnd('\n')).Append("\n```\n\n");
         sb.Append($"# The ticket: {key}\n\n");
-        if (pulled["bug"] is JsonObject bug)
-            foreach (var part in TicketPull.BugParts)
-                sb.Append($"- **{part}:** {((string?)bug[part] is { } v ? v.Replace("\n", "\n  ") : "_not given_")}\n");
+        if (pulled["bug"] is JsonObject bug) sb.Append(TicketPull.FencedBug(bug, key));
         sb.Append('\n');
-        foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+        sb.Append(TicketText.From(pulled).FencedProse);
         // D458 (2): where the ticket's value goes, by default too; on a feature, with the acceptance tests' answer for each place.
         var answers = IsFeature(state) ? ValueAnswers(repo.Root, key) : null;
         if ((string?)state["context"] == "bundle")
@@ -305,8 +303,8 @@ public static partial class FixLoop
             var testFile = (string)state["testFile"]!;
             var testPath = Path.Combine(wtRoot, testFile);
             sb.Append($"# The failing test\n\n`{state["testName"]}` in `{testFile}`, committed on this branch before you started. **Don't edit it.**\n\n");
-            if (File.Exists(testPath)) sb.Append($"```{Fence(testFile)}\n{File.ReadAllText(testPath).TrimEnd('\n')}\n```\n\n");
-            sb.Append($"How it failed on the unchanged code:\n\n````text\n{state["failedBefore"]}\n````\n\n");
+            if (File.Exists(testPath)) sb.Append(Untrusted.Block($"test file {testFile}", File.ReadAllText(testPath))).Append('\n');
+            sb.Append("How it failed on the unchanged code:\n\n").Append(Untrusted.Block("test output on the unchanged code", (string?)state["failedBefore"])).Append('\n');
         }
 
         if (Skills.ProjectInstructions.Markdown(Skills.ProjectInstructions.Find(wtRoot), "your current folder") is { } own) sb.Append(own);
@@ -460,6 +458,9 @@ public static partial class FixLoop
             ["allowedTools"] = new JsonArray([.. allowed.Distinct().Select(x => (JsonNode)x)]),
             ["disallowedTools"] = new JsonArray([.. denied.Select(x => (JsonNode)x)]),
             ["permissionMode"] = "dontAsk", ["maxTurns"] = CallTurns(state), ["maxBudgetUsd"] = CallBudget(state), ["multiTurn"] = true,
+            ["env"] = AgentEnv.Limits(StangentRepo.Discover(paths.Root)),
+            ["sandbox"] = AgentSandbox.Limits(AgentSandbox.WorktreeDenies(WorktreeRoot(paths, state)), Targets(paths, state).Select(t => t.Runner)),
+            ["restore"] = TestTarget.RestoreAll(Targets(paths, state), WorktreeRoot(paths, state)),
         };
     }
 
@@ -661,7 +662,7 @@ public static partial class FixLoop
         if (Left(state) < 0.01)
             return Stop(repo, paths, state, "cap-hit", $"the {failed.Name} check failed and nothing is left of the ticket's ${(double)state["capUsd"]!:0.##} for the retry");
         state["round"] = 2;
-        WriteInput(repo, paths, state, $"- **{failed.Name}**: {failed.Summary}\n\n````text\n{Tail(failed.Output, RetryChars)}\n````\n\nYour plan was:\n\n```json\n{Tail(output, RetryChars)}\n```\n");
+        WriteInput(repo, paths, state, $"- **{failed.Name}**: {failed.Summary}\n\n{Untrusted.Block($"output of {failed.Name}", Tail(failed.Output, RetryChars))}\nYour plan was:\n\n```json\n{Tail(output, RetryChars)}\n```\n");
         if (File.Exists(paths.Output)) File.Delete(paths.Output);
         Save(paths, state);
         return Step(repo, paths, state, "retry");
@@ -1048,7 +1049,7 @@ public static partial class FixLoop
             sb.Append('\n');
             if (checks.LastOrDefault(c => (string)c["result"]! == "failed") is { } last && (string?)last["output"] is { } file
                 && File.Exists(Path.Combine(repo.Root, file)))
-                sb.Append($"## Last failed check: {last["name"]} (round {last["round"]})\n\n````text\n{Tail(File.ReadAllText(Path.Combine(repo.Root, file)).TrimEnd('\n'), 6000)}\n````\n\n");
+                sb.Append($"## Last failed check: {last["name"]} (round {last["round"]})\n\n{Untrusted.Block($"output of {last["name"]}", Tail(File.ReadAllText(Path.Combine(repo.Root, file)).TrimEnd('\n'), 6000))}\n");
         }
         TestDisputed(sb, run);
         Standards(sb, run);

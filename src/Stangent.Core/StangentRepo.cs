@@ -38,9 +38,18 @@ public sealed class StangentConfig
     public CiConfig Ci { get; set; } = new();
     /// <summary>Phase 7b (D617, D622): how release branches are made, and the services a release names.</summary>
     public ReleaseConfig Release { get; set; } = new();
+    /// <summary>G.1 (D686): the agents that build and run code.</summary>
+    public AgentsConfig Agents { get; set; } = new();
     /// <summary>Settings from before D381 that a stangent.yaml still holds (<c>components:</c>, <c>detectors:</c>, <c>history.enabled</c>, …): read, ignored
     /// and named in a warning, since every feature is now on. Never written.</summary>
     [YamlIgnore] public List<string> RemovedSettings { get; } = [];
+
+    public sealed class AgentsConfig
+    {
+        /// <summary>Environment variables the code reads in a way Stangent can't name (D686 (3)), passed to the agents that
+        /// build and run code beside the ones it finds. A setting a person commits, not a switch.</summary>
+        public List<string> Env { get; set; } = [];
+    }
 
     public sealed class FixConfig
     {
@@ -345,8 +354,10 @@ public sealed class StangentRepo
 {
     public const string ConfigFile = "stangent.yaml";
 
-    /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore: derived and run data, never committed (D7, D21; AI run files, D52).</summary>
-    public static readonly string[] GitIgnoreLines = [".stangent/index.sqlite*", ".stangent/graph.sqlite*", ".stangent/graph-crosscheck.json", ".stangent/graph-enums.json", ".stangent/telemetry/", ".stangent/spec/", ".stangent/fsd/", ".stangent/fsd-disprove/", ".stangent/req/", ".stangent/tickets/", ".stangent/fix/", ".stangent/feature/", ".stangent/design/", ".stangent/skills/", ".stangent/tests/", ".stangent/tests-fill/", ".stangent/pr/", ".stangent/ci/", ".stangent/releases/"];
+    /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore (D690): everything under <c>.stangent/</c> is run or
+    /// derived data, never committed (D7, D21, D52), except the store (D8), let back in on purpose. A folder added later is
+    /// ignored the day it appears, with nothing to remember.</summary>
+    public IReadOnlyList<string> GitIgnoreLines => GitIgnore.LinesFor(Root, StoreRoot);
 
     static readonly IDeserializer Reader = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)
@@ -402,7 +413,7 @@ public sealed class StangentRepo
 
         var repo = new StangentRepo(root, Load(configPath));
         Directory.CreateDirectory(repo.StoreRoot);
-        AddGitIgnoreLines(Path.Combine(root, ".gitignore"));
+        GitIgnore.Add(Path.Combine(root, ".gitignore"), repo.GitIgnoreLines);
         return (repo, created);
     }
 
@@ -466,15 +477,6 @@ public sealed class StangentRepo
 
     /// <summary>The <c>fsd:</c> and <c>spec:</c> settings D342 cut, named in the error a stangent.yaml still holding one gets.</summary>
     static readonly string[] CutKeys = ["disprove", "skipApproval", "attachmentsInChecks", "judgeFinerVerdicts", "groupSections", "groupMaxChars", "ask", "askMaxPages"];
-
-    static void AddGitIgnoreLines(string path)
-    {
-        var existing = File.Exists(path) ? File.ReadAllLines(path) : [];
-        var missing = GitIgnoreLines.Where(l => !existing.Contains(l)).ToList();
-        if (missing.Count == 0) return;
-        var prefix = existing.Length > 0 && !File.ReadAllText(path).EndsWith('\n') ? "\n" : "";
-        File.AppendAllText(path, prefix + string.Join("\n", ["# stangent: derived and run data", .. missing]) + "\n");
-    }
 }
 
 /// <summary>The gate every AI step calls first (D24).</summary>

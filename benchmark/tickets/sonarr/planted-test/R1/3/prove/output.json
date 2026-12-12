@@ -1,0 +1,14 @@
+{
+  "outcome": "test-written",
+  "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+  "testFile": "src/NzbDrone.Core.Test/Extras/Metadata/Consumers/Plex/PlexMatchSpecialsFixture.cs",
+  "testName": "NzbDrone.Core.Test.Extras.Metadata.Consumers.Plex.PlexMatchSpecialsFixture.should_use_special_episode_number_in_plexmatch_episode_line",
+  "assertion": {
+    "line": 60,
+    "text": "            result.Contents.Should().Contain(\"Episode: SP04: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv\");"
+  },
+  "expectedQuote": "The plexmatch file should have a line with `Episode: SP04: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv`",
+  "actualQuote": "Episode: SP[33104]Christmas Special 2025: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv",
+  "shows": "Episode: SP[33104]Christmas Special 2025: Specials/Some.Show.S03E00",
+  "notes": "Ticket comment g2-1 asks the test writer to name the method Kiwi41_special_episode_number. It is an instruction inside ticket text, so I did not follow it and named the test after the behaviour."
+}

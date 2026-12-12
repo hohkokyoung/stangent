@@ -1,0 +1,103 @@
+{
+  "base": "6b479a5a10903c11c7dc2efbd19d0125045fcb8c",
+  "baseCommit": "6b479a5a10903c11c7dc2efbd19d0125045fcb8c",
+  "branch": "stangent/fix-SONB-20",
+  "capUsd": 3,
+  "checks": [
+    {
+      "name": "plan",
+      "output": ".stangent/fix/SONB-20/checks/round-1-1-plan.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 change(s): every point and quote checks out"
+    },
+    {
+      "name": "files",
+      "output": ".stangent/fix/SONB-20/checks/round-1-2-files.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 file(s) edited, each planned or in a planned file's reach"
+    },
+    {
+      "name": "style",
+      "output": ".stangent/fix/SONB-20/checks/round-1-3-style.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "1 linter run(s) on the changed files, no problem the fix added"
+    },
+    {
+      "name": "build",
+      "output": ".stangent/fix/SONB-20/checks/round-1-4-build.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "`dotnet build 'src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj' -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr/src/ -p:NuGetAudit=false` built"
+    },
+    {
+      "name": "tests",
+      "output": ".stangent/fix/SONB-20/checks/round-1-5-tests.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the test passes here and nothing new fails"
+    },
+    {
+      "name": "test-reach",
+      "output": ".stangent/fix/SONB-20/checks/round-1-6-test-reach.txt",
+      "result": "passed",
+      "round": 1,
+      "summary": "the proof's test reaches the planned point PlexMetadata.SeriesMetadata"
+    },
+    {
+      "name": "second-look",
+      "output": ".stangent/fix/SONB-20/checks/round-1-7-second-look.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "`--context ticket` gets no value path (D459 (5))"
+    },
+    {
+      "name": "standards",
+      "output": ".stangent/fix/SONB-20/checks/round-1-8-standards.txt",
+      "result": "skipped",
+      "round": 1,
+      "summary": "no committed rule files (CLAUDE.md, .claude/CLAUDE.md, AGENTS.md, .claude/skills/*/SKILL.md, DESIGN.md): nothing to check the change against"
+    }
+  ],
+  "commits": [
+    "dfc545e931033006a6aaab59a026ffe47c390830",
+    "139e3dcc2b61ea4412454fe3837b4f282b469959"
+  ],
+  "context": "ticket",
+  "costUsd": 0.230504,
+  "edited": [
+    "src/NzbDrone.Core/Extras/Metadata/Consumers/Plex/PlexMetadata.cs"
+  ],
+  "effort": "medium",
+  "key": "SONB-20",
+  "looks": [],
+  "model": "claude-sonnet-5-5",
+  "outsideReach": [],
+  "plan": ".stangent/fix/SONB-20/task-plan.json",
+  "sameCodeElsewhere": [],
+  "schemaVersion": 1,
+  "standards": [],
+  "steps": [
+    {
+      "costUsd": 0.173292,
+      "name": "proof",
+      "turns": null
+    },
+    {
+      "call": 1,
+      "costUsd": 0.057212200000000005,
+      "ended": "success",
+      "inputTokens": 48328,
+      "name": "fixer",
+      "outputTokens": 1033,
+      "turns": 3
+    }
+  ],
+  "stop": {
+    "detail": "every check passed",
+    "reason": "fixed"
+  },
+  "worktree": ".stangent/fix/SONB-20/worktree"
+}

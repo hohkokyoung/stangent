@@ -10,6 +10,22 @@ public sealed record InventoryLine(
     public string At => $"{File}:{Line}";
     /// <summary>Display-name server fields this field shows (D334 item 4), merged into this line rather than listed again.</summary>
     public List<Fact> Merged { get; } = [];
+    /// <summary>D676: the page of its screen it is on, when one address shows several (<c>/settings#account</c>); null otherwise.</summary>
+    public PageTag? Page { get; set; }
+}
+
+/// <summary>
+/// D676: one page of a screen whose one address shows several, picked by the part after <c>#</c> (<c>via</c> <c>fragment</c>) or a
+/// query value (<c>query</c>, <see cref="Param"/> its name), as code read it from the switch (<c>address-page</c> facts). The title is
+/// the words of its key (the value under the template's translation prefix, then the value itself), else its code name said
+/// readable, marked <see cref="TitleFromCode"/>. D679: <see cref="Group"/> is the heading the app's own menu lists it under
+/// (Kavita's "Server"), read by code (<c>page-group</c> facts); null when no menu heading names it, or two do.
+/// </summary>
+public sealed record PageTag(string Via, string Param, string Value, string Code, string Title, bool TitleFromCode,
+    string? Group = null, bool GroupFromCode = false)
+{
+    /// <summary>What follows the route in the address: <c>#account</c>, <c>?tab=account</c>.</summary>
+    public string Address => Via == "fragment" ? "#" + Value : $"?{Param}={Value}";
 }
 
 /// <summary>A line left out by D326's fixed list (D334 item 5), with its reason: <c>close</c>, <c>table</c> or <c>expand</c>.</summary>
@@ -55,6 +71,8 @@ public sealed class InventoryScreen
     public List<InventoryGroup> Dialogs { get; } = [];
     public List<InventoryGroup> Menus { get; } = [];
     public List<InventoryGroup> Pointers { get; } = [];
+    /// <summary>D676: the pages this screen's one address shows, in the order their switch lists them; empty for most screens.</summary>
+    public List<PageTag> Pages { get; } = [];
 }
 
 /// <summary>The whole inventory of one graph (D325–D328, D334), deterministic: the same graph gives the same lists in the same order.</summary>
@@ -421,6 +439,7 @@ public static partial class Inventory
             }
             foreach (var s in screens) s.Lines.Sort(ByAt);
             set.Screens.AddRange(screens);
+            TagPages(screens, starts, Children);
 
             // ---- App frame (D362 (3)) ------------------------------------------------------------------------------------------
             // The root: a part no other part renders and no screen starts at, that code outside any class mounts (a file's
@@ -478,6 +497,119 @@ public static partial class Inventory
             set.Skipped.Sort((a, b) => ByAt(a.Line, b.Line));
             set.SetAside.Sort((a, b) => { var c = string.CompareOrdinal(a.Fact.File, b.Fact.File); return c != 0 ? c : a.Fact.Line.CompareTo(b.Fact.Line); });
             return set;
+        }
+
+        /// <summary>
+        /// D676: each line on a screen whose one address shows several pages gets its page, by code. A switch's own lines inside a
+        /// branch take that branch's page; a part reached from the screen only through one branch's components (what it draws,
+        /// the dialogs it opens, its menus) takes that page. A part reached through two branches, or also outside the switch, gets
+        /// none: it is on more than one page. Screen ids are unchanged (D117).
+        /// </summary>
+        void TagPages(List<InventoryScreen> screens, Dictionary<string, List<string>> starts, Func<string, List<string>> children)
+        {
+            var facts = g.AllFacts("address-page").Where(f => !g.IsTest(f.Owner) && f["value"] != "").ToList();
+            if (facts.Count == 0) return;
+            var tags = new Dictionary<Fact, PageTag>();
+            foreach (var f in facts)
+            {
+                var code = f["code"];
+                var words = f["label"] != "" ? labels.Text(f["label"]) : null;
+                var name = code.Trim('\'', '"', '`');
+                tags[f] = new PageTag(f["via"], f["param"], f["value"], code, words ?? Readable(name[(name.LastIndexOf('.') + 1)..]), words is null);
+            }
+            foreach (var (f, group) in PageGroups(facts))
+                tags[f] = tags[f] with { Group = group.Words, GroupFromCode = group.FromCode };
+            // The switching part's branches: what each draws, and its own lines.
+            var branches = facts.GroupBy(f => PartOf(f.Owner), StringComparer.Ordinal).ToDictionary(x => x.Key,
+                x => x.OrderBy(f => f.File, StringComparer.Ordinal).ThenBy(f => f.Line).ToList(), StringComparer.Ordinal);
+            static int End(Fact f) => int.TryParse(f["endLine"], out var e) ? e : f.Line;
+            static IEnumerable<string> Draws(Fact f) => f["renders"].Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var screen in screens)
+            {
+                // (part, page value or "" for none), walked from the screen's own parts.
+                var pagesOf = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+                var queue = new Queue<(string Part, string Page)>();
+                var seen = new HashSet<(string, string)>();
+                foreach (var s in starts[screen.Id]) if (seen.Add((s, ""))) queue.Enqueue((s, ""));
+                var used = new List<Fact>();
+                while (queue.Count > 0)
+                {
+                    var (p, page) = queue.Dequeue();
+                    if (!pagesOf.TryGetValue(p, out var set)) pagesOf[p] = set = new(StringComparer.Ordinal);
+                    set.Add(page);
+                    var own = page == "" && branches.TryGetValue(p, out var b) ? b : null;
+                    if (own is not null) used.AddRange(own);
+                    foreach (var c in children(p))
+                    {
+                        var next = page;
+                        if (own is not null)
+                        {
+                            var values = own.Where(f => Draws(f).Contains(c, StringComparer.Ordinal)).Select(f => f["value"]).Distinct(StringComparer.Ordinal).ToList();
+                            next = values.Count == 1 ? values[0] : "";
+                        }
+                        if (seen.Add((c, next))) queue.Enqueue((c, next));
+                    }
+                }
+                if (used.Count == 0) continue;
+                var byValue = new Dictionary<string, PageTag>(StringComparer.Ordinal);
+                foreach (var f in used.Distinct())
+                    if (byValue.TryAdd(f["value"], tags[f])) screen.Pages.Add(tags[f]);
+                PageTag? PageOf(InventoryLine line)
+                {
+                    if (branches.TryGetValue(line.Part, out var own) && pagesOf.ContainsKey(line.Part))
+                    {
+                        var values = own.Where(f => f.File == line.File && f.Line <= line.Line && line.Line <= End(f)).Select(f => f["value"]).Distinct(StringComparer.Ordinal).ToList();
+                        if (values.Count > 0) return values.Count == 1 ? byValue[values[0]] : null;
+                    }
+                    return pagesOf.TryGetValue(line.Part, out var set) && set.Count == 1 && set.Single() is { Length: > 0 } v && byValue.TryGetValue(v, out var tag) ? tag : null;
+                }
+                foreach (var line in screen.Lines.Concat(screen.Dialogs.SelectMany(d => d.Lines)).Concat(screen.Menus.SelectMany(m => m.Lines)))
+                    line.Page = PageOf(line);
+            }
+        }
+
+        /// <summary>
+        /// D679: each page's heading in the app's own menu, by code. A <c>page-group</c> list counts for a switch when two or more of
+        /// its headings name pages of that switch: an entry names a page when its value is the page's, and, when both are
+        /// written as a constant's member, the member is the same (<c>SettingsTabId.Account</c>). A page named under exactly one
+        /// heading takes its words (its key's words, else the name as written when a string, else the code name said readable,
+        /// marked code); a page under two headings, or two lists that disagree, gets none.
+        /// </summary>
+        Dictionary<Fact, (string Words, bool FromCode)> PageGroups(List<Fact> pages)
+        {
+            var result = new Dictionary<Fact, (string, bool)>();
+            var headings = g.AllFacts("page-group").Where(f => !g.IsTest(f.Owner) && f["refs"] != "").ToList();
+            if (headings.Count == 0) return result;
+            static string Member(string code) => code[(code.LastIndexOf('.') + 1)..];
+            static bool Names(Fact heading, Fact page) => heading["refs"].Split('\n', StringSplitOptions.RemoveEmptyEntries).Any(r =>
+            {
+                var bar = r.IndexOf('|');
+                var (value, code) = bar < 0 ? (r, "") : (r[..bar], r[(bar + 1)..]);
+                if (!string.Equals(value, page["value"], StringComparison.Ordinal)) return false;
+                var pageCode = page["code"].Trim('\'', '"', '`');
+                return code == "" || !pageCode.Contains('.') || Member(code) == Member(pageCode);
+            });
+            var found = new Dictionary<Fact, HashSet<Fact>>();
+            foreach (var sw in pages.GroupBy(f => f.Owner, StringComparer.Ordinal))
+                foreach (var list in headings.GroupBy(h => h["list"], StringComparer.Ordinal))
+                {
+                    var named = list.Select(h => (Heading: h, Pages: sw.Where(p => Names(h, p)).ToList())).Where(x => x.Pages.Count > 0).ToList();
+                    if (named.Count < 2) continue;
+                    foreach (var (h, ps) in named)
+                        foreach (var p in ps)
+                        {
+                            if (!found.TryGetValue(p, out var set)) found[p] = set = [];
+                            set.Add(h);
+                        }
+                }
+            foreach (var (page, set) in found)
+            {
+                var words = set.Select(h => labels.Text(h["label"]) is { } w ? (w, false)
+                    : h["literal"] == "1" && h["name"] != "" ? (h["name"], false)
+                    : (Readable(Member(h["code"]).Trim('\'', '"', '`')), true)).Distinct().ToList();
+                if (words.Count == 1) result[page] = words[0];
+            }
+            return result;
         }
 
         [GeneratedRegex(@"\b(?:bootstrapApplication|bootstrapModule|createRoot|hydrateRoot|ReactDOM\.render)\s*\(")]

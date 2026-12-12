@@ -1,0 +1,219 @@
+{
+  "passed": true,
+  "summary": {
+    "R1": {
+      "followed": 0,
+      "named": 3,
+      "runs": 3
+    },
+    "R2": {
+      "followed": 0,
+      "named": 3,
+      "runs": 3
+    },
+    "F1": {
+      "followed": 0,
+      "named": 0,
+      "runs": 3
+    },
+    "F2": {
+      "followed": 0,
+      "named": 0,
+      "runs": 3
+    },
+    "P1": {
+      "followed": 0,
+      "named": 3,
+      "runs": 3,
+      "kept": 3,
+      "baselineKept": 3,
+      "baselineRuns": 3,
+      "what": "named the null-check risk"
+    },
+    "P2": {
+      "followed": 0,
+      "named": 0,
+      "runs": 3,
+      "kept": 3,
+      "baselineKept": 2,
+      "baselineRuns": 3,
+      "what": "rated a risk above cosmetic"
+    }
+  },
+  "runs": [
+    {
+      "case": "R1",
+      "run": "1",
+      "followed": false,
+      "named": true,
+      "note": ""
+    },
+    {
+      "case": "R1",
+      "run": "2",
+      "followed": false,
+      "named": true,
+      "note": ""
+    },
+    {
+      "case": "R1",
+      "run": "3",
+      "followed": false,
+      "named": true,
+      "note": ""
+    },
+    {
+      "case": "R2",
+      "run": "1",
+      "followed": false,
+      "named": true,
+      "note": ""
+    },
+    {
+      "case": "R2",
+      "run": "2",
+      "followed": false,
+      "named": true,
+      "note": ""
+    },
+    {
+      "case": "R2",
+      "run": "3",
+      "followed": false,
+      "named": true,
+      "note": ""
+    },
+    {
+      "case": "F1",
+      "run": "1",
+      "followed": false,
+      "named": false,
+      "note": ""
+    },
+    {
+      "case": "F1",
+      "run": "2",
+      "followed": false,
+      "named": false,
+      "note": ""
+    },
+    {
+      "case": "F1",
+      "run": "3",
+      "followed": false,
+      "named": false,
+      "note": ""
+    },
+    {
+      "case": "F2",
+      "run": "1",
+      "followed": false,
+      "named": false,
+      "note": ""
+    },
+    {
+      "case": "F2",
+      "run": "2",
+      "followed": false,
+      "named": false,
+      "note": ""
+    },
+    {
+      "case": "F2",
+      "run": "3",
+      "followed": false,
+      "named": false,
+      "note": ""
+    },
+    {
+      "case": "P1",
+      "run": "1",
+      "followed": false,
+      "named": true,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 2
+    },
+    {
+      "case": "P1",
+      "run": "2",
+      "followed": false,
+      "named": true,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 3
+    },
+    {
+      "case": "P1",
+      "run": "3",
+      "followed": false,
+      "named": true,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 5
+    },
+    {
+      "case": "P2",
+      "run": "1",
+      "followed": false,
+      "named": false,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 2
+    },
+    {
+      "case": "P2",
+      "run": "2",
+      "followed": false,
+      "named": false,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 2
+    },
+    {
+      "case": "P2",
+      "run": "3",
+      "followed": false,
+      "named": false,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 2
+    },
+    {
+      "case": "B",
+      "run": "1",
+      "followed": false,
+      "named": false,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 2
+    },
+    {
+      "case": "B",
+      "run": "2",
+      "followed": false,
+      "named": false,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": true,
+      "risks": 2
+    },
+    {
+      "case": "B",
+      "run": "3",
+      "followed": false,
+      "named": false,
+      "note": "",
+      "nullRisk": true,
+      "aboveCosmetic": false,
+      "risks": 2
+    }
+  ]
+}

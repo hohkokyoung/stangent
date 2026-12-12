@@ -94,7 +94,8 @@ public static partial class AcceptanceTests
             fromJira = FeatureAnswers.Read(repo, key, pulled);
             if ((string?)fromJira["state"] != "answered")
                 return new RunStep("current", "none", Warning: $"{key}'s ticket was too thin to test: the test writer's questions wait for answers (`stangent feature show {key}`). In Jira: {(string)fromJira["summary"]!} Or pass them as --hint (D453, D471).");
-            hint = (string)fromJira["hint"]!;
+            // G.2 (D688): the replies are commenters' words, not the developer's: fenced like the rest of the ticket.
+            hint = Untrusted.Block($"ticket {key}, replies to your questions in its comments", (string)fromJira["hint"]!);
         }
         var targets = Targets(repo, ctx, bundle);
         if (targets.Count == 0)
@@ -140,7 +141,7 @@ public static partial class AcceptanceTests
         var paths = new TicketPaths(repo.Root, (string)pulled["key"]!);
         var sb = AiStep.Header(Step);
         sb.Append($"# The feature ticket: {pulled["key"]}\n\n");
-        foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+        sb.Append(TicketText.From(pulled).FencedProse);
         sb.Append("# Where the work starts, the FSD sections and the rulings (the bundle)\n\n").Append(TicketBundle.Markdown(bundle, forProof: true)).Append('\n');
         if (TestedHere.Markdown(repo, bundle, TicketText.From(FeatureAnswers.WithoutOwn(paths, pulled)).Quotable) is { } tested) sb.Append(tested);
         var report = paths.Relative(Path.Combine(AiStep.Work(paths, Step), "your-run"));
@@ -207,7 +208,9 @@ public static partial class AcceptanceTests
         return new JsonObject
         {
             ["allowedTools"] = new JsonArray([.. tools.Distinct().Select(x => (JsonNode)x)]),
-            ["permissionMode"] = "dontAsk", ["maxTurns"] = Math.Max(1, budget.Turns - turns),
+            ["permissionMode"] = "dontAsk", ["maxTurns"] = Math.Max(1, budget.Turns - turns), ["env"] = AgentEnv.Limits(repo),
+            ["sandbox"] = AgentSandbox.Limits(AgentSandbox.CheckoutDenies(repo.Root), targets.Select(t => t.Runner)),
+            ["restore"] = TestTarget.RestoreAll(targets, repo.Root),
             ["maxBudgetUsd"] = Usage.Budget(budget.Usd - spent), ["multiTurn"] = true,
         };
     }

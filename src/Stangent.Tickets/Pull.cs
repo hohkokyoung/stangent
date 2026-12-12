@@ -37,6 +37,11 @@ public static partial class TicketPull
     public const long MaxDownloadBytes = 100L * 1024 * 1024;
     public static readonly string[] BugParts = ["steps", "expected", "actual", "version", "environment"];
 
+    /// <summary>G.2 (D688): the bug's parts as the ticket gives them, one list in one block.</summary>
+    public static string FencedBug(JsonNode bug, string key, string missing = "_not given_") =>
+        Untrusted.Block($"ticket {key}, the bug's details", string.Join("\n",
+            BugParts.Select(p => $"- **{p}:** {((string?)bug[p] is { } v ? v.Replace("\n", "\n  ") : missing)}")));
+
     static readonly HashSet<string> TextExtensions = [".txt", ".log", ".json", ".csv", ".tsv", ".xml", ".yaml", ".yml", ".md", ".ini", ".cfg",
         ".conf", ".config", ".properties", ".trace", ".out", ".err", ".stacktrace", ".har", ".sql", ".cs", ".ts", ".js", ".html", ".htm"];
     static readonly HashSet<string> ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".tif", ".tiff", ".heic"];

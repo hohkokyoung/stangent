@@ -67,13 +67,15 @@ step_call() {
   transcript="$(dirname "$out")/transcript-$(date +%Y%m%d-%H%M%S).jsonl"
   rm -f "$out"
   # No user or project settings, no MCP, no auto memory (as every stangent driver); each command starts back in the repo.
-  printf '%s' "$input" | CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p \
+  agent_env "$limits"
+  agent_prepare "$limits" '{"autoMemoryEnabled":false}'
+  printf '%s' "$input" | env ${AGENT_ENV[@]+"${AGENT_ENV[@]}"} CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p \
     --model "$AI_MODEL" --effort "$AI_EFFORT" --tools "$tools" --allowedTools "${allowed[@]}" \
     --permission-mode "$(jq -r '.permissionMode' <<<"$limits")" \
-    --setting-sources "" --settings '{"autoMemoryEnabled":false}' --strict-mcp-config --disable-slash-commands --no-session-persistence \
+    --setting-sources "" --settings "$AGENT_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
     --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
     --json-schema "$schema" --output-format stream-json --verbose \
-    --append-system-prompt "You are one of stangent's AI steps: the $agent. Your prompt holds your instructions, your inputs, your limits and your output schema, and on a retry what code refused. Return your answer as your structured output." \
+    --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the $agent. Your prompt holds your instructions, your inputs, your limits and your output schema, and on a retry what code refused. Return your answer as your structured output." \
     >"$transcript" 2>"$usage.err" || true
   cp "$transcript" "$usage.raw" 2>/dev/null || true
   result_with_rounds "$transcript" "$usage"

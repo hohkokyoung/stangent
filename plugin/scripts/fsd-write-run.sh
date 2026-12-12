@@ -91,7 +91,7 @@ draft_search() {
       --setting-sources "" --settings "$WRITE_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
       --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
       --json-schema "$schema" --output-format stream-json --verbose \
-      --append-system-prompt "You are one of stangent's AI steps: the stangent-fsd-writer. Your prompt holds your instructions, the rulings to write with their code and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output.") \
+      --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the stangent-fsd-writer. Your prompt holds your instructions, the rulings to write with their code and your output schema, and on a retry your previous attempt and what to fix. The repo is your current folder. Return the JSON as your structured output.") \
       >"$transcript" 2>"$usage.err" || true
   )
   cp "$transcript" "$usage.raw" 2>/dev/null || true

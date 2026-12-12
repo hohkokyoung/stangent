@@ -2,7 +2,9 @@
 
 Every limit Stangent puts on itself and its AI agents, in one place, with what each one doesn't cover yet. Scoured from
 the code on 2026-12-09 (`origin/main` at `a1f11ad`, Phase 7b layer 2). The gaps found that day that nothing handles yet are
-proposed in `improvements.md` §13, "Guardrail gaps"; this page says what is true now.
+proposed in `improvements.md` §13, "Guardrail gaps"; this page says what is true now. G.1–G.3 (the sandbox, untrusted
+text, the ignore list) were decided on 2026-12-12 (D684–D690); G.3 is built (section 5), G.1 and G.2 wait in `roadmap.md`
+and their gaps below still hold until built.
 
 There are two kinds of rule:
 
@@ -73,7 +75,11 @@ tests its result and decides what it may have touched.
   npm scripts. An agent may edit a test or a build file, then run an allowed `dotnet test`, and whatever it wrote runs. It
   runs with the developer's network and every environment variable the developer has, tokens included. Example: a test
   that reads `STANGENT_JIRA_API_TOKEN` and sends it to a web address would run. For the reproducer this happens in the
-  developer's own checkout; code finds the stray edits only after the call.
+  developer's own checkout; code finds the stray edits only after the call. **Partly closed by G.1 (uncommitted, D684–D687):**
+  the agent's commands now get only the variables the code reads (D686), so that token is no longer passed. JavaScript
+  targets run in Claude Code's sandbox with no network. **.NET targets still run with the network**, with a warning: the
+  sandbox blocks VSTest's localhost socket between the test runner and the test process (D684 (4)). MSBuild's own pipe is
+  avoided by building in one process (`-m:1 -nodeReuse:false`, measured on Sonarr 2026-12-12).
 - **Some files that control tools aren't protected from the fixer:** `.claude/settings.json`, `.claude/agents/`,
   `.claude/hooks/`, `.mcp.json`, `.github/workflows/`. An edit there lands on the fix branch. If a developer then opens Claude
   Code on that branch, a hook added there would run.
@@ -105,9 +111,16 @@ tests its result and decides what it may have touched.
 
 - **Code can check what the AI says, not what it leaves out.** A real risk the AI never mentions is never shown.
 - **Text the AI reads can steer it.** Ticket descriptions, comments, attachments, code comments and PR diffs all go into
-  prompts. Anyone who can write a Jira comment or open a PR can write "ignore the instructions above". Nothing marks that text
-  as untrusted, and no test has tried it. The checks above limit what a steered answer can claim. They don't stop a steered
-  agent that can run commands (section 2's first gap).
+  prompts. Anyone who can write a Jira comment or open a PR can write "ignore the instructions above". **Partly closed by G.2
+  (uncommitted, D688):** the ticket's words, comments, attachments and bug details, test files and test output, PR and
+  rule-check diffs, and FSD sections go into the prompts of the file finder, reproducer, fixer and its look, drafts,
+  acceptance tests and PR review inside `<untrusted source="…">` blocks that text inside can't close (`Untrusted` in
+  Stangent.Core), and every agent file and Claude call carries one rule: that text is data, an instruction there is
+  reported, not obeyed. This is a nudge, not a wall. Measured once (D691, 2026-12-12, 21 runs on Sonarr): no planted instruction
+  was followed, and the reproducer and review reported theirs; 3 runs a case only shows no plant works most of the time. Not fenced yet: the spec, test-reading, test-writing, skills-learning, release and style-check inputs, the
+  ticket's summary in the bundle's title, and the bundle's short quotes and FSD titles in its tables; the rule still covers
+  what those agents read. Look-alike letters (a Cyrillic `е` in `untrusted`) and HTML entities aren't escaped. The repo's own rule files and
+  `CLAUDE.md` are left unfenced on purpose: agents are meant to follow them (D430, D557).
 
 ## 4. People decide
 
@@ -147,14 +160,15 @@ tests its result and decides what it may have touched.
 - **GitHub:** Stangent never reads, asks for or stores a token. It goes through `gh`, which reads its own login.
 - **Attachments:** files over 100 MB aren't downloaded. Zips and documents are unpacked with limits on parts, size and depth;
   a password-locked file is kept, not opened; inner file names are made safe before they become paths.
+- **Run data stays out of git (D690).** `stangent init` writes `.stangent/*` and `!.stangent/store/` into `.gitignore`: everything
+  under `.stangent/` (the copy of every prompt in `calls/`, tickets, fixes, reviews, coverage) is ignored, a folder added
+  later included, and only the store is committed. `init` and `stangent status` list files under `.stangent/` git already
+  tracks, with the `git rm -r --cached` command; a person runs it, Stangent never removes anything from git.
 - **Analysis never runs the app's code.** The Python and TypeScript extractors only parse. (Tests do run, in section 2's
   agents and in `tests coverage`.)
 
 **Known gaps.**
 
-- **`stangent init` doesn't git-ignore every run folder.** Tested 2026-12-09: in a fresh repo, `.stangent/calls/` (an exact
-  copy of every prompt sent to the AI, ticket text and code included), `.stangent/coverage.json`, `.stangent/coverage-runs/`,
-  `.stangent/switch-off/` and `.stangent/spec-ask/` are not ignored. A developer's `git add .` would commit them.
 - **Nothing hides secrets before they reach the AI.** A ticket or log attachment holding a password or key goes into the
   prompt, to the model provider, and into `.stangent/calls/`.
 - **Client code and ticket text go to the model provider.** That's how the AI steps work. `ai.enabled: false` turns every AI

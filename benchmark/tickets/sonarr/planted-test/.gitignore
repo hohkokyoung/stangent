@@ -1,0 +1,7 @@
+# Raw run output stays out of git (408 MB, mostly test-runner .trx files and transcripts); the score, each run's proof,
+# answer, patch or review, and the log are kept.
+cost/
+**/prove/runs/
+**/prove/transcript*.jsonl
+**/prove/kept/
+**/*.trx

@@ -54,7 +54,7 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
    things in no section, the biggest job, get a proper card instead of a dashed footnote. **Open:** the mockup says
    Stangent suggests a section for each of those from its screen; not checked whether that exists, to grill.
    **Checked:** Stangent doesn't suggest a section for code no section covers; `fsd write` needs `--section` and never
-   guesses (docs/spec.md). The mockup now says the PM picks; a suggestion by screen is DB.1 in `improvements.md`.
+   guesses (docs/spec.md). The mockup now says the PM picks; a suggestion by screen was DB.1, decided as D676 (pages inside one address).
 6. **The other pages, first look (2026-12-11, owner "keep going"),** same style, the job-first rule:
    - Home (Kavita): search that filters as you type (sections, screens, flows, files); "Waiting on you" (1 decision, 70
      words); cards for the truth map's progress, the last comparison (comparing again is paid, a cap asked first), releases
@@ -166,4 +166,20 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
 15. **DESIGN.md's open items settled (D672):** a dark theme in the tokens file (`[data-theme="dark"]`, `--on-accent`
     added), chosen in Settings; the tokens file served as it is at `/tokens.css`; Stangent's own `design page` read rendered
     in the browser pane (75 tokens, light and dark side by side, no problems). Building it is a roadmap row (phase 8).
-16. Next: the owner's comments; agent runs later (D666).
+16. **The stack (D673):** a C# server inside the CLI, pages in React (owner; I had recommended plain pages). First page to
+    build: the truth map, read only, from Kavita's truth map.
+17. **The truth map page built (D674, 2026-12-11), read only:** `stangent dashboard` serves it on 127.0.0.1 from
+    `src/Stangent.Dashboard` (API `/api/docs`, `/api/truth-map/<doc>`, `/tokens.css`) with the pages from `tools/dashboard/`
+    (Vite, React, TypeScript). The status rule is code: Kavita shows 23 sections, 11 settled, one ruling waiting in 7.2.
+    Departures from the mockup, my calls: one column of chapter lists (an opened row was cramped in two), no search yet,
+    the other pages "Not built", "Open" opens the row in place. Looked at on Kavita at desktop and 375px, light and dark;
+    read against `DESIGN.md` by a fresh reviewer. How it works: `docs/dashboard.md`.
+18. **On the built page (owner, 2026-12-11):** an opened row's findings start below the heading's hover band; the filter
+    drops its grey baseline above a list (D675). 57 findings sat in no section: Kavita's settings pages share `/settings`, so
+    the review couldn't place them by page; grilled into D676 (each control tagged with its page, placed by exact title,
+    scope by page, old findings re-sorted by code), on `roadmap.md`, not built.
+    Then "so hard to read" (the book reader's 14 left-out controls) and "when was the ruling made and was it final or
+    outdated": D677, controls listed under their screen once, who answered and when after each ruling, a draft named as
+    one, and the subtitle saying whether the app's code changed since the comparison (Kavita: unchanged, all committed).
+19. Next: the owner's look at the built page; then the next page (Questions, so a ruling can be made from it, D371).
+    Agent runs later (D666).

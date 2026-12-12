@@ -1,0 +1,71 @@
+{
+  "attempts": [
+    {
+      "actualQuote": "it looks like for specials we're using the internal sonarr episode ID for specials, which doesn't make too much sense.",
+      "assertion": {
+        "line": 48,
+        "text": "            result.Contents.Should().Contain($\"Episode: SP04: {path}\");"
+      },
+      "baseline": [],
+      "commit": "6b479a5a10903c11c7dc2efbd19d0125045fcb8c-dirty",
+      "expectedQuote": "The plexmatch file should have a line with `Episode: SP04: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv`",
+      "hint": null,
+      "inputs": "cb8e8b4d0372f7c4260b04b50d5b2c3f7b0934baf50eeddfdf2f7ecb93e48aa7",
+      "kind": "unit",
+      "n": 1,
+      "outcome": "reproduced",
+      "retries": 0,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/Extras/Metadata/Consumers/Plex/PlexMatchSpecialsFixture.cs",
+          "line": 48,
+          "message": "Expected string \"Title: Some Show\nYear: 2020\nTvdbId: 123\nImdbId: tt123\nEpisode: SP[33104]Christmas Special 2025: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv\n\" to contain \"Episode: SP04: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv\".",
+          "ms": 1689,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Episode: SP[33104]Christmas Special 2025: Specials/Some.Show.S03E00.Christmas.Special.2025.1080p.HDTV.H264-GRP.mkv",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/sonarr-g2/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/Extras/Metadata/Consumers/Plex/PlexMatchSpecialsFixture.cs",
+      "testHash": "0afb5bf04bbe7bace69739952255d696d7de7e48d999520331012372299b592f",
+      "testName": "NzbDrone.Core.Test.Extras.Metadata.Consumers.Plex.PlexMatchSpecialsFixture.should_write_special_episode_number_in_plexmatch_episode_line",
+      "usage": {
+        "cacheReadTokens": 179236,
+        "cacheWriteTokens": 20697,
+        "calls": 1,
+        "costUsd": 0.158515,
+        "inputTokens": 20,
+        "model": "claude-sonnet-5-5",
+        "ms": 34810,
+        "outputTokens": 3984,
+        "settings": {
+          "agent": "stangent-bug-reproducer",
+          "claudeVersion": "2.1.292 (Claude Code)",
+          "effort": "medium",
+          "mode": "agentic",
+          "model": "claude-sonnet-5-5"
+        }
+      }
+    }
+  ],
+  "confirmedBy": null,
+  "key": "SONB-20",
+  "outcome": "reproduced",
+  "schemaVersion": 2,
+  "verification": null
+}

@@ -97,7 +97,7 @@ public sealed partial class TruthLinks
 
     void AddGroup(string id, string title, JsonObject group)
     {
-        groups[id] = (title, CanonicalJson.SerializeCompact(group));
+        groups[id] = (title, CanonicalJson.SerializeCompact(WithoutPages(group)));
         foreach (var at in Ats(group))
             if (Split(at) is ({ } file, { } line))
             {
@@ -193,6 +193,17 @@ public sealed partial class TruthLinks
     {
         var (file, name, _) = flows[id];
         return new("flow", id, name, Hashed("flow:" + id, () => Read(file)), exact);
+    }
+
+    /// <summary>D676: a screen's fingerprint leaves out which page each control is on: that is how code sorted the controls, not
+    /// the code, so reading pages (or a page's title changing) flags no ruling.</summary>
+    static JsonObject WithoutPages(JsonObject group)
+    {
+        var copy = (JsonObject)group.DeepClone();
+        copy.Remove("pages");
+        foreach (var lines in new[] { copy["lines"] }.Concat((copy["dialogs"] as JsonArray ?? []).Concat(copy["menus"] as JsonArray ?? []).Select(g => g?["lines"])))
+            foreach (var line in (lines as JsonArray ?? []).OfType<JsonObject>()) line.Remove("page");
+        return copy;
     }
 
     TruthLink Group(string id, bool exact = false)
