@@ -169,7 +169,7 @@ public static partial class SkillLearn
     {
         var root = repo.Root;
         var dir = RunDir(root);
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, InputFile), Input(commit, areas, moreAreas, moreFamilies));
         var state = new JsonObject

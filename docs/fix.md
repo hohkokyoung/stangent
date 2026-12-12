@@ -33,7 +33,7 @@ fixed     SONB-14  fix
 
 `fix start` refuses a ticket with no reproduced proof (`no_failing_test`: recorded, so `fix report` says "no failing
 test" and the ticket goes to the developer), a checkout whose tracked files changed beyond the proof's test and
-stangent's own folder (`dirty_base`; untracked files never reach the worktree, so they're only named in a warning, D353), and a ticket that already has a fix run unless `--replace` (which removes that worktree and branch).
+stangent's own folder (`dirty_base`; untracked files never reach the worktree, so they're only named in a warning, D353), and a ticket that already has a fix run unless `--replace` (which removes that worktree and branch; the earlier run's report, state, checks and transcripts are moved under `.stangent/runs/fix/<KEY>/<id>/`, named in the result's `earlierRun` and in the run's state history, AU.2).
 It also copies into the worktree, git-ignored: `stangent.yaml` if the repo doesn't track it, the proof (with the
 repo's path in its build arguments moved to the worktree, so `--verify` builds the worktree's code) and the graph (so
 the rebuild in check 5 is incremental).

@@ -102,7 +102,7 @@ public static class PageRun
         AiPolicy.EnsureAllowed(repo.Config, "spec prepare");
 
         var work = paths.Work(page);
-        if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
+        Stangent.Core.RunShelf.Clear(work);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(work);
         var keep = StatementUpdate.Plan(set, repo.Config, paths, page, previous, wrong is not null);
         File.WriteAllText(Path.Combine(work, "bundle.md"), SharedHead.Store(bundle.Text + Staleness.ReportedWrongNote(wrong) + StatementUpdate.Note(keep)));

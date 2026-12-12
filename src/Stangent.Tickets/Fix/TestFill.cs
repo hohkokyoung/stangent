@@ -300,7 +300,7 @@ public static class TestFill
             if (Directory.Exists(wt)) Git.Run(root, "worktree", "remove", "--force", wt);
             Git.Run(root, "worktree", "prune");
             if (Git.Run(root, "rev-parse", "--verify", "--quiet", "refs/heads/" + Branch(a.Slug)).Ok) Git.Must(root, "branch", "-D", Branch(a.Slug));
-            if (Directory.Exists(AreaDir(root, a.Slug))) Directory.Delete(AreaDir(root, a.Slug), recursive: true);
+            Stangent.Core.RunShelf.Clear(AreaDir(root, a.Slug));   // AU.2: an earlier run is kept under .stangent/runs/
             Directory.CreateDirectory(AreaDir(root, a.Slug));
             Git.Must(root, "worktree", "add", "-q", "-b", Branch(a.Slug), wt, baseCommit);
             var wtRoot = prefix.Length == 0 ? wt : Path.Combine(wt, prefix.TrimEnd('/'));

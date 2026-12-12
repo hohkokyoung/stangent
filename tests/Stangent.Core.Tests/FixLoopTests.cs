@@ -255,6 +255,28 @@ public class FixLoopTests
     }
 
     [Fact]
+    public void A_replaced_run_keeps_its_records_under_runs_while_its_worktree_and_branch_go()
+    {
+        using var rig = new Rig();
+        rig.Start();
+        File.WriteAllText(Path.Combine(rig.Paths.Dir, "report.md"), "the first run's report\n");
+        var started = rig.Start(replace: true);
+
+        var kept = (string?)started["earlierRun"];
+        Assert.NotNull(kept);
+        Assert.StartsWith(".stangent/runs/fix/SHOP-1/", kept);
+        var keptDir = Path.Combine(rig.Root, kept!);
+        Assert.Equal("the first run's report\n", File.ReadAllText(Path.Combine(keptDir, "report.md")));
+        Assert.True(File.Exists(Path.Combine(keptDir, Path.GetFileName(rig.Paths.State))));
+        Assert.False(Directory.Exists(Path.Combine(keptDir, "worktree")));
+        Assert.Contains(Stangent.Core.State.StateChanges.History(rig.Root, Stangent.Core.State.StateKinds.FixRun, "SHOP-1"), m => m.Reason.Contains(kept!, StringComparison.Ordinal));
+
+        var again = (string?)rig.Start(replace: true)["earlierRun"];
+        Assert.NotEqual(kept, again);
+        Assert.Equal(2, RunShelf.Kept(rig.Paths.Dir).Count);
+    }
+
+    [Fact]
     public void Start_commits_a_proof_test_under_an_ignored_folder()
     {
         using var rig = new Rig();

@@ -111,7 +111,7 @@ public static partial class ReleaseAi
     {
         var dir = Dir(repo.Root, id);
         var sdir = StepDir(dir, name);
-        if (Directory.Exists(sdir)) Directory.Delete(sdir, recursive: true);
+        Stangent.Core.RunShelf.Clear(sdir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(sdir);
         File.WriteAllText(Path.Combine(sdir, InputFile), input);
         var step = new JsonObject

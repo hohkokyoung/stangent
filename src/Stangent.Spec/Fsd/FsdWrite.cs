@@ -513,7 +513,7 @@ public static partial class FsdWrite
     {
         var root = repo.Root;
         var dir = RunDir(root, doc);
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         var entries = new JsonArray();
         var sb = new StringBuilder("# Instructions\n\n").Append(Bundles.Instructions("fsd-writer.md")).Append("\n# The rulings to write\n\n");
