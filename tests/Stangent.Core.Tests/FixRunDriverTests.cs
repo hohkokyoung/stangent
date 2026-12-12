@@ -327,6 +327,23 @@ public sealed class FixRunDriverTests : IDisposable
     }
 
     [Fact]
+    public void Starting_the_run_log_says_nothing_about_a_refusals_file_no_hook_has_written()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        rig.Stangent($"""
+            "fix start K-1") echo '{Started}' ;;
+            "fix prepare K-1 --context files") echo '{Step("prepared", "run")}' ;;
+            "fix check K-1 --usage "*) echo '{Step("fixed", "none")}' ;;
+            "fix report K-1") echo '{Report("fixed")}' ;;
+            """);
+
+        var result = rig.Run(Script, "--max-cost", "3", "K-1");
+
+        Assert.True(result.Exit == 0, result.Err);
+        Assert.DoesNotContain("refusals", result.Err);
+    }
+
+    [Fact]
     public void A_run_inside_another_keeps_its_id_and_logs_nothing_of_its_own()
     {
         if (OperatingSystem.IsWindows()) return;

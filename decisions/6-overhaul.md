@@ -6200,3 +6200,41 @@ run-log driver test checks `hookRefusals` is empty when nothing was refused.
 **Audit scope B done (D697):** AU.1, AU.2, AU.3, AU.7, AU.8 and AU.9 built. Left, by D697's choice: AU.4, AU.5, AU.6, AU.10,
 only if a client or regulator asks for records an outsider can trust. Also left: nothing is ever pruned.
 
+
+## D700 · The cost guard's ledger is read and written only under its lock, in one consistent step (T.2)
+
+**Date:** 2026-12-12. **Who:** me, under the owner's rules that a failing test means the code is wrong (D447) and that
+fixes go to the cause (memory "root-cause fixes"). **What happened:** on CI (run 48984808198, Linux), `spec-run.sh
+--max-cost 1 --jobs 4` over four pages promised the first call $0.3333, a third of the cap; the test allows a quarter. A
+rerun passed, and macOS never failed. **What was found:** $0.3333 is $1 split three ways: the job saw one hold file when it
+counted them (`ls held | wc -l`) but no money in it when it summed them (`cat held/*`). Every legal ordering of whole steps
+gives at most $0.25 (checked by enumerating all of them), and the guard alone never failed in 6,000 parallel rounds under
+Ubuntu 24.04's bash 5.2 and mawk, so the exact trigger in the full driver was not reproduced. What the code allowed: the
+count and the sum were two separate reads of the folder; a hold could be seen while still empty; and `guard_after_call`
+took the hold off and put the cost on the ledger without the lock, leaving a moment when a finished call's money was in
+neither (a real overspend window of its own). **What:** (1) the holds and the spent ledger are read once, as tagged lines
+into one awk, so each hold is counted and summed from the same line: in both or in neither; (2) a hold is written under a
+hidden name and renamed into place, so it is never seen empty; (3) `guard_after_call` adds the cost and removes the hold
+in one locked step, cost first; (4) the lock holds its holder's token and only that holder removes it, so no job can free
+another's lock. With every ledger step now whole and inside the lock, the guard is exactly the model that was enumerated,
+whatever the timing. **Why:** the cap is a hard promise (D126); a timing-dependent overshoot, however rare, breaks it.
+**Cost:** an uncapped or `none` run now takes the lock once per call too; a job killed while holding the lock still
+blocks the others, as before. **Not done:** the CI trigger itself is not reproduced (needs `jq` in a Linux container).
+Side finding, not fixed here: the test rig's fake `claude` writes its ~1 KB log line in pieces, so parallel calls can glue
+into one line (seen locally: four calls, three `claude -p` lines). Tests: all 26 driver test classes pass (213 tests).
+
+## D701 · A dead job's cost lock is taken over; a kept answer is never written over (T.2, AU.2)
+
+**Date:** 2026-12-13. **Who:** the owner, offered both fixes before the dashboard: "Yes, both". **Lock:** a job killed
+while holding the cost guard's lock (Ctrl+C, kill -9) left it behind, and in a cost folder shared across a run's stages
+(`benchmark/tickets/run.sh`) every later job waited forever. The lock's token now starts with its holder's process id; a
+waiter that finds that process gone takes the lock over, under a second lock (`lock-breaker`), and only after reading
+the same dead token again there, so a live holder's lock is never taken. Before D700 an uncapped run never took the lock;
+it does now, which made this worth doing. **Answers:** AU.2 (D699) keeps every answer a call gave in
+`answers/<time>-<random>.json`; two parallel jobs on one call could draw the same name in the same second (1 in 65,536)
+and one answer replaced the other. The name is now claimed with noclobber and drawn again when taken, up to eight times;
+the name's form is unchanged. **Why:** a stalled run and a lost record are both silent. **Cost:** a waiter killed in the
+moment it holds `lock-breaker` leaves that behind (the same window the lock itself had before); a dead holder whose
+process id was reused looks alive; after eight taken names the answer isn't kept and `times.jsonl` says so (null).
+Tests: CostGuardDriverTests "A lock left by a job that died holding it does not stop the next run" (hangs to the rig's
+two-minute limit without the fix); the answer retry checked by hand with a forced repeat of the random draw.

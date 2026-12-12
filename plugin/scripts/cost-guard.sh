@@ -43,8 +43,38 @@ guard_cleanup() {
   if [ -n "${GUARD_OWN:-}" ]; then rm -rf "${STANGENT_COST_DIR:-}"; fi
 }
 
-guard_lock() { until mkdir "$STANGENT_COST_DIR/lock" 2>/dev/null; do sleep 0.05; done; }
-guard_unlock() { rmdir "$STANGENT_COST_DIR/lock" 2>/dev/null || true; }
+# The ledger's lock (D700): every read and write of spent and held/ happens inside it, so parallel jobs always see a
+# state some order of whole steps could give. mkdir is the one atomic step both macOS and Linux have; the holder
+# writes its own token inside, and only that token's holder removes the lock, so no job can ever free another's.
+# A holder that died with the lock (Ctrl+C, kill -9) would block every job after it, forever, in a cost folder its run
+# shares with others (benchmark/tickets/run.sh). The token starts with the holder's process id: a waiter that finds it
+# gone takes the lock over (D701). Only one waiter breaks it, under a second lock, and only after reading the dead token
+# again there, so a live holder's lock is never taken. Left: a waiter killed inside that second lock, for the moment it
+# takes to remove two entries, leaves it behind; and a dead holder whose process id has been reused looks alive.
+guard_lock() {
+  local l="$STANGENT_COST_DIR/lock" b="$STANGENT_COST_DIR/lock-breaker" owner
+  GUARD_LOCK_TOKEN="${BASHPID:-$$}.$RANDOM.$RANDOM"
+  until mkdir "$l" 2>/dev/null; do
+    owner="$(cat "$l/owner" 2>/dev/null || true)"
+    if [ -n "$owner" ] && ! kill -0 "${owner%%.*}" 2>/dev/null && mkdir "$b" 2>/dev/null; then
+      if [ "$(cat "$l/owner" 2>/dev/null || true)" = "$owner" ]; then
+        rm -f "$l/owner"
+        rmdir "$l" 2>/dev/null || true
+      fi
+      rmdir "$b" 2>/dev/null || true
+      continue
+    fi
+    sleep 0.05
+  done
+  printf '%s\n' "$GUARD_LOCK_TOKEN" >"$l/owner"
+}
+guard_unlock() {
+  local l="$STANGENT_COST_DIR/lock"
+  [ -n "${GUARD_LOCK_TOKEN:-}" ] && [ "$(cat "$l/owner" 2>/dev/null)" = "$GUARD_LOCK_TOKEN" ] || return 0
+  rm -f "$l/owner"
+  rmdir "$l" 2>/dev/null || true
+  GUARD_LOCK_TOKEN=""
+}
 
 # The first reason stands: jobs still running stop at their next call with the same word.
 guard_stop() { [ -f "$STANGENT_COST_DIR/stopped" ] || printf '%s\t%s\n' "$1" "$2" >"$STANGENT_COST_DIR/stopped"; }
@@ -81,8 +111,11 @@ guard_before_call() {   # [the step's own cap, a multi-turn step's]
   fi
   [ "$COST_CAP" != none ] || return 0
   guard_lock
-  answer="$(cat "$d/spent" | awk -v cap="$COST_CAP" -v own="$own" -v jobs="${GUARD_JOBS:-1}" -v heldsum="$(cat "$d"/held/* 2>/dev/null | awk '{ s += $1 } END { print s + 0 }')" -v heldn="$(ls "$d/held" | wc -l | tr -d ' ')" '
-    { spent += $1; calls++ }
+  # One read of the ledger (D700): each hold is counted and summed from the same line, so a hold is either in both or
+  # in neither, never counted as a share taken while its money is left out (the 1/3 a CI run once promised).
+  answer="$({ sed 's/^/held /' "$d"/held/* 2>/dev/null; sed 's/^/spent /' "$d/spent"; } | awk -v cap="$COST_CAP" -v own="$own" -v jobs="${GUARD_JOBS:-1}" '
+    $1 == "held" && NF > 1 { heldsum += $2; heldn++ }
+    $1 == "spent" && NF > 1 { spent += $2; calls++ }
     END {
       left = cap - spent - heldsum; slots = jobs - heldn; if (slots < 1) slots = 1
       may = left / slots; need = own != "" ? own : (calls ? spent / calls : 0)
@@ -91,8 +124,10 @@ guard_before_call() {   # [the step's own cap, a multi-turn step's]
     }')"
   case "$answer" in
     go*)
+      # Written whole under a hidden name, then renamed: a reader never meets a hold that's there but still empty.
       GUARD_HOLD="$d/held/$$.$RANDOM"
-      printf '%s\n' "${answer#go }" >"$GUARD_HOLD"
+      printf '%s\n' "${answer#go }" >"$d/held/.new.$$"
+      mv -f "$d/held/.new.$$" "$GUARD_HOLD"
       [ -n "$own" ] || CALL_BUDGET="${answer#go }"
       guard_unlock ;;
     *)
@@ -107,10 +142,14 @@ guard_before_call() {   # [the step's own cap, a multi-turn step's]
 # failed on a limit stops the run. Words are only read from a failed call: a page may well be about rate limits.
 guard_after_call() {   # <the call's whole output> <its result line> <its stderr>; returns 1 when the run must stop
   local raw="$1" usage="$2" err="$3" d="$STANGENT_COST_DIR" cost info text subtype
-  [ -z "${GUARD_HOLD:-}" ] || rm -f "$GUARD_HOLD"
-  GUARD_HOLD=""
   cost="$(jq -r '.total_cost_usd // 0' "$usage" 2>/dev/null | tail -n 1)"
+  # The cost goes on the ledger and the hold comes off in one locked step (D700). Unlocked, there was a moment when the
+  # call's money was in neither, and a job reading then could be promised money already spent.
+  guard_lock
   printf '%s\n' "${cost:-0}" >>"$d/spent"
+  [ -z "${GUARD_HOLD:-}" ] || rm -f "$GUARD_HOLD"
+  guard_unlock
+  GUARD_HOLD=""
   info="$(jq -Rc 'fromjson? | select(type == "object" and .type == "rate_limit_event") | .rate_limit_info' "$raw" 2>/dev/null | tail -n 1 || true)"
   if [ -n "$info" ]; then
     printf '%s\n' "$info" >"$d/usage-seen"
@@ -186,7 +225,9 @@ run_log_start() {
   export STANGENT_RUN_ID
   GUARD_RUN_OWN=1
   GUARD_RUN_SPENT0="$(guard_spent_sum)"
-  GUARD_RUN_REFUSALS0="$(wc -l <"$STANGENT_COST_DIR/refusals" 2>/dev/null | tr -d ' ' || echo 0)"
+  # Checked first: a missing file's error comes from the `<` before any 2>/dev/null can hide it.
+  GUARD_RUN_REFUSALS0=0
+  [ ! -f "$STANGENT_COST_DIR/refusals" ] || GUARD_RUN_REFUSALS0="$(wc -l <"$STANGENT_COST_DIR/refusals" | tr -d ' ')"
   local who version
   who="$(git config user.name 2>/dev/null || true)"
   [ -n "$who" ] || who="${USER:-}"

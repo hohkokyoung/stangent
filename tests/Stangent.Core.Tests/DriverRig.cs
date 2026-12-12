@@ -12,7 +12,9 @@ public sealed class DriverRig : IDisposable
     const string ClaudeBody = """
         #!/bin/bash
         if [ "$1" = --version ]; then echo "9.9.9 (Claude Code)"; exit 0; fi
-        printf 'claude %s\n' "$*" >>"$FAKE_LOG"
+        # One write for the whole line: bash's printf writes a long line in pieces (1 KB on macOS), and parallel calls
+        # then glue into one line of the log. A single append of a whole line can't be split by another writer.
+        perl -e 'my $l = "claude " . join(" ", @ARGV) . "\n"; syswrite(STDOUT, $l) == length($l) or exit 1' -- "$@" >>"$FAKE_LOG"
         printf 'claude-cwd %s\n' "$(pwd -P)" >>"$FAKE_LOG"
         env >"$FAKE_DIR/claude-env"
         cat >>"$FAKE_DIR/claude-stdin"

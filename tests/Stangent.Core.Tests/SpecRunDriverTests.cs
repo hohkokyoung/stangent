@@ -458,6 +458,24 @@ public sealed class CostGuardDriverTests : IDisposable
     }
 
     [Fact]
+    public void A_lock_left_by_a_job_that_died_holding_it_does_not_stop_the_next_run()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        // A shared cost folder (benchmark/tickets/run.sh) whose lock a killed job left behind: its process is gone.
+        using var gone = System.Diagnostics.Process.Start("/usr/bin/true")!;
+        gone.WaitForExit();
+        var shared = Path.Combine(rig.Dir, "cost");
+        Directory.CreateDirectory(Path.Combine(shared, "lock"));
+        File.WriteAllText(Path.Combine(shared, "lock", "owner"), $"{gone.Id}.1.2\n");
+        rig.Env["STANGENT_COST_DIR"] = shared;
+        rig.ClaudeAnswers("""{"type":"result","is_error":false,"total_cost_usd":0.1,"structured_output":{"done":true}}""");
+        var result = rig.Run(Script, "--max-cost", "1", "p1");
+        Assert.Equal(0, result.Exit);
+        Assert.Single(rig.ClaudeCalls());
+        Assert.False(Directory.Exists(Path.Combine(shared, "lock")), "the lock is freed after the run's call");
+    }
+
+    [Fact]
     public void Parallel_jobs_cannot_each_spend_the_whole_cap()
     {
         if (OperatingSystem.IsWindows()) return;
