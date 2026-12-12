@@ -83,4 +83,30 @@ public class AgentEnvTests
         p.WaitForExit();
         if (p.ExitCode != 0) throw new InvalidOperationException($"git {string.Join(' ', args)}: {p.StandardError.ReadToEnd()}");
     }
+
+    // D686: the report's section, from the driver's record: each name with why it was given.
+    [Fact]
+    public void The_report_says_why_each_variable_was_passed_and_warns_when_the_login_had_no_sandbox()
+    {
+        var dir = Directory.CreateTempSubdirectory("agent-env-").FullName;
+        try
+        {
+            var record = Path.Combine(dir, AgentEnv.RecordFile);
+            File.WriteAllText(record, """
+                {"passed":["ANTHROPIC_API_KEY","DB_URL","PATH","MY_FLAG"],"readByCode":[{"name":"DB_URL","where":"src/Db.cs:4"}],
+                 "fromSettings":["MY_FLAG"],"hidden":["ANTHROPIC_API_KEY"],"unnamedReads":2,"sandbox":false}
+                """);
+
+            var section = AgentEnv.ReportSection(record)!;
+
+            Assert.Contains("4 environment variable(s)", section);
+            Assert.Contains("- `DB_URL`: the code reads it at `src/Db.cs:4`", section);
+            Assert.Contains("- `MY_FLAG`: named in stangent.yaml `agents.env`", section);
+            Assert.Contains("- `PATH`: a build basic", section);
+            Assert.Contains("- `ANTHROPIC_API_KEY`: Claude's login: this run had no sandbox, so its commands could read it", section);
+            Assert.Contains("reads 2 variable(s) by a name built at run time", section);
+            Assert.Null(AgentEnv.ReportSection(Path.Combine(dir, "none.json")));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
 }

@@ -118,6 +118,15 @@
             "description": "What the developer can do about a setup failure (D91), chosen by code; stangent never installs anything itself.",
             "type": "string"
           },
+          "agentEnv": {
+            "description": "D686: the environment variables the reproducer's commands got, by name only (never a value), and whether its run had the sandbox; from the record the driver writes beside the run. Absent on older attempts and where no record was written.",
+            "type": "object",
+            "properties": {
+              "passed": { "type": "array", "items": { "type": "string" } },
+              "sandbox": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          },
           "setupBlocked": {
             "description": "Failed because of the setup, not the reproducer (D89–D91): Claude Code refused something stangent's own rules allow, the test runner couldn't run (a missing runtime or tool), or the app didn't build or start. See `advice`; the next run tries again.",
             "type": "boolean"

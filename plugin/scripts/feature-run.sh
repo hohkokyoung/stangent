@@ -67,7 +67,7 @@ step_call() {
   transcript="$(dirname "$out")/transcript-$(date +%Y%m%d-%H%M%S).jsonl"
   rm -f "$out"
   # No user or project settings, no MCP, no auto memory (as every stangent driver); each command starts back in the repo.
-  agent_env "$limits"
+  agent_env "$limits" "$(dirname "$out")/agent-env.json"
   agent_prepare "$limits" '{"autoMemoryEnabled":false}'
   printf '%s' "$input" | env ${AGENT_ENV[@]+"${AGENT_ENV[@]}"} CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p \
     --model "$AI_MODEL" --effort "$AI_EFFORT" --tools "$tools" --allowedTools "${allowed[@]}" \

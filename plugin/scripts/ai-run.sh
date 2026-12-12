@@ -152,23 +152,31 @@ export ONE_TURN_SYSTEM
 
 # G.1 (D686): what an agent that builds and runs code starts with. Its limits' `env` names (the variables HEAD's code reads,
 # agents.env, a build's basics, Claude's login) and the basics' prefixes, nothing else. Sets AGENT_ENV to `-i NAME=value …`
-# for `env`; empty when the limits carry no `env` (an agent that runs no code), so the call runs as before.
-agent_env() {   # <limits json>
+# for `env`; empty when the limits carry no `env` (an agent that runs no code), so the call runs as before. With a record
+# path, writes there what was passed, by name only, and where the code reads each, for the run's report (D686).
+agent_env() {   # <limits json> [record path]
   AGENT_ENV=()
+  [ -z "${2:-}" ] || rm -f "$2"
   [ "$(jq -r 'has("env")' <<<"$1")" = true ] || return 0
   AGENT_ENV=(-i)
   local n p
   while IFS= read -r n; do
     case "$n" in ''|*[!A-Za-z0-9_]*|[0-9]*) continue ;; esac
-    printenv "$n" >/dev/null 2>&1 && AGENT_ENV+=("$n=$(printenv "$n")")
+    # `if`, not `&&`: a name not set here would leave the loop failing, and a driver under `set -e` would stop.
+    if printenv "$n" >/dev/null 2>&1; then AGENT_ENV+=("$n=$(printenv "$n")"); fi
   done < <(jq -r '.env.names[]' <<<"$1")
   while IFS= read -r p; do
     while IFS= read -r n; do
-      [ -n "$n" ] && AGENT_ENV+=("$n=$(printenv "$n")")
+      if [ -n "$n" ]; then AGENT_ENV+=("$n=$(printenv "$n")"); fi
     done < <(compgen -e | grep "^$p" || true)
   done < <(jq -r '.env.prefixes[]' <<<"$1")
   # The report's record of what was passed, by name only: never a value.
   AGENT_ENV_NAMES="$(printf '%s\n' "${AGENT_ENV[@]:1}" | sed 's/=.*//' | sort -u | paste -sd, -)"
+  [ -n "${2:-}" ] || return 0
+  mkdir -p "$(dirname "$2")"
+  jq -c --arg names "$AGENT_ENV_NAMES" '{passed: ($names | split(",") | map(select(. != ""))),
+      readByCode: (.env.readByCode // []), fromSettings: (.env.fromSettings // []), hidden: (.env.hiddenFromCommands // []),
+      unnamedReads: ((.env.unnamedReads // []) | length), sandbox: (.sandbox.available // false)}' <<<"$1" >"$2"
 }
 
 # G.1 (D684, D685): before an agent that builds and runs code starts. Its packages are restored with the network on,
