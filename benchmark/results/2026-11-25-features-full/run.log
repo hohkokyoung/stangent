@@ -1,0 +1,172 @@
+12:20:42	S2 (FEAT-2): prepared
+12:20:42	S3 (FEAT-3): prepared
+12:20:42	S4 (FEAT-4): prepared
+12:20:42	S5 (FEAT-5): prepared
+12:20:43	S6 (FEAT-6): prepared
+12:20:43	S7 (FEAT-7): prepared
+12:20:43	S8 (FEAT-8): prepared
+12:20:43	K1 (FEAT-9): prepared
+12:20:44	S9 (FEAT-10): prepared
+12:20:44	S10 (FEAT-11): prepared
+estimate: at least 0 AI calls, about $0 (3 earlier `ticket check` calls in this repo, average $0.0817)
+recorded	FEAT-2	points
+built	FEAT-2	bundle
+spent: 1 AI calls, $0.05 of $9
+estimate: at least 1 AI calls, about $0.13 (12 earlier `feature tests-check` calls in this repo, average $0.1256)
+recorded	FEAT-2	tests
+note: FEAT-2: the test writer asks 3 question(s) before writing tests: answer them, then `feature tests FEAT-2 --hint "<answers>"` (D453)
+spent: 2 AI calls, $0.16 of $9
+estimate: at least 1 AI calls, about $0.12 (13 earlier `feature tests-check` calls in this repo, average $0.1243)
+spent: 4 AI calls, $0.41 of $9
+estimate: at least 1 AI calls, about $0.12 (15 earlier `feature tests-check` calls in this repo, average $0.1244)
+spent: 7 AI calls, $0.98 of $9
+refused or failed: FEAT-2 tests 
+refused	FEAT-2	the tests written again with the stand-in's changes: failed
+spent: 7 AI calls, $0.98 of $9
+refused or failed: FEAT-2 approver 
+12:26:25	S2: not approved: no arm runs
+estimate: at least 0 AI calls, about $0 (7 earlier `ticket check` calls in this repo, average $0.0515)
+recorded	FEAT-3	points
+built	FEAT-3	bundle
+spent: 8 AI calls, $1.02 of $9
+estimate: at least 1 AI calls, about $0.09 (17 earlier `feature tests-check` calls in this repo, average $0.0909)
+failed	FEAT-3	tests
+spent: 10 AI calls, $1.22 of $9
+refused or failed: FEAT-3 tests 
+12:27:49	S3: the test writer's tests were refused by code: no arm runs
+estimate: at least 0 AI calls, about $0 (3 earlier `ticket check` calls in this repo, average $0.0383)
+recorded	FEAT-4	points
+built	FEAT-4	bundle
+spent: 12 AI calls, $1.31 of $9
+estimate: at least 1 AI calls, about $0.07 (6 earlier `feature tests-check` calls in this repo, average $0.0738)
+recorded	FEAT-4	tests
+spent: 13 AI calls, $1.44 of $9
+estimate: at least 1 AI calls, about $0.08 (7 earlier `feature tests-check` calls in this repo, average $0.0822)
+spent: 16 AI calls, $1.71 of $9
+refused or failed: FEAT-4 tests 
+refused	FEAT-4	the tests written again with the stand-in's changes: failed
+spent: 16 AI calls, $1.71 of $9
+refused or failed: FEAT-4 approver 
+12:31:53	S4: not approved: no arm runs
+estimate: at least 0 AI calls, about $0 (4 earlier `ticket check` calls in this repo, average $0.0628)
+recorded	FEAT-5	points
+built	FEAT-5	bundle
+spent: 17 AI calls, $1.78 of $9
+estimate: at least 1 AI calls, about $0.09 (5 earlier `feature tests-check` calls in this repo, average $0.0859)
+recorded	FEAT-5	tests
+spent: 18 AI calls, $1.89 of $9
+estimate: at least 1 AI calls, about $0.09 (6 earlier `feature tests-check` calls in this repo, average $0.0893)
+spent: 21 AI calls, $2.17 of $9
+refused or failed: FEAT-5 tests 
+refused	FEAT-5	the tests written again with the stand-in's changes: failed
+spent: 21 AI calls, $2.17 of $9
+refused or failed: FEAT-5 approver 
+12:34:49	S5: not approved: no arm runs
+estimate: at least 0 AI calls, about $0 (3 earlier `ticket check` calls in this repo, average $0.0346)
+recorded	FEAT-6	points
+built	FEAT-6	bundle
+spent: 22 AI calls, $2.22 of $9
+estimate: at least 1 AI calls, about $0.08 (5 earlier `feature tests-check` calls in this repo, average $0.0756)
+recorded	FEAT-6	tests
+spent: 23 AI calls, $2.31 of $9
+estimate: at least 1 AI calls, about $0.08 (6 earlier `feature tests-check` calls in this repo, average $0.0794)
+spent: 26 AI calls, $2.47 of $9
+approved	FEAT-6	2 kept, 0 changed, 2 missing, written again once
+spent: 26 AI calls, $2.47 of $9
+12:37:47	S6 (FEAT-6) arm A
+estimate: at least 1 AI calls, about $0.08 (5 earlier `fix check` calls in this repo, average $0.0816)
+started	FEAT-6	start
+retry	FEAT-6	check
+check-failed	FEAT-6	check
+check-failed	FEAT-6	fix
+spent: 28 AI calls, $2.76 of $9
+refused or failed: FEAT-6 check-failed 
+12:38:47	S6 A: check-failed
+estimate: at least 0 AI calls, about $0 (4 earlier `ticket check` calls in this repo, average $0.0416)
+recorded	FEAT-7	points
+built	FEAT-7	bundle
+spent: 29 AI calls, $2.80 of $9
+estimate: at least 1 AI calls, about $0.09 (12 earlier `feature tests-check` calls in this repo, average $0.0937)
+recorded	FEAT-7	tests
+spent: 30 AI calls, $2.92 of $9
+estimate: at least 1 AI calls, about $0.1 (13 earlier `feature tests-check` calls in this repo, average $0.0955)
+spent: 33 AI calls, $3.18 of $9
+approved	FEAT-7	4 kept, 0 changed, 2 missing, written again once
+spent: 33 AI calls, $3.18 of $9
+12:42:01	S7 (FEAT-7) arm A
+estimate: at least 1 AI calls, about $0.1 (2 earlier `fix check` calls in this repo, average $0.1027)
+started	FEAT-7	start
+look	FEAT-7	check
+look-retry	FEAT-7	look
+fixed	FEAT-7	look
+fixed	FEAT-7	fix
+spent: 36 AI calls, $3.51 of $9
+12:43:54	S7 A: fixed
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.0372)
+recorded	FEAT-8	points
+built	FEAT-8	bundle
+spent: 37 AI calls, $3.55 of $9
+estimate: at least 1 AI calls, about $0.07 (4 earlier `feature tests-check` calls in this repo, average $0.0704)
+recorded	FEAT-8	tests
+note: FEAT-8: the test writer asks 3 question(s) before writing tests: answer them, then `feature tests FEAT-8 --hint "<answers>"` (D453)
+spent: 38 AI calls, $3.59 of $9
+estimate: at least 1 AI calls, about $0.06 (5 earlier `feature tests-check` calls in this repo, average $0.0645)
+spent: 39 AI calls, $3.70 of $9
+approved	FEAT-8	2 kept, 0 changed, 0 missing
+spent: 40 AI calls, $3.72 of $9
+12:46:26	S8 (FEAT-8) arm A
+estimate: at least 1 AI calls, about $0.06 (3 earlier `fix check` calls in this repo, average $0.0615)
+started	FEAT-8	start
+retry	FEAT-8	check
+fixed	FEAT-8	check
+fixed	FEAT-8	fix
+spent: 42 AI calls, $3.87 of $9
+12:48:27	S8 A: fixed
+estimate: at least 0 AI calls, about $0 (2 earlier `ticket check` calls in this repo, average $0.0235)
+recorded	FEAT-9	points
+built	FEAT-9	bundle
+spent: 43 AI calls, $3.90 of $9
+estimate: at least 1 AI calls, about $0.06 (5 earlier `feature tests-check` calls in this repo, average $0.061)
+recorded	FEAT-9	tests
+spent: 44 AI calls, $4.00 of $9
+estimate: at least 1 AI calls, about $0.07 (6 earlier `feature tests-check` calls in this repo, average $0.0674)
+spent: 47 AI calls, $4.23 of $9
+approved	FEAT-9	5 kept, 0 changed, 2 missing, written again once
+spent: 47 AI calls, $4.23 of $9
+12:51:41	K1 (FEAT-9) arm A
+estimate: at least 1 AI calls, about $0.12 (1 earlier `fix check` calls in this repo, average $0.1197)
+started	FEAT-9	start
+retry	FEAT-9	check
+look	FEAT-9	check
+fixed	FEAT-9	look
+fixed	FEAT-9	fix
+spent: 50 AI calls, $4.57 of $9
+12:54:35	K1 A: fixed
+estimate: at least 0 AI calls, about $0 (3 earlier `ticket check` calls in this repo, average $0.0355)
+recorded	FEAT-10	points
+built	FEAT-10	bundle
+spent: 51 AI calls, $4.61 of $9
+estimate: at least 1 AI calls, about $0.08 (3 earlier `feature tests-check` calls in this repo, average $0.0756)
+recorded	FEAT-10	tests
+spent: 52 AI calls, $4.72 of $9
+estimate: at least 1 AI calls, about $0.08 (4 earlier `feature tests-check` calls in this repo, average $0.0842)
+spent: 54 AI calls, $4.82 of $9
+approved	FEAT-10	1 kept, 1 changed, 0 missing, written again once
+spent: 54 AI calls, $4.82 of $9
+12:57:55	S9 (FEAT-10) arm A
+estimate: at least 1 AI calls, about $0.13 (3 earlier `fix check` calls in this repo, average $0.1324)
+started	FEAT-10	start
+review	FEAT-10	check
+fixed	FEAT-10	standards
+fixed	FEAT-10	fix
+spent: 56 AI calls, $4.94 of $9
+12:59:48	S9 A: fixed
+estimate: at least 0 AI calls, about $0 (4 earlier `ticket check` calls in this repo, average $0.038)
+recorded	FEAT-11	points
+built	FEAT-11	bundle
+spent: 57 AI calls, $4.99 of $9
+estimate: at least 1 AI calls, about $0.13 (9 earlier `feature tests-check` calls in this repo, average $0.1321)
+failed	FEAT-11	tests
+spent: 59 AI calls, $5.31 of $9
+refused or failed: FEAT-11 tests 
+13:02:29	S10: the test writer's tests were refused by code: no arm runs

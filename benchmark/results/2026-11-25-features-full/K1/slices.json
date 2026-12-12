@@ -1,0 +1,54 @@
+{
+  "key": "FEAT-9",
+  "places": [
+    {
+      "id": "V1",
+      "name": "Parser.MangaVolumeRegex",
+      "reach": "reaches",
+      "test": 3
+    },
+    {
+      "id": "V2",
+      "name": "Parser.ParseVolume",
+      "reach": "reaches",
+      "test": 4
+    },
+    {
+      "id": "V4",
+      "name": "DefaultParser.Parse",
+      "reach": "reaches",
+      "test": 1
+    }
+  ],
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "criterion": "We use \"第01卷\" or \"卷1\" for volume; `(?<Series>.*)第(?<Volume>\\d+)[卷册]`,`(?<Series>.*)卷(?<Volume>\\d+)`",
+      "files": [
+        "API/Data/Metadata/ComicInfo.cs",
+        "API/Entities/Enums/AgeRating.cs",
+        "API/Entities/Enums/LibraryType.cs",
+        "API/Entities/Enums/MangaFormat.cs",
+        "API/Parser/DefaultParser.cs",
+        "API/Parser/Parser.cs",
+        "API/Parser/ParserInfo.cs",
+        "API/Services/DirectoryService.cs"
+      ],
+      "level": "integration",
+      "n": 1,
+      "target": "dotnet:API.Tests/API.Tests.csproj",
+      "tests": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "testsHash": "e76b76b5ea82269781eff385be62eb6a6106361d6be78cfa27d9d4c12fda0303",
+  "waves": [
+    [
+      1
+    ]
+  ]
+}

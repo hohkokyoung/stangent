@@ -1,0 +1,394 @@
+{
+  "approvedBy": null,
+  "approvedOn": null,
+  "baseline": {
+    "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj": []
+  },
+  "commit": "e88dcc984f61b38f9a17d504d9a65a3f0930114d",
+  "inputs": "f564e734a0220065b812bef3f635340099a06a68eebe9dca2234944b5b7ce8a6",
+  "key": "FEAT-4",
+  "levels": {
+    "browser": [],
+    "integration": [
+      "dotnet:src/NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj"
+    ],
+    "unit": [
+      "dotnet:src/NzbDrone.Api.Test/Sonarr.Api.Test.csproj",
+      "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj"
+    ]
+  },
+  "missing": [
+    "browser"
+  ],
+  "places": [
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "the data the starting point holds",
+      "id": "V1",
+      "leaves": [],
+      "line": 16,
+      "name": "LanguageParser.Logger",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.LanguageParser.Logger",
+      "notNeeded": "Logger is only used for trace messages and doesn't change what is parsed."
+    },
+    {
+      "file": "src/NzbDrone.Core/Languages/Language.cs",
+      "how": "the data the starting point holds",
+      "id": "V2",
+      "leaves": [],
+      "line": 77,
+      "name": "Language.German",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Languages.Language.German",
+      "notNeeded": "The German enum value only matters to the existing German DL rule, not to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Languages/Language.cs",
+      "how": "the data the starting point holds",
+      "id": "V3",
+      "leaves": [],
+      "line": 120,
+      "name": "Language.Original",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Languages.Language.Original",
+      "test": 1
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "reads `LanguageParser.Logger`",
+      "id": "V4",
+      "leaves": [],
+      "line": 318,
+      "name": "LanguageParser.ParseLanguageTags",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.ParseLanguageTags(System.String)",
+      "notNeeded": "Subtitle tag parsing is unrelated to release-title languages."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "reads `LanguageParser.Logger`",
+      "id": "V5",
+      "leaves": [],
+      "line": 38,
+      "name": "LanguageParser.ParseLanguages",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.ParseLanguages(System.String)",
+      "test": 2
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "reads `LanguageParser.Logger`",
+      "id": "V6",
+      "leaves": [],
+      "line": 217,
+      "name": "LanguageParser.ParseSubtitleLanguage",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.ParseSubtitleLanguage(System.String)",
+      "notNeeded": "Subtitle file language parsing is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "reads `LanguageParser.Logger`",
+      "id": "V7",
+      "leaves": [],
+      "line": 262,
+      "name": "LanguageParser.ParseSubtitleLanguageInformation",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.ParseSubtitleLanguageInformation(System.String)",
+      "notNeeded": "Subtitle information parsing is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/IsoLanguages.cs",
+      "how": "is worked out from `Language.German`",
+      "id": "V8",
+      "leaves": [],
+      "line": 11,
+      "name": "IsoLanguages.All",
+      "node": "Sonarr.Core|F:NzbDrone.Core.Parser.IsoLanguages.All",
+      "notNeeded": "The ISO language list does not change when Original is parsed from a title."
+    },
+    {
+      "file": "src/NzbDrone.Core/Parser/LanguageParser.cs",
+      "how": "reads `Language.German`",
+      "id": "V9",
+      "leaves": [],
+      "line": 337,
+      "name": "LanguageParser.RegexLanguage",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Parser.LanguageParser.RegexLanguage(System.String)",
+      "notNeeded": "The regex language lookup is not needed; Original can be added in ParseLanguages."
+    },
+    {
+      "file": "src/NzbDrone.Core/Languages/Language.cs",
+      "how": "is worked out from `Language.German`",
+      "id": "V10",
+      "leaves": [],
+      "line": 122,
+      "name": "Language.All",
+      "node": "Sonarr.Core|P:NzbDrone.Core.Languages.Language.All",
+      "notNeeded": "The language list is unchanged by this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/LanguageSpecification.cs",
+      "how": "reads `Language.Original`",
+      "id": "V11",
+      "leaves": [],
+      "line": 60,
+      "name": "LanguageSpecification.IsSatisfiedByWithNegate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.LanguageSpecification.IsSatisfiedByWithNegate(NzbDrone.Core.CustomFormats.CustomFormatInput)",
+      "notNeeded": "Custom format matching already handles Language.Original."
+    },
+    {
+      "file": "src/NzbDrone.Core/CustomFormats/Specifications/LanguageSpecification.cs",
+      "how": "reads `Language.Original`",
+      "id": "V12",
+      "leaves": [],
+      "line": 46,
+      "name": "LanguageSpecification.IsSatisfiedByWithoutNegate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.CustomFormats.LanguageSpecification.IsSatisfiedByWithoutNegate(NzbDrone.Core.CustomFormats.CustomFormatInput)",
+      "notNeeded": "Custom format matching already handles Language.Original."
+    },
+    {
+      "file": "src/NzbDrone.Core/Download/Aggregation/Aggregators/AggregateLanguages.cs",
+      "how": "reads `Language.Original`",
+      "id": "V13",
+      "leaves": [],
+      "line": 25,
+      "name": "AggregateLanguages.Aggregate",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Download.Aggregation.Aggregators.AggregateLanguages.Aggregate(NzbDrone.Core.Parser.Model.RemoteEpisode)",
+      "notNeeded": "Aggregate already resolves Language.Original; the ticket only needs the parser to emit it."
+    },
+    {
+      "file": "src/NzbDrone.Common/Extensions/IEnumerableExtensions.cs",
+      "how": "`LanguageParser.ParseLanguageTags` calls it with the value (a helper called from 94 places: not walked on)",
+      "id": "V14",
+      "leaves": [],
+      "line": 91,
+      "name": "EnumerableExtensions.Empty",
+      "node": "Sonarr.Common|M:NzbDrone.Common.Extensions.EnumerableExtensions.Empty``1(System.Collections.Generic.IEnumerable{``0})",
+      "notNeeded": "Generic Empty helper is unaffected."
+    },
+    {
+      "file": "src/NzbDrone.Core/Datastore/Migration/195_parse_language_tags_from_existing_subtitle_files.cs",
+      "how": "calls `LanguageParser.ParseLanguageTags`, and gets what it returns",
+      "id": "V15",
+      "leaves": [],
+      "line": 18,
+      "name": "parse_language_tags_from_existing_subtitle_files.UpdateLanguageTags",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Datastore.Migration.parse_language_tags_from_existing_subtitle_files.UpdateLanguageTags(System.Data.IDbConnection,System.Data.IDbTransaction)",
+      "notNeeded": "The migration parses subtitle tags, not release titles."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`PendingReleaseService.IncludeRemoteEpisodes` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V16",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 67,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Series lookup is unrelated to language parsing."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeService.cs",
+      "how": "`ManualImportService.ReprocessItem` calls it with the value (through `IEpisodeService.GetEpisodes`)",
+      "id": "V17",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 67,
+      "name": "EpisodeService.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeService.GetEpisodes(System.Collections.Generic.IEnumerable{System.Int32})",
+      "notNeeded": "Episode lookup is unrelated to language parsing."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesService.cs",
+      "how": "`ManualImportService.ReprocessItem` calls it with the value (through `ISeriesService.GetSeries`)",
+      "id": "V18",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 62,
+      "name": "SeriesService.GetSeries",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesService.GetSeries(System.Int32)",
+      "notNeeded": "Series lookup is unrelated to language parsing."
+    },
+    {
+      "file": "src/NzbDrone.Core/MediaFiles/ScriptImportDecider.cs",
+      "how": "calls `IsoLanguages.Get`, and gets what it returns",
+      "id": "V19",
+      "leaves": [
+        "reads the table `Tags` (the value may be in the query)"
+      ],
+      "line": 113,
+      "name": "ImportScriptService.TryImport",
+      "node": "Sonarr.Core|M:NzbDrone.Core.MediaFiles.ImportScriptService.TryImport(System.String,System.String,NzbDrone.Core.Parser.Model.LocalEpisode,NzbDrone.Core.MediaFiles.EpisodeFile,NzbDrone.Common.Disk.TransferMode)",
+      "notNeeded": "Script import is unrelated to release-title language parsing."
+    },
+    {
+      "file": "src/NzbDrone.Core/Indexers/IndexerRepository.cs",
+      "how": "`IndexerFactory.FindByName` calls it with the value (through `IIndexerRepository.FindByName`)",
+      "id": "V20",
+      "leaves": [
+        "reads the table `Indexers` (the value may be in the query)"
+      ],
+      "line": 20,
+      "name": "IndexerRepository.FindByName",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Indexers.IndexerRepository.FindByName(System.String)",
+      "notNeeded": "Indexer lookup is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTitle` calls it with the value (through `ISeriesRepository.FindByTitle`)",
+      "id": "V21",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 36,
+      "name": "SeriesRepository.FindByTitle",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTitle(System.String)",
+      "notNeeded": "Series lookup is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisodeByTitle` calls it with the value (through `IEpisodeRepository.GetEpisodes`)",
+      "id": "V22",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 75,
+      "name": "EpisodeRepository.GetEpisodes",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.GetEpisodes(System.Int32,System.Int32)",
+      "notNeeded": "Episode lookup is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/EpisodeRepository.cs",
+      "how": "`EpisodeService.FindEpisodesBySceneNumbering` calls it with the value (through `IEpisodeRepository.FindEpisodesBySceneNumbering`)",
+      "id": "V23",
+      "leaves": [
+        "reads the table `Episodes` (the value may be in the query)"
+      ],
+      "line": 143,
+      "name": "EpisodeRepository.FindEpisodesBySceneNumbering",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.EpisodeRepository.FindEpisodesBySceneNumbering(System.Int32,System.Int32,System.Int32)",
+      "notNeeded": "Episode lookup is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByImdbId` calls it with the value (through `ISeriesRepository.FindByImdbId`)",
+      "id": "V24",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 77,
+      "name": "SeriesRepository.FindByImdbId",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByImdbId(System.String)",
+      "notNeeded": "Series lookup is unrelated to this ticket."
+    },
+    {
+      "file": "src/NzbDrone.Core/Tv/SeriesRepository.cs",
+      "how": "`SeriesService.FindByTitleInexact` calls it with the value (through `ISeriesRepository.FindByTitleInexact`)",
+      "id": "V25",
+      "leaves": [
+        "reads the table `Series` (the value may be in the query)"
+      ],
+      "line": 55,
+      "name": "SeriesRepository.FindByTitleInexact",
+      "node": "Sonarr.Core|M:NzbDrone.Core.Tv.SeriesRepository.FindByTitleInexact(System.String)",
+      "notNeeded": "Series lookup is unrelated to this ticket."
+    }
+  ],
+  "schemaVersion": 1,
+  "status": "written",
+  "tests": [
+    {
+      "assertion": {
+        "line": 17,
+        "text": "result.Should().Contain(Language.Original);"
+      },
+      "criterion": "parse \"Original\" or \"ORIG\" or similar expressions in release titles",
+      "hash": "62b63bb9dfbd33cdeeafe5c139abd65ff65ddfe1a94e5f9a3a54caa7f919e424",
+      "level": "unit",
+      "n": 1,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/OriginalLanguageParserFixture.cs",
+          "line": 17,
+          "message": "Expected collection {Russian} to contain Original.",
+          "ms": 5326,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected collection {Russian} to contain Original.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S4/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/OriginalLanguageParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.OriginalLanguageParserFixture.should_parse_original_word_as_original_language",
+      "why": "LanguageParser.ParseLanguages is a pure parsing rule one class decides."
+    },
+    {
+      "assertion": {
+        "line": 26,
+        "text": "result.Should().Contain(Language.Original);"
+      },
+      "criterion": "parse \"Original\" or \"ORIG\" or similar expressions in release titles",
+      "hash": "62b63bb9dfbd33cdeeafe5c139abd65ff65ddfe1a94e5f9a3a54caa7f919e424",
+      "level": "unit",
+      "n": 2,
+      "runs": [
+        {
+          "file": "src/NzbDrone.Core.Test/ParserTests/OriginalLanguageParserFixture.cs",
+          "line": 26,
+          "message": "Expected collection {Russian} to contain Original.",
+          "ms": 3831,
+          "result": "failed-on-assertion"
+        }
+      ],
+      "shows": "Expected collection {Russian} to contain Original.",
+      "target": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+      "targetSpec": {
+        "args": "-p:EnableWindowsTargeting=true -p:SolutionDir=/Users/hohkokyoung/stangent-bench/features/S4/src/ -p:NuGetAudit=false",
+        "covers": [
+          "src/NzbDrone.Core/Sonarr.Core.csproj"
+        ],
+        "dir": "src/NzbDrone.Core.Test",
+        "filter": "TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest",
+        "id": "dotnet:src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "kind": "unit",
+        "patterns": [
+          "*.cs"
+        ],
+        "project": "src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj",
+        "runner": "dotnet"
+      },
+      "testFile": "src/NzbDrone.Core.Test/ParserTests/OriginalLanguageParserFixture.cs",
+      "testName": "NzbDrone.Core.Test.ParserTests.OriginalLanguageParserFixture.should_parse_orig_as_original_language",
+      "why": "Same parsing rule, the ORIG abbreviation variant, decided by one class."
+    }
+  ],
+  "usage": {
+    "cacheReadTokens": 115584,
+    "cacheWriteTokens": 17713,
+    "calls": 1,
+    "costUsd": 0.132563,
+    "inputTokens": 12,
+    "model": "claude-sonnet-5-5",
+    "ms": 28656,
+    "outputTokens": 3857,
+    "settings": {
+      "agent": "stangent-test-writer",
+      "claudeVersion": "2.1.292 (Claude Code)",
+      "effort": "medium",
+      "mode": "agentic",
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

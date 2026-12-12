@@ -1291,6 +1291,32 @@ none on S3 in D460).
 **What it shows:** D458–D468 together win back the two features the test writer alone kept losing. **Not shown:** that
 it holds in one run of all ten.
 
+## D470 · One full run of all ten: 2 of 10 right; three features lost to a test host crash code charged to the writer
+
+**Date:** 2026-11-25. **Who:** measured (owner: "Commit, run all ten"). **Build:** `c19ec83`, harness `bd0b75b`. **Run**
+(`benchmark/results/2026-11-25-features-full/`, arm A, all ten put back to sealed first, leftovers in
+`~/stangent-bench/features-prev-2026-11-25-d470/`, branches `bench-pre-d470/…`; S2's and S8's uncommitted additions to
+existing test files saved there unread before they were put back): $5.31 of a $9 cap, 59 AI calls, the fixers $0.88.
+
+**Right by the developers' hidden tests: S8 and S9, 2 of 10. Bar 1 (6) fails in one run.** D469's 7 of 10 was across
+runs; this run shows how much a single run varies, and where the losses sit:
+- **S3, S4, S5: lost to an environment fault, not the writer.** In `feature tests-check`, the full run of
+  `Sonarr.Core.Test` (the baseline of what already fails) **crashed its test host at the first test** ("The active test
+  run was aborted. Reason: Test host process crashed", within a second, 0 results), on all three between 12:27 and
+  12:35; S6's full run minutes later was fine. Code read "no results" as the writer's failure (D352: unknown is never
+  "nothing failing", rightly) and spent the writer's one retry on it, so no test was ever approved.
+- **S2:** the stand-in (D468) asked for two missing cases; the rewritten tests named a unit test of one aggregator for
+  `AggregationService.Augment`, which it never reaches; D463's reach check refused it (correct), with no retry left.
+- **S10:** two of its new variations already pass on today's code (D426 (1), correct). **S6:** check-failed at the
+  fixer (right in D457). **K1, S7:** green on tests weaker than the key (K1 was right in D451's runs).
+
+**What it shows:** the product's losses here are mostly before the build, and three are not the product's at all.
+**Fix, free (my call, next):** a full run that leaves no results because the test host crashed (or nothing ran) is run
+again once by code before anything is charged to the writer; still none, and the step stops as "not checked" for a
+resume, keeping the writer's retry. Then S3, S4, S5 again (about $1.50, asked first).
+
+*Committed 2026-12-13: written on 2026-11-25 but left uncommitted in a worktree (D471 names it as "recorded on another branch"); found while checking that main held all built work. Its results: `benchmark/results/2026-11-25-features-full/`.*
+
 ## D471 · A broad ticket gets its answers from Jira: the test writer's questions go to the ticket, the replies come back on pull
 
 **Date:** 2026-11-25. **Who:** the owner. (D470 is recorded in the session that started this build, on another branch:

@@ -1,0 +1,2 @@
+The developer asked for these changes to the acceptance tests:
+- No test shows this yet: A test that ParsingService matches the series from the release. The ticket's expected outcome is 'Matching series Star Wars Tripulación Perdida' instead of 'Unknown Series'. The answers for FindSeries and GetSeriesByAllTitles call this 'fixed by the parser change', but no test shows the title lookup succeeding on the parsed title. Add one that parses the ticket's release and checks that ParsingService.GetSeries or Map finds a series titled 'Star Wars Tripulación Perdida'.

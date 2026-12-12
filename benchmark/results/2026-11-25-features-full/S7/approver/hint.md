@@ -1,0 +1,3 @@
+The developer asked for these changes to the acceptance tests:
+- No test shows this yet: A test that clearly invalid paths (e.g. empty, relative, or malformed paths) are still rejected on any OS, so the improvement doesn't just make everything valid.
+- No test shows this yet: A test at the shared validator level where the validation is actually used, such as the path validators for root folders or settings, accepting a foreign-OS path (the 'not needed' answer for RootFolderService.AllWithUnmappedFolders only relies on IsPathValid's result, which is acceptable, but a validator-level test would show the user-facing effect).

@@ -1,0 +1,5 @@
+passed  API.Tests.Parser.ChineseDefaultParserTests.Parse_DiJuanFilename_YieldsSeriesAndVolume (this slice's test)
+passed  API.Tests.Parser.ChineseDefaultParserTests.Parse_JuanNumberFilename_YieldsSeriesAndVolume (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_DiYuanJuan (this slice's test)
+passed  API.Tests.Parser.ChineseParserTests.ParseVolume_JuanNumber (this slice's test)
+full run of dotnet:API.Tests/API.Tests.csproj: nothing new failing
