@@ -66,7 +66,7 @@ public static partial class PrPost
     /// <summary>Posts <paramref name="review"/> (contract <c>pr-review</c>) to the PR and says what it did. <paramref name="prefix"/>
     /// is the stangent root's folder inside the git repo (<c>git rev-parse --show-prefix</c>): the review's paths are below it,
     /// GitHub's from the repo's top.</summary>
-    public static JsonObject Post(IGitHubApi api, Pull pull, JsonObject review, string prefix = "", string? me = null)
+    public static JsonObject Post(IGitHubApi api, Pull pull, JsonObject review, string prefix = "", string? me = null, string? root = null)
     {
         var head = (string?)review["head"] ?? "";
         if (head != pull.HeadSha)
@@ -98,23 +98,33 @@ public static partial class PrPost
         {
             posted = api.Send("POST", $"{at}/reviews", new JsonObject { ["commit_id"] = head, ["event"] = "COMMENT", ["body"] = body, ["comments"] = comments });
             state = "posted";
+            Log("review posted", posted, body, comments);
         }
         else
         {
             // New line findings first, in a review of their own (GitHub takes line comments only inside a review); then the summary.
             if (comments.Count > 0)
-                posted = api.Send("POST", $"{at}/reviews", new JsonObject
-                {
-                    ["commit_id"] = head, ["event"] = "COMMENT", ["comments"] = comments,
-                    ["body"] = $"{MoreMark}\nStangent: {plan.Post.Count} new line finding(s) for `{Short(head)}`. The summary is Stangent's first review on this PR, edited in place.",
-                });
+            {
+                var more = $"{MoreMark}\nStangent: {plan.Post.Count} new line finding(s) for `{Short(head)}`. The summary is Stangent's first review on this PR, edited in place.";
+                posted = api.Send("POST", $"{at}/reviews", new JsonObject { ["commit_id"] = head, ["event"] = "COMMENT", ["comments"] = comments, ["body"] = more });
+                Log("line findings posted", posted, more, comments);
+            }
             if (Same((string?)summary["body"], body)) state = "unchanged";
             else
             {
                 api.Send("PUT", $"{at}/reviews/{(long)summary["id"]!}", new JsonObject { ["body"] = body });
                 state = "edited";
+                Log("summary edited", summary, body, null);
             }
         }
+        // AU.7 (D699): each write to the PR kept as sent, the line comments with it.
+        void Log(string action, JsonNode? on, string text, JsonArray? lines)
+        {
+            if (root is null) return;
+            PostedLog.Add(root, "github", $"{pull.Repo}#{pull.Number}", action, on?["id"] is JsonValue id ? id.ToString() : null, me, text,
+                new JsonObject { ["head"] = head, ["lineComments"] = lines?.DeepClone() });
+        }
+
         if (posted is not null && (string?)posted["state"] is { } s && s != "COMMENTED")
             throw new StangentException("github_failed", $"GitHub kept the review as {s}, not COMMENTED.", ExitCodes.Failed);
 

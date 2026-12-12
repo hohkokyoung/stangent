@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Stangent.Core;
@@ -13,33 +14,48 @@ public static class RunShelf
     /// <summary>The folder below <c>.stangent</c> that holds earlier runs.</summary>
     public const string Folder = "runs";
 
+    /// <summary>AU.3: one line for each folder kept, in <c>.stangent/runs/</c>: when, from where, to where (both below
+    /// <c>.stangent</c>), and the run that started (the driver's <c>STANGENT_RUN_ID</c>, null outside a driver).</summary>
+    public const string KeptLog = "kept.jsonl";
+
     const string Stangent = ".stangent";
 
     static readonly Regex IdShape = new(@"^\d{8}T\d{6}Z-[0-9a-f]{4}$", RegexOptions.CultureInvariant);
 
     /// <summary>Empties <paramref name="dir"/>'s place for a new run: an earlier run there is moved under
-    /// <c>.stangent/runs/</c>, never deleted. Returns where it went, or null when nothing was kept.</summary>
+    /// <c>.stangent/runs/</c>, never deleted, and a line goes in <see cref="KeptLog"/>. Returns where it went, or null when
+    /// nothing was kept.</summary>
     public static string? Clear(string dir)
     {
         if (!Directory.Exists(dir)) return null;
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir));
-        var place = Place(full);
-        if (place is null || !Directory.EnumerateFileSystemEntries(full).Any())
+        var where = Where(full);
+        if (where is not { } w || !Directory.EnumerateFileSystemEntries(full).Any())
         {
             Directory.Delete(full, recursive: true);
             return null;
         }
         string target;
-        do target = Path.Combine(place, Id(full));
+        do target = Path.Combine(w.Place, Id(full));
         while (Directory.Exists(target));
-        Directory.CreateDirectory(place);
+        Directory.CreateDirectory(w.Place);
         Directory.Move(full, target);
+        var line = new JsonObject
+        {
+            ["at"] = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+            ["from"] = Below(w.Stangent, full), ["to"] = Below(w.Stangent, target),
+            ["run"] = Environment.GetEnvironmentVariable("STANGENT_RUN_ID") is { Length: > 0 } run ? run : null,
+        };
+        File.AppendAllText(Path.Combine(w.Stangent, Folder, KeptLog), CanonicalJson.SerializeCompact(line) + "\n");
         return target;
     }
 
-    /// <summary>The folder that keeps <paramref name="full"/>'s earlier runs, or null when it isn't a run's record: outside
-    /// every <c>.stangent</c> folder, or already under <c>.stangent/runs/</c>. The nearest <c>.stangent</c> owns it.</summary>
-    static string? Place(string full)
+    static string Below(string stangent, string path) => Path.GetRelativePath(stangent, path).Replace('\\', '/');
+
+    /// <summary>The <c>.stangent</c> folder that owns <paramref name="full"/> (the nearest) and the folder that keeps its
+    /// earlier runs; null when it isn't a run's record: outside every <c>.stangent</c> folder, or already under
+    /// <c>.stangent/runs/</c>.</summary>
+    static (string Stangent, string Place)? Where(string full)
     {
         var sep = Path.DirectorySeparatorChar;
         var marker = sep + Stangent + sep;
@@ -48,7 +64,7 @@ public static class RunShelf
         var root = full[..(at + marker.Length - 1)];
         var rel = full[(at + marker.Length)..];
         if (rel.Length == 0 || rel == Folder || rel.StartsWith(Folder + sep, StringComparison.Ordinal)) return null;
-        return Path.Combine(root, Folder, rel);
+        return (root, Path.Combine(root, Folder, rel));
     }
 
     /// <summary>An earlier run's id: when it last wrote anything (UTC), then a short random part, so two runs kept in the
@@ -68,9 +84,9 @@ public static class RunShelf
     /// <c>.stangent/runs/</c>.</summary>
     public static IReadOnlyList<string> Kept(string dir)
     {
-        var place = Place(Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)));
-        return place is not null && Directory.Exists(place)
-            ? [.. Directory.GetDirectories(place).Where(d => IdShape.IsMatch(Path.GetFileName(d))).Order(StringComparer.Ordinal)]
+        var where = Where(Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)));
+        return where is { } w && Directory.Exists(w.Place)
+            ? [.. Directory.GetDirectories(w.Place).Where(d => IdShape.IsMatch(Path.GetFileName(d))).Order(StringComparer.Ordinal)]
             : [];
     }
 }

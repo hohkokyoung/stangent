@@ -44,6 +44,18 @@ public sealed class RunShelfTests : IDisposable
     }
 
     [Fact]
+    public void Each_kept_folder_gets_a_line_saying_when_from_where_and_to_where()
+    {
+        var dir = Make(".stangent/fix/K-3", ("report.md", "r"));
+        var kept = RunShelf.Clear(dir)!;
+        var line = System.Text.Json.Nodes.JsonNode.Parse(Assert.Single(File.ReadAllLines(Path.Combine(root, ".stangent", "runs", RunShelf.KeptLog))))!;
+        Assert.Equal("fix/K-3", (string?)line["from"]);
+        Assert.Equal("runs/fix/K-3/" + Path.GetFileName(kept), (string?)line["to"]);
+        Assert.Matches(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", (string?)line["at"]);
+        Assert.Empty(RunShelf.Kept(Path.Combine(root, ".stangent", "runs")));   // the log is not a kept run
+    }
+
+    [Fact]
     public void Scratch_outside_stangent_an_empty_folder_and_a_kept_run_itself_are_deleted_as_before()
     {
         var scratch = Make("tmp/work", ("x.txt", "x"));

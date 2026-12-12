@@ -45,7 +45,7 @@ static class PrCommands
                 // D564 (2), D566: the other open PRs into the same base, read only; this review names overlaps, never posts on theirs.
                 var result = Review(ctx.Repo, baseRef, head, p.GetValue(costOption),
                     () => PrOthers.FromGitHub(api, slug, number.Value, pull.BaseRef.Length > 0 ? pull.BaseRef : PrOthers.BranchOf(baseRef), prefix), free);
-                result["github"] = PrPost.Post(api, pull, result, prefix, me);
+                result["github"] = PrPost.Post(api, pull, result, prefix, me, ctx.Repo.Root);
                 return result;
             },
             p.GetValue(formatOption) == "md" ? r => PrReview.Markdown(r!.AsObject()) + Posted(r!["github"]) : null));

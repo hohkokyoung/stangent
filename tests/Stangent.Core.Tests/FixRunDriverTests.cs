@@ -291,6 +291,60 @@ public sealed class FixRunDriverTests : IDisposable
         Assert.False((bool)json["sandbox"]!);
     }
 
+    // AU.3 (D698): every run gets an id, a start line and an end line in .stangent/runs.jsonl, and its commands get the id.
+    [Fact]
+    public void A_run_logs_a_start_and_an_end_line_and_its_commands_get_the_run_id()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        rig.Stangent($"""
+            "fix start K-1") echo '{Started}' ;;
+            "fix prepare K-1 --context files") echo '{Step("prepared", "run")}' ;;
+            "fix check K-1 --usage "*) echo '{Step("fixed", "none")}' ;;
+            "fix report K-1") printf '%s' "$STANGENT_RUN_ID" >"$FAKE_DIR/run-id"; echo '{Report("fixed")}' ;;
+            """);
+        rig.Put(".stangent/tickets/K-1/pulls/log.jsonl", "{\"at\":\"2026-12-03T10:02:00Z\",\"version\":\"a1f3a1f3a1f3a1f3\"}\n");
+
+        var result = rig.Run(Script, "--max-cost", "3", "K-1");
+
+        Assert.True(result.Exit == 0, result.Err);
+        var lines = File.ReadAllLines(Path.Combine(rig.Work, ".stangent/runs.jsonl")).Select(l => System.Text.Json.Nodes.JsonNode.Parse(l)!).ToList();
+        Assert.Equal(2, lines.Count);
+        var (start, end) = (lines[0], lines[1]);
+        var id = (string)start["run"]!;
+        Assert.Matches(@"^\d{8}T\d{6}Z-[0-9a-f]{4}$", id);
+        Assert.Equal(id, File.ReadAllText(Path.Combine(rig.Dir, "run-id")));
+        Assert.Equal("start", (string?)start["event"]);
+        Assert.Equal("fix", (string?)start["kind"]);
+        Assert.Contains("K-1", start["args"]!.AsArray().Select(a => (string?)a));
+        Assert.Equal(3.0, (double)start["cap"]!);
+        Assert.Matches("^[0-9a-f]{40}$", (string?)start["stangent"]);   // these scripts run from a git checkout
+        Assert.Equal("end", (string?)end["event"]);
+        Assert.Equal(id, (string?)end["run"]);
+        Assert.Equal(0, (int)end["exit"]!);
+        Assert.Null(end["stop"]);
+        Assert.Equal("a1f3a1f3a1f3a1f3", (string?)end["ticketVersions"]!["K-1"]);
+        Assert.Empty(end["hookRefusals"]!.AsArray());   // AU.9: none refused in this run
+    }
+
+    [Fact]
+    public void A_run_inside_another_keeps_its_id_and_logs_nothing_of_its_own()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        rig.Stangent($"""
+            "fix start K-1") echo '{Started}' ;;
+            "fix prepare K-1 --context files") echo '{Step("prepared", "run")}' ;;
+            "fix check K-1 --usage "*) echo '{Step("fixed", "none")}' ;;
+            "fix report K-1") printf '%s' "$STANGENT_RUN_ID" >"$FAKE_DIR/run-id"; echo '{Report("fixed")}' ;;
+            """);
+        rig.Env["STANGENT_RUN_ID"] = "20261212T000000Z-0001";
+
+        var result = rig.Run(Script, "--max-cost", "3", "K-1");
+
+        Assert.True(result.Exit == 0, result.Err);
+        Assert.Equal("20261212T000000Z-0001", File.ReadAllText(Path.Combine(rig.Dir, "run-id")));
+        Assert.False(File.Exists(Path.Combine(rig.Work, ".stangent/runs.jsonl")));
+    }
+
     [Fact]
     public void Without_a_sandbox_the_agent_runs_and_a_warning_says_what_is_lost()
     {

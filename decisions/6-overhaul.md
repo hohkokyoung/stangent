@@ -6148,3 +6148,55 @@ before then; AU.3 records the driver's id and the kept folder side by side. Kept
 id, so `stangent audit <KEY>` finds a ticket's earlier runs under its own key. Tests: RunShelfTests 3, FixLoopTests
 "A replaced run keeps its records…", AiRunDriverTests "Each time a call runs keeps its own answer…".
 
+**D698 AU.3 built (2026-12-12, owner "Yes, commit and merge" for AU.2 then "just continue working"; uncommitted):** the
+run log is written by the cost guard (`cost-guard.sh`), which every paid driver already starts with `guard_init` and ends
+with `guard_finish`, so all 15 drivers log without a line of their own. `run_log_start` gives the run its id
+(`STANGENT_RUN_ID`: UTC time and 4 random hex characters, as AU.2's kept folders), exported to every command the run makes,
+and appends a `start` line: run, kind (the driver's name), the command as typed and its words, who (git's user name, else
+`$USER`), when, the cap, and Stangent's commit. The `end` line comes from `guard_finish` (and the exit trap, for a run that
+stops another way): exit code, calls and dollars on this run's part of the ledger, any stop with its code and reason, what
+was refused, and the version (AU.1) of each ticket the command named. A run started inside another (the id already set)
+is part of it and logs nothing of its own. `RunShelf` writes `.stangent/runs/kept.jsonl` (when, from, to, the run that
+started), so a kept folder is joined to its run. `stangent audit <KEY> [--format md]` (`TicketAudit`) reads the pulls,
+the runs whose command named the ticket, the `.stangent/` state histories' moves whose id names it, and the kept folders,
+in time order; then which ticket version each proof attempt, fix and feature run and draft used, flagging any made before
+the ticket changed. **My calls:** two lines a run (start and end) rather than D698's one, so a run killed midway still
+shows; Stangent's commit is `STANGENT_VERSION` when set, else the commit of the checkout the scripts run from, and null
+from an installed plugin, because asking the CLI would add a command to every run (and to every driver test's recorded
+calls); a run names a ticket when the ticket key is a word of its command. Cap, spend and stops (part of AU.9) are in the
+end line already; AU.9 is left with the read-only hook's refusals. Not yet: one-turn calls' `times.jsonl` lines carry no
+run id. Tests: FixRunDriverTests "A run logs a start and an end line…" and "A run inside another…", RunShelfTests "Each
+kept folder gets a line…", TicketHistoryTests "The audit tells the story in order…".
+
+**D699 AU.7 built (2026-12-12, under the owner's "just continue working"; uncommitted):** `PostedLog` (Stangent.Core)
+appends to `.stangent/posted.jsonl` at each of the three places Stangent writes outside the repo: a draft posted to a
+ticket (`ticket post`, with the draft's name and the ticket version it was written from), a release's comments on its
+tickets (`release tickets --post`, with the release branch), and the PR review (`pr review --post` and `ci`'s review: the
+review posted, the summary edited in place, the line findings posted, each with its exact text, the line comments and the
+head). Each line: when, where (the tracker's source or `github`), the target (the ticket key, `owner/repo#N`), the action,
+the id the other side gave it, who, the run (`STANGENT_RUN_ID`) and the text. `stangent audit <KEY>` shows each post in its
+place in time, its first line clipped. **My calls:** one file for every target rather than one per ticket, so a PR's posts
+sit beside the tickets'; `PrPost.Post` logs only when its caller names the repo's root (both callers do), so its tests
+that don't are unchanged. A bug its test caught: GitHub's review id read as a long failed on a smaller number, now read
+as text. Not logged: the release MR's description (`release open`) and the records MR, which live in the repo's own
+history on the code host. Tests: TicketDraftTests "Each post is kept as posted…", PrPostTests "A posted review is kept
+word for word…" (it compared the line comments as text at first; the log sorts keys, so it now compares them as JSON).
+
+**D699 AU.8 built (2026-12-12; uncommitted):** a fix commit's trailers are `Stangent-Fix: <KEY>`, then `Stangent-Run:
+<id>` when the run has an id (from a driver), then `Stangent-Ticket-Version: <version>` when the fix's state has one
+(AU.1). Git reads them as trailers (`git log --format=%(trailers:key=Stangent-Run,valueonly)`), so a commit on any branch
+leads to its run in the run log and to the ticket's words of the time. The PR review's reading of `Stangent-Fix` is
+unchanged. The acceptance-test and reproduce commits carry none: code commits them, not an agent's edits. Test:
+FixLoopTests "A fix commit names its run and the ticket version it started from".
+
+**D699 AU.9 built (2026-12-12; uncommitted):** the cap, spend and stops were put in AU.3's end line already; AU.9 adds the
+read-only hook's refusals. The hook's command, built by `guard_read_only_settings` after `guard_init`, now names
+`STANGENT_REFUSALS` (a file in the run's cost folder), and the hook appends each refusal there (when, the tool, the agent,
+why) before refusing. The end line carries this run's refusals as `hookRefusals`, counted from where the file stood when
+the run started, and `stangent audit` names them in the run's ended line. A hook run outside a driver (a person's own
+session) notes nothing, as before. Tests: ReadOnlyHookTests "Each refusal is noted where the driver says…", and the
+run-log driver test checks `hookRefusals` is empty when nothing was refused.
+
+**Audit scope B done (D697):** AU.1, AU.2, AU.3, AU.7, AU.8 and AU.9 built. Left, by D697's choice: AU.4, AU.5, AU.6, AU.10,
+only if a client or regulator asks for records an outsider can trust. Also left: nothing is ever pruned.
+

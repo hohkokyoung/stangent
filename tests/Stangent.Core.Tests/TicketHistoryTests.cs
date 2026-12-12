@@ -75,6 +75,56 @@ public class TicketHistoryTests
         Assert.Contains("**comment 2 deleted**", md);
     }
 
+    // AU.3 (D697, D698): the ticket's story in order, from the pulls, the run log, the state history and the kept runs; and
+    // which version each record used, a draft from before the ticket changed flagged.
+    [Fact]
+    public async Task The_audit_tells_the_story_in_order_and_flags_a_record_made_before_the_ticket_changed()
+    {
+        using var repo = TicketFixtures.Repo();
+        Ticket(repo, "Prices should round to 2 places.");
+        await Pull(repo, "SON-1");
+        var first = TicketPull.CurrentVersion(repo.Root, "SON-1")!;
+        var paths = new TicketPaths(repo.Root, "SON-1");
+        Directory.CreateDirectory(TicketDrafts.Dir(paths));
+        File.WriteAllText(Path.Combine(TicketDrafts.Dir(paths), "questions-plain.json"),
+            $$$"""{"key":"SON-1","kind":"questions","tone":"plain","ticketVersion":"{{{first}}}","posted":{"by":"pat","at":"2026-12-04T09:00:00Z","commentId":"77"}}""");
+        Ticket(repo, "Prices should round to 0 places.");
+        await Pull(repo, "SON-1");
+        var second = TicketPull.CurrentVersion(repo.Root, "SON-1")!;
+
+        File.WriteAllText(Path.Combine(repo.Root, TicketAudit.RunLog), string.Join("\n",
+            """{"event":"start","run":"20261205T080000Z-aaaa","kind":"ticket","command":"plugin/scripts/ticket-run.sh --questions SON-1","args":["--questions","SON-1"],"who":"Pat","at":"2026-12-05T08:00:00Z","cap":5}""",
+            """{"event":"start","run":"20261205T090000Z-bbbb","kind":"fix","command":"plugin/scripts/fix-run.sh SON-2","args":["SON-2"],"who":"Pat","at":"2026-12-05T09:00:00Z","cap":3}""",
+            """{"event":"end","run":"20261205T080000Z-aaaa","at":"2026-12-05T08:03:00Z","exit":5,"calls":2,"spentUsd":0.41,"stop":{"code":"cap_reached","why":"a call used the $0.10 left to it"},"refused":[],"ticketVersions":{"SON-1":"x"}}""") + "\n");
+        Directory.CreateDirectory(Path.Combine(repo.Root, ".stangent", "tickets"));
+        File.AppendAllText(Path.Combine(repo.Root, ".stangent", "tickets", "state-history.jsonl"),
+            """{"at":"2026-12-05T08:01:00Z","kind":"ticket-step","id":"SON-1/questions","from":null,"to":"running","who":{"kind":"code","name":"stangent ticket"},"reason":"prepared"}""" + "\n");
+        Directory.CreateDirectory(Path.Combine(repo.Root, ".stangent", "runs"));
+        File.WriteAllText(Path.Combine(repo.Root, ".stangent", "runs", RunShelf.KeptLog),
+            """{"at":"2026-12-05T08:00:30Z","from":"tickets/SON-1/work/questions","to":"runs/tickets/SON-1/work/questions/20261204T090000Z-cccc","run":"20261205T080000Z-aaaa"}""" + "\n"
+            + """{"at":"2026-12-05T09:00:30Z","from":"fix/SON-2","to":"runs/fix/SON-2/20261205T085900Z-dddd","run":"20261205T090000Z-bbbb"}""" + "\n");
+
+        var a = TicketAudit.Build(repo.Root, "SON-1");
+
+        Assert.Equal(second, (string?)a["current"]);
+        var run = Assert.Single(a["runs"]!.AsArray())!;   // SON-2's run is not this ticket's
+        Assert.Equal("20261205T080000Z-aaaa", (string?)run["run"]);
+        Assert.Equal("cap_reached", (string?)run["stop"]!["code"]);
+        var events = a["events"]!.AsArray().Select(e => ((string)e!["at"]!, (string)e["kind"]!)).ToList();
+        Assert.Equal(events.OrderBy(e => e.Item1, StringComparer.Ordinal), events);
+        Assert.Equal(2, events.Count(e => e.Item2 == "pull"));
+        Assert.Equal(2, events.Count(e => e.Item2 == "run"));
+        Assert.Single(events, e => e.Item2 == "state");
+        Assert.Single(events, e => e.Item2 == "kept");
+        var draft = Assert.Single(a["records"]!.AsArray())!;
+        Assert.Equal(first, (string?)draft["ticketVersion"]);
+        Assert.True((bool)draft["changedSince"]!);
+        var md = TicketAudit.Markdown(a);
+        Assert.Contains("stopped (cap_reached)", md);
+        Assert.Contains("⚠ the ticket changed after it", md);
+        Assert.Contains("runs/tickets/SON-1/work/questions/20261204T090000Z-cccc", md);
+    }
+
     [Fact]
     public async Task A_comment_carries_its_edit_time_only_when_it_was_edited_so_an_unedited_ticket_is_written_as_before()
     {

@@ -509,6 +509,27 @@ public class FixLoopTests
 
     // ---- check ----
 
+    // AU.8 (D699): a fix commit names the run that made it and the ticket version the fix started from, as git trailers.
+    [Fact]
+    public void A_fix_commit_names_its_run_and_the_ticket_version_it_started_from()
+    {
+        using var rig = new Rig();
+        rig.Start();
+        var state = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(rig.Paths.State))!.AsObject();
+        state["ticketVersion"] = "a1f3a1f3a1f3a1f3";
+        File.WriteAllText(rig.Paths.State, state.ToJsonString());
+        rig.Prepare();
+        rig.Fix();
+        Environment.SetEnvironmentVariable("STANGENT_RUN_ID", "20261212T101010Z-abcd");
+        try { Assert.Equal("fixed", (string?)rig.Check(Rig.Plan())["status"]); }
+        finally { Environment.SetEnvironmentVariable("STANGENT_RUN_ID", null); }
+
+        string Trailer(string key) => rig.WtGit("log", "-1", $"--format=%(trailers:key={key},valueonly)").Trim();
+        Assert.Equal("SHOP-1", Trailer(FixLoop.Trailer));
+        Assert.Equal("20261212T101010Z-abcd", Trailer(FixLoop.RunTrailer));
+        Assert.Equal("a1f3a1f3a1f3a1f3", Trailer(FixLoop.VersionTrailer));
+    }
+
     [Fact]
     public void A_fix_is_committed_when_the_repo_git_ignores_stangent_yaml()
     {
