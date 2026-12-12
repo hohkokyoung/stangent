@@ -92,7 +92,7 @@ the new one, and is the fix for an old pin on a copy git has already normalised.
 **The confirm walk** is `/stangent:skills` in the developer's session: what agents get, the design system draft, the
 design skill and its flags, clashes side by side; code writes only what the developer picks, and they commit.
 
-**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (built 2026-11-22).
+**The D320 gate (D434, D435):** `benchmark/tickets/skills_test.sh` ran Sonarr's 12 D345 bugs with its full set against none: 9 clean of 12 on both sides, the set 21% dearer, no skill read. So pinned packs are for the developer's session: they stay out of the agents' input, listed as left out (built 2026-11-22). **D703 (2026-12-13, not built) reverses this:** pinned packs go back to the agents, and packs widen by area (secure coding, the database), offered per codebase.
 
 **Not built:** a Flask pack (none meets the bar); learned-from-code skills (paid, with their own gate).
 

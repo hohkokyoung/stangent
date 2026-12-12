@@ -6280,3 +6280,74 @@ moment it holds `lock-breaker` leaves that behind (the same window the lock itse
 process id was reused looks alive; after eight taken names the answer isn't kept and `times.jsonl` says so (null).
 Tests: CostGuardDriverTests "A lock left by a job that died holding it does not stop the next run" (hangs to the rig's
 two-minute limit without the fix); the answer retry checked by hand with a forced repeat of the random draw.
+
+## D702 · An unclear bug ticket is taken as the temporary truth: its failing test is written from the ticket's words
+
+**Date:** 2026-12-13. **Who:** the owner ("if its unclear, we just assume the ticket is correct temporarily, and just
+write the failing test with the ticket being the temporary truth and proceed with the coding agent"), on my
+recommendation. **Why:** rulings and code move together on a real project; the PM can't rule on everything before coding
+starts. Today a bug whose truth-map verdict is `unclear` (no ruling backs or contradicts it, or no entry covers it at all)
+gets no failing test (`not-provable`, `noProof: unclear`), and the fixer needs that test to start, so the bug waits on the
+PM. Everywhere else in Stangent code already goes ahead without a ruling (a PR is reviewed with or without one; after a
+merge `fsd rulings-check` flags rulings whose code changed). **What:** (1) on `unclear`, the bug proof writes the failing
+test from the ticket's own words, as it does with no truth map, and the attempt keeps its verdict `unclear` beside the
+test, marked as built on the ticket, not a ruling. (2) The PM question still goes out as today (the Jira or YouTrack draft,
+D471), at the same time, not first. (3) The fix report, the PR review and the dashboard say "built on the ticket's words; no
+ruling yet", so a senior sees it. (4) When the PM rules later, nothing new: an agreeing ruling settles it; a disagreeing one
+reaches the code through the paths that exist (the PR review's ⚖️ while the PR is open, `rulings-check` and the FSD review
+after it merges). (5) `contradicted` is unchanged: refused, no test (the KAVR-1 case). (6) Features are unchanged: their
+test writer reads the rulings as input and isn't held by a verdict; a ticket too thin to test still asks first
+(D453, D471, D474). **Cost:** the test captures the ticket's reading, not the business's, and now automatically; D408's
+"no wrong ticket tested" holds only for contradicted tickets from here on: an unclear ticket that turns out wrong gets a
+test and a fix, caught only when the PM rules. Not built: placed in the roadmap's "Decided, not built".
+
+## D703 · Pinned packs go to the coding agents; the packs widen past frameworks, picked per codebase from a vetted list
+
+**Date:** 2026-12-13. **Who:** the owner ("lets include them, dont keep them out, plus we should consider gather other
+skills like best practices for security coding for api and stuff db and whatnot … depending on the codebase … not just
+fixed except the 3 front-end thing we combined"); parts (3) and (4) are my calls (memory "keep going on my calls").
+**Why:** D435 measured only Sonarr's 12 backend bugs, none touching the API or the UI, so it says nothing about a feature
+that adds a screen or an endpoint, which is where a pack fits. Its own numbers make the cost small: per call the set added
+3% of tokens (the rest of the 21% was two retries, most likely noise), and the fixer read the list and skipped what didn't
+fit, as asked. **What:** (1) **Pinned packs go into the agents' input again** (the fixer and the feature test writer, D430),
+listed like the repo's other skills with "read each that fits before you edit"; `skills check`'s `leftOutOfAgents` no
+longer holds them. Reverses D435's "out of agents' input"; its measurement stands. `ui-design` (the three design packs
+under one conductor, D429) is unchanged. (2) **Packs by area, not only by framework:** beside D433's stack packs, the
+allow-list gains packs for secure coding (an API's input checks, sign-in and roles, secrets), the database (queries,
+migrations, the ORM the repo uses) and the like; `skills packs` offers those that fit the codebase, from its detected
+stacks (an EF Core project, a SQL migrations folder, an HTTP API) and its graph's facts (database writes, permission
+checks, outside calls). No fixed set: a repo with no database gets no database pack. (3) **Only from the vetted list, never
+searched at run time** (my call): a pack is instructions an agent follows with write access to the code, so each entry
+keeps D433's bar (the framework's own team or a recognised standards body first, else a well-used repo; a licence that
+allows copying into a client repo; pinned at a commit; flags for a person), is added to `SkillPacks.AllowList` by us, and
+reaches a repo only when a developer runs `skills add` and commits it (D430). A team's own skills need no list: they
+commit them. (4) **When rules clash** (my call): the repo's own files win (`CLAUDE.md`, `AGENTS.md`, `DESIGN.md`), then
+skills learned from its code (D439), then pinned packs; the agents' input says so. **Cost:** a little more input on every
+call (about 3% on D435's run, more with more packs); a pack's wrong or stale advice is followed until someone updates the
+pin; candidates for (2) must be found and vetted by hand, and an area with no pack meeting the bar gets none and says so,
+as Flask does (D433). Not built: placed in the roadmap's "Decided, not built".
+
+## D704 · What counts as a reputable pack, and how pinned packs stay current: Stangent checks, a person updates
+
+**Date:** 2026-12-13. **Who:** the owner asked that packs be "up to date or from reputable sources"; the shape is my call
+(memory "keep going on my calls"). **Found first (2026-12-13, by `gh`):** for a C# machine-learning codebase, Microsoft's
+`dotnet/skills` (MIT, 6.5k stars, pushed 2026-12-12) has `technology-selection` (ML.NET, ONNX Runtime,
+Microsoft.Extensions.AI), `vectorization` (SIMD, TensorPrimitives), `microbenchmarking`, `analyzing-dotnet-performance`,
+`optimizing-ef-core-queries`, `test-authoring` and `csharp-expert`. For security, Trail of Bits' `trailofbits/skills`
+(CC-BY-SA-4.0, 8.8k stars, pushed 2026-12-10) is review-shaped (`sharp-edges`, `variant-analysis`, `static-analysis`), not
+"how to write a secure C# API"; no standards body publishes a secure-coding pack. D433's `dotnet-webapi` pin (`c227688`)
+is 146 commits behind the repo, but the pack's own files last changed 2026-06-08: the repo moving says nothing about the
+pack. **What:** (1) **Reputable** keeps D433's order (the framework's own team, then a recognised security firm or
+standards body, then a well-used repo) and adds two tests: the pack's own files changed within the last 12 months, and a
+licence that allows copying it into a client repo, read per pack (a share-alike licence such as CC-BY-SA is allowed for the
+pack's own files, which stay unchanged with their licence beside them). Stars alone never qualify. (2) **Staleness, by
+code, free:** `skills check` and `skills packs` say, per pinned pack, whether its own files changed upstream since the pin
+and when ("dotnet-webapi: current"; "react-best-practices: 4 files changed upstream since 2026-11-20"); a pack whose source
+is gone, archived or relicensed is flagged. (3) **Never updated by itself:** an update can carry new instructions, so
+`skills add <id> --update` shows the upstream diff with D432's flags, and a developer commits it. `ci main` runs the same
+staleness check and lists stale packs in its PR; it never updates one. (4) **Gaps are said, not filled:** an area with no
+pack that passes (writing secure C# APIs today) is listed as such by `skills packs`, as Flask is (D433); the PR review's
+reviewer (D443) may still read a review-shaped pack such as `sharp-edges`. **Cost:** a network read per pinned pack when
+the check runs (GitHub's API, unauthenticated limits apply); "changed upstream" says nothing about whether the change is
+better; the 12-month rule can drop a stable, finished pack, so a person may keep one past it, recorded in its `PINNED.md`.
+Not built.
