@@ -401,8 +401,10 @@ public class FixLoopTests
     }
 
     [Fact]
-    public void D435_pinned_packs_stay_out_of_the_fixers_input_are_named_in_the_report_and_still_protected()
+    public void D703_pinned_packs_go_to_the_fixer_after_the_repos_own_skills_and_stay_protected()
     {
+        // D703 changed this on purpose (owner, 2026-12-13): D435 left pinned packs out of the fixer's input and named them in
+        // the report; they now go in, after the repo's own skills, marked as online packs, with the rule order said.
         using var rig = new Rig();
         void Write(string rel, string text) { Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(rig.Root, rel))!); File.WriteAllText(Path.Combine(rig.Root, rel), text); }
         Write(".claude/skills/orders/SKILL.md", "---\ndescription: Order rules.\n---\nApprovals go through ApprovalQueue.\n");
@@ -415,25 +417,29 @@ public class FixLoopTests
         rig.Start();
         var step = rig.Prepare();
         var input = File.ReadAllText(rig.Paths.Input);
-        Assert.Contains("| orders | Order rules. |", input);
-        Assert.DoesNotContain("webapi", input);
-        Assert.DoesNotContain("ui-design", input);
+        var orders = input.IndexOf("| orders | Order rules. |", StringComparison.Ordinal);
+        Assert.True(orders > 0);
+        Assert.True(input.IndexOf("| ui-design (online pack) | UI work. |", StringComparison.Ordinal) > orders);   // the repo's own first
+        Assert.True(input.IndexOf("| webapi (online pack) | Web API endpoints. |", StringComparison.Ordinal) > orders);
+        Assert.Contains("the repo's own files win (`CLAUDE.md`, `AGENTS.md`, `DESIGN.md`), then its own skills, then the online packs", input);
         var wt = ClaudeRules.Absolute(rig.Wt);
         var denied = step["next"]!["limits"]!["disallowedTools"]!.AsArray().Select(t => (string)t!).ToList();
-        Assert.Contains($"Edit({wt}/.claude/skills/webapi/**)", denied);   // left out, still not the fixer's to edit
+        Assert.Contains($"Edit({wt}/.claude/skills/webapi/**)", denied);   // read, never the fixer's to edit
         Assert.Contains($"Edit({wt}/.claude/skills/ui-design/**)", denied);
 
         rig.Fix();
         rig.Check(Rig.Plan());
         FixLoop.Report(rig.Repo, Key);
-        Assert.Contains("- **Left out of the fixer's input:** pinned skill packs `ui-design`, `webapi`, for the developer's own session (D435)", File.ReadAllText(rig.Paths.Report));
+        Assert.DoesNotContain("Left out of the fixer's input", File.ReadAllText(rig.Paths.Report));
 
         var check = Stangent.Tickets.Skills.SkillPacks.Check(rig.Root);
         var agents = check["skills"]!.AsArray().ToDictionary(s => (string)s!["skill"]!, s => (bool)s!["agents"]!);
         Assert.True(agents["orders"]);
-        Assert.False(agents["webapi"]);
-        Assert.False(agents["ui-design"]);
-        Assert.Equal(2, check["leftOutOfAgents"]!.AsArray().Count);
+        Assert.True(agents["webapi"]);
+        Assert.True(agents["ui-design"]);
+        var pinned = check["skills"]!.AsArray().ToDictionary(s => (string)s!["skill"]!, s => (bool)s!["pinned"]!);
+        Assert.Equal((false, true, true), (pinned["orders"], pinned["webapi"], pinned["ui-design"]));
+        Assert.Null(check["leftOutOfAgents"]);
     }
 
     [Fact]

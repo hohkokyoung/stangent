@@ -9,9 +9,11 @@ the files is how the developer confirms them (D7).
 
 1. Run `stangent skills check`. Tell the developer, in plain words, what agents already get: the committed standing files
    (`CLAUDE.md`, `AGENTS.md`), `DESIGN.md`, and each skill in `.claude/skills/` with its description. Name anything not
-   committed yet (agents don't get it) and any problem the check lists. Pinned packs (`leftOutOfAgents`: the stack packs
-   and `ui-design`) are for the developer's own sessions: Stangent's agents don't get them, since a measured run showed
-   no gain (D435). Say so plainly when offering one.
+   committed yet (agents don't get it) and any problem the check lists. Pinned packs (`pinned: true`: the stack and area
+   packs and `ui-design`) go to Stangent's agents too, after the repo's own skills; the repo's own files win when they
+   disagree (D703). Say which packs `upstream` marks for attention (changed upstream, over 12 months old, archived) and
+   that nothing updates by itself (D704). `stangent skills packs` lists the packs that fit this codebase and the areas no
+   pack covers yet (`notYet`, e.g. secure coding for a web API).
 2. **The design system (D429)**, if the repo has a UI. With no `DESIGN.md`: offer `stangent design init`. It drafts one
    from the app's own CSS: the token files it found, the tokens light and dark, the hard-coded values grouped, and the
    near-identical ones proposed as `legacy`. Then go through the draft with the developer:

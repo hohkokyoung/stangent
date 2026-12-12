@@ -31,13 +31,11 @@ public static partial class ProjectInstructions
         public bool Empty => Standing.Count == 0 && Skills.Count == 0;
 
         /// <summary>
-        /// The skills an agent is given: well-formed and not pinned packs. D435: with Sonarr's full set against none the
-        /// fixer was no cleaner, used more tokens and read no pack, so pinned packs are for the developer's own session.
+        /// The skills an agent is given: every well-formed one, the repo's own first and pinned online packs last. D703
+        /// reversed D435, which had left pinned packs out after a test on backend bugs only, none touching the API or the UI:
+        /// the agent reads the list and opens only what fits, at about 3% more input a call.
         /// </summary>
-        public List<Skill> ForAgents => Skills.Where(s => s.Problems.Count == 0 && !s.Pinned).ToList();
-
-        /// <summary>Pinned packs left out of every agent's input, for a report to name (D111, D435).</summary>
-        public List<Skill> PinnedLeftOut => Skills.Where(s => s.Pinned).ToList();
+        public List<Skill> ForAgents => Skills.Where(s => s.Problems.Count == 0).OrderBy(s => s.Pinned).ToList();
     }
 
     public const string PinFile = "PINNED.md";
@@ -120,6 +118,9 @@ public static partial class ProjectInstructions
         sb.Append("The repo's developers wrote these for agents working in it. Follow them where they apply to your change; where one ");
         sb.Append("disagrees with your instructions above, your instructions and limits win (you never commit, push or open a pull request). ");
         sb.Append("Don't edit these files.\n\n");
+        // D703 (4): when two disagree, the repo's own word wins over a pack written for every project.
+        sb.Append("Where two of them disagree, the repo's own files win (`CLAUDE.md`, `AGENTS.md`, `DESIGN.md`), then its own skills, ");
+        sb.Append("then the online packs (marked below): a pack is general advice, the repo's files are this team's decisions.\n\n");
         foreach (var s in found.Standing)
         {
             sb.Append($"## `{s.Path}`\n\n");
@@ -132,7 +133,7 @@ public static partial class ProjectInstructions
         {
             sb.Append($"## Skills\n\nEach is a file of practices for one topic. Before you edit, read (with Read, under `{readFrom}`) every one whose description fits the change; skip the rest.\n\n");
             sb.Append("| skill | when it applies | read |\n|---|---|---|\n");
-            foreach (var s in usable) sb.Append($"| {s.Folder} | {s.Description!.Replace("|", "\\|")} | `{s.Path}` |\n");
+            foreach (var s in usable) sb.Append($"| {s.Folder}{(s.Pinned ? " (online pack)" : "")} | {s.Description!.Replace("|", "\\|")} | `{s.Path}` |\n");
             sb.Append('\n');
         }
         return sb.ToString();

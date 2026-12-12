@@ -97,7 +97,7 @@ public static class RulingReplies
 
         // Which entry: the proof that stopped, as long as it is still the one a posted question was written from.
         var stop = BugProof.Load(paths)?["attempts"]?.AsArray().LastOrDefault() as JsonObject;
-        if (stop is null || BugProof.NoProof(stop) is not ("contradicted" or "unclear") || stop["verdict"] is not JsonObject verdict)
+        if (stop is null || BugProof.TruthQuestion(stop) is not { } verdict)
             return Listed(result, "The latest bug proof no longer stops on the truth map, so it can't tell which entry the reply was about. Nothing was drafted.");
         if (!askers.Any(d => ((string)d["text"]!).EndsWith(TicketDrafts.TruthQuestion(verdict, (string)d["tone"]!), StringComparison.Ordinal)))
             return Listed(result, "The bug proof has changed since the question was posted (it now stops on another entry or for another reason): post the new question. Nothing was drafted.");

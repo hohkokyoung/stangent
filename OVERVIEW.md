@@ -125,6 +125,10 @@ not built. How it works: `docs/dashboard.md`.
 - The audit trail, built 2026-12-12 (D697–D699): every version of a ticket kept, runs never wiped, one run log
   (`stangent audit PROJ-12` tells a ticket's story in order), posted text kept, a fix commit names its run, costs, stops
   and refusals recorded.
+- Built 2026-12-13 (D702–D704): a bug with no ruling is the temporary truth, its failing test written from the ticket while
+  the PM is asked; the coding agents get the online skill packs too, after the repo's own, plus packs picked per codebase
+  (EF Core, AI/ML, number crunching, tests); `skills check` and `skills packs` say whether each pack changed upstream, and
+  that no pack yet teaches writing a secure web API.
 - Not built, by choice: guardrail gaps G.4–G.13 are proposals in `improvements.md`; audit AU.4–AU.6 and AU.10 only if a
   client or regulator asks.
 - Next: the dashboard.

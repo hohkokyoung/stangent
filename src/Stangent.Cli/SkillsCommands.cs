@@ -14,16 +14,19 @@ static class SkillsCommands
         var check = new Command("check", "What the agents get (committed CLAUDE.md, AGENTS.md, DESIGN.md, .claude/skills/*), each skill's format, each pinned copy unchanged, and every line that tells an agent to run a command, fetch a URL or touch a secret.");
         check.SetAction(pr => Cli.Run(pr, "skills check", ctx =>
         {
-            var report = SkillPacks.Check(ctx.Repo.Root);
+            using var github = new SkillUpstream.GitHub();
+            var report = SkillPacks.Check(ctx.Repo.Root, github);
             if (!(bool)report["ok"]!) throw new CheckFailed("skills_check_failed", "A skill failed a check: see problems.", report);
             return report;
         }));
         skills.Subcommands.Add(check);
 
-        var packs = new Command("packs", "The allow-listed online packs, each pinned to a commit with its licence and why it's there.");
+        var packs = new Command("packs", "The allow-listed online packs, each pinned to a commit with its licence, why it's there, whether it fits this codebase and whether its files changed upstream since the pin; and the areas no pack covers yet.");
         packs.SetAction(pr => Cli.Run(pr, "skills packs", ctx =>
         {
             var stacks = SkillPacks.Detect(ctx.Repo.Root);
+            using var github = new SkillUpstream.GitHub();
+            var upstream = SkillUpstream.AllowList(github, DateTimeOffset.UtcNow);
             return new JsonObject
             {
                 ["stacksDetected"] = new JsonArray([.. stacks.Select(x => (JsonNode)x)]),
@@ -33,13 +36,15 @@ static class SkillsCommands
                     ["into"] = p.Stage == "" ? $"{ProjectInstructions.SkillsDir}/{p.Id}/" : $"{ProjectInstructions.SkillsDir}/{SkillPacks.DesignSkill}/{p.Stage}/",
                     ["add"] = p.Stage == "" ? $"stangent skills add {p.Id}" : $"stangent skills add {SkillPacks.DesignSkill}",
                     ["fits"] = p.Stack is null ? null : stacks.Contains(p.Stack), ["why"] = p.Why,
+                    ["upstream"] = upstream[p.Id]["says"]!.DeepClone(),
                 })]),
-                ["notYet"] = "No Flask pack: none met the bar (no official one; the best community one has about 300 stars), D433.",
+                // D704 (4): areas with no pack that passes the bar, said rather than filled.
+                ["notYet"] = new JsonArray([.. SkillPacks.Gaps.Select(g => (JsonNode)new JsonObject { ["area"] = g.Area, ["fits"] = stacks.Contains(g.Stack), ["why"] = g.Why })]),
             };
         }));
         skills.Subcommands.Add(packs);
 
-        var name = new Argument<string>("skill") { Description = $"The skill to add: {SkillPacks.DesignSkill}, or a stack pack's id from `stangent skills packs`." };
+        var name = new Argument<string>("skill") { Description = $"The skill to add: {SkillPacks.DesignSkill}, or a pack's id from `stangent skills packs`." };
         var update = new Option<bool>("--update") { Description = "Replace the pinned copies with the allow-list's commits; the conductor is kept." };
         var add = new Command("add", $"Copy allow-listed packs into the repo, pinned and unchanged, and list what code flags; nothing is committed: {SkillPacks.DesignSkill} (D429 (6)) or a stack pack (D433).") { name, update };
         add.SetAction(pr => Cli.Run(pr, "skills add", ctx =>

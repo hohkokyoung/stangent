@@ -6299,7 +6299,17 @@ after it merges). (5) `contradicted` is unchanged: refused, no test (the KAVR-1 
 test writer reads the rulings as input and isn't held by a verdict; a ticket too thin to test still asks first
 (D453, D471, D474). **Cost:** the test captures the ticket's reading, not the business's, and now automatically; D408's
 "no wrong ticket tested" holds only for contradicted tickets from here on: an unclear ticket that turns out wrong gets a
-test and a fix, caught only when the PM rules. Not built: placed in the roadmap's "Decided, not built".
+test and a fix, caught only when the PM rules. **Built 2026-12-13:** `BugProof.Prepare` no longer records a ticket with no
+usable entry before any AI call; it hands the reproducer the ticket with `# No agreed rule yet` and keeps the forced unclear
+verdict on the attempt (`temporaryTruth`, `bug-proof` v2, an optional field); with no test target as well it is recorded
+`noProof: unclear` as before. An unclear verdict now comes with its test (stopping gets the retry), and a forced unclear the
+reproducer stopped on gets the retry too. `BugProof.TruthQuestion` routes the PM's question by the verdict, so the
+questions draft and `Ruling:` replies work whether or not a test was written. The fix report says "No ruling yet". **Not
+built, said:** (3)'s PR review and dashboard lines: a PR review has no link to a ticket's proof, and the dashboard has no
+ticket page (D666). Two tests changed on purpose, each saying so (TruthVerdictTests). **Fresh check (2026-12-13), fixed:**
+a contradicted verdict on an entry that can't contradict, with a test written, was told to stop and then to write the test,
+and ran out of retries; the test now stands, as an unclear ticket's. A proof reproduced on the ticket's words no longer
+stays "current" for good: an edited ticket or a new hint makes a new attempt, as any proof's would.
 
 ## D703 · Pinned packs go to the coding agents; the packs widen past frameworks, picked per codebase from a vetted list
 
@@ -6325,7 +6335,13 @@ commit them. (4) **When rules clash** (my call): the repo's own files win (`CLAU
 skills learned from its code (D439), then pinned packs; the agents' input says so. **Cost:** a little more input on every
 call (about 3% on D435's run, more with more packs); a pack's wrong or stale advice is followed until someone updates the
 pin; candidates for (2) must be found and vetted by hand, and an area with no pack meeting the bar gets none and says so,
-as Flask does (D433). Not built: placed in the roadmap's "Decided, not built".
+as Flask does (D433). **Built 2026-12-13:** `ProjectInstructions.ForAgents` keeps pinned packs, the repo's own first; the
+agent's table marks them "(online pack)" and its input says (4)'s order; the fix report's "Left out" line and `skills check`'s
+`leftOutOfAgents` are gone (each skill now has `agents` and `pinned`). (2): four area packs from Microsoft's `dotnet/skills`
+at `11b7f5f`: `optimizing-ef-core-queries` (EF Core), `technology-selection` (ML.NET, ONNX Runtime, Microsoft.Extensions.AI
+and the like), `vectorization` (System.Numerics.Tensors, ML.NET), `test-authoring` (a test project); areas read from package
+references, `Directory.Packages.props` too. `csharp-expert` not taken: it routes to plugins to install. The D435 test in
+FixLoopTests changed on purpose, saying so.
 
 ## D704 · What counts as a reputable pack, and how pinned packs stay current: Stangent checks, a person updates
 
@@ -6350,4 +6366,13 @@ pack that passes (writing secure C# APIs today) is listed as such by `skills pac
 reviewer (D443) may still read a review-shaped pack such as `sharp-edges`. **Cost:** a network read per pinned pack when
 the check runs (GitHub's API, unauthenticated limits apply); "changed upstream" says nothing about whether the change is
 better; the 12-month rule can drop a stable, finished pack, so a person may keep one past it, recorded in its `PINNED.md`.
-Not built.
+**Built 2026-12-13:** `SkillUpstream` (`Judge`, `Copies`, `AllowList`, a `GitHub` source); `skills check` gives `upstream`
+per pinned copy, `skills packs` per allow-list pin, plus `notYet` gaps with `fits`; `ci main` lists copies needing attention
+under "Went stale". Tried live on Kavita: 4 areas found (angular, aspnetcore, dotnet-tests, efcore), the secure-coding gap
+said, and real reads: `dotnet-webapi` current, `impeccable` 30 commits and `ui-ux-pro-max` 26 behind their pins. **Found
+while building:** `skills add --update` copies the allow-list's pin, so an upstream change reaches a repo only after
+someone moves the pin in `SkillPacks.AllowList`; the message says so (the entry above had it as the developer's step
+alone). **Fresh check (2026-12-13), fixed:** `- kept:` now works for an archived pack too; a copy behind the allow-list's
+pin says the developer's update is the step; `Directory.Build.props` is read; `ci main` says how many packs couldn't be
+read, so a run that hit GitHub's hourly limit (60 calls without a token, about 26 per `skills packs`) doesn't pass for
+clean.
