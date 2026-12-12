@@ -34,7 +34,7 @@ static class SpecCommands
                     return (JsonNode)new JsonObject
                     {
                         ["id"] = p.Id, ["kind"] = p.Kind, ["title"] = p.Title, ["group"] = p.Group, ["path"] = p.Path,
-                        ["points"] = slice.Nodes.Count, ["chars"] = bundle.Chars, ["overCap"] = bundle.Chars > set.Settings.MaxBundleChars,
+                        ["points"] = slice.Nodes.Count, ["chars"] = bundle.Size, ["overCap"] = bundle.Size > set.Settings.MaxBundleChars,
                         ["unknowns"] = slice.Unknowns.Count, ["cutOff"] = slice.CutOff,
                         ["endpoints"] = slice.Nodes.Count(n => n.Node.Kind == Stangent.Graph.NodeKind.Endpoint),
                     };

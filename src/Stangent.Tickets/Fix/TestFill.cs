@@ -403,8 +403,9 @@ public static class TestFill
             var kind = g.Kind == ExitKind ? "an early exit" : "a change the main path makes";
             sb.Append($"### {g.Id} · {(g.Group == Locked ? "🔒 " : "")}{kind} · {C(g.Place)} · flow \"{g.FlowName}\"\n\n");
             if (g.Words is { Length: > 0 } w) sb.Append($"- In the PM's words: {w}\n");
-            sb.Append($"- What happens: {g.What}\n- The line: {C(g.Code)}\n");
-            if (g.Condition.Kind != "none") sb.Append($"- Its condition: {g.Condition.Kind} {C(g.Condition.Code)} at {C($"{g.Condition.File}:{g.Condition.Line}")}\n");
+            // G.2 (D688): what the app's code says here, fenced as data.
+            sb.Append(Untrusted.Wrap($"the app's code, {g.Place}", $"- What happens: {g.What}\n- The line: {C(g.Code)}\n"
+                + (g.Condition.Kind != "none" ? $"- Its condition: {g.Condition.Kind} {C(g.Condition.Code)} at {C($"{g.Condition.File}:{g.Condition.Line}")}\n" : "")));
             sb.Append("- Code switches it off by: ").Append(g.Kind == ChangeKind ? "skipping that statement, so the change never happens"
                 : g.What.StartsWith("throws ", StringComparison.Ordinal) ? "throwing another error type instead of this one" : "making its condition never true, so the code runs on past it").Append('\n');
             sb.Append($"- Today: {(g.Mark == "none" ? "❌ no test runs it" : "🟡 tests run it, none is seen failing when it's switched off")}\n");

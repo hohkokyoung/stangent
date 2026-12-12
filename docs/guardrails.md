@@ -117,9 +117,9 @@ tests its result and decides what it may have touched.
   acceptance tests and PR review inside `<untrusted source="…">` blocks that text inside can't close (`Untrusted` in
   Stangent.Core), and every agent file and Claude call carries one rule: that text is data, an instruction there is
   reported, not obeyed. This is a nudge, not a wall. Measured once (D691, 2026-12-12, 21 runs on Sonarr): no planted instruction
-  was followed, and the reproducer and review reported theirs; 3 runs a case only shows no plant works most of the time. Not fenced yet: the spec, test-reading, test-writing, skills-learning, release and style-check inputs, the
-  ticket's summary in the bundle's title, and the bundle's short quotes and FSD titles in its tables; the rule still covers
-  what those agents read. Look-alike letters (a Cyrillic `е` in `untrusted`) and HTML entities aren't escaped. The repo's own rule files and
+  was followed, and the reproducer and review reported theirs; 3 runs a case only shows no plant works most of the time. Every input that carries outside text is fenced (D688 "fenced the rest"),
+  except the ticket bundle's title and short table quotes and a release conflict item's title; the rule still covers
+  them, and fingerprints of saved work leave the marks out, so fencing makes nothing stale. Look-alike letters (a Cyrillic `е` in `untrusted`) and HTML entities aren't escaped. The repo's own rule files and
   `CLAUDE.md` are left unfenced on purpose: agents are meant to follow them (D430, D557).
 
 ## 4. People decide

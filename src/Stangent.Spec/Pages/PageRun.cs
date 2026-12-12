@@ -93,9 +93,9 @@ public static class PageRun
         var failed = Failed(paths);
         if (!retryFailed && failed.FirstOrDefault(f => (string?)f!["id"] == page.Id) is { } known && (string?)known["bundleHash"] == bundle.InputHash)
             return new RunStep("failed", "none", Errors: [(string)known["reason"]!]);
-        if (bundle.Chars > set.Settings.MaxBundleChars)
+        if (bundle.Size > set.Settings.MaxBundleChars)
         {
-            var reason = $"slice over the size cap: {bundle.Chars} characters, cap {set.Settings.MaxBundleChars}";
+            var reason = $"slice over the size cap: {bundle.Size} characters, cap {set.Settings.MaxBundleChars}";
             MarkFailed(paths, page, bundle.InputHash, reason, []);
             return new RunStep("failed", "none", Errors: [reason]);
         }
@@ -303,7 +303,7 @@ public static class PageRun
             ["generated"] = new JsonObject
             {
                 ["commit"] = set.Commit, ["bundleHash"] = bundle.InputHash,
-                ["slice"] = new JsonObject { ["depth"] = slice.Depth, ["points"] = slice.Nodes.Count, ["chars"] = bundle.Chars, ["cutOff"] = slice.CutOff },
+                ["slice"] = new JsonObject { ["depth"] = slice.Depth, ["points"] = slice.Nodes.Count, ["chars"] = bundle.Size, ["cutOff"] = slice.CutOff },
                 ["writer"] = state["writer"]!.DeepClone(), ["verifier"] = state["verifier"]!.DeepClone(),
                 ["checkRetries"] = (int)state["checkRetries"]!,
             },

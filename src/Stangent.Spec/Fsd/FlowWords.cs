@@ -177,13 +177,15 @@ public static partial class FlowWords
             var id = $"V{++k}";
             list.Add(new JsonObject { ["id"] = id, ["flow"] = p.Flow, ["hash"] = p.Hash });
             sb.Append($"## {id} · {p.Name}\n\n");
+            // G.2 (D688): the items are the app's own lines, fenced as data.
+            var items = new StringBuilder();
             foreach (var i in p.Items)
             {
-                sb.Append($"- **{i.Id}** ({i.Kind}): `{i.Code.Replace("`", "'", StringComparison.Ordinal)}`");
-                if (i.Conditions.Count > 0) sb.Append($" — {string.Join("; ", i.Conditions)}");
-                sb.Append('\n');
+                items.Append($"- **{i.Id}** ({i.Kind}): `{i.Code.Replace("`", "'", StringComparison.Ordinal)}`");
+                if (i.Conditions.Count > 0) items.Append($" — {string.Join("; ", i.Conditions)}");
+                items.Append('\n');
             }
-            sb.Append('\n');
+            sb.Append(Untrusted.Wrap($"the app's code, flow {p.Name}", items.ToString())).Append('\n');
         }
         sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(OutputSchema).TrimEnd('\n')).Append("\n```\n");
         File.WriteAllText(Path.Combine(dir, InputFile), sb.ToString());

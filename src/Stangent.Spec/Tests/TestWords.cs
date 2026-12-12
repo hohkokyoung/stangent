@@ -171,17 +171,26 @@ public static partial class TestWords
         return (result, step);
     }
 
-    /// <summary>The writer's input for one flow: its items, the kinds it may propose with their facts, then its own cases the PM
-    /// already answered (D634 (5): kept, never proposed again).</summary>
-    public static string Input(string id, string name, TestCases.Picks p, IReadOnlyList<Free>? answered = null)
+    /// <summary>A flow's picked items, one line each: id, kind, its code line, its conditions.</summary>
+    internal static string Items(IEnumerable<TestCases.Item> items)
     {
-        var sb = new StringBuilder($"## {id} · {name}\n\n");
-        foreach (var i in p.Items)
+        var sb = new StringBuilder();
+        foreach (var i in items)
         {
             sb.Append($"- **{i.Id}** ({i.Kind}): `{i.Code.Replace("`", "'", StringComparison.Ordinal)}`");
             if (i.Conditions.Count > 0) sb.Append($" — {string.Join("; ", i.Conditions)}");
             sb.Append('\n');
         }
+        return sb.ToString();
+    }
+
+    /// <summary>The writer's input for one flow: its items, the kinds it may propose with their facts, then its own cases the PM
+    /// already answered (D634 (5): kept, never proposed again).</summary>
+    public static string Input(string id, string name, TestCases.Picks p, IReadOnlyList<Free>? answered = null)
+    {
+        var sb = new StringBuilder($"## {id} · {name}\n\n");
+        // G.2 (D688): the items are the app's own lines, fenced as data.
+        sb.Append(Untrusted.Wrap($"the app's code, flow {name}", Items(p.Items)));
         var open = p.OpenGates.ToList();
         sb.Append(open.Count == 0 ? "\nEdge-case kinds to answer: none (each kind is impossible here or already handled).\n\n" : "\nEdge-case kinds to answer (each one: case, handled or none, with the lines you read):\n\n");
         foreach (var g in open)

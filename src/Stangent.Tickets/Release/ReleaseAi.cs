@@ -381,7 +381,8 @@ public static partial class ReleaseAi
             var text = CommitDiff(gitDir, c);
             diff.Append(text);
             var subject = ReleaseGit.Run(gitDir, ["log", "-1", "--format=%s", c])?.Trim() ?? "";
-            sb.Append($"## Commit `{ReleaseBuild.Short(c)}` \"{subject}\"\n\n");
+            // G.2 (D688): a commit's message is a person's text, fenced as data like its diff.
+            sb.Append($"## Commit `{ReleaseBuild.Short(c)}`\n\n").Append(Untrusted.Wrap($"commit {ReleaseBuild.Short(c)}'s message", subject)).Append('\n');
             PrExplain.Files(sb, PrExplain.Parse(text));
         }
         sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(AdviserSchema).TrimEnd('\n')).Append("\n```\n");
@@ -547,8 +548,10 @@ public static partial class ReleaseAi
         var diff = string.Concat(commits.Select(c => CommitDiff(git, c)));
         var title = state["tickets"]!.AsArray().OfType<JsonObject>().First(t => (string)t["key"]! == key)["title"];
         var sb = new StringBuilder("# Instructions\n\n").Append(AiStep.Instructions("change-explainer.md"));
-        sb.Append($"\n# This change\n\nNot a pull request: ticket **{key}**{(title is null ? "" : $" \"{title}\"")} as it goes out in release `{state["branch"]}` into `{state["target"]!["ref"]}`, ");
+        sb.Append($"\n# This change\n\nNot a pull request: ticket **{key}** as it goes out in release `{state["branch"]}` into `{state["target"]!["ref"]}`, ");
         sb.Append($"its {commits.Count} commit(s) on the release branch ({string.Join(", ", commits.Select(c => $"`{ReleaseBuild.Short(c)}`"))}). Read \"the PR\" above as this ticket's change.\n");
+        // G.2 (D688): the ticket's title is a person's text, fenced as data.
+        if (title is not null) sb.Append("\nThe ticket's title:\n\n").Append(Untrusted.Wrap($"ticket {key}, title", (string)title!));
         sb.Append("\n# Where the change runs (from the code map)\n\nNot given for a release's ticket: read the code around the change in the repo.\n");
         sb.Append("\n# The PM's rules this change touches\n\nNo ruling of the PM's is given here: leave `rules` empty.\n");
         var input = PrExplain.Change(sb, PrExplain.Parse(diff), PrExplain.OutputSchema);

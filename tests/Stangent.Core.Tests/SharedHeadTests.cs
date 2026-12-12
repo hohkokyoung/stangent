@@ -24,9 +24,10 @@ public class SharedHeadTests
 
         var built = Bundles.Build(app.Pages(), page, null);
         Assert.Equal(built.Text, SharedHead.Assemble(stored));
-        // The pin itself: the same bytes the saved hash was taken on.
+        // The pin itself: the same bytes the saved hash was taken on, without G.2's marks (D688: a fingerprint covers the
+        // evidence, not the marks; changed with the owner's yes, 2026-12-12).
         Assert.Equal(Saved("writer"), built.InputHash);
-        Assert.Equal(built.InputHash, CanonicalJson.Hash(SharedHead.Assemble(stored)[..built.Chars]));
+        Assert.Equal(built.InputHash, CanonicalJson.Hash(Untrusted.Plain(SharedHead.Assemble(stored)[..built.Chars])));
     }
 
     [Fact]
