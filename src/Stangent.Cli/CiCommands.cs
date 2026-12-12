@@ -110,7 +110,7 @@ static class CiCommands
                     PrKept.Save(repo.Root, PrPost.Kept(api, pull, me));
                     var review = PrCommands.Review(repo, baseRef, pull.HeadSha, null,
                         () => PrOthers.FromGitHub(api, slug!, pull.Number, pull.BaseRef.Length > 0 ? pull.BaseRef : PrOthers.BranchOf(baseRef), prefix), freeOnly: true);
-                    review["github"] = PrPost.Post(api, pull, review, prefix, me);
+                    review["github"] = PrPost.Post(api, pull, review, prefix, me, repo.Root);
                     return review;
                 },
                 Log: line => Console.Error.WriteLine("stangent: " + line), Me: me));

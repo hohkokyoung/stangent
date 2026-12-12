@@ -133,6 +133,27 @@ public class PrPostTests
         Assert.Equal("untested-critical:cccccccccccc", (string)posted["lineComments"]!["moved"]![0]!["key"]!);
     }
 
+    // AU.7 (D699): each write to the PR kept as sent, beside the run, when the caller names the repo's root.
+    [Fact]
+    public void A_posted_review_is_kept_word_for_word_in_the_posted_log()
+    {
+        var root = Directory.CreateTempSubdirectory("stangent-posted").FullName;
+        try
+        {
+            var gh = GitHub();
+            var pull = Pull(gh);
+            PrPost.Post(gh, pull, Review(RateAssert, OfAssert, OffDiff), root: root);
+            var sent = Assert.Single(gh.Sends).Body;
+            var line = Assert.Single(PostedLog.For(root, $"{pull.Repo}#{pull.Number}"));
+            Assert.Equal("github", (string?)line["where"]);
+            Assert.Equal("review posted", (string?)line["action"]);
+            Assert.Equal((string)sent["body"]!, (string?)line["text"]);
+            Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(sent["comments"], line["lineComments"]));   // the same comments; the log sorts keys
+            Assert.Equal(Head, (string?)line["head"]);
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
     [Fact]
     public void The_posted_summary_ends_in_one_footer_with_what_couldnt_go_on_a_line_above_it()
     {

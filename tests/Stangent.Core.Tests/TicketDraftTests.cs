@@ -528,6 +528,27 @@ public class TicketDraftTests
         Assert.Equal("done", StateChanges.History(d.Root, StateKinds.TicketStep, $"{Key}/{StepSpec.Questions.Name}").Last().To);
     }
 
+    // AU.7 (D699): each post kept word for word, append-only; the draft's record keeps only the last.
+    [Fact]
+    public async Task Each_post_is_kept_as_posted_in_the_posted_log_and_the_audit_shows_it()
+    {
+        using var d = new Draft();
+        d.Prepare();
+        d.Check(GoodQuestions);
+        var tracker = new RecordingTracker();
+        var first = await TicketDrafts.PostAsync(d.App.Repo, tracker, Key, "questions", "Pat", false, TimeProvider.System, TestContext.Current.CancellationToken);
+        await TicketDrafts.PostAsync(d.App.Repo, tracker, Key, "questions", "Lee", true, TimeProvider.System, TestContext.Current.CancellationToken);
+
+        var lines = PostedLog.For(d.Root, Key);
+        Assert.Equal(2, lines.Count);
+        Assert.Equal(["Pat", "Lee"], lines.Select(l => (string?)l["who"]));
+        Assert.All(lines, l => Assert.Equal((string)first["text"]!, (string?)l["text"]));
+        Assert.All(lines, l => Assert.Equal("posted", (string?)l["action"]));
+        Assert.Equal("questions-internal", (string?)lines[0]["draft"]);
+        Assert.NotNull((string?)lines[0]["id"]);
+        Assert.Equal(2, TicketAudit.Build(d.Root, Key)["events"]!.AsArray().Count(e => (string?)e!["kind"] == "posted"));
+    }
+
     [Fact]
     public async Task A_client_draft_compares_as_client_and_says_how_to_remake_it()
     {

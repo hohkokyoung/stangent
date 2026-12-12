@@ -53,6 +53,14 @@ static class TicketCommands
             pr.GetValue(historyFormat) == "md" ? r => TicketHistory.Markdown(r!.AsObject()) : null));
         ticket.Subcommands.Add(history);
 
+        // AU.3 (D697, D698): the ticket's story in order: pulls, runs from the run log, state changes, earlier runs kept,
+        // and which ticket version each record used.
+        var auditFormat = new Option<string>("--format") { Description = "json (default) or md." };
+        var audit = new Command("audit", "A ticket's story in order: every pull and version, every run that named it with its cost and stops, every state change, every earlier run kept, and which ticket version each proof, fix and draft used (AU.3, D698). Reads only.") { KeyArg, auditFormat };
+        audit.SetAction(pr => Cli.Run(pr, "audit", ctx => (JsonNode)TicketAudit.Build(ctx.Repo.Root, pr.GetValue(KeyArg)!),
+            pr.GetValue(auditFormat) == "md" ? r => TicketAudit.Markdown(r!.AsObject()) : null));
+        root.Subcommands.Add(audit);
+
         var addOption = new Option<string[]>("--add") { Description = "Add a starting point: a page (id, path or entry point), a symbol (graph id or unique name) or a file (its path in the repo).", AllowMultipleArgumentsPerToken = false };
         var removeOption = new Option<string[]>("--remove") { Description = "Remove a starting point (recorded with who removed it)." };
         var addOutsideOption = new Option<string[]>("--add-outside") { Description = "Mark a part outside the code: '<area>: <what>', area server, network, deployment, data, third-party or other (D83)." };

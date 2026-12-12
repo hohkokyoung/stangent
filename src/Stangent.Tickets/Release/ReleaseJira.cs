@@ -67,6 +67,8 @@ public static class ReleaseJira
             {
                 var comment = Task.Run(() => tracker.PostCommentAsync(key, (string)item["comment"]!)).GetAwaiter().GetResult();
                 entry = new JsonObject { ["key"] = key, ["commentId"] = comment.CommentId, ["moved"] = null };
+                // AU.7 (D699): kept as posted.
+                PostedLog.Add(root, tracker.Source, key, "posted", comment.CommentId, who, (string)item["comment"]!, new JsonObject { ["release"] = branch });
                 done.Add(entry);
                 File.WriteAllText(file, CanonicalJson.Serialize(saved));
             }

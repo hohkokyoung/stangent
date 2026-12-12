@@ -502,6 +502,18 @@ public static partial class FixLoop
     /// <summary>D543 (2): the commit trailer naming the ticket the fix agent's commit is for.</summary>
     public const string Trailer = "Stangent-Fix";
 
+    /// <summary>AU.8 (D699): the trailers naming the run that made the commit (the driver's id, so the run log and the kept
+    /// records find it) and the ticket version the fix started from.</summary>
+    public const string RunTrailer = "Stangent-Run", VersionTrailer = "Stangent-Ticket-Version";
+
+    static string Trailers(FixPaths paths, JsonObject state)
+    {
+        var lines = new List<string> { $"{Trailer}: {paths.Key}" };
+        if (Environment.GetEnvironmentVariable("STANGENT_RUN_ID") is { Length: > 0 } run) lines.Add($"{RunTrailer}: {run}");
+        if ((string?)state["ticketVersion"] is { Length: > 0 } version) lines.Add($"{VersionTrailer}: {version}");
+        return string.Join("\n", lines);
+    }
+
     static void CommitEdits(FixPaths paths, JsonObject state, string subject, string detail)
     {
         var prefix = (string?)state["prefix"] ?? "";
@@ -514,7 +526,7 @@ public static partial class FixLoop
         Git.Must(paths.Worktree, [.. specs]);
         if (Git.Run(paths.Worktree, "diff", "--cached", "--quiet").Ok) return;
         // D543 (2): the trailer tells Phase 6's PR review, wherever it runs, that the fix agent made this commit.
-        var sha = Git.Commit(paths.Worktree, $"{subject}\n\n{detail}\n\nEdited by stangent-fixer and checked by stangent fix check (D343). Not pushed (D347).\n\n{Trailer}: {paths.Key}");
+        var sha = Git.Commit(paths.Worktree, $"{subject}\n\n{detail}\n\nEdited by stangent-fixer and checked by stangent fix check (D343). Not pushed (D347).\n\n{Trailers(paths, state)}");
         state["commits"]!.AsArray().Add(sha);
     }
 

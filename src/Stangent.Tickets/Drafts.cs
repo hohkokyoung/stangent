@@ -609,6 +609,9 @@ public static partial class TicketDrafts
             throw new StangentException("draft_stale", $"{why} Make it again with `stangent ticket draft {paths.Key} --kind {record["kind"]} --tone {record["tone"]}{pr}`{(fixedRange ? "" : ", with the PR's own commits in place of that range")}, or use --stale to post it as it is.", ExitCodes.Usage);
         }
         var posted = await tracker.PostCommentAsync(paths.Key, (string)record["text"]!, ct);
+        // AU.7 (D699): kept as posted, each time, with the ticket version the draft was written from.
+        PostedLog.Add(repo.Root, tracker.Source, paths.Key, "posted", posted.CommentId, who, (string)record["text"]!,
+            new JsonObject { ["draft"] = $"{record["kind"]}-{record["tone"]}", ["ticketVersion"] = (string?)record["ticketVersion"] });
         StateChanges.Move(repo.Root, StateKinds.DraftPosted, DraftId(paths, record), record["posted"] is null ? null : "posted", "posted", StateActor.Person(who), "posted to the ticket");
         record["posted"] = new JsonObject { ["by"] = who, ["at"] = time.GetUtcNow().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture), ["commentId"] = posted.CommentId };
         Save(paths, record);

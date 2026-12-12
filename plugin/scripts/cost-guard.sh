@@ -31,11 +31,14 @@ guard_init() {   # <--max-cost value, may be empty> <--stop-at-usage value, may 
   GUARD_REFUSED="$(mktemp)"
   export COST_CAP STOP_AT_USAGE GUARD_JOBS GUARD_CMD STANGENT_COST_DIR GUARD_REFUSED GUARD_LIMIT_WORDS
   trap guard_cleanup EXIT
+  run_log_start
 }
 
 guard_is_amount() { awk -v v="$1" 'BEGIN { exit !(v ~ /^[0-9]*\.?[0-9]+$/ && v + 0 > 0) }'; }
 
 guard_cleanup() {
+  local rc=$?
+  run_log_end "$rc"
   rm -f "${GUARD_REFUSED:-}"
   if [ -n "${GUARD_OWN:-}" ]; then rm -rf "${STANGENT_COST_DIR:-}"; fi
 }
@@ -159,9 +162,73 @@ guard_app_after() {
 guard_read_only_settings() {   # [more settings as JSON]
   local more='{}'
   [ $# -eq 0 ] || more="$1"
-  jq -cn --arg cmd "STANGENT_READ_ONLY=1 '$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/read-only-hook.sh'" --argjson more "$more" \
+  # AU.9 (D699): the hook notes each refusal in the run's cost folder, for the run log's end line.
+  local refusals=""
+  [ -z "${STANGENT_COST_DIR:-}" ] || refusals="STANGENT_REFUSALS=$(printf '%q' "$STANGENT_COST_DIR/refusals") "
+  jq -cn --arg cmd "${refusals}STANGENT_READ_ONLY=1 '$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/read-only-hook.sh'" --argjson more "$more" \
     '$more + {hooks: {PreToolUse: [{matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash", hooks: [{type: "command", command: $cmd}]}]}}'
 }
+
+# AU.3 (D698): the run log, .stangent/runs.jsonl. A "start" line when a run begins and an "end" line when it ends, joined
+# by the run id: a run killed before its end has a start line only. Client data (the command names the tickets, PRs and
+# documents it ran on), git-ignored like the rest of .stangent/; telemetry is unchanged. A run started inside another
+# (STANGENT_RUN_ID already set) is part of it and logs nothing of its own. The id goes to every stangent command the run
+# makes, through the environment.
+RUN_LOG=".stangent/runs.jsonl"
+
+guard_spent_sum() { awk '{ s += $1; n++ } END { printf "%d %.6f\n", n, s }' "$STANGENT_COST_DIR/spent" 2>/dev/null || echo "0 0"; }
+
+run_log_start() {
+  GUARD_RUN_OWN=""
+  GUARD_RUN_LOGGED=""
+  if [ -n "${STANGENT_RUN_ID:-}" ]; then export STANGENT_RUN_ID; return 0; fi
+  STANGENT_RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' $((RANDOM % 65536)))"
+  export STANGENT_RUN_ID
+  GUARD_RUN_OWN=1
+  GUARD_RUN_SPENT0="$(guard_spent_sum)"
+  GUARD_RUN_REFUSALS0="$(wc -l <"$STANGENT_COST_DIR/refusals" 2>/dev/null | tr -d ' ' || echo 0)"
+  local who version
+  who="$(git config user.name 2>/dev/null || true)"
+  [ -n "$who" ] || who="${USER:-}"
+  # Stangent's commit: STANGENT_VERSION when the caller sets it, else the commit of the checkout these scripts run from;
+  # null from an installed plugin, which isn't a git checkout. Asking the CLI would be one more command in every run.
+  version="${STANGENT_VERSION:-}"
+  [ -n "$version" ] || version="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse HEAD 2>/dev/null || true)"
+  mkdir -p "$(dirname "$RUN_LOG")"
+  jq -nc --arg id "$STANGENT_RUN_ID" --arg kind "$(basename "$0" .sh)" --arg cmd "${GUARD_CMD:-}" --arg who "$who" \
+    --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg cap "${COST_CAP:-}" --arg stangent "$version" \
+    '{event: "start", run: $id, kind: ($kind | sub("-run$"; "")), command: $cmd,
+      args: ($cmd | split(" ") | map(select(length > 0)) | .[1:]), who: $who, at: $at,
+      cap: (if $cap == "" then null elif $cap == "none" then "none" else ($cap | tonumber) end),
+      stangent: (if $stangent == "" then null else $stangent end)}' >>"$RUN_LOG" 2>/dev/null || true
+}
+
+# The end line: exit code, calls and spend on this run's part of the ledger, any stop with its reason, what was refused,
+# and the version of each ticket the command named that has a pull (AU.1), as the run left it.
+run_log_end() {   # <the run's exit code>
+  [ -n "${GUARD_RUN_OWN:-}" ] && [ -z "${GUARD_RUN_LOGGED:-}" ] || return 0
+  GUARD_RUN_LOGGED=1
+  local rc="$1" now before code="" why="" refused="" versions="{}" w log hooks="[]"
+  now="$(guard_spent_sum)"; before="${GUARD_RUN_SPENT0:-0 0}"
+  if [ -f "$STANGENT_COST_DIR/stopped" ]; then code="$(cut -f1 "$STANGENT_COST_DIR/stopped")"; why="$(cut -f2- "$STANGENT_COST_DIR/stopped")"; fi
+  [ ! -s "${GUARD_REFUSED:-}" ] || refused="$(sort -u "$GUARD_REFUSED")"
+  # AU.9: the read-only hook's refusals during this run, one object each.
+  [ ! -s "$STANGENT_COST_DIR/refusals" ] || hooks="$(tail -n "+$(( ${GUARD_RUN_REFUSALS0:-0} + 1 ))" "$STANGENT_COST_DIR/refusals" | jq -sc '.' 2>/dev/null || echo '[]')"
+  for w in ${GUARD_CMD:-}; do
+    log=".stangent/tickets/$w/pulls/log.jsonl"
+    [[ "$w" != */* ]] && [ -s "$log" ] || continue
+    versions="$(jq -c --arg k "$w" --arg v "$(tail -n 1 "$log" | jq -r '.version // empty')" '. + {($k): $v}' <<<"$versions")"
+  done
+  jq -nc --arg id "$STANGENT_RUN_ID" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson rc "$rc" \
+    --arg now "$now" --arg before "$before" --arg code "$code" --arg why "$why" --arg refused "$refused" --argjson versions "$versions" --argjson hooks "$hooks" \
+    '($now | split(" ") | map(tonumber)) as $n | ($before | split(" ") | map(tonumber)) as $b
+     | {event: "end", run: $id, at: $at, exit: $rc, calls: ($n[0] - $b[0]), spentUsd: ((($n[1] - $b[1]) * 1000000 | round) / 1000000),
+        stop: (if $code == "" then null else {code: $code, why: $why} end),
+        refused: ($refused | split("\n") | map(select(length > 0))), hookRefusals: $hooks, ticketVersions: $versions}' >>"$RUN_LOG" 2>/dev/null || true
+}
+
+# The run log's end line before exiting, in case a driver's own EXIT trap replaced guard_cleanup.
+guard_exit() { run_log_end "$1"; exit "$1"; }
 
 guard_finish() {   # <the batch's exit code>; exits with the run's
   local rc="$1" d="$STANGENT_COST_DIR" summary code why
@@ -170,15 +237,15 @@ guard_finish() {   # <the batch's exit code>; exits with the run's
   if [ -f "$d/stopped" ]; then
     code="$(cut -f1 "$d/stopped")"; why="$(cut -f2- "$d/stopped")"
     printf 'STOPPED (%s): %s\n' "$code" "$why" >&2
-    if [ "$code" = no_cap ]; then exit 2; fi
+    if [ "$code" = no_cap ]; then guard_exit 2; fi
     printf 'Whatever finished is kept and a step cut short records nothing. To resume, run the same command again:\n  %s\n' "$GUARD_CMD" >&2
-    exit 5
+    guard_exit 5
   fi
   # Not xargs's own code, which differs by system and can be 1: 1 here means only "refused, and the rest went on".
-  [ "$rc" -eq 0 ] || exit 125
+  [ "$rc" -eq 0 ] || guard_exit 125
   if [ -s "$GUARD_REFUSED" ]; then
     printf 'refused or failed: %s\n' "$(sort -u "$GUARD_REFUSED" | tr '\n' ' ')" >&2
-    exit 1
+    guard_exit 1
   fi
-  exit 0
+  guard_exit 0
 }

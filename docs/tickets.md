@@ -354,3 +354,12 @@ are Jira's and unused.
 Playwright runs with `.stangent.playwright.config.ts`, which stangent writes beside the repo's own config
 (`playwrightDir`) on every run: the repo's config as it is, with the base URL set to `app.url`, `specDir` reachable,
 and the repo's `webServer` off, since stangent starts the app (D94). `app.start` should stay in the foreground.
+
+### The ticket's story: `stangent audit <KEY>` (AU.3, D698)
+
+`stangent audit <KEY> [--format md]` reads only. In time order: every pull and its version, every run whose command named
+the ticket (from `.stangent/runs.jsonl`: who, the command, calls, dollars, any stop and why), every state change whose id
+names it (proof outcomes, steps, fix runs, drafts posted), every post to the ticket word for word (`.stangent/posted.jsonl`, AU.7), and every earlier run kept when a new one started. Then which
+ticket version each proof attempt, fix or feature run and draft used, with ⚠ on any made before the ticket changed
+(`stangent ticket history <KEY>` shows what changed).
+

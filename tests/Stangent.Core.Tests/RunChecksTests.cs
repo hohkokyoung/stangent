@@ -191,6 +191,23 @@ public sealed class ReadOnlyHookTests : IDisposable
         return rig.Run(script);
     }
 
+    // AU.9 (D699): a driver's run names a file, and each refusal goes there for the run log; an allowed call adds nothing.
+    [Fact]
+    public void Each_refusal_is_noted_where_the_driver_says_and_an_allowed_call_is_not()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var file = Path.Combine(rig.Dir, "refusals");
+        rig.Env["STANGENT_REFUSALS"] = file;
+        Assert.Equal(2, Hook("Bash", driver: true).Exit);
+        Assert.Equal(2, Hook("Write", "src/App.cs", driver: true).Exit);
+        Assert.Equal(0, Hook("Write", ".stangent/out.json", driver: true).Exit);
+        var lines = File.ReadAllLines(file).Select(l => JsonNode.Parse(l)!).ToList();
+        Assert.Equal(["Bash", "Write"], lines.Select(l => (string?)l["tool"]));
+        Assert.Equal("no commands in an analysis step", (string?)lines[0]["why"]);
+        Assert.Contains("is outside .stangent/", (string?)lines[1]["why"]);
+        Assert.All(lines, l => Assert.NotNull((string?)l["at"]));
+    }
+
     [Fact]
     public void A_driver_may_name_one_more_folder_for_the_answer_and_nothing_beside_it()
     {

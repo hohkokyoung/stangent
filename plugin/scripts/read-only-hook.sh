@@ -16,7 +16,14 @@ if [ -z "${STANGENT_READ_ONLY:-}" ]; then
     *) exit 0 ;;
   esac
 fi
-refuse() { printf 'stangent: this analysis step is read-only: %s\n' "$1" >&2; exit 2; }
+# AU.9 (D699): a driver names a file in STANGENT_REFUSALS, and each refusal goes there for the run log: when, the tool, why.
+refuse() {
+  if [ -n "${STANGENT_REFUSALS:-}" ]; then
+    jq -nc --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg tool "${tool:-}" --arg agent "${agent:-}" --arg why "$1" \
+      '{at: $at, tool: $tool, agent: $agent, why: $why}' >>"$STANGENT_REFUSALS" 2>/dev/null || true
+  fi
+  printf 'stangent: this analysis step is read-only: %s\n' "$1" >&2; exit 2
+}
 tool="$(jq -r '.tool_name // ""' <<<"$input" 2>/dev/null)" || refuse "couldn't read the hook's input"
 case "$tool" in
   Bash) refuse "no commands in an analysis step" ;;
