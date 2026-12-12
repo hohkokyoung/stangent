@@ -66,7 +66,7 @@ word_flows() {
     --setting-sources "" --settings "$VIEW_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
     --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
     --json-schema "$schema" --output-format stream-json --verbose \
-    --append-system-prompt "You are one of stangent's AI steps: the stangent-view-writer. Your prompt holds your instructions, each flow's picked steps and your output schema, and on a retry your previous attempt and what to fix. Return the JSON as your structured output." \
+    --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the stangent-view-writer. Your prompt holds your instructions, each flow's picked steps and your output schema, and on a retry your previous attempt and what to fix. Return the JSON as your structured output." \
     >"$transcript" 2>"$usage.err" || true
   cp "$transcript" "$usage.raw" 2>/dev/null || true
   jq -c 'select(.type == "result")' "$transcript" 2>/dev/null | tail -n 1 >"$usage" || true

@@ -125,12 +125,11 @@ public static partial class TicketDrafts
     {
         var sb = AiStep.Header(step);
         sb.Append($"# The draft\n\n- kind: {kind}\n- tone: **{tone}**\n\n# The ticket\n\n");
-        foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+        sb.Append(TicketText.From(pulled).FencedProse);
         if (pulled["bug"] is JsonObject bug)
         {
             sb.Append("# The bug's details\n\n");
-            foreach (var part in TicketPull.BugParts) sb.Append($"- **{part}:** {((string?)bug[part] is { } v ? v.Replace("\n", " ") : "_missing_")}\n");
-            sb.Append('\n');
+            sb.Append(TicketPull.FencedBug(bug, (string)pulled["key"]!, "_missing_")).Append('\n');
         }
         var missing = facts["missing"]!.AsArray();
         if (missing.Count > 0) sb.Append($"# Missing\n\n{string.Join(", ", missing.Select(m => (string)m!))}\n\n");
@@ -158,7 +157,7 @@ public static partial class TicketDrafts
         foreach (var s in facts["sections"]!.AsArray())
         {
             var section = ctx.Index.Sections[((string)s!["doc"]!, (string)s["section"]!)];
-            sb.Append($"## {s["doc"]} §{s["section"]} {(string)section["title"]!}\n\n````text\n{(string)section["text"]!}\n````\n\n");
+            sb.Append(Untrusted.Section($"## {s["doc"]} §{s["section"]} {(string)section["title"]!}", $"FSD {s["doc"]} §{s["section"]}", (string)section["text"]!));
         }
         if (facts["truth"] is JsonObject truth)
             sb.Append("# Why no test was written (the truth map)\n\n")

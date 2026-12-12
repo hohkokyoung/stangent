@@ -154,12 +154,14 @@ public static partial class TruthMap
         if (drafted > 0) warnings.Add((JsonNode)$"{drafted} ruling{(drafted == 1 ? " was" : "s were")} drafted from a ticket reply and {(drafted == 1 ? "isn't" : "aren't")} committed: {(drafted == 1 ? "it backs" : "they back")} no ticket until a person confirms by committing.");
         report["warnings"] = warnings;
         // D414: a listed control (asked only when a ticket lands on it) doesn't hold up "done".
-        report["done"] = problems.Count == 0 && standings.Where((_, i) => !entries[i].Entry.OnDemand).All(s => s is "ruled" or "confirmed" or "not-a-match");
+        // D676: nor does one on a page fsd.scope leaves out.
+        report["done"] = problems.Count == 0 && standings.Where((_, i) => !entries[i].Entry.OnDemand && !entries[i].Entry.NotInScope).All(s => s is "ruled" or "confirmed" or "not-a-match");
         report["summary"] = Summary(counts, entries.Count) + "; links: " + TruthLinks.Summary(entries.Count, linkCounts, "entry", "entries");
         ok = problems.Count == 0;
         if (!ok) return report;
 
-        var map = Build(flowsRoot ?? root, doc, file, document, entries, blame, counts, linkCounts, CanonicalJson.Hash(yaml));
+        var codeSince = CodeSince(root, flowsRoot ?? root, entries, blame);
+        var map = Build(flowsRoot ?? root, doc, file, document, entries, blame, counts, linkCounts, CanonicalJson.Hash(yaml), codeSince);
         var errors = SchemaRegistry.Embedded.Validate(Schema, map.ToJsonString());
         if (errors.Count > 0) throw new StangentException("bad_truth_map", $"truth-map.json doesn't match its contract: {errors[0]}");
         Quotes.WriteAtomic(JsonPath(root, doc), CanonicalJson.Serialize(map));
@@ -186,6 +188,7 @@ public static partial class TruthMap
         o["uncommitted"] = entries.Count(x => Who(x.Entry, x.Section, blame) is { Committed: false });
         o["listed"] = entries.Count(x => x.Entry.OnDemand);
         o["needsWords"] = entries.Count(x => x.Entry.NeedsWords);
+        o["notInScope"] = entries.Count(x => x.Entry.NotInScope);
         return o;
     }
 
@@ -264,13 +267,17 @@ public static partial class TruthMap
         // A ruling drafted from Jira is committed only when its words and its jira line are too: a new statement under a committed
         // `ruling: restated` line mustn't count unconfirmed (D374).
         if (e.Jira is not null && new[] { e.StatementLine, e.JiraLine }.Any(l => l > 0 && !blame.ContainsKey(l))) return new Person(false, null, null, null);
+        // D676: a ruling code moved (re-sorted by page) is still the PM's, as git had it before the move.
+        if (e.CarriedFrom is { } cf && e.Ruling is not null && (string?)cf["ruling"] == e.Ruling)
+            return new Person(true, (string?)cf["by"], (string?)cf["on"], (string?)cf["commit"]);
         return blame.TryGetValue(line, out var b) ? new Person(true, b.Author, b.Date, b.Commit) : new Person(false, null, null, null);
     }
 
     // ---- truth-map.json ---------------------------------------------------------------------------------------------------
 
     static JsonObject Build(string root, string doc, RulingsFile file, JsonObject document, List<(RulingSection? Section, RulingEntry Entry)> entries,
-        IReadOnlyDictionary<int, BlameLine> blame, JsonObject counts, IReadOnlyDictionary<string, int> linkCounts, string rulingsHash)
+        IReadOnlyDictionary<int, BlameLine> blame, JsonObject counts, IReadOnlyDictionary<string, int> linkCounts, string rulingsHash,
+        IReadOnlyDictionary<RulingEntry, string> codeSince)
     {
         var flows = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
         var index = PageRun.LoadJson(Path.Combine(root, FlowFiles.IndexFile)) as JsonObject;
@@ -287,15 +294,21 @@ public static partial class TruthMap
             var pid = (string?)s["permanentId"] ?? (string)s["id"]!;
             blocks.TryGetValue(pid, out var block);
             placed.Add(pid);
-            sections.Add(SectionJson((string)s["id"]!, pid, (string)s["title"]!, (int)s["level"]!, (string?)s["idKind"] ?? "number", (string)s["text"]!, block, blame));
+            sections.Add(SectionJson((string)s["id"]!, pid, (string)s["title"]!, (int)s["level"]!, (string?)s["idKind"] ?? "number", (string)s["text"]!, block, blame, codeSince));
         }
         // A section the FSD no longer has, kept for rulings no run finds again.
         foreach (var block in file.Sections.Where(b => !placed.Contains(b.SectionId)))
-            sections.Add(SectionJson(block.Section, block.SectionId, block.Title, 1, "number", null, block, blame));
+            sections.Add(SectionJson(block.Section, block.SectionId, block.Title, 1, "number", null, block, blame, codeSince));
 
         var verify = new JsonArray([.. VerifyFirst(entries).Select(x => (JsonNode)KeyJson(x.Entry))]);
-        var undocumented = new JsonArray([.. file.Undocumented.Select(e => (JsonNode)EntryJson(e, null, blame))]);
+        var undocumented = new JsonArray([.. file.Undocumented.Select(e => (JsonNode)EntryJson(e, null, blame, codeSince))]);
         Number(sections, undocumented);
+        // D679: a page's heading in the app's own menu, from today's inventory; shown to group the pages the FSD leaves out.
+        var groups = FsdReview.PageGroups(root);
+        if (groups.Count > 0)
+            foreach (var entry in sections.OfType<JsonObject>().SelectMany(s => (s["entries"] as JsonArray ?? []).OfType<JsonObject>()).Concat(undocumented.OfType<JsonObject>()))
+                if (entry["page"] is JsonObject page && (string?)page["address"] is { } address && groups.TryGetValue(address, out var group))
+                    page["group"] = group;
         return new JsonObject
         {
             ["contract"] = Contract, ["version"] = Version, ["doc"] = doc, ["title"] = (string?)document["title"] ?? doc,
@@ -318,7 +331,7 @@ public static partial class TruthMap
     static void Number(JsonArray sections, JsonArray undocumented)
     {
         var n = 1;
-        static bool Listed(JsonObject e) => (bool?)e["onDemand"] == true;
+        static bool Listed(JsonObject e) => (bool?)e["onDemand"] == true || (bool?)e["notInScope"] == true;
         foreach (var s in sections.OfType<JsonObject>())
         {
             var m = s["matches"]!.AsObject();
@@ -331,7 +344,8 @@ public static partial class TruthMap
         foreach (var e in undocumented.OfType<JsonObject>().Where(Listed)) e["n"] = n++;
     }
 
-    static JsonObject SectionJson(string id, string pid, string title, int level, string idKind, string? text, RulingSection? block, IReadOnlyDictionary<int, BlameLine> blame)
+    static JsonObject SectionJson(string id, string pid, string title, int level, string idKind, string? text, RulingSection? block, IReadOnlyDictionary<int, BlameLine> blame,
+        IReadOnlyDictionary<RulingEntry, string> codeSince)
     {
         var matches = block?.Entries.Where(e => e.IsMatch).ToList() ?? [];
         var who = block is { MatchesConfirmed: true, MatchesLine: > 0 }
@@ -345,15 +359,16 @@ public static partial class TruthMap
                 ["count"] = matches.Count, ["confirmed"] = block?.MatchesConfirmed == true,
                 ["by"] = who?.By, ["on"] = who?.On, ["committed"] = who?.Committed,
             },
-            ["entries"] = new JsonArray([.. (block?.Entries ?? []).Select(e => (JsonNode)EntryJson(e, block, blame))]),
+            ["entries"] = new JsonArray([.. (block?.Entries ?? []).Select(e => (JsonNode)EntryJson(e, block, blame, codeSince))]),
         };
     }
 
     static JsonObject KeyJson(RulingEntry e) => e.KeyQuote is not null
         ? new JsonObject { ["section"] = e.KeySection, ["quote"] = e.KeyQuote }
-        : new JsonObject { ["section"] = e.KeySection, ["link"] = e.KeyLink };
+        : e.KeyPage is null ? new JsonObject { ["section"] = e.KeySection, ["link"] = e.KeyLink }
+        : new JsonObject { ["section"] = e.KeySection, ["link"] = e.KeyLink, ["page"] = e.KeyPage };
 
-    static JsonObject EntryJson(RulingEntry e, RulingSection? section, IReadOnlyDictionary<int, BlameLine> blame)
+    static JsonObject EntryJson(RulingEntry e, RulingSection? section, IReadOnlyDictionary<int, BlameLine> blame, IReadOnlyDictionary<RulingEntry, string> codeSince)
     {
         var who = Who(e, section, blame);
         var o = new JsonObject
@@ -373,6 +388,11 @@ public static partial class TruthMap
         // Only when true, so a map with neither reads as before (D414, D417).
         if (e.OnDemand) o["onDemand"] = true;
         if (e.NeedsWords) o["needsWords"] = true;
+        // D676: also only when there is one.
+        if (e.PageAddress is not null) o["page"] = new JsonObject { ["address"] = e.PageAddress, ["title"] = e.PageTitle ?? e.PageAddress };
+        if (e.NotInScope) o["notInScope"] = true;
+        // D682: for a ruling flagged because its link changed, whether the app's code behind it did ("changed" or "same").
+        if (codeSince.TryGetValue(e, out var since)) o["codeSince"] = since;
         return o;
     }
 
@@ -445,15 +465,78 @@ public static partial class TruthMap
             "unconfirmed" => "not confirmed yet",
             "blank" when (bool?)e["needsWords"] == true => $"answered **keep** {By(e)}, but with no sentence: **say what the kept code should do** (D417)",
             "blank" => "**not answered yet**",
-            "flagged" => $"**look again**: {FlagWords((string)e["flagged"]!)}{was}",
+            "flagged" => $"**look again**: {FlagWords((string)e["flagged"]!, (string?)e["codeSince"])}{was}",
             _ => $"**the review of `{(string)e["notFound"]!}` didn't find this again**{was}; answer `drop` to remove it",
         };
     }
 
-    /// <summary>Why an item needs another look, in plain words (the reasons <c>fsd rulings</c> writes).</summary>
-    public static string FlagWords(string flag)
+    /// <summary>
+    /// D682: for each ruling flagged because what it links to changed (<see cref="Rulings.LinkChanged"/>), whether the app's code
+    /// behind it changed since the commit the ruling was made in: git compares that commit with the working files, on the files
+    /// the entry's evidence names and, for a flow, every file its flow file cites (<c>path:line</c>). "changed" when one did,
+    /// "same" when none did, so the words can say Stangent's own description was rebuilt; left out when there is no commit
+    /// (a draft) or no file to compare, or git can't answer.
+    /// </summary>
+    static Dictionary<RulingEntry, string> CodeSince(string root, string flowsRoot, List<(RulingSection? Section, RulingEntry Entry)> entries,
+        IReadOnlyDictionary<int, BlameLine> blame)
     {
-        if (flag == Rulings.LinkChanged) return "the code it points at changed since it was answered";
+        var result = new Dictionary<RulingEntry, string>(ReferenceEqualityComparer.Instance);
+        var check = new CodeCheck(root, flowsRoot);
+        foreach (var (section, e) in entries.Where(x => x.Entry.Flagged == Rulings.LinkChanged))
+            if (check.Since(Who(e, section, blame)?.Commit, e.Evidence, e.Link) is { } since) result[e] = since;
+        return result;
+    }
+
+    /// <summary>
+    /// D682/D683: whether the app's code behind a ruling changed since the commit it was made in: git compares that commit with
+    /// the working files (uncommitted changes count), on the files the evidence names and, for a flow, every file its flow file
+    /// cites (<c>path:line</c>). "changed", "same", or null when there is no commit, no file, or git can't answer. One
+    /// <c>git diff</c> per commit.
+    /// </summary>
+    public sealed class CodeCheck(string root, string flowsRoot)
+    {
+        readonly Dictionary<string, HashSet<string>?> changedSince = new(StringComparer.Ordinal);
+        Dictionary<string, string>? flowFiles;
+
+        public string? Since(string? commit, IEnumerable<string> evidence, TruthLink link)
+        {
+            if (commit is not { Length: > 0 }) return null;
+            static string PathOf(string at) => CitedFile().Match(at) is { Success: true } m ? m.Groups["path"].Value : at;
+            var files = new HashSet<string>(evidence.Select(PathOf), StringComparer.Ordinal);
+            if (link.Kind == "flow" && FlowFile(link.Id) is { } flowFile && File.Exists(Path.Combine(flowsRoot, flowFile)))
+                foreach (Match m in CitedFile().Matches(File.ReadAllText(Path.Combine(flowsRoot, flowFile)))) files.Add(m.Groups["path"].Value);
+            files.RemoveWhere(f => f.Length == 0);
+            if (files.Count == 0) return null;
+            if (!changedSince.TryGetValue(commit, out var changed))
+                changedSince[commit] = changed = Git.Run(root, $"diff --name-only {commit} --") is { } text
+                    ? new HashSet<string>(text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.Ordinal)
+                    : null;
+            return changed is null ? null : files.Any(changed.Contains) ? "changed" : "same";
+        }
+
+        string? FlowFile(string id)
+        {
+            flowFiles ??= ((PageRun.LoadJson(Path.Combine(flowsRoot, FlowFiles.IndexFile)) as JsonObject)?["flows"]?.AsArray().OfType<JsonObject>() ?? [])
+                .Where(f => f["id"] is not null && f["file"] is not null)
+                .GroupBy(f => (string)f["id"]!).ToDictionary(g => g.Key, g => (string)g.First()["file"]!, StringComparer.Ordinal);
+            return flowFiles.GetValueOrDefault(id);
+        }
+    }
+
+    [GeneratedRegex(@"(?<path>[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)*\.[A-Za-z0-9]+):\d+")]
+    private static partial Regex CitedFile();
+
+    /// <summary>Why an item needs another look, in plain words (the reasons <c>fsd rulings</c> writes). D682: when the link
+    /// changed, <paramref name="codeSince"/> says whether the app's code did; with nothing known the words stay as before.</summary>
+    public static string FlagWords(string flag, string? codeSince = null)
+    {
+        if (flag == Rulings.LinkChanged)
+            return codeSince switch
+            {
+                "same" => "Stangent rebuilt its description of this code since it was answered, but the app's code itself is unchanged",
+                "changed" => "the app's code it points at changed since it was answered",
+                _ => "the code it points at changed since it was answered",
+            };
         if (FlagReason().Match(flag) is { Success: true } m)
         {
             var what = m.Groups["why"].Value == "FSD section changed" ? "this FSD section changed" : "the FSD's sentence changed";

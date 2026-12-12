@@ -1,0 +1,40 @@
+{
+  "attempt": 1,
+  "before": {
+    "global.json": "20c93ca7812d0a9825eef71217156f95ab2f4fe5aadfeb22ebc1c24b630018d3"
+  },
+  "hint": null,
+  "inputs": "7c1f40a83fe6237451d2220d0f83b48715c5190005a7b142bc1ea4996edf7db9",
+  "outside": [],
+  "related": [],
+  "retries": 0,
+  "retryUsed": false,
+  "step": "prove",
+  "targets": [
+    {
+      "args": "",
+      "covers": [],
+      "dir": "e2e/stangent",
+      "filter": null,
+      "id": "playwright:e2e/stangent",
+      "kind": "playwright",
+      "patterns": [
+        "*.spec.ts",
+        "*.spec.js"
+      ],
+      "project": "e2e",
+      "runner": "playwright"
+    }
+  ],
+  "truth": null,
+  "usage": {
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "calls": 0,
+    "costUsd": 0,
+    "inputTokens": 0,
+    "ms": 0,
+    "outputTokens": 0
+  },
+  "verdictOnly": false
+}

@@ -61,8 +61,8 @@ public static partial class FixLoop
             var json = TestJson(state, t.N);
             var path = Path.Combine(wtRoot, t.File);
             sb.Append($"## `{t.Name}` in `{t.File}`\n\n");
-            if (File.Exists(path)) sb.Append($"```{Fence(t.File)}\n{File.ReadAllText(path).TrimEnd('\n')}\n```\n\n");
-            sb.Append($"How it fails on today's code:\n\n````text\n{(string?)json["runs"]?[0]?["message"] ?? ""}\n````\n\n");
+            if (File.Exists(path)) sb.Append(Untrusted.Block($"test file {t.File}", File.ReadAllText(path))).Append('\n');
+            sb.Append("How it fails on today's code:\n\n").Append(Untrusted.Block($"output of {t.Name}", (string?)json["runs"]?[0]?["message"])).Append('\n');
         }
         var done = state["done"]?.AsArray().Select(x => (int)x!).ToList() ?? [];
         if (done.Count > 0)

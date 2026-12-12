@@ -74,13 +74,15 @@ write_area() {
   transcript="$PWD/.stangent/tests-fill/transcripts/fill-$(date +%Y%m%d-%H%M%S).jsonl"
   rm -f "$out"
   # D525: it works in the area's worktree; no user or project settings, no MCP, no auto memory (as every stangent driver).
-  ( cd "$cwd" && printf '%s' "$input" | CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p --model "$AI_MODEL" --effort "$AI_EFFORT" --tools "$(jq -r '.tools' <<<"$limits")" \
+  agent_env "$limits"
+  agent_prepare "$limits" '{"autoMemoryEnabled":false}'
+  ( cd "$cwd" && printf '%s' "$input" | env ${AGENT_ENV[@]+"${AGENT_ENV[@]}"} CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p --model "$AI_MODEL" --effort "$AI_EFFORT" --tools "$(jq -r '.tools' <<<"$limits")" \
     ${allowed[@]+--allowedTools "${allowed[@]}"} ${denied[@]+--disallowedTools "${denied[@]}"} \
     --permission-mode "$(jq -r '.permissionMode' <<<"$limits")" \
-    --setting-sources "" --settings '{"autoMemoryEnabled":false}' --strict-mcp-config --disable-slash-commands --no-session-persistence \
+    --setting-sources "" --settings "$AGENT_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
     --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
     --json-schema "$schema" --output-format stream-json --verbose \
-    --append-system-prompt "You are one of stangent's AI steps: the stangent-test-writer in gap mode. Your prompt holds your instructions, one area's paths no test proves yet, the test targets and commands you may use, and your output schema, and on a retry your previous attempt and what to fix. Your current folder is the area's worktree: write your tests there, never change the app's code or an existing test. Return the JSON as your structured output." \
+    --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the stangent-test-writer in gap mode. Your prompt holds your instructions, one area's paths no test proves yet, the test targets and commands you may use, and your output schema, and on a retry your previous attempt and what to fix. Your current folder is the area's worktree: write your tests there, never change the app's code or an existing test. Return the JSON as your structured output." \
     >"$transcript" 2>"$usage.err" ) || true
   cp "$transcript" "$usage.raw" 2>/dev/null || true
   result_with_rounds "$transcript" "$usage"

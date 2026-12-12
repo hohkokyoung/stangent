@@ -40,11 +40,12 @@ public static partial class TestedHere
         foreach (var f in found.Take(Shown))
         {
             if (sb.Length > MaxChars) break;
-            sb.Append($"## `{f.Node.Name}` (`{f.Node.File}:{f.Node.Line}`)\n\n```{Fence(f.Node.File!)}\n");
-            foreach (var r in f.Rows.Take(RowsEach)) sb.Append(r).Append('\n');
-            if (f.Rows.Count > RowsEach) sb.Append($"// … {f.Rows.Count - RowsEach} more case(s)\n");
-            foreach (var b in f.Body.Take(BodyLines)) sb.Append(b).Append('\n');
-            sb.Append("```\n\n");
+            sb.Append($"## `{f.Node.Name}` (`{f.Node.File}:{f.Node.Line}`)\n\n");
+            var code = new StringBuilder();
+            foreach (var r in f.Rows.Take(RowsEach)) code.Append(r).Append('\n');
+            if (f.Rows.Count > RowsEach) code.Append($"// … {f.Rows.Count - RowsEach} more case(s)\n");
+            foreach (var b in f.Body.Take(BodyLines)) code.Append(b).Append('\n');
+            sb.Append(Untrusted.Block($"test code {f.Node.File}:{f.Node.Line}", code.ToString())).Append('\n');
         }
         var rest = found.Skip(Shown).Take(Named).ToList();
         if (rest.Count > 0)

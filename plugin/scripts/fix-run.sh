@@ -94,13 +94,15 @@ fixer_call() {
   # back in the worktree (D89). Not `--agent stangent:stangent-fixer`: an agent's `tools:` list drops the StructuredOutput
   # tool `--json-schema` needs, and the plugin's read-only hook fires on its name (D354). Called as the file finder is;
   # the instructions are in the input.
-  printf '%s' "$input" | (cd "$cwd" && CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p \
+  agent_env "$limits"
+  agent_prepare "$limits" '{"autoMemoryEnabled":false}'
+  printf '%s' "$input" | (cd "$cwd" && env ${AGENT_ENV[@]+"${AGENT_ENV[@]}"} CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 $CLAUDE -p \
     --model "$AI_MODEL" --effort "$AI_EFFORT" --tools "$(jq -r '.tools' <<<"$limits")" --allowedTools "${allowed[@]}" \
     ${denied[@]+--disallowedTools "${denied[@]}"} --permission-mode "$(jq -r '.permissionMode' <<<"$limits")" \
-    --setting-sources "" --settings '{"autoMemoryEnabled":false}' --strict-mcp-config --disable-slash-commands --no-session-persistence \
+    --setting-sources "" --settings "$AGENT_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
     --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
     --json-schema "$schema" --output-format stream-json --verbose \
-    --append-system-prompt "You are one of stangent's AI steps: the stangent-fixer. Your prompt holds your instructions, the bug, the failing test, your limits and your output schema, and on a retry the checks that failed. The worktree is your current folder. Return your plan as your structured output.") \
+    --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the stangent-fixer. Your prompt holds your instructions, the bug, the failing test, your limits and your output schema, and on a retry the checks that failed. The worktree is your current folder. Return your plan as your structured output.") \
     >"$transcript" 2>"$usage.err" || true
   cp "$transcript" "$usage.raw" 2>/dev/null || true
   result_with_rounds "$transcript" "$usage"
@@ -130,7 +132,7 @@ reviewer_call() {
     --setting-sources "" --settings "$REVIEW_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
     --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
     --json-schema "$schema" --output-format stream-json --verbose \
-    --append-system-prompt "You are one of stangent's AI steps: the stangent-skill-reviewer. Your prompt holds your instructions, the repo's rule files, the change with its added lines numbered, and your output schema, and on a retry your previous attempt and what to fix. The repo, with the change in it, is your current folder. Return the JSON as your structured output.") \
+    --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the stangent-skill-reviewer. Your prompt holds your instructions, the repo's rule files, the change with its added lines numbered, and your output schema, and on a retry your previous attempt and what to fix. The repo, with the change in it, is your current folder. Return the JSON as your structured output.") \
     >"$transcript" 2>"$usage.err" || true
   cp "$transcript" "$usage.raw" 2>/dev/null || true
   result_with_rounds "$transcript" "$usage"

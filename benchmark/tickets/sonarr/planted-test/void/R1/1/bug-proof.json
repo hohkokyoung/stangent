@@ -1,0 +1,17 @@
+{
+  "attempts": [
+    {
+      "commit": "6b479a5a10903c11c7dc2efbd19d0125045fcb8c-dirty",
+      "hint": null,
+      "inputs": "b236abb7f3c464a5879cd0411e24e9d3477f556793cf0c20268a0f5cdf709ffb",
+      "n": 1,
+      "outcome": "not-provable",
+      "reason": "no unit-test project covers the code at the starting points, and tickets.app isn't set for Playwright (D76)"
+    }
+  ],
+  "confirmedBy": null,
+  "key": "SONB-20",
+  "outcome": "not-provable",
+  "schemaVersion": 2,
+  "verification": null
+}

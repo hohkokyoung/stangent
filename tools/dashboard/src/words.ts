@@ -6,6 +6,7 @@ export const statusWords: Record<Status, string> = {
   'words-needed': 'Words needed',
   settled: 'Settled',
   'not-checked': 'Not checked',
+  'out-of-scope': 'Out of scope',
 };
 
 export const kindWords: Record<Kind, string> = {

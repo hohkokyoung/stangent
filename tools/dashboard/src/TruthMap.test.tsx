@@ -10,7 +10,7 @@ const finding = (over: Partial<Finding>): Finding => ({
   words: null, by: null, on: null, committed: null, ...over,
 });
 const row = (over: Partial<Row>): Row => ({
-  key: 'S-1', number: '1.1', title: 'A section', whole: false, sectionStatus: 'settled', needsRuling: false, needsWords: false,
+  key: 'S-1', number: '1.1', title: 'A section', whole: false, sectionStatus: 'settled', why: '', needsRuling: false, needsWords: false,
   differsOrMissing: false, findings: [finding({})], ...over,
 });
 
@@ -56,7 +56,8 @@ describe('the truth map page', () => {
     expect(head.getAttribute('aria-expanded')).toBe('true');
     const detail = document.getElementById(head.getAttribute('aria-controls')!)!;
     expect(within(detail).getByText('Differs')).toBeTruthy();
-    expect(detail.textContent).toContain('In the app: More than 10 items.');
+    // D681: the app's side of the finding, beside the FSD's.
+    expect(detail.querySelector('.side-app')!.textContent).toContain('More than 10 items.');
     expect(detail.textContent).toContain('Waiting for a ruling');
   });
 
@@ -122,6 +123,99 @@ describe('controls the FSD doesn\'t mention', () => {
     expect(detail.textContent).not.toContain("doesn't mention");
   });
 
+  it('names a page inside one address once, by its title (D676)', () => {
+    const onPage = (label: string, page: string, pageTitle: string) => ({ ...control(label, `${label}s.`, '/settings'), page, pageTitle });
+    const row0 = row({ key: 'S-7', number: '9.1', title: 'Account', sectionStatus: 'words-needed',
+      findings: [kept([onPage('Save', '#account', 'Account'), onPage('Reset', '#account', 'Account'), control('Help', 'Helps.', '/settings')])] });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '9', title: 'Settings', extra: false, rows: [row0] }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Account/ }));
+    const detail = document.getElementById('row-S-7-detail')!;
+    expect(detail.textContent!.match(/On the page “Account” \(\/settings#account\)/g)).toHaveLength(1);
+    expect(detail.textContent).toContain('On /settings');
+    expect(detail.textContent).toContain('“Reset” button: Resets.');
+  });
+
+  it('lists pages the FSD leaves out under the headings of the app\'s own menu (D679)', () => {
+    const out = (key: string, title: string, group?: string) => row({ key, number: '', title, sectionStatus: 'settled', group });
+    const rows = [out('m1', 'Metadata Controls', 'Import'), out('media', 'Media', 'Server'), out('oidc', 'OpenID Connect', 'Server'), out('help', 'Help', 'Other pages')];
+    render(<TruthMap data={{ ...data, chapters: [{ number: '', title: 'Not in scope: pages the FSD leaves out', extra: true, rows }] }} />);
+    const server = screen.getByRole('group', { name: 'Server' });
+    expect(within(server).getAllByRole('button').map((b) => b.textContent)).toEqual(['MediaSettled', 'OpenID ConnectSettled']);
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['Import', 'Server', 'Other pages']);
+  });
+
+  it('says under each row why it has its status (D680)', () => {
+    const row0 = row({ key: 'S-3', title: 'Home', why: '2 findings, both answered by Planter PM on 18 Nov 2026.' });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '1', title: 'Home', extra: false, rows: [row0] }] }} />);
+    expect(screen.getByRole('button', { name: /Home/ }).textContent).toContain('both answered by Planter PM on 18 Nov 2026');
+  });
+
+  it('under a filter, an opened row shows only the findings that answer it, the rest one click away (D680)', () => {
+    const waiting = finding({ kind: 'differs', standing: 'blank', waiting: true, fsd: 'Waits.', ruling: 'Waiting for a ruling' });
+    const done = finding({ fsd: 'Already agreed.' });
+    const row0 = row({ key: 'S-5', title: 'Series details', sectionStatus: 'ruling-needed', needsRuling: true, findings: [waiting, done, done] });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '3', title: 'Series', extra: false, rows: [row0] }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ruling needed' }));
+    fireEvent.click(screen.getByRole('button', { name: /Series details/ }));
+    const detail = document.getElementById('row-S-5-detail')!;
+    expect(detail.textContent).toContain('Waits.');
+    expect(detail.textContent).not.toContain('Already agreed.');
+    fireEvent.click(within(detail).getByRole('button', { name: 'Show the other 2 findings in this section' }));
+    expect(detail.textContent).toContain('Already agreed.');
+    // With no filter, everything shows and there is nothing to show more of.
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(within(document.getElementById('row-S-5-detail')!).queryByRole('button', { name: /Show the other/ })).toBeNull();
+  });
+
+  it('says a ruling as one plain sentence, first in the finding (D680)', async () => {
+    const { rulingSentence } = await import('./TruthMap');
+    const said = (f: Parameters<typeof rulingSentence>[0]) => Object.values(rulingSentence(f)).join('');
+    expect(said({ ruling: 'Ruled: the app is right', by: 'Planter PM', on: '2026-11-18', committed: true, waiting: false }))
+      .toBe('Planter PM ruled on 18 Nov 2026: the app is right.');
+    expect(said({ ruling: 'Confirmed', by: 'Pat', on: '2026-11-18', committed: false, waiting: false }))
+      .toBe('Pat confirmed it on 18 Nov 2026. Not committed yet, so still a draft.');
+    expect(said({ ruling: 'Waiting for a ruling', by: null, on: null, committed: null, waiting: true })).toBe('Waiting for a ruling');
+    const row0 = row({ key: 'S-3', title: 'Home', findings: [finding({ kind: 'differs', fsd: 'Up to 50.', ruling: 'Ruled: the app is right', by: 'Planter PM', on: '2026-11-18', committed: true })] });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '1', title: 'Home', extra: false, rows: [row0] }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Home/ }));
+    // D681: the ruling sits in the strip under the two sides.
+    expect(document.querySelector('#row-S-3-detail .ruling-strip .finding-ruling')!.textContent).toBe('Planter PM ruled on 18 Nov 2026: the app is right.');
+  });
+
+  it('shows the FSD and the app side by side, saying so when a side has nothing (D681)', () => {
+    const undocumented = finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, app: ['Shows a star.'], ruling: 'Waiting for a ruling', waiting: true });
+    const agreed = finding({ kind: 'agreed', fsd: 'Shows a star.', app: [] });
+    const row0 = row({ key: 'S-8', title: 'Stars', sectionStatus: 'ruling-needed', needsRuling: true, findings: [undocumented, agreed] });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '8', title: 'Browse', extra: false, rows: [row0] }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Stars/ }));
+    const findings = document.querySelectorAll('#row-S-8-detail .finding');
+    expect([...findings[0].querySelectorAll('.side')].map((s) => s.textContent)).toEqual(['The FSD saysSays nothing about this.', 'The app doesShows a star.']);
+    expect(findings[0].querySelector('.ruling-strip')!.className).toBe('ruling-strip waiting');
+    expect(findings[1].querySelector('.side-app')!.textContent).toBe('The app doesDoes what the FSD says.');
+    // The kind heads its box: its tag, then the kind in plain words.
+    expect(findings[0].querySelector('.finding-head')!.textContent).toBe("Not in the FSDThe app does it; the FSD doesn't say it.");
+  });
+
+  it('shows every row status in the same tinted tag shape (D683, owner: "same as this tagging shape")', () => {
+    render(<TruthMap data={{ ...data, chapters: [{ number: '1', title: 'Home', extra: false, rows: [
+      row({ key: 'a', title: 'Settled one', sectionStatus: 'settled' }), row({ key: 'b', title: 'Unchecked one', sectionStatus: 'not-checked', findings: [] })] }] }} />);
+    expect(screen.getByRole('button', { name: /Settled one/ }).querySelector('.tag')!.className).toBe('tag tag-settled');
+    expect(screen.getByRole('button', { name: /Unchecked one/ }).querySelector('.tag')!.className).toBe('tag tag-not-checked');
+  });
+
+  it('numbers the findings of an opened row, so they read as a list (D681)', () => {
+    const row0 = row({ key: 'S-9', title: 'Numbered', findings: [finding({ fsd: 'One.' }), finding({ kind: 'differs', fsd: 'Two.' })] });
+    render(<TruthMap data={{ ...data, chapters: [{ number: '1', title: 'Home', extra: false, rows: [row0] }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Numbered/ }));
+    const list = document.querySelector('#row-S-9-detail ol.findings')!;
+    expect([...list.querySelectorAll('.finding-n')].map((n) => n.textContent)).toEqual(['1', '2']);
+  });
+
+  it('keeps a list with no headings flat (D679)', () => {
+    render(<TruthMap data={{ ...data, chapters: [{ number: '', title: 'Not in scope: pages the FSD leaves out', extra: true, rows: [row({ key: 'a', number: '', title: 'Media' })] }] }} />);
+    expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
+  });
+
   it('shows the tag and ruling once for findings that stand the same way, keeping every control', async () => {
     const { mergeFindings } = await import('./TruthMap');
     const merged = mergeFindings([kept([control('A', 'a.')]), kept([control('B', 'b.', '/other')]), finding({})]);
@@ -144,5 +238,47 @@ describe('whether the rulings may be out of date', () => {
     cleanup();
     render(<TruthMap data={{ ...data, codeChanged: false }} />);
     expect(screen.getByText(/every ruling still stands/)).toBeTruthy();
+  });
+});
+
+describe('how to give a waiting ruling (D693)', () => {
+  it('says what to tell Claude under the waiting ruling, the FSD side first', () => {
+    const waiting = { ...data, chapters: data.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => ({
+      ...r, findings: r.findings.map((f) => (f.waiting ? { ...f, question: 28 } : f)) })) })) };
+    render(<TruthMap data={waiting} />);
+    fireEvent.click(screen.getByRole('button', { name: /Reading list details/ }));
+    const line = screen.getByText(/To rule, run/);
+    expect(line.textContent).toBe('To rule, run /stangent:rule kavita-fsd in Claude Code and say “28 the FSD is right” to change the app, or “28 the app is right” to change the FSD.');
+  });
+
+  it('gives the answers that fit the kind of question, and none when nothing waits or there is no number', async () => {
+    const { howToRule } = await import('./TruthMap');
+    const say = (f: Parameters<typeof howToRule>[0]) => howToRule(f)?.map((a) => a.say);
+    expect(say({ kind: 'not-in-app', standing: 'blank', waiting: true, question: 3 })).toEqual(['3 the FSD is right', '3 the app is right']);
+    expect(say({ kind: 'not-in-fsd', standing: 'blank', waiting: true, question: 4 })).toEqual(['4 keep it, and what it should do', '4 remove it']);
+    expect(say({ kind: 'agreed', standing: 'unconfirmed', waiting: true, question: 5 })).toEqual(['5 yes', '5 no']);
+    expect(say({ kind: 'differs', standing: 'not-found', waiting: true, question: 6 })).toEqual(['6 drop', '6 and your answer']);
+    expect(howToRule({ kind: 'differs', standing: 'ruled', waiting: false, question: 7 })).toBeNull();
+    expect(howToRule({ kind: 'differs', standing: 'blank', waiting: true, question: null })).toBeNull();
+  });
+});
+
+describe('Open and pages left out (D694)', () => {
+  it('opens the waiting row under "Ruling needed", so only what waits is shown', () => {
+    render(<TruthMap data={data} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('button', { name: 'Ruling needed' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: /Reading lists screen/ })).toBeNull();
+  });
+
+  it('says "Out of scope" for a page the FSD leaves out, and names each unnumbered list by its own heading', () => {
+    const extra = (title: string, r: Row) => ({ number: '', title, extra: true, rows: [r] });
+    render(<TruthMap data={{ ...data, chapters: [
+      extra('Not in any section', row({ key: 'undocumented', number: '', title: 'App behaviour the FSD doesn\'t cover' })),
+      extra('Not in scope: pages the FSD leaves out', row({ key: 'not-in-scope:/x', number: '', title: 'Account', sectionStatus: 'out-of-scope' })),
+    ] }} />);
+    expect(screen.getByText('Out of scope')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Not in scope: pages the FSD leaves out' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Not in any section' })).toBeTruthy();
   });
 });

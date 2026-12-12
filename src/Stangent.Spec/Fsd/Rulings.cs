@@ -17,6 +17,8 @@ public sealed class RulingEntry
     public string? KeySection;
     public string? KeyQuote;
     public string? KeyLink;
+    /// <summary>D676: undocumented code linked to a whole screen, split by the page of it its controls are on (<c>#account</c>).</summary>
+    public string? KeyPage;
     public string State = "";
     public TruthLink Link = new("file", "", "(no evidence)", CanonicalJson.Hash(""));
     public List<string> Evidence = [];
@@ -30,6 +32,15 @@ public sealed class RulingEntry
     /// <summary>Code the checklist left out, every finding a control (D414): listed, not asked; numbered after every question,
     /// asked in Jira when a ticket lands on it. Set by code from the review on each refresh, never by a person.</summary>
     public bool OnDemand;
+    /// <summary>D676: the page of its screen every finding is on, when one address shows several; and whether <c>fsd.scope</c>
+    /// leaves that page out (listed as not in scope, no words asked for, the ruling kept). Set by code on each refresh.</summary>
+    public string? PageAddress;
+    public string? PageTitle;
+    public bool NotInScope;
+    /// <summary>D676: who made this ruling and when, read from git before code moved the entry (re-sorted by page): a moved line
+    /// would otherwise be blamed on whoever committed the move. <c>{ruling, by, on, commit}</c>; used only while the ruling is
+    /// still that one. Set by code, never by a person.</summary>
+    public JsonObject? CarriedFrom;
     public JsonObject? Jira;
     /// <summary>What a ruling written into the FSD replaced (D386, <c>fsd write</c>): the old key, the ruling, the PM's words,
     /// who ruled. Set, the entry is a confirmed match on the new sentence, and no review finding of the old key comes back.</summary>
@@ -51,12 +62,15 @@ public sealed class RulingEntry
     public bool IsUndocumented => State == "undocumented";
     public bool IsDifference => State is "gap" or "conflict";
     /// <summary>Ruled keep with no sentence (D417): counts as blank until the PM says what the kept code should do.</summary>
-    public bool NeedsWords => Ruling == "keep" && Statement is null;
+    public bool NeedsWords => Ruling == "keep" && Statement is null && !NotInScope;
 
     /// <summary>The key compared across review runs: a quote as the merge joins it, a link by its kind and id.</summary>
     public string Key => IsUndocumented || (KeyQuote is null && KeyLink is not null)
-        ? $"{KeySection ?? "-"}\u0001link\u0001{KeyLink}"
+        ? LinkKey(KeySection, KeyLink, KeyPage)
         : $"{KeySection ?? "-"}\u0001quote\u0001{FsdReview.NormalizeQuote(KeyQuote)}";
+
+    internal static string LinkKey(string? section, string? link, string? page) =>
+        $"{section ?? "-"}\u0001link\u0001{link}" + (page is null ? "" : $"\u0001page\u0001{page}");
 
     /// <summary>For people: "S-0012 · “A refund sends …”" or "S-0012 · screen:page:…".</summary>
     public string Describe(int quoteChars = 60)
@@ -67,7 +81,7 @@ public sealed class RulingEntry
             var n = Quotes.Normalize(q);
             return $"{where} · “{(n.Length > quoteChars ? n[..quoteChars] + "…" : n)}”";
         }
-        return $"{where} · {KeyLink}";
+        return $"{where} · {KeyLink}{KeyPage}";
     }
 }
 
@@ -203,8 +217,12 @@ public static partial class Rulings
             Flagged = Str(e["flagged"]),
             New = e["new"] is JsonValue n && n.TryGetValue<bool>(out var nv) && nv,
             OnDemand = e["onDemand"] is JsonValue od && od.TryGetValue<bool>(out var odv) && odv,
+            PageAddress = Str(e["page"]?["address"]),
+            PageTitle = Str(e["page"]?["title"]),
+            NotInScope = e["notInScope"] is JsonValue nis && nis.TryGetValue<bool>(out var nisv) && nisv,
             Jira = e["jira"] as JsonObject is { } j ? (JsonObject)j.DeepClone() : null,
             WrittenFrom = e["writtenFrom"] as JsonObject is { } w ? (JsonObject)w.DeepClone() : null,
+            CarriedFrom = e["carriedFrom"] as JsonObject is { } cf ? (JsonObject)cf.DeepClone() : null,
             Ruling = Str(e["ruling"]),
             Statement = Str(e["statement"]),
             PmNote = Str(e["pmNote"]),
@@ -215,6 +233,7 @@ public static partial class Rulings
             entry.KeySection = Str(key["section"]);
             entry.KeyQuote = Str(key["quote"]);
             entry.KeyLink = Str(key["link"]);
+            entry.KeyPage = Str(key["page"]);
             if (entry.KeyQuote is null && entry.KeyLink is null) entry.Problem = "its key has neither a quote nor a link";
         }
         else entry.Problem = "it has no key (an entry is written by `stangent fsd rulings`, never added by hand)";
@@ -249,7 +268,7 @@ public static partial class Rulings
         node.Children.FirstOrDefault(c => c.Key is YamlScalarNode { Value: var v } && v == key).Value;
 
     static readonly HashSet<string> IntKeys = ["version", "runs"];
-    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "new", "inFsd", "onDemand"];
+    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "new", "inFsd", "onDemand", "notInScope"];
 
     /// <summary>YAML → the JSON the schema checks: plain scalars typed by their key (numbers in <c>version</c> and <c>runs</c>,
     /// booleans in <c>exact</c>, <c>disagrees</c>, <c>new</c> and a v1 file's <c>inFsd</c>), blanks as null, everything else a string.</summary>
@@ -274,7 +293,7 @@ public static partial class Rulings
     public static string Write(RulingsFile file)
     {
         var sb = new StringBuilder();
-        sb.Append($"# The PM's rulings on the FSD review of {file.Doc} (contract rulings v2; D361, D363, D366, D386). Written by `stangent fsd rulings`.\n");
+        sb.Append($"# The PM's rulings on the FSD review of {file.Doc} (contract rulings v2; D361, D363, D366, D386, D676). Written by `stangent fsd rulings`.\n");
         sb.Append("# Nobody needs to edit this file (D371): read the view (specs/fsd/index.md) and tell Claude the answers (`/stangent:rule " + file.Doc + "`),\n");
         sb.Append("# or run `stangent fsd rule " + file.Doc + " <number> <answer>`. A hand edit is still read; then change only these:\n");
         sb.Append("#   ruling:    a gap or conflict: code-right, fsd-right or restated; undocumented code: keep, remove or restated;\n");
@@ -284,7 +303,8 @@ public static partial class Rulings
         sb.Append("#   matches:   confirmed, once a section's matches look right (a match added later shows `new: true`)\n");
         sb.Append("# and delete a `flagged:` or `new:` line once you have looked. Put text holding a colon or a # in quotes. An entry marked\n");
         sb.Append("# `notFound:` stays until it is dropped. An entry marked `onDemand:` is listed, not asked (D414): it is asked in Jira when\n");
-        sb.Append("# a ticket lands on it. Comments outside the ruling and matches lines aren't kept.\n");
+        sb.Append("# a ticket lands on it. An entry marked `notInScope:` is on a page `fsd.scope` leaves out (D676): listed, no words asked\n");
+        sb.Append("# for, its ruling kept. Comments outside the ruling and matches lines aren't kept.\n");
         sb.Append("# Who answered and when come from git, never from this file:\n");
         sb.Append("# commit, then run `stangent fsd rulings-check " + file.Doc + "`.\n");
         sb.Append($"contract: {Rulings.Contract}\nversion: {Version}\n");
@@ -314,7 +334,8 @@ public static partial class Rulings
 
     static void WriteEntry(StringBuilder sb, RulingEntry e, string indent)
     {
-        var key = e.KeyQuote is not null ? $"{{ section: {S(e.KeySection)}, quote: {S(e.KeyQuote)} }}" : $"{{ section: {S(e.KeySection)}, link: {S(e.KeyLink)} }}";
+        var key = e.KeyQuote is not null ? $"{{ section: {S(e.KeySection)}, quote: {S(e.KeyQuote)} }}"
+            : $"{{ section: {S(e.KeySection)}, link: {S(e.KeyLink)}{(e.KeyPage is null ? "" : $", page: {S(e.KeyPage)}")} }}";
         sb.Append($"{indent}- key: {key}\n");
         var p = indent + "  ";
         sb.Append($"{p}state: {S(e.State)}\n");
@@ -331,8 +352,11 @@ public static partial class Rulings
         if (e.Flagged is not null) sb.Append($"{p}flagged: {S(e.Flagged)}\n");
         if (e.New) sb.Append($"{p}new: true\n");
         if (e.OnDemand) sb.Append($"{p}onDemand: true\n");
+        if (e.PageAddress is not null) sb.Append($"{p}page: {{ address: {S(e.PageAddress)}, title: {S(e.PageTitle ?? e.PageAddress)} }}\n");
+        if (e.NotInScope) sb.Append($"{p}notInScope: true\n");
         if (e.Jira is not null) sb.Append($"{p}jira: {e.Jira.ToJsonString(Json)}\n");
         if (e.WrittenFrom is not null) sb.Append($"{p}writtenFrom: {e.WrittenFrom.ToJsonString(Json)}\n");
+        if (e.CarriedFrom is not null) sb.Append($"{p}carriedFrom: {e.CarriedFrom.ToJsonString(Json)}\n");
         sb.Append(Pm(p, "ruling", e.Ruling, e.RulingRaw));
         sb.Append($"{p}statement:{(e.Statement is null ? "" : " " + S(e.Statement))}\n");
         sb.Append($"{p}pmNote:{(e.PmNote is null ? "" : " " + S(e.PmNote))}\n");
@@ -384,13 +408,23 @@ public static partial class Rulings
 
         var built = Build(repo, doc, review, reviewText!, document);
         var file = built.File;
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal) { ["new"] = 0, ["carried"] = 0, ["foundAgain"] = 0, ["notFoundNow"] = 0, ["stillNotFound"] = 0, ["flaggedNow"] = 0, ["writtenByHand"] = 0 };
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal) { ["new"] = 0, ["carried"] = 0, ["foundAgain"] = 0, ["notFoundNow"] = 0, ["stillNotFound"] = 0, ["flaggedNow"] = 0, ["writtenByHand"] = 0, ["placedByPage"] = 0, ["splitByPage"] = 0, ["descriptionRebuilt"] = 0 };
         var dropped = new JsonArray();
         var changedSections = new JsonArray();
         var oldByKey = (old?.WithSections ?? []).ToDictionary(x => x.Entry.Key, x => x);
+        // D676: undocumented code ruled before pages (no section, no page in its key): its ruling goes with each entry it is now
+        // re-sorted into by code, placed in a section by its page or split by page; the old entry is then accounted for.
+        var unsorted = (old?.WithSections ?? []).Where(x => x.Entry.IsUndocumented && x.Entry.KeySection is null && x.Entry.KeyPage is null && x.Entry.KeyLink is not null)
+            .ToDictionary(x => x.Entry.KeyLink!, x => x, StringComparer.Ordinal);
+        var resorted = new HashSet<string>(StringComparer.Ordinal);
+        var remainders = new List<(RulingEntry Now, RulingEntry Before)>();
+        // Who ruled each of them, from git, before their lines move.
+        var blame = unsorted.Count > 0 ? TruthMap.Blame(root, PathFor(root, doc)) : new Dictionary<int, TruthMap.BlameLine>();
         var oldSections = (old?.Sections ?? []).ToDictionary(s => s.SectionId, StringComparer.Ordinal);
         var blocks = file.Sections.ToDictionary(s => s.SectionId, StringComparer.Ordinal);
         var oldHash = new Dictionary<RulingEntry, (string Hash, bool Ruled)>();
+        // D683: the old entry each one carries, to find the commit its ruling was made in.
+        var oldOf = new Dictionary<RulingEntry, (RulingSection? Section, RulingEntry Entry)>(ReferenceEqualityComparer.Instance);
         // A ruling written into the FSD (D386) replaced its finding: the review that found it, read again, mustn't bring the
         // old sentence back as a blank entry. Its key is the written entry's writtenFrom.
         var written = (old?.All ?? []).Where(e => e.WrittenFrom is not null).Select(e => FsdWrite.FromKey(e)).ToHashSet(StringComparer.Ordinal);
@@ -408,9 +442,21 @@ public static partial class Rulings
             if (oldByKey.Remove(e.Key, out var was))
             {
                 Carry(was.Entry, e);
+                if (unsorted.ContainsKey(e.KeyLink ?? "") && e.KeySection is null && e.KeyPage is null) remainders.Add((e, was.Entry));
                 oldHash[e] = (was.Entry.Link.Hash, Ruled(was.Entry, was.Section));
+                oldOf[e] = was;
                 counts["carried"]++;
                 if (was.Entry.NotFound is not null) counts["foundAgain"]++;
+            }
+            else if (e.IsUndocumented && (e.KeySection is not null || e.KeyPage is not null) && e.KeyLink is not null && unsorted.TryGetValue(e.KeyLink, out var before))
+            {
+                Carry(before.Entry, e);
+                if (e.CarriedFrom is null && e.Ruling is { } r && blame.TryGetValue(before.Entry.RulingLine, out var b))
+                    e.CarriedFrom = new JsonObject { ["ruling"] = r, ["by"] = b.Author, ["on"] = b.Date, ["commit"] = b.Commit };
+                oldHash[e] = (before.Entry.Link.Hash, Ruled(before.Entry, before.Section));
+                oldOf[e] = before;
+                counts[e.KeySection is not null ? "placedByPage" : "splitByPage"]++;
+                resorted.Add(before.Entry.Key);
             }
             else
             {
@@ -418,6 +464,11 @@ public static partial class Rulings
                 if (e.IsMatch && oldSection is { MatchesConfirmed: true }) e.New = true;
             }
         }
+        foreach (var key in resorted) oldByKey.Remove(key);
+        // What stayed of an entry split by page keeps its key, but its lines move with the split: it records who ruled too.
+        foreach (var (now, before) in remainders)
+            if (resorted.Contains(before.Key) && now.CarriedFrom is null && now.Ruling is { } r && blame.TryGetValue(before.RulingLine, out var b))
+                now.CarriedFrom = new JsonObject { ["ruling"] = r, ["by"] = b.Author, ["on"] = b.Date, ["commit"] = b.Commit };
         // Old entries no run found again: kept when they hold a person's work, marked with the review's commit (D363).
         foreach (var (oldSection, e) in oldByKey.Values)
         {
@@ -484,10 +535,28 @@ public static partial class Rulings
                 if (changed) e.New = false;
             }
         }
-        // A ruled entry whose link's fingerprint changed is flagged for the PM (D362 (2), D365 (3)).
+        // A ruled entry whose link's fingerprint changed is flagged for the PM (D362 (2), D365 (3)). D683: not when git shows the
+        // app's code behind it unchanged since the commit its ruling was made in: then only Stangent's description of the code
+        // was rebuilt (Kavita's flow files, 30 Nov), the ruling stands on the same code, and the new fingerprint is taken. A flag
+        // made that way before is cleared on the same check.
+        var check = new TruthMap.CodeCheck(root, root);
+        IReadOnlyDictionary<int, TruthMap.BlameLine>? blameAll = null;
+        string? CodeSince(RulingEntry e)
+        {
+            if (!oldOf.TryGetValue(e, out var was)) return null;
+            blameAll ??= TruthMap.Blame(root, PathFor(root, doc));
+            return check.Since(TruthMap.Who(was.Entry, was.Section, blameAll)?.Commit, e.Evidence, e.Link);
+        }
         foreach (var (section, e) in file.WithSections)
         {
-            if (!oldHash.TryGetValue(e, out var h) || h.Hash == e.Link.Hash || !h.Ruled || !Ruled(e, section)) continue;
+            var changedLink = oldHash.TryGetValue(e, out var h) && h.Hash != e.Link.Hash && h.Ruled && Ruled(e, section);
+            if (!(changedLink && e.Flagged is null) && e.Flagged != LinkChanged) continue;
+            if (CodeSince(e) == "same")
+            {
+                if (e.Flagged == LinkChanged) e.Flagged = null;
+                counts["descriptionRebuilt"]++;
+                continue;
+            }
             if (e.Flagged is null) { e.Flagged = LinkChanged; counts["flaggedNow"]++; }
         }
         foreach (var block in file.Sections)
@@ -516,9 +585,16 @@ public static partial class Rulings
             ["flagged"] = all.Count(e => e.Flagged is not null),
             ["sectionsChanged"] = changedSections,
             ["droppedBlank"] = dropped,
+            // D676: entries on pages fsd.scope leaves out, by page: listed, never dropped (D111).
+            ["notInScope"] = new JsonArray([.. all.Where(e => e.NotInScope).GroupBy(e => (e.PageAddress, e.PageTitle))
+                .OrderBy(g => g.Key.PageAddress, StringComparer.Ordinal)
+                .Select(g => (JsonNode)new JsonObject { ["page"] = g.Key.PageAddress, ["title"] = g.Key.PageTitle, ["entries"] = g.Count() })]),
             ["supersededByWritten"] = superseded,
             ["summary"] = $"{all.Count} entries in {file.Sections.Count} sections and {file.Undocumented.Count} undocumented; {counts["new"]} new, {counts["carried"]} carried over, "
-                + $"{counts["notFoundNow"] + counts["stillNotFound"]} not found again, {all.Count(e => e.Flagged is not null)} flagged",
+                + $"{counts["notFoundNow"] + counts["stillNotFound"]} not found again, {all.Count(e => e.Flagged is not null)} flagged"
+                + (counts["descriptionRebuilt"] > 0 ? $" ({counts["descriptionRebuilt"]} not: only Stangent's description of their code changed, the app's code didn't)" : "")
+                + (counts["placedByPage"] + counts["splitByPage"] > 0 ? $"; {counts["placedByPage"]} placed in a section by their page, {counts["splitByPage"]} split by page, rulings carried" : "")
+                + (all.Any(e => e.NotInScope) ? $"; {all.Count(e => e.NotInScope)} on pages not in scope" : ""),
             ["warnings"] = warnings,
         };
     }
@@ -533,6 +609,8 @@ public static partial class Rulings
         to.New = from.New;
         to.Jira = from.Jira;
         to.WrittenFrom = from.WrittenFrom?.DeepClone().AsObject();
+        // Kept only while the ruling is still the one it records (D676).
+        to.CarriedFrom = from.CarriedFrom is { } cf && (string?)cf["ruling"] == from.Ruling ? cf.DeepClone().AsObject() : null;
         // A gap that became a match (or the other way) can't keep a ruling of the other kind: blank, and say why.
         if (from.Ruling is { } r && !RulingsFor(to.State).Contains(r) && RulingsFor(from.State).Contains(r))
         {
@@ -584,18 +662,29 @@ public static partial class Rulings
         if (!linker.HasInventory) warnings.Add($"No {Stangent.Flows.InventoryFiles.JsonFile}: run `stangent inventory`; nothing links to a screen.");
         var reviewRuns = review["runs"]?.AsArray().Count ?? 0;
 
-        var groups = new Dictionary<string, List<(JsonObject Finding, TruthLink Link, string? Section)>>(StringComparer.Ordinal);
+        // D676: a left-out control's page, by code: as the review recorded it, else from today's inventory by its checklist
+        // item's line (a review recorded before pages, re-sorted with no new review). With no section from the reviewer it goes
+        // to the section titled as its page, unless fsd.scope leaves its page out: then it is listed as not in scope.
+        var pagesByItem = FsdReview.PagesByItem(root, review);
+        var titled = sections.Select(x => (permanent[(string)x["id"]!], (string)x["title"]!)).ToList();
+        var scope = repo.Config.Fsd.Scope;
+        var groups = new Dictionary<string, List<(JsonObject Finding, TruthLink Link, string? Section, (string Address, string Title)? Page, bool Out)>>(StringComparer.Ordinal);
         var keys = new List<string>();
         foreach (var f in review["findings"]!.AsArray().OfType<JsonObject>())
         {
             var state = (string)f["state"]!;
             var section = (string?)f["sectionId"] ?? ((string?)f["section"] is { } s ? permanent.GetValueOrDefault(s, s) : null);
             var link = linker.Link(f).Link;
+            (string Address, string Title)? page = state != "undocumented" ? null
+                : (string?)f["page"] is { } recorded ? (recorded, (string?)f["pageTitle"] ?? recorded)
+                : (string?)f["item"] is { } item && pagesByItem.TryGetValue(item, out var found) ? found : null;
+            var outOfScope = page is { } pg && (string?)f["screen"] is { } screen && !FsdReview.PageInScope(scope, screen, pg.Address);
+            if (section is null && page is { } p && !outOfScope) section = FsdReview.PageSection(p.Title, titled);
             var key = state == "undocumented"
-                ? $"{section ?? "-"}\u0001link\u0001{link.Key}"
+                ? RulingEntry.LinkKey(section, link.Key, link.Kind == "screen" && page is { } kp ? kp.Address : null)
                 : $"{section ?? "-"}\u0001quote\u0001{FsdReview.NormalizeQuote((string?)f["fsdQuote"])}";
             if (!groups.TryGetValue(key, out var list)) { groups[key] = list = []; keys.Add(key); }
-            list.Add((f, link, section));
+            list.Add((f, link, section, page, outOfScope));
         }
 
         var file = new RulingsFile { Doc = doc, ReviewCommit = (string?)review["commit"] ?? "", FsdVersion = (string?)review["fsdVersion"] ?? "", ReviewHash = CanonicalJson.Hash(reviewText), Runs = reviewRuns };
@@ -620,10 +709,17 @@ public static partial class Rulings
             if (state == "undocumented")
             {
                 e.KeyLink = e.Link.Key;
+                if (e.Link.Kind == "screen" && use.Select(x => x.Page?.Address).Distinct().Single() is { } keyPage) e.KeyPage = keyPage;
+                // D676: the page every finding is on, and whether fsd.scope leaves it out.
+                if (use.Select(x => x.Page).Distinct().ToList() is [{ } onePage])
+                {
+                    (e.PageAddress, e.PageTitle) = onePage;
+                    e.NotInScope = use.All(x => x.Out);
+                }
                 // D414: every finding a control the checklist left out (`S03.012`, not a whole screen `S03`, not the reviewer's own).
                 e.OnDemand = use.All(x => (string?)x.Finding["item"] is { } item && item.Contains('.', StringComparison.Ordinal));
             }
-            foreach (var (f, _, _) in use)
+            foreach (var (f, _, _, _, _) in use)
             {
                 foreach (var ev in f["evidence"]!.AsArray().Select(x => ((string)x!).Trim())) if (!e.Evidence.Contains(ev)) e.Evidence.Add(ev);
                 foreach (var r in f["runs"]?.AsArray().Select(x => (int)x!) ?? []) e.Runs.Add(r);

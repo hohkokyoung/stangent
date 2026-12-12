@@ -89,6 +89,17 @@ public class DashboardTests
     }
 
     [Fact]
+    public void A_finding_carries_its_question_number_for_the_pm_to_say()
+    {
+        var map = Map();
+        var entries = map["sections"]!.AsArray().OfType<JsonObject>().Single(s => (string)s["section"]! == "7.2")["entries"]!.AsArray();
+        entries[2]!["n"] = 28;
+        var findings = Row(TruthMapPage.Build(map, "Shop"), "7.2")["findings"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal((true, 28), ((bool)findings[0]["waiting"]!, (int?)findings[0]["question"]));
+        Assert.Null((int?)findings[2]["question"]);   // an entry with no number says none
+    }
+
+    [Fact]
     public void Findings_are_in_words_with_the_waiting_one_first()
     {
         var findings = Row(TruthMapPage.Build(Map(), "Shop"), "7.2")["findings"]!.AsArray().OfType<JsonObject>().ToList();
@@ -142,6 +153,101 @@ public class DashboardTests
         var row = Row(TruthMapPage.Build(map, "Shop"), "1");
         Assert.Equal(waiting, (bool)row["needsRuling"]!);
         Assert.Equal(waiting ? "ruling-needed" : "settled", (string?)row["sectionStatus"]);
+    }
+
+    [Fact]
+    public void A_page_left_out_of_scope_says_out_of_scope_never_settled()
+    {
+        // D694: a ruled finding on a page fsd.scope leaves out would count as Settled; the page has nothing to settle.
+        var map = Map();
+        var e = Entry("undocumented", "ruled", "keep", quote: null, notes: ["The FSD doesn't mention the button “Sync” on /settings. Syncs a list."]);
+        e["page"] = new JsonObject { ["address"] = "#cbl-import", ["title"] = "Reading List Manager" };
+        e["notInScope"] = true;
+        map["undocumented"] = new JsonArray(e);
+        var page = TruthMapPage.Build(map, "Shop");
+        var row = page["chapters"]!.AsArray().Last()!["rows"]![0]!;
+        Assert.Equal(TruthMapPage.OutOfScope, (string?)row["sectionStatus"]);
+        Assert.Equal((int)TruthMapPage.Build(Map(), "Shop")["settled"]!, (int)page["settled"]!);   // never counted as settled
+    }
+
+    [Fact]
+    public void Code_on_a_page_left_out_of_scope_is_listed_apart_by_page_never_waiting_and_a_control_names_its_page()
+    {
+        // D676: Kavita's shape: a control placed in 9.1 Account by its page; two on a page fsd.scope leaves out, one ruled earlier.
+        static JsonObject OnPage(JsonObject e, string address, string title, bool outOfScope = false)
+        {
+            e["page"] = new JsonObject { ["address"] = address, ["title"] = title };
+            if (outOfScope) e["notInScope"] = true;
+            return e;
+        }
+        var map = Map();
+        map["sections"] = new JsonArray(Section("9.1", 2, "Account", OnPage(Entry("undocumented", "ruled", "keep", quote: null, statement: "Saves the email.",
+            notes: ["The FSD doesn't mention the button “Save” on /settings. Saves the new email."]), "#account", "Account")));
+        map["undocumented"] = new JsonArray(
+            OnPage(Entry("undocumented", "ruled", "keep", quote: null, notes: ["The FSD doesn't mention the button “Sync” on /settings. Syncs a list."]), "#cbl-import", "Reading List Manager", true),
+            OnPage(Entry("undocumented", "blank", quote: null, notes: ["The FSD doesn't mention the button “Browse” on /settings."]), "#cbl-import", "Reading List Manager", true));
+        var page = TruthMapPage.Build(map, "Shop");
+        var control = Row(page, "9.1")["findings"]![0]!["controls"]![0]!;
+        Assert.Equal(("#account", "Account"), ((string?)control["page"], (string?)control["pageTitle"]));
+        var chapters = page["chapters"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.DoesNotContain(chapters, c => (string?)c["title"] == "Not in any section");
+        var outOf = chapters.Single(c => (string?)c["title"] == "Not in scope: pages the FSD leaves out");
+        var row = Assert.Single(outOf["rows"]!.AsArray())!;
+        Assert.Equal(("Reading List Manager", false), ((string?)row["title"], (bool)row["needsRuling"]!));
+        Assert.Equal(["Not in scope: kept on record (ruled kept earlier)", "Not in scope: nothing to answer"],
+            row["findings"]!.AsArray().Select(f => (string?)f!["ruling"]).Order(StringComparer.Ordinal));
+        Assert.Empty(page["waiting"]!.AsArray());
+        Assert.Equal(1, (int)page["sections"]!);    // the list apart is not counted among the sections
+
+        // Two pages the app titles alike are told apart by their address.
+        map["undocumented"]!.AsArray().Add(OnPage(Entry("undocumented", "ruled", "keep", quote: null, notes: ["x"]), "#admin-metadata", "Reading List Manager", true));
+        var rows = TruthMapPage.Build(map, "Shop")["chapters"]!.AsArray().Last()!["rows"]!.AsArray().Select(r => (string?)r!["title"]);
+        Assert.Equal(["Reading List Manager (#admin-metadata)", "Reading List Manager (#cbl-import)"], rows);
+    }
+
+    [Fact]
+    public void Each_row_says_in_one_line_why_it_has_its_status()
+    {
+        // D680: the owner couldn't tell why a row is Settled without opening it.
+        static JsonObject F(bool waiting = false, bool words = false, string? by = null, string? on = null, bool? committed = null) => new()
+        {
+            ["waiting"] = waiting, ["needsWords"] = words, ["by"] = by, ["on"] = on, ["committed"] = committed,
+        };
+        Assert.Equal("2 findings, both answered by Planter PM on 18 Nov 2026.",
+            TruthMapPage.Why([F(by: "Planter PM", on: "2026-11-18", committed: true), F(by: "Planter PM", on: "2026-11-18", committed: true)]));
+        Assert.Equal("3 of 5 findings wait for a ruling.", TruthMapPage.Why([F(true), F(true), F(true), F(by: "Pat"), F()]));
+        Assert.Equal("Its one finding waits for a ruling.", TruthMapPage.Why([F(true)]));
+        Assert.Equal("1 kept finding still needs the PM's words of what the code should do.", TruthMapPage.Why([F(words: true), F(by: "Pat")]));
+        Assert.Equal("4 findings: 2 answered by Sam and Pat, latest 2 Dec 2026; 2 not asked.",
+            TruthMapPage.Why([F(by: "Pat", on: "2026-11-18"), F(by: "Sam", on: "2026-12-02"), F(), F()]));
+        Assert.Equal("1 finding, answered by Pat on 1 Dec 2026; 1 answer is a draft, not committed.",
+            TruthMapPage.Why([F(by: "Pat", on: "2026-12-01", committed: false)]));
+        Assert.Equal("3 findings, none asked: nothing to answer now.", TruthMapPage.Why([F(), F(), F()]));
+        Assert.Equal("No code found to compare these sentences with.", TruthMapPage.Why([]));
+    }
+
+    [Fact]
+    public void Pages_left_out_of_scope_sit_under_the_heading_the_apps_menu_gives_them()
+    {
+        // D679: Kavita's menu lists Media under "Server", the three "Metadata Controls" under three headings; Help under none.
+        static JsonObject Out(string address, string title, string? group)
+        {
+            var e = Entry("undocumented", "blank", quote: null, notes: ["x"]);
+            e["page"] = new JsonObject { ["address"] = address, ["title"] = title };
+            if (group is not null) e["page"]!["group"] = group;
+            e["notInScope"] = true;
+            return e;
+        }
+        var map = Map();
+        map["sections"] = new JsonArray();
+        map["undocumented"] = new JsonArray(
+            Out("#admin-media", "Media", "Server"), Out("#admin-public-metadata", "Metadata Controls", "Server"),
+            Out("#admin-metadata", "Metadata Controls", "Kavita+"), Out("#admin-mappings-import", "Metadata Controls", "Import"),
+            Out("#help", "Help", null));
+        var rows = TruthMapPage.Build(map, "Shop")["chapters"]!.AsArray().Last()!["rows"]!.AsArray().OfType<JsonObject>()
+            .Select(r => ((string?)r["group"], (string?)r["title"])).ToList();
+        Assert.Equal([("Import", "Metadata Controls"), ("Kavita+", "Metadata Controls"), ("Server", "Media"), ("Server", "Metadata Controls"),
+            (TruthMapPage.OtherPages, "Help")], rows);
     }
 
     [Fact]

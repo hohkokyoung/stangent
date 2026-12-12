@@ -167,7 +167,7 @@ function tagId(ctx: Context, el: JsxEl): string | null {
 interface ReactComponent { id: string; body: ts.Node; props: Map<string, string>; rest: Set<string>; propsObjects: Set<string>; usesThisProps: boolean }
 
 /** A function or class component: a capitalised function, a const holding one (also through memo/forwardRef), or a class with render. */
-function reactComponents(ctx: Context, sf: ts.SourceFile): ReactComponent[] {
+export function reactComponents(ctx: Context, sf: ts.SourceFile): ReactComponent[] {
   const out: ReactComponent[] = [];
   const fromFunction = (decl: ts.Node, fn: ts.SignatureDeclaration & { body?: ts.ConciseBody }) => {
     const id = ctx.declId(decl);

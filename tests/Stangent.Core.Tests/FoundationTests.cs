@@ -81,14 +81,76 @@ public class RepoTests
         Assert.False(created);
         Assert.False(repo.Config.Ai.Enabled);
         var gitignore = File.ReadAllLines(Path.Combine(temp.Root, ".gitignore"));
-        Assert.All(StangentRepo.GitIgnoreLines, line => Assert.Single(gitignore, line));
+        Assert.All(repo.GitIgnoreLines, line => Assert.Single(gitignore, line));
+    }
+
+    // D690 replaced the per-folder list this test named (graph.sqlite*, fsd-disprove/) with `.stangent/*` and the store let
+    // back in, as the owner decided; the same files are checked through git itself, plus the folders the old list missed.
+    [Fact]
+    public void Init_ignores_everything_under_stangent_but_the_store_new_folders_included()
+    {
+        using var temp = new TempRepo();
+        Git(temp.Root, "init", "-q");
+
+        foreach (var path in new[] { ".stangent/graph.sqlite", ".stangent/fsd-disprove/b.json", ".stangent/calls/1/input.txt",
+                     ".stangent/coverage.json", ".stangent/spec-ask/x", ".stangent/anything-new/x" })
+            Assert.True(Ignored(temp.Root, path), path);
+        Assert.False(Ignored(temp.Root, ".stangent/store/note/a.json"));
     }
 
     [Fact]
-    public void Init_ignores_the_graph_and_the_disprove_steps_work_files()
+    public void A_store_deeper_inside_stangent_is_let_back_in_with_its_parents_and_nothing_beside_it()
     {
-        Assert.Contains(".stangent/graph.sqlite*", StangentRepo.GitIgnoreLines);      // documented as git-ignored (D25)
-        Assert.Contains(".stangent/fsd-disprove/", StangentRepo.GitIgnoreLines);      // its bundles hold FSD text and source
+        Assert.Equal([".stangent/*", "!.stangent/a/", ".stangent/a/*", "!.stangent/a/b/"], GitIgnore.LinesFor("/r", "/r/.stangent/a/b"));
+        Assert.Equal([".stangent/*"], GitIgnore.LinesFor("/r", "/r/records"));
+        Assert.Equal("store_root_conflict", Assert.Throws<StangentException>(() => GitIgnore.LinesFor("/r", "/r/.stangent")).Code);
+    }
+
+    [Fact]
+    public void Files_git_already_tracks_under_stangent_are_listed_never_removed()
+    {
+        using var temp = new TempRepo();
+        Git(temp.Root, "init", "-q");
+        Directory.CreateDirectory(Path.Combine(temp.Root, ".stangent", "calls", "1"));
+        File.WriteAllText(Path.Combine(temp.Root, ".stangent", "calls", "1", "input.txt"), "a prompt");
+        Directory.CreateDirectory(Path.Combine(temp.Root, ".stangent", "store", "note"));
+        File.WriteAllText(Path.Combine(temp.Root, ".stangent", "store", "note", "a.json"), "{}");
+        Git(temp.Root, "add", "-f", ".stangent");
+
+        var tracked = GitIgnore.TrackedButIgnored(temp.Root);
+
+        Assert.Equal([".stangent/calls/1/input.txt"], tracked);
+        Assert.True(File.Exists(Path.Combine(temp.Root, ".stangent", "calls", "1", "input.txt")));
+    }
+
+    [Fact]
+    public void Status_names_an_older_line_that_keeps_the_store_ignored_and_quotes_the_untrack_command()
+    {
+        using var temp = new TempRepo();
+        Git(temp.Root, "init", "-q");
+        File.WriteAllText(Path.Combine(temp.Root, ".gitignore"), ".stangent/\n");
+        StangentRepo.Init(temp.Root);
+        var dir = Path.Combine(temp.Root, ".stangent", "it's");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "x"), "run data");
+        Git(temp.Root, "add", "-f", ".stangent");
+
+        var status = GitIgnore.Status(temp.Repo);
+
+        Assert.Equal(".gitignore:1:.stangent/", (string?)status["storeIgnored"]);
+        Assert.Equal("git rm -r --cached -- '.stangent/it'\\''s'", (string?)status["fix"]);
+        Assert.Empty(status["linesMissing"]!.AsArray());
+    }
+
+    static bool Ignored(string root, string path) => Git(root, "check-ignore", "-q", "--no-index", path) == 0;
+
+    static int Git(string root, params string[] args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        p.WaitForExit();
+        return p.ExitCode;
     }
 
     [Fact]

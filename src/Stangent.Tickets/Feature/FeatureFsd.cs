@@ -55,7 +55,7 @@ public static partial class FeatureFsd
             sb.Append($"- **{t["n"]}** ({t["level"]}) `{t["testName"]}` shows: \"{t["criterion"]}\"\n");
         sb.Append("\n# The FSD sections the ticket touches\n\n");
         foreach (var (doc, id, title, text) in sections)
-            sb.Append($"## doc `{doc}`, section `{id}`: {title}\n\n````text\n{text.TrimEnd()}\n````\n\n");
+            sb.Append(Untrusted.Section($"## doc `{doc}`, section `{id}`: {title}", $"FSD {doc} §{id}", text));
         var input = sb.ToString();
         AiPolicy.EnsureAllowed(repo.Config, "feature fsd");
         return AiStep.Start(tpaths, Step, input, CanonicalJson.Hash(input), new JsonObject

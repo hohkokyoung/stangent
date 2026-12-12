@@ -439,9 +439,7 @@ public static class TicketBundle
         if (t["bug"] is JsonObject bug)
         {
             md.Append("## The bug\n\n");
-            foreach (var part in TicketPull.BugParts)
-                md.Append($"- **{part}:** {((string?)bug[part] is { } v ? Inline(v) : "_missing_")}\n");
-            md.Append('\n');
+            md.Append(TicketPull.FencedBug(bug, (string)b["key"]!, "_missing_")).Append('\n');
         }
 
         md.Append("## Starting points\n\n");

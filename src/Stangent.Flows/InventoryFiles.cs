@@ -7,13 +7,14 @@ using Stangent.Graph;
 namespace Stangent.Flows;
 
 /// <summary>
-/// The inventory on disk (D329, D334): <c>specs/inventory.json</c> (contract <c>inventory</c> v1) and <c>specs/inventory.md</c> (generated,
+/// The inventory on disk (D329, D334): <c>specs/inventory.json</c> (contract <c>inventory</c> v3; v2 the App frame, D362 (3); v3 each line's
+/// page and each screen's pages when one address shows several, D676) and <c>specs/inventory.md</c> (generated,
 /// never read back). Canonical JSON and fixed text, so the same graph writes the same bytes; <see cref="Check"/> is D334 item 7.
 /// </summary>
 public static class InventoryFiles
 {
     public const string Contract = "inventory";
-    public const int Version = 2;
+    public const int Version = 3;
     /// <summary>D362 (3)'s group name.</summary>
     public const string AppFrameTitle = "App frame (on every screen)";
     public const string JsonFile = "specs/inventory.json";
@@ -82,13 +83,19 @@ public static class InventoryFiles
     {
         ["contract"] = Contract, ["version"] = Version, ["commit"] = set.Commit,
         ["counts"] = Counts(set),
-        ["screens"] = new JsonArray([.. set.Screens.Select(s => (JsonNode)new JsonObject
+        ["screens"] = new JsonArray([.. set.Screens.Select(s =>
         {
-            ["id"] = s.Id, ["title"] = s.Line, ["named"] = s.Title.Visible,
-            ["lines"] = Lines(s.Lines),
-            ["dialogs"] = new JsonArray([.. s.Dialogs.Select(d => (JsonNode)Group(d))]),
-            ["menus"] = new JsonArray([.. s.Menus.Select(m => (JsonNode)Group(m))]),
-            ["pointers"] = new JsonArray([.. s.Pointers.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["text"] = Pointer(p) })]),
+            var o = new JsonObject
+            {
+                ["id"] = s.Id, ["title"] = s.Line, ["named"] = s.Title.Visible,
+                ["lines"] = Lines(s.Lines),
+                ["dialogs"] = new JsonArray([.. s.Dialogs.Select(d => (JsonNode)Group(d))]),
+                ["menus"] = new JsonArray([.. s.Menus.Select(m => (JsonNode)Group(m))]),
+                ["pointers"] = new JsonArray([.. s.Pointers.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["text"] = Pointer(p) })]),
+            };
+            // D676: only a screen whose one address shows several pages lists them; every other screen reads as before.
+            if (s.Pages.Count > 0) o["pages"] = new JsonArray([.. s.Pages.Select(p => (JsonNode)Page(p))]);
+            return (JsonNode)o;
         })]),
         ["sharedParts"] = new JsonArray([.. set.Shared.Select(g => (JsonNode)Group(g, appearsOn: true))]),
         ["appFrame"] = new JsonObject
@@ -126,6 +133,19 @@ public static class InventoryFiles
         if (l.Choices.Names.Count > 0) o["choices"] = new JsonArray([.. l.Choices.Names.Select(n => (JsonNode)n.Line)]);
         else if (l.Choices.Note != "") o["choices"] = l.Choices.Note;
         if (l.Merged.Count > 0) o["merged"] = new JsonArray([.. l.Merged.Select(f => (JsonNode)$"{f.File}:{f.Line}")]);
+        if (l.Page is { } page) o["page"] = Page(page);
+        return o;
+    }
+
+    /// <summary>D676: <c>{address, value, via, param, title, titleFromCode, code}</c>; D679: <c>group</c> (and <c>groupFromCode</c>)
+    /// only when the app's menu lists the page under one heading, so a page with none reads as before.</summary>
+    static JsonObject Page(PageTag p)
+    {
+        var o = new JsonObject
+        {
+            ["address"] = p.Address, ["value"] = p.Value, ["via"] = p.Via, ["param"] = p.Param, ["title"] = p.Title, ["titleFromCode"] = p.TitleFromCode, ["code"] = p.Code,
+        };
+        if (p.Group is not null) { o["group"] = p.Group; o["groupFromCode"] = p.GroupFromCode; }
         return o;
     }
 
@@ -141,6 +161,8 @@ public static class InventoryFiles
         foreach (var s in set.Screens)
         {
             sb.Append($"## {s.Line}\n\n");
+            if (s.Pages.Count > 0)
+                sb.Append($"Pages inside this one address (D676): {string.Join(", ", s.Pages.Select(p => $"{(p.TitleFromCode ? p.Title + " _(code name)_" : p.Title)} `{p.Address}`{(p.Group is null ? "" : $" (menu: {p.Group}{(p.GroupFromCode ? " _(code name)_" : "")})")}"))}.\n\n");
             if (s.Lines.Count == 0 && s.Pointers.Count == 0 && s.Dialogs.Count == 0 && s.Menus.Count == 0) sb.Append("No lines of its own.\n\n");
             AppendLines(sb, s.Lines);
             foreach (var p in s.Pointers) sb.Append($"- {Pointer(p)}: see Shared parts\n");
@@ -219,6 +241,7 @@ public static class InventoryFiles
             if (l.Name.Help is { } help) sb.Append($" (help: {help})");
             if (l.Choices.Names.Count > 0) sb.Append($"; choices: {string.Join(", ", l.Choices.Names.Select(n => n.Line))}");
             else if (l.Choices.Note != "") sb.Append($"; choices: {l.Choices.Note}");
+            if (l.Page is { } page) sb.Append($" · page {page.Title} `{page.Address}`");
             sb.Append($" · `{l.At}`");
             if (l.Name.Visible) sb.Append($" `{l.Code}`");
             sb.Append('\n');

@@ -172,29 +172,13 @@ Sections keep their numbers in both files, so "§6" means the same section in ei
 ## 13. Guardrail gaps (found 2026-12-09)
 
 Found scouring the code for `docs/guardrails.md`, which says what holds today. Ranked by harm. G.1–G.3 are the ones that
-matter most; G.4–G.7 are small and free; G.8–G.12 are hygiene.
+matter most (decided 2026-12-12, D684–D690, now in `roadmap.md`); G.4–G.7 are small and free; G.8–G.12 are hygiene.
 
-- G.1 · The agents that build and run code (bug reproducer, fixer, test writer) run in a sandbox, with secrets kept out.  
-  *Today their allowed `dotnet test` or `npm` runs whatever the repo's tests and build files say, and the agent may edit
-  those first; it runs with the developer's network and every environment variable, tokens included. Recommend: Claude
-  Code's own sandbox in the `--settings` each driver already passes (writes only inside the worktree, or the reproducer's
-  test folders; network only to the package hosts a build needs, such as nuget.org and registry.npmjs.org), and the
-  driver strips token-shaped variables (`*_TOKEN`, `*_KEY`, `*_SECRET`, `AWS_*`) from the call's environment. Measure that
-  Sonarr's and Kavita's builds still pass inside it before turning it on.*
+- G.1 · Decided 2026-12-12 (D684–D687): moved to `roadmap.md`, "Decided, not built".
 
-- G.2 · Text from tickets, comments, attachments, code and PRs is treated as untrusted input to the AI.  
-  *Today anyone who can comment on a Jira ticket or open a PR can write instructions into what an agent reads. Code checks
-  what an answer claims, but a steered agent that can run commands (G.1) can do harm before any check. Recommend: grill it
-  as its own question. G.1 first, since it limits the damage whatever the text says; then mark ticket and PR text in every
-  prompt as data, never instructions; then a measured test with planted instructions in a ticket, a code comment and a PR
-  diff, on the reproducer, the fixer and the PR review.*
+- G.2 · Decided 2026-12-12 (D688, D689): moved to `roadmap.md`, "Decided, not built".
 
-- G.3 · `stangent init` git-ignores every folder Stangent writes run data to.  
-  *Tested 2026-12-09: `.stangent/calls/` (an exact copy of every prompt, ticket text and client code included),
-  `.stangent/coverage.json`, `.stangent/coverage-runs/`, `.stangent/switch-off/` and `.stangent/spec-ask/` aren't ignored,
-  so `git add .` commits them. Recommend: add them to `GitIgnoreLines`, and a test that walks every `.stangent/` path the
-  code writes and fails when one is neither ignored nor meant to be committed, so the next new folder can't slip through.
-  Free, small.*
+- G.3 · Decided 2026-12-12 (D690): moved to `roadmap.md`, "Decided, not built".
 
 - G.4 · The read-only hook refuses when it can't read its input, in every mode.  
   *Tested 2026-12-09: without `jq`, an agent started in a developer's own session through the plugin may write anywhere
@@ -241,6 +225,16 @@ matter most; G.4–G.7 are small and free; G.8–G.12 are hygiene.
 - G.12 · CI reads the review's cap from the base, not the PR.  
   *Today `review.maxCost` comes from the PR's own `stangent.yaml`, so a PR can raise its own cap. Recommend: read it from the
   merge base, as the rule files already are (D557). Small, since a PR author could edit the workflow too.*
+
+- G.13 · .NET agents' builds and tests run in a container with its network off.  
+  *Found 2026-12-12 (D684 (4)): Claude Code's sandbox blocks every connection, the one inside the Mac included, and VSTest's
+  runner always talks to its test process over a localhost socket. So .NET targets run without the sandbox, with D685's
+  warning: tokens stay out (D686), but the network is open. A container (Docker, `--network none`) keeps localhost working
+  inside it and nothing outside. Recommend: the agent's build and test commands run through one container per checkout or
+  worktree, mounted with the same write limits as D687; packages restored first, outside it (D684). Costs: Docker on every
+  machine that runs Stangent (Desktop's licence for larger companies), slower first start, a .NET SDK image per version the
+  repo's `global.json` asks for. Not chosen: .NET's newer one-process test runner (only works where the repo already uses
+  it; Sonarr and Kavita don't); more sandbox settings (the likely ones failed). Real work; after G.2.*
 
 ## 14. Audit gaps (found 2026-12-09)
 

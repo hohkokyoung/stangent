@@ -11,7 +11,7 @@
       "type": "object",
       "required": ["section"],
       "additionalProperties": false,
-      "properties": { "section": { "type": ["string", "null"] }, "quote": { "type": "string" }, "link": { "type": ["string", "null"] } }
+      "properties": { "section": { "type": ["string", "null"] }, "quote": { "type": "string" }, "link": { "type": ["string", "null"] }, "page": { "description": "D676: a whole-screen link split by page (`#account`).", "type": "string" } }
     },
     "conditions": { "description": "v3 (D420): each condition as the flow's Markdown reads it (\"only if `resource == null` is false (an earlier guard)\"), never the bare code, which reads an earlier guard as its opposite; all of a step's conditions hold together.", "type": "array", "items": { "type": "string" } },
     "entry": {
@@ -49,6 +49,9 @@
         "new": { "type": "boolean" },
         "jira": { "type": ["object", "null"] },
         "writtenFrom": { "description": "The ruling this confirmed match was written from (D386): rulings.yaml's writtenFrom, as is.", "type": ["object", "null"] },
+        "page": { "description": "D676: the page of its screen every finding is on, when one address shows several (its address and title). Absent means none.", "type": "object", "required": ["address", "title"], "additionalProperties": false, "properties": { "address": { "type": "string" }, "title": { "type": "string" }, "group": { "description": "D679: the heading the app's own menu lists the page under (Kavita's \"Server\"), from today's inventory. Absent means none.", "type": "string" } } },
+        "codeSince": { "description": "D682: for a ruling flagged because what it links to changed, whether the app's code behind it changed since the ruling's commit (git, on the files its evidence and flow cite): `changed` or `same`. Absent when unknown.", "enum": ["changed", "same"] },
+        "notInScope": { "description": "D676: its page is one `fsd.scope` leaves out: listed as not in scope, no words asked for, the ruling kept. Absent means false.", "type": "boolean" },
         "onDemand": { "description": "A control the checklist left out (D414): listed, not asked; numbered after every question, and asked in Jira when a ticket lands on it. Absent means false.", "type": "boolean" },
         "needsWords": { "description": "Ruled keep with no sentence (D417): counts as blank until the PM says what the kept code should do. Absent means false.", "type": "boolean" }
       }

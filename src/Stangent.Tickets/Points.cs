@@ -96,7 +96,7 @@ public sealed record OutsidePart(string Area, string Quote, string By)
 }
 
 /// <summary>The ticket's text, by where it came from: what code searches and what quotes must come from.</summary>
-public sealed record TicketText(IReadOnlyList<(string Where, string Text)> Prose, IReadOnlyList<(string Where, string Text)> Attachments)
+public sealed record TicketText(IReadOnlyList<(string Where, string Text)> Prose, IReadOnlyList<(string Where, string Text)> Attachments, string Key = "")
 {
     public static TicketText From(JsonObject pulled)
     {
@@ -104,8 +104,16 @@ public sealed record TicketText(IReadOnlyList<(string Where, string Text)> Prose
         prose.AddRange(pulled["comments"]!.AsArray().Select(c => ($"comment {(string)c!["id"]!}", (string?)c["text"] ?? "")));
         var files = pulled["attachments"]!.AsArray().Where(a => a!["text"] is not null)
             .Select(a => ($"attachment {(string)a!["fileName"]!}", (string)a["text"]!)).ToList();
-        return new TicketText(prose, files);
+        return new TicketText(prose, files, (string?)pulled["key"] ?? (string?)pulled["ticket"]?["key"] ?? "");
     }
+
+    /// <summary>G.2 (D688): the prose, each part under its heading in a block of its own, named by ticket and part.</summary>
+    public string FencedProse => string.Concat(Prose.Select(p => Untrusted.Section($"## {p.Where}", Source(p.Where), p.Text)));
+
+    /// <summary>G.2 (D688): the text attachments, the same way.</summary>
+    public string FencedAttachments => string.Concat(Attachments.Select(p => Untrusted.Section($"## {p.Where}", Source(p.Where), p.Text)));
+
+    string Source(string where) => Key.Length > 0 ? $"ticket {Key}, {where}" : $"the ticket, {where}";
 
     /// <summary>Everything a quote may come from (D70): summary, description and comments.</summary>
     public string Quotable => string.Join("\n\n", Prose.Select(p => p.Text));
@@ -509,8 +517,7 @@ public static class TicketPoints
     {
         var sb = AiStep.Header(StepSpec.Points);
         sb.Append("# The ticket\n\n");
-        foreach (var (where, body) in text.Prose) sb.Append($"## {where}\n\n````text\n{body}\n````\n\n");
-        foreach (var (where, body) in text.Attachments) sb.Append($"## {where}\n\n````text\n{body}\n````\n\n");
+        sb.Append(text.FencedProse).Append(text.FencedAttachments);
         return sb.ToString();
     }
 

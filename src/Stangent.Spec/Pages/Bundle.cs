@@ -133,7 +133,8 @@ public static partial class Quotes
     [System.Text.RegularExpressions.GeneratedRegex(@"^(?:>\s*)*(?:#{1,6}\s+)?(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[ xX]\]\s+)?")]
     private static partial System.Text.RegularExpressions.Regex LineMark();
 
-    public static string Normalize(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim();
+    /// <summary>Spaces collapsed; a G.2 block's escape taken out (D688), so a quote copied from a block matches the ticket.</summary>
+    public static string Normalize(string s) => System.Text.RegularExpressions.Regex.Replace(Stangent.Core.Untrusted.Unescape(s), @"\s+", " ").Trim();
 
     /// <summary>Evidence from code: at least this many non-space characters, and two tokens or a whole line (D103), so a
     /// fragment like <c>return</c> (found almost anywhere) isn't evidence of anything.</summary>

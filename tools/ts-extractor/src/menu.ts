@@ -95,12 +95,12 @@ function emit(ctx: Context, units: Unit[]) {
 
 // ---- Data: arrays of objects ----
 
-function propName(p: ts.ObjectLiteralElementLike): string | null {
+export function propName(p: ts.ObjectLiteralElementLike): string | null {
   return p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : null;
 }
 
 /** A name-like value: words as written, or the key a translate call is given (also inside `() => translate('X')`). */
-function label(ctx: Context, e: ts.Expression): { name: string; key: string } | null {
+export function label(ctx: Context, e: ts.Expression): { name: string; key: string } | null {
   while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e)) e = e.expression;
   if (ts.isArrowFunction(e) || ts.isFunctionExpression(e)) {
     const body = e.body;

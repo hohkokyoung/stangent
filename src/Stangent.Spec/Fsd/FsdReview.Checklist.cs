@@ -18,31 +18,133 @@ public static partial class FsdReview
     public const string ChecklistFile = "checklist.md";
     public static readonly string[] Outcomes = ["code", "covered", "left-out", "not-checked"];
 
-    /// <summary>A screen in scope: its route, its title as the inventory gives it, and its controls.</summary>
+    /// <summary>A screen in scope: its route, its title as the inventory gives it, and its controls (D676: on a screen whose
+    /// scope names pages, only those pages' controls and the ones on no page).</summary>
     public sealed record Screen(string Route, string? Title, List<JsonObject> Lines);
 
+    /// <summary>D676: a page of a screen that <c>fsd.scope</c> leaves out, by name: its address, title and how many controls it has.</summary>
+    public sealed record PageOutOfScope(string Route, string Address, string Title, int Controls);
+
+    /// <summary>D676: one <c>fsd.scope</c> entry: a route, and after <c>#</c> or <c>?</c> one page of it (<c>'/settings#account'</c>).</summary>
+    public sealed record ScopeEntry(string Route, string? Page)
+    {
+        public static ScopeEntry Parse(string entry)
+        {
+            var at = entry.IndexOfAny(['#', '?']);
+            return at < 0 ? new(RouteKey(entry), null) : new(RouteKey(entry[..at]), entry[at..].Trim().ToLowerInvariant());
+        }
+    }
+
+    /// <summary>D676: a page's address as compared: <c>#account</c>, <c>?tab=account</c>, case folded.</summary>
+    public static string PageKey(string address) => address.Trim().ToLowerInvariant();
+
     /// <summary>The inventory's screens under <c>fsd.scope</c> (D400's rule, kept from its patch): a route equal to a prefix
-    /// or under it; every screen when the scope is empty or <c>/</c>. One screen per route. Null with no inventory.</summary>
-    public static List<Screen>? ScreensInScope(string root, IReadOnlyList<string> scope, out string? inventoryCommit)
+    /// or under it; every screen when the scope is empty or <c>/</c>. One screen per route. Null with no inventory. D676: an
+    /// entry naming a page (<c>'/settings#account'</c>) brings in that screen with only the pages named (and its controls on no
+    /// page); its other pages are in <paramref name="pagesOut"/>, by name, never dropped silently (D111).</summary>
+    public static List<Screen>? ScreensInScope(string root, IReadOnlyList<string> scope, out string? inventoryCommit) =>
+        ScreensInScope(root, scope, out inventoryCommit, out _);
+
+    public static List<Screen>? ScreensInScope(string root, IReadOnlyList<string> scope, out string? inventoryCommit, out List<PageOutOfScope> pagesOut)
     {
         inventoryCommit = null;
+        pagesOut = [];
         if (PageRun.LoadJson(Path.Combine(root, Stangent.Flows.InventoryFiles.JsonFile)) is not JsonObject inventory) return null;
         inventoryCommit = (string?)inventory["commit"];
-        var prefixes = scope.Select(RouteKey).ToList();
-        var all = prefixes.Count == 0 || prefixes.Contains("/");
-        return [.. (inventory["screens"] as JsonArray ?? []).OfType<JsonObject>()
+        var entries = scope.Select(ScopeEntry.Parse).ToList();
+        var prefixes = entries.Where(e => e.Page is null).Select(e => e.Route).ToList();
+        var paged = entries.Where(e => e.Page is not null).GroupBy(e => e.Route).ToDictionary(g => g.Key, g => g.Select(e => e.Page!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+        var all = entries.Count == 0 || prefixes.Contains("/");
+        bool Whole(string route) => all || prefixes.Any(p => RouteKey(route) == p || RouteKey(route).StartsWith(p + "/", StringComparison.Ordinal));
+        var screens = (inventory["screens"] as JsonArray ?? []).OfType<JsonObject>()
             // A screen id is "page:<app>|<route>": the route is everything after the first bar.
-            .Select(s => (string?)s["id"] is { } id && id.IndexOf('|') is var bar and >= 0
-                ? new Screen(id[(bar + 1)..].Trim(), (string?)s["title"], [.. (s["lines"] as JsonArray ?? []).OfType<JsonObject>()]) : null)
-            .OfType<Screen>()
-            .Where(s => s.Route.StartsWith('/') && (all || prefixes.Any(p => RouteKey(s.Route) == p || RouteKey(s.Route).StartsWith(p + "/", StringComparison.Ordinal))))
+            .Select(s => (string?)s["id"] is { } id && id.IndexOf('|') is var bar and >= 0 ? (Json: s, Route: id[(bar + 1)..].Trim()) : (s, null!))
+            .Where(x => x.Route is not null && x.Route.StartsWith('/') && (Whole(x.Route) || paged.ContainsKey(RouteKey(x.Route))))
+            .ToList();
+        var outOf = new Dictionary<(string Route, string Address), (string Title, int Count)>();
+        var result = new List<Screen>();
+        foreach (var (s, route) in screens)
+        {
+            var lines = (s["lines"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+            if (!Whole(route))
+            {
+                var named = paged[RouteKey(route)];
+                foreach (var p in (s["pages"] as JsonArray ?? []).OfType<JsonObject>())
+                {
+                    var address = (string?)p["address"] ?? "";
+                    if (!named.Contains(PageKey(address)))
+                        outOf[(RouteKey(route), address)] = ((string?)p["title"] ?? address, lines.Count(l => (string?)l["page"]?["address"] == address));
+                }
+                lines = [.. lines.Where(l => (string?)l["page"]?["address"] is not { } a || named.Contains(PageKey(a)))];
+            }
+            result.Add(new Screen(route, (string?)s["title"], lines));
+        }
+        pagesOut = [.. outOf.OrderBy(x => x.Key.Route, StringComparer.Ordinal).ThenBy(x => x.Key.Address, StringComparer.Ordinal)
+            .Select(x => new PageOutOfScope(x.Key.Route, x.Key.Address, x.Value.Title, x.Value.Count))];
+        return [.. result
             // Two apps with one route are one screen to the FSD: every control of both is kept.
             .GroupBy(s => RouteKey(s.Route)).Select(g => g.First() with { Lines = [.. g.SelectMany(s => s.Lines)] })
             .OrderBy(s => s.Route, StringComparer.Ordinal)];
     }
 
+    /// <summary>D676: whether <c>fsd.scope</c> keeps a page of a screen: yes when an entry names the whole route (or one above
+    /// it), or names no page of it at all; else only the pages named.</summary>
+    public static bool PageInScope(IReadOnlyList<string> scope, string route, string address)
+    {
+        var entries = scope.Select(ScopeEntry.Parse).ToList();
+        var r = RouteKey(route);
+        if (entries.Count == 0 || entries.Any(e => e.Page is null && (e.Route == "/" || r == e.Route || r.StartsWith(e.Route + "/", StringComparison.Ordinal)))) return true;
+        var named = entries.Where(e => e.Page is not null && e.Route == r).Select(e => e.Page!).ToList();
+        return named.Count == 0 || named.Contains(PageKey(address));
+    }
+
+    /// <summary>D676: each checklist item's page, read from the inventory as it is today by the item's screen and line, for a
+    /// review recorded before items carried their page. Item id → (address, title).</summary>
+    public static Dictionary<string, (string Address, string Title)> PagesByItem(string root, JsonObject review)
+    {
+        var result = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
+        if (PageRun.LoadJson(Path.Combine(root, Stangent.Flows.InventoryFiles.JsonFile)) is not JsonObject inventory) return result;
+        var byLine = new Dictionary<(string Route, string At), (string, string)>();
+        foreach (var s in (inventory["screens"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if ((string?)s["id"] is not { } id || id.IndexOf('|') is not (var bar and >= 0)) continue;
+            var route = RouteKey(id[(bar + 1)..]);
+            foreach (var l in (s["lines"] as JsonArray ?? []).OfType<JsonObject>())
+                if ((string?)l["at"] is { } at && l["page"] is JsonObject p && (string?)p["address"] is { } address)
+                    byLine.TryAdd((route, at), (address, (string?)p["title"] ?? address));
+        }
+        foreach (var i in (review["checklist"]?["items"] as JsonArray ?? []).OfType<JsonObject>())
+            if ((string?)i["id"] is { } id && (string?)i["screen"] is { } screen && (string?)i["at"] is { } at && byLine.TryGetValue((RouteKey(screen), at), out var page))
+                result[id] = page;
+        return result;
+    }
+
+    /// <summary>D679: each page's heading in the app's own menu, read from the inventory as it is today (a screen's <c>pages</c>),
+    /// by the page's address (<c>#admin-media</c>). An address two screens list under different headings gets none.</summary>
+    public static Dictionary<string, string> PageGroups(string root)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        var clash = new HashSet<string>(StringComparer.Ordinal);
+        if (PageRun.LoadJson(Path.Combine(root, Stangent.Flows.InventoryFiles.JsonFile)) is not JsonObject inventory) return result;
+        foreach (var p in (inventory["screens"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(s => (s["pages"] as JsonArray ?? []).OfType<JsonObject>()))
+            if ((string?)p["address"] is { } address && (string?)p["group"] is { } group && !result.TryAdd(address, group) && result[address] != group)
+                clash.Add(address);
+        foreach (var a in clash) result.Remove(a);
+        return result;
+    }
+
+    /// <summary>D676: the section a page's controls belong to, by code: the one section whose title equals the page's title, case
+    /// folded and spaces evened; null when none does or more than one does (the page is then named beside the finding).</summary>
+    public static string? PageSection(string? pageTitle, IEnumerable<(string Id, string Title)> sections)
+    {
+        static string Norm(string t) => string.Join(' ', t.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+        if (pageTitle is null || Norm(pageTitle) is not { Length: > 0 } want) return null;
+        var hits = sections.Where(s => Norm(s.Title) == want).Select(s => s.Id).Distinct(StringComparer.Ordinal).ToList();
+        return hits.Count == 1 ? hits[0] : null;
+    }
+
     /// <summary>A route as compared: no trailing slash, case folded (the merge's rule for screens).</summary>
-    static string RouteKey(string route) => route.Trim().TrimEnd('/').ToLowerInvariant() is { Length: > 0 } r ? r : "/";
+    public static string RouteKey(string route) => route.Trim().TrimEnd('/').ToLowerInvariant() is { Length: > 0 } r ? r : "/";
 
     [GeneratedRegex(@"[\p{L}\p{N}]+")]
     private static partial Regex Word();
@@ -54,7 +156,7 @@ public static partial class FsdReview
     /// coveredBy}</c> (<c>coveredBy</c>: the section whose text names it, when code ticked it off). Null with no inventory.</summary>
     public static JsonObject? BuildChecklist(string root, IReadOnlyList<string> scope, JsonObject document)
     {
-        if (ScreensInScope(root, scope, out var commit) is not { } screens) return null;
+        if (ScreensInScope(root, scope, out var commit, out var pagesOut) is not { } screens) return null;
         // Each section's own text, in document order: the first that names an item is where code says it is covered.
         var texts = Sections(document).Select(s => ((string)s["id"]!, Fold(((string)s["title"]!) + "\n" + (string)s["text"]!))).ToList();
         var items = new JsonArray();
@@ -75,10 +177,19 @@ public static partial class FsdReview
                 if (label is { Length: 0 }) label = null;
                 if (!seen.Add($"{kind}\u0001{label ?? (string?)line["code"]}\u0001{at}")) continue;
                 n++;
-                items.Add(Item($"{sid}.{n:D3}", screen.Route, kind, label, (string?)line["code"], at, label is null ? null : Named(texts, label, isRoute: false)));
+                var item = Item($"{sid}.{n:D3}", screen.Route, kind, label, (string?)line["code"], at, label is null ? null : Named(texts, label, isRoute: false));
+                // D676: the page of the screen it is on, when one address shows several.
+                if (line["page"] is JsonObject page) { item["page"] = (string?)page["address"]; item["pageTitle"] = (string?)page["title"]; }
+                items.Add(item);
             }
         }
-        return new JsonObject { ["inventoryCommit"] = commit, ["items"] = items };
+        var result = new JsonObject { ["inventoryCommit"] = commit, ["items"] = items };
+        if (pagesOut.Count > 0)
+            result["pagesNotInScope"] = new JsonArray([.. pagesOut.Select(p => (JsonNode)new JsonObject
+            {
+                ["screen"] = p.Route, ["page"] = p.Address, ["title"] = p.Title, ["controls"] = p.Controls,
+            })]);
+        return result;
     }
 
     static JsonObject Item(string id, string screen, string kind, string? label, string? code, string? at, string? coveredBy) => new()
@@ -143,9 +254,16 @@ public static partial class FsdReview
                 var what = kind == "screen" ? $"the whole screen `{(string)i["screen"]!}`" + ((string?)i["label"] is { } t ? $" (“{t}”)" : "")
                     : (string?)i["label"] is { } label ? $"“{label}”" : $"(no label; in the code: `{(string?)i["code"] ?? "?"}`)";
                 sb.Append($"- {(string)i["id"]!} · {kind} · {what}");
+                if ((string?)i["pageTitle"] is { } pt) sb.Append($" · on the page “{pt}” (`{(string)i["screen"]!}{(string?)i["page"]}`)");
                 if ((string?)i["at"] is { } at) sb.Append($" · `{at}`");
                 sb.Append('\n');
             }
+        }
+        if (checklist["pagesNotInScope"] is JsonArray outOf && outOf.Count > 0)
+        {
+            sb.Append("\n## Pages not in scope\n\n`fsd.scope` names other pages of these screens; their controls are not on this list (D676).\n\n");
+            foreach (var p in outOf.OfType<JsonObject>())
+                sb.Append($"- `{(string)p["screen"]!}{(string)p["page"]!}` “{(string)p["title"]!}”: {(int)p["controls"]!} controls\n");
         }
         return sb.ToString();
     }
@@ -153,7 +271,8 @@ public static partial class FsdReview
     /// <summary>The reviewer's checklist answers checked (D403 (3), (4)): errors for the retry, and each item's outcome.
     /// Items code ticked off are <c>code</c>; a valid covered answer <c>covered</c>; left out, or a covered answer whose quote
     /// fails, <c>left-out</c> (a finding); unanswered <c>not-checked</c>.</summary>
-    sealed class ChecklistChecker(JsonObject checklist, Dictionary<string, string> sectionText, Func<string, string?> evidenceProblem)
+    sealed class ChecklistChecker(JsonObject checklist, Dictionary<string, string> sectionText, Func<string, string?> evidenceProblem,
+        IReadOnlyList<(string Id, string Title)> sectionTitles)
     {
         readonly List<JsonObject> items = [.. checklist["items"]!.AsArray().OfType<JsonObject>()];
 
@@ -253,13 +372,18 @@ public static partial class FsdReview
                         if (Str(a["answer"]) == "left-out")
                             foreach (var e in Evidence(a)) if (evidenceProblem(e) is null && !evidence.Contains(e)) evidence.Add(e);
                         var agentNote = Str(a["answer"]) == "left-out" ? Blank(Str(a["note"])) : null;
-                        findings.Add(new JsonObject
+                        // D676: no section from the reviewer, a page whose title is exactly one section's: that section, by code.
+                        var placed = section is null ? PageSection((string?)item["pageTitle"], sectionTitles) : null;
+                        var finding = new JsonObject
                         {
-                            ["state"] = "undocumented", ["section"] = section, ["fsdQuote"] = null, ["screen"] = (string)item["screen"]!,
+                            ["state"] = "undocumented", ["section"] = section ?? placed, ["fsdQuote"] = null, ["screen"] = (string)item["screen"]!,
                             ["note"] = LeftOutNote(item) + (agentNote is null ? "" : " " + agentNote),
                             ["evidence"] = new JsonArray([.. evidence.Select(e => (JsonNode)e)]),
                             ["item"] = id,
-                        });
+                        };
+                        if ((string?)item["page"] is { } pg) { finding["page"] = pg; finding["pageTitle"] = (string?)item["pageTitle"]; }
+                        if (placed is not null) finding["placedBy"] = "page";
+                        findings.Add(finding);
                     }
                     else
                     {
@@ -442,7 +566,8 @@ public static partial class FsdReview
         if (output is not null) errors.AddRange(SchemaRegistry.Embedded.ValidateDeep(ListOutputSchema, output.ToJsonString()).Select(e => $"Schema: {e}"));
         var answers = output?["checklist"] as JsonArray;
         var checker = new FindingChecker(repo.Root, document, (string)state["commit"]!);
-        var items = new ChecklistChecker(list, checker.SectionText, checker.EvidenceProblem);
+        var items = new ChecklistChecker(list, checker.SectionText, checker.EvidenceProblem,
+            [.. Sections(document).Select(x => ((string)x["id"]!, (string)x["title"]!))]);
         var all = errors.Concat(items.Errors(answers)).ToList();
 
         if (all.Count > 0 && (bool?)state["retryUsed"] != true)

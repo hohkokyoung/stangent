@@ -227,7 +227,7 @@ plugin/scripts/pr-review-run.sh --base main --head my-branch --max-cost 0.5   # 
 `explain` holds `explained`, `cap`, `parts`, `changes`, `risks` (each with `impact`, `who` and `onCriticalFlow`), `dropped`,
 `notExplained`, `costUsd` and `why` (a setup note). Its own output contract, not a field on `skill-reviewer-output`, which the
 fix loop shares (D446, D20). `pr-review` stays v1 (additive). Runs in `.stangent/pr/explain-history.jsonl` (`pr-explain-run`: prepared, retry,
-checked, failed). `.stangent/pr/` is among the folders `stangent init` git-ignores.
+checked, failed). `.stangent/pr/` is git-ignored with everything under `.stangent/` but the store (`stangent init`, D690).
 
 ## A second reader and "prove it" (D574)
 

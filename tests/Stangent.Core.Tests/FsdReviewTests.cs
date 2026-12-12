@@ -632,6 +632,68 @@ public sealed class FsdReviewTests : IDisposable
         Assert.Null(items[0]["coveredBy"]);
     }
 
+    static JsonObject OnPage(JsonObject line, string address, string title)
+    {
+        line["page"] = new JsonObject { ["address"] = address, ["value"] = address[1..], ["via"] = "fragment", ["param"] = "", ["title"] = title, ["titleFromCode"] = false, ["code"] = "x" };
+        return line;
+    }
+
+    /// <summary>D676: /settings shows three pages inside one address: Help (a section of that title), Currency (none), Danger.</summary>
+    void PagedInventory()
+    {
+        var settings = Screen("/settings", "Settings (/settings)",
+            OnPage(Line("button", "Open help", "openHelp", "src/settings/currency.ts:1"), "#help", "Help"),
+            OnPage(Line("field", "Currency", "currency", "src/settings/currency.ts:1"), "#currency", "Currency"),
+            OnPage(Line("button", "Wipe everything", "wipe", "src/orders.ts:2"), "#danger", "Danger zone"),
+            OnPage(Line("button", "Wipe logs", "wipeLogs", "src/orders.ts:5"), "#danger", "Danger zone"),
+            Line("button", "Back to app", "back", "src/orders.ts:6"));
+        settings["pages"] = new JsonArray(
+            new JsonObject { ["address"] = "#help", ["title"] = "Help" }, new JsonObject { ["address"] = "#currency", ["title"] = "Currency" },
+            new JsonObject { ["address"] = "#danger", ["title"] = "Danger zone" });
+        File.WriteAllText(Path.Combine(Root, "specs", "inventory.json"), new JsonObject { ["commit"] = "c0ffee", ["screens"] = new JsonArray(settings) }.ToJsonString());
+    }
+
+    [Fact]
+    public void A_scope_naming_pages_keeps_those_pages_and_the_controls_on_none_and_lists_the_pages_left_out_by_name()
+    {
+        PagedInventory();
+        var checklist = FsdReview.BuildChecklist(Root, ["/orders", "/settings#help", "/settings#Currency"], FsdOutline.Load(Root, "shop"))!;
+        var items = checklist["items"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(["Open help", "Currency", "Back to app"], items.Skip(1).Select(i => (string)i["label"]!));
+        Assert.Equal(("#help", "Help"), ((string?)items[1]["page"], (string?)items[1]["pageTitle"]));
+        Assert.Null(items[3]["page"]);
+        var outOf = Assert.Single(checklist["pagesNotInScope"]!.AsArray())!;
+        Assert.Equal(("/settings", "#danger", "Danger zone", 2), ((string)outOf["screen"]!, (string)outOf["page"]!, (string)outOf["title"]!, (int)outOf["controls"]!));
+        var md = FsdReview.ChecklistMarkdown(checklist);
+        Assert.Contains("“Open help” · on the page “Help” (`/settings#help`)", md);
+        Assert.Contains("- `/settings#danger` “Danger zone”: 2 controls", md);
+        // A bare route keeps every page, whatever else names one of them.
+        Assert.False(FsdReview.BuildChecklist(Root, ["/settings", "/settings#help"], FsdOutline.Load(Root, "shop"))!.ContainsKey("pagesNotInScope"));
+        Assert.True(FsdReview.PageInScope(["/settings#help"], "/settings/", "#HELP"));
+        Assert.False(FsdReview.PageInScope(["/settings#help"], "/settings", "#danger"));
+        Assert.True(FsdReview.PageInScope(["/settings#help"], "/orders", "#anything"));   // no page of /orders named
+        // A page picked by a query value is named the same way.
+        Assert.True(FsdReview.PageInScope(["/billing?tab=invoices"], "/billing", "?tab=Invoices"));
+        Assert.False(FsdReview.PageInScope(["/billing?tab=invoices"], "/billing", "?tab=cards"));
+    }
+
+    [Fact]
+    public void A_left_out_control_with_no_section_goes_to_the_one_section_titled_as_its_page_else_its_page_is_named()
+    {
+        PagedInventory();
+        Settle(1,
+            A("S01", "covered", "2", "Currency"),
+            A("S01.001", "left-out"), A("S01.002", "left-out"), A("S01.003", "left-out"), A("S01.004", "left-out", "1"), A("S01.005", "left-out"));
+        var leftOut = Checked(1)["findings"]!.AsArray().OfType<JsonObject>().Where(f => f["item"] is not null).ToDictionary(f => (string)f["item"]!);
+        // "Help" is section 1.2's title: placed by code. "Currency" is no section's title. The reviewer's own section stands.
+        Assert.Equal(("1.2", "page", "#help"), ((string?)leftOut["S01.001"]["section"], (string?)leftOut["S01.001"]["placedBy"], (string?)leftOut["S01.001"]["page"]));
+        Assert.Equal(((string?)null, "Currency"), ((string?)leftOut["S01.002"]["section"], (string?)leftOut["S01.002"]["pageTitle"]));
+        Assert.Equal(("1", (string?)null), ((string?)leftOut["S01.004"]["section"], (string?)leftOut["S01.004"]["placedBy"]));
+        Assert.Null(leftOut["S01.005"]["page"]);
+        Assert.Equal("1.2", FsdReview.PageSection(" help ", [("1.2", "Help"), ("2", "Settings")]));
+        Assert.Null(FsdReview.PageSection("Help", [("1.2", "Help"), ("3", "HELP")]));    // two sections: no pick
+    }
+
     [Fact]
     public void A_checklist_that_breaks_the_schema_goes_to_the_retry_and_never_costs_the_findings()
     {

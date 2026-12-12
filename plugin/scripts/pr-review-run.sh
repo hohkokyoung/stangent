@@ -112,7 +112,7 @@ review() {
       --setting-sources "" --settings "$REVIEW_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
       --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
       --json-schema "$schema" --output-format stream-json --verbose \
-      --append-system-prompt "$(system_prompt)") \
+      --append-system-prompt "$(system_prompt) $UNTRUSTED_RULE") \
       >"$transcript" 2>"$usage.err" || true
   )
   cp "$transcript" "$usage.raw" 2>/dev/null || true

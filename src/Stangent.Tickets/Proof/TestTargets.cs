@@ -55,6 +55,17 @@ public sealed record TestTarget(string Id, string Kind, string Runner, string Di
         [.. n["patterns"]!.AsArray().Select(p => (string)p!)], [.. n["covers"]!.AsArray().Select(c => (string)c!)])
     { Args = (string?)n["args"] ?? "", Filter = (string?)n["filter"] };
 
+    /// <summary>What the driver runs before the agent, with the network on, so the agent's builds need none (D684): a .NET
+    /// target's packages restored, a JavaScript target's packages installed when its folder has none yet (never reinstalled in a
+    /// person's checkout).</summary>
+    public JsonObject Restore(string root) => Runner == "dotnet"
+        ? new JsonObject { ["dir"] = root, ["command"] = $"dotnet restore {Quote(Project!)}{Extra}" }
+        : new JsonObject { ["dir"] = WorkingDir(root), ["command"] = "npm ci", ["unlessExists"] = "node_modules" };
+
+    /// <summary>The <c>restore</c> list of an agent's limits: one entry per distinct command and folder.</summary>
+    public static JsonArray RestoreAll(IEnumerable<TestTarget> targets, string root) =>
+        new([.. targets.Select(t => t.Restore(root)).DistinctBy(r => (string)r["dir"]! + "\0" + (string)r["command"]!)]);
+
     /// <summary>The repo root is written <c>.</c>.</summary>
     public bool AtRoot => Dir is "." or "";
 

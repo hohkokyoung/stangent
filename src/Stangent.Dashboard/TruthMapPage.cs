@@ -11,7 +11,9 @@ namespace Stangent.Dashboard;
 public static class TruthMapPage
 {
     /// <summary>A row's one status word, as the page shows it (DESIGN.md's Status words).</summary>
-    public const string RulingNeeded = "ruling-needed", WordsNeeded = "words-needed", Settled = "settled", NotChecked = "not-checked";
+    public const string RulingNeeded = "ruling-needed", WordsNeeded = "words-needed", Settled = "settled", NotChecked = "not-checked",
+        // D694: a page the FSD leaves out (D676) has nothing to settle: its own word, never "Settled".
+        OutOfScope = "out-of-scope";
 
     /// <summary>The page for <paramref name="map"/>; <paramref name="project"/> names the app in the subtitle.</summary>
     public static JsonObject Build(JsonObject map, string project)
@@ -48,13 +50,41 @@ public static class TruthMapPage
             if ((string)row["sectionStatus"]! == RulingNeeded) waiting.Add((JsonNode)Waiting(row, number, title));
         }
 
-        // The code no section covers: its own list after the chapters, not counted among the sections.
-        var undocumented = (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        // The code no section covers: its own list after the chapters, not counted among the sections. D676: what sits on a page
+        // fsd.scope leaves out is listed apart, one row per page, never waiting and never counted.
+        var all = (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var undocumented = all.Where(e => (bool?)e["notInScope"] != true).ToList();
+        var outOfScope = all.Where(e => (bool?)e["notInScope"] == true).ToList();
         if (undocumented.Count > 0)
         {
             var row = Row("undocumented", "", "App behaviour the FSD doesn't cover", false, undocumented);
             chapters.Add((JsonNode)new JsonObject { ["number"] = "", ["title"] = "Not in any section", ["extra"] = true, ["rows"] = new JsonArray(row) });
             if ((string)row["sectionStatus"]! == RulingNeeded) waiting.Add((JsonNode)Waiting(row, "", "the code no section covers"));
+        }
+        if (outOfScope.Count > 0)
+        {
+            // D679: under the heading the app's own menu lists each page under, headings A–Z, pages with none last ("Other pages");
+            // with no heading at all the list reads as before, one flat row per page.
+            var pages = outOfScope.GroupBy(e => (Address: (string?)e["page"]?["address"] ?? "", Title: (string?)e["page"]?["title"] ?? "",
+                    Group: (string?)e["page"]?["group"]))
+                .OrderBy(g => g.Key.Group is null ? 1 : 0).ThenBy(g => g.Key.Group, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(g => g.Key.Title, StringComparer.Ordinal).ThenBy(g => g.Key.Address, StringComparer.Ordinal).ToList();
+            var grouped = pages.Any(g => g.Key.Group is not null);
+            // Two pages the app titles alike under one heading (Kavita's "Metadata Controls", when no heading tells them apart)
+            // are told apart by their address.
+            var alike = pages.GroupBy(g => (g.Key.Group, g.Key.Title)).Where(t => t.Count() > 1).Select(t => t.Key).ToHashSet();
+            chapters.Add((JsonNode)new JsonObject
+            {
+                ["number"] = "", ["title"] = "Not in scope: pages the FSD leaves out", ["extra"] = true,
+                ["rows"] = new JsonArray([.. pages.Select(g =>
+                {
+                    var row = Row("not-in-scope:" + g.Key.Address, "",
+                        alike.Contains((g.Key.Group, g.Key.Title)) ? $"{g.Key.Title} ({g.Key.Address})" : g.Key.Title, false, [.. g]);
+                    row["sectionStatus"] = OutOfScope;
+                    if (grouped) row["group"] = g.Key.Group ?? OtherPages;
+                    return (JsonNode)row;
+                })]),
+            });
         }
 
         var commit = (string?)map["review"]?["commit"];
@@ -81,11 +111,50 @@ public static class TruthMapPage
         {
             ["key"] = key, ["number"] = number, ["title"] = title, ["whole"] = whole,
             ["sectionStatus"] = Status(needsRuling, needsWords, findings.Count),
+            ["why"] = Why(findings),
             ["needsRuling"] = needsRuling, ["needsWords"] = needsWords,
             ["differsOrMissing"] = findings.Any(f => (string)f["kind"]! is "differs" or "not-in-app"),
             ["findings"] = new JsonArray([.. ordered]),
         };
     }
+
+    /// <summary>
+    /// D680: why a row has its status, in one line under its name: "3 of 5 findings wait for a ruling"; "2 findings, both
+    /// answered by Planter PM on 18 Nov 2026"; with some never asked (a listed control, a page not in scope) or a draft, so.
+    /// </summary>
+    public static string Why(List<JsonObject> findings)
+    {
+        var n = findings.Count;
+        if (n == 0) return "No code found to compare these sentences with.";
+        string Findings(int k) => k == 1 ? "1 finding" : $"{k} findings";
+        var waiting = findings.Count(f => (bool)f["waiting"]!);
+        if (waiting > 0) return n == 1 ? "Its one finding waits for a ruling." : $"{waiting} of {n} findings wait for a ruling.";
+        var words = findings.Count(f => (bool)f["needsWords"]!);
+        if (words > 0) return $"{(words == 1 ? "1 kept finding still needs" : $"{words} kept findings still need")} the PM's words of what the code should do.";
+        var answered = findings.Where(f => (string?)f["by"] is not null).ToList();
+        var line = Findings(n);
+        if (answered.Count > 0)
+        {
+            var people = answered.GroupBy(f => (string)f["by"]!).OrderByDescending(g => g.Max(f => (string?)f["on"] ?? ""), StringComparer.Ordinal)
+                .Select(g => g.Key).ToList();
+            var who = people.Count switch { 1 => people[0], 2 => $"{people[0]} and {people[1]}", _ => $"{people[0]}, {people[1]} and {people.Count - 2} more" };
+            var dates = answered.Select(f => (string?)f["on"]).OfType<string>().Distinct().ToList();
+            var when = dates.Count == 0 ? "" : dates.Count == 1 ? $" on {Day(dates[0])}" : $", latest {Day(dates.Max(StringComparer.Ordinal)!)}";
+            line += answered.Count == n
+                ? (n == 1 ? $", answered by {who}{when}" : n == 2 ? $", both answered by {who}{when}" : $", all answered by {who}{when}")
+                : $": {answered.Count} answered by {who}{when}";
+        }
+        var notAsked = n - answered.Count;
+        if (notAsked > 0) line += answered.Count == 0 ? (n == 1 ? ", not asked: nothing to answer now" : ", none asked: nothing to answer now") : $"; {notAsked} not asked";
+        var drafts = findings.Count(f => (bool?)f["committed"] == false);
+        if (drafts > 0) line += $"; {(drafts == 1 ? "1 answer is" : $"{drafts} answers are")} a draft, not committed";
+        return line + ".";
+    }
+
+    static string Day(string iso) => DateOnly.TryParseExact(iso, "yyyy-MM-dd", out var d) ? d.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) : iso;
+
+    /// <summary>D679: the heading for pages the app's menu lists under no heading, when others have one.</summary>
+    public const string OtherPages = "Other pages";
 
     /// <summary>The status rule (D674): a finding waiting for a ruling, then words still owed, then anything compared.</summary>
     public static string Status(bool needsRuling, bool needsWords, int findings) =>
@@ -129,6 +198,7 @@ public static class TruthMapPage
         var ruling = (string?)e["ruling"];
         var needsWords = (bool?)e["needsWords"] == true;
         var listed = (bool?)e["onDemand"] == true;
+        var outOfScope = (bool?)e["notInScope"] == true;
         var notes = (e["notes"] as JsonArray ?? []).Select(n => (string?)n).OfType<string>().ToList();
         var kind = state switch
         {
@@ -138,7 +208,7 @@ public static class TruthMapPage
             _ => standing == "not-a-match" ? "not-a-match" : "agreed",
         };
         // A listed control nobody has ruled on is asked only when a ticket lands on it (D414): it isn't waiting now.
-        var waiting = standing switch
+        var waiting = !outOfScope && standing switch
         {
             "blank" => !needsWords && !(listed && ruling is null),
             "flagged" or "not-found" or "unconfirmed" => true,
@@ -154,7 +224,12 @@ public static class TruthMapPage
         {
             var read = app.Select(n => (Note: n, Control: FsdReview.ReadLeftOutNote(n))).ToList();
             foreach (var c in read.Select(x => x.Control).OfType<FsdReview.LeftOutControl>())
-                controls.Add((JsonNode)new JsonObject { ["kind"] = c.Kind, ["label"] = c.Label, ["code"] = c.Code, ["screen"] = c.Screen, ["does"] = c.Does });
+                controls.Add((JsonNode)new JsonObject
+                {
+                    ["kind"] = c.Kind, ["label"] = c.Label, ["code"] = c.Code, ["screen"] = c.Screen, ["does"] = c.Does,
+                    // D676: the page of the screen it is on, when one address shows several.
+                    ["page"] = (string?)e["page"]?["address"], ["pageTitle"] = (string?)e["page"]?["title"],
+                });
             app = [.. read.Where(x => x.Control is null).Select(x => x.Note)];
             if (app.Count == 0 && controls.Count == 0) app = [(string?)e["link"]?["title"] ?? "(no description)"];
         }
@@ -164,12 +239,23 @@ public static class TruthMapPage
             ["fsd"] = fsd,
             ["app"] = new JsonArray([.. app.Select(a => (JsonNode)a)]),
             ["controls"] = controls,
-            ["ruling"] = RulingWords(standing, ruling, needsWords, listed, e),
+            ["ruling"] = outOfScope ? OutOfScopeWords(ruling) : RulingWords(standing, ruling, needsWords, listed, e),
             ["words"] = (string?)e["statement"],
             // Who answered and when come from git blame on the ruling's line (TruthMap); not committed is a draft.
             ["by"] = (string?)e["by"], ["on"] = (string?)e["on"], ["committed"] = (bool?)e["committed"],
+            // D693: the question's number in truth-map.json, the one the PM says to Claude ("28 the FSD is right", D371).
+            ["question"] = (int?)e["n"],
         };
     }
+
+    /// <summary>D676: a finding on a page the FSD leaves out: nothing asked, an earlier ruling kept on record.</summary>
+    public static string OutOfScopeWords(string? ruling) => ruling switch
+    {
+        null => "Not in scope: nothing to answer",
+        "keep" => "Not in scope: kept on record (ruled kept earlier)",
+        "remove" => "Not in scope: kept on record (ruled take it out earlier)",
+        _ => $"Not in scope: kept on record (ruled {ruling} earlier)",
+    };
 
     /// <summary>Where a finding stands, in the PM's words (DESIGN.md rule 9).</summary>
     public static string RulingWords(string standing, string? ruling, bool needsWords, bool listed, JsonObject e) => standing switch
@@ -177,7 +263,7 @@ public static class TruthMapPage
         "blank" when needsWords => "Kept: words still to write",
         "blank" when listed && ruling is null => "Not asked yet: asked when a ticket reaches it",
         "blank" => "Waiting for a ruling",
-        "flagged" => "Look again: " + TruthMap.FlagWords((string?)e["flagged"] ?? ""),
+        "flagged" => "Look again: " + TruthMap.FlagWords((string?)e["flagged"] ?? "", (string?)e["codeSince"]),
         "not-found" => "The last review didn't find this again",
         "unconfirmed" => "To confirm",
         "confirmed" => e["writtenFrom"] is JsonObject ? "Written into the FSD" : "Confirmed",

@@ -462,7 +462,9 @@ public static class TestFill
             ["cwd"] = wtRoot, ["tools"] = "Read,Glob,Grep,Edit,Write,Bash",
             ["allowedTools"] = new JsonArray([.. tools.Distinct(O).Select(x => (JsonNode)x)]),
             ["disallowedTools"] = new JsonArray($"Edit({ClaudeRules.Absolute(wtRoot)}/.stangent/**)", $"Edit({ClaudeRules.Absolute(wtRoot)}/{StangentRepo.ConfigFile})"),
-            ["permissionMode"] = "dontAsk", ["maxTurns"] = MaxTurns,
+            ["permissionMode"] = "dontAsk", ["maxTurns"] = MaxTurns, ["env"] = AgentEnv.Limits(repo),
+            ["sandbox"] = AgentSandbox.Limits(AgentSandbox.WorktreeDenies(wtRoot), (area["targets"] as JsonArray ?? []).Select(t => TestTarget.FromJson(t!["spec"]!).Runner)),
+            ["restore"] = TestTarget.RestoreAll((area["targets"] as JsonArray ?? []).Select(t => TestTarget.FromJson(t!["spec"]!)), wtRoot),
             ["maxBudgetUsd"] = Left(cap, Usage.FromJson(state["usage"]).CostUsd),
         };
     }

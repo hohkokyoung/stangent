@@ -171,6 +171,14 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
   font-weight: 600;
   color: var(--ink);
 }
+/* D679: a heading from the app's own menu inside a list ("Server"), a hairline above all but the first. */
+.list-group + .list-group { border-top: 1px solid var(--rule-soft); }
+.list-group-title {
+  padding: var(--space-3) var(--space-5) var(--space-1);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
 .num { color: var(--ink-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
 /* The first row has no top line: the container's border is the only line there (DESIGN.md, List). */
 .row + .row { border-top: 1px solid var(--rule-soft); }
@@ -191,9 +199,18 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
 .row-head:focus-visible { outline-offset: -2px; }
 .chevron { flex-shrink: 0; color: var(--ink-icon); transition: transform 0.15s; }
 .chevron.open { transform: rotate(90deg); }
-.row-name { flex: 1; min-width: 0; display: flex; gap: var(--space-2); font-size: var(--text-body); font-weight: 500; color: var(--ink); }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-name { display: flex; gap: var(--space-2); font-size: var(--text-body); font-weight: 500; color: var(--ink); }
+/* D680: why the row has its tag, under its name. */
+.row-why { font-size: var(--text-small); color: var(--ink-muted); }
+.show-rest { margin-top: var(--space-3); }
 /* Space at the top, so the heading's hover band never touches the first finding. */
 .row-detail { padding: var(--space-3) var(--space-5) var(--space-4) calc(var(--space-5) + 14px + var(--space-3)); }
+/* D681: the findings are a numbered list; the numbers sit in the margin under the row's chevron, the boxes where they were. */
+.row-detail:has(.findings) { padding-left: var(--space-5); }
+.row-detail:has(.findings) > :not(.findings) { margin-left: calc(14px + var(--space-3)); }
+.finding-item { display: grid; grid-template-columns: calc(14px + var(--space-3)) minmax(0, 1fr); align-items: start; }
+.finding-n { padding-top: var(--space-2); font-size: var(--text-small); font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; line-height: 1.7; }
 .note { font-size: var(--text-small); color: var(--ink-muted); }
 
 /* ---- status tags: tinted, small corners, a word always ------------------------------------------------------- */
@@ -211,32 +228,40 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
 .tag-words-needed, .tag-not-in-fsd { background: var(--info-bg); color: var(--info-fg); }
 .tag-settled, .tag-agreed { background: var(--ok-bg); color: var(--ok-fg); }
 .tag-differs { background: var(--warn-bg); color: var(--warn-fg); }
-.tag-not-checked, .tag-not-in-app, .tag-not-a-match { background: var(--neutral-bg); color: var(--neutral-fg); }
+.tag-not-checked, .tag-out-of-scope, .tag-not-in-app, .tag-not-a-match { background: var(--neutral-bg); color: var(--neutral-fg); }
 
 /* ---- findings inside an opened row ---------------------------------------------------------------------------- */
 
-.findings {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: baseline;
+.findings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+/* D681: a finding is one closed box: the FSD and the app side by side, then a strip with its kind and its ruling. */
+.finding { border: 1px solid var(--rule-soft); border-radius: var(--radius-container); overflow: hidden; min-width: 0; }
+.finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule-soft); }
+.finding-kind-says { font-size: var(--text-small); color: var(--ink-muted); }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.side { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+.side + .side { border-left: 1px solid var(--rule-soft); }
+.side-label { font-size: var(--text-meta); font-weight: 600; color: var(--ink-muted); }
+.side-text { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.side-text.none { color: var(--ink-muted); }
+.side code, .ruling-strip code { font-size: var(--text-meta); color: var(--ink); }
+.ruling-strip {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--rule-soft);
+  background: var(--subtle);
 }
-/* Each finding is a row of the list's grid, so every finding's words start at the same place. */
-.finding { display: contents; }
-.finding .tag { justify-self: start; }
-.finding-text code { font-size: var(--text-meta); color: var(--ink); }
-.finding-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
-.finding-fsd, .finding-app { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.ruling-strip.waiting { background: var(--accent-soft); border-top-color: var(--accent-line); }
+/* D693: how to give a waiting ruling, on its own line under "Waiting for a ruling". */
+.how-to-rule { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.ruling-words { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .finding-label { font-weight: 600; color: var(--ink); }
 /* A finding's controls: the screen once, then one short line each (D677). */
 .controls { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .controls ul { margin: 0; padding: 0 0 0 var(--space-4); display: flex; flex-direction: column; gap: 2px; }
 .control-name { color: var(--ink); font-weight: 500; }
-.finding-ruling { font-size: var(--text-meta); color: var(--ink-muted); }
-.finding-ruling.waiting { font-weight: 600; color: var(--ink); }
+.finding-ruling { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.finding-ruling strong { font-weight: 600; color: var(--ink); }
+.finding-ruling.waiting { color: var(--ink); }
 
 /* ---- phone width: the sidebar folds under "Pages", content first ---------------------------------------------- */
 
@@ -287,11 +312,17 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
     mask-image: linear-gradient(to right, var(--ink) 85%, transparent);
   }
   .tab { white-space: nowrap; }
-  .row-detail { padding: var(--space-3) var(--space-4) var(--space-4); }
-  .findings { grid-template-columns: minmax(0, 1fr); gap: var(--space-1) 0; }
-  .finding-text { padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--rule-soft); }
-  .finding:last-child .finding-text { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .row-detail, .row-detail:has(.findings) { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .row-detail:has(.findings) > :not(.findings) { margin-left: calc(14px + var(--space-2)); }
+  .finding-item { grid-template-columns: calc(14px + var(--space-2)) minmax(0, 1fr); }
+  /* The two sides stack on a phone: the FSD, then the app. */
+  .compare { grid-template-columns: minmax(0, 1fr); }
+  .side + .side { border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .side { padding: var(--space-3); }
+  .ruling-strip { padding: var(--space-3); }
+  .finding-head { padding: var(--space-2) var(--space-3); }
   .list-title { padding: var(--space-4) var(--space-4) var(--space-2); }
+  .list-group-title { padding: var(--space-3) var(--space-4) var(--space-1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

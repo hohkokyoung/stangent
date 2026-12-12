@@ -155,6 +155,9 @@ public static partial class BugProof
             ["allowedTools"] = new JsonArray([.. tools.Distinct().Select(x => (JsonNode)x)]),
             ["permissionMode"] = "dontAsk", ["maxTurns"] = Math.Max(1, budget.Turns - turns),
             ["maxBudgetUsd"] = Usage.Budget(budget.Usd - spent), ["multiTurn"] = true, ["app"] = app,
+            ["env"] = AgentEnv.Limits(repo),
+            ["sandbox"] = AgentSandbox.Limits(AgentSandbox.CheckoutDenies(repo.Root), targets.Select(t => t.Runner)),
+            ["restore"] = TestTarget.RestoreAll(targets, repo.Root),
         };
     }
 
@@ -222,10 +225,9 @@ public static partial class BugProof
         var sb = AiStep.Header(truth ? StepSpec.ProveTruth : StepSpec.Prove);
         var bug = pulled["bug"]!;
         sb.Append("# The bug\n\n");
-        foreach (var part in TicketPull.BugParts)
-            sb.Append($"- **{part}:** {((string?)bug[part] is { } v ? v.Replace("\n", "\n  ") : "_not given_")}\n");
+        sb.Append(TicketPull.FencedBug(bug, (string)pulled["key"]!));
         sb.Append("\n# The ticket\n\n");
-        foreach (var (where, text) in TicketText.From(pulled).Prose) sb.Append($"## {where}\n\n````text\n{text}\n````\n\n");
+        sb.Append(TicketText.From(pulled).FencedProse);
         sb.Append("# Where the work starts (the bundle)\n\n").Append(TicketBundle.Markdown(bundle, forProof: true)).Append('\n');
 
         if (truth)

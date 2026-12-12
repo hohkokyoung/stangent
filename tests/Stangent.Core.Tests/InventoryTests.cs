@@ -121,7 +121,7 @@ public sealed class InventoryTests : IDisposable
         Assert.Equal(["Home", "Sign out"], frame.Lines.Select(l => l.Name.Words).Order(StringComparer.Ordinal));
         Assert.Equal(["Orphan", "Stray"], set.NotPlaced.Select(g => g.Title));
         var json = InventoryFiles.Json(set);
-        Assert.Equal(2, (int)json["version"]!);
+        Assert.Equal(3, (int)json["version"]!);   // v3 since D676 (each line's page), a bump the owner decided
         Assert.Equal(InventoryFiles.AppFrameTitle, (string)json["appFrame"]!["title"]!);
         Assert.Equal(2, (int)json["counts"]!["appFrame"]!["lines"]!);
         var md = InventoryFiles.Markdown(set);
@@ -295,6 +295,93 @@ public sealed class InventoryTests : IDisposable
         var set = Inventory.Build(Graph(), root);
         Assert.DoesNotContain(set.AllLines, l => l.Name.Words == "Test only");
     }
+
+    /// <summary>D676: <c>/settings</c> shows one of two pages, picked by the part after <c>#</c>; the screen stays one screen.</summary>
+    void SettingsApp()
+    {
+        Write("web/src/assets/i18n/en.json", """{ "settings": { "account": "Account" } }""");
+        const string template = "ts|web/Settings.html#Settings.template";
+        Node("page:p|/settings", NodeKind.Page, "/settings");
+        foreach (var c in new[] { "Settings", "AccountPage", "UsersPage", "EditUser", "Both", "Nav" }) Component(c);
+        Node(template, NodeKind.Template, "Settings.template");
+        Edge("page:p|/settings", C("Settings"), EdgeKind.RoutesTo);
+        Edge(C("Settings"), template, EdgeKind.Renders);
+        foreach (var c in new[] { "AccountPage", "UsersPage", "Both", "Nav" }) Edge(template, C(c), EdgeKind.Renders);
+        Edge(C("UsersPage"), C("EditUser"), EdgeKind.Renders);
+        // The switch's two branches: lines 2–5 draw AccountPage and Both, 6–9 UsersPage and Both.
+        Fact("address-page", template, "web/Settings.html", 2, ("via", "fragment"), ("param", ""), ("value", "account"), ("code", "Tab.Account"),
+            ("label", "settings.account|account"), ("endLine", "5"), ("renders", $"{C("AccountPage")}\n{C("Both")}"));
+        Fact("address-page", template, "web/Settings.html", 6, ("via", "fragment"), ("param", ""), ("value", "admin-users"), ("code", "Tab.AdminUsers"),
+            ("label", "settings.admin-users|admin-users"), ("endLine", "9"), ("renders", $"{C("UsersPage")}\n{C("Both")}"));
+        Fact("ui-event", template, "web/Settings.html", 3, ("element", "button"), ("event", "click"), ("handler", "inline"), ("keys", ""), ("text", "In the branch"));
+        Fact("ui-event", template, "web/Settings.html", 12, ("element", "button"), ("event", "click"), ("handler", "inline"), ("keys", ""), ("text", "Outside the switch"));
+        Button(C("AccountPage"), 1, "Change email");
+        Button(C("EditUser"), 1, "Rename user");
+        Button(C("Both"), 1, "On two pages");
+        Button(C("Nav"), 1, "Go elsewhere");
+    }
+
+    [Fact]
+    public void A_line_on_a_page_inside_one_address_records_its_page_and_the_screen_stays_one_screen()
+    {
+        SettingsApp();
+        var set = Inventory.Build(Graph(), root);
+        var screen = Assert.Single(set.Screens);
+        Assert.Equal("page:p|/settings", screen.Id);
+        // Titled by its key's words, else its code name said readable (marked code).
+        Assert.Equal([("#account", "Account", false), ("#admin-users", "Admin Users", true)], screen.Pages.Select(p => (p.Address, p.Title, p.TitleFromCode)));
+        var page = screen.Lines.ToDictionary(l => l.Name.Words!, l => l.Page?.Value);
+        Assert.Equal("account", page["In the branch"]);
+        Assert.Equal("account", page["Change email"]);
+        Assert.Equal("admin-users", page["Rename user"]);    // through UsersPage, a child of a child
+        Assert.Null(page["On two pages"]);                  // drawn in both branches
+        Assert.Null(page["Outside the switch"]);
+        Assert.Null(page["Go elsewhere"]);                  // drawn outside the switch
+        var json = InventoryFiles.Json(set);
+        Assert.Equal(3, (int)json["version"]!);
+        var line = json["screens"]![0]!["lines"]!.AsArray().First(l => (string?)l!["name"] == "Change email")!;
+        Assert.Equal(("#account", "Account"), ((string?)line["page"]!["address"], (string?)line["page"]!["title"]));
+    }
+
+    /// <summary>D679: the app's own menu lists the pages under headings; each page takes the one heading naming it.</summary>
+    [Fact]
+    public void A_page_takes_the_heading_the_apps_menu_lists_it_under()
+    {
+        SettingsApp();
+        Write("web/src/assets/i18n/en.json", """{ "settings": { "account": "Account", "account-section-title": "Your account" } }""");
+        const string nav = "ts|web/Nav.ts#Nav";
+        // Two headings name pages of the switch: one by an enum member's key, one written as words.
+        Fact("page-group", nav, "web/Nav.ts", 10, ("list", "web/Nav.ts:9"), ("index", "1"), ("name", "account-section-title"),
+            ("code", "Section.Account"), ("literal", ""), ("label", "settings.account-section-title|account-section-title"), ("refs", "account|SettingsTabId.Account"));
+        Fact("page-group", nav, "web/Nav.ts", 11, ("list", "web/Nav.ts:9"), ("index", "2"), ("name", "Server"),
+            ("code", "'Server'"), ("literal", "1"), ("label", "Server"), ("refs", "admin-users|SettingsTabId.AdminUsers\nadmin-media|SettingsTabId.Media"));
+        // A list naming one page only proves nothing: its heading is no group.
+        Fact("page-group", nav, "web/Other.ts", 3, ("list", "web/Other.ts:2"), ("index", "1"), ("name", "Elsewhere"),
+            ("code", "'Elsewhere'"), ("literal", "1"), ("label", "Elsewhere"), ("refs", "account|"));
+        Fact("page-group", nav, "web/Other.ts", 4, ("list", "web/Other.ts:2"), ("index", "2"), ("name", "Nothing"),
+            ("code", "'Nothing'"), ("literal", "1"), ("label", "Nothing"), ("refs", "unrelated|"));
+        var screen = Assert.Single(Inventory.Build(Graph(), root).Screens);
+        Assert.Equal([("#account", "Your account", false), ("#admin-users", "Server", false)], screen.Pages.Select(p => (p.Address, p.Group, p.GroupFromCode)));
+        var page = InventoryFiles.Json(Inventory.Build(Graph(), root))["screens"]![0]!["pages"]![1]!;
+        Assert.Equal("Server", (string?)page["group"]);
+    }
+
+    [Fact]
+    public void A_page_two_headings_name_gets_no_group_and_a_member_must_match()
+    {
+        SettingsApp();
+        const string nav = "ts|web/Nav.ts#Nav";
+        Fact("page-group", nav, "web/Nav.ts", 10, ("list", "web/Nav.ts:9"), ("index", "1"), ("name", "A"), ("code", "'A'"), ("literal", "1"), ("label", "A"),
+            ("refs", "account|Tab.Account\nadmin-users|Tab.AdminUsers"));
+        Fact("page-group", nav, "web/Nav.ts", 11, ("list", "web/Nav.ts:9"), ("index", "2"), ("name", "B"), ("code", "'B'"), ("literal", "1"), ("label", "B"),
+            ("refs", "account|Tab.Account\nadmin-users|Other.Users"));    // same value, another constant: not this page
+        var screen = Assert.Single(Inventory.Build(Graph(), root).Screens);
+        Assert.Equal([("#account", (string?)null), ("#admin-users", "A")], screen.Pages.Select(p => (p.Address, p.Group)));
+    }
+
+    [Fact]
+    public void A_query_value_page_is_addressed_by_its_name()
+        => Assert.Equal("?tab=billing", new PageTag("query", "tab", "billing", "'billing'", "Billing", true).Address);
 
     [Theory]
     [InlineData("SeriesIndexBody", "Series Index Body")]

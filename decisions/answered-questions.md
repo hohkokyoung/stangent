@@ -140,3 +140,11 @@ Each was still listed in `questions.md`; its subject was since built, cut or ans
 - **"ministack" vs LocalStack vs Testcontainers (Phase 5):** answered by D490 and D524: Stangent picks none; code finds how
   the repo already starts what its tests need (a compose file, an Aspire AppHost, a container in a test base class) and a
   developer confirms it once.
+- **Does the design check in a project's PR pipeline fail the PR? (D695):** never; every finding, exact checks
+  included, is posted as advice (owner, 2026-12-12, "Never fail, advise", against my recommendation to fail on exact
+  checks such as contrast under 4.5:1).
+- **The design critique's cost cap in a project's PR pipeline (D695):** it shares the PR review's `review.maxCost`, one
+  budget per PR, and runs only on PRs that change UI files (owner, 2026-12-12, "Yes, share the cap").
+- **How CI shows the page for the design check (D695):** through the repo's own way to start the app, the one Stangent
+  finds and a developer confirms once (D490); with none, the code scan alone, and the PR comment says the page itself
+  wasn't checked (owner, 2026-12-12, "Repo's own start, else code").

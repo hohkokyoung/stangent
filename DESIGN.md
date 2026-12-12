@@ -94,7 +94,7 @@ The same word means the same thing on every page.
 | Words needed, Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
 | Differs, Deploy failed | `--warn-*` | the FSD and the app disagree; a step failed |
 | Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
-| Not in the app, Not checked, In review, Not set | `--neutral-*` | facts with no action from this person |
+| Not in the app, Not checked, Out of scope, In review, Not set | `--neutral-*` | facts with no action from this person |
 | Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
 
 ## Components
@@ -108,8 +108,10 @@ What the mockups settled; the dashboard's code reuses one of each.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
   waits ("Ruling needed in 7.2 …"), with "Open". Never a big coloured banner.
 - **List.** One `--surface` container with a `--rule` border and `--radius-container`; rows split by `--rule-soft`, the first row
-  with no top line (the container's border is the only line there). A row: name on the left, one status tag on the right.
-  Not a grid of cards.
+  with no top line (the container's border is the only line there). A row: name on the left, one status tag on the right,
+  and under the name one `--ink-muted` line saying why it has that tag ("2 findings, both answered by Planter PM on 18 Nov
+  2026", D680). Not a grid of cards, and lists stacked in one column: the owner tried the truth map's chapters two to a
+  row and rejected it (D680).
 - **Row that opens.** A chevron (`--ink-icon`) that turns 90° when open; `aria-expanded`; the detail indented under the
   name.
 - **Tabs.** Text tabs; the current one has a 2px `--accent` underline. A `--rule` baseline only when the tabs head a
@@ -118,6 +120,15 @@ What the mockups settled; the dashboard's code reuses one of each.
 - **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
   link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows.
 - **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.
+  On the truth map every status and every finding's kind is the tinted tag, one shape throughout: the owner tried a dot
+  and the word, then a mark and the word, and chose the tinted tag (D681, D683).
+- **Finding (D681).** One closed box (`--rule-soft` border, `--radius-container`): two sides, "The FSD says" and "The app
+  does", each a label in `--ink-muted` over the words, split by a `--rule-soft` line; a side with nothing says so in
+  `--ink-muted` ("Says nothing about this."). Its top line is its kind: the tinted tag and the kind in plain words in
+  `--ink-muted` ("Differs  The FSD and the app say different things."). At the bottom, with no gap, the ruling in a strip on
+  `--subtle` (on `--accent-soft` under an `--accent-line` while it waits). On a phone the sides stack, the FSD first. An
+  opened row's findings are a numbered list: 1, 2, 3 in `--ink-muted` in the margin under the row's chevron, level with
+  each box's top line.
 - **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,
   Branch, Tickets.
 - **Steps (a release's pipeline).** Small round icons on a hairline: done (check on `--ok-bg`), failed (cross on
@@ -134,8 +145,9 @@ The three stages of the `ui-design` pack, in order (D429 (6), D667):
 1. **Before:** UI UX Pro Max for direction. For Stangent it gave Minimalism & Swiss style and IBM Plex Sans; it also
    advised dark by default for developer tools, not taken for a PM in daylight.
 2. **During:** frontend-design's plan, then build; its list of generated-page marks is rule 7.
-3. **After:** impeccable: `impeccable detect` on every page, and its critique by a separate reviewer with a fresh context
-   (D61), whose findings are fixed before the owner sees the page.
+3. **After:** impeccable (it reads `PRODUCT.md` first and refuses without it, D692): `impeccable detect` on every page, and its critique by a separate reviewer with a fresh context
+   (D61). For Stangent's own pages it runs when the owner asks (D695); impeccable's plugin still scans each edited file
+   on its own. Real projects get it in their PR pipeline (D695).
 
 Real data from a bench project, never invented; anything not built is labelled so on the page.
 

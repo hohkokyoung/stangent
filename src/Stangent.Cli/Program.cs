@@ -26,7 +26,7 @@ init.SetAction(pr => Cli.Run(pr, "init", ctx =>
 {
     var (repo, created) = StangentRepo.Init(pr.GetValue(repoOption) ?? Directory.GetCurrentDirectory());
     ctx.UseRepo(repo);
-    return new JsonObject { ["root"] = repo.Root, ["created"] = created, ["store"] = Path.GetRelativePath(repo.Root, repo.StoreRoot) };
+    return new JsonObject { ["root"] = repo.Root, ["created"] = created, ["store"] = Path.GetRelativePath(repo.Root, repo.StoreRoot), ["ignore"] = GitIgnore.Status(repo) };
 }));
 root.Subcommands.Add(init);
 
@@ -46,9 +46,13 @@ status.SetAction(pr => Cli.Run(pr, "status", ctx =>
         ["ai"] = new JsonObject { ["enabled"] = ctx.Repo.Config.Ai.Enabled, ["model"] = ctx.Repo.Config.Ai.Model, ["effort"] = ctx.Repo.Config.Ai.Effort },
         ["artifacts"] = new JsonObject { ["total"] = entries.Count, ["byType"] = byType },
         ["telemetryDir"] = ctx.Telemetry.Dir,
+        ["ignore"] = GitIgnore.Status(ctx.Repo),
+        // D685: whether the agents that build and run code get Claude Code's sandbox on this machine, and if not, why.
+        ["sandbox"] = AgentSandbox.Availability() is var (ok, why) ? new JsonObject { ["available"] = ok, ["why"] = why } : null,
     };
 }));
 root.Subcommands.Add(status);
+
 
 var store = new Command("store", "Read and write artifacts.");
 root.Subcommands.Add(store);

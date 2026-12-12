@@ -4,6 +4,8 @@ import * as path from "node:path";
 import ts from "typescript";
 import { Output, type InlineScript, type Options } from "./model.ts";
 import { angularTemplates, collectAngular, type AngularIndex } from "./angular.ts";
+import { addressPageFacts } from "./addressPages.ts";
+import { pageGroupFacts } from "./pageGroups.ts";
 import { constantValues, domEvents, reactEvents, signalrListeners } from "./ui.ts";
 import { httpFacts } from "./http.ts";
 import { pages } from "./routes.ts";
@@ -110,6 +112,8 @@ export function extract(o: Options): Output {
   collectWrappers(ctx, files); // D329
   for (const sf of files) fieldFacts(ctx, sf); // D329
   for (const sf of files) titleFacts(ctx, sf); // D333
+  for (const sf of files) addressPageFacts(ctx, sf); // D676
+  for (const sf of files) pageGroupFacts(ctx, sf); // D679
   if (scripts) for (const sf of [...files, ...inlineFiles]) domEvents(ctx, sf);
   if (o.enums) for (const sf of files) enums(ctx, sf);
   return out;

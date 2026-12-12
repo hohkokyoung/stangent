@@ -130,7 +130,7 @@ review_search() {
       --setting-sources "" --settings "$REVIEW_SETTINGS" --strict-mcp-config --disable-slash-commands --no-session-persistence \
       --max-turns "$(jq -r '.maxTurns' <<<"$limits")" --max-budget-usd "$(jq -r '.maxBudgetUsd' <<<"$limits")" \
       --output-format stream-json --verbose \
-      --append-system-prompt "You are one of stangent's AI steps: the $agent. Your prompt holds your instructions, where the FSD (and for the lister, the checklist) is and where to write your answer, and on a retry your previous attempt and what to fix. The repo is your current folder. Write the JSON to the file your instructions name.") \
+      --append-system-prompt "$UNTRUSTED_RULE You are one of stangent's AI steps: the $agent. Your prompt holds your instructions, where the FSD (and for the lister, the checklist) is and where to write your answer, and on a retry your previous attempt and what to fix. The repo is your current folder. Write the JSON to the file your instructions name.") \
       >"$transcript" 2>"$usage.err" || true
   )
   cp "$transcript" "$usage.raw" 2>/dev/null || true

@@ -414,10 +414,11 @@ public static partial class PrExplain
             sb.Append($"## `{f.Path}`");
             if (f.Deleted) sb.Append(" (deleted)");
             else if (f.OldPath is { } old) sb.Append($" (renamed from `{old}`: cite its `-` lines as `{old}:N`)");
-            sb.Append("\n\n```\n");
+            sb.Append("\n\n");
+            var lines = new StringBuilder();
             foreach (var (kind, line, text) in f.Lines)
-                sb.Append(kind).Append(' ').Append(line.ToString(CultureInfo.InvariantCulture).PadLeft(5)).Append("  ").Append(text).Append('\n');
-            sb.Append("```\n\n");
+                lines.Append(kind).Append(' ').Append(line.ToString(CultureInfo.InvariantCulture).PadLeft(5)).Append("  ").Append(text).Append('\n');
+            sb.Append(Untrusted.Block($"the change to {f.Path}", lines.ToString())).Append('\n');
         }
     }
 

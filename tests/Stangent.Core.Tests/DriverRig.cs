@@ -14,6 +14,7 @@ public sealed class DriverRig : IDisposable
         if [ "$1" = --version ]; then echo "9.9.9 (Claude Code)"; exit 0; fi
         printf 'claude %s\n' "$*" >>"$FAKE_LOG"
         printf 'claude-cwd %s\n' "$(pwd -P)" >>"$FAKE_LOG"
+        env >"$FAKE_DIR/claude-env"
         cat >>"$FAKE_DIR/claude-stdin"
         if [[ " $* " == *" stream-json "* ]]; then echo '{"type":"assistant","message":{"id":"m1"}}'; fi
         cat "$FAKE_DIR/claude-answer"
@@ -78,6 +79,8 @@ public sealed class DriverRig : IDisposable
         File.WriteAllText(Path.Combine(Dir, "claude-exit"), exit.ToString());
     }
 
+    /// <summary>The environment the last fake <c>claude</c> call started with, one <c>NAME=value</c> per line.</summary>
+    public string ClaudeEnv => File.Exists(Path.Combine(Dir, "claude-env")) ? File.ReadAllText(Path.Combine(Dir, "claude-env")) : "";
     public string ClaudeStdin => File.Exists(Path.Combine(Dir, "claude-stdin")) ? File.ReadAllText(Path.Combine(Dir, "claude-stdin")) : "";
 
     public IReadOnlyList<string> Calls() => File.Exists(Path.Combine(Dir, "log")) ? File.ReadAllLines(Path.Combine(Dir, "log")) : [];
