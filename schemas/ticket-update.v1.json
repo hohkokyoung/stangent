@@ -7,6 +7,10 @@
   "required": ["schemaVersion", "key", "kind", "tone", "text", "claims", "inputs", "run", "posted"],
   "additionalProperties": false,
   "properties": {
+    "ticketVersion": {
+      "description": "AU.1 (D699): the version of the ticket as pulled (the start of the hash of its ticket.json) this record worked from; `stangent ticket history` shows each version. Absent on records from before versions were kept.",
+      "type": ["string", "null"]
+    },
     "schemaVersion": { "const": 1 },
     "key": { "type": "string" },
     "kind": { "description": "feature (D471): the test writer's questions, written by code from acceptance-tests.json, no AI call.", "enum": ["questions", "resolution", "feature"] },

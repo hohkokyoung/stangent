@@ -246,30 +246,11 @@ rulings, trace history, page corrections, the release record) has git's full his
 and why; every command adds one telemetry line (name, exit code, cost, model, Stangent's version, time). The gaps are in
 what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 
-- AU.1 · Every ticket pull is kept, and every record names the ticket version it used.  
-  *Today a live pull deletes the last pull's raw copy (`Pull.cs:48`) and rewrites `ticket.json`. Converted attachments are
-  replaced the same way. So when the PM changes "round to 2 places" to "0 places" after a fix, nothing in Stangent shows
-  the fix followed the old words. The text an AI was sent survives in `.stangent/calls/`, but nothing links it to a ticket
-  version. Comments keep only `created`, so an edited comment looks unedited, and a deleted one is gone. Recommend: keep
-  each pull under the hash of its raw results, never deleting; read Jira's `updated` for comments too; put the ticket's
-  version hash on every bundle, draft, proof, fix report and call; `stangent ticket history <KEY>` shows what changed
-  between pulls, description and comments.*
+- AU.1 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
 
-- AU.2 · A run never wipes the record of an earlier one.  
-  *Today the latest run replaces the last: a ticket AI step empties its work folder (`AiStep.cs:65`), so do the PR review
-  and the standards check (`PrExplain.cs`, `PrStandards.cs`) and the skills review and learning. `fix start --replace`
-  deletes the whole fix folder, the report and the fixer's transcripts with it, and the branch (`FixLoop.cs:106`). Two
-  identical one-turn calls share one `.stangent/calls/` folder, so the second one's answer and time overwrite the
-  first one's. Recommend: each run gets an id and its own folder; a re-run or `--replace` moves the old one under `runs/`
-  instead of deleting it; a call folder keeps one answer per time it ran.*
+- AU.2 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
 
-- AU.3 · One run log that ties it all together.  
-  *Telemetry has one line per command but no run id, no target (which ticket, PR or document) and no person, so it can't
-  answer "what happened to PROJ-12". The pieces (calls, transcripts, state history, commits, cost) sit in five places with
-  nothing joining them. Recommend: a run id made by the driver and carried by every record it writes; the run log's line
-  adds target, who and Stangent's commit; `stangent audit <KEY>` prints the story in order: pulls (and what changed), runs,
-  AI calls, commands the agents ran, checks, costs, drafts posted, commits. Telemetry names no content today
-  (`telemetry-event` v3), so whether a ticket key may go in it, or only in a separate log, is the owner's call.*
+- AU.3 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
 
 - AU.4 · The records outlive the laptop and the CI job.  
   *All of `.stangent/` is git-ignored and sits on one machine; it can be deleted or lost. CI keeps none of it: no workflow
@@ -288,19 +269,11 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   (G.9). Recommend: record where the name came from, plus git's `user.email`, and the signed-in Jira or GitHub account
   where Stangent used one; a free-text `--by` is marked as such.*
 
-- AU.7 · Everything posted is kept as posted.  
-  *`ticket post` records who, when and the comment id, but remaking the draft replaces that record, text included
-  (`Drafts.cs:226`). The PR summary is edited in place on each review (`PrPost.cs`), and Stangent keeps no copy of earlier
-  versions. Recommend: an append-only posted log: target, comment id, time, who, the exact text, the run id.*
+- AU.7 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
 
-- AU.8 · A fix commit leads back to its run.  
-  *The `Stangent-Fix: <KEY>` trailer names only the ticket. Recommend: also `Stangent-Run: <id>` and the ticket version's
-  hash, so a commit on `main` leads to the input, the transcript and the cost (AU.1–AU.3).*
+- AU.8 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
 
-- AU.9 · A run's cost, cap and stops are kept.  
-  *The run's spend ledger and its refusals live in a temp folder deleted at the end (`cost-guard.sh`); a stop, the cap
-  chosen and "app files changed" go only to stderr. Recommend: the run log line records the cap, what was spent, and any
-  stop with its reason; read-only-hook refusals too, which today show only in a multi-turn transcript.*
+- AU.9 · Decided 2026-12-12 (D697–D699): moved to `roadmap.md`, "Decided, not built".
 
 - AU.10 · Every record says which Stangent made it.  
   *Usage records carry Claude Code's version but not Stangent's; telemetry has the assembly version, not the commit; CI

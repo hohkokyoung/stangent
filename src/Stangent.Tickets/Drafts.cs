@@ -224,6 +224,8 @@ public static partial class TicketDrafts
     {
         if (PageRun.LoadJson(JsonPath(paths, (string)record["kind"]!, (string)record["tone"]!)) is JsonObject earlier && earlier["posted"] is not null)
             StateChanges.Move(repo.Root, StateKinds.DraftPosted, DraftId(paths, record), "posted", "unposted", StateActor.Code("stangent ticket"), "the draft was made again");
+        // AU.1 (D699): the ticket version the draft was written from.
+        record["ticketVersion"] = TicketPull.CurrentVersion(repo.Root, paths.Key);
         Save(paths, record);
     }
 

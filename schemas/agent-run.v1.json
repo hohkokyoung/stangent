@@ -7,6 +7,10 @@
   "required": ["schemaVersion", "key", "branch", "baseCommit", "context", "steps", "checks", "stop", "costUsd", "capUsd"],
   "additionalProperties": false,
   "properties": {
+    "ticketVersion": {
+      "description": "AU.1 (D699): the version of the ticket as pulled (the start of the hash of its ticket.json) this record worked from; `stangent ticket history` shows each version. Absent on records from before versions were kept.",
+      "type": ["string", "null"]
+    },
     "schemaVersion": { "const": 1 },
     "key": { "type": "string" },
     "branch": { "description": "stangent/fix-<KEY>; never pushed (D347).", "type": "string" },

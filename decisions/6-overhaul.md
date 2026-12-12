@@ -6074,3 +6074,61 @@ and a driver under `set -e` stopped silently before the agent ran (shown with a 
 AgentEnvTests (the report's wording), FixRunDriverTests (the record holds names only, an unset last name is skipped and the
 run goes on); with the driver, proof, fix and schema groups 233/233.
 
+## D697 · The audit trail is built for a disagreement with the client or PM (scope B)
+
+**Date:** 2026-12-12. **Who:** the owner, offered A (the developer's own debugging: AU.2, AU.9), B (a disagreement
+with a client or PM: A plus AU.1, AU.3, AU.7, AU.8) or C (a formal audit: B plus AU.4, AU.5, AU.6, AU.10), B
+recommended: "ok b". **What it means:** after B, `stangent audit <KEY>` can show, in order, every pull of the ticket and
+what changed between them, which version each proof, fix and draft used, every run with its cost and stops, what was
+posted word for word, and which commit came from which run; so when a ticket's words change after a fix, the record
+shows the fix followed the words of the time. **In scope:** AU.1 (keep every ticket version), AU.2 (a run never wipes an
+earlier one), AU.3 (one run log and `stangent audit`), AU.7 (everything posted kept as posted), AU.8 (a fix commit names
+its run), AU.9 (cost, cap and stops kept); each is grilled before it is built, in that order (D22). **Not now:** AU.4
+(records leave the machine), AU.5 (edits show), AU.6 (checked identity), AU.10 (Stangent's commit on every record):
+only if a client or regulator asks for records an outsider can trust; B's records are the same ones C would protect, so
+nothing is redone. **Why:** Stangent changes code from client tickets, and a ticket edited after the fix is the
+realistic risk; tamper-proofing pays only when someone outside asks for it. **Cost:** the records stay on the machine
+that ran them and can be edited by hand.
+
+## D698 · Runs are logged in a run log of their own; telemetry stays content-free (AU.3)
+
+**Date:** 2026-12-12. **Who:** the owner, offered a separate run log (recommended) or the ticket key added to telemetry:
+"separate run log". **What:** `.stangent/runs.jsonl`, one line a run: the run id, its target (ticket key, PR, FSD
+document), the kind of run, who ran it, when it started and ended, its cap, what it spent, any stop and its reason, and
+Stangent's commit. Telemetry (`telemetry-event` v3) is unchanged: counts, codes, hashes and names from a closed list,
+nothing that names a client's work, so it stays safe to share and to estimate costs from. The run log names client work,
+so it is client data: git-ignored like the rest of `.stangent/` (G.3), never in this repo (D113). `stangent audit <KEY>`
+reads the run log and the records it points to. **Why:** telemetry's promise to name nothing from a client stays whole.
+**Cost:** one more file to read when joining a story.
+
+## D699 · How AU.1, AU.2, AU.7, AU.8 and AU.9 are built (my calls, under D697)
+
+**Date:** 2026-12-12. **Who:** me, the owner's standing word that I take my own recommendation on technical details and
+record it (memory "keep going on my calls", 2026-11-14). **AU.1:** a pull is kept under the hash of its raw results in
+`.stangent/tickets/<KEY>/pulls/<hash>/`, never deleted; an identical pull adds nothing new but its time; `ticket.json`
+stays the latest; comments carry the tracker's `updated` time as well as `created` (Jira and YouTrack both give it), and
+a comment missing from a later pull is listed as deleted; the version hash goes on every bundle, draft, proof, fix report,
+run log line and recorded call; `stangent ticket history <KEY>` shows the pulls and what changed in the description and
+comments. **AU.2:** every run gets an id from the driver (time plus a short random part); a re-run or `--replace` moves
+the old run's report, state, plan, checks and transcripts under `runs/<id>/` instead of deleting them, while worktrees,
+build output and the branch itself still go (a branch's commits stay reachable by the run's recorded commit); a call
+folder in `.stangent/calls/` keeps one answer per time it ran. **AU.7:** `.stangent/posted.jsonl`, append-only: target,
+comment id, time, who, the run id and the exact text, for ticket posts and each PR summary edit. **AU.8:** a fix commit
+carries `Stangent-Run: <id>` and `Stangent-Ticket-Version: <hash>` beside `Stangent-Fix`. **AU.9:** the run log line
+records the cap, the spend and any stop with its reason (today only on stderr), and read-only-hook refusals. **Not
+decided here:** nothing is ever pruned yet; `stangent audit prune` waits until a project's records grow large enough to
+matter.
+
+**D699 AU.1 built (2026-12-12, owner "Yes, build AU.1"; uncommitted):** a live pull keeps `ticket.json` and the raw
+answers under `pulls/<version>/` (the version: the start of the hash of `ticket.json`, which code writes byte for byte
+the same for the same ticket, so this covers attachments' text and hashes too; D699 said "the hash of its raw results",
+and this is that plus the converted text) and appends `pulls/log.jsonl`; an identical pull adds only its time; a pull
+from before AU.1 is kept as `found` on the next pull; a replay keeps nothing. Comments gain `updated` from Jira and
+YouTrack (YouTrack's comment fields now ask for it), written only when it differs from `created`, so unedited tickets'
+`ticket.json` and everything hashed from it don't move. `ticketVersion` on proof attempts, the fix's state,
+`agent-run.json` and report, the bundle and drafts; schemas bug-proof v2, agent-run v1 and v2 (fix, feature), ticket-bundle
+v3 and ticket-update v1 (the draft) grown in place, one optional top-level field each. `stangent ticket history <KEY> [--format md]` (`TicketHistory`) diffs each version
+against the one before: summary, status, type, priority, description lines, comments added / edited / deleted,
+attachments. Not yet: a recorded call's link to the version goes through the run log (AU.3). Tests: TicketHistoryTests 3
+(every pull kept with edits, additions and deletions shown; `updated` only when edited; a pre-AU.1 pull kept).
+

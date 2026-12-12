@@ -58,7 +58,8 @@ public sealed record Ticket
     static JsonArray Strings(IEnumerable<string> list) => new([.. list.Select(s => (JsonNode)s)]);
 }
 
-public sealed record TicketComment(string Id, string Author, string Created, string Body, string Format);
+/// <summary>One comment. <see cref="Updated"/>: when the tracker says it was last edited (AU.1, D699), null when it doesn't say.</summary>
+public sealed record TicketComment(string Id, string Author, string Created, string Body, string Format, string? Updated = null);
 
 /// <summary>A link to another issue: <see cref="Direction"/> is <c>outward</c> ("blocks KEY") or <c>inward</c> ("is blocked by KEY").</summary>
 public sealed record TicketLink(string Type, string Direction, string Key, string? Summary, string? Status);

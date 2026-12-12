@@ -107,7 +107,8 @@ public static class JiraParser
             (string?)c["author"]?["displayName"] ?? "",
             (string?)c["created"] ?? "",
             Text(c["body"]) ?? throw Unexpected(raw.Name, $"comment {(string?)c["id"]} has no body"),
-            format))];
+            format,
+            (string?)c["updated"]))];
 
     static List<TicketLink> Links(RawResult raw, JsonArray? list)
     {
