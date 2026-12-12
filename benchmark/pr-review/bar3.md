@@ -9,7 +9,7 @@ rule breaks in real PRs, without filling the PR with findings that aren't rule b
 
 ## Setup (free, by code)
 
-- **Repo:** Sonarr, `~/stangent-bench/sonarr` (full history), in a worktree `~/stangent-bench/sonarr-pr3` at `0bffefe7c8`
+- **Repo:** Sonarr, `~/Projects/stangent-bench/sonarr` (full history), in a worktree `~/Projects/stangent-bench/sonarr-pr3` at `0bffefe7c8`
   with Sonarr's code graph linked in (`pr review` needs one; it's stale for older PRs and says so, which doesn't touch the
   standards check).
 - **Packs pinned:** `dotnet-webapi` (Microsoft) and `react-best-practices` (Vercel), the two packs `stangent skills packs`

@@ -41,8 +41,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.environ.get("FEATURES_ROOT", os.path.expanduser("~/stangent-bench/features"))
-LOGS = os.environ.get("FEATURES_LOGS", os.path.expanduser("~/stangent-bench/features-logs"))
+ROOT = os.environ.get("FEATURES_ROOT", os.path.expanduser("~/Projects/stangent-bench/features"))
+LOGS = os.environ.get("FEATURES_LOGS", os.path.expanduser("~/Projects/stangent-bench/features-logs"))
 ARMS = ("A", "B")
 BAR_RIGHT = 6
 BAR_OF = 10

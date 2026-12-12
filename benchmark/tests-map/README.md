@@ -17,8 +17,8 @@ Frozen 2026-11-26, before any run. Free, no AI.
      run (passed + failed = 0: no match, skipped, ignored) is reported, not counted. A pair whose exit line has no coverage
      point in the run (a `throw` inside a longer expression) is reported as unmeasurable, not counted. A test that fails is
      counted (its lines up to the failure ran). (These three fixed before any result, 2026-11-26, after the fresh check.)
-3. **Pass:** precision ≥ 0.95 and recall ≥ 0.80, on Sonarr (`~/stangent-bench/sonarr`, graph at `0bffefe`) and Kavita
-   (`~/stangent-bench/kavita`, graph at `2d22536`).
+3. **Pass:** precision ≥ 0.95 and recall ≥ 0.80, on Sonarr (`~/Projects/stangent-bench/sonarr`, graph at `0bffefe`) and Kavita
+   (`~/Projects/stangent-bench/kavita`, graph at `2d22536`).
 4. **Fail:** D493 (1)'s one fix attempt: "tested by" from per-test coverage recorded by a full run, the graph only for code
    added since.
 
@@ -42,7 +42,7 @@ catches flakiness and wrong attribution; how many classes didn't run (`notRun` i
 ## Bar 2: the switch-off check (layer 2, D493 (2), D497 (5))
 
 Frozen 2026-11-26, before the run. Free, no AI. On Sonarr (its coverage map in place):
-`benchmark/tests-map/bar2.py ~/stangent-bench/sonarr claims-class-sonarr.json <out> --stangent <stangent.dll> --max-planted 40 --seed 5`
+`benchmark/tests-map/bar2.py ~/Projects/stangent-bench/sonarr claims-class-sonarr.json <out> --stangent <stangent.dll> --max-planted 40 --seed 5`
 1. `stangent tests check` on every exit a class runs: the baseline verdicts.
 2. **False:** of the baseline pairs whose test file has an assert naming the exit's error, those `runs-only`; at most 5%.
 3. **Planted weak tests:** for up to 40 seeded baseline `checks` pairs, every assert statement in the class's test files is
@@ -66,7 +66,7 @@ the earlier tries are kept as `bar2-planting-2.json`.
 
 ## Bar 6a: the widened switch (layer 6a, D522, D523 (2), D526)
 
-Frozen 2026-11-27, before any run. Free, no AI. On Sonarr (`~/stangent-bench/sonarr-testmap`, coverage map in place, commit
+Frozen 2026-11-27, before any run. Free, no AI. On Sonarr (`~/Projects/stangent-bench/sonarr-testmap`, coverage map in place, commit
 `565c192`), `benchmark/tests-map/bar6a.py <clone> claims-class-sonarr.json <out> --stangent <stangent.dll> --kind change --max-planted 40 --seed 5 --jobs 4`:
 1. `stangent tests check --kind change`: a verdict for each (change step of a main path, class that ran its line).
 2. **False:** of those pairs whose class's test files hold a mock `Verify(` line naming the change line's own method

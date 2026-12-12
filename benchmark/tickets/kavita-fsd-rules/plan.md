@@ -16,7 +16,7 @@ With the PM's rulings in place (`rulings.yaml`, `truth-verdict` on), does stange
 
 ## What is already set up (free, done)
 
-- The Kavita clone `~/stangent-bench/kavita` at the pin `2d225367f0`: graph, flows and inventory built (code-graph v7);
+- The Kavita clone `~/Projects/stangent-bench/kavita` at the pin `2d225367f0`: graph, flows and inventory built (code-graph v7);
   the FSD imported as `kavita-fsd` (from `benchmark/results/2026-11-15-fsd-review-free/fsd-outline.md`); the saved review
   turned into `specs/fsd/kavita-fsd/rulings.yaml`: 42 entries in 19 sections and the code no section covers, all blank, no
   matches (the saved review predates matches, so no match is measured here); `truth-map.md` numbers them 1–42.

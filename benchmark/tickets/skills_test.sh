@@ -30,7 +30,7 @@
 #
 # --only: default the bugs D345 ran (<tickets dir>/fix-test/A/*/agent-run.json); they must qualify in fix-test/recheck.jsonl.
 # --packs: the allow-listed packs in the set (default: the ones `stangent skills packs` says fit, plus ui-design).
-# env:   SKILLS_CLONE (default ~/stangent-bench/<tickets dir name>-skills), STANGENT (default the d434 build),
+# env:   SKILLS_CLONE (default ~/Projects/stangent-bench/<tickets dir name>-skills), STANGENT (default the d434 build),
 #        PLUGIN_DIR, BENCH_DOTNET, as fix_test.sh
 # out:   <tickets dir>/skills-test/<A|B>/<KEY>/ agent-run.json, report.md, task-plan.json, checks/, fix.patch, skills-read.json
 #        (the skill files the fixer read, from its transcripts); set.json, bases.tsv, run.log
@@ -60,12 +60,12 @@ done
 case "$SET" in packs|learned) ;; *) usage ;; esac
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$(mktemp -d)}"
-export STANGENT="${STANGENT:-dotnet $HOME/stangent-bench/stangent-bin-d434/stangent.dll}"
+export STANGENT="${STANGENT:-dotnet $HOME/Projects/stangent-bench/stangent-bin-d434/stangent.dll}"
 export PLUGIN_DIR="${PLUGIN_DIR:-$HERE/plugin}"
-BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
+BENCH_DOTNET="${BENCH_DOTNET:-$HOME/Projects/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
 case "$TEST" in skills) SUFFIX="" ;; skills-fe) SUFFIX="-fe" ;; *) usage ;; esac
-SC="${SKILLS_CLONE:-$HOME/stangent-bench/$(basename "$TICKETS")-skills$SUFFIX}"
+SC="${SKILLS_CLONE:-$HOME/Projects/stangent-bench/$(basename "$TICKETS")-skills$SUFFIX}"
 SDK="$HERE/benchmark/configs/$(basename "$TICKETS").global.json"
 # D439: the learned set has its own folder and refs, so D434's packs run stays as it was; D440's skills-fe is packs only.
 if [ "$SET" = learned ]; then [ "$TEST" = skills ] || usage; OUT="$TICKETS/skills-test-learned"; NS=refs/bench/skills-learned; TEST=skills-learned

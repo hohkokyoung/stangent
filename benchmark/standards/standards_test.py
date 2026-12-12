@@ -20,7 +20,7 @@ phases (in order; each skips what is done):
   score   free: the bar, frozen here before any paid run (D443).
 
 usage: standards_test.py <skills clone> <tickets dir> <phase>... [--max-cost USD] [--fe-clone PATH] [--out FOLDER] [--no-saved]
-env:   STANGENT (default: dotnet ~/stangent-bench/stangent-bin-d443/stangent.dll), CLAUDE (default: claude)
+env:   STANGENT (default: dotnet ~/Projects/stangent-bench/stangent-bin-d443/stangent.dll), CLAUDE (default: claude)
 """
 import json
 import os
@@ -81,8 +81,8 @@ class Run:
         self.out = self.tickets / out
         self.out.mkdir(parents=True, exist_ok=True)
         self.max_cost = max_cost
-        self.fe_clone = Path(fe_clone).resolve() if fe_clone else Path.home() / "stangent-bench" / (self.tickets.name + "-skills-fe")
-        self.stangent = os.environ.get("STANGENT", f"dotnet {Path.home()}/stangent-bench/stangent-bin-d443/stangent.dll")
+        self.fe_clone = Path(fe_clone).resolve() if fe_clone else Path.home() / "Projects" / "stangent-bench" / (self.tickets.name + "-skills-fe")
+        self.stangent = os.environ.get("STANGENT", f"dotnet {Path.home()}/Projects/stangent-bench/stangent-bin-d443/stangent.dll")
         self.claude = os.environ.get("CLAUDE", "claude")
         if git(self.sc, "rev-parse", "-q", "--verify", SET_REF, check=False).returncode != 0:
             die(f"no learned set on {SET_REF} in {self.sc}: run `benchmark/tickets/skills_test.sh ... learn --set learned --max-cost 2` first (paid)")

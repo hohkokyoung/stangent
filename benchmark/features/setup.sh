@@ -13,7 +13,7 @@
 # Resumes: a sealed candidate is checked against the manifest and not sealed again; a verdict is kept.
 #
 # usage: setup.sh [--target N] [--only ID,...]
-# env:   FEATURES_ROOT (default ~/stangent-bench/features), FEATURES_LOGS (default ~/stangent-bench/features-logs: build
+# env:   FEATURES_ROOT (default ~/Projects/stangent-bench/features), FEATURES_LOGS (default ~/Projects/stangent-bench/features-logs: build
 #        logs and test results, which name the key's tests: outside this repo and outside every checkout),
 #        SONARR_CLONE, KAVITA_CLONE (full-history clones), GH (default gh), BENCH_DOTNET, SDK_PIN, KEYRUN_TIMEOUT
 # out:   one line per candidate: <kept|dropped|skipped>\t<id>\t<why>; a summary on stderr
@@ -32,16 +32,16 @@ done
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-ROOT="${FEATURES_ROOT:-$HOME/stangent-bench/features}"
-LOGS="${FEATURES_LOGS:-$HOME/stangent-bench/features-logs}"
-SONARR_CLONE="${SONARR_CLONE:-$HOME/stangent-bench/sonarr}"
-KAVITA_CLONE="${KAVITA_CLONE:-$HOME/stangent-bench/kavita-history}"
+ROOT="${FEATURES_ROOT:-$HOME/Projects/stangent-bench/features}"
+LOGS="${FEATURES_LOGS:-$HOME/Projects/stangent-bench/features-logs}"
+SONARR_CLONE="${SONARR_CLONE:-$HOME/Projects/stangent-bench/sonarr}"
+KAVITA_CLONE="${KAVITA_CLONE:-$HOME/Projects/stangent-bench/kavita-history}"
 GH="${GH:-gh}"
 SDK_PIN="${SDK_PIN:-$REPO/benchmark/configs/sonarr.global.json}"
 SEALED="$HERE/sealed"
 MANIFEST="$SEALED/manifest.json"
 VERDICTS="$HERE/precheck.json"
-BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
+BENCH_DOTNET="${BENCH_DOTNET:-$HOME/Projects/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
 # Older candidates target net6.0, which this machine has no runtime for: their test hosts roll forward to the newest
 # runtime installed. One that can't is dropped by the pre-check, like any other that won't run.

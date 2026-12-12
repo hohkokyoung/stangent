@@ -3,7 +3,7 @@
 
 Committed, with its output and their sha256 in D645, before any paid run. Reads git only; changes nothing. Deterministic.
 
-  pick_breaking.py --repo ~/stangent-bench/sonarr --bar1b benchmark/results/2026-12-05-release-1b > breaking.json
+  pick_breaking.py --repo ~/Projects/stangent-bench/sonarr --bar1b benchmark/results/2026-12-05-release-1b > breaking.json
 
 Two kinds, B always applying cleanly on A (the source, `dev` = A then B):
 - "doesn't build": bar 1b's pairs whose truth was "doesn't build" (B on A's parent compiled and failed), taken as they are.

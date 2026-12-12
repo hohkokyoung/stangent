@@ -3,7 +3,7 @@
 
 Committed before the run. Reads git only; changes nothing. Deterministic: the same clone gives the same list.
 
-  pick_pairs.py --repo ~/stangent-bench/sonarr > pairs.json
+  pick_pairs.py --repo ~/Projects/stangent-bench/sonarr > pairs.json
 
 A commit is eligible when it is a non-merge commit in RANGE changing at most 20 files and 800 lines, at least one of them a
 C# file under src/ that isn't a test. (Other files may change too; the truth builds and tests the C# only.) Two lists, so the run isn't all of one kind:

@@ -22,10 +22,10 @@ Tests with fakes (no model, build or GitHub): `FeatureBenchDriverTests.cs` in `t
 
 ## Where things live
 
-- Sealed checkouts: `~/stangent-bench/features/<id>/`, one commit each (`git archive <commit>^`), never inside the
-  benchmark clones. Sonarr comes from `~/stangent-bench/sonarr`, Kavita from `~/stangent-bench/kavita-history` (a
+- Sealed checkouts: `~/Projects/stangent-bench/features/<id>/`, one commit each (`git archive <commit>^`), never inside the
+  benchmark clones. Sonarr comes from `~/Projects/stangent-bench/sonarr`, Kavita from `~/Projects/stangent-bench/kavita-history` (a
   full-history clone; the benchmark's Kavita clone has 7 commits).
-- Build logs and test results, which name the key's tests: `~/stangent-bench/features-logs/<id>/`, outside this repo and
+- Build logs and test results, which name the key's tests: `~/Projects/stangent-bench/features-logs/<id>/`, outside this repo and
   every checkout. The copies the keys were built in are removed after each check.
 
 ## Steps

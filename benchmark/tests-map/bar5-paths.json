@@ -3,17 +3,17 @@
   "stangent": "7baee02",
   "clones": {
     "kavita": {
-      "clone": "~/stangent-bench/kavita-testmap",
+      "clone": "~/Projects/stangent-bench/kavita-testmap",
       "head": "9989939",
       "map": "9eb6022b",
       "area": 7
     },
     "sonarr": {
-      "clone": "~/stangent-bench/sonarr-testmap",
+      "clone": "~/Projects/stangent-bench/sonarr-testmap",
       "head": "565c19204c",
       "map": "1069166a",
       "area": 2,
-      "runClone": "~/stangent-bench/sonarr-fill (git clone --shared of sonarr-testmap; 565c19204c + one harness commit 43b67ac479 pinning the SDK, so the area's worktree builds)"
+      "runClone": "~/Projects/stangent-bench/sonarr-fill (git clone --shared of sonarr-testmap; 565c19204c + one harness commit 43b67ac479 pinning the SDK, so the area's worktree builds)"
     }
   },
   "paths": {

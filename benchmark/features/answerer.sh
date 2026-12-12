@@ -18,7 +18,7 @@
 # env:   STANGENT (default stangent), CLAUDE (default claude), PLUGIN_DIR, STANGENT_MAX_COST, STANGENT_COST_DIR,
 #        ANSWERER_MODEL (claude-sonnet-5-5), ANSWERER_EFFORT (medium), ANSWERER_USD (0.3), FEATURES_MANIFEST
 #        (default sealed/manifest.json beside this script: read for the commit and app only), SONARR_CLONE, KAVITA_CLONE
-#        ANSWERER_PRIVATE (default ~/stangent-bench/features-answerer): where the commit's change, the input and the
+#        ANSWERER_PRIVATE (default ~/Projects/stangent-bench/features-answerer): where the commit's change, the input and the
 #        transcripts go, outside this repo and every checkout, since the change is the feature's own fix and the fixers
 #        work in this checkout
 # out:   .stangent/tickets/<KEY>/answerer/ (answer.json, reply.md, summary.json, replay/: nothing of the commit's);
@@ -46,15 +46,15 @@ MODEL="${ANSWERER_MODEL:-claude-sonnet-5-5}"
 EFFORT="${ANSWERER_EFFORT:-medium}"
 CAP_USD="${ANSWERER_USD:-0.3}"
 MANIFEST="${FEATURES_MANIFEST:-$HERE/sealed/manifest.json}"
-SONARR_CLONE="${SONARR_CLONE:-$HOME/stangent-bench/sonarr}"
-KAVITA_CLONE="${KAVITA_CLONE:-$HOME/stangent-bench/kavita-history}"
+SONARR_CLONE="${SONARR_CLONE:-$HOME/Projects/stangent-bench/sonarr}"
+KAVITA_CLONE="${KAVITA_CLONE:-$HOME/Projects/stangent-bench/kavita-history}"
 WHO="Developer stand-in (benchmark, D471: knows the developers' commit, biased toward the key)"
 POSTER="approver stand-in (benchmark/features, D471)"
 
 TDIR=".stangent/tickets/$KEY"
 REC="$TDIR/acceptance-tests.json"
 OUT="$TDIR/answerer"
-PRIV="${ANSWERER_PRIVATE:-$HOME/stangent-bench/features-answerer}/$KEY"
+PRIV="${ANSWERER_PRIVATE:-$HOME/Projects/stangent-bench/features-answerer}/$KEY"
 mkdir -p "$OUT" "$PRIV"
 PRIV="$(cd "$PRIV" && pwd -P)"
 line() { printf '%s\t%s\t%s\n' "$1" "$KEY" "$2"; }

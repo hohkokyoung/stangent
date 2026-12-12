@@ -35,9 +35,9 @@ done
 [ ${#PHASES[@]} -gt 0 ] || usage
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 export STANGENT_COST_DIR="${STANGENT_COST_DIR:-$(mktemp -d)}"
-export STANGENT="${STANGENT:-dotnet $HOME/stangent-bench/stangent-bin/stangent.dll}"
+export STANGENT="${STANGENT:-dotnet $HOME/Projects/stangent-bench/stangent-bin/stangent.dll}"
 export PLUGIN_DIR="${PLUGIN_DIR:-$HERE/plugin}"
-BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
+BENCH_DOTNET="${BENCH_DOTNET:-$HOME/Projects/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
 SDK="$HERE/benchmark/configs/$(basename "$TICKETS").global.json"
 OUT="$TICKETS/fix-test"

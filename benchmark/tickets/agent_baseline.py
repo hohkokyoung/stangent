@@ -86,7 +86,7 @@ def run_one(clone, key, number, parent, fix, text, out_dir, work_root):
             env["PATH"] = bindir + os.pathsep + env.get("PATH", "")
             tools, allowed = tools + ",Bash", allowed + ["Bash(stangent graph impact:*)"]
         denied = [f"Read(/{p}/**)" for p in (os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")),
-                                             clone, os.path.join(HOME, "stangent-bench"), os.path.join(HOME, "Projects"),
+                                             clone, os.path.join(HOME, "Projects", "stangent-bench"), os.path.join(HOME, "Projects"),
                                              os.path.join(HOME, ".claude"), "/private/tmp/claude-501")]
         args = [os.environ.get("CLAUDE", "claude"), "-p", "--model", os.environ.get("MODEL", "sonnet"),
                 "--tools", tools, "--allowedTools", *allowed, "--disallowedTools", *denied,

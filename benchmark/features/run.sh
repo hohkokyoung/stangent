@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # D426 (5)'s run (benchmark/features/plan.md, "The run, per feature"), for every candidate setup.sh kept, in its sealed
-# checkout (~/stangent-bench/features/<id>/). Phases (each resumes: a step already recorded is skipped):
+# checkout (~/Projects/stangent-bench/features/<id>/). Phases (each resumes: a step already recorded is skipped):
 #   prepare  free: the key and manifest committed and unchanged since sealing (refused otherwise), the graph built, the
 #            ticket pulled from its replay fixture.
 #   run      paid: ticket-run.sh (the starting points, the file finder, the bundle) → feature-run.sh --tests (the test
@@ -15,8 +15,8 @@
 # One cap covers the whole run: every child script shares this run's ledger (STANGENT_COST_DIR) and --max-cost.
 #
 # usage: run.sh <out> <phase>... [--max-cost USD|none] [--only ID,...] [--arms A,B]
-# env:   STANGENT (default: the build prepare makes, ~/stangent-bench/stangent-bin-features), PLUGIN_DIR, CLAUDE,
-#        FEATURES_ROOT (default ~/stangent-bench/features), BENCH_DOTNET
+# env:   STANGENT (default: the build prepare makes, ~/Projects/stangent-bench/stangent-bin-features), PLUGIN_DIR, CLAUDE,
+#        FEATURES_ROOT (default ~/Projects/stangent-bench/features), BENCH_DOTNET
 # out:   <out>/<id>/ tests.json, approver/, answerer/ (D471, when the writer asked), slices.json, A/ and B/ (agent-run.json, report.md, checks/), run.log
 set -euo pipefail
 
@@ -37,11 +37,11 @@ done
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
-ROOT="${FEATURES_ROOT:-$HOME/stangent-bench/features}"
-BIN="$HOME/stangent-bench/stangent-bin-features"
+ROOT="${FEATURES_ROOT:-$HOME/Projects/stangent-bench/features}"
+BIN="$HOME/Projects/stangent-bench/stangent-bin-features"
 export STANGENT="${STANGENT:-dotnet $BIN/stangent.dll}"
 export PLUGIN_DIR="${PLUGIN_DIR:-$REPO/plugin}"
-BENCH_DOTNET="${BENCH_DOTNET:-$HOME/stangent-bench/dotnet}"
+BENCH_DOTNET="${BENCH_DOTNET:-$HOME/Projects/stangent-bench/dotnet}"
 if [ -x "$BENCH_DOTNET/dotnet" ]; then export DOTNET_ROOT="$BENCH_DOTNET" PATH="$BENCH_DOTNET:$PATH"; fi
 # As setup.sh: net6.0 candidates' test hosts roll forward to the newest runtime here (the pre-checks ran the same way).
 export DOTNET_ROLL_FORWARD=Major DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1

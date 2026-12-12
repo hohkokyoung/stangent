@@ -5,7 +5,7 @@
   "apps": [
     {
       "app": "sonarr",
-      "clone": "~/stangent-bench/sonarr-testmap",
+      "clone": "~/Projects/stangent-bench/sonarr-testmap",
       "cloneCommit": "565c19204c",
       "map": "1069166a",
       "areas": [
@@ -33,7 +33,7 @@
     },
     {
       "app": "kavita",
-      "clone": "~/stangent-bench/kavita-testmap",
+      "clone": "~/Projects/stangent-bench/kavita-testmap",
       "cloneCommit": "9989939",
       "map": "9eb6022b",
       "areas": [
