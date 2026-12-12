@@ -46,10 +46,27 @@ guard_cleanup() {
 # The ledger's lock (D700): every read and write of spent and held/ happens inside it, so parallel jobs always see a
 # state some order of whole steps could give. mkdir is the one atomic step both macOS and Linux have; the holder
 # writes its own token inside, and only that token's holder removes the lock, so no job can ever free another's.
+# A holder that died with the lock (Ctrl+C, kill -9) would block every job after it, forever, in a cost folder its run
+# shares with others (benchmark/tickets/run.sh). The token starts with the holder's process id: a waiter that finds it
+# gone takes the lock over (D701). Only one waiter breaks it, under a second lock, and only after reading the dead token
+# again there, so a live holder's lock is never taken. Left: a waiter killed inside that second lock, for the moment it
+# takes to remove two entries, leaves it behind; and a dead holder whose process id has been reused looks alive.
 guard_lock() {
-  GUARD_LOCK_TOKEN="$$.$RANDOM.$RANDOM"
-  until mkdir "$STANGENT_COST_DIR/lock" 2>/dev/null; do sleep 0.05; done
-  printf '%s\n' "$GUARD_LOCK_TOKEN" >"$STANGENT_COST_DIR/lock/owner"
+  local l="$STANGENT_COST_DIR/lock" b="$STANGENT_COST_DIR/lock-breaker" owner
+  GUARD_LOCK_TOKEN="${BASHPID:-$$}.$RANDOM.$RANDOM"
+  until mkdir "$l" 2>/dev/null; do
+    owner="$(cat "$l/owner" 2>/dev/null || true)"
+    if [ -n "$owner" ] && ! kill -0 "${owner%%.*}" 2>/dev/null && mkdir "$b" 2>/dev/null; then
+      if [ "$(cat "$l/owner" 2>/dev/null || true)" = "$owner" ]; then
+        rm -f "$l/owner"
+        rmdir "$l" 2>/dev/null || true
+      fi
+      rmdir "$b" 2>/dev/null || true
+      continue
+    fi
+    sleep 0.05
+  done
+  printf '%s\n' "$GUARD_LOCK_TOKEN" >"$l/owner"
 }
 guard_unlock() {
   local l="$STANGENT_COST_DIR/lock"

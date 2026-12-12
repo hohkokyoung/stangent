@@ -116,12 +116,18 @@ recorded_one_turn() {
   dir=".stangent/calls/$id"
   while IFS= read -r a; do extra+=("$a"); done < <(jq -r '.[]' <<<"$6")
   one_turn_call "$dir/input.txt" "$3" "$7" "$8" "$9" "${10}" ${extra[@]+"${extra[@]}"}
-  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' $((RANDOM % 65536)))"
   if [ -s "${10}" ]; then
     write_whole "$dir/answer.json" <"${10}"
     mkdir -p "$dir/answers"
-    cp "${10}" "$dir/answers/$stamp.json"
-    kept="answers/$stamp.json"
+    # A kept answer is never written over (D701): parallel jobs on one call can draw the same name in the same second
+    # (1 in 65,536), so the name is claimed with noclobber and drawn again when it's taken.
+    local r try
+    for try in 1 2 3 4 5 6 7 8; do
+      r=$((RANDOM % 65536))
+      stamp="$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' "$r")"
+      if (set -o noclobber; cat "${10}" >"$dir/answers/$stamp.json") 2>/dev/null; then kept="answers/$stamp.json"; break; fi
+      [ -e "$dir/answers/$stamp.json" ] || break
+    done
   fi
   jq -nc --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg target "$5" --arg answer "$kept" \
     '{at: $at, target: $target, answer: (if $answer == "" then null else $answer end)}' >>"$dir/times.jsonl"
