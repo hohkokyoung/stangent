@@ -15,7 +15,7 @@ public static class PagesNeeded
         {
             // A page the graph no longer calls for can't be made.
             if (set.Find(id) is not { } page) continue;
-            var o = new JsonObject { ["id"] = page.Id, ["kind"] = page.Kind, ["title"] = page.Title, ["chars"] = Bundles.Build(set, page, null).Chars };
+            var o = new JsonObject { ["id"] = page.Id, ["kind"] = page.Kind, ["title"] = page.Title, ["chars"] = Bundles.Build(set, page, null).Size };
             if (sections is not null) o["sections"] = new JsonArray([.. sections.Select(s => (JsonNode)s)]);
             list.Add(o);
         }

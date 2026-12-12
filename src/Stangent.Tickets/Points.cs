@@ -107,11 +107,14 @@ public sealed record TicketText(IReadOnlyList<(string Where, string Text)> Prose
         return new TicketText(prose, files, (string?)pulled["key"] ?? (string?)pulled["ticket"]?["key"] ?? "");
     }
 
-    /// <summary>G.2 (D688): the prose, each part under its heading in a block of its own, named by ticket and part.</summary>
-    public string FencedProse => string.Concat(Prose.Select(p => Untrusted.Section($"## {p.Where}", Source(p.Where), p.Text)));
+    /// <summary>G.2 (D688): the prose, each part under its heading in a block of its own, named by ticket and part. Without
+    /// the marks (<see cref="Untrusted.Plain"/>) it is the text inputs held before G.2, so fingerprints taken of it don't move.</summary>
+    public string FencedProse => string.Concat(Prose.Select(p => Part(p.Where, p.Text)));
 
     /// <summary>G.2 (D688): the text attachments, the same way.</summary>
-    public string FencedAttachments => string.Concat(Attachments.Select(p => Untrusted.Section($"## {p.Where}", Source(p.Where), p.Text)));
+    public string FencedAttachments => string.Concat(Attachments.Select(p => Part(p.Where, p.Text)));
+
+    string Part(string where, string text) => $"## {where}\n\n" + Untrusted.Wrap(Source(where), $"````text\n{text}\n````\n") + "\n";
 
     string Source(string where) => Key.Length > 0 ? $"ticket {Key}, {where}" : $"the ticket, {where}";
 
@@ -523,7 +526,8 @@ public static class TicketPoints
 
     /// <summary>What decides whether the finder runs again: its instructions and the ticket. The code it searched is
     /// recorded beside the answer (<c>commit</c>), not hashed (D101).</summary>
-    static string FinderInputHash(TicketText text) => CanonicalJson.Hash(FinderInput(text));
+    // The input without G.2's marks (D688): fencing alone doesn't make the finder's saved answer out of date.
+    static string FinderInputHash(TicketText text) => CanonicalJson.Hash(Untrusted.Plain(FinderInput(text)));
 
     /// <summary>The limits the driver runs the finder under (D101): read-only search inside the repo, never stangent's
     /// own folder (other tickets' drafts, earlier runs), structured output instead of a written file, and its cap.

@@ -336,8 +336,8 @@ public static partial class TestRead
             _ => "the main path of a flow that changes nothing",
         };
         sb.Append($"## {p.Id} · {kind} · {C(p.Place)} · flow \"{p.FlowName}\"\n\n");
-        sb.Append($"- What happens: {p.What}\n- The line: {C(p.Code)}\n");
-        if (p.Method.Length > 0) sb.Append($"- In method: {C(p.Method)}\n");
+        // G.2 (D688): what the app's code says here, fenced as data.
+        sb.Append(Untrusted.Wrap($"the app's code, {p.Place}", $"- What happens: {p.What}\n- The line: {C(p.Code)}\n" + (p.Method.Length > 0 ? $"- In method: {C(p.Method)}\n" : "")));
         if (p.Kind == MainPath) sb.Append($"- It ends at lines {string.Join(", ", p.Lines)} of {C(p.File)}: a test checks it when it asserts on what this method returns or leaves behind.\n");
         if (p.Why is { Length: > 0 } why) sb.Append($"- Why code can't switch it off: {why}\n");
         sb.Append("- Pairs (does this test class check it?):\n");

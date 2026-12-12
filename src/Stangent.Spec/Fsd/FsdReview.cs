@@ -70,7 +70,8 @@ public static partial class FsdReview
             var shown = (string)s["idKind"]! == "number" ? $"{(string)s["id"]!} {(string)s["title"]!}" : (string)s["title"]!;
             sb.Append(new string('#', Math.Min((int)s["level"]! + 1, 6))).Append(' ').Append(shown).Append($"  [section id: {(string)s["id"]!}]\n\n");
             var text = ((string)s["text"]!).Trim('\n');
-            if (text.Length > 0) sb.Append(text).Append("\n\n");
+            // G.2 (D688): the client's words, fenced as data; without the marks the text is as before (the hash).
+            if (text.Length > 0) sb.Append(Untrusted.Wrap($"the FSD, §{(string)s["id"]!}", text + "\n")).Append('\n');
         }
         return sb.ToString();
     }
@@ -88,7 +89,7 @@ public static partial class FsdReview
         var input = Input(repo.Config.Fsd.Scope);
         var listInput = ListInput(repo.Config.Fsd.Scope);
         var fsd = Markdown(document);
-        var hash = "sha256:" + CanonicalJson.Hash(input + "\n" + fsd + (checklist is null ? "" : "\n" + listInput + "\n" + CanonicalJson.Serialize(checklist)));
+        var hash = "sha256:" + CanonicalJson.Hash(input + "\n" + Untrusted.Plain(fsd) + (checklist is null ? "" : "\n" + listInput + "\n" + CanonicalJson.Serialize(checklist)));
         var commit = Stangent.Graph.Git.Head(repo.Root);
         var dir = RunDir(repo.Root, doc, run);
         var list = ListDir(repo.Root, doc, run);

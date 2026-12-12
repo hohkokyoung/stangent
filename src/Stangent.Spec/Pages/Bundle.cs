@@ -14,8 +14,11 @@ public sealed class Bundle
 {
     public required string Text { get; init; }
     public required string InputHash { get; init; }
-    /// <summary>Characters before the previous version: what the size cap is measured on.</summary>
+    /// <summary>Characters before the previous version, as the text holds them: where the hashed part ends.</summary>
     public required int Chars { get; init; }
+    /// <summary>The same part without G.2's marks (D688): what the size cap is measured on and reports show, so fencing
+    /// doesn't push a page over the cap.</summary>
+    public required int Size { get; init; }
     /// <summary>The slice's source text, one line per entry, whitespace-normalised: where quotes must come from.</summary>
     public required IReadOnlyList<string> SourceLines { get; init; }
 }
@@ -89,7 +92,8 @@ public static class Bundles
                 }
                 coveredTo = to;
             }
-            if (block.Length > 0) sb.Append($"\n### {file}\n\n```{Fence(file)}\n{block}```\n");
+            // G.2 (D688): the app's code, fenced as data; without the marks it is the text before G.2 (the hash below).
+            if (block.Length > 0) sb.Append($"\n### {file}\n\n").Append(Untrusted.Wrap($"the app's code, {file}", $"```{Fence(file)}\n{block}```\n"));
         }
 
         sb.Append("\n## Couldn't see\n\n");
@@ -100,7 +104,7 @@ public static class Bundles
         var hashed = sb.ToString();
         sb.Append("\n## Previous version\n\n");
         sb.Append(previous is null ? "None: this is the page's first version.\n" : "```json\n" + CanonicalJson.Serialize(previous) + "```\n");
-        return new Bundle { Text = sb.ToString(), InputHash = CanonicalJson.Hash(hashed), Chars = hashed.Length, SourceLines = sourceLines };
+        return new Bundle { Text = sb.ToString(), InputHash = CanonicalJson.Hash(Untrusted.Plain(hashed)), Chars = hashed.Length, Size = Untrusted.Plain(hashed).Length, SourceLines = sourceLines };
     }
 
     public static string CodeTitle(this PageDef page) => page.Title;

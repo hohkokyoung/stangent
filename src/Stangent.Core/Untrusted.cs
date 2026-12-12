@@ -25,6 +25,17 @@ public static partial class Untrusted
     public static string Block(string source, string? text) =>
         $"<untrusted source=\"{Source(source)}\">\n{Escape((text ?? "").TrimEnd('\n'))}\n</untrusted>\n";
 
+    /// <summary>A chunk of an input, as it was written before G.2, between a block's marks, each on a line of its own: the
+    /// chunk ends in a newline (one is added if not). <see cref="Plain"/> takes the marks out again and gives back the chunk,
+    /// so an input whose fingerprint decides whether saved work is current (a page's bundle, the FSD review, the file
+    /// finder) hashes <see cref="Plain"/> of itself: fencing alone never makes saved work stale.</summary>
+    public static string Wrap(string source, string chunk) =>
+        $"<untrusted source=\"{Source(source)}\">\n{Escape(chunk.EndsWith('\n') ? chunk : chunk + "\n")}</untrusted>\n";
+
+    /// <summary>The input without its blocks' marks, every escape taken out: the text as it was before G.2 where each chunk
+    /// went in through <see cref="Wrap"/>. What an input's fingerprint covers.</summary>
+    public static string Plain(string input) => Unescape(MarkLine().Replace(input, ""));
+
     /// <summary>A heading, then the block: how an input lists one source among others.</summary>
     public static string Section(string heading, string source, string? text) => $"{heading}\n\n{Block(source, text)}\n";
 
@@ -45,4 +56,9 @@ public static partial class Untrusted
 
     [GeneratedRegex(@"([<\uFF1C])\\(?=[\s\p{Cf}]*/?[\s\p{Cf}]*untrusted)", RegexOptions.IgnoreCase)]
     private static partial Regex Escaped();
+
+    /// <summary>A block's own mark lines, as <see cref="Block"/> and <see cref="Wrap"/> write them (escaped text never matches:
+    /// its <c>&lt;</c> is followed by a backslash).</summary>
+    [GeneratedRegex(@"^(?:<untrusted source=""[^""\n]*"">|</untrusted>)\n", RegexOptions.Multiline)]
+    private static partial Regex MarkLine();
 }

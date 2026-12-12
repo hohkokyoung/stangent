@@ -525,14 +525,17 @@ public static partial class FsdWrite
             entries.Add(new JsonObject { ["id"] = id, ["section"] = e.KeySection, ["quote"] = e.KeyQuote, ["state"] = e.State });
             var s = ch.Section(e.KeySection!);
             sb.Append($"## {id} · section {e.KeySection}{(s is null ? "" : $" ({s.Title})")} · {TruthMap.StateWords(e.State).ToLowerInvariant()}\n\n");
-            sb.Append($"The sentence to replace (copy it into `replaces` exactly):\n\n> {Quotes.Normalize(e.KeyQuote!)}\n\n");
+            // G.2 (D688): the client's FSD words, fenced as data.
+            sb.Append("The sentence to replace (copy it into `replaces` exactly):\n\n")
+                .Append(Untrusted.Wrap($"the FSD, §{e.KeySection}", $"> {Quotes.Normalize(e.KeyQuote!)}\n")).Append('\n');
             foreach (var note in e.Notes) sb.Append($"The review: {note}\n\n");
             if (e.PmNote is { } pm) sb.Append($"The PM's note: {pm}\n\n");
             sb.Append($"The code it is linked to: {e.Link.Kind} `{e.Link.Id}` ({e.Link.Title}); the review's lines: {string.Join(", ", e.Evidence.Select(v => $"`{v}`"))}. Cite only lines inside these.\n\n");
             if (s is not null)
             {
                 var text = string.Join("\n\n", ch.Subtree(e.KeySection!).Select(x => x.Text.Trim('\n')).Where(t => t.Length > 0));
-                sb.Append("The section's text, for the words around it:\n\n").Append(string.Join("\n", text.Split('\n').Select(l => "> " + l))).Append("\n\n");
+                sb.Append("The section's text, for the words around it:\n\n")
+                    .Append(Untrusted.Wrap($"the FSD, §{e.KeySection}", string.Join("\n", text.Split('\n').Select(l => "> " + l)) + "\n")).Append('\n');
             }
         }
         sb.Append("# Output schema\n\n```json\n").Append(SchemaRegistry.EmbeddedText(OutputSchema).TrimEnd('\n')).Append("\n```\n");

@@ -78,7 +78,7 @@ public static class PageMoves
         var generated = recorded["generated"]!.AsObject();
         generated["commit"] = set.Commit;
         generated["bundleHash"] = bundle.InputHash;
-        generated["slice"]!["chars"] = bundle.Chars;
+        generated["slice"]!["chars"] = bundle.Size;
         recorded["unknowns"] = new JsonArray([.. slice.Unknowns.Select(u => (JsonNode)new JsonObject { ["file"] = u.File, ["line"] = u.Line, ["reason"] = u.Reason, ["in"] = u.Owner })]);
         var errors = SchemaRegistry.Embedded.Validate("reference-page.v1.json", recorded.ToJsonString());
         if (errors.Count > 0) throw new StangentException("invalid_page", "A followed page broke reference-page v1 (a stangent bug).", ExitCodes.Failed, errors);

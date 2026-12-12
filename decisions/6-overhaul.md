@@ -6031,6 +6031,30 @@ target was dropped (unit targets only, as SONB-20 was proven); and two problems 
 unchanged input reuses the recorded answer, D18), so each review now starts with no `.stangent/pr/`. About $0.34 went on
 the voided reviews. **A cost G.2 brings:** the file finder's saved answer is kept only while a hash of its whole input
 matches (`FinderInputHash`), and the fencing changed that input, so every saved ticket's finder answer is now out of date:
-the next run of a ticket pays for one new search (about $0.05–0.10), once per ticket. Results: `benchmark/tickets/sonarr/
+the next run of a ticket pays for one new search (about $0.05–0.10), once per ticket (undone the same day: see "Fenced
+the rest" below, the finder now hashes its input without the marks). Results: `benchmark/tickets/sonarr/
 planted-test/score.md`, each run's files beside it.
+
+**D688 fenced the rest (2026-12-12, owner "ok go"; uncommitted):** the inputs left by "Built" are fenced: the page
+writer's source (`Bundles.Build`), the FSD review's sections, the FSD writer's sentence and section text, the app's code
+lines in flow words, test words, test reading and test filling, and the release adviser's commit messages and the
+release explainer's ticket title. **A fingerprint covers the evidence, not the marks (my call, the test change the
+owner's):** `Untrusted.Wrap(source, chunk)` puts a block's marks on lines of their own around a chunk kept exactly as
+inputs held it before G.2, and `Untrusted.Plain(input)` takes them out again; the three inputs hashed to decide whether
+saved work is current hash `Plain` of themselves: a page's `InputHash`, the FSD review's run hash and `FinderInputHash`.
+So fencing makes no saved page, review or finder answer stale, and the one re-search per ticket noted under D691 "run"
+doesn't happen (the ticket prose now wraps its old "````text" chunk). Checked by tests: `Plain` gives back a wrapped chunk
+exactly, even one holding a mark; the finder's input without marks is its pre-G.2 text; the page writer's saved
+fingerprint (SavedWorkTests' pinned hash) is unchanged. **Test changed with the owner's yes (2026-12-12, "Update the
+test"):** SharedHeadTests' writer-bundle test now hashes `Plain` of the bundle on disk, since the bundle holds marks;
+the other choices were to leave the page writer's source unfenced or let every saved page go stale. **Left unfenced on
+purpose:** skill learning (folder and type names only), the style check (its input is the linter's, not a prompt), the
+ticket bundle's title and table quotes, a release conflict item's title (its commit message is fenced in the commit's
+own section). **Fresh check (2026-12-12; one agent, read only):** no real bug; all three fingerprints give back the
+pre-G.2 text exactly. Fixed: a page's size against `pages.maxBundleChars` counted the marks (about 60 characters a file),
+so a page just under the cap could be refused: `Bundle.Size` (the text without them) now feeds the cap and the reports,
+while `Chars` stays where the hashed part of the text ends (SharedHeadTests relies on it). Left, listed: the FSD's title and
+section titles in headings (FSD review, FSD writer), commit messages inside a release conflict item's description, short
+flow-step words in test-word facts; `Plain` would also unescape a source line already reading `<\/untrusted` (none in the
+repo). Tests: 571/571 in the 26 touched groups.
 
