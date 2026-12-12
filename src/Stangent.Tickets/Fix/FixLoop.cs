@@ -181,6 +181,8 @@ public static partial class FixLoop
             ["proofCommit"] = proofCommit, ["proofCostUsd"] = ProofCost(proof),
             ["testCommit"] = testCommit ?? baseCommit, ["copied"] = copied,
             ["capUsd"] = repo.Config.Fix.TicketUsd, ["callUsd"] = repo.Config.Fix.CallBudget.Usd, ["callTurns"] = repo.Config.Fix.CallBudget.Turns,
+            // AU.1 (D699): the ticket version the fix starts from, kept even if the ticket is pulled again mid-fix.
+            ["ticketVersion"] = TicketPull.CurrentVersion(repo.Root, paths.Key),
             ["context"] = null, ["round"] = 0, ["calls"] = new JsonArray(), ["checks"] = new JsonArray(),
             ["commits"] = testCommit is null ? new JsonArray() : new JsonArray(testCommit),
             ["stop"] = new JsonObject { ["reason"] = "in-progress", ["detail"] = "started" },
@@ -948,6 +950,7 @@ public static partial class FixLoop
         {
             ["schemaVersion"] = 1, ["key"] = paths.Key, ["branch"] = paths.Branch, ["base"] = (string?)state["base"] ?? "HEAD",
             ["baseCommit"] = (string)state["baseCommit"]!, ["worktree"] = (string?)state["worktree"], ["context"] = (string?)state["context"],
+            ["ticketVersion"] = (string?)state["ticketVersion"],
             ["model"] = calls.Select(c => (string?)c["model"]).LastOrDefault(m => m is not null),
             ["effort"] = calls.Select(c => (string?)c["effort"]).LastOrDefault(m => m is not null),
             ["steps"] = steps,
@@ -1016,6 +1019,7 @@ public static partial class FixLoop
         if (Load(paths) is { } st && WorktreeRoot(paths, st) is var wtRoot && Directory.Exists(wtRoot)
             && Skills.ProjectInstructions.Find(wtRoot).PinnedLeftOut is { Count: > 0 } pinned)
             sb.Append($"- **Left out of the fixer's input:** pinned skill packs {string.Join(", ", pinned.Select(s => $"`{s.Folder}`"))}, for the developer's own session (D435)\n");
+        if ((string?)run["ticketVersion"] is { } tv) sb.Append($"- **Ticket version:** `{tv}` (`stangent ticket history {paths.Key}` shows what changed since)\n");
         if ((string?)run["model"] is { } model) sb.Append($"- **Model:** {model}{((string?)run["effort"] is { } e ? $", {e} effort" : "")}\n");
         var proof = run["steps"]!.AsArray().OfType<JsonObject>().Where(s => (string)s["name"]! == "proof").Sum(s => (double)s["costUsd"]!);
         var reviewerCalls = run["steps"]!.AsArray().Count(s => (string)s!["name"]! == "reviewer");

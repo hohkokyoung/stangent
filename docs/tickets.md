@@ -129,6 +129,21 @@ answer to a question counts; people whose latest answers differ are listed (`dif
 authors), shown by `feature show`. A posted draft whose questions are no longer open is refused as `draft_stale`. Stangent's
 own posted comments are never quotable by a criterion or a question.
 
+### Every version kept (AU.1, D699)
+
+A live pull keeps the ticket as pulled under `.stangent/tickets/<KEY>/pulls/<version>/` (its `ticket.json` and the
+tracker's raw answers), never deleting an earlier one; `pulls/log.jsonl` has one line a pull, so a pull that changed
+nothing adds only its time. The version is the start of the hash of `ticket.json`, which code writes byte for byte the
+same for the same ticket and files, so an edited description, comment or attachment is a new version. A comment carries
+the tracker's `updated` time when it differs from `created` (Jira and YouTrack both give it); an unedited ticket is
+written exactly as before. A ticket pulled before versions were kept has that copy kept (`found`, timed by its file) on
+its next pull. The bug proof's attempts, the fix (its state, `agent-run.json` and report), the bundle and every draft
+record `ticketVersion`, the version they worked from. A replay keeps no version: it rereads an old answer.
+
+`stangent ticket history <KEY> [--format md]` lists the pulls and, from each version to the next, what changed: summary,
+status, type, priority, the description's lines removed and added, comments added, edited (with the tracker's edit time)
+and deleted, attachments added, removed and changed. All from the kept files; nothing is read live.
+
 ## Starting points (D101; D70 as the fallback)
 
 - **The file finder** (always, D381; only `ai.enabled: false` stops it): `stangent-file-finder`, a headless coding agent, gets the

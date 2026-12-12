@@ -24,7 +24,7 @@ public static partial class YouTrackParser
         "links(direction,linkType(name),issues(idReadable,summary,customFields(name,value(name))))," +
         "attachments(id,name,mimeType,size,removed)";
 
-    public const string CommentFields = "id,text,usesMarkdown,created,deleted,author(login,fullName)";
+    public const string CommentFields = "id,text,usesMarkdown,created,updated,deleted,author(login,fullName)";
 
     public static string IssuePath(string key) => $"issues/{Uri.EscapeDataString(key)}?fields={IssueFields}";
 
@@ -76,7 +76,8 @@ public static partial class YouTrackParser
             (string?)c["author"]?["fullName"] ?? (string?)c["author"]?["login"] ?? "",
             Time(c["created"]) ?? "",
             (string?)c["text"] ?? throw Unexpected(page.Name, $"comment {(string?)c["id"]} has no text"),
-            Format(c)))];
+            Format(c),
+            Time(c["updated"])))];
 
     static JsonArray Array(RawResult page) => JsonNode.Parse(page.Json) as JsonArray ?? throw Unexpected(page.Name, "a comments page isn't a JSON list");
 

@@ -18,6 +18,10 @@ public sealed class TicketPaths(string root, string key)
     public string Raw => Path.Combine(Dir, "raw");
     public string Attachments => Path.Combine(Dir, "attachments");
     public string TicketJson => Path.Combine(Dir, "ticket.json");
+    /// <summary>AU.1 (D699): every pull's <c>ticket.json</c> and raw answers, one folder a version, never deleted.</summary>
+    public string Pulls => Path.Combine(Dir, "pulls");
+    /// <summary>One line a pull: its version and when, identical pulls included.</summary>
+    public string PullLog => Path.Combine(Pulls, "log.jsonl");
     public string PointsJson => Path.Combine(Dir, "points.json");
     public string BundleJson => Path.Combine(Dir, "bundle.json");
     public string BundleMarkdown => Path.Combine(Dir, "bundle.md");
@@ -49,6 +53,9 @@ public static partial class TicketPull
     public static async Task<JsonObject> RunAsync(StangentRepo repo, IIssueTracker tracker, string key, CancellationToken ct = default)
     {
         var paths = new TicketPaths(repo.Root, key);
+        // AU.1: a pull from before versions were kept is kept now, before this one replaces it (its time: the file's).
+        if (!tracker.Replaying && File.Exists(paths.TicketJson) && !Directory.Exists(Path.Combine(paths.Pulls, Version(File.ReadAllText(paths.TicketJson)))))
+            Keep(paths, File.GetLastWriteTimeUtc(paths.TicketJson), found: true);
         // A live read replaces what was saved before; a replay may be reading this very folder, so it's left alone.
         if (!tracker.Replaying && Directory.Exists(paths.Raw)) Directory.Delete(paths.Raw, recursive: true);
         var ticket = await tracker.GetAsync(paths.Key, ct);
@@ -78,13 +85,57 @@ public static partial class TicketPull
             ["comments"] = new JsonArray([.. comments.Select(c => (JsonNode)new JsonObject
             {
                 ["id"] = c.c.Id, ["author"] = c.c.Author, ["created"] = c.c.Created, ["text"] = c.Text,
-            })]),
+            }.WithUpdated(c.c))]),
             ["attachments"] = files,
             ["isBug"] = isBug,
         };
         if (isBug) result["bug"] = BugFields(ticket, description, settings.Fields);
         Quotes.WriteAtomic(paths.TicketJson, CanonicalJson.Serialize(result));
+        if (!tracker.Replaying) Keep(paths, DateTime.UtcNow, found: false);
         return result;
+    }
+
+    /// <summary>AU.1 (D699): a pull's version, the start of the hash of its <c>ticket.json</c>, which code writes byte for
+    /// byte the same for the same ticket and files (so an edited description, comment or attachment is a new version).</summary>
+    public static string Version(string ticketJson) => CanonicalJson.Hash(ticketJson)[..16];
+
+    /// <summary>The version of the ticket as last pulled, null when it isn't pulled.</summary>
+    public static string? CurrentVersion(string root, string key) =>
+        new TicketPaths(root, key).TicketJson is var f && File.Exists(f) ? Version(File.ReadAllText(f)) : null;
+
+    /// <summary>Keeps the pull now in <c>ticket.json</c> and <c>raw/</c> under <c>pulls/&lt;version&gt;/</c> (once a version)
+    /// and adds its line to the pull log; <paramref name="found"/>: a pull from before versions were kept, timed by its file.</summary>
+    static void Keep(TicketPaths paths, DateTime at, bool found)
+    {
+        var text = File.ReadAllText(paths.TicketJson);
+        var version = Version(text);
+        var dir = Path.Combine(paths.Pulls, version);
+        if (!Directory.Exists(dir))
+        {
+            var temp = dir + ".partial";
+            if (Directory.Exists(temp)) Directory.Delete(temp, recursive: true);
+            Directory.CreateDirectory(temp);
+            File.WriteAllText(Path.Combine(temp, "ticket.json"), text);
+            if (Directory.Exists(paths.Raw))
+                foreach (var f in Directory.GetFiles(paths.Raw, "*", SearchOption.AllDirectories))
+                {
+                    var to = Path.Combine(temp, "raw", Path.GetRelativePath(paths.Raw, f));
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    File.Copy(f, to);
+                }
+            Directory.Move(temp, dir);
+        }
+        var line = new JsonObject { ["version"] = version, ["at"] = at.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture) };
+        if (found) line["found"] = true;
+        File.AppendAllText(paths.PullLog, line.ToJsonString() + "\n");
+    }
+
+    /// <summary>A comment's edit time, written only when the tracker gives one that differs from when it was made, so a
+    /// ticket with no edited comment keeps the same <c>ticket.json</c> as before AU.1.</summary>
+    static JsonObject WithUpdated(this JsonObject comment, TicketComment c)
+    {
+        if (c.Updated is { Length: > 0 } updated && updated != c.Created) comment["updated"] = updated;
+        return comment;
     }
 
     public static JsonObject? Load(string root, string key) =>

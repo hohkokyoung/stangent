@@ -612,6 +612,8 @@ public static partial class BugProof
         var proof = Load(paths) ?? new JsonObject { ["schemaVersion"] = 2, ["key"] = paths.Key, ["attempts"] = new JsonArray() };
         var attempts = proof["attempts"]!.AsArray();
         attempt["n"] = attempts.Count + 1;
+        // AU.1 (D699): the ticket version this attempt worked from.
+        if (TicketPull.CurrentVersion(repo.Root, paths.Key) is { } version) attempt["ticketVersion"] = version;
         attempts.Add(attempt);
         var who = StateActor.Code("stangent ticket prove");
         StateChanges.Apply(repo.Root, proof, StateKinds.Proof, paths.Key, (string)attempt["outcome"]!, who, $"attempt {attempts.Count}");

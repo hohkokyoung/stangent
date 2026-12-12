@@ -46,6 +46,13 @@ static class TicketCommands
         })));
         ticket.Subcommands.Add(pull);
 
+        // AU.1 (D699): every pull of the ticket and what changed between them, from the versions kept under pulls/.
+        var historyFormat = new Option<string>("--format") { Description = "json (default) or md." };
+        var history = new Command("history", "Every pull of a ticket and what changed between them: description, comments added, edited and deleted, attachments (AU.1, D699).") { KeyArg, historyFormat };
+        history.SetAction(pr => Cli.Run(pr, "ticket history", ctx => (JsonNode)TicketHistory.Build(ctx.Repo.Root, pr.GetValue(KeyArg)!),
+            pr.GetValue(historyFormat) == "md" ? r => TicketHistory.Markdown(r!.AsObject()) : null));
+        ticket.Subcommands.Add(history);
+
         var addOption = new Option<string[]>("--add") { Description = "Add a starting point: a page (id, path or entry point), a symbol (graph id or unique name) or a file (its path in the repo).", AllowMultipleArgumentsPerToken = false };
         var removeOption = new Option<string[]>("--remove") { Description = "Remove a starting point (recorded with who removed it)." };
         var addOutsideOption = new Option<string[]>("--add-outside") { Description = "Mark a part outside the code: '<area>: <what>', area server, network, deployment, data, third-party or other (D83)." };

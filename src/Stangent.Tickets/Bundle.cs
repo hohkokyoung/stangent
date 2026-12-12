@@ -112,6 +112,7 @@ public static class TicketBundle
             {
                 ["schemaVersion"] = 3,
                 ["key"] = paths.Key,
+                ["ticketVersion"] = TicketPull.CurrentVersion(paths.Root, paths.Key),
                 ["source"] = pulled["source"]!.DeepClone(),
                 ["raw"] = pulled["raw"]!.DeepClone(),
                 ["inputs"] = new JsonObject

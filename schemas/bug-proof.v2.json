@@ -118,6 +118,10 @@
             "description": "What the developer can do about a setup failure (D91), chosen by code; stangent never installs anything itself.",
             "type": "string"
           },
+          "ticketVersion": {
+            "description": "AU.1 (D699): the version of the ticket as pulled (the start of the hash of its ticket.json) this record worked from; `stangent ticket history` shows each version. Absent on records from before versions were kept.",
+            "type": "string"
+          },
           "agentEnv": {
             "description": "D686: the environment variables the reproducer's commands got, by name only (never a value), and whether its run had the sandbox; from the record the driver writes beside the run. Absent on older attempts and where no record was written.",
             "type": "object",
