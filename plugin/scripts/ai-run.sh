@@ -69,12 +69,22 @@ record_call() {
   id="$(printf '%s\n%s\n%s\n%s\n%s\n%s\n%s' "$agent" "$schema_name" "$AI_MODEL" "$AI_EFFORT" "$extra" "$schema" "$input" | call_hash)"
   dir=".stangent/calls/$id"
   mkdir -p "$dir"
-  printf '%s' "$input" >"$dir/input.txt"
-  printf '%s' "$schema" >"$dir/schema.json"
+  printf '%s' "$input" | write_whole "$dir/input.txt"
+  printf '%s' "$schema" | write_whole "$dir/schema.json"
   jq -n --arg agent "$agent" --arg schema "$schema_name" --arg target "$target" --arg model "$AI_MODEL" --arg effort "$AI_EFFORT" \
     --argjson extra "$extra" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    '{agent: $agent, schema: $schema, target: $target, model: $model, effort: $effort, extraArgs: $extra, recordedAt: $at}' >"$dir/call.json"
+    '{agent: $agent, schema: $schema, target: $target, model: $model, effort: $effort, extraArgs: $extra, recordedAt: $at}' | write_whole "$dir/call.json"
   printf '%s' "$id"
+}
+
+# Writes stdin to a file under a name of its own, then renames it into place. Parallel jobs on the same call share its
+# folder: written in place, one job's rewrite emptied input.txt while another's Claude was still reading it as its stdin.
+# A rename swaps the whole file at once, so a reader has the old copy or the new one, never part of either.
+write_whole() {   # <file>
+  local tmp="$1.tmp.$$.$RANDOM"
+  if cat >"$tmp" && mv -f "$tmp" "$1"; then return 0; fi
+  rm -f "$tmp"
+  return 1
 }
 
 # G.2 (D688): said to every call, word for word as Untrusted.Rule in Stangent.Core (a test keeps them the same).
@@ -108,7 +118,7 @@ recorded_one_turn() {
   one_turn_call "$dir/input.txt" "$3" "$7" "$8" "$9" "${10}" ${extra[@]+"${extra[@]}"}
   stamp="$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' $((RANDOM % 65536)))"
   if [ -s "${10}" ]; then
-    cp "${10}" "$dir/answer.json"
+    write_whole "$dir/answer.json" <"${10}"
     mkdir -p "$dir/answers"
     cp "${10}" "$dir/answers/$stamp.json"
     kept="answers/$stamp.json"
@@ -157,7 +167,7 @@ repeat_call() {
     "$(jq -r '.result.agreed' <<<"$line")" "$(jq -r '.result.decisions' <<<"$line")"
 }
 
-export -f ai_settings_all ai_settings claude_version stamp_usage result_with_rounds call_hash record_call one_turn_call recorded_one_turn repeat_call
+export -f ai_settings_all ai_settings claude_version stamp_usage result_with_rounds call_hash record_call write_whole one_turn_call recorded_one_turn repeat_call
 export ONE_TURN_SYSTEM
 
 # G.1 (D686): what an agent that builds and runs code starts with. Its limits' `env` names (the variables HEAD's code reads,
