@@ -92,6 +92,22 @@ public sealed class AiRunDriverTests : IDisposable
     }
 
     [Fact]
+    public void Each_time_a_call_runs_keeps_its_own_answer_and_a_line_saying_when()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        OnePage();
+        Assert.Equal(0, rig.Run(Spec, "p1").Exit);
+        var dir = Assert.Single(Directory.GetDirectories(Path.Combine(rig.Work, ".stangent/calls")));
+        var answer = Assert.Single(Directory.GetFiles(Path.Combine(dir, "answers")));
+        Assert.Matches(@"^\d{8}T\d{6}Z-[0-9a-f]{4}\.json$", Path.GetFileName(answer));
+        Assert.Equal("""{"done":true}""", File.ReadAllText(answer).Trim());
+        var line = System.Text.Json.Nodes.JsonNode.Parse(Assert.Single(File.ReadAllLines(Path.Combine(dir, "times.jsonl"))))!;
+        Assert.Equal("p1", (string?)line["target"]);
+        Assert.Equal("answers/" + Path.GetFileName(answer), (string?)line["answer"]);
+        Assert.NotNull((string?)line["at"]);
+    }
+
+    [Fact]
     public void The_same_call_twice_is_one_folder()
     {
         if (OperatingSystem.IsWindows()) return;

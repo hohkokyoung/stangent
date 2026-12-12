@@ -153,7 +153,7 @@ public static partial class SkillReview
     /// <paramref name="stateRoot"/> holds the state history, where the run is <paramref name="id"/>.</summary>
     public static void Begin(string stateRoot, string id, string dir, string diff, List<RuleFile> rules, List<DiffFile> files, double cap, string capChosen)
     {
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "change.diff"), diff);
         File.WriteAllText(Path.Combine(dir, InputFile), Input(rules, files));

@@ -167,7 +167,7 @@ public static partial class FlowWords
     {
         var root = repo.Root;
         var dir = RunDir(root, doc);
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         var sb = new StringBuilder("# Instructions\n\n").Append(Bundles.Instructions("fsd-view-writer.md")).Append("\n# The flows to word\n\n");
         var list = new JsonArray();

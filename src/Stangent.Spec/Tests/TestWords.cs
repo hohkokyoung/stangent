@@ -209,7 +209,7 @@ public static partial class TestWords
     {
         var root = repo.Root;
         var dir = RunDir(root);
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         var map = TestPages.Load(root);
         var names = map.Areas.SelectMany(a => a.Flows).ToDictionary(f => f.Id, f => f.Name, O);

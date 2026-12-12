@@ -123,14 +123,15 @@ public static partial class FixLoop
 
         var previous = (string?)Load(paths)?["stop"]?["reason"];
         var branchExists = Git.Run(repo.Root, "rev-parse", "--verify", "--quiet", "refs/heads/" + paths.Branch).Ok;
+        string? kept = null;
         if (Directory.Exists(paths.Worktree) || branchExists || File.Exists(paths.State))
         {
             if (!replace)
-                throw new StangentException("fix_exists", $"{key} already has a feature run (branch {paths.Branch}). Pass --replace to start again: it removes that worktree and branch.", ExitCodes.Usage);
+                throw new StangentException("fix_exists", $"{key} already has a feature run (branch {paths.Branch}). Pass --replace to start again: it removes that worktree and branch, and keeps the run's records under .stangent/runs/.", ExitCodes.Usage);
             if (Directory.Exists(paths.Worktree)) Git.Run(repo.Root, "worktree", "remove", "--force", paths.Worktree);
             Git.Run(repo.Root, "worktree", "prune");
             if (branchExists) Git.Must(repo.Root, "branch", "-D", paths.Branch);
-            if (Directory.Exists(paths.Dir)) Directory.Delete(paths.Dir, recursive: true);
+            kept = Stangent.Core.RunShelf.Clear(paths.Dir);   // AU.2: the earlier run's records are kept, not deleted
         }
         Directory.CreateDirectory(paths.Dir);
         Git.Must(repo.Root, "worktree", "add", "-q", "-b", paths.Branch, paths.Worktree, baseCommit);
@@ -190,12 +191,13 @@ public static partial class FixLoop
             ["commits"] = testCommit is null ? new JsonArray() : new JsonArray(testCommit),
             ["stop"] = new JsonObject { ["reason"] = "in-progress", ["detail"] = "started" },
         };
-        Move(repo, paths, previous, "in-progress", replace && previous is not null ? "started again (--replace)" : "started");
+        Move(repo, paths, previous, "in-progress", replace && previous is not null ? "started again (--replace)" + (kept is null ? "" : $"; the earlier run is kept at {paths.Relative(kept)}") : "started");
         Save(paths, state);
         return new JsonObject
         {
             ["key"] = paths.Key, ["branch"] = paths.Branch, ["worktree"] = paths.Relative(paths.Worktree), ["baseCommit"] = baseCommit,
             ["tests"] = tests.Count - guardCount, ["guards"] = guardCount, ["slices"] = count, ["testCommit"] = testCommit, ["testsCostUsd"] = testsCost, ["warnings"] = new JsonArray(),
+            ["earlierRun"] = kept is null ? null : paths.Relative(kept),
             ["next"] = new JsonObject { ["action"] = "prepare", ["command"] = $"stangent fix prepare {paths.Key}" },
         };
     }

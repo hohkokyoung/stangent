@@ -62,7 +62,7 @@ public static class AiStep
     public static RunStep Start(TicketPaths paths, StepSpec step, string input, string inputHash, JsonObject? extra = null)
     {
         var work = Work(paths, step);
-        if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
+        Stangent.Core.RunShelf.Clear(work);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(work);
         File.WriteAllText(Path.Combine(work, step.InputFile), input);
         var state = extra?.DeepClone().AsObject() ?? new JsonObject();

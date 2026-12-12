@@ -238,7 +238,7 @@ public static class PrStandards
     static JsonObject Prepare(string root, string dir, string key, string diff, string from, string head, Budget budget, List<SkillReview.RuleFile> rules,
         List<List<FileDiff>> parts, List<(string File, string Why)> left, List<string> rulesChanged)
     {
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, ChangeFile), diff);
         Quotes.WriteAtomic(Path.Combine(dir, RulesFile), CanonicalJson.Serialize(new JsonArray([.. rules.Select(r => (JsonNode)new JsonObject { ["path"] = r.Path, ["text"] = r.Text })])));

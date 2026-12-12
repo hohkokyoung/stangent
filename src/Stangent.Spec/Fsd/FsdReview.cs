@@ -108,7 +108,7 @@ public static partial class FsdReview
                 ? next with { Prompt = next.Prompt + $"\nYour previous attempt: {Rel(repo.Root, Path.Combine(list, "previous-" + OutputFile))}\nWhat to fix: {Rel(repo.Root, Path.Combine(list, "feedback.md"))}" }
                 : next;
         }
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, InputFile), input);
         File.WriteAllText(Path.Combine(dir, FsdFile), fsd);

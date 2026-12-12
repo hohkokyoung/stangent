@@ -97,14 +97,24 @@ one_turn_call() {
 }
 
 # A step's one-turn call, kept as sent (record_call) and then made. $1 step agent, $2 schema name, $3 schema, $4 input text,
-# $5 target, $6 extra options (JSON array), $7 raw, $8 stderr, $9 usage, $10 answer. Leaves the answer beside the call too.
+# $5 target, $6 extra options (JSON array), $7 raw, $8 stderr, $9 usage, $10 answer. Leaves the answer beside the call too:
+# answer.json is the latest, and (AU.2, D699) every time the call ran keeps its own answer in answers/<time>-<random>.json
+# and a line in times.jsonl (when, for which target, which answer file or null when it gave none).
 recorded_one_turn() {
-  local id extra=() dir
+  local id extra=() dir stamp kept=""
   id="$(record_call "$1" "$2" "$3" "$4" "$5" "$6")"
   dir=".stangent/calls/$id"
   while IFS= read -r a; do extra+=("$a"); done < <(jq -r '.[]' <<<"$6")
   one_turn_call "$dir/input.txt" "$3" "$7" "$8" "$9" "${10}" ${extra[@]+"${extra[@]}"}
-  [ ! -s "${10}" ] || cp "${10}" "$dir/answer.json"
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' $((RANDOM % 65536)))"
+  if [ -s "${10}" ]; then
+    cp "${10}" "$dir/answer.json"
+    mkdir -p "$dir/answers"
+    cp "${10}" "$dir/answers/$stamp.json"
+    kept="answers/$stamp.json"
+  fi
+  jq -nc --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg target "$5" --arg answer "$kept" \
+    '{at: $at, target: $target, answer: (if $answer == "" then null else $answer end)}' >>"$dir/times.jsonl"
 }
 
 # --repeat N --call <id>: the recorded call N more times, with exactly the input file, model, effort and extra options it was

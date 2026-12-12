@@ -6132,3 +6132,19 @@ against the one before: summary, status, type, priority, description lines, comm
 attachments. Not yet: a recorded call's link to the version goes through the run log (AU.3). Tests: TicketHistoryTests 3
 (every pull kept with edits, additions and deletions shown; `updated` only when edited; a pre-AU.1 pull kept).
 
+**D699 AU.2 built (2026-12-12, owner "Yes, build AU.2"; uncommitted):** `RunShelf.Clear` (Stangent.Core) replaces the
+17 places where a new run emptied the earlier run's folder: a ticket AI step's work folder, the PR review's and standards
+check's folders and parts, skills review and learning, fix and feature `--replace`, a test-fill area, a release AI step,
+the FSD review, FSD write and flow words, a page's work folder, the test read and test words steps, and the style check's
+reports. The earlier folder moves whole to `.stangent/runs/<its path below .stangent>/<id>/`; scratch (outside
+`.stangent/`, empty, or already under `runs/`) is deleted as before, and so are the places that only hold scratch or
+regenerated views (the second look's copy, coverage and switch-off work, release scratch, CI results, the PR map's
+checkout, design shots, FSD compare, the truth view, attachment checks, skill packs, the ticket's raw answers, which AU.1
+keeps). `fix start --replace` names the kept folder in its result (`earlierRun`) and in the run's state history. A
+recorded one-turn call keeps one answer per time it ran (`answers/<time>-<random>.json`, `times.jsonl`), `answer.json`
+still the latest. **My calls, against D699's words:** the id is the old run's last write time plus 4 random hex
+characters, not "an id from the driver": no run has an id until AU.3's run log gives it one, and nothing reads one
+before then; AU.3 records the driver's id and the kept folder side by side. Kept by place (`runs/fix/<KEY>/…`), not by
+id, so `stangent audit <KEY>` finds a ticket's earlier runs under its own key. Tests: RunShelfTests 3, FixLoopTests
+"A replaced run keeps its records…", AiRunDriverTests "Each time a call runs keeps its own answer…".
+

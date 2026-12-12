@@ -245,7 +245,7 @@ public static partial class PrExplain
     static JsonObject Prepare(Role role, string root, string dir, string key, string diff, string from, string head, PrStandards.Budget budget,
         List<List<PrStandards.FileDiff>> parts, List<(string File, string Why)> left, Context context, IReadOnlyList<Disputed>? disputed, List<List<string>>? risks, double carried = 0)
     {
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Stangent.Core.RunShelf.Clear(dir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, ChangeFile), diff);
         Quotes.WriteAtomic(Path.Combine(dir, ContextFile), CanonicalJson.Serialize(new JsonObject
@@ -318,7 +318,7 @@ public static partial class PrExplain
             files.AddRange(all.Where(f => !files.Contains(f) && (cited.Contains(f.Path) || cited.Contains(f.BasePath))));
         }
         var pdir = PartDir(dir, n);
-        if (Directory.Exists(pdir)) Directory.Delete(pdir, recursive: true);
+        Stangent.Core.RunShelf.Clear(pdir);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(pdir);
         File.WriteAllText(Path.Combine(pdir, ChangeFile), string.Concat(files.Select(f => f.Text)));
         File.WriteAllText(Path.Combine(pdir, InputFile), risks is null ? Input(role, context, files) : ProveInput(context, risks, files));

@@ -49,7 +49,7 @@ public static class StyleCheck
     public static async Task<Outcome> RunAsync(string checkout, string worktree, string gitPrefix, string baseCommit,
         IReadOnlyList<string> files, string work, ICommandRunner runner, CancellationToken ct, bool format = true)
     {
-        if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
+        Stangent.Core.RunShelf.Clear(work);   // AU.2: an earlier run is kept under .stangent/runs/
         Directory.CreateDirectory(work);
         var lines = new List<string>();
         var notRun = new List<string>();
