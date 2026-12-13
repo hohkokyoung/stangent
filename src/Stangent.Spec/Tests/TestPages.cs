@@ -47,7 +47,10 @@ public static partial class TestPages
     /// leaves out.</summary>
     public sealed record SpecLink(string Doc, string? Section, string Sentence, string? Ruling, bool Quote = true);
 
-    public sealed record FlowRow(string Id, string Name, string FlowKind, string Who, string File, string Kind, IReadOnlyList<PathRow> Paths, IReadOnlyList<SpecLink> Spec)
+    /// <param name="SavesData">D709: a step saves to the database or writes or deletes a file.</param>
+    /// <param name="CallsOutside">D709: a step calls a service outside the app (an outside HTTP call, mail).</param>
+    public sealed record FlowRow(string Id, string Name, string FlowKind, string Who, string File, string Kind, IReadOnlyList<PathRow> Paths, IReadOnlyList<SpecLink> Spec,
+        bool SavesData = false, bool CallsOutside = false)
     {
         /// <summary>Code several flows reach (D176), not something a user or the system starts.</summary>
         public bool IsShared => FlowKind == "shared";
@@ -153,7 +156,8 @@ public static partial class TestPages
     {
         var id = (string)flow["id"]!;
         var exits = flow["exits"]?.AsArray() ?? [];
-        var writes = (flow["steps"]?.AsArray() ?? []).Any(s => Writes((string?)s!["kind"], (string?)s["what"]));
+        var steps = flow["steps"]?.AsArray() ?? [];
+        var writes = steps.Any(s => Writes((string?)s!["kind"], (string?)s["what"]));
         var flowKind = writes ? "💼" : "🖥";
         var paths = new List<PathRow>();
         foreach (var sc in flow["scenarios"]?.AsArray() ?? [])
@@ -192,7 +196,9 @@ public static partial class TestPages
         if (graph is not null) paths.AddRange(RoleRulePaths(flow, graph, paths));
         var actor = flow["actor"]?.AsObject();
         return new FlowRow(id, (string?)flow["name"] ?? id, (string?)flow["kind"] ?? "", (string?)actor?["who"] ?? "?", file,
-            paths.Any(p => p.Kind == "🔒") ? "🔒" : flowKind, paths, spec.TryGetValue(id, out var links) ? links : []);
+            paths.Any(p => p.Kind == "🔒") ? "🔒" : flowKind, paths, spec.TryGetValue(id, out var links) ? links : [],
+            SavesData: steps.Any(s => (string?)s!["kind"] is "file" || (string?)s["kind"] == "database" && !((string?)s["what"] ?? "").StartsWith("reads ", StringComparison.Ordinal)),
+            CallsOutside: steps.Any(s => (string?)s!["kind"] == "outside-call"));
     }
 
     /// <summary>D518: one 🔒 path per endpoint the flow starts at or runs whose <c>[Authorize]</c> names roles or a role policy

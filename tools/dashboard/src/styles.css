@@ -528,6 +528,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   max-width: 16em;
   padding: 0 var(--space-2);
 }
+.use-suggested { padding: 0 var(--space-1); }
 .priority select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .priority select:disabled { opacity: 0.55; }
 

@@ -6477,3 +6477,24 @@ out was shown as "The FSD:", now only a quote is (`SpecLink.Quote`). **Fresh che
 project in a subfolder of its git repo never read its last commit's answers (`HEAD:./`), so nothing ever counted saved;
 "Change answer" dropped the PM's note; a behaviour's own answer taken back, leaving the area's, showed saved; a huge
 number answered 500; Save could take a page written by hand beside `tests map`'s (now only the pages it wrote, by name).
+
+## D709 · Code suggests each area's test priority from high-level risks; the PM accepts or changes it
+
+**Date:** 2026-12-13. **Who:** the owner, on the Tests page ("why so many vague stuff? … we need a way to categorize some
+high level risks other than just edge cases, instead of so many not set"), picked "Yes, suggest them" on my
+recommendation; the rule is my call (memory "keep going on my calls"). Amends D487: the PM still gives each area its call,
+now starting from a suggestion. (1) **Risks, by code, per behaviour (flow):** *decides who may do it* (a 🔒 path of its
+own: an access check, a role or privacy rule, never the sign-in check every flow shares); *changes saved data* (a
+database save, a file written or deleted); *talks to services outside the app* (an outside call). Edge cases stay what
+they were: small mishaps inside one flow. (2) **The suggestion per area:** Critical when a behaviour both changes saved
+data and decides who may do it; Important when one does any of the three; Not needed when it only shows things; one step
+lower when its coverage is High; none for an area with no behaviours of its own. Shown with its reason in words ("Suggested:
+Critical. 2 behaviours change saved data and decide who may do it."), and each behaviour says its risks in a sentence under
+its name. (3) **Nothing is decided by the suggestion:** it is not an answer, not written, not saved; the PM clicks to use it
+(through `tests answer`, as any priority, D708) or picks another. Kavita: 15 Critical, 3 Important, 10 Not needed.
+**Why:** a PM ranking 28 blank areas from code names has nothing to go on; the facts code already has (D506 (3)'s kinds)
+say what is at stake. **Cost:** many Critical on an app with access checks everywhere (Kavita 15 of 28); the PM lowers
+them knowingly. "Changes saved data" can't tell a delete from a save yet; a money risk isn't detected (no such fact in
+the flow files).
+**Built 2026-12-13:** `TestPages.Risks`, `RisksSaid`, `Suggest` (the reason in full for an opened row, `brief` with no
+counts for the row); `FlowRow.SavesData`, `CallsOutside` from the flow's steps; the row's suggestion and "Use Critical".

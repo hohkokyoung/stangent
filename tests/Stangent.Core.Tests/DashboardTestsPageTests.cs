@@ -87,6 +87,33 @@ public sealed class DashboardTestsPageTests : IDisposable
     }
 
     [Fact]
+    public void Code_suggests_each_areas_priority_from_its_risks_and_says_why_but_answers_nothing()
+    {
+        var page = new DashboardWrites(root).Tests();
+        var orders = page["areas"]![0]!;
+        // Save order saves an Order and refuses someone with Forbid: data and access in one behaviour.
+        Assert.Equal(("critical", "A behaviour changes saved data and decides who may do it."),
+            ((string)orders["suggested"]!["call"]!, (string)orders["suggested"]!["why"]!));
+        var save = orders["behaviours"]![0]!;
+        Assert.Equal(["access", "data"], save["risks"]!.AsArray().Select(r => (string)r!));
+        Assert.Equal("Changes saved data and decides who may do it.", (string?)save["risksSaid"]);
+        // Admin: a role rule on Delete user, nothing saved: important; the other nine only show things.
+        var admin = page["areas"]![1]!;
+        Assert.Equal(("important", "1 behaviour decides who may do it.", "Decides who may do it."),
+            ((string)admin["suggested"]!["call"]!, (string)admin["suggested"]!["why"]!, (string)admin["suggested"]!["brief"]!));
+        Assert.Null((string?)admin["behaviours"]![1]!["risksSaid"]);
+        // A suggestion is never an answer: nothing is written, nothing is unsaved, the priority stays unset.
+        Assert.Equal(("", 0), ((string)orders["priority"]!, (int)page["unsaved"]!));
+        Assert.False(File.Exists(TestPages.AnswersPath(root)));
+
+        // Tests that already check most of an area lower it one step.
+        var map = TestPages.Load(root);
+        Assert.Equal("important", (string?)TestPages.Suggest(map, map.Areas[0], TestPages.CoverageHigh)!["call"]);
+        Assert.Equal("Changes saved data, decides who may do it and talks to services outside the app.",
+            TestPages.RisksSaid([TestPages.RiskData, TestPages.RiskAccess, TestPages.RiskOutside]));
+    }
+
+    [Fact]
     public void An_answer_is_written_as_tests_answer_writes_it_and_save_commits_only_the_test_answers_and_pages()
     {
         var writes = new DashboardWrites(root);

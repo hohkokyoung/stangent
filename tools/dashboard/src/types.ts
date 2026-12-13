@@ -220,9 +220,17 @@ export type Behaviour = Answered & {
   codeName: boolean;
   spec: string | null;
   coverage: Coverage;
+  /** D709: what could go wrong at a high level, by code; none when it only shows things. */
+  risks: ('access' | 'data' | 'outside')[];
+  /** The risks in one sentence ("Changes saved data and decides who may do it."), or null. */
+  risksSaid: string | null;
   priority: Priority;
   cases: EdgeCase[];
 };
+
+/** D709: code's suggested priority with its reason; never an answer until the PM uses it. */
+/** `why` is the full reason with counts, for an opened row; `brief` the row's own, no counts. */
+export type Suggested = { call: Exclude<Priority, ''>; why: string; brief: string };
 
 export type TestArea = Answered & {
   number: string;
@@ -231,6 +239,8 @@ export type TestArea = Answered & {
   /** The counts behind the word, in one sentence. */
   said: string;
   priority: Priority;
+  /** Null for an area with no behaviours of its own (shared code). */
+  suggested: Suggested | null;
   behaviours: Behaviour[];
 };
 

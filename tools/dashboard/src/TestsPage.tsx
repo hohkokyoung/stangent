@@ -113,6 +113,7 @@ export function TestsView({ data, project, onAnswer, onSave, saved = null, initi
         </p>
         <p className="guidance">
           Areas marked Critical or Important are worked on first: their behaviours put in plain words, their edge cases looked for, and missing tests written.
+          Each area has a suggestion from what its code does; use it or pick another.
         </p>
       </header>
 
@@ -181,14 +182,18 @@ function AreaRows({ area, open, onToggle, onAnswer }: { area: TestArea; open: bo
             <ChevronRight className={open ? 'chevron open' : 'chevron'} />
             <span className="row-main">
               <span className="row-name">{area.name}</span>
-              {waits > 0 && <span className="row-why">{waits === 1 ? 'An edge case waits for your answer' : `${waits} edge cases wait for your answer`}</span>}
+              {area.priority === '' && area.suggested && (
+                <span className="row-why">Suggested: {priorityWords[area.suggested.call]}. {area.suggested.brief}</span>
+              )}
+              {waits > 0 && <span className="row-why">{waits === 1 ? 'An edge case waits for your answer.' : `${waits} edge cases wait for your answer.`}</span>}
             </span>
           </button>
         </th>
         <td className="t-coverage"><CoverageTag coverage={area.coverage} /></td>
         <td className="t-priority">
           <PriorityPicker label={`Priority for ${area.name}`} value={area.priority} saved={area.saved} none="Not set"
-            onPick={(p) => onAnswer(area.number, p || 'clear')} />
+            onPick={(p) => onAnswer(area.number, p || 'clear')}
+            suggested={area.priority === '' ? area.suggested?.call : undefined} />
         </td>
       </tr>
       {open && (
@@ -203,8 +208,10 @@ function AreaRows({ area, open, onToggle, onAnswer }: { area: TestArea; open: bo
 }
 
 /** A priority as a select: changing it back is the undo (D708). "Not saved" beside it until Save. */
-function PriorityPicker({ label, value, saved, none, onPick }: {
+function PriorityPicker({ label, value, saved, none, onPick, suggested }: {
   label: string; value: Priority; saved: boolean; none: string; onPick: (p: Priority) => Promise<void>;
+  /** D709: offered as one click while nothing is set; never chosen for the PM. */
+  suggested?: Exclude<Priority, ''>;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -228,6 +235,11 @@ function PriorityPicker({ label, value, saved, none, onPick }: {
         </select>
         {!saved && <span className="tag tag-unsaved">Not saved</span>}
       </span>
+      {suggested && !busy && (
+        <button type="button" className="link-button use-suggested" onClick={() => pick(suggested)}>
+          Use {priorityWords[suggested]}
+        </button>
+      )}
       {busy && <span className="note" role="status">Recording…</span>}
       {error && <span className="answer-error" role="alert">{error}</span>}
     </span>
@@ -247,6 +259,9 @@ function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }
   return (
     <div className="area-detail">
       <p className="area-said">{area.said}{who ? ` ${who}` : ''}</p>
+      {area.suggested && (
+        <p className="area-said">Code suggests {priorityWords[area.suggested.call]}: {area.suggested.why}</p>
+      )}
       {area.behaviours.length === 0 ? (
         <p className="note">No behaviours of its own: this is code other areas share.</p>
       ) : (
@@ -262,6 +277,7 @@ function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }
                       <Inline text={b.name} />
                       {b.codeName && <span className="code-name"> (the code’s name)</span>}
                     </span>
+                    {b.risksSaid && <span className="row-why">{b.risksSaid}</span>}
                     {b.spec && <span className="row-why">The FSD: “<Inline text={b.spec} />”</span>}
                   </span>
                   <CoverageTag coverage={b.coverage} />

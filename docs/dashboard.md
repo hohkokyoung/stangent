@@ -152,11 +152,20 @@ from); the page decides nothing (D18).
   Very low (tests run it, check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not
   measured. Priority is a select (Not set, Critical, Important, Not needed); changing it writes at once through `tests
   answer`'s code and shows "Not saved" beside it until Save; changing it back is the undo.
+- **Suggested priority (D709):** while an area has none, its row says code's suggestion and why, without counts
+  ("Suggested: Critical. Changes saved data and decides who may do it."), and "Use Critical" under the select sets it in
+  one click, as any priority. Code reads three risks per behaviour from the flow files: *decides who may do it* (an access
+  check or role rule of its own, not the shared sign-in check), *changes saved data* (a database save, a file written or
+  deleted), *talks to services outside the app* (an outside call). Critical when one behaviour changes saved data and
+  decides who may do it; Important when any behaviour has a risk; Not needed when the area only shows things; one step
+  lower at High coverage; none for shared code. Nothing is written until the PM uses it. Kavita: 15 Critical, 3
+  Important, 10 Not needed.
 - **An opened area:** one sentence with the counts ("A test checks 2 of the 49 measured ways through this code. Tests run 9
   of them without checking what they do, and 38 have no test. 4 more weren't measured."), who set the priority, then its
   behaviours: the business words when `tests words` gave them, else the code's name, marked "(the code's name)"; the FSD
   sentence a truth map links to it (never a review's note on code the FSD leaves out); its coverage word; its own
-  priority, "Same as the area" unless set. The first ten show, plus any with something waiting or not saved; "Show the
+  priority, "Same as the area" unless set. Under each behaviour's name, its risks in a sentence ("Changes saved data and
+  decides who may do it."); an opened area also says what code suggests, with counts. The first ten show, plus any with something waiting or not saved; "Show the
   other N behaviours" for the rest.
 - **Edge cases** under their behaviour, as the PM's page lists them (`1.1 E6`, the AI's own `1.1 X1` marked so): the case
   in words, then "Is this a real problem in the app?" with "A real problem" (opens "What should happen instead?
@@ -263,6 +272,10 @@ dashboard as the app (D672).
   the dashboard's Save writes them again after the commit and puts them in it. The skill isn't changed.
 - A kind answered for a whole area (`3 E6`) can't be given or taken back on the page; Claude Code still does it.
 - Home doesn't list the edge cases waiting yet; the Tests page's notice does.
+- D709's risks can't tell a delete from a save, and see no money risk (the flow files hold no such fact). An app with access
+  checks everywhere gets many Critical suggestions (Kavita 15 of 28).
+- Behaviours no AI has worded still show the code's name ("Add" four times in Customize); names built from the code and
+  grouping by screen were proposed to the owner, not decided.
 
 ## Not built yet
 

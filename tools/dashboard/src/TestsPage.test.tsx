@@ -11,11 +11,11 @@ const edge = (over: Partial<EdgeCase> = {}): EdgeCase => ({
   text: 'Clicking the star several times quickly may leave the list wrong.', ...over,
 });
 const behaviour = (over: Partial<Behaviour> = {}): Behaviour => ({
-  number: '1.1', name: 'Edit', codeName: true, spec: null, coverage: 'very-low', priority: '', saved: true, cases: [], ...over,
+  number: '1.1', name: 'Edit', codeName: true, spec: null, coverage: 'very-low', risks: [], risksSaid: null, priority: '', saved: true, cases: [], ...over,
 });
 const area = (over: Partial<TestArea> = {}): TestArea => ({
   number: '1', name: 'An area', coverage: 'none', said: 'No test checks any of the 3 measured ways through this code.', priority: '', saved: true,
-  behaviours: [], ...over,
+  suggested: null, behaviours: [], ...over,
 });
 
 // Shaped like Kavita's test map: Reading Lists low, Collections very low, Want To Read with the one edge case waiting.
@@ -23,12 +23,15 @@ const data = (over: Partial<TestsData> = {}): TestsData => ({
   mapId: '9eb6022b', ranked: 1, casesWaiting: 1, unsaved: 0, user: 'Planter PM', branch: 'main',
   areas: [
     area({ number: '1', name: 'Reading Lists', coverage: 'low', priority: 'critical', by: 'Planter PM', on: '2026-11-18',
+      suggested: { call: 'important', why: '6 behaviours decide who may do it.', brief: 'Decides who may do it.' },
       said: 'A test checks 2 of the 49 measured ways through this code. Tests run 9 of them without checking what they do, and 38 have no test.',
       behaviours: [
-        behaviour({ number: '1.1', name: 'Edit', spec: 'The list’s owner sees an Edit button.' }),
+        behaviour({ number: '1.1', name: 'Edit', spec: 'The list’s owner sees an Edit button.', risks: ['access', 'data'],
+          risksSaid: 'Changes saved data and decides who may do it.' }),
         behaviour({ number: '1.2', name: 'Add a series to a reading list.', codeName: false, coverage: 'low', priority: 'important', by: 'Pat', on: '2026-12-01' }),
       ] }),
-    area({ number: '2', name: 'Collections', coverage: 'very-low' }),
+    area({ number: '2', name: 'Collections', coverage: 'very-low',
+      suggested: { call: 'critical', why: '2 behaviours change saved data and decide who may do it.', brief: 'Changes saved data and decides who may do it.' } }),
     area({ number: '3', name: 'Want To Read', coverage: 'very-low',
       behaviours: [behaviour({ number: '3.1', name: 'Take a series off your Want to Read list.', codeName: false, cases: [edge()] })] }),
     area({ number: '4', name: 'Home', coverage: 'not-measured', said: 'No coverage run has measured the 2 ways through this code yet.' }),
@@ -73,6 +76,23 @@ describe('Tests page (D708)', () => {
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('2', 'important'));
     fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Reading Lists' }), { target: { value: '' } });
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1', 'clear'));
+  });
+
+  it('suggests a priority with its reason while none is set, and uses it in one click (D709)', async () => {
+    const { onAnswer } = view();
+    const row = screen.getByRole('rowheader', { name: /Collections/ }).closest('tr')!;
+    expect(within(row).getByText('Suggested: Critical. Changes saved data and decides who may do it.')).toBeTruthy();
+    // Never chosen for the PM: the select stays "Not set" until they act.
+    expect((within(row).getByRole('combobox') as HTMLSelectElement).value).toBe('');
+    fireEvent.click(within(row).getByRole('button', { name: 'Use Critical' }));
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('2', 'critical'));
+    // Once set, the row shows no suggestion; the opened row still says what code suggested and why.
+    const set = screen.getByRole('rowheader', { name: /Reading Lists/ }).closest('tr')!;
+    expect(within(set).queryByText(/Suggested:/)).toBeNull();
+    expect(within(set).queryByRole('button', { name: /^Use / })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Reading Lists/ }));
+    expect(screen.getByText('Code suggests Important: 6 behaviours decide who may do it.')).toBeTruthy();
+    expect(screen.getByText('Changes saved data and decides who may do it.', { selector: '.behaviour .row-why' })).toBeTruthy();
   });
 
   it('says what refused an answer beside the control', async () => {

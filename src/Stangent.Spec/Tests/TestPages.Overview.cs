@@ -63,6 +63,81 @@ public static partial class TestPages
         return first + rest + notMeasured;
     }
 
+    /// <summary>D709: what could go wrong at a high level, from facts code has: the flow decides who may do it (an access
+    /// check or role rule of its own, not the sign-in check every flow shares), it changes saved data, it calls outside.</summary>
+    public static IReadOnlyList<string> Risks(TestMap map, FlowRow f)
+    {
+        var risks = new List<string>();
+        if (f.Paths.Any(p => p.Kind == "🔒" && !map.IsShared(p))) risks.Add(RiskAccess);
+        if (f.SavesData) risks.Add(RiskData);
+        if (f.CallsOutside) risks.Add(RiskOutside);
+        return risks;
+    }
+
+    public const string RiskAccess = "access", RiskData = "data", RiskOutside = "outside";
+
+    /// <summary>A behaviour's risks in one sentence, or null when it only shows things.</summary>
+    public static string? RisksSaid(IReadOnlyList<string> risks)
+    {
+        // Always in this order, the way D709 words them: data, then who may do it, then outside.
+        var words = risks.OrderBy(r => r switch { RiskData => 0, RiskAccess => 1, _ => 2 }).Select(r => r switch
+        {
+            RiskData => "changes saved data", RiskAccess => "decides who may do it", _ => "talks to services outside the app",
+        }).ToList();
+        if (words.Count == 0) return null;
+        var said = words.Count == 1 ? words[0] : string.Join(", ", words.Take(words.Count - 1)) + " and " + words[^1];
+        return char.ToUpperInvariant(said[0]) + said[1..] + ".";
+    }
+
+    /// <summary>
+    /// D709 (2): code's suggested priority for an area, with its reason, or null for an area with no behaviours of its own.
+    /// Critical: a behaviour both changes saved data and decides who may do it; important: one does any of the risks;
+    /// not needed: it only shows things; one step lower when tests already check most of it (High coverage).
+    /// </summary>
+    public static JsonObject? Suggest(TestMap map, AreaRow a, string coverage)
+    {
+        var behaviours = a.Flows.Where(f => !f.IsShared).Select(f => Risks(map, f)).ToList();
+        if (behaviours.Count == 0) return null;
+        var both = behaviours.Count(r => r.Contains(RiskData) && r.Contains(RiskAccess));
+        var data = behaviours.Count(r => r.Contains(RiskData));
+        var access = behaviours.Count(r => r.Contains(RiskAccess));
+        var outside = behaviours.Count(r => r.Contains(RiskOutside));
+        string call, why;
+        if (both > 0)
+        {
+            call = Critical;
+            why = both == 1 ? "A behaviour changes saved data and decides who may do it." : $"{both} behaviours change saved data and decide who may do it.";
+        }
+        else if (data + access + outside > 0)
+        {
+            call = Important;
+            static string Part(int n, string one, string many) => n == 1 ? $"1 behaviour {one}" : $"{n} behaviours {many}";
+            var parts = new List<string>();
+            if (data > 0) parts.Add(Part(data, "changes saved data", "change saved data"));
+            if (access > 0) parts.Add(Part(access, "decides who may do it", "decide who may do it"));
+            if (outside > 0) parts.Add(Part(outside, "talks to services outside the app", "talk to services outside the app"));
+            why = (parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1]) + ".";
+        }
+        else
+        {
+            call = NotNeeded;
+            why = "It only shows things: nothing here changes saved data, decides who may do it or talks to services outside the app.";
+        }
+        // The row's short form, no counts (DESIGN.md rule 3): the risks the area has, in the same words as a behaviour's.
+        var any = new List<string>();
+        if (data > 0) any.Add(RiskData);
+        if (access > 0) any.Add(RiskAccess);
+        if (outside > 0) any.Add(RiskOutside);
+        var brief = call == Critical ? "Changes saved data and decides who may do it." : RisksSaid(any) ?? "Only shows things.";
+        if (coverage == CoverageHigh && call != NotNeeded)
+        {
+            call = call == Critical ? Important : NotNeeded;
+            why += " Tests already check most of it, so one step lower.";
+            brief += " Well tested.";
+        }
+        return new JsonObject { ["call"] = call, ["why"] = why, ["brief"] = brief };
+    }
+
     static string Plural(int n, string word) => n == 1 ? $"1 {word}" : $"{n} {word}s";
 
     /// <summary>
@@ -134,6 +209,9 @@ public static partial class TestPages
                 // An FSD sentence only: a link to code the FSD leaves out holds the review's note, not the FSD's words.
                 flowAnswer["spec"] = f.Spec.FirstOrDefault(l => l.Quote)?.Sentence;
                 flowAnswer["coverage"] = Coverage(flowPaths);
+                var risks = Risks(map, f);
+                flowAnswer["risks"] = new JsonArray([.. risks.Select(r => (JsonNode)r)]);
+                flowAnswer["risksSaid"] = RisksSaid(risks);
                 flowAnswer["priority"] = own?.Call ?? "";
                 flowAnswer["cases"] = proposals;
                 behaviours.Add((JsonNode)flowAnswer);
@@ -144,6 +222,7 @@ public static partial class TestPages
             area["coverage"] = Coverage(paths);
             area["said"] = CoverageSaid(paths);
             area["priority"] = call?.Call ?? "";
+            area["suggested"] = Suggest(map, a, Coverage(paths));
             area["behaviours"] = behaviours;
             areas.Add((JsonNode)area);
         }
