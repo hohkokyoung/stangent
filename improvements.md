@@ -306,3 +306,19 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   map's links; the test map knows areas and their flows, but nothing joins a section to a test area. The mockup matched them by
   name (Reading list details to the Reading Lists area). Recommend: code joins through the flows a section links to, which the
   test map already places in areas; a section with no linked flow says "not linked yet". Needed before Contents is built.*
+
+## 19. From reading the FSD as a PM (2026-12-13, D706)
+
+- FR.1 · A PM-style read of the FSD on its own: what it leaves unsaid.  
+  *Stangent's review compares the FSD with the app's code, so it only finds what is written and differs, or what the code
+  does and the FSD never says. It can't find what the document itself leaves open. Tried once on Kavita's FSD (2026-12-13,
+  one Sonnet agent reading `fsd export --read`, about 68K tokens): 14 "must fix" (roles never defined; 7.1 and 7.2
+  disagree on who may promote a list; "more than 25 items" with no word on exactly 25; "larger screens" with no size;
+  "automatically" with no trigger; the public list link and user deletion with no rules; no answer for wrong input such as
+  0 or 31 where 1 to 30 is allowed), 9 "should fix", 5 missing areas (empty and error screens, delete confirmations, who
+  owns a list, when settings save, what an age restriction hides). Recommend: an AI step after each import, paid under a
+  cap (D60: the CLI prepares the FSD, a reviewer agent writes findings that quote the FSD word for word with a section
+  number, code checks each quote and section exists; D126), each finding a question on the dashboard's Questions page,
+  answered by the PM in words that go into the FSD as `fsd write` writes them; a finding answered "fine as it is" is
+  kept and not asked again. Open: whether findings belong in the truth map or a list of their own; how to keep two runs
+  from asking the same thing in other words.*
