@@ -75,7 +75,8 @@ public sealed class FsdReadingTests : IDisposable
         Assert.StartsWith("# Shop\n\nLast changed on ", md, StringComparison.Ordinal);
         Assert.Contains("Made on 13 Dec 2026.", md, StringComparison.Ordinal);
         Assert.Contains("## Contents\n\n- 1 Orders\n  - 1.1 Order list\n- 2 Settings\n", md, StringComparison.Ordinal);
-        Assert.Contains("## 1 Orders\n\nOrders ship within two days of payment.\n\nA refund sends", md, StringComparison.Ordinal);
+        // A section's sentences are its requirements: one bullet each.
+        Assert.Contains("## 1 Orders\n\n- Orders ship within two days of payment.\n- A refund sends", md, StringComparison.Ordinal);
         Assert.Contains("### 1.1 Order list", md, StringComparison.Ordinal);
     }
 

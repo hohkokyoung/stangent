@@ -19,19 +19,25 @@ const reading: Reading = {
 };
 
 describe('the FSD to read (D706)', () => {
+  it('keeps the introduction before the first heading as paragraphs, not requirements', () => {
+    render(<FsdView reading={{ ...reading, front: [{ kind: 'sentences', sentences: ['This document describes Kavita.'] }] }} />);
+    expect(document.querySelector('.fsd-front p')!.textContent).toBe('This document describes Kavita.');
+    expect(document.querySelector('.fsd-front li')).toBeNull();
+  });
+
   it('says which saved version it shows, and when it was made', () => {
     expect(versionLine(reading)).toBe('Last changed on 13 December 2026 by Trial PM (commit 8e5b116). Made on 13 December 2026.');
     expect(versionLine({ ...reading, commit: null })).toBe('Not committed yet. Made on 13 December 2026.');
   });
 
-  it('shows the title, a contents list that links to each section, and each sentence on its own line', () => {
+  it('shows the title, a contents list that links to each section, and each requirement as its own bullet', () => {
     render(<FsdView reading={reading} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Kavita Functional Specification');
     expect(screen.getByRole('link', { name: '7.2Reading list details' }).getAttribute('href')).toBe('#s2');
     const section = document.getElementById('s2')!;
-    expect([...section.querySelectorAll('.fsd-para p')].map((p) => p.textContent)).toEqual([
+    expect([...section.querySelectorAll('.fsd-reqs li')].map((p) => p.textContent)).toEqual([
       "A reading list's screen shows its summary.", 'The filter box appears once a list has more than 10 items.']);
-    expect(section.querySelectorAll('li')).toHaveLength(2);
+    expect(section.querySelectorAll('li')).toHaveLength(4);   // the two requirements and the FSD's own list of two
   });
 
   it('saves as PDF through the browser print window', () => {

@@ -123,8 +123,9 @@ when, what, and where. Search, from the mockup, isn't built.
 
 The address `/fsd`, under Home in the sidebar; `GET /api/fsd/<doc>` (`FsdReading.Build`). The FSD as last committed, so
 never words nobody approved: its title, a version line ("Last changed on 18 November 2026 by Pat (commit f4abc65). Made on
-13 December 2026."), a contents list linking to each section, then every section with each paragraph one sentence per
-line, the words unchanged (`FsdReading.Sentences`, tested word for word). "Save as PDF" opens the browser's own print
+13 December 2026."), a contents list linking to each section, then every section with each sentence a bullet, since each is a
+requirement (the introduction before the first heading stays paragraphs; no numbers, which would move when a sentence is
+added), the words unchanged (`FsdReading.Sentences`, tested word for word). "Save as PDF" opens the browser's own print
 window: the page prints light whatever the screen's theme, the contents on the first page, each chapter on a new page,
 page numbers at the bottom. No PDF library and nothing installed. `stangent fsd export <doc> --read` writes the same copy
 as Markdown, `<doc>.read.md`.

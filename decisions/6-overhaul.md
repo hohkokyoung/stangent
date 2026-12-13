@@ -6434,3 +6434,7 @@ test holds, for tools. **Why:** the plain export is the chapters' own Markdown: 
 seven sentences in one), no title, no contents, `#` marks when not rendered. **Cost:** a sentence split by rule can
 still cut after an abbreviation the list doesn't know ("approx. 5"); the words are never changed, only where a line breaks.
 A PDF needs a browser; a CLI-only PDF stays unbuilt (it needs a renderer installed).
+**Owner's look (2026-12-13), "if it's a list of requirement, we should show it that way":** a section's sentences are
+its requirements, shown one bullet each on the page, in the PDF and in `--read`; the text before the first heading is an
+introduction and stays paragraphs. Not numbered (7.2.1, 7.2.2): a number by position would move when a sentence is added,
+and one cited in a ticket would then point at another requirement (D117, D118). The PDF prints on white.

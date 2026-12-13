@@ -464,3 +464,5 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   .fsd-section h2, .fsd-section h3, .fsd-section h4 { break-after: avoid; }
   .fsd-para p, .fsd-list li { orphans: 2; widows: 2; }
 }
+.fsd-reqs { list-style: disc; }
+.fsd-reqs li::marker, .fsd-list li::marker { color: var(--ink-muted); }

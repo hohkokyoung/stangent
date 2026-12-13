@@ -177,23 +177,29 @@ public static partial class FsdReading
         foreach (var c in reading["contents"]!.AsArray().OfType<JsonObject>())
             sb.Append(new string(' ', 2 * ((int)c["level"]! - 1))).Append("- ").Append(Heading(c)).Append('\n');
         sb.Append('\n');
-        Blocks(sb, reading["front"]!.AsArray());
+        Blocks(sb, reading["front"]!.AsArray(), asList: false);
         foreach (var s in reading["sections"]!.AsArray().OfType<JsonObject>())
         {
             sb.Append(new string('#', Math.Min(6, (int)s["level"]! + 1))).Append(' ').Append(Heading(s)).Append("\n\n");
-            Blocks(sb, s["blocks"]!.AsArray());
+            Blocks(sb, s["blocks"]!.AsArray(), asList: true);
         }
         return sb.ToString().TrimEnd('\n') + "\n";
     }
 
     static string Heading(JsonObject s) => (string?)s["number"] is { Length: > 0 } number ? $"{number} {(string?)s["title"]}" : (string?)s["title"] ?? "";
 
-    static void Blocks(StringBuilder sb, JsonArray blocks)
+    /// <summary>A section's sentences are its requirements, one bullet each (owner: "if it's a list of requirement, we should
+    /// show it that way"); the text before the first heading is an introduction, so stays paragraphs.</summary>
+    static void Blocks(StringBuilder sb, JsonArray blocks, bool asList)
     {
         foreach (var b in blocks.OfType<JsonObject>())
         {
             switch ((string?)b["kind"])
             {
+                case "sentences" when asList:
+                    foreach (var s in b["sentences"]!.AsArray()) sb.Append("- ").Append((string?)s).Append('\n');
+                    sb.Append('\n');
+                    break;
                 case "sentences":
                     foreach (var s in b["sentences"]!.AsArray()) sb.Append((string?)s).Append("\n\n");
                     break;

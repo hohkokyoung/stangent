@@ -67,7 +67,7 @@ export function FsdView({ reading }: { reading: Reading }) {
         </ol>
       </nav>
 
-      {reading.front.length > 0 && <div className="fsd-front"><Blocks blocks={reading.front} /></div>}
+      {reading.front.length > 0 && <div className="fsd-front"><Blocks blocks={reading.front} intro /></div>}
 
       {reading.sections.map((s) => {
         const H = (`h${Math.min(6, s.level + 1)}`) as 'h2';
@@ -82,11 +82,13 @@ export function FsdView({ reading }: { reading: Reading }) {
   );
 }
 
-function Blocks({ blocks }: { blocks: ReadingBlock[] }) {
+/** A section's sentences are its requirements, one bullet each; the introduction before the first heading stays paragraphs. */
+function Blocks({ blocks, intro = false }: { blocks: ReadingBlock[]; intro?: boolean }) {
   return (
     <>
       {blocks.map((b, i) => {
-        if (b.kind === 'sentences') return <div key={i} className="fsd-para">{b.sentences.map((s, j) => <p key={j}><Inline text={s} /></p>)}</div>;
+        if (b.kind === 'sentences' && intro) return <div key={i} className="fsd-para">{b.sentences.map((s, j) => <p key={j}><Inline text={s} /></p>)}</div>;
+        if (b.kind === 'sentences') return <ul key={i} className="fsd-list fsd-reqs">{b.sentences.map((s, j) => <li key={j}><Inline text={s} /></li>)}</ul>;
         if (b.kind === 'list') {
           const L = b.ordered ? 'ol' : 'ul';
           return <L key={i} className="fsd-list">{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</L>;
