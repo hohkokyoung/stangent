@@ -135,7 +135,7 @@ describe('Tests page (D708)', () => {
     const email = screen.getByRole('button', { name: /Change email/ });
     fireEvent.click(email);
     expect(email.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: 'Open', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open$/ }));
     expect(screen.getByRole('button', { name: /Change email/ }).getAttribute('aria-expanded')).toBe('true');
   });
 
