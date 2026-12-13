@@ -156,7 +156,10 @@ export function SavePage({ doc, map, changes, reload }: { doc: string; map: Trut
         {drafting ? (
           <p className="empty">Shown once the AI has finished drafting.</p>
         ) : !review ? (
-          <p className="empty" role="status">{busy === 'check' ? 'Checking the FSD…' : 'Not checked yet.'}</p>
+          <div className="save-actions">
+            <p className="empty" role="status">{busy === 'check' ? 'Checking the FSD…' : 'Not checked yet.'}</p>
+            {busy !== 'check' && <button type="button" className="button button-secondary" onClick={check}>Check again</button>}
+          </div>
         ) : (
           <ReviewList review={review} />
         )}

@@ -31,8 +31,9 @@ public sealed class DashboardServer : IAsyncDisposable
     public const string WriteHeader = "X-Stangent";
 
     readonly WebApplication app;
+    readonly DashboardWrites writes;
 
-    DashboardServer(WebApplication app, Uri url) { this.app = app; Url = url; }
+    DashboardServer(WebApplication app, DashboardWrites writes, Uri url) { this.app = app; this.writes = writes; Url = url; }
 
     /// <summary>Where the server answers, e.g. <c>http://127.0.0.1:53124/</c>.</summary>
     public Uri Url { get; }
@@ -117,13 +118,14 @@ public sealed class DashboardServer : IAsyncDisposable
 
         await app.StartAsync(ct);
         var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
-        return new DashboardServer(app, new Uri(address.TrimEnd('/') + "/"));
+        return new DashboardServer(app, writes, new Uri(address.TrimEnd('/') + "/"));
     }
 
     public Task WaitForShutdownAsync(CancellationToken ct = default) => app.WaitForShutdownAsync(ct);
 
     public async ValueTask DisposeAsync()
     {
+        writes.Dispose();
         await app.StopAsync();
         await app.DisposeAsync();
     }
@@ -167,7 +169,9 @@ public sealed class DashboardServer : IAsyncDisposable
         if (req.ContentType is not { } type || !type.StartsWith("application/json", StringComparison.OrdinalIgnoreCase)) return false;
         var origin = req.Headers.Origin.ToString();
         if (origin.Length == 0) return true;
-        return Uri.TryCreate(origin, UriKind.Absolute, out var o) && o.Scheme == "http" && o.Host is "127.0.0.1" or "localhost";
+        // This server's own port only: a page from another server on this machine (a dev server on :3000) is refused too.
+        return Uri.TryCreate(origin, UriKind.Absolute, out var o) && o.Scheme == "http" && o.Host is "127.0.0.1" or "localhost"
+            && o.Port == req.HttpContext.Connection.LocalPort;
     }
 
     static async Task<JsonObject?> Body(HttpRequest req)
@@ -180,6 +184,11 @@ public sealed class DashboardServer : IAsyncDisposable
     static IResult Do(Func<JsonObject> write)
     {
         try { return Json(write()); }
+        // A value of the wrong type in the body ("item": "x"): said in the JSON shape, not a bare 500.
+        catch (Exception e) when (e is InvalidOperationException or FormatException)
+        {
+            return Error(StatusCodes.Status400BadRequest, "bad_request", $"The request's body has a value of the wrong type: {e.Message}");
+        }
         catch (StangentException e)
         {
             var error = new JsonObject { ["code"] = e.Code, ["message"] = e.Message, ["details"] = new JsonArray([.. e.Details.Select(d => (JsonNode)d)]) };

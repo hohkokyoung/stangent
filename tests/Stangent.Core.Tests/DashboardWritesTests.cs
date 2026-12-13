@@ -199,8 +199,21 @@ public sealed class DashboardWritesTests : IDisposable
         Assert.Equal(0, (int)writes.Changes("shop")["unsavedAnswers"]!);
         writes.Rule("shop", [Question("undocumented")], "keep", "The settings page has a filters screen.", PmAnswers.MapId(Map()));
         Assert.Equal(1, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        // The words are the draft; the keep stays its author's, so the page offers "write again", never an Undo that clears it.
         var entry = Map()["undocumented"]!.AsArray().Single()!;
-        Assert.Equal((false, (string?)null), ((bool?)entry["committed"], (string?)entry["by"]));
+        Assert.Equal((false, "Pat PM"), ((bool?)entry["committed"], (string?)entry["by"]));
+    }
+
+    [Fact]
+    public void A_ruling_code_moved_stays_its_authors_even_with_its_lines_not_committed()
+    {
+        // D676 re-sorts rulings by page, so a moved entry's lines are new to git blame; its carriedFrom says who ruled.
+        var e = new RulingEntry
+        {
+            State = "conflict", Ruling = "restated", Statement = "The shop calls the customer.", RulingLine = 40, StatementLine = 41,
+            CarriedFrom = new JsonObject { ["ruling"] = "restated", ["by"] = "Pat PM", ["on"] = "2026-11-18", ["commit"] = "abc1234" },
+        };
+        Assert.Equal(new TruthMap.Person(true, "Pat PM", "2026-11-18", "abc1234"), TruthMap.Who(e, null, new Dictionary<int, TruthMap.BlameLine>()));
     }
 
     [Fact]
@@ -248,9 +261,13 @@ public sealed class DashboardWritesTests : IDisposable
             Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", body, header: false));
             Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", "questions=1", type: "application/x-www-form-urlencoded"));
             Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", body, origin: "http://evil.example"));
+            Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", body, origin: "null"));
+            // Another server on this machine (a dev server on another port) is another site too.
+            Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", body, origin: $"http://localhost:{server.Url.Port + 1}"));
             Assert.Equal(yaml, File.ReadAllText(Rulings.PathFor(Root, "shop")));
 
             Assert.Equal(HttpStatusCode.NotFound, await Post(server, "/api/rule/other", body));
+            Assert.Equal(HttpStatusCode.BadRequest, await Post(server, "/api/words/shop", """{"item":"seven"}"""));
             Assert.Equal(HttpStatusCode.UnprocessableEntity, await Post(server, "/api/rule/shop", body.Replace(PmAnswers.MapId(Map()), "00000000", StringComparison.Ordinal)));
             Assert.Equal(HttpStatusCode.OK, await Post(server, "/api/rule/shop", body, origin: $"http://127.0.0.1:{server.Url.Port}"));
             Assert.Contains("ruling: fsd-right", File.ReadAllText(Rulings.PathFor(Root, "shop")), StringComparison.Ordinal);

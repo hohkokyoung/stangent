@@ -362,8 +362,12 @@ const keepWords = 'What should it do? One sentence. It goes into the FSD.';
  * what happens (DESIGN.md rule 8). The words go to `fsd rule` as `/stangent:rule` sends them (D371). Null when the
  * finding has nothing to answer or no question number.
  */
-export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'parts' | 'controls'>): Choice[] | null {
+export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'parts' | 'controls'> & Partial<Pick<Finding, 'by' | 'committed'>>): Choice[] | null {
   if (partsOf(f).length === 0) return null;
+  // New words not saved yet on a ruling someone saved before (git still names its author): written again, never undone,
+  // since undoing would clear the saved ruling with them.
+  if (!f.waiting && f.committed === false && f.by)
+    return [f.kind === 'not-in-fsd' ? { answer: 'keep', label: 'Write the words again', ask: keepWords } : { ...ownWords, label: 'Write the words again' }];
   // A keep that still owes its sentence (D417): the sentence is the answer.
   if (!f.waiting && f.needsWords) return [{ answer: 'keep', label: 'Write what it should do', ask: keepWords }];
   if (!f.waiting) return null;
@@ -447,7 +451,8 @@ function UndoAnswer({ f }: { f: Finding }) {
   const answer = useContext(Writes);
   const [error, setError] = useState<string | null>(null);
   const questions = partsOf(f).map((p) => p.question);
-  if (!answer || f.committed !== false || questions.length === 0) return null;
+  // Only a ruling given since the last save: new words on a saved ruling are written again instead (answerChoices).
+  if (!answer || f.committed !== false || f.by || questions.length === 0) return null;
   return (
     <>
       <button type="button" className="link-button undo" onClick={() => answer(questions, 'clear').catch((e: Error) => setError(e.message))}>

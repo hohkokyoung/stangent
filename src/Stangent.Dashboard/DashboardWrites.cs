@@ -12,7 +12,7 @@ namespace Stangent.Dashboard;
 /// <c>fsd check</c>, <c>fsd rulings-check</c>), so the page decides nothing (D18). One write at a time; nothing outside
 /// <c>specs/fsd/&lt;doc&gt;/</c> is committed, and nothing is pushed.
 /// </summary>
-public sealed class DashboardWrites(string repoRoot)
+public sealed class DashboardWrites(string repoRoot) : IDisposable
 {
     /// <summary>Points at a folder holding <c>fsd-write-run.sh</c>, when the plugin's scripts aren't beside this build.</summary>
     public const string ScriptsVariable = "STANGENT_PLUGIN_SCRIPTS";
@@ -267,13 +267,14 @@ public sealed class DashboardWrites(string repoRoot)
                 throw new StangentException("fsd_check_refused", "The FSD's chapters can't be saved as they are; nothing was saved.", ExitCodes.Failed,
                     [.. check["refused"]!.AsArray().Select(r => (string?)r!["message"] ?? "")]);
             var paths = SavePaths(root, doc, existingOnly: true);
-            if (check["trace"]?["traceIds"]?.AsArray().Count > 0) paths.Add("specs/trace.yaml");
+            if (check["trace"]?["traceIds"]?.AsArray().Count > 0 && File.Exists(Path.Combine(root, "specs", "trace.yaml"))) paths.Add("specs/trace.yaml");
             GitOrThrow(root, ["add", "--", .. paths]);
             // Exit 0: nothing staged under these paths differs from HEAD, so there is nothing to save.
             if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is not null)
                 return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the FSD's answers and words are as last saved.", ["answers"] = 0 };
             var answers = Changes(doc)["unsavedAnswers"]!.GetValue<int>();
-            var message = $"Rulings on {doc}, saved from the Stangent dashboard\n\n{(answers == 1 ? "1 answer" : $"{answers} answers")} by {user}; the commit approves them and the FSD words shown before saving (D380, D705).";
+            var what = answers switch { 0 => "The FSD's words", 1 => "1 answer and the FSD's words", _ => $"{answers} answers and the FSD's words" };
+            var message = $"Rulings on {doc}, saved from the Stangent dashboard\n\n{what} shown before saving, approved by {user} (D380, D705).";
             GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
             var sha = Git(root, ["rev-parse", "HEAD"])?.Trim();
             var rebuilt = Rebuild(repo, doc);
@@ -284,6 +285,14 @@ public sealed class DashboardWrites(string repoRoot)
                 ["summary"] = $"Saved as {user}. Nothing was pushed.",
             };
         }
+    }
+
+    /// <summary>Stopping the dashboard stops a paid draft still running (its whole process tree), so nothing spends unseen.</summary>
+    public void Dispose()
+    {
+        lock (gate)
+            foreach (var job in drafts.Values.Where(j => j.State == "running"))
+                try { job.Process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
     }
 
     /// <summary>The files a save may commit, relative to the repo.</summary>

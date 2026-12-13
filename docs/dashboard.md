@@ -20,7 +20,8 @@ It prints one envelope as soon as it answers, then serves until Ctrl+C:
 
 Open the `url` in a browser. It listens on 127.0.0.1 only and refuses a request naming any other host (400), so nothing
 off the machine, and no web page elsewhere, can reach it. A write (D705) must also be a POST of JSON carrying the
-`X-Stangent` header, with an `Origin`, when the browser sends one, on 127.0.0.1 or localhost; anything else is 403. A page
+`X-Stangent` header, with an `Origin`, when the browser sends one, on 127.0.0.1 or localhost at this server's own port
+(a page from another local server is refused too); anything else is 403, and a body value of the wrong type is 400. A page
 on another site can't send that header or JSON without the browser asking this server first, and it never says yes. Warnings (pages not built, no truth map) go to stderr. A port
 already taken is exit 2, `port_in_use`.
 
@@ -94,8 +95,9 @@ Built from `truth-map.json` (contract `truth-map` v3, written by `stangent fsd r
   the review didn't find again. A kept finding that owes its words gets "Write what it should do". The words go to
   `fsd rule` as `/stangent:rule` sends them; "Recording your answer…" while it runs; what refused it, in its words. A group
   of controls shown as one (D677) is answered control by control, each its own question and sentence. An answer not saved
-  yet says "Answered: … Not saved yet." (or the person's name once git knows it), offers "Undo this answer" (`clear`), and
-  stays under the "Ruling needed" filter until saved. A bar at the bottom says how many answers aren't saved, with
+  yet says "Answered: … Not saved yet.", offers "Undo this answer" (`clear`), and stays under the "Ruling needed" filter
+  until saved. New words given to a ruling saved before (a keep that owed its sentence) keep that ruling's author and say
+  "not saved yet"; they offer "Write the words again", never Undo, since `clear` would wipe the saved ruling too. A bar at the bottom says how many answers aren't saved, with
   "Review and save".
   D682: a "Look again" says whether the app's code changed or only Stangent's description of it (`codeSince`); D683: a
   ruling whose app code is unchanged isn't flagged at all. Every row status is a tinted tag (D683: dots and marks were
@@ -144,7 +146,8 @@ npm --prefix tools/dashboard run build   # → tools/dashboard/dist
 `dotnet build` runs the npm build itself when the pages' sources are newer than `dist/` (Node needed only to build), warns
 if it couldn't, and copies `dist/` and `design/tokens.css` to `dashboard/` beside the assemblies. To work on the pages
 with hot reload, run `stangent dashboard --port 5199` in a repo, then `npm --prefix tools/dashboard run dev` (it sends
-`/api` and `/tokens.css` to `STANGENT_URL`, default `http://127.0.0.1:5199`). `STANGENT_DASHBOARD_DIR` makes the server
+`/api` and `/tokens.css` to `STANGENT_URL`, default `http://127.0.0.1:5199`, with that address as the `Origin`, since
+the server takes writes only from its own). `STANGENT_DASHBOARD_DIR` makes the server
 serve another folder of built pages.
 
 Rules the code keeps:
@@ -168,7 +171,10 @@ answer written as `fsd rule` writes it and saved as one commit of the FSD's file
 alone), an answer against an older map refused with nothing written, the PM's own words shown before and after and saved
 with the chapters, words for code no section covers waiting for the section picked, a sentence given later to a
 committed keep counted as unsaved, Save refused without a git name, a limit required for the paid draft, writes from
-other pages refused (no header, a form, another site's Origin). Page tests for Home, Save and the answer buttons. Tried
+other pages refused (no header, a form, another site's Origin). A ruling code moved (D676) stays its author's though its lines are new to git. Page tests for Home, Save and the answer
+buttons. A fresh reviewer (2026-12-13) read the commit: two real faults (a carried ruling read as a draft; Undo on new
+words would clear the saved ruling), fixed with tests, and five small ones fixed (the commit message for words only,
+the Origin's port, a wrongly typed body, a running draft on stop, "Check again" after a failed check). Tried
 on a copy of Kavita in a headless browser (2026-12-13): Home → Open 7.2 → "The app is right" → Review and save → the PM's
 own words written → Save, one commit as the PM; a control in a group answered on its own; phone width and dark. Looked at on Kavita's real truth map, desktop and 375px, light and
 dark (D674), and read against `DESIGN.md` by a fresh reviewer. Not yet: `stangent design page --screens` with the
@@ -180,7 +186,10 @@ dashboard as the app (D672).
   with the PM's answers, as `/stangent:rule` does today. The page lists answers and FSD sentences, not those lines.
 - An answer is per question; a ruled finding has no "change my answer" button yet, only Undo before Save.
 - The paid draft needs Claude Code installed and signed in on the PM's machine, and the plugin's scripts beside this
-  build or named by `STANGENT_PLUGIN_SCRIPTS`. Stopping the dashboard doesn't stop a draft already running.
+  build or named by `STANGENT_PLUGIN_SCRIPTS`. Stopping the dashboard stops a draft still running (its process tree);
+  what it spent so far stays spent.
+- When `fsd check` moves trace entries, Save adds `specs/trace.yaml` whole, other uncommitted edits in it included.
+- A finding with no question number grouped with numbered ones (D677) shows no answer for its own controls; rare.
 - Tried by no real PM yet: that try comes next, before any other page (D705).
 
 ## Not built yet

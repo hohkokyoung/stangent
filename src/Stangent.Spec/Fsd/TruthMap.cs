@@ -267,13 +267,15 @@ public static partial class TruthMap
         // A ruling drafted from Jira is committed only when its words and its jira line are too: a new statement under a committed
         // `ruling: restated` line mustn't count unconfirmed (D374).
         if (e.Jira is not null && new[] { e.StatementLine, e.JiraLine }.Any(l => l > 0 && !blame.ContainsKey(l))) return new Person(false, null, null, null);
-        // D705: the PM's sentence given later to a committed ruling (a keep that owed its words, D417) is an answer too: not
-        // committed, it is a draft like any other.
-        if (e.Statement is not null && e.StatementLine > 0 && e.StatementLine != line && !blame.ContainsKey(e.StatementLine)) return new Person(false, null, null, null);
         // D676: a ruling code moved (re-sorted by page) is still the PM's, as git had it before the move.
         if (e.CarriedFrom is { } cf && e.Ruling is not null && (string?)cf["ruling"] == e.Ruling)
             return new Person(true, (string?)cf["by"], (string?)cf["on"], (string?)cf["commit"]);
-        return blame.TryGetValue(line, out var b) ? new Person(true, b.Author, b.Date, b.Commit) : new Person(false, null, null, null);
+        if (!blame.TryGetValue(line, out var b)) return new Person(false, null, null, null);
+        // D705: new words given later to a committed ruling (a keep that owed its sentence, D417) are an answer too: not
+        // committed, they are a draft. The ruling itself stays its author's, so the page can tell new words from a new ruling.
+        if (e.Statement is not null && e.StatementLine > 0 && e.StatementLine != line && !blame.ContainsKey(e.StatementLine))
+            return new Person(false, b.Author, b.Date, b.Commit);
+        return new Person(true, b.Author, b.Date, b.Commit);
     }
 
     // ---- truth-map.json ---------------------------------------------------------------------------------------------------

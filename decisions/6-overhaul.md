@@ -6408,3 +6408,8 @@ controls shown as one (D677) would have had one sentence for all: each control i
 a copy of Kavita in a headless browser: the whole loop, one commit as the PM. **Known gaps:** Save commits all of
 `rulings.yaml`, uncommitted refresh lines included; no "change my answer" after a save; the draft needs Claude Code
 signed in on the PM's machine; no real PM has tried it.
+**Fresh check (2026-12-13), fixed:** a ruling code moved (D676) read as a draft once its statement line was new to git:
+the carried ruling is now read first; new words on a saved ruling keep its author, so the page offers "Write the words
+again" instead of an Undo that would have cleared the saved keep. Also: the commit message for words only, writes only
+from the server's own port, a wrongly typed body answered 400, a running draft stopped with the dashboard, "Check again".
+Left, listed in `docs/dashboard.md`: `specs/trace.yaml` added whole; an unnumbered finding in a group has no answer.

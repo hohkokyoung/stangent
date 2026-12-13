@@ -296,13 +296,25 @@ describe('ruling from the page (D705, was D693\'s line for Claude)', () => {
   it('offers Undo on an answer not saved yet, and Save when answers wait', async () => {
     const calls: unknown[][] = [];
     const drafted = { ...data, waiting: [], chapters: data.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => ({
-      ...r, findings: r.findings.map((f) => (f.waiting ? { ...f, waiting: false, question: 28, by: 'Pat', committed: false, ruling: 'Ruled: the app is right' } : f)) })) })) };
+      ...r, findings: r.findings.map((f) => (f.waiting ? { ...f, waiting: false, question: 28, by: null, committed: false, ruling: 'Ruled: the app is right' } : f)) })) })) };
     render(<TruthMap data={drafted} unsaved={1} initialFilter="ruling" onAnswer={async (...a) => { calls.push(a); }} />);
     expect(screen.getByRole('link', { name: 'Review and save' }).getAttribute('href')).toBe('/save?doc=kavita-fsd');
     expect(screen.getByText(/1 answer is not saved yet/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Reading list details/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Undo this answer' }));
     await waitFor(() => expect(calls).toEqual([[[28], 'clear']]));
+  });
+
+  it('offers to write new words again, never Undo, when the ruling under them was saved before', async () => {
+    const { answerChoices } = await import('./TruthMap');
+    const words = { kind: 'not-in-fsd' as const, standing: 'ruled', waiting: false, needsWords: false, controls: [], question: 9, by: 'Planter PM', committed: false };
+    expect(answerChoices(words)?.map((c) => [c.answer, c.label])).toEqual([['keep', 'Write the words again']]);
+    const drafted = { ...data, waiting: [], chapters: [{ ...data.chapters[0], rows: [row({ key: 'S-0018', number: '7.1', title: 'Reading lists screen',
+      findings: [finding({ ...words, fsd: null, app: ['Selects a card.'], ruling: 'Ruled: kept, words written', on: '2026-11-18', words: 'Selects a card.' })] })] }] };
+    render(<TruthMap data={drafted} onAnswer={async () => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Reading lists screen/ }));
+    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Write the words again' })).toBeTruthy();
   });
 
   it('answers each control of a group shown as one on its own, with its own sentence', async () => {
