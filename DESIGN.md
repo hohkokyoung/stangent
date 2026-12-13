@@ -94,7 +94,7 @@ The same word means the same thing on every page.
 | Words needed, Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
 | Differs, Deploy failed | `--warn-*` | the FSD and the app disagree; a step failed |
 | Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
-| Not in the app, Not checked, Out of scope, In review, Not set | `--neutral-*` | facts with no action from this person |
+| Not in the app, Not checked, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
 | Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
 
 ## Components
@@ -118,7 +118,11 @@ What the mockups settled; the dashboard's code reuses one of each.
   panel of their own; a filter sitting on a list has none, since the list's border is already the line there (D675,
   owner: "the lines here feels redundant"). Counts on tabs are fine ("Waiting 1"). Not pills in a grey track.
 - **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
-  link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows.
+  link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows. D705: a finding's
+  answers are secondary buttons of equal weight in the ruling strip (rule 8), "In my own words" a link after them; a
+  sentence the answer needs opens in place under them, with "Record answer" as its primary. Save is the page's one primary.
+- **Save bar (D705).** When answers aren't saved, one bar floats at the bottom of the truth map (`--surface`, `--rule`
+  border, `--shadow-popover`, since it floats): how many in bold, then "Review and save" as the primary button.
 - **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.
   On the truth map every status and every finding's kind is the tinted tag, one shape throughout: the owner tried a dot
   and the word, then a mark and the word, and chose the tinted tag (D681, D683).

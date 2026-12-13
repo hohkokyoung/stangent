@@ -147,7 +147,7 @@ public static class TruthMapPage
         var notAsked = n - answered.Count;
         if (notAsked > 0) line += answered.Count == 0 ? (n == 1 ? ", not asked: nothing to answer now" : ", none asked: nothing to answer now") : $"; {notAsked} not asked";
         var drafts = findings.Count(f => (bool?)f["committed"] == false);
-        if (drafts > 0) line += $"; {(drafts == 1 ? "1 answer is" : $"{drafts} answers are")} a draft, not committed";
+        if (drafts > 0) line += $"; {(drafts == 1 ? "1 answer is" : $"{drafts} answers are")} not saved yet";
         return line + ".";
     }
 

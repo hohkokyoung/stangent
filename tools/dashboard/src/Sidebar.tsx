@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ChevronDown } from './icons';
 
-// DESIGN.md's sidebar: the same pages in the same order on every page; Settings at the bottom. Only the truth map is
-// built so far, so every other page is a plain line that says so, never a link to nothing.
+// DESIGN.md's sidebar: the same pages in the same order on every page; Settings at the bottom. Home and the truth map are
+// built (D674, D705), so every other page is a plain line that says so, never a link to nothing.
 const pages = ['Home', 'Contents', 'Truth map', 'Questions', 'Words to write', 'App map', 'Tests', 'Releases'];
-const built: Record<string, string> = { 'Truth map': '/truth-map' };
+const built: Record<string, string> = { Home: '/', 'Truth map': '/truth-map' };
 
 export function Sidebar({ project, current }: { project: string; current: string }) {
   // Below tablet width the list folds under a "Pages" button, so the page's content comes first on a phone.

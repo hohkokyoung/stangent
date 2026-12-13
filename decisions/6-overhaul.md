@@ -6376,3 +6376,35 @@ alone). **Fresh check (2026-12-13), fixed:** `- kept:` now works for an archived
 pin says the developer's update is the step; `Directory.Build.props` is read; `ci main` says how many packs couldn't be
 read, so a run that hit GitHub's hourly limit (60 calls without a token, about 26 per `skills packs`) doesn't pass for
 clean.
+
+## D705 · The dashboard's next build: Home and ruling from the page, tried by one real PM before the rest; a click is a draft, Save commits
+
+**Date:** 2026-12-13. **Who:** the owner picked (1)–(3) on my recommendation ("Home + ruling", "Draft, then Save") and (4)
+against it ("Include the words"); the
+details are my calls (memory "keep going on my calls"). (1) **Order:** the smallest set that lets a PM work in the
+browser with no Claude Code: a Home page and ruling from the truth map page (D12, D371; today `/stangent:rule`). Then one
+real PM tries it on one real project, and what they say shapes the rest. The other sidebar pages (Contents, Questions,
+Words to write, App map, Tests, Releases, Settings) wait until after that try, as mockups. (2) **A click is a draft:** an
+answer clicked on a waiting finding is written at once to `specs/fsd/<doc>/rulings.yaml` by the same code as
+`stangent fsd rule` (`PmAnswers.Apply`, with the map id the page was built from, so an answer to an old number is
+refused), and the truth map is rebuilt (`fsd rulings-check`); the page shows it as "Not saved yet". (3) **Save commits:**
+one "Save" button makes one git commit under the PM's own git name, holding only that FSD's `rulings.yaml`, and with
+(4) its chapter files and `ids.json`; never a push, never a file outside `specs/fsd/<doc>/`. As D371 has it, the answers
+count only once committed. (4) **The FSD's words too** (owner "Include the words", over ruling only): before saving, the
+page writes the FSD's new sentences as `/stangent:rule` steps 5–7 do: the PM's own words by code (`fsd write`, free),
+code no section covers placed in a section the PM picks from a list (never guessed), and "the app is right" drafted by
+the AI writer (`fsd-write-run.sh`, paid) only after the PM types a spending limit; then `fsd check` runs and the page
+shows each changed sentence old and new and every section the commit changes, and Save approves exactly that (D380). **Why:** a page nobody uses
+yet teaches less than one PM using two pages; a misclick stays a draft until Save. **Cost:** the dashboard is no longer
+read only, so its write calls must refuse requests from other web pages, not only other host names; a PM still needs the
+repo cloned and Stangent installed to run it (D665, local first), and the AI draft needs Claude Code installed and
+signed in on that machine, run headless by the page.
+**Built 2026-12-13:** `DashboardWrites` (rule, words, the paid draft through `fsd-write-run.sh`, review, save) behind
+POSTs that need the `X-Stangent` header, JSON and a local Origin; Home, the answer buttons and Save in `tools/dashboard/`.
+**Found while building:** a sentence given later to a committed keep (D417's owed words) changed only its statement
+line, so the truth map counted it saved: `TruthMap.Who` now treats an uncommitted statement line as a draft. A group of
+controls shown as one (D677) would have had one sentence for all: each control is now answered on its own. D693's
+"tell Claude" line is replaced by the buttons, its two tests rewritten for them (behaviour changed on purpose). Tried on
+a copy of Kavita in a headless browser: the whole loop, one commit as the PM. **Known gaps:** Save commits all of
+`rulings.yaml`, uncommitted refresh lines included; no "change my answer" after a save; the draft needs Claude Code
+signed in on the PM's machine; no real PM has tried it.

@@ -36,8 +36,11 @@ export interface Finding {
   by: string | null;
   on: string | null;
   committed: boolean | null;
-  /** D693: the question's number in truth-map.json, the one the PM says to Claude; null when it has none. */
+  /** D693: the question's number in truth-map.json; null when it has none. */
   question?: number | null;
+  /** D705: every question a merged group stands for (listed controls shown as one), each with its own controls, so each
+   * control gets its own answer and sentence. */
+  parts?: { question: number; controls: Control[] }[];
 }
 
 export interface Row {
@@ -85,6 +88,61 @@ export interface TruthMapData {
   settled: number;
   waiting: Waiting[];
   chapters: Chapter[];
+  /** D705: the map this page was built from, sent back with an answer so one given against an older map is refused. */
+  mapId?: string;
+}
+
+/** D705: where saving stands (GET /api/changes/<doc>). */
+export interface Changes {
+  doc: string;
+  mapId: string;
+  /** Answers written but not committed. */
+  unsavedAnswers: number;
+  /** Files under specs/fsd/<doc>/ a save would commit. */
+  files: string[];
+  words: {
+    /** Rulings with the PM's own words, ready to write into the FSD (free). */
+    own: number;
+    /** Code no section covers, with the PM's words: each needs a section picked. */
+    toPlace: { question: number | null; title: string; words: string | null; page: string | null }[];
+    /** Rulings that the app is right: an AI drafts each sentence (paid). */
+    toDraft: number;
+    sections: { id: string; number: string; title: string }[];
+  };
+  branch: string | null;
+  /** The git name a save is made under; null when git has none. */
+  user: string | null;
+  draft: Draft | null;
+  /** Whether this copy of Stangent can run the AI step. */
+  aiScripts: boolean;
+}
+
+export interface Draft {
+  state: 'running' | 'done' | 'failed';
+  started: string;
+  capUsd: number;
+  exit: number | null;
+  summary: string | null;
+  error: string | null;
+}
+
+/** D705: what Save commits (POST /api/review/<doc>): fsd check's list and each changed sentence. */
+export interface Review {
+  ok: boolean;
+  status: 'refused' | 'unchanged' | 'ready';
+  changes: Record<'added' | 'removed' | 'renamed' | 'moved' | 'changed', { id: string; heading?: string; was?: string; now?: string }[]>;
+  refused: { kind: string; message: string }[];
+  warnings: { kind: string; message: string }[];
+  sentences: { file: string | null; under: string | null; before: string[]; after: string[] }[];
+}
+
+export interface Saved {
+  saved: boolean;
+  commit?: string;
+  by?: string;
+  branch?: string;
+  answers: number;
+  summary: string;
 }
 
 export interface Docs {

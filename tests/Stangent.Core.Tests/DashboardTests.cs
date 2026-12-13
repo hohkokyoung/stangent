@@ -220,7 +220,7 @@ public class DashboardTests
         Assert.Equal("1 kept finding still needs the PM's words of what the code should do.", TruthMapPage.Why([F(words: true), F(by: "Pat")]));
         Assert.Equal("4 findings: 2 answered by Sam and Pat, latest 2 Dec 2026; 2 not asked.",
             TruthMapPage.Why([F(by: "Pat", on: "2026-11-18"), F(by: "Sam", on: "2026-12-02"), F(), F()]));
-        Assert.Equal("1 finding, answered by Pat on 1 Dec 2026; 1 answer is a draft, not committed.",
+        Assert.Equal("1 finding, answered by Pat on 1 Dec 2026; 1 answer is not saved yet.",
             TruthMapPage.Why([F(by: "Pat", on: "2026-12-01", committed: false)]));
         Assert.Equal("3 findings, none asked: nothing to answer now.", TruthMapPage.Why([F(), F(), F()]));
         Assert.Equal("No code found to compare these sentences with.", TruthMapPage.Why([]));

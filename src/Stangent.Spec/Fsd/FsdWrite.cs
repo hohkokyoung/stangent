@@ -69,6 +69,9 @@ public static partial class FsdWrite
     /// PM's sentence (D417), not written, flagged or lost by the last review.</summary>
     static bool Waiting(RulingEntry e) => Writable(e) && e.NotFound is null && e.Flagged is null;
 
+    /// <summary>A ruling <c>fsd write</c> would turn into the FSD's words now (the dashboard counts them, D705).</summary>
+    public static bool WaitingToWrite(RulingEntry e) => Waiting(e);
+
     /// <summary>A ruling that becomes FSD words, not written yet.</summary>
     static bool Writable(RulingEntry e) => e.Problem is null && e.WrittenFrom is null
         && ((e.IsDifference && e.Ruling is "restated" or "code-right") || (e.IsUndocumented && (e.Ruling == "restated" || e.Ruling == "keep" && e.Statement is not null)));

@@ -1,0 +1,269 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using Stangent.Dashboard;
+using Stangent.Spec.Fsd;
+
+namespace Stangent.Core.Tests;
+
+/// <summary>D705: ruling from the dashboard, the FSD's words, and Save, on a real imported FSD in a git repo. Each write
+/// goes through the CLI's own code; a save commits only the FSD's files under the PM's git name and pushes nothing.</summary>
+public sealed class DashboardWritesTests : IDisposable
+{
+    const string Outline = """
+        % Shop
+        # 1 Orders
+        Orders ship within two days of payment.
+        A refund sends the customer an email.
+        ## 1.1 Order list
+        The order list shows 20 orders per page.
+        # 2 Settings
+        Settings hold the shop's currency.
+        """;
+
+    readonly TempRepo archive = new();
+    readonly TempRepo repo;
+
+    public DashboardWritesTests()
+    {
+        repo = new TempRepo($"version: 1\nfsd: {{ archive: {{ name: a, path: '{archive.Root}', git: false }} }}\n");
+        Git("init", "-q");
+        Git("config", "user.name", "Pat PM");
+        Git("config", "user.email", "pat@example.com");
+        Write("src/orders.ts", string.Join("\n", Enumerable.Range(1, 30).Select(i => $"// order line {i}")) + "\n");
+        Write("src/config.ts", "// a\n// b\n// c\n");
+        Write("web/settings.html", "<p>1</p>\n<p>2</p>\n<p>3</p>\n");
+        var file = Path.Combine(Root, "shop.docx");
+        File.WriteAllBytes(file, DocxWriter.Write(Outline));
+        FsdImport.Import(repo.Repo, file);
+        Committed.All(repo.Repo);
+        Commit("setup");
+        var document = FsdOutline.Load(Root, "shop");
+        Write("specs/fsd/shop/review.json", new JsonObject
+        {
+            ["contract"] = "fsd-review", ["version"] = 2, ["doc"] = "shop", ["commit"] = "c0ffee", ["fsdVersion"] = (string)document["original"]!["hash"]!,
+            ["runs"] = new JsonArray(new JsonObject { ["run"] = 1 }, new JsonObject { ["run"] = 2 }),
+            ["findings"] = new JsonArray(
+                F("conflict", "1", "S-0001", "A refund sends the customer an email.", "No email is sent.", "src/orders.ts:5"),
+                F("match", "1.1", "S-0002", "The order list shows 20 orders per page.", "Pages by 20.", "src/config.ts:1"),
+                F("undocumented", null, null, null, "A filters screen.", "web/settings.html:3")),
+        }.ToJsonString());
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok);
+        Commit("review and rulings");
+    }
+
+    public void Dispose()
+    {
+        repo.Dispose();
+        archive.Dispose();
+    }
+
+    string Root => repo.Root;
+    StangentRepo Repo => StangentRepo.Discover(Root);
+
+    static JsonObject F(string state, string? section, string? sectionId, string? quote, string note, params string[] evidence) => new()
+    {
+        ["state"] = state, ["section"] = section, ["sectionId"] = sectionId, ["fsdQuote"] = quote, ["screen"] = null, ["note"] = note,
+        ["evidence"] = new JsonArray([.. evidence.Select(e => (JsonNode)e)]), ["runs"] = new JsonArray(1, 2),
+    };
+
+    void Write(string rel, string text)
+    {
+        var path = Path.Combine(Root, rel);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+    }
+
+    string Git(params string[] args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = Root, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd();
+        p.StandardError.ReadToEnd();
+        p.WaitForExit();
+        Assert.Equal(0, p.ExitCode);
+        return output;
+    }
+
+    void Commit(string message)
+    {
+        Git("add", "-A");
+        Git("commit", "-q", "--allow-empty", "-m", message);
+    }
+
+    JsonObject Map() => JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+
+    /// <summary>The question number of the entry in <c>truth-map.json</c> whose state is <paramref name="state"/>.</summary>
+    int Question(string state) => (int)Map()["sections"]!.AsArray().Concat(Map()["undocumented"]!.AsArray())
+        .SelectMany(s => s!["entries"] is JsonArray es ? es.AsEnumerable() : [s])
+        .First(e => (string?)e!["state"] == state && e["n"] is not null)!["n"]!;
+
+    [Fact]
+    public void An_answer_is_written_as_fsd_rule_writes_it_and_shows_as_not_saved_until_save_commits_only_the_fsd()
+    {
+        var writes = new DashboardWrites(Root);
+        var before = PmAnswers.MapId(Map());
+        var result = writes.Rule("shop", [Question("conflict")], "code", null, before);
+        Assert.Contains("the code is right", (string)result["said"]![0]!, StringComparison.OrdinalIgnoreCase);
+        Assert.True((bool)result["rebuilt"]!["ok"]!);
+        Assert.Contains("ruling: code-right", File.ReadAllText(Rulings.PathFor(Root, "shop")), StringComparison.Ordinal);
+
+        var changes = writes.Changes("shop");
+        Assert.Equal(1, (int)changes["unsavedAnswers"]!);
+        Assert.Equal(["specs/fsd/shop/rulings.yaml"], changes["files"]!.AsArray().Select(f => (string)f!));
+        Assert.Equal(("Pat PM", 1), ((string?)changes["user"], (int)changes["words"]!["toDraft"]!));   // "the app is right": an AI drafts it
+
+        // A file outside the FSD that is dirty, even staged, stays out of the commit.
+        Write("src/config.ts", "// changed by a developer\n");
+        Git("add", "src/config.ts");
+        var saved = writes.Save("shop");
+        Assert.True((bool)saved["saved"]!);
+        Assert.Equal("Pat PM", (string?)saved["by"]);
+        Assert.Equal("specs/fsd/shop/rulings.yaml", Git("show", "--name-only", "--format=", "HEAD").Trim());
+        Assert.Equal("Pat PM", Git("log", "-1", "--format=%an").Trim());
+        Assert.Contains("src/config.ts", Git("diff", "--cached", "--name-only"), StringComparison.Ordinal);
+        Assert.Equal(0, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        Assert.Empty(Git("remote").Trim());   // nowhere to push, and nothing tried
+
+        // Saved twice: nothing to save.
+        Assert.False((bool)writes.Save("shop")["saved"]!);
+    }
+
+    [Fact]
+    public void An_answer_against_an_older_map_is_refused_and_nothing_is_written()
+    {
+        var writes = new DashboardWrites(Root);
+        var yaml = File.ReadAllText(Rulings.PathFor(Root, "shop"));
+        var e = Assert.Throws<StangentException>(() => writes.Rule("shop", [Question("conflict")], "code", null, "00000000"));
+        Assert.Equal("map_rebuilt", e.Code);
+        Assert.Equal(yaml, File.ReadAllText(Rulings.PathFor(Root, "shop")));
+        Assert.Equal("map_rebuilt", Assert.Throws<StangentException>(() => writes.Rule("shop", [Question("conflict")], "code", null, null)).Code);
+    }
+
+    [Fact]
+    public void The_pms_own_words_go_into_the_fsd_the_change_is_shown_old_and_new_and_saved_with_the_answer()
+    {
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("conflict")], null, "A refund sends no email; the shop calls the customer.", PmAnswers.MapId(Map()));
+        Assert.Equal(1, (int)writes.Changes("shop")["words"]!["own"]!);
+
+        var words = writes.Words("shop", null, null, null);
+        Assert.Single(words["written"]!.AsArray());
+        var review = writes.Review("shop");
+        Assert.True((bool)review["ok"]!);
+        var sentence = Assert.Single(review["sentences"]!.AsArray());
+        Assert.Equal("1 Orders", (string?)sentence!["under"]);
+        Assert.Equal(["A refund sends the customer an email."], sentence["before"]!.AsArray().Select(s => (string)s!));
+        Assert.Equal(["A refund sends no email; the shop calls the customer."], sentence["after"]!.AsArray().Select(s => (string)s!));
+
+        writes.Save("shop");
+        var files = Git("show", "--name-only", "--format=", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Contains("specs/fsd/shop/rulings.yaml", files);
+        Assert.Contains(files, f => f.StartsWith("specs/fsd/shop/chapters/", StringComparison.Ordinal));
+        Assert.All(files, f => Assert.StartsWith("specs/fsd/shop/", f, StringComparison.Ordinal));
+        Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+    }
+
+    [Fact]
+    public void Words_about_code_no_section_covers_wait_for_the_section_the_pm_picks()
+    {
+        var writes = new DashboardWrites(Root);
+        var n = Question("undocumented");
+        writes.Rule("shop", [n], "keep", "The settings page has a filters screen.", PmAnswers.MapId(Map()));
+        var place = Assert.Single(writes.Changes("shop")["words"]!["toPlace"]!.AsArray());
+        Assert.Equal((n, "The settings page has a filters screen."), ((int?)place!["question"], (string?)place["words"]));
+
+        // Without a section nothing is placed: it is listed, never guessed.
+        Assert.Empty(writes.Words("shop", null, null, null)["written"]!.AsArray());
+        Assert.Single(writes.Words("shop", "S-0003", n, PmAnswers.MapId(Map()))["written"]!.AsArray());
+        Assert.Contains("The settings page has a filters screen.", string.Concat(Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Select(File.ReadAllText)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_sentence_given_later_to_a_committed_keep_counts_as_an_answer_not_saved_yet()
+    {
+        // A keep ruled before D417 and committed, owing its words: only its statement line changes when the PM answers.
+        var path = Rulings.PathFor(Root, "shop");
+        var lines = File.ReadAllLines(path).ToList();
+        var at = lines.FindIndex(l => l.Contains("state: \"undocumented\"", StringComparison.Ordinal));
+        var ruling = lines.FindIndex(at, l => l.TrimStart().StartsWith("ruling:", StringComparison.Ordinal));
+        lines[ruling] = lines[ruling][..(lines[ruling].IndexOf("ruling", StringComparison.Ordinal) + 6)] + ": keep";
+        File.WriteAllLines(path, lines);
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("a bare keep, as before D417");
+
+        var writes = new DashboardWrites(Root);
+        Assert.Equal(0, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        writes.Rule("shop", [Question("undocumented")], "keep", "The settings page has a filters screen.", PmAnswers.MapId(Map()));
+        Assert.Equal(1, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        var entry = Map()["undocumented"]!.AsArray().Single()!;
+        Assert.Equal((false, (string?)null), ((bool?)entry["committed"], (string?)entry["by"]));
+    }
+
+    [Fact]
+    public void Save_needs_a_git_name_and_the_paid_draft_needs_a_typed_limit()
+    {
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("conflict")], "fsd", null, PmAnswers.MapId(Map()));
+        Git("config", "user.name", "");
+        Assert.Equal("no_git_name", Assert.Throws<StangentException>(() => writes.Save("shop")).Code);
+        Assert.Contains("specs/fsd/shop/rulings.yaml", Git("status", "--porcelain"), StringComparison.Ordinal);   // nothing committed
+
+        foreach (var limit in new string?[] { null, "", "0", "-1", "abc", "none", "1000" })
+            Assert.Equal("usage", Assert.Throws<StangentException>(() => writes.StartDraft("shop", limit)).Code);
+    }
+
+    [Fact]
+    public void The_ai_scripts_are_found_beside_a_build_from_stangents_own_repo()
+    {
+        var scripts = DashboardWrites.ScriptsDir();
+        Assert.NotNull(scripts);
+        Assert.True(File.Exists(Path.Combine(scripts, "fsd-write-run.sh")));
+    }
+
+    static async Task<HttpStatusCode> Post(DashboardServer server, string path, string body, bool header = true, string? origin = null, string type = "application/json")
+    {
+        using var http = new HttpClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(server.Url, path)) { Content = new StringContent(body, Encoding.UTF8, type) };
+        if (header) request.Headers.Add(DashboardServer.WriteHeader, "dashboard");
+        if (origin is not null) request.Headers.Add("Origin", origin);
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    [Fact]
+    public async Task A_write_is_refused_unless_it_comes_from_the_dashboards_own_pages()
+    {
+        var pages = Directory.CreateTempSubdirectory("stangent-pages-").FullName;
+        try
+        {
+            await using var server = await DashboardServer.StartAsync(Root, 0, pages, Path.Combine(RepoRoot.Find(), "design", "tokens.css"), TestContext.Current.CancellationToken);
+            var body = new JsonObject { ["questions"] = new JsonArray(Question("conflict")), ["answer"] = "fsd", ["mapId"] = PmAnswers.MapId(Map()) }.ToJsonString();
+            var yaml = File.ReadAllText(Rulings.PathFor(Root, "shop"));
+
+            // A form on another site can't set the header or send JSON without the browser asking first.
+            Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", body, header: false));
+            Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", "questions=1", type: "application/x-www-form-urlencoded"));
+            Assert.Equal(HttpStatusCode.Forbidden, await Post(server, "/api/rule/shop", body, origin: "http://evil.example"));
+            Assert.Equal(yaml, File.ReadAllText(Rulings.PathFor(Root, "shop")));
+
+            Assert.Equal(HttpStatusCode.NotFound, await Post(server, "/api/rule/other", body));
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, await Post(server, "/api/rule/shop", body.Replace(PmAnswers.MapId(Map()), "00000000", StringComparison.Ordinal)));
+            Assert.Equal(HttpStatusCode.OK, await Post(server, "/api/rule/shop", body, origin: $"http://127.0.0.1:{server.Url.Port}"));
+            Assert.Contains("ruling: fsd-right", File.ReadAllText(Rulings.PathFor(Root, "shop")), StringComparison.Ordinal);
+
+            using var http = new HttpClient();
+            var page = JsonNode.Parse(await http.GetStringAsync(new Uri(server.Url, "/api/truth-map/shop"), TestContext.Current.CancellationToken))!;
+            Assert.Equal(PmAnswers.MapId(Map()), (string?)page["mapId"]);
+            var changes = JsonNode.Parse(await http.GetStringAsync(new Uri(server.Url, "/api/changes/shop"), TestContext.Current.CancellationToken))!;
+            Assert.Equal(1, (int)changes["unsavedAnswers"]!);
+        }
+        finally
+        {
+            Directory.Delete(pages, true);
+        }
+    }
+}

@@ -183,3 +183,12 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
     one, and the subtitle saying whether the app's code changed since the comparison (Kavita: unchanged, all committed).
 19. Next: the owner's look at the built page; then the next page (Questions, so a ruling can be made from it, D371).
     Agent runs later (D666).
+20. **What to build next, and ruling from the page (D705, 2026-12-13).** The owner picked the smallest set that lets a PM
+    work in the browser with no Claude Code, then a try with one real PM on one real project before the rest ("Home +
+    ruling"); a click is a draft and one Save commits ("Draft, then Save"); and the FSD's words come with it ("Include the
+    words", against my recommendation of ruling only). Built the same day: Home (`/`), the answers as buttons on the truth
+    map, Save (`/save`), and the write API through the CLI's own code (`docs/dashboard.md`). Found while building and
+    fixed: a sentence given later to a committed keep counted as saved (`TruthMap.Who` now checks its line too); a group
+    of controls shown as one (D677) is answered control by control, so each gets its own sentence; an answer just given
+    stays under "Ruling needed" until saved. Departure: the "tell Claude" line (D693) is gone, its tests rewritten for
+    the buttons. Next: the real PM's try.

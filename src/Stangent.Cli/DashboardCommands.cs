@@ -3,14 +3,16 @@ using System.Text.Json.Nodes;
 using Stangent.Core;
 using Stangent.Dashboard;
 
-/// <summary><c>stangent dashboard</c> (Phase 8, D665, D673, D674): the PM's and developers' pages on this machine, read only.</summary>
+/// <summary><c>stangent dashboard</c> (Phase 8, D665, D673, D674, D705): the PM's and developers' pages on this machine; the PM rules,
+/// the FSD's words are written and Save commits them from the page.</summary>
 static class DashboardCommands
 {
     public static void Add(RootCommand root)
     {
         var port = new Option<int>("--port") { Description = "The port to answer on, on 127.0.0.1 only (default: a free one).", DefaultValueFactory = _ => 0 };
         var dashboard = new Command("dashboard",
-            "Serve the dashboard on 127.0.0.1 until stopped (Ctrl+C): the pages and a JSON API over the repo's own files, read only. " +
+            "Serve the dashboard on 127.0.0.1 until stopped (Ctrl+C): the pages and a JSON API over the repo's own files. The PM's answers, " +
+            "the FSD's words and Save (one commit of specs/fsd/<doc>/ under your git name, never pushed) write through the CLI's own code (D705). " +
             "Prints one envelope with the address as soon as it answers.") { port };
         dashboard.SetAction(pr => Cli.Run(pr, "dashboard", ctx => TicketCommands.Async<JsonNode?>(async () =>
         {

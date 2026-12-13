@@ -30,7 +30,7 @@ software-engineering pipeline: requirements → code → tests → PR → deploy
 | `docs/pr.md` | Phase 6: `stangent pr review`, what a change touches and what's risky, for a senior (D539–D546); posting (D555); the AI standards check (D557). |
 | `docs/ci.md` | Phase 7: `stangent ci tests`, `ci prepare`, `ci main` and `ci-review-run.sh`; kept AI sections, the saved-files PR, "tested by" kept (D576–D593). |
 | `docs/releases.md` | Phase 7b: `stangent release plan`, each ticket's commits, what the target lacks, the dependency check, migrations (D615–D632); `release build`, `continue`, `drop`, the conflict summary, the record (D633); `release open`, `status`, `jira`, `back-merge`, the code host, the records MR (D637); layer 5's AI steps under one cap per release, advice, words, the rewrite, `release-run.sh`, `/stangent:release` (D645–D647); the release check laid out for the reader, a record's next step as it stands (D650). |
-| `docs/dashboard.md` | Phase 8: `stangent dashboard` on 127.0.0.1, its read-only API, the truth map page's status rule, the React pages in `tools/dashboard/` and how they're built and checked (D673, D674). |
+| `docs/dashboard.md` | Phase 8: `stangent dashboard` on 127.0.0.1, its API, the truth map page's status rule, Home, ruling from the page, the FSD's words and Save (D705), the React pages in `tools/dashboard/` and how they're built and checked (D673, D674). |
 | `docs/guardrails.md` | Every limit Stangent puts on itself and its agents (money, what agents can touch, code checks, people decide, client data, CI, git), each with its known gaps; proposed fixes in `improvements.md` §13. |
 | `benchmark/README.md` | Running the benchmark: full-history clones, per-repo configs, scoring commands. |
 
@@ -111,7 +111,7 @@ stangent release status --push                                            # merg
 stangent release tickets --branch release/2026-12-07                      # after a passed deploy: the tracker list shown; then --post posts exactly it (D654; `release jira` still works)
 plugin/scripts/release-run.sh advise --plan plan.json --max-cost 1        # Phase 7b layer 5 (paid): advice at a choice; `explain` the words per ticket; `rewrite` the AI rewrite (D647)
 stangent audit PROJ-12 --format md                         # AU.3: a ticket's story in order: pulls, runs and their cost, state changes, kept runs, versions used
-stangent dashboard                                         # Phase 8: the pages on 127.0.0.1 (a free port, --port N), read only; Ctrl+C stops (D674)
+stangent dashboard                                         # Phase 8: the pages on 127.0.0.1 (a free port, --port N); the PM rules, words, Save commits specs/fsd/<doc>/ (D674, D705); Ctrl+C stops
 npm --prefix tools/dashboard ci && npm --prefix tools/dashboard test   # the dashboard's pages: colour test and page tests; `dotnet build` builds them
 ```
 

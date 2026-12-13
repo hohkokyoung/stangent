@@ -1,0 +1,285 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { Changes, Finding, Review, Saved, TruthMapData } from './types';
+import { ApiError, postJson } from './api';
+import { Inline, rulingSentence } from './TruthMap';
+
+/** The answers not saved yet, with the section each is in. */
+export function unsavedAnswers(map: TruthMapData): { f: Finding; where: string }[] {
+  return map.chapters.flatMap((c) =>
+    c.rows.flatMap((r) => r.findings.filter((f) => f.committed === false).map((f) => ({
+      f,
+      where: r.whole ? [c.number, c.title].filter(Boolean).join(' ') : [r.number, r.title].filter(Boolean).join(' '),
+    }))));
+}
+
+const changeWords: Record<keyof Review['changes'], string> = {
+  added: 'New section', removed: 'Removed', renamed: 'Renamed', moved: 'Moved', changed: 'Words changed',
+};
+
+/** A spending limit the PM typed: a dollar figure above 0, else null. */
+export function limitOf(text: string): number | null {
+  const t = text.trim().replace(/^\$/, '');
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  const n = Number(t);
+  return n > 0 && n <= 100 ? n : null;
+}
+
+/**
+ * Save answers (D705): the answers not saved yet, then the FSD's new words (the PM's own written by code, code no section
+ * covers placed where the PM picks, "the app is right" drafted by AI under a limit the PM types), then exactly what the
+ * commit approves (D380), then Save: one commit under the PM's git name, never pushed.
+ */
+export function SavePage({ doc, map, changes, reload }: { doc: string; map: TruthMapData; changes: Changes | null; reload: () => Promise<void> }) {
+  const url = (what: string) => `/api/${what}/${encodeURIComponent(doc)}`;
+  const [review, setReview] = useState<Review | null>(null);
+  const [error, setError] = useState<{ message: string; details: string[] } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const draft = changes?.draft ?? null;
+  const drafting = draft?.state === 'running';
+
+  const run = useCallback(async (what: string, step: () => Promise<unknown>) => {
+    setBusy(what);
+    setError(null);
+    try {
+      await step();
+    } catch (e) {
+      setError({ message: (e as Error).message, details: e instanceof ApiError ? e.details : [] });
+    } finally {
+      setBusy(null);
+    }
+  }, []);
+
+  const check = useCallback(() => run('check', async () => setReview(await postJson<Review>(url('review')))), [run, doc]);
+
+  // What saving approves, read again whenever the words or answers change; never while the AI drafts (it writes the chapters).
+  const changeKey = `${map.mapId}|${changes?.files.join(',')}|${draft?.state}`;
+  useEffect(() => { if (!drafting && !saved) check(); }, [changeKey]);
+
+  // While the AI drafts, look every few seconds; the page is read again when it ends.
+  useEffect(() => {
+    if (!drafting) return;
+    const t = setInterval(() => { reload(); }, 3000);
+    return () => clearInterval(t);
+  }, [drafting, reload]);
+
+  if (saved?.saved)
+    return (
+      <div className="page">
+        <header className="page-header">
+          <h1>Save answers</h1>
+          <p className="subtitle" role="status">
+            Saved as {saved.by} on branch <code>{saved.branch}</code> (commit <code>{saved.commit}</code>). Nothing was pushed: share it the way your
+            team shares code.
+          </p>
+        </header>
+        <p><a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>Open the truth map</a></p>
+      </div>
+    );
+
+  const answers = unsavedAnswers(map);
+  const words = changes?.words;
+  const nothingToSave = answers.length === 0 && (changes?.files.length ?? 0) === 0;
+  const canSave = !!review?.ok && !!changes?.user && !nothingToSave && !busy && !drafting;
+  return (
+    <div className="page">
+      <header className="page-header">
+        <h1>Save answers</h1>
+        <p className="subtitle">
+          {changes?.user
+            ? <>Saving makes one commit as {changes.user} on branch <code>{changes.branch}</code>, on this computer. Nothing is pushed.</>
+            : <>Git has no name for you on this computer, so saving can't say who answered. Set it with <code>git config --global user.name "Your Name"</code>, then reload.</>}
+        </p>
+      </header>
+
+      {error && (
+        <div className="save-error" role="alert">
+          <strong>{error.message}</strong>
+          {error.details.length > 0 && <ul>{error.details.map((d, i) => <li key={i}>{d}</li>)}</ul>}
+        </div>
+      )}
+
+      <section className="sections" aria-labelledby="answers-heading">
+        <h2 id="answers-heading">Your answers</h2>
+        {answers.length === 0 ? (
+          <p className="empty">No answers wait to be saved.</p>
+        ) : (
+          <div className="list">
+            {answers.map((a, i) => {
+              const s = rulingSentence({ ...a.f, committed: null });
+              return (
+                <div key={i} className="home-row">
+                  <span className="row-main">
+                    <span className="home-text">{a.where}</span>
+                    <span className="row-why">{s.lead}<strong>{s.decision}</strong>{s.tail}{a.f.words ? <> “<Inline text={a.f.words} />”</> : null}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <p className="note">To change one, open it on the <a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>truth map</a> and use Undo.</p>
+      </section>
+
+      <section className="sections" aria-labelledby="words-heading">
+        <h2 id="words-heading">The FSD's new words</h2>
+        {!words || (words.own === 0 && words.toPlace.length === 0 && words.toDraft === 0 && !draft) ? (
+          <p className="empty">No ruling waits to be written into the FSD.</p>
+        ) : (
+          <div className="list">
+            {words.own > 0 && (
+              <div className="save-step">
+                <p>
+                  {words.own === 1 ? '1 ruling has' : `${words.own} rulings have`} the PM's own words, ready to go into the FSD in place of the
+                  sentence it was about.
+                </p>
+                <button type="button" className="button button-secondary" disabled={!!busy || drafting}
+                  onClick={() => run('own', async () => { await postJson(url('words'), {}); await reload(); })}>
+                  {busy === 'own' ? 'Writing…' : 'Write them into the FSD'}
+                </button>
+              </div>
+            )}
+            {words.toPlace.map((p) => (
+              <PlaceWords key={`${p.question}-${p.title}`} item={p} sections={words.sections} disabled={!!busy || drafting}
+                place={(section) => run('place', async () => { await postJson(url('words'), { section, item: p.question, mapId: map.mapId }); await reload(); })} />
+            ))}
+            {(words.toDraft > 0 || draft) && (
+              <DraftStep count={words.toDraft} draft={draft} aiScripts={changes!.aiScripts} disabled={!!busy || drafting}
+                start={(limit) => run('draft', async () => { await postJson(url('draft'), { maxCost: limit }); await reload(); })} />
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="sections" aria-labelledby="approve-heading">
+        <h2 id="approve-heading">What saving approves</h2>
+        {drafting ? (
+          <p className="empty">Shown once the AI has finished drafting.</p>
+        ) : !review ? (
+          <p className="empty" role="status">{busy === 'check' ? 'Checking the FSD…' : 'Not checked yet.'}</p>
+        ) : (
+          <ReviewList review={review} />
+        )}
+      </section>
+
+      <div className="save-actions">
+        <button type="button" className="button button-primary" disabled={!canSave}
+          onClick={() => run('save', async () => { const s = await postJson<Saved>(url('save')); setSaved(s); await reload(); if (!s.saved) setError({ message: s.summary, details: [] }); })}>
+          {busy === 'save' ? 'Saving…' : 'Save'}
+        </button>
+        <span className="note">
+          {nothingToSave ? 'Nothing to save.' : review && !review.ok ? 'Put right what the check found first.' : 'Saving approves the answers and the words above.'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function PlaceWords({ item, sections, disabled, place }: {
+  item: Changes['words']['toPlace'][number];
+  sections: Changes['words']['sections'];
+  disabled: boolean;
+  place: (section: string) => void;
+}) {
+  const [section, setSection] = useState('');
+  const id = `place-${item.question ?? item.title}`;
+  return (
+    <div className="save-step">
+      <p>
+        {/^[\w.-]+(\/[\w.-]+)+$/.test(item.title) ? <code>{item.title}</code> : <span className="finding-label">{item.title}</span>}
+        {item.page ? <> on <code>{item.page}</code></> : null}: the FSD says nothing about this
+        yet. The new words: “<Inline text={item.words ?? ''} />”
+      </p>
+      <div className="place">
+        <label htmlFor={id}>Add them at the end of</label>
+        <select id={id} value={section} onChange={(e) => setSection(e.target.value)}>
+          <option value="">Pick a section</option>
+          {sections.map((s) => <option key={s.id} value={s.id}>{s.number} {s.title}</option>)}
+        </select>
+        <button type="button" className="button button-secondary" disabled={disabled || !section || item.question == null} onClick={() => place(section)}>
+          Add to this section
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DraftStep({ count, draft, aiScripts, disabled, start }: {
+  count: number;
+  draft: Changes['draft'];
+  aiScripts: boolean;
+  disabled: boolean;
+  start: (limit: number) => void;
+}) {
+  const [text, setText] = useState('');
+  const limit = limitOf(text);
+  return (
+    <div className="save-step">
+      {count > 0 && (
+        <p>
+          {count === 1 ? '1 ruling says' : `${count} rulings say`} the app is right, so the FSD's sentence must change to what the app does. An AI
+          drafts each new sentence and Stangent checks it against the code. This costs money, so it runs only under a limit you set.
+        </p>
+      )}
+      {draft?.state === 'running' && <p role="status">The AI is drafting (limit ${draft.capUsd}). This can take a few minutes; the page updates by itself.</p>}
+      {draft && draft.state !== 'running' && (
+        <p role="status">
+          {draft.state === 'done' ? 'The AI finished.' : 'The AI step stopped.'} {draft.summary ?? ''}
+          {draft.state === 'failed' && draft.error ? <span className="note"> {draft.error}</span> : null}
+        </p>
+      )}
+      {count > 0 && draft?.state !== 'running' && (aiScripts ? (
+        <div className="place">
+          <label htmlFor="draft-limit">Spending limit in dollars</label>
+          <input id="draft-limit" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="for example 1" />
+          <button type="button" className="button button-secondary" disabled={disabled || limit === null} onClick={() => limit !== null && start(limit)}>
+            Draft the sentences
+          </button>
+        </div>
+      ) : (
+        <p className="note">This copy of Stangent can't find its AI scripts, so the page can't draft them. A developer can run the drafting step from a terminal.</p>
+      ))}
+    </div>
+  );
+}
+
+function ReviewList({ review }: { review: Review }) {
+  if (!review.ok)
+    return (
+      <div className="save-error" role="alert">
+        <strong>The FSD's chapters can't be saved as they are.</strong>
+        <ul>{review.refused.map((r, i) => <li key={i}>{r.message}</li>)}</ul>
+      </div>
+    );
+  const changed = (Object.keys(changeWords) as (keyof Review['changes'])[]).flatMap((k) => (review.changes[k] ?? []).map((c) => ({ k, c })));
+  if (review.sentences.length === 0 && changed.length === 0)
+    return <p className="empty">The FSD's words stay as they are; only the answers are saved.</p>;
+  return (
+    <div className="list">
+      {changed.map(({ k, c }, i) => (
+        <div key={`c${i}`} className="home-row">
+          <span className="row-main">
+            <span className="home-text">{c.heading ?? c.now ?? c.was ?? c.id}</span>
+            {k === 'renamed' && <span className="row-why">Was “{c.was}”.</span>}
+          </span>
+          <span className="tag tag-neutral">{changeWords[k]}</span>
+        </div>
+      ))}
+      {review.sentences.map((s, i) => (
+        <div key={`s${i}`} className="sentence">
+          {s.under && <span className="side-label">In {s.under}</span>}
+          <div className="compare">
+            <div className="side">
+              <span className="side-label">Before</span>
+              {s.before.length === 0 ? <span className="side-text none">Nothing: new words.</span> : s.before.map((t, j) => <span key={j} className="side-text">{t}</span>)}
+            </div>
+            <div className="side">
+              <span className="side-label">After</span>
+              {s.after.length === 0 ? <span className="side-text none">Removed.</span> : s.after.map((t, j) => <span key={j} className="side-text">{t}</span>)}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

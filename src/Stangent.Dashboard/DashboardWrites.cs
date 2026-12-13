@@ -1,0 +1,390 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Stangent.Core;
+using Stangent.Spec.Fsd;
+
+namespace Stangent.Dashboard;
+
+/// <summary>
+/// What the dashboard writes (D705): a PM's answer from the truth map page, the FSD's new words, and Save, one commit.
+/// Each goes through the code the CLI already runs (<c>fsd rule</c>, <c>fsd write</c>, <c>fsd-write-run.sh</c>,
+/// <c>fsd check</c>, <c>fsd rulings-check</c>), so the page decides nothing (D18). One write at a time; nothing outside
+/// <c>specs/fsd/&lt;doc&gt;/</c> is committed, and nothing is pushed.
+/// </summary>
+public sealed class DashboardWrites(string repoRoot)
+{
+    /// <summary>Points at a folder holding <c>fsd-write-run.sh</c>, when the plugin's scripts aren't beside this build.</summary>
+    public const string ScriptsVariable = "STANGENT_PLUGIN_SCRIPTS";
+
+    readonly object gate = new();
+    readonly Dictionary<string, DraftJob> drafts = new(StringComparer.Ordinal);
+
+    sealed class DraftJob
+    {
+        public required Process Process;
+        public required string Started;
+        public required double Cap;
+        public string State = "running";
+        public string? Line;
+        public string? Error;
+        public int? Exit;
+    }
+
+    StangentRepo Repo() => StangentRepo.Discover(repoRoot);
+
+    static StangentException Busy() => new("busy", "The AI is still drafting the FSD's words; try again when it has finished.", ExitCodes.Failed);
+
+    void EnsureIdle(string doc)
+    {
+        if (drafts.TryGetValue(doc, out var job) && job.State == "running") throw Busy();
+    }
+
+    // ---- answers ------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The PM's answer to one question, or to each question of a group the page shows as one (listed controls). Written
+    /// as <c>fsd rule</c> writes it, against the map the page was built from (<paramref name="mapId"/>), then the truth map
+    /// is rebuilt so the page shows it, "Not saved yet". Nothing is committed.
+    /// </summary>
+    public JsonObject Rule(string doc, IReadOnlyList<int> questions, string? answer, string? words, string? mapId)
+    {
+        if (questions.Count == 0) throw new StangentException("bad_answer", "Say which question the answer is for.", ExitCodes.Usage);
+        if (string.IsNullOrWhiteSpace(mapId))
+            throw new StangentException("map_rebuilt", "The page didn't say which truth map it showed: reload it, then answer again.", ExitCodes.Usage);
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            var repo = Repo();
+            var said = new JsonArray();
+            foreach (var n in questions.Distinct())
+                said.Add((JsonNode)(string)PmAnswers.Apply(repo, doc, n, answer, words, null, mapId)["summary"]!);
+            return new JsonObject { ["said"] = said, ["rebuilt"] = Rebuild(repo, doc) };
+        }
+    }
+
+    /// <summary><c>fsd rulings-check</c>: the truth map again, so the page shows what was written. Problems are said, not thrown:
+    /// what was written stays written.</summary>
+    static JsonObject Rebuild(StangentRepo repo, string doc)
+    {
+        var report = TruthMap.Check(repo, doc, out var ok);
+        return new JsonObject
+        {
+            ["ok"] = ok,
+            ["problems"] = ok ? new JsonArray() : (report["problems"]?.DeepClone() ?? new JsonArray()),
+        };
+    }
+
+    // ---- what waits to be saved ---------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Where saving stands, read only: answers not committed (from the truth map, whose who-and-when comes from git), the
+    /// files under <c>specs/fsd/&lt;doc&gt;/</c> a save would commit, the rulings still waiting to become FSD words, the
+    /// branch and the git name a save would use, and the AI draft, if one runs.
+    /// </summary>
+    public JsonObject Changes(string doc)
+    {
+        var root = repoRoot;
+        var map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(root, doc)))!.AsObject();
+        var mapEntries = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(s => (s["entries"] as JsonArray ?? []).OfType<JsonObject>())
+            .Concat((map["undocumented"] as JsonArray ?? []).OfType<JsonObject>()).ToList();
+        var unsaved = mapEntries.Count(e => (bool?)e["committed"] == false)
+            + (map["sections"] as JsonArray ?? []).OfType<JsonObject>().Count(s => (bool?)s["matches"]?["committed"] == false);
+
+        var files = new JsonArray();
+        foreach (var line in (Git(root, ["status", "--porcelain=v1", "--untracked-files=all", "--", .. SavePaths(root, doc, existingOnly: false)]) ?? "")
+                     .Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            if (line.Length > 3) files.Add((JsonNode)line[3..].Trim().Trim('"'));
+
+        // What `fsd write` would write now: the PM's own words on a difference, code no section covers (a section to pick),
+        // and rulings that the app is right (an AI drafts those, paid).
+        int own = 0, toDraft = 0;
+        var toPlace = new JsonArray();
+        var (file, _) = Rulings.Load(root, doc);
+        foreach (var e in file?.All.Where(FsdWrite.WaitingToWrite) ?? [])
+        {
+            if (e.IsUndocumented)
+            {
+                var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["link"] == e.KeyLink && (string?)x["key"]?["section"] == e.KeySection && (string?)x["state"] == "undocumented");
+                toPlace.Add((JsonNode)new JsonObject
+                {
+                    ["question"] = (int?)m?["n"], ["title"] = (string?)m?["link"]?["title"] ?? e.Link.Title, ["words"] = e.Statement,
+                    ["page"] = e.PageAddress,
+                });
+            }
+            else if (e.Ruling == "code-right") toDraft++;
+            else own++;
+        }
+        var sections = new JsonArray([.. (map["sections"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(s => (JsonNode)new JsonObject { ["id"] = (string?)s["sectionId"], ["number"] = (string?)s["section"], ["title"] = (string?)s["title"] })]);
+
+        var user = Git(root, ["config", "user.name"])?.Trim();
+        JsonObject? draft;
+        lock (gate) draft = DraftJson(doc);
+        return new JsonObject
+        {
+            ["doc"] = doc, ["mapId"] = PmAnswers.MapId(map),
+            ["unsavedAnswers"] = unsaved, ["files"] = files,
+            ["words"] = new JsonObject { ["own"] = own, ["toPlace"] = toPlace, ["toDraft"] = toDraft, ["sections"] = sections },
+            ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(),
+            ["user"] = string.IsNullOrEmpty(user) ? null : user,
+            ["draft"] = draft,
+            ["aiScripts"] = ScriptsDir() is not null,
+        };
+    }
+
+    // ---- the FSD's words ----------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// <c>fsd write</c> with no cost cap: the PM's own words written by code; with <paramref name="section"/> (and
+    /// <paramref name="item"/>, the question's number), the words about code no section covers go at the end of that
+    /// section. Never a guess, never paid. The truth map is rebuilt after a write.
+    /// </summary>
+    public JsonObject Words(string doc, string? section, int? item, string? mapId)
+    {
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            var repo = Repo();
+            var (result, _) = FsdWrite.Run(repo, doc, null, string.IsNullOrWhiteSpace(section) ? null : section, item, mapId);
+            if (result["written"]!.AsArray().Count > 0) result["rebuilt"] = Rebuild(repo, doc);
+            return result;
+        }
+    }
+
+    /// <summary>The plugin's scripts: <see cref="ScriptsVariable"/>, else a <c>plugin/scripts</c> above this build (a build
+    /// from Stangent's own repo); null when neither has <c>fsd-write-run.sh</c>.</summary>
+    public static string? ScriptsDir()
+    {
+        if (Environment.GetEnvironmentVariable(ScriptsVariable) is { Length: > 0 } set)
+            return File.Exists(Path.Combine(set, "fsd-write-run.sh")) ? Path.GetFullPath(set) : null;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var scripts = Path.Combine(dir.FullName, "plugin", "scripts");
+            if (File.Exists(Path.Combine(scripts, "fsd-write-run.sh"))) return scripts;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The paid step (rule 9): the AI drafts the FSD's new sentence for each ruling that the app is right, under the cap
+    /// the PM typed, through <c>fsd-write-run.sh</c> (headless Claude Code; code checks every draft). Runs in the
+    /// background; <see cref="Changes"/> says how it stands. The truth map is rebuilt when it ends.
+    /// </summary>
+    public JsonObject StartDraft(string doc, string? maxCost)
+    {
+        if (!double.TryParse(maxCost, NumberStyles.Float, CultureInfo.InvariantCulture, out var cap) || cap <= 0 || cap > 100 || double.IsNaN(cap))
+            throw new StangentException("usage", "Type a spending limit in dollars, more than 0 (for example 1).", ExitCodes.Usage);
+        var scripts = ScriptsDir() ?? throw new StangentException("no_ai_scripts",
+            $"This copy of Stangent can't find its AI scripts, so the page can't draft. Set {ScriptsVariable} to the plugin's scripts folder, or run `plugin/scripts/fsd-write-run.sh --max-cost {cap.ToString(CultureInfo.InvariantCulture)} {doc}` in a terminal.", ExitCodes.NotFound);
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            var psi = new ProcessStartInfo("bash")
+            {
+                WorkingDirectory = repoRoot, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, UseShellExecute = false,
+            };
+            foreach (var a in new[] { Path.Combine(scripts, "fsd-write-run.sh"), "--max-cost", cap.ToString(CultureInfo.InvariantCulture), doc }) psi.ArgumentList.Add(a);
+            if (StangentCommand() is { } self) psi.Environment["STANGENT"] = self;
+            var process = Process.Start(psi) ?? throw new StangentException("no_process", "The AI step couldn't be started.", ExitCodes.Failed);
+            process.StandardInput.Close();
+            var job = new DraftJob { Process = process, Started = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture), Cap = cap };
+            drafts[doc] = job;
+            _ = Task.Run(async () =>
+            {
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
+                await process.WaitForExitAsync();
+                var lines = (await stdout).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var err = (await stderr).Trim();
+                lock (gate)
+                {
+                    job.Exit = process.ExitCode;
+                    job.State = process.ExitCode == 0 ? "done" : "failed";
+                    // The script's one line: <status>\t<doc>\twrite\t<summary>.
+                    job.Line = lines.Length == 0 ? null : lines[^1].Split('\t') is { Length: >= 4 } parts ? parts[3] : lines[^1];
+                    job.Error = err.Length == 0 ? null : err[Math.Max(0, err.Length - 600)..];
+                    try { Rebuild(Repo(), doc); } catch (StangentException) { }
+                }
+            });
+            return DraftJson(doc)!;
+        }
+    }
+
+    JsonObject? DraftJson(string doc) => drafts.TryGetValue(doc, out var j)
+        ? new JsonObject
+        {
+            ["state"] = j.State, ["started"] = j.Started, ["capUsd"] = j.Cap, ["exit"] = j.Exit, ["summary"] = j.Line, ["error"] = j.Error,
+        }
+        : null;
+
+    /// <summary>How the script calls this same build: its own executable, or <c>dotnet stangent.dll</c> under <c>dotnet</c>.</summary>
+    static string? StangentCommand()
+    {
+        var self = Environment.ProcessPath;
+        if (self is null) return null;
+        var name = Path.GetFileNameWithoutExtension(self);
+        if (name.StartsWith("stangent", StringComparison.OrdinalIgnoreCase)) return self;
+        var dll = Path.Combine(AppContext.BaseDirectory, "stangent.dll");
+        return name.Equals("dotnet", StringComparison.OrdinalIgnoreCase) && File.Exists(dll) ? $"{self} {dll}" : null;
+    }
+
+    // ---- what saving approves, and Save -------------------------------------------------------------------------------
+
+    /// <summary>
+    /// <c>fsd check</c> (which gives a new heading its id, the only thing it writes) and each sentence of the chapters that
+    /// changed against HEAD, old and new, with the heading it sits under: exactly what Save commits (D380).
+    /// </summary>
+    public JsonObject Review(string doc)
+    {
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            var check = FsdCheck.Run(Repo(), doc);
+            return new JsonObject
+            {
+                ["ok"] = check["ok"]!.DeepClone(), ["status"] = check["status"]!.DeepClone(),
+                ["changes"] = check["changes"]!.DeepClone(), ["refused"] = check["refused"]!.DeepClone(), ["warnings"] = check["warnings"]!.DeepClone(),
+                ["sentences"] = Sentences(repoRoot, doc),
+            };
+        }
+    }
+
+    /// <summary>Save (D705 (3)): <c>fsd check</c> again, then one commit under the git name set on this machine, holding only
+    /// the FSD's rulings, chapters and ids (and the trace file when the check moved its entries). Never a push.</summary>
+    public JsonObject Save(string doc)
+    {
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            var root = repoRoot;
+            var user = Git(root, ["config", "user.name"])?.Trim();
+            if (string.IsNullOrEmpty(user))
+                throw new StangentException("no_git_name", "Git doesn't know your name on this computer, so a save couldn't say who answered. Run `git config --global user.name \"Your Name\"` (and user.email), then save again.", ExitCodes.Failed);
+            var repo = Repo();
+            var check = FsdCheck.Run(repo, doc);
+            if (check["ok"]!.GetValue<bool>() != true)
+                throw new StangentException("fsd_check_refused", "The FSD's chapters can't be saved as they are; nothing was saved.", ExitCodes.Failed,
+                    [.. check["refused"]!.AsArray().Select(r => (string?)r!["message"] ?? "")]);
+            var paths = SavePaths(root, doc, existingOnly: true);
+            if (check["trace"]?["traceIds"]?.AsArray().Count > 0) paths.Add("specs/trace.yaml");
+            GitOrThrow(root, ["add", "--", .. paths]);
+            // Exit 0: nothing staged under these paths differs from HEAD, so there is nothing to save.
+            if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is not null)
+                return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the FSD's answers and words are as last saved.", ["answers"] = 0 };
+            var answers = Changes(doc)["unsavedAnswers"]!.GetValue<int>();
+            var message = $"Rulings on {doc}, saved from the Stangent dashboard\n\n{(answers == 1 ? "1 answer" : $"{answers} answers")} by {user}; the commit approves them and the FSD words shown before saving (D380, D705).";
+            GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
+            var sha = Git(root, ["rev-parse", "HEAD"])?.Trim();
+            var rebuilt = Rebuild(repo, doc);
+            return new JsonObject
+            {
+                ["saved"] = true, ["commit"] = sha is { Length: >= 7 } ? sha[..7] : sha, ["by"] = user,
+                ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(), ["answers"] = answers, ["rebuilt"] = rebuilt,
+                ["summary"] = $"Saved as {user}. Nothing was pushed.",
+            };
+        }
+    }
+
+    /// <summary>The files a save may commit, relative to the repo.</summary>
+    static List<string> SavePaths(string root, string doc, bool existingOnly)
+    {
+        var rel = $"specs/fsd/{doc}";
+        var all = new List<string> { $"{rel}/rulings.yaml", $"{rel}/chapters", $"{rel}/ids.json" };
+        return existingOnly ? [.. all.Where(p => File.Exists(Path.Combine(root, p)) || Directory.Exists(Path.Combine(root, p)))] : all;
+    }
+
+    /// <summary>Each changed run of lines in the chapter files against HEAD: the lines before and after, and the heading above.</summary>
+    public static JsonArray Sentences(string root, string doc)
+    {
+        var rel = $"specs/fsd/{doc}/chapters";
+        var result = new JsonArray();
+        // Untracked chapter files count whole: git diff doesn't show them.
+        var untracked = (Git(root, ["ls-files", "--others", "--exclude-standard", "--", rel]) ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var diff = Git(root, ["diff", "HEAD", "--no-color", "--no-ext-diff", "-U0", "--", rel]) ?? "";
+        string? file = null;
+        List<string>? newLines = null;
+        JsonObject? hunk = null;
+        foreach (var line in diff.Split('\n'))
+        {
+            if (line.StartsWith("+++ ", StringComparison.Ordinal))
+            {
+                file = line.StartsWith("+++ b/", StringComparison.Ordinal) ? line[6..] : null;
+                newLines = file is not null && File.Exists(Path.Combine(root, file)) ? [.. File.ReadAllLines(Path.Combine(root, file))] : null;
+                continue;
+            }
+            if (line.StartsWith("@@", StringComparison.Ordinal))
+            {
+                Flush();
+                var plus = line.Split(' ').FirstOrDefault(p => p.StartsWith('+'));
+                var start = plus is null ? 0 : int.TryParse(plus[1..].Split(',')[0], out var s) ? s : 0;
+                hunk = new JsonObject { ["file"] = file, ["under"] = HeadingAbove(newLines, start), ["before"] = new JsonArray(), ["after"] = new JsonArray() };
+                continue;
+            }
+            if (hunk is null || line.StartsWith("--- ", StringComparison.Ordinal)) continue;
+            if (line.StartsWith('-') && line.Length > 1 && line[1..].Trim().Length > 0) hunk["before"]!.AsArray().Add((JsonNode)Plain(line[1..]));
+            else if (line.StartsWith('+') && line.Length > 1 && line[1..].Trim().Length > 0) hunk["after"]!.AsArray().Add((JsonNode)Plain(line[1..]));
+        }
+        Flush();
+        foreach (var f in untracked)
+            result.Add((JsonNode)new JsonObject
+            {
+                ["file"] = f, ["under"] = null, ["before"] = new JsonArray(),
+                ["after"] = new JsonArray([.. File.ReadAllLines(Path.Combine(root, f)).Where(l => l.Trim().Length > 0).Select(l => (JsonNode)Plain(l))]),
+            });
+        return result;
+
+        void Flush()
+        {
+            if (hunk is not null && (hunk["before"]!.AsArray().Count > 0 || hunk["after"]!.AsArray().Count > 0)) result.Add((JsonNode)hunk);
+            hunk = null;
+        }
+    }
+
+    /// <summary>A heading line without its permanent-id marker ("## 7.2 Reading list details &lt;!-- S-0019 --&gt;" → "7.2 Reading list details").</summary>
+    static string Plain(string line)
+    {
+        var t = line.Trim();
+        var marker = t.IndexOf("<!--", StringComparison.Ordinal);
+        if (marker >= 0 && t.EndsWith("-->", StringComparison.Ordinal)) t = t[..marker].TrimEnd();
+        return t.TrimStart('#').Trim() is var h && t.StartsWith('#') ? h : t;
+    }
+
+    static string? HeadingAbove(List<string>? lines, int start)
+    {
+        if (lines is null) return null;
+        for (var i = Math.Min(start, lines.Count) - 1; i >= 0; i--)
+            if (lines[i].StartsWith('#')) return Plain(lines[i]);
+        return null;
+    }
+
+    // ---- git ----------------------------------------------------------------------------------------------------------
+
+    /// <summary>git's output, or null when it exits with anything but 0.</summary>
+    static string? Git(string root, IEnumerable<string> args)
+    {
+        var (code, output, _) = RunGit(root, args);
+        return code == 0 ? output : null;
+    }
+
+    static void GitOrThrow(string root, IEnumerable<string> args)
+    {
+        var (code, _, error) = RunGit(root, args);
+        if (code != 0) throw new StangentException("git_failed", $"git couldn't save: {error.Trim()}", ExitCodes.Failed);
+    }
+
+    static (int Code, string Output, string Error) RunGit(string root, IEnumerable<string> args)
+    {
+        var psi = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        try
+        {
+            using var p = Process.Start(psi)!;
+            var output = p.StandardOutput.ReadToEndAsync();
+            var error = p.StandardError.ReadToEnd();
+            p.WaitForExit();
+            return (p.ExitCode, output.Result, error);
+        }
+        catch (System.ComponentModel.Win32Exception e) { return (-1, "", e.Message); }
+    }
+}

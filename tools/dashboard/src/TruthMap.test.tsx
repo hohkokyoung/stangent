@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TruthMap } from './TruthMap';
 import type { Finding, Row, TruthMapData } from './types';
 
 afterEach(cleanup);
+// jsdom has no scrolling: "Open" scrolls its row into view a frame later, which can land while a later test waits.
+Element.prototype.scrollIntoView ??= function () {};
 
 const finding = (over: Partial<Finding>): Finding => ({
   kind: 'agreed', standing: 'confirmed', waiting: false, needsWords: false, fsd: 'A sentence.', app: [], controls: [], ruling: 'Confirmed',
@@ -173,7 +175,7 @@ describe('controls the FSD doesn\'t mention', () => {
     expect(said({ ruling: 'Ruled: the app is right', by: 'Planter PM', on: '2026-11-18', committed: true, waiting: false }))
       .toBe('Planter PM ruled on 18 Nov 2026: the app is right.');
     expect(said({ ruling: 'Confirmed', by: 'Pat', on: '2026-11-18', committed: false, waiting: false }))
-      .toBe('Pat confirmed it on 18 Nov 2026. Not committed yet, so still a draft.');
+      .toBe('Pat confirmed it on 18 Nov 2026. Not saved yet.');
     expect(said({ ruling: 'Waiting for a ruling', by: null, on: null, committed: null, waiting: true })).toBe('Waiting for a ruling');
     const row0 = row({ key: 'S-3', title: 'Home', findings: [finding({ kind: 'differs', fsd: 'Up to 50.', ruling: 'Ruled: the app is right', by: 'Planter PM', on: '2026-11-18', committed: true })] });
     render(<TruthMap data={{ ...data, chapters: [{ number: '1', title: 'Home', extra: false, rows: [row0] }] }} />);
@@ -226,7 +228,7 @@ describe('controls the FSD doesn\'t mention', () => {
   it('says who answered, when, and whether it is only a draft', async () => {
     const { answeredWords } = await import('./TruthMap');
     expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: true, waiting: false })).toBe(' (Pat, 18 Nov 2026)');
-    expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: false, waiting: false })).toBe(' (Pat, 18 Nov 2026, not committed yet, a draft)');
+    expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: false, waiting: false })).toBe(' (Pat, 18 Nov 2026, not saved yet)');
     expect(answeredWords({ by: null, on: null, committed: null, waiting: true })).toBe('');
   });
 });
@@ -241,25 +243,87 @@ describe('whether the rulings may be out of date', () => {
   });
 });
 
-describe('how to give a waiting ruling (D693)', () => {
-  it('says what to tell Claude under the waiting ruling, the FSD side first', () => {
-    const waiting = { ...data, chapters: data.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => ({
-      ...r, findings: r.findings.map((f) => (f.waiting ? { ...f, question: 28 } : f)) })) })) };
-    render(<TruthMap data={waiting} />);
+describe('ruling from the page (D705, was D693\'s line for Claude)', () => {
+  const waiting = { ...data, chapters: data.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => ({
+    ...r, findings: r.findings.map((f) => (f.waiting ? { ...f, question: 28 } : f)) })) })) };
+
+  it('offers the answers under the waiting ruling, the FSD side first, and records the one clicked', async () => {
+    const calls: unknown[][] = [];
+    render(<TruthMap data={waiting} onAnswer={async (...a) => { calls.push(a); }} />);
     fireEvent.click(screen.getByRole('button', { name: /Reading list details/ }));
-    const line = screen.getByText(/To rule, run/);
-    expect(line.textContent).toBe('To rule, run /stangent:rule kavita-fsd in Claude Code and say “28 the FSD is right” to change the app, or “28 the app is right” to change the FSD.');
+    const group = screen.getByRole('group', { name: 'Your answer' });
+    expect(within(group).getAllByRole('button').map((b) => b.textContent))
+      .toEqual(['The FSD is right: change the app', 'The app is right: change the FSD', 'In my own words']);
+    expect(screen.queryByText(/stangent:rule/)).toBeNull();
+    fireEvent.click(within(group).getByRole('button', { name: 'The app is right: change the FSD' }));
+    await waitFor(() => expect(calls).toEqual([[[28], 'code', undefined]]));
+  });
+
+  it('asks for the sentence before recording an answer that needs one', async () => {
+    const calls: unknown[][] = [];
+    render(<TruthMap data={waiting} onAnswer={async (...a) => { calls.push(a); }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Reading list details/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'In my own words' }));
+    const save = screen.getByRole('button', { name: 'Record answer' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/The rule, in your words/), { target: { value: 'At most 10 items.' } });
+    fireEvent.click(save);
+    await waitFor(() => expect(calls).toEqual([[[28], null, 'At most 10 items.']]));
+  });
+
+  it('says what refused an answer, in its words', async () => {
+    render(<TruthMap data={waiting} onAnswer={async () => { throw new Error('the view was rebuilt since you read it'); }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Reading list details/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'The FSD is right: change the app' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('rebuilt');
   });
 
   it('gives the answers that fit the kind of question, and none when nothing waits or there is no number', async () => {
-    const { howToRule } = await import('./TruthMap');
-    const say = (f: Parameters<typeof howToRule>[0]) => howToRule(f)?.map((a) => a.say);
-    expect(say({ kind: 'not-in-app', standing: 'blank', waiting: true, question: 3 })).toEqual(['3 the FSD is right', '3 the app is right']);
-    expect(say({ kind: 'not-in-fsd', standing: 'blank', waiting: true, question: 4 })).toEqual(['4 keep it, and what it should do', '4 remove it']);
-    expect(say({ kind: 'agreed', standing: 'unconfirmed', waiting: true, question: 5 })).toEqual(['5 yes', '5 no']);
-    expect(say({ kind: 'differs', standing: 'not-found', waiting: true, question: 6 })).toEqual(['6 drop', '6 and your answer']);
-    expect(howToRule({ kind: 'differs', standing: 'ruled', waiting: false, question: 7 })).toBeNull();
-    expect(howToRule({ kind: 'differs', standing: 'blank', waiting: true, question: null })).toBeNull();
+    const { answerChoices } = await import('./TruthMap');
+    const say = (f: Parameters<typeof answerChoices>[0]) => answerChoices(f)?.map((a) => a.answer);
+    const base = { needsWords: false, controls: [] };
+    expect(say({ ...base, kind: 'not-in-app', standing: 'blank', waiting: true, question: 3 })).toEqual(['fsd', 'code', null]);
+    expect(say({ ...base, kind: 'not-in-fsd', standing: 'blank', waiting: true, question: 4 })).toEqual(['keep', 'remove']);
+    expect(answerChoices({ ...base, kind: 'not-in-fsd', standing: 'blank', waiting: true, question: 4 })![0].ask).toBeTruthy();
+    expect(say({ ...base, kind: 'agreed', standing: 'unconfirmed', waiting: true, question: 5 })).toEqual(['yes', 'no']);
+    expect(say({ ...base, kind: 'differs', standing: 'not-found', waiting: true, question: 6 })).toEqual(['drop', 'fsd', 'code', null]);
+    // A keep still owing its sentence (D417) is answered with the sentence.
+    expect(say({ kind: 'not-in-fsd', standing: 'blank', waiting: false, needsWords: true, controls: [], question: 8 })).toEqual(['keep']);
+    expect(answerChoices({ ...base, kind: 'differs', standing: 'ruled', waiting: false, question: 7 })).toBeNull();
+    expect(answerChoices({ ...base, kind: 'differs', standing: 'blank', waiting: true, question: null })).toBeNull();
+  });
+
+  it('offers Undo on an answer not saved yet, and Save when answers wait', async () => {
+    const calls: unknown[][] = [];
+    const drafted = { ...data, waiting: [], chapters: data.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => ({
+      ...r, findings: r.findings.map((f) => (f.waiting ? { ...f, waiting: false, question: 28, by: 'Pat', committed: false, ruling: 'Ruled: the app is right' } : f)) })) })) };
+    render(<TruthMap data={drafted} unsaved={1} initialFilter="ruling" onAnswer={async (...a) => { calls.push(a); }} />);
+    expect(screen.getByRole('link', { name: 'Review and save' }).getAttribute('href')).toBe('/save?doc=kavita-fsd');
+    expect(screen.getByText(/1 answer is not saved yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Reading list details/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo this answer' }));
+    await waitFor(() => expect(calls).toEqual([[[28], 'clear']]));
+  });
+
+  it('answers each control of a group shown as one on its own, with its own sentence', async () => {
+    const { mergeFindings } = await import('./TruthMap');
+    const c = (label: string) => ({ kind: 'button', label, code: null, screen: '/read', does: null });
+    const f = (n: number, label: string) => finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, needsWords: true, ruling: 'Kept: words still to write',
+      by: 'Pat', on: '2026-11-18', committed: true, controls: [c(label)], question: n });
+    const merged = mergeFindings([f(1, 'Next'), f(2, 'Back')]);
+    expect(merged.map((m) => m.parts?.map((p) => [p.question, p.controls[0].label]))).toEqual([[[1, 'Next'], [2, 'Back']]]);
+
+    const calls: unknown[][] = [];
+    const grouped = { ...data, waiting: [], chapters: [{ number: '', title: 'Not in any section', extra: true, rows: [row({
+      key: 'undocumented', number: '', title: 'App behaviour the FSD doesn\'t cover', sectionStatus: 'words-needed', needsWords: true,
+      findings: [f(1, 'Next'), f(2, 'Back')] })] }] };
+    render(<TruthMap data={grouped} onAnswer={async (...a) => { calls.push(a); }} />);
+    fireEvent.click(screen.getByRole('button', { name: /App behaviour/ }));
+    const second = screen.getByRole('group', { name: 'Your answer (question 2)' });
+    fireEvent.click(within(second).getByRole('button', { name: 'Write what it should do' }));
+    fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: 'Goes back a page.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
+    await waitFor(() => expect(calls).toEqual([[[2], 'keep', 'Goes back a page.']]));
   });
 });
 

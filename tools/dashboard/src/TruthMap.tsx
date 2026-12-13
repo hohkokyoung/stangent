@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type React from 'react';
 
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -15,7 +15,8 @@ const filters: [Filter, string][] = [
 ];
 
 function keep(row: Row, filter: Filter): boolean {
-  if (filter === 'ruling') return row.needsRuling;
+  // D705: an answer not saved yet stays under "Ruling needed", so the PM sees it land and can undo it before Save.
+  if (filter === 'ruling') return row.needsRuling || row.findings.some((f) => f.committed === false);
   if (filter === 'words') return row.needsWords;
   if (filter === 'differs') return row.differsOrMissing;
   return true;
@@ -23,13 +24,29 @@ function keep(row: Row, filter: Filter): boolean {
 
 const rowId = (key: string) => `row-${key}`;
 
-/** D693: the document's id, for the line that says how to rule. */
-const DocId = createContext('');
+/** D705: records an answer (the questions it answers, the answer, the PM's words) and shows the page again. */
+export type Answer = (questions: number[], answer: string | null, words?: string) => Promise<void>;
+const Writes = createContext<Answer | null>(null);
 
-/** The truth map, read only (D673, D674): where things stand, the one thing waiting, then one list per FSD chapter. */
-export function TruthMap({ data }: { data: TruthMapData }) {
-  const [filter, setFilter] = useState<Filter>('all');
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+/** The truth map (D673, D674): where things stand, the one thing waiting, then one list per FSD chapter. D705: a waiting
+ * finding is answered in place; answers stay "Not saved yet" until Save. */
+export function TruthMap({ data, onAnswer, unsaved = 0, otherChanges = false, initialFilter = 'all', initialOpen }: {
+  data: TruthMapData;
+  onAnswer?: Answer;
+  /** Answers written but not committed: the bar at the bottom offers Save. */
+  unsaved?: number;
+  /** The FSD's files changed and not committed, answers or not (words written, say). */
+  otherChanges?: boolean;
+  /** From the address (?filter=, ?open=): Home's "Open" lands on the row it names. */
+  initialFilter?: Filter;
+  initialOpen?: string;
+}) {
+  const [filter, setFilter] = useState<Filter>(initialFilter);
+  const [open, setOpen] = useState<Record<string, boolean>>(initialOpen ? { [initialOpen]: true } : {});
+  useEffect(() => {
+    if (!initialOpen) return;
+    requestAnimationFrame(() => document.getElementById(rowId(initialOpen))?.closest('.list')?.scrollIntoView({ block: 'start' }));
+  }, [initialOpen]);
   const toggle = (key: string) => setOpen((o) => ({ ...o, [key]: !o[key] }));
 
   // "Open" on the notice opens the waiting row in place (glance, then open), or shows every waiting row when there are several.
@@ -60,7 +77,7 @@ export function TruthMap({ data }: { data: TruthMapData }) {
     .filter((c) => c.rows.length > 0);
 
   return (
-    <DocId.Provider value={data.doc}>
+    <Writes.Provider value={onAnswer ?? null}>
     <div className="page">
       <header className="page-header">
         <h1>Truth map</h1>
@@ -135,8 +152,18 @@ export function TruthMap({ data }: { data: TruthMapData }) {
           </div>
         )}
       </section>
+
+      {(unsaved > 0 || otherChanges) && (
+        <div className="save-bar" role="region" aria-label="Not saved yet">
+          <span>
+            <strong>{unsaved === 0 ? "The FSD's changes are" : unsaved === 1 ? '1 answer is' : `${unsaved} answers are`} not saved yet.</strong>{' '}
+            {unsaved === 0 ? 'They count once saved.' : 'Answers count once saved.'}
+          </span>
+          <a className="button button-primary" href={`/save?doc=${encodeURIComponent(data.doc)}`}>Review and save</a>
+        </div>
+      )}
     </div>
-    </DocId.Provider>
+    </Writes.Provider>
   );
 }
 
@@ -153,9 +180,10 @@ function byGroup(rows: Row[]): { group: string | undefined; rows: Row[] }[] {
 
 const groupId = (group: string) => `group-${group.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-/** D680: a finding that answers the filter: waiting for a ruling, owing words, or differing / not in the app. */
+/** D680: a finding that answers the filter: waiting for a ruling (or, D705, just answered and not saved), owing words, or
+ * differing / not in the app. */
 export function matches(f: Finding, filter: Filter): boolean {
-  if (filter === 'ruling') return f.waiting;
+  if (filter === 'ruling') return f.waiting || f.committed === false;
   if (filter === 'words') return f.needsWords;
   if (filter === 'differs') return f.kind === 'differs' || f.kind === 'not-in-app';
   return true;
@@ -240,7 +268,8 @@ export function mergeFindings(findings: Finding[]): Finding[] {
     const last = out[out.length - 1];
     if (last && onlyControls(last) && onlyControls(f) && last.kind === f.kind && last.ruling === f.ruling && last.waiting === f.waiting
       && last.by === f.by && last.on === f.on && last.committed === f.committed)
-      out[out.length - 1] = { ...last, controls: [...last.controls, ...f.controls] };
+      // D705: each question in the group keeps its own controls, so each is answered on its own.
+      out[out.length - 1] = { ...last, controls: [...last.controls, ...f.controls], parts: [...partsOf(last), ...partsOf(f)] };
     else out.push(f);
   }
   return out;
@@ -252,7 +281,7 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 export function answeredWords(f: Pick<Finding, 'by' | 'on' | 'committed' | 'waiting'>): string {
   if (f.waiting && f.committed !== false) return '';
   const parts = [f.by, f.on ? day.format(new Date(`${f.on}T00:00:00Z`)) : null].filter(Boolean) as string[];
-  if (f.committed === false) parts.push('not committed yet, a draft');
+  if (f.committed === false) parts.push('not saved yet');
   return parts.length ? ` (${parts.join(', ')})` : '';
 }
 
@@ -263,12 +292,15 @@ export function answeredWords(f: Pick<Finding, 'by' | 'on' | 'committed' | 'wait
  */
 export function rulingSentence(f: Pick<Finding, 'ruling' | 'by' | 'on' | 'committed' | 'waiting'>): { lead: string; decision: string; tail: string } {
   const when = f.on ? ` on ${day.format(new Date(`${f.on}T00:00:00Z`))}` : '';
-  const draft = f.committed === false ? ' Not committed yet, so still a draft.' : '';
+  const draft = f.committed === false ? ' Not saved yet.' : '';
   if (f.by && !f.waiting) {
     if (f.ruling.startsWith('Ruled: ')) return { lead: `${f.by} ruled${when}: `, decision: f.ruling.slice('Ruled: '.length), tail: '.' + draft };
     if (f.ruling === 'Confirmed') return { lead: `${f.by} `, decision: 'confirmed it', tail: `${when}.${draft}` };
     if (f.ruling === 'Written into the FSD') return { lead: `${f.by} `, decision: 'wrote it into the FSD', tail: `${when}.${draft}` };
   }
+  // D705: an answer just given on this page, not committed, so git can't name anyone yet.
+  if (!f.by && f.committed === false && f.ruling.startsWith('Ruled: '))
+    return { lead: 'Answered: ', decision: f.ruling.slice('Ruled: '.length), tail: '. Not saved yet.' };
   return { lead: '', decision: f.ruling, tail: answeredWords(f) };
 }
 
@@ -310,45 +342,119 @@ function ControlList({ controls }: { controls: Control[] }) {
   );
 }
 
-/**
- * D693: how to give a waiting ruling, since this page is read only (D674): the two answers the PM says to Claude, each with
- * what follows, the FSD's side first as in the box above it (DESIGN.md rule 8). The words are those `/stangent:rule`
- * reads (D371). Null when the finding has no question number.
- */
-export function howToRule(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'question'>): { say: string; then: string }[] | null {
-  if (!f.waiting || f.question == null) return null;
-  const n = f.question;
-  if (f.standing === 'not-found') return [
-    { say: `${n} drop`, then: 'to take it off the list' },
-    { say: `${n} and your answer`, then: 'if it still stands' },
-  ];
-  if (f.standing === 'unconfirmed' || f.kind === 'agreed' || f.kind === 'not-a-match') return [
-    { say: `${n} yes`, then: 'if the app does what the FSD says' },
-    { say: `${n} no`, then: "if it doesn't" },
-  ];
-  if (f.kind === 'not-in-fsd') return [
-    { say: `${n} keep it, and what it should do`, then: 'to add it to the FSD' },
-    { say: `${n} remove it`, then: "if the app shouldn't do it" },
-  ];
-  return [
-    { say: `${n} the FSD is right`, then: 'to change the app' },
-    { say: `${n} the app is right`, then: 'to change the FSD' },
-  ];
+/** The questions a finding (or a merged group of them) stands for, each with its controls. */
+export const partsOf = (f: Pick<Finding, 'question' | 'parts' | 'controls'>): { question: number; controls: Control[] }[] =>
+  f.parts ?? (f.question != null ? [{ question: f.question, controls: f.controls }] : []);
+
+/** One answer the PM can give: what `fsd rule` is told, the button's words, and whether it needs the PM's sentence. */
+export interface Choice {
+  answer: string | null;
+  label: string;
+  /** The PM's sentence is needed (a keep, D417) or offered (in their own words); the field's label. */
+  ask?: string;
 }
 
-function HowToRule({ f, doc }: { f: Finding; doc: string }) {
-  const answers = howToRule(f);
-  if (!answers) return null;
+const ownWords: Choice = { answer: null, label: 'In my own words', ask: 'The rule, in your words. It becomes the FSD\'s sentence.' };
+const keepWords = 'What should it do? One sentence. It goes into the FSD.';
+
+/**
+ * D705 (was D693's line for Claude): the answers that fit a finding, in the order of the box above them, each named by
+ * what happens (DESIGN.md rule 8). The words go to `fsd rule` as `/stangent:rule` sends them (D371). Null when the
+ * finding has nothing to answer or no question number.
+ */
+export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'parts' | 'controls'>): Choice[] | null {
+  if (partsOf(f).length === 0) return null;
+  // A keep that still owes its sentence (D417): the sentence is the answer.
+  if (!f.waiting && f.needsWords) return [{ answer: 'keep', label: 'Write what it should do', ask: keepWords }];
+  if (!f.waiting) return null;
+  const byKind: Choice[] =
+    f.standing === 'unconfirmed' || f.kind === 'agreed' || f.kind === 'not-a-match'
+      ? [{ answer: 'yes', label: 'Yes, the app does this' }, { answer: 'no', label: "No, it doesn't" }]
+      : f.kind === 'not-in-fsd'
+        ? [{ answer: 'keep', label: 'Keep it: add it to the FSD', ask: keepWords }, { answer: 'remove', label: 'Take it out of the app' }]
+        : [{ answer: 'fsd', label: 'The FSD is right: change the app' }, { answer: 'code', label: 'The app is right: change the FSD' }, ownWords];
+  return f.standing === 'not-found' ? [{ answer: 'drop', label: 'Take it off the list' }, ...byKind] : byKind;
+}
+
+/** D705: the answer buttons in a finding's strip. A group of controls shown as one (D677) is answered control by control:
+ * each needs its own sentence. */
+function AnswerBox({ f }: { f: Finding }) {
+  const parts = partsOf(f);
+  if (parts.length <= 1) return <AnswerFor f={f} questions={parts.map((p) => p.question)} />;
   return (
-    <span className="how-to-rule">
-      To rule, run <code>/stangent:rule {doc}</code> in Claude Code and say{' '}
-      {answers.map((a, i) => (
-        <span key={i}>
-          {i > 0 && ', or '}“{a.say}” {a.then}
-        </span>
+    <div className="answer-parts">
+      {parts.map((p) => (
+        <div key={p.question} className="answer-part">
+          <span className="answer-part-name">{p.controls.map((c, i) => <span key={i}>{i > 0 && ', '}{controlName(c)}</span>)}</span>
+          <AnswerFor f={f} questions={[p.question]} />
+        </div>
       ))}
-      .
-    </span>
+    </div>
+  );
+}
+
+/** The answers for one question (or a finding's one question): buttons, and a sentence field in place when one is needed. */
+function AnswerFor({ f, questions }: { f: Finding; questions: number[] }) {
+  const answer = useContext(Writes);
+  const [typing, setTyping] = useState<Choice | null>(null);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const choices = answerChoices(f);
+  if (!choices || !answer) return null;
+  const send = async (c: Choice, words?: string) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await answer(questions, c.answer, words);
+      setTyping(null);
+      setText('');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const fieldId = `answer-${questions.join('-')}`;
+  return (
+    <div className="answer">
+      <div className="answer-buttons" role="group" aria-label={`Your answer${questions.length === 1 && partsOf(f).length > 1 ? ` (question ${questions[0]})` : ''}`}>
+        {choices.map((c) => (
+          <button key={c.label} type="button" className={c === ownWords ? 'link-button' : 'button button-secondary'} disabled={busy}
+            aria-expanded={c.ask ? typing === c : undefined} onClick={() => (c.ask ? setTyping(typing === c ? null : c) : send(c))}>
+            {c.label}
+          </button>
+        ))}
+      </div>
+      {typing && (
+        <form className="answer-words" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send(typing, text.trim()); }}>
+          <label htmlFor={fieldId}>{typing.ask}</label>
+          <textarea id={fieldId} rows={2} value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="answer-actions">
+            <button type="submit" className="button button-primary" disabled={busy || !text.trim()}>Record answer</button>
+            <button type="button" className="link-button" onClick={() => setTyping(null)}>Cancel</button>
+          </div>
+        </form>
+      )}
+      {busy && <p className="note" role="status">Recording your answer…</p>}
+      {error && <p className="answer-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+/** D705: an answer not saved yet can be taken back before Save. */
+function UndoAnswer({ f }: { f: Finding }) {
+  const answer = useContext(Writes);
+  const [error, setError] = useState<string | null>(null);
+  const questions = partsOf(f).map((p) => p.question);
+  if (!answer || f.committed !== false || questions.length === 0) return null;
+  return (
+    <>
+      <button type="button" className="link-button undo" onClick={() => answer(questions, 'clear').catch((e: Error) => setError(e.message))}>
+        {questions.length === 1 ? 'Undo this answer' : 'Undo these answers'}
+      </button>
+      {error && <p className="answer-error" role="alert">{error}</p>}
+    </>
   );
 }
 
@@ -378,7 +484,6 @@ const appNone = (f: Finding) => (f.kind === 'agreed' ? 'Does what the FSD says.'
 
 /** D681: one finding, one closed box: its kind as the box's header, the FSD and the app side by side, the ruling at the bottom. */
 function FindingLine({ f, n }: { f: Finding; n: number }) {
-  const doc = useContext(DocId);
   const appEmpty = f.app.length === 0 && f.controls.length === 0;
   // D681: numbered in the margin, under the row's chevron, so the findings read as a list (owner: "1 2 3 4").
   return (
@@ -405,7 +510,8 @@ function FindingLine({ f, n }: { f: Finding; n: number }) {
         </div>
         <div className={f.waiting ? 'ruling-strip waiting' : 'ruling-strip'}>
           <RulingLine f={f} />
-          <HowToRule f={f} doc={doc} />
+          <UndoAnswer f={f} />
+          <AnswerBox f={f} />
           {f.words && <span className="ruling-words"><span className="finding-label">The new words: </span>“<Inline text={f.words} />”</span>}
         </div>
       </div>

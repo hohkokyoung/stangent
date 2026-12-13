@@ -9,19 +9,26 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Stangent.Core;
 using Stangent.Spec.Fsd;
 
 namespace Stangent.Dashboard;
 
 /// <summary>
 /// <c>stangent dashboard</c>'s server (D665, D673): ASP.NET Core on 127.0.0.1 only, a JSON API over files the repo already
-/// has, and the built pages. Read only: no request writes anything. Requests naming any other host are refused, so a web
-/// page elsewhere can't reach it through a name that points at this machine.
+/// has, and the built pages. Requests naming any other host are refused, so a web page elsewhere can't reach it through a
+/// name that points at this machine. D705: the PM's answers, the FSD's words and Save write through
+/// <see cref="DashboardWrites"/>; every write is a POST that must carry <see cref="WriteHeader"/> as JSON, which a page on
+/// another site can't send without the browser asking first (and this server never says yes), and an Origin, when there
+/// is one, of this machine.
 /// </summary>
 public sealed class DashboardServer : IAsyncDisposable
 {
     /// <summary>Points at another folder of built pages (development), as <c>STANGENT_TS_EXTRACTOR</c> does for the extractor.</summary>
     public const string PagesVariable = "STANGENT_DASHBOARD_DIR";
+
+    /// <summary>The header every write carries (D705): a custom header makes a browser ask before sending it from another site.</summary>
+    public const string WriteHeader = "X-Stangent";
 
     readonly WebApplication app;
 
@@ -55,10 +62,39 @@ public sealed class DashboardServer : IAsyncDisposable
                 ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
                 return;
             }
+            if (HttpMethods.IsPost(ctx.Request.Method) && !WriteAllowed(ctx.Request))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
             await next(ctx);
         });
 
+        var writes = new DashboardWrites(repoRoot);
         app.MapGet("/api/docs", () => Json(Docs(repoRoot)));
+        app.MapGet("/api/changes/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Changes(doc)) : NoDoc(doc));
+        app.MapPost("/api/rule/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            var questions = (body?["questions"] as JsonArray ?? []).Select(q => q is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1).Where(n => n >= 0).ToList();
+            return Do(() => writes.Rule(doc, questions, (string?)body?["answer"], (string?)body?["words"], (string?)body?["mapId"]));
+        });
+        app.MapPost("/api/words/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.Words(doc, (string?)body?["section"], (int?)body?["item"], (string?)body?["mapId"]));
+        });
+        app.MapPost("/api/draft/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.StartDraft(doc, body?["maxCost"]?.ToString()));
+        });
+        app.MapPost("/api/review/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Review(doc)) : NoDoc(doc));
+        app.MapPost("/api/save/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Save(doc)) : NoDoc(doc));
+        app.MapPost("/api/{**rest}", () => Error(StatusCodes.Status404NotFound, "not_found", "No such API."));
         app.MapGet("/api/truth-map/{doc}", (string doc) => TruthMapResult(repoRoot, doc));
         app.MapGet("/api/{**rest}", () => Error(StatusCodes.Status404NotFound, "not_found", "No such API."));
         app.MapGet("/tokens.css", () => File.Exists(tokensFile)
@@ -119,11 +155,42 @@ public sealed class DashboardServer : IAsyncDisposable
         catch (System.Text.Json.JsonException) { return doc; }
     }
 
+    /// <summary>Only a doc the listing names: the id never becomes a path any other way.</summary>
+    static bool Known(string repoRoot, string doc) => Docs(repoRoot)["docs"]!.AsArray().Any(d => (string?)d!["id"] == doc);
+
+    static IResult NoDoc(string doc) => Error(StatusCodes.Status404NotFound, "not_found", $"No truth map for '{doc}'. Run `stangent fsd rulings-check {doc}`.");
+
+    /// <summary>D705: a write must come from this server's own pages: JSON, the custom header, and an Origin (when sent) on this machine.</summary>
+    public static bool WriteAllowed(HttpRequest req)
+    {
+        if (!req.Headers.ContainsKey(WriteHeader)) return false;
+        if (req.ContentType is not { } type || !type.StartsWith("application/json", StringComparison.OrdinalIgnoreCase)) return false;
+        var origin = req.Headers.Origin.ToString();
+        if (origin.Length == 0) return true;
+        return Uri.TryCreate(origin, UriKind.Absolute, out var o) && o.Scheme == "http" && o.Host is "127.0.0.1" or "localhost";
+    }
+
+    static async Task<JsonObject?> Body(HttpRequest req)
+    {
+        try { return await JsonNode.ParseAsync(req.Body) as JsonObject; }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>A write's answer: its JSON, or what refused it in words (422, or 409 while the AI drafts).</summary>
+    static IResult Do(Func<JsonObject> write)
+    {
+        try { return Json(write()); }
+        catch (StangentException e)
+        {
+            var error = new JsonObject { ["code"] = e.Code, ["message"] = e.Message, ["details"] = new JsonArray([.. e.Details.Select(d => (JsonNode)d)]) };
+            var status = e.Code == "busy" ? StatusCodes.Status409Conflict : e.ExitCode == ExitCodes.NotFound ? StatusCodes.Status404NotFound : StatusCodes.Status422UnprocessableEntity;
+            return Results.Text(new JsonObject { ["error"] = error }.ToJsonString(), "application/json; charset=utf-8", statusCode: status);
+        }
+    }
+
     static IResult TruthMapResult(string repoRoot, string doc)
     {
-        // Only a doc the listing names: the id never becomes a path any other way.
-        var known = Docs(repoRoot)["docs"]!.AsArray().Any(d => (string?)d!["id"] == doc);
-        if (!known) return Error(StatusCodes.Status404NotFound, "not_found", $"No truth map for '{doc}'. Run `stangent fsd rulings-check {doc}`.");
+        if (!Known(repoRoot, doc)) return NoDoc(doc);
         JsonObject? map;
         try { map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(repoRoot, doc))) as JsonObject; }
         catch (System.Text.Json.JsonException e) { return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", e.Message); }
@@ -131,6 +198,8 @@ public sealed class DashboardServer : IAsyncDisposable
             return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", $"specs/fsd/{doc}/truth-map.json isn't a truth map.");
         var page = TruthMapPage.Build(map, ProjectName(repoRoot));
         page["codeChanged"] = CodeChangedSince(repoRoot, (string?)map["review"]?["commit"]);
+        // D705: the map the page shows, sent back with an answer so one given against an older map is refused.
+        page["mapId"] = PmAnswers.MapId(map);
         return Json(page);
     }
 
