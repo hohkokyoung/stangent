@@ -208,5 +208,5 @@ dashboard as the app (D672).
 
 ## Not built yet
 
-Every other page in the sidebar (Contents, Questions, Words to write, App map, Tests, Releases, Settings), search,
+Every other page in the sidebar (Contents, Tests, Releases, Settings), search,
 the theme switch, a project switcher, hosting beyond this machine (D665).

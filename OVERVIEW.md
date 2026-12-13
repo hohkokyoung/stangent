@@ -105,8 +105,8 @@ a line opens to what was found, and a waiting finding has the answers as buttons
 shows them old and new, and makes one git commit under the PM's name. Example on Kavita: Home says 7.2 needs a ruling on
 the filter box (the FSD says 25 items, the app uses 10); the PM clicks "The app is right: change the FSD", then "Review
 and save", then Save. An AI drafts the new sentence for that ruling, paid, only after the PM types a spending limit.
-Nothing is pushed. No real PM has tried it yet; that's next, before the other pages (Contents, Questions, Tests,
-Releases and the rest, still mockups). How it works: `docs/dashboard.md`.
+Nothing is pushed. No real PM has tried it yet; that's next, before the other pages (Contents, Tests,
+Releases and the rest, still mockups; Questions, Words to write and the app map dropped, their jobs on the truth map, D707). How it works: `docs/dashboard.md`.
 
 ## How work gets checked (why things take the time they do)
 

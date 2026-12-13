@@ -17,7 +17,7 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
 1. **Who it serves first:** the PM and the developer, both from day one (D664).
 2. **Where it runs:** on the user's own machine, `stangent dashboard` on localhost, hosted later without a rewrite (D665).
 3. **The pages:** search bar, home, the truth map at the centre (map, section page, open questions), the app map bare, releases;
-   no ticket page, the tracker is linked; agent runs later (D666).
+   no ticket page, the tracker is linked; agent runs later (D666). The app map, Questions and Words to write dropped (D707).
 4. **Design tools first:** a palette from one colour (DS.1), designs in a Claude artifact (DS.2), reference-driven design
    (DS.3), taken up now and used on the dashboard itself (D667; the items on `roadmap.md`). Open: build them as `stangent`
    features first, or design the dashboard by hand with them first and build the features from what worked; their order;
@@ -192,3 +192,9 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
     of controls shown as one (D677) is answered control by control, so each gets its own sentence; an answer just given
     stays under "Ruling needed" until saved. Departure: the "tell Claude" line (D693) is gone, its tests rewritten for
     the buttons. Next: the real PM's try.
+21. **Three pages dropped (D707, 2026-12-13, owner: "questions and words to write page feels redundant when we have the
+    truth map page", "yes, drop all three").** Questions, Words to write and the app map (items 6, 8, 13) won't be built.
+    Their jobs on the truth map: the "Ruling needed" and "Words needed" filters, D705's buttons and review-and-save step,
+    past rulings under each section (D677), a "changed since ruled" filter once per-ruling staleness is built; the section
+    page's flow steps with code lines replace the app map. Sidebar: Home, FSD, Contents, Truth map, Tests, Releases;
+    Settings at the bottom.

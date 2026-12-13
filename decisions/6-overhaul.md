@@ -6438,3 +6438,24 @@ A PDF needs a browser; a CLI-only PDF stays unbuilt (it needs a renderer install
 its requirements, shown one bullet each on the page, in the PDF and in `--read`; the text before the first heading is an
 introduction and stays paragraphs. Not numbered (7.2.1, 7.2.2): a number by position would move when a sentence is added,
 and one cited in a ticket would then point at another requirement (D117, D118). The PDF prints on white.
+
+## D707 · The dashboard drops Questions, Words to write and the app map; the truth map holds their jobs
+
+**Date:** 2026-12-13. **Who:** the owner ("feel like app pages are useless, because no one ever gonna see it, the key things
+are the ruling that needs to be noted only, questions and words to write page feels redundant when we have the truth map
+page", then "yes, drop all three"); how their jobs fold into the truth map my proposal, agreed with that yes. **What:**
+replaces D666 (4) and phase 8's mockups of the three pages (items 6, 8, 13); D705's list of pages waiting for the PM's try
+loses them. (1) **No app map page.** The section page already shows the app's side beside the FSD: the linked flow's
+steps, each to its code line, so the truth map's flow links need no landing page; a developer goes on to the code itself.
+Its Chart view (item 13) goes with it. (2) **No Questions page.** Its "Waiting" tab is the truth map's "Ruling needed"
+filter, answered there with D705's buttons; past rulings, with who answered and when, stay under each section (D677). A
+"changed since ruled" filter joins the truth map's filters when per-ruling staleness is built (D666 (3a) named the
+status). (3) **No Words to write page.** The job stays: after a "the app is right" ruling the FSD still says the old thing
+until its words are written, and the next comparison flags it again. It is the truth map's "Words needed" filter and
+D705's review-and-save step (own words free, the AI draft under a typed limit, code no section covers placed in a section
+the PM picks). (4) The sidebar is Home, FSD, Contents, Truth map, Tests, Releases, with Settings at the bottom. **Why:**
+the PM's work is the ruling and its words, and both already happen on the truth map; a second list of the same rows on
+another page is a second place to keep in step, and the app map had one job, which the section page does. None of the
+three was built, so nothing goes but a sidebar line. **Cost:** no one screen lists every waiting ruling across documents
+(the truth map is per document; Home counts them); a developer who wanted to browse flows by area, apart from the FSD, has
+no page for it (layer 4's area pages stay parked, D323).
