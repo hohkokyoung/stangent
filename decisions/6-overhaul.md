@@ -6439,13 +6439,26 @@ its requirements, shown one bullet each on the page, in the PDF and in `--read`;
 introduction and stays paragraphs. Not numbered (7.2.1, 7.2.2): a number by position would move when a sentence is added,
 and one cited in a ticket would then point at another requirement (D117, D118). The PDF prints on white.
 
-## D707 · Build the dashboard's other pages before a real PM tries it
+## D707 · The dashboard drops Questions, Words to write and the app map; the truth map holds their jobs
 
-**Date:** 2026-12-13. **Who:** the owner, asked who the PM and project for D705's try would be: "nah idw, i wanna develop
-first". Reverses D705 (1)'s order: the other sidebar pages are built now; the try with one real PM on one real project
-waits, still owed, with no date. **Why:** the owner's call. **Cost:** pages are built without a real PM's reactions, so
-some may be built on guesses a try would have caught; each page still gets its grill, page tests, a headless look and a
-fresh check.
+**Date:** 2026-12-13. **Who:** the owner ("feel like app pages are useless, because no one ever gonna see it, the key things
+are the ruling that needs to be noted only, questions and words to write page feels redundant when we have the truth map
+page", then "yes, drop all three"); how their jobs fold into the truth map my proposal, agreed with that yes. **What:**
+replaces D666 (4) and phase 8's mockups of the three pages (items 6, 8, 13); D705's list of pages waiting for the PM's try
+loses them. (1) **No app map page.** The section page already shows the app's side beside the FSD: the linked flow's
+steps, each to its code line, so the truth map's flow links need no landing page; a developer goes on to the code itself.
+Its Chart view (item 13) goes with it. (2) **No Questions page.** Its "Waiting" tab is the truth map's "Ruling needed"
+filter, answered there with D705's buttons; past rulings, with who answered and when, stay under each section (D677). A
+"changed since ruled" filter joins the truth map's filters when per-ruling staleness is built (D666 (3a) named the
+status). (3) **No Words to write page.** The job stays: after a "the app is right" ruling the FSD still says the old thing
+until its words are written, and the next comparison flags it again. It is the truth map's "Words needed" filter and
+D705's review-and-save step (own words free, the AI draft under a typed limit, code no section covers placed in a section
+the PM picks). (4) The sidebar is Home, FSD, Contents, Truth map, Tests, Releases, with Settings at the bottom. **Why:**
+the PM's work is the ruling and its words, and both already happen on the truth map; a second list of the same rows on
+another page is a second place to keep in step, and the app map had one job, which the section page does. None of the
+three was built, so nothing goes but a sidebar line. **Cost:** no one screen lists every waiting ruling across documents
+(the truth map is per document; Home counts them); a developer who wanted to browse flows by area, apart from the FSD, has
+no page for it (layer 4's area pages stay parked, D323).
 
 ## D708 · The dashboard's Tests page: six coverage words, every `tests answer` from the page, its own Save bar
 
@@ -6525,3 +6538,13 @@ data or decide who may do it.", never Critical's sentence.
 **Fresh check of D710 (2026-12-13), fixed with tests:** two jobs calling a method of one name both read "Sync"; they now
 keep their own job names ("Kavita+ want to read sync"); a screen holding a waiting edge case, folded by hand, now opens
 from the notice's "Open"; screens differing only in case sort apart, never split.
+
+## D711 · Build the dashboard's other pages before a real PM tries it
+
+**Date:** 2026-12-13. **Who:** the owner, asked who the PM and project for D705's try would be: "nah idw, i wanna develop
+first". Reverses D705 (1)'s order: the other sidebar pages are built now; the try with one real PM on one real project
+waits, still owed, with no date. **Why:** the owner's call. **Cost:** pages are built without a real PM's reactions, so
+some may be built on guesses a try would have caught; each page still gets its grill, page tests, a headless look and a
+fresh check.
+Numbered D707 when made on branch `claude/dashboard-tests-891aad`; renumbered D711 at the merge with main, whose
+own D707 (dropping three pages) took the number first. D708–D710 keep theirs.

@@ -3,7 +3,8 @@ import { ChevronDown } from './icons';
 
 // DESIGN.md's sidebar: the same pages in the same order on every page; Settings at the bottom. Home and the truth map are
 // built (D674, D705), and Tests (D708), so every other page is a plain line that says so, never a link to nothing.
-const pages = ['Home', 'FSD', 'Contents', 'Truth map', 'Questions', 'Words to write', 'App map', 'Tests', 'Releases'];
+// D707: no Questions, Words to write or app map pages; their jobs are the truth map's filters and section page.
+const pages = ['Home', 'FSD', 'Contents', 'Truth map', 'Tests', 'Releases'];
 const built: Record<string, string> = { Home: '/', FSD: '/fsd', 'Truth map': '/truth-map', Tests: '/tests' };
 
 export function Sidebar({ project, current }: { project: string; current: string }) {

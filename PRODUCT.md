@@ -10,8 +10,8 @@ product
 ## Users
 
 A PM and developers, at work, in daylight, with a task to finish. The PM rules on differences between the FSD (the
-client's written spec) and the app, and gets missing words written into the FSD. Developers follow tests, releases and
-the app map. Both open the dashboard to see what waits on them, act on it, and leave.
+client's written spec) and the app, and gets missing words written into the FSD. Developers follow tests and
+releases. Both open the dashboard to see what waits on them, act on it, and leave.
 
 ## Product Purpose
 

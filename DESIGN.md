@@ -18,7 +18,7 @@ This is not the design system of a project Stangent works on. Those keep their o
 ## Who it's for
 
 A PM and developers, at work, in daylight, with a task to finish. The PM rules on differences between the FSD and the app
-and gets words written; developers follow tests, releases and the app map. So it is a work tool: calm, exact, familiar.
+and gets words written; developers follow tests and releases. So it is a work tool: calm, exact, familiar.
 Nothing on a page is there to impress.
 
 ## The rules, and why
@@ -34,7 +34,7 @@ Each rule comes from something the owner rejected. The quote is the reason.
 3. **Few numbers.** At most one figure in a page's header, and usually none: put it in the subtitle as words ("11 of 23
    sections are settled"). A row shows one status word; counts appear only inside an opened row, in a sentence. *"too much
    numbers, so hard to read??"*
-4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Questions"), never questions; no verdict words
+4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Truth map"), never questions; no verdict words
    ("Mostly not."); no "Your job" boxes. Guidance is one plain line. *"feels like a quiz page, not professional or working
    env."*
 5. **Status is a word.** Colour backs the word up, never replaces it: a tinted tag, or a dot and a word. Shape alone, a
@@ -103,7 +103,7 @@ The same word means the same thing on every page.
 What the mockups settled; the dashboard's code reuses one of each.
 
 - **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, FSD (D706), Contents, Truth map,
-  Questions, Words to write, App map, Tests, Releases; Settings at the bottom. The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
+  Tests, Releases; Settings at the bottom (D707: rulings and words live on the truth map, no app map). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
   A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
