@@ -452,6 +452,8 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 @page { margin: 18mm 16mm; @bottom-center { content: counter(page) " of " counter(pages); font-size: 9pt; } }
 @media print {
   .sidebar, .doc-picker, .fsd-actions, .save-bar { display: none !important; }
+  /* Paper is white: the screen's grey page behind the content stays off it. */
+  html, body, .shell, .main { background: var(--surface) !important; }
   .shell { display: block; }
   .main { padding: 0; }
   .page, .fsd-para p, .fsd-list li, .fsd-front p { max-width: none; }
