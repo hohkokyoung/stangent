@@ -169,7 +169,8 @@ committed, never read back; pages of areas gone are removed.
 - **Answers:** `stangent tests answer <n> critical|important|not-needed|clear --map <id>` (`--map` required) (an area `3`, a flow `3.7`) writes
   `answers.yaml` (`areas:` by name, `flows:` by id), refusing an old map id, an unknown number or call. `tests map` refuses an
   `answers.yaml` naming an area or flow that's gone (`answers_stale`, each listed). Who and when from `git blame` once committed.
-  `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist.
+  `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist. The
+  dashboard's Test coverage page (D708, `docs/dashboard.md`) gives the same answers from the browser and commits them.
 - **Two pages per area (D507, D508):** `specs/tests/<area>.md` is the PM's (next section); `specs/tests/dev/<area>.md` is the page
   described above, for developers, plus each flow's six edge-case kinds with the facts and lines behind them.
 

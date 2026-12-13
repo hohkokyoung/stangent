@@ -3,14 +3,17 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Stangent.Core;
 using Stangent.Spec.Fsd;
+using Stangent.Spec.Tests;
 
 namespace Stangent.Dashboard;
 
 /// <summary>
 /// What the dashboard writes (D705): a PM's answer from the truth map page, the FSD's new words, and Save, one commit.
 /// Each goes through the code the CLI already runs (<c>fsd rule</c>, <c>fsd write</c>, <c>fsd-write-run.sh</c>,
-/// <c>fsd check</c>, <c>fsd rulings-check</c>), so the page decides nothing (D18). One write at a time; nothing outside
-/// <c>specs/fsd/&lt;doc&gt;/</c> is committed, and nothing is pushed.
+/// <c>fsd check</c>, <c>fsd rulings-check</c>), so the page decides nothing (D18). D708: the Tests page's priorities and
+/// edge-case answers through <c>tests answer</c>'s code, saved with <c>tests map</c>'s pages. One write at a time; nothing
+/// outside <c>specs/fsd/&lt;doc&gt;/</c> (or, for the Tests page, <c>specs/tests/</c>'s answers and pages) is committed, and
+/// nothing is pushed.
 /// </summary>
 public sealed class DashboardWrites(string repoRoot) : IDisposable
 {
@@ -294,6 +297,70 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
             {
                 ["saved"] = true, ["commit"] = sha is { Length: >= 7 } ? sha[..7] : sha, ["by"] = user,
                 ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(), ["answers"] = answers, ["rebuilt"] = rebuilt,
+                ["summary"] = $"Saved as {user}. Nothing was pushed.",
+            };
+        }
+    }
+
+    // ---- test priorities and edge cases (D708) ----------------------------------------------------------------------------
+
+    /// <summary>The Tests page's data (<see cref="TestPages.Overview"/>), with the branch and the git name a save would use.</summary>
+    public JsonObject Tests()
+    {
+        var page = TestPages.Overview(repoRoot);
+        var user = Git(repoRoot, ["config", "user.name"])?.Trim();
+        page["user"] = string.IsNullOrEmpty(user) ? null : user;
+        page["branch"] = Git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim();
+        return page;
+    }
+
+    /// <summary>
+    /// D708 (2): one answer as <c>stangent tests answer</c> gives it (an area's or a behaviour's priority, or an edge case's
+    /// gap or fine, with the PM's note), against the map the page was built from, so an answer by an old number is refused.
+    /// Written to <c>specs/tests/answers.yaml</c>; nothing is committed.
+    /// </summary>
+    public JsonObject TestAnswer(string? number, string? call, string? note, string? mapId)
+    {
+        if (string.IsNullOrWhiteSpace(number) || string.IsNullOrWhiteSpace(call))
+            throw new StangentException("bad_answer", "Say which area, behaviour or edge case the answer is for, and the answer.", ExitCodes.Usage);
+        if (string.IsNullOrWhiteSpace(mapId))
+            throw new StangentException("map_needed", "The page didn't say which test map it showed: reload it, then answer again.", ExitCodes.Usage);
+        lock (gate) return TestPages.Answer(repoRoot, number, call, mapId, note);
+    }
+
+    /// <summary>
+    /// D708 (3): <c>tests map</c> rewrites the pages from the answers, then one commit under the git name set on this machine
+    /// of <c>specs/tests/answers.yaml</c> and those pages, as <c>/stangent:tests</c> offers. Never a push; nothing else.
+    /// </summary>
+    public JsonObject SaveTests()
+    {
+        lock (gate)
+        {
+            var root = repoRoot;
+            var user = Git(root, ["config", "user.name"])?.Trim();
+            if (string.IsNullOrEmpty(user))
+                throw new StangentException("no_git_name", "Git doesn't know your name on this computer, so a save couldn't say who answered. Run `git config --global user.name \"Your Name\"` (and user.email), then save again.", ExitCodes.Failed);
+            var answers = TestPages.Unsaved(root);
+            if (answers == 0)
+                return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the priorities and answers are as last saved.", ["answers"] = 0 };
+            TestPages.Write(root);
+            string[] paths = [$"{TestPages.Folder}/{TestPages.AnswersName}", $":(glob){TestPages.Folder}/*.md", $":(glob){TestPages.Folder}/{TestPages.DevFolder}/*.md"];
+            // -A: a page `tests map` removed (its area gone) goes out in the same commit.
+            GitOrThrow(root, ["add", "-A", "--", .. paths]);
+            var what = answers == 1 ? "1 answer" : $"{answers} answers";
+            var message = $"Test priorities, saved from the Stangent dashboard\n\n{what} on the test pages, with the pages rewritten by `stangent tests map`, approved by {user} (D487, D708).";
+            GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
+            // The pages name who gave each answer from git, so written before the commit they'd say "not committed yet" about
+            // the answers in it: written again now, and put into that same commit (just made here, never pushed).
+            TestPages.Write(root);
+            GitOrThrow(root, ["add", "-A", "--", .. paths]);
+            if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is null)
+                GitOrThrow(root, ["commit", "--amend", "-q", "--no-edit", "--", .. paths]);
+            var sha = Git(root, ["rev-parse", "HEAD"])?.Trim();
+            return new JsonObject
+            {
+                ["saved"] = true, ["commit"] = sha is { Length: >= 7 } ? sha[..7] : sha, ["by"] = user,
+                ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(), ["answers"] = answers,
                 ["summary"] = $"Saved as {user}. Nothing was pushed.",
             };
         }

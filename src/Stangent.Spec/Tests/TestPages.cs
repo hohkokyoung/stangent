@@ -43,7 +43,9 @@ public static partial class TestPages
         public bool CheckedByReading => Mark == "read";
     }
 
-    public sealed record SpecLink(string Doc, string? Section, string Sentence, string? Ruling);
+    /// <summary>A truth map's link to a flow: its FSD sentence, or (<paramref name="Quote"/> false) the review's note on code the FSD
+    /// leaves out.</summary>
+    public sealed record SpecLink(string Doc, string? Section, string Sentence, string? Ruling, bool Quote = true);
 
     public sealed record FlowRow(string Id, string Name, string FlowKind, string Who, string File, string Kind, IReadOnlyList<PathRow> Paths, IReadOnlyList<SpecLink> Spec)
     {
@@ -288,9 +290,10 @@ public static partial class TestPages
             {
                 var link = e!["link"];
                 if ((string?)link?["kind"] != "flow" || (string?)link["id"] is not { } flow) continue;
-                var sentence = (string?)e["key"]?["quote"] ?? e["notes"]?.AsArray().Select(n => (string?)n).FirstOrDefault() ?? "";
+                var quote = (string?)e["key"]?["quote"];
+                var sentence = quote ?? e["notes"]?.AsArray().Select(n => (string?)n).FirstOrDefault() ?? "";
                 (result.TryGetValue(flow, out var list) ? list : result[flow] = [])
-                    .Add(new SpecLink(doc, (string?)e["key"]?["section"], sentence, (string?)e["ruling"]));
+                    .Add(new SpecLink(doc, (string?)e["key"]?["section"], sentence, (string?)e["ruling"], quote is not null));
             }
         }
         return result;
@@ -307,14 +310,19 @@ public static partial class TestPages
 
     static (Dictionary<string, Given> Areas, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases) ReadAnswers(string root)
     {
+        var path = AnswersPath(root);
+        return File.Exists(path) ? ParseAnswers(File.ReadAllLines(path)) : (new(O), new(O), new(O));
+    }
+
+    /// <summary><c>answers.yaml</c>'s lines read into its three lists; D708: also the last commit's copy, to tell what isn't saved.</summary>
+    static (Dictionary<string, Given> Areas, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases) ParseAnswers(IEnumerable<string> lines)
+    {
         var areas = new Dictionary<string, Given>(O);
         var flows = new Dictionary<string, Given>(O);
         var cases = new Dictionary<string, Given>(O);
-        var path = AnswersPath(root);
-        if (!File.Exists(path)) return (areas, flows, cases);
         Dictionary<string, Given>? into = null;
         var n = 0;
-        foreach (var raw in File.ReadAllLines(path))
+        foreach (var raw in lines)
         {
             n++;
             var line = raw.TrimEnd();

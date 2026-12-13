@@ -6446,3 +6446,27 @@ first". Reverses D705 (1)'s order: the other sidebar pages are built now; the tr
 waits, still owed, with no date. **Why:** the owner's call. **Cost:** pages are built without a real PM's reactions, so
 some may be built on guesses a try would have caught; each page still gets its grill, page tests, a headless look and a
 fresh check.
+
+## D708 · The dashboard's Tests page: six coverage words, every `tests answer` from the page, its own Save bar
+
+**Date:** 2026-12-13. **Who:** the owner picked (1)–(3), each on my recommendation ("Six words", "A bar on the Tests
+page", "All three"); the rest are my calls (memory "keep going on my calls"). (1) **Coverage is one word, decided by
+code** (D18) from an area's or a behaviour's paths as `tests map` counts them (a shared check once), not measured ones
+left out: **None** (no test runs any of it), **Very low** (tests run it but check nothing), **Low** (under half checked),
+**Medium** (half or more), **High** (90% or more), **Not measured** (no coverage run reached it). A path read as checked
+(D534, "read, not proven") counts as checked here, since the word is about how likely a break is noticed; the opened row's
+sentence says how many were only read. Kavita's Reading Lists (2 of 49 measured paths checked): Low. (2) **Every answer
+`tests answer` takes, from the page:** an area's priority on its row; an opened area lists its behaviours, each with
+its coverage word and its own priority, "Same as the area" unless changed (`3.7`); each edge case proposed for a behaviour
+(`3.7 E6`, the AI's own `3.7 X1`) with "A real problem" (a box for what should happen, `--note`) and "Fine as it is".
+An answer for a kind across a whole area (`3 E6`) stays in Claude Code; one given there shows on each behaviour as
+the area's. Each goes through `TestPages.Answer` with the map id the page was built from, so an answer by an old number
+is refused, and shows "Not saved" until saved. (3) **Its own Save, on the Tests page:** a bar at the bottom ("2 answers not
+saved", Save) makes one commit under the PM's git name of `specs/tests/answers.yaml` and the pages `tests map` writes from
+it (`specs/tests/*.md`, `specs/tests/dev/*.md`), as `/stangent:tests` step 5 offers; separate from the FSD's Save; never a
+push. My calls: areas are shown as `tests map` numbers them (Kavita's 28; the mockup's merged "Background jobs" row would
+have the page decide what one answer ranks); a priority is a select, so changing it back is the undo; "Not saved" compares
+each answer with the last commit's `answers.yaml`. **Why:** ranking areas was the last PM job that still needed Claude
+Code; one word per row keeps the owner's "too much numbers" rule while still telling a well-tested area from a bare one.
+**Cost:** `tests map` runs at Save (about 4 seconds on Kavita) and rewrites every page it owns, so pages stale for other
+reasons (code changed since they were written) go into the same commit, as they would from `/stangent:tests`.

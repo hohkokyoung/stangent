@@ -96,6 +96,7 @@ The same word means the same thing on every page.
 | Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
 | Not in the app, Not checked, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
 | Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
+| Medium, High, Not measured (test coverage, D708) | `--info-*`, `--ok-*`, `--neutral-*` | half or more of an area checked; 90% or more; no coverage run reached it |
 
 ## Components
 
@@ -133,6 +134,10 @@ What the mockups settled; the dashboard's code reuses one of each.
   `--subtle` (on `--accent-soft` under an `--accent-line` while it waits). On a phone the sides stack, the FSD first. An
   opened row's findings are a numbered list: 1, 2, 3 in `--ink-muted` in the margin under the row's chevron, level with
   each box's top line.
+- **Table (D708).** For a page whose rows compare the same few facts (the Tests page: Area · Coverage · Priority): one
+  List container holding a `<table>` with column headers in `--ink-muted` at 13px, fixed columns so opening a row never
+  moves them, rows split by `--rule-soft`. The name cell is the row's opening button (chevron, name, the why line); a
+  status tag and a select sit in their own cells, never inside the button. The opened detail spans the row's width.
 - **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,
   Branch, Tickets.
 - **Steps (a release's pipeline).** Small round icons on a hairline: done (check on `--ok-bg`), failed (cross on

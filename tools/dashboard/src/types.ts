@@ -187,3 +187,62 @@ export interface Docs {
   project: string;
   docs: { id: string; title: string }[];
 }
+
+// ---- the Tests page (D708) ---------------------------------------------------------------------------------------------
+
+/** D708 (1): one word for how likely a test notices a break, decided by the server. */
+export type Coverage = 'none' | 'very-low' | 'low' | 'medium' | 'high' | 'not-measured';
+/** A priority as `tests answer` takes it; '' is none set (a behaviour then takes its area's). */
+export type Priority = '' | 'critical' | 'important' | 'not-needed';
+
+/** Whether an answer is as last committed, and who gave it when it is. */
+export type Answered = { saved: boolean; by?: string; on?: string };
+
+export type EdgeCase = Answered & {
+  /** As `tests answer` takes it: "7.1 E6", or the AI's own "7.1 X1". */
+  number: string;
+  name: string;
+  text: string;
+  answer: 'gap' | 'fine' | null;
+  note: string | null;
+  /** Answered for the kind across the whole area (in Claude Code); a behaviour's own answer wins. */
+  ofArea: boolean;
+  /** One of the AI's own cases, beyond the six kinds code looks for (D634). */
+  own: boolean;
+  /** The code it cited has changed since. */
+  stale: boolean;
+};
+
+export type Behaviour = Answered & {
+  number: string;
+  name: string;
+  /** No business words yet: the code's own name. */
+  codeName: boolean;
+  spec: string | null;
+  coverage: Coverage;
+  priority: Priority;
+  cases: EdgeCase[];
+};
+
+export type TestArea = Answered & {
+  number: string;
+  name: string;
+  coverage: Coverage;
+  /** The counts behind the word, in one sentence. */
+  said: string;
+  priority: Priority;
+  behaviours: Behaviour[];
+};
+
+export type TestsData = {
+  mapId: string;
+  areas: TestArea[];
+  ranked: number;
+  casesWaiting: number;
+  /** Answers that differ from the last commit: Save commits them. */
+  unsaved: number;
+  user: string | null;
+  branch: string | null;
+};
+
+export type TestsSaved = { saved: boolean; summary: string; commit?: string; by?: string; branch?: string; answers: number };

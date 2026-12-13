@@ -30,7 +30,7 @@ public class TestPagesTests
 
     /// <summary>Two areas: Orders (a save with an access check checked by a test, a not-found run only, a shared check) and
     /// Admin (a role refusal no test runs); ten more flows put the shared check over D506 (4)'s line.</summary>
-    static string Repo()
+    internal static string Repo()
     {
         var root = Directory.CreateTempSubdirectory("stangent-testpages-").FullName;
         Directory.CreateDirectory(Path.Combine(root, "specs", "flows"));

@@ -1,0 +1,175 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Stangent.Core;
+using Stangent.Graph;
+using Stangent.Spec.Fsd;
+
+namespace Stangent.Spec.Tests;
+
+/// <summary>
+/// D708: what the dashboard's Tests page shows, from the same map <c>tests map</c> writes its pages from, so the page decides
+/// nothing (D18): each area and behaviour with one coverage word, the PM's priorities and edge-case answers with their numbers
+/// (as <c>tests answer</c> takes them), and which answers differ from the last commit ("Not saved").
+/// </summary>
+public static partial class TestPages
+{
+    /// <summary>D708 (1): the coverage words, as the page's API sends them.</summary>
+    public const string CoverageNone = "none", CoverageVeryLow = "very-low", CoverageLow = "low", CoverageMedium = "medium",
+        CoverageHigh = "high", CoverageNotMeasured = "not-measured";
+
+    /// <summary>
+    /// D708 (1): one word for how likely a test notices a break, from paths as counted (a shared check once). Paths not
+    /// measured are left out; a path read as checked (D534) counts as checked. None: no test runs any; very low: tests run
+    /// some, check none; low: under half checked; medium: half or more; high: 90% or more; not measured: nothing measured.
+    /// </summary>
+    public static string Coverage(IReadOnlyCollection<PathRow> paths)
+    {
+        var measured = paths.Count(p => p.Mark != "unmeasured");
+        if (measured == 0) return CoverageNotMeasured;
+        var checkedBy = paths.Count(p => p.Mark is "checks" or "read");
+        if (checkedBy == 0) return paths.Any(p => p.Mark == "runs") ? CoverageVeryLow : CoverageNone;
+        // Whole numbers, so 9 of 10 is high and 1 of 2 is medium with no rounding in between.
+        return checkedBy * 10 >= measured * 9 ? CoverageHigh : checkedBy * 2 >= measured ? CoverageMedium : CoverageLow;
+    }
+
+    /// <summary>The counts behind the word, said once, in an opened row (DESIGN.md rule 3: counts only in a sentence).</summary>
+    public static string CoverageSaid(IReadOnlyCollection<PathRow> paths)
+    {
+        int Count(string mark) => paths.Count(p => p.Mark == mark);
+        var measured = paths.Count - Count("unmeasured");
+        var notMeasured = Count("unmeasured") switch
+        {
+            0 => "",
+            1 => " 1 more wasn't measured.",
+            var u => $" {u} more weren't measured.",
+        };
+        if (measured == 0) return $"No coverage run has measured the {Plural(paths.Count, "way")} through this code yet.";
+        var checkedBy = Count("checks") + Count("read");
+        var ways = measured == 1 ? "the 1 measured way through this code" : $"the {measured} measured ways through this code";
+        var first = checkedBy == 0 ? $"No test checks {(measured == 1 ? "" : "any of ")}{ways}."
+            : $"A test checks {(checkedBy == measured ? (measured == 1 ? "" : "all of ") : $"{checkedBy} of ")}{ways}"
+              + (Count("read") > 0 ? $" ({(Count("read") == checkedBy && checkedBy == 1 ? "only" : $"{Count("read")} of them only")} read as checked by an AI, not proven)." : ".");
+        var runs = Count("runs");
+        var none = Count("none");
+        var run = measured == 1 ? "Tests run it without checking what it does" : $"Tests run {runs} of them without checking what {(runs == 1 ? "it does" : "they do")}";
+        var bare = measured == 1 ? "It has no test" : $"{none} {(none == 1 ? "has" : "have")} no test";
+        var rest = (runs, none) switch
+        {
+            (0, 0) => "",
+            (_, 0) => $" {run}.",
+            (0, _) => $" {bare}.",
+            _ => $" {run}, and {none} {(none == 1 ? "has" : "have")} no test.",
+        };
+        return first + rest + notMeasured;
+    }
+
+    static string Plural(int n, string word) => n == 1 ? $"1 {word}" : $"{n} {word}s";
+
+    /// <summary>
+    /// D708: the Tests page's data. Areas in the index's order with their number, coverage, priority and who set it; each
+    /// behaviour (a start flow, never shared code) with its number, words, coverage, own priority and edge cases proposed for
+    /// it. An answer is <c>saved</c> when the last commit's <c>answers.yaml</c> holds the same; who and when come from
+    /// <c>git blame</c>. Read only.
+    /// </summary>
+    public static JsonObject Overview(string root)
+    {
+        var map = Load(root);
+        var head = HeadAnswers(root);
+        var who = Who(root);
+        var words = TestWords.Load(root);
+        // Picks only for flows the writer worded: they alone can hold proposals, and picking every flow is slow on a big app.
+        var cases = new Dictionary<string, (TestCases.Picks, TestWords.Worded?)>(O);
+        foreach (var f in map.Areas.SelectMany(a => a.Flows).Where(f => words.ContainsKey(f.Id)))
+            if (TestCases.For(root, f, map.IsShared) is { } p) cases[f.Id] = (p, TestWords.For(words, p));
+        var view = new View(map, who, cases);
+
+        JsonObject Answer(Given? now, Given? before)
+        {
+            var saved = now?.Call == before?.Call && now?.Note == before?.Note;
+            var o = new JsonObject { ["saved"] = saved };
+            if (saved && now is not null && who.TryGetValue(now.Line, out var b)) { o["by"] = b.Author; o["on"] = b.Date; }
+            return o;
+        }
+
+        var areas = new JsonArray();
+        var waiting = 0;
+        foreach (var a in map.Areas)
+        {
+            var call = map.AreaCalls.GetValueOrDefault(a.Name);
+            var paths = Counted(map, a.Flows.SelectMany(f => f.Paths));
+            var behaviours = new JsonArray();
+            for (var i = 0; i < a.Flows.Count; i++)
+            {
+                var f = a.Flows[i];
+                if (f.IsShared) continue;
+                var number = $"{a.N}.{i + 1}";
+                var own = map.FlowCalls.GetValueOrDefault(f.Id);
+                var worded = view.Of(f)?.Words;
+                var title = worded is not null && worded.Lines.TryGetValue("B", out var b) ? b : null;
+                var flowPaths = Counted(map, f.Paths);
+                var proposals = new JsonArray();
+                foreach (var pr in Proposals(view, a, f))
+                {
+                    var key = pr.Own ? OwnKey(f.Id, int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture))
+                        : pr.OfArea ? CaseKey(a, int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture)) : CaseKey(f, int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture));
+                    if (pr.Answer is null) waiting++;
+                    var c = Answer(pr.Answer, head.Cases.GetValueOrDefault(key));
+                    c["number"] = $"{number} {pr.Tag}";
+                    c["name"] = pr.Name;
+                    c["text"] = pr.Text;
+                    c["answer"] = pr.Answer?.Call;
+                    c["note"] = pr.Answer?.Note;
+                    c["ofArea"] = pr.OfArea;
+                    c["own"] = pr.Own;
+                    c["stale"] = pr.Stale;
+                    proposals.Add((JsonNode)c);
+                }
+                // A behaviour's own answer taken back shows as not saved too, though no proposal of it is left on the page.
+                var flowAnswer = Answer(own, head.Flows.GetValueOrDefault(f.Id));
+                flowAnswer["number"] = number;
+                flowAnswer["name"] = title ?? f.Name;
+                flowAnswer["codeName"] = title is null;
+                // An FSD sentence only: a link to code the FSD leaves out holds the review's note, not the FSD's words.
+                flowAnswer["spec"] = f.Spec.FirstOrDefault(l => l.Quote)?.Sentence;
+                flowAnswer["coverage"] = Coverage(flowPaths);
+                flowAnswer["priority"] = own?.Call ?? "";
+                flowAnswer["cases"] = proposals;
+                behaviours.Add((JsonNode)flowAnswer);
+            }
+            var area = Answer(call, head.Areas.GetValueOrDefault(a.Name));
+            area["number"] = a.N.ToString(CultureInfo.InvariantCulture);
+            area["name"] = a.Name;
+            area["coverage"] = Coverage(paths);
+            area["said"] = CoverageSaid(paths);
+            area["priority"] = call?.Call ?? "";
+            area["behaviours"] = behaviours;
+            areas.Add((JsonNode)area);
+        }
+
+        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases);
+        return new JsonObject
+        {
+            ["mapId"] = map.MapId, ["areas"] = areas, ["ranked"] = map.AreaCalls.Count, ["casesWaiting"] = waiting, ["unsaved"] = unsaved,
+        };
+    }
+
+    /// <summary>How many answers differ from the last commit's: changed, new, or taken back.</summary>
+    static int Differ(IReadOnlyDictionary<string, Given> now, IReadOnlyDictionary<string, Given> before) =>
+        now.Keys.Union(before.Keys, O).Count(k => now.GetValueOrDefault(k) is var n && before.GetValueOrDefault(k) is var b && (n?.Call != b?.Call || n?.Note != b?.Note));
+
+    /// <summary>D708: <c>answers.yaml</c> as last committed; empty when it isn't in a commit (or isn't readable there).</summary>
+    static (Dictionary<string, Given> Areas, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases) HeadAnswers(string root)
+    {
+        if (Git.Run(root, $"show HEAD:{Folder}/{AnswersName}") is not { } text) return (new(O), new(O), new(O));
+        try { return ParseAnswers(text.Split('\n')); }
+        catch (StangentException) { return (new(O), new(O), new(O)); }
+    }
+
+    /// <summary>The number of answers the dashboard's Save would commit (D708 (3)).</summary>
+    public static int Unsaved(string root)
+    {
+        var (areas, flows, cases) = ReadAnswers(root);
+        var head = HeadAnswers(root);
+        return Differ(areas, head.Areas) + Differ(flows, head.Flows) + Differ(cases, head.Cases);
+    }
+}

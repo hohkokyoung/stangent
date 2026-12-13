@@ -466,3 +466,99 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 }
 .fsd-reqs { list-style: disc; }
 .fsd-reqs li::marker, .fsd-list li::marker { color: var(--ink-muted); }
+
+/* ---- the Tests page (D708) ------------------------------------------------------------------------------------- */
+
+/* One plain line of guidance under the subtitle (DESIGN.md rule 4). */
+.guidance { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+
+/* Coverage words (DESIGN.md's status words): Low, Very low, None as the mockups had them; Medium, High, Not measured added. */
+.tag-cov-low { background: var(--low-bg); color: var(--low-fg); }
+.tag-cov-very-low { background: var(--warn-bg); color: var(--warn-fg); }
+.tag-cov-none, .tag-cov-not-measured { background: var(--neutral-bg); color: var(--neutral-fg); }
+.tag-cov-medium { background: var(--info-bg); color: var(--info-fg); }
+.tag-cov-high { background: var(--ok-bg); color: var(--ok-fg); }
+
+.test-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+/* Fixed columns, so opening a row never moves Coverage and Priority sideways. */
+.test-table thead th:nth-child(2) { width: 9em; }
+.test-table thead th:nth-child(3) { width: 12em; }
+.test-table thead th {
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  text-align: left;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.test-table thead th:first-child { padding-left: calc(var(--space-5) + 14px + var(--space-3)); }
+.test-table tbody + tbody { border-top: 1px solid var(--rule-soft); }
+.test-table td, .test-table th { vertical-align: middle; }
+.t-name { width: 100%; padding: 0; text-align: left; font-weight: inherit; }
+.t-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.t-head:hover { background: var(--subtle); }
+/* An area named like a namespace ("Kavita.Services › ReadingLists") must still wrap on a phone. */
+.t-name .row-name { overflow-wrap: anywhere; }
+.t-head:focus-visible { outline-offset: -2px; }
+.t-coverage { padding: var(--space-2) var(--space-5) var(--space-2) 0; white-space: nowrap; }
+.t-priority { padding: var(--space-2) var(--space-5) var(--space-2) 0; }
+.t-detail > td { padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 14px + var(--space-3)); }
+
+.priority { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.priority-pick { display: flex; align-items: center; gap: var(--space-2); }
+.priority select {
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  min-height: 36px;
+  max-width: 16em;
+  padding: 0 var(--space-2);
+}
+.priority select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.priority select:disabled { opacity: 0.55; }
+
+.area-detail { display: flex; flex-direction: column; gap: var(--space-4); }
+.area-said { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.behaviours-block { display: flex; flex-direction: column; gap: var(--space-2); }
+.behaviours-title { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.behaviours { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule-soft); border-radius: var(--radius-container); }
+.behaviour { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.behaviour + .behaviour { border-top: 1px solid var(--rule-soft); }
+.behaviour-head { display: flex; align-items: center; gap: var(--space-3); }
+.behaviour-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.behaviour-name { font-size: var(--text-small); font-weight: 500; line-height: 1.5; color: var(--ink); }
+.code-name { font-weight: 400; color: var(--ink-muted); }
+.behaviour .row-why { line-height: 1.5; }
+.edge-cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.edge-case-text { padding: var(--space-3) var(--space-4); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.edge-case .ruling-strip { flex-direction: column; align-items: flex-start; }
+.edge-case .answer { margin-top: 0; }
+
+@media (max-width: 767px) {
+  .test-table thead th { padding: var(--space-3) var(--space-3) var(--space-2); }
+  .test-table thead th:first-child { padding-left: var(--space-4); }
+  .test-table thead th:nth-child(2) { width: 6.5em; }
+  .test-table thead th:nth-child(3) { width: 9em; }
+  .t-head { padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); gap: var(--space-2); }
+  .t-coverage, .t-priority { padding-right: var(--space-3); }
+  .t-coverage { white-space: normal; }
+  .t-coverage .tag { white-space: normal; display: inline-block; }
+  .t-priority .priority select { max-width: 7.5em; }
+  .t-detail > td { padding: 0 var(--space-4) var(--space-4); }
+  .behaviour-head { flex-wrap: wrap; }
+  .behaviour-main { flex-basis: 100%; }
+}

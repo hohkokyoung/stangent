@@ -306,6 +306,46 @@ public sealed class TestCasesTests : IDisposable
     }
 
     [Fact]
+    public void The_dashboard_shows_each_proposed_case_numbered_with_its_answer_and_whether_it_is_saved()
+    {
+        // D708: the Tests page's data holds the behaviour in business words and its edge cases as `tests answer` numbers them.
+        WantToRead();
+        Sources();
+        Git("init", "-q");
+        Git("add", "-A");
+        Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
+        var mapId = TestPages.Load(Root).MapId;
+        TestWords.Run(repo.Repo, mapId, [1], "1");
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + $$"""
+            , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
+                           { "kind": "E4", "answer": "none", "text": "The app has no role that may not keep a list.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
+                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
+            """);
+        Assert.Equal("checked", TestWords.Check(repo.Repo, null).Item2.Status);
+
+        var page = TestPages.Overview(Root);
+        Assert.Equal(2, (int)page["casesWaiting"]!);
+        var b = page["areas"]![0]!["behaviours"]![0]!;
+        Assert.Equal(("Add a series to your Want to Read list.", false), ((string)b["name"]!, (bool)b["codeName"]!));
+        Assert.Equal(["1.1 E2", "1.1 E6"], b["cases"]!.AsArray().Select(c => (string)c!["number"]!));
+        Assert.Null((string?)b["cases"]![1]!["answer"]);
+
+        // A behaviour's own answer, and a kind for the whole area given in Claude Code, shown on the behaviour as the area's.
+        TestPages.Answer(Root, "1.1 E6", "gap", mapId, "should toggle once");
+        TestPages.Answer(Root, "1 E2", "fine", mapId);
+        page = TestPages.Overview(Root);
+        var cases = page["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray();
+        Assert.Equal(("fine", true, false), ((string)cases[0]!["answer"]!, (bool)cases[0]!["ofArea"]!, (bool)cases[0]!["saved"]!));
+        Assert.Equal(("gap", "should toggle once", false), ((string)cases[1]!["answer"]!, (string)cases[1]!["note"]!, (bool)cases[1]!["saved"]!));
+        Assert.Equal((0, 2), ((int)page["casesWaiting"]!, (int)page["unsaved"]!));
+
+        Git("add", "-A");
+        Git("-c", "user.name=Pat", "-c", "user.email=p@x", "commit", "-q", "-m", "answers");
+        cases = TestPages.Overview(Root)["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray();
+        Assert.Equal((true, "Pat"), ((bool)cases[1]!["saved"]!, (string?)cases[1]!["by"]));
+    }
+
+    [Fact]
     public void A_kind_the_writer_finds_handled_closes_it_on_both_pages_with_its_line()
     {
         // D512 (3): a handled answer whose line is on the flow's way (the page's script) closes the kind, marked as the writer's.

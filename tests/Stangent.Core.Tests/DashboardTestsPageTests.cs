@@ -1,0 +1,217 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using Stangent.Dashboard;
+using Stangent.Spec.Tests;
+
+namespace Stangent.Core.Tests;
+
+/// <summary>D708: the dashboard's Tests page. One coverage word per area and behaviour, decided by code; the PM's answers
+/// through <c>tests answer</c>'s code with the map id; Save, one commit of <c>specs/tests/</c>'s answers and pages under the
+/// PM's git name, never pushed; writes refused from anywhere but the dashboard's own pages.</summary>
+public sealed class DashboardTestsPageTests : IDisposable
+{
+    // TestPagesTests' map: Orders (a save, one exit checked by a test, the rest run or not) and Admin (nothing tested).
+    readonly string root = TestPagesTests.Repo();
+
+    public DashboardTestsPageTests()
+    {
+        Git("init", "-q");
+        Git("config", "user.name", "Pat PM");
+        Git("config", "user.email", "pat@example.com");
+        Git("add", "-A");
+        Git("commit", "-q", "-m", "flows");
+    }
+
+    public void Dispose() => Directory.Delete(root, recursive: true);
+
+    string Git(params string[] args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd();
+        p.StandardError.ReadToEnd();
+        p.WaitForExit();
+        Assert.Equal(0, p.ExitCode);
+        return output;
+    }
+
+    static TestPages.PathRow P(string mark) => new("🖥", "x", mark, null, [], [], false, null, null, null, true);
+    static string Word(params string[] marks) => TestPages.Coverage([.. marks.Select(P)]);
+
+    [Fact]
+    public void Coverage_is_one_word_from_the_share_of_measured_paths_a_test_checks()
+    {
+        Assert.Equal("not-measured", Word());
+        Assert.Equal("not-measured", Word("unmeasured", "unmeasured"));
+        Assert.Equal("none", Word("none", "none", "unmeasured"));
+        Assert.Equal("very-low", Word("runs", "none", "none"));
+        Assert.Equal("low", Word("checks", "runs", "none", "none"));
+        Assert.Equal("medium", Word("checks", "runs"));
+        Assert.Equal("medium", Word([.. Enumerable.Repeat("checks", 8), "none", "none"]));
+        Assert.Equal("high", Word([.. Enumerable.Repeat("checks", 9), "none"]));
+        Assert.Equal("high", Word("checks", "unmeasured", "unmeasured"));   // not measured is left out, not counted against
+        Assert.Equal("low", Word("read", "none", "none"));   // read as checked (D534) counts: a break would likely be noticed
+    }
+
+    [Fact]
+    public void An_opened_row_says_the_counts_in_one_sentence()
+    {
+        Assert.Equal("A test checks 1 of the 4 measured ways through this code. Tests run 2 of them without checking what they do, and 1 has no test. 1 more wasn't measured.",
+            TestPages.CoverageSaid([P("checks"), P("runs"), P("runs"), P("none"), P("unmeasured")]));
+        Assert.Equal("No test checks any of the 3 measured ways through this code. 3 have no test.", TestPages.CoverageSaid([P("none"), P("none"), P("none")]));
+        Assert.Equal("A test checks all of the 2 measured ways through this code (1 of them only read as checked by an AI, not proven).",
+            TestPages.CoverageSaid([P("checks"), P("read")]));
+        Assert.Equal("No coverage run has measured the 2 ways through this code yet.", TestPages.CoverageSaid([P("unmeasured"), P("unmeasured")]));
+    }
+
+    [Fact]
+    public void The_page_shows_each_area_and_behaviour_numbered_as_tests_answer_takes_them()
+    {
+        var page = new DashboardWrites(root).Tests();
+        Assert.Equal(TestPages.Load(root).MapId, (string?)page["mapId"]);
+        var areas = page["areas"]!.AsArray();
+        Assert.Equal(["Orders", "Admin"], areas.Select(a => (string)a!["name"]!));
+        Assert.Equal(["low", "none"], areas.Select(a => (string)a!["coverage"]!));
+        var orders = areas[0]!;
+        Assert.Equal("1", (string?)orders["number"]);
+        // Its four paths: the main path run, an exit checked, one run, and the shared exit no test runs (counted once).
+        Assert.Equal("A test checks 1 of the 4 measured ways through this code. Tests run 2 of them without checking what they do, and 1 has no test.", (string?)orders["said"]);
+        var save = orders["behaviours"]!.AsArray().Single()!;
+        Assert.Equal(("1.1", "Save order", true), ((string)save["number"]!, (string)save["name"]!, (bool)save["codeName"]!));
+        Assert.Equal(("", true), ((string)orders["priority"]!, (bool)orders["saved"]!));
+        Assert.Equal("Pat PM", (string?)page["user"]);
+        Assert.Equal(Git("rev-parse", "--abbrev-ref", "HEAD").Trim(), (string?)page["branch"]);
+        Assert.Equal(0, (int)page["unsaved"]!);
+    }
+
+    [Fact]
+    public void An_answer_is_written_as_tests_answer_writes_it_and_save_commits_only_the_test_answers_and_pages()
+    {
+        var writes = new DashboardWrites(root);
+        var mapId = (string)writes.Tests()["mapId"]!;
+        // Something else staged in the repo stays out of the commit.
+        File.WriteAllText(Path.Combine(root, "notes.txt"), "mine\n");
+        Git("add", "notes.txt");
+
+        Assert.Equal("area 1, Orders: critical.", (string?)writes.TestAnswer("1", "critical", null, mapId)["summary"]);
+        writes.TestAnswer("2.1", "important", null, mapId);
+        var page = writes.Tests();
+        Assert.Equal(2, (int)page["unsaved"]!);
+        var orders = page["areas"]![0]!;
+        Assert.Equal(("critical", false), ((string)orders["priority"]!, (bool)orders["saved"]!));
+        Assert.Null(orders["by"]);
+
+        var saved = writes.SaveTests();
+        Assert.True((bool)saved["saved"]!);
+        Assert.Equal(2, (int)saved["answers"]!);
+        Assert.Equal("Pat PM", Git("log", "-1", "--format=%an").Trim());
+        var files = Git("show", "--name-only", "--format=", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Contains("specs/tests/answers.yaml", files);
+        Assert.Contains("specs/tests/index.md", files);
+        Assert.Contains("specs/tests/dev/orders.md", files);
+        Assert.All(files, f => Assert.StartsWith("specs/tests/", f, StringComparison.Ordinal));
+        Assert.Contains("A  notes.txt", Git("status", "--porcelain"), StringComparison.Ordinal);   // still staged, not committed
+        Assert.Contains("Test priorities, saved from the Stangent dashboard", Git("log", "-1", "--format=%B"), StringComparison.Ordinal);
+        Assert.Contains("**critical** (Pat PM, ", File.ReadAllText(Path.Combine(root, "specs/tests/index.md")), StringComparison.Ordinal);
+
+        page = writes.Tests();
+        orders = page["areas"]![0]!;
+        Assert.Equal(0, (int)page["unsaved"]!);
+        Assert.Equal(("critical", true, "Pat PM"), ((string)orders["priority"]!, (bool)orders["saved"]!, (string?)orders["by"]));
+        Assert.Matches(@"^\d{4}-\d{2}-\d{2}$", (string?)orders["on"]);
+        Assert.Equal("important", (string?)page["areas"]![1]!["behaviours"]![0]!["priority"]);
+        Assert.False((bool)writes.SaveTests()["saved"]!);   // nothing left to save
+
+        // Taking a saved priority back is an answer too, not saved until Save.
+        writes.TestAnswer("1", "clear", null, mapId);
+        page = writes.Tests();
+        Assert.Equal(1, (int)page["unsaved"]!);
+        Assert.Equal(("", false), ((string)page["areas"]![0]!["priority"]!, (bool)page["areas"]![0]!["saved"]!));
+    }
+
+    [Fact]
+    public void An_answer_against_an_older_map_or_with_no_map_is_refused_and_nothing_is_written()
+    {
+        var writes = new DashboardWrites(root);
+        Assert.Equal("stale_map", Assert.Throws<StangentException>(() => writes.TestAnswer("1", "critical", null, "00000000")).Code);
+        Assert.Equal("map_needed", Assert.Throws<StangentException>(() => writes.TestAnswer("1", "critical", null, null)).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => writes.TestAnswer("9", "critical", null, TestPages.Load(root).MapId)).Code);
+        Assert.False(File.Exists(TestPages.AnswersPath(root)));
+    }
+
+    [Fact]
+    public void Save_needs_a_git_name()
+    {
+        var writes = new DashboardWrites(root);
+        writes.TestAnswer("1", "critical", null, TestPages.Load(root).MapId);
+        Git("config", "user.name", "");
+        Assert.Equal("no_git_name", Assert.Throws<StangentException>(writes.SaveTests).Code);
+        Assert.Contains("specs/tests/", Git("status", "--porcelain"), StringComparison.Ordinal);   // nothing committed
+    }
+
+    static async Task<(HttpStatusCode Status, string Body)> Post(DashboardServer server, string path, string body, bool header = true, string? origin = null)
+    {
+        using var http = new HttpClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(server.Url, path)) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        if (header) request.Headers.Add(DashboardServer.WriteHeader, "dashboard");
+        if (origin is not null) request.Headers.Add("Origin", origin);
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task The_api_reads_the_map_and_takes_answers_only_from_the_dashboards_own_pages()
+    {
+        var pages = Directory.CreateTempSubdirectory("stangent-pages-").FullName;
+        try
+        {
+            await using var server = await DashboardServer.StartAsync(root, 0, pages, Path.Combine(RepoRoot.Find(), "design", "tokens.css"), TestContext.Current.CancellationToken);
+            using var http = new HttpClient();
+            var page = JsonNode.Parse(await http.GetStringAsync(new Uri(server.Url, "/api/tests"), TestContext.Current.CancellationToken))!;
+            var mapId = (string)page["mapId"]!;
+            var body = new JsonObject { ["number"] = "1", ["call"] = "critical", ["mapId"] = mapId }.ToJsonString();
+
+            Assert.Equal(HttpStatusCode.Forbidden, (await Post(server, "/api/tests/answer", body, header: false)).Status);
+            Assert.Equal(HttpStatusCode.Forbidden, (await Post(server, "/api/tests/answer", body, origin: "http://evil.example")).Status);
+            Assert.Equal(HttpStatusCode.Forbidden, (await Post(server, "/api/tests/save", "{}", header: false)).Status);
+            Assert.False(File.Exists(TestPages.AnswersPath(root)));
+
+            var stale = await Post(server, "/api/tests/answer", body.Replace(mapId, "00000000", StringComparison.Ordinal));
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, stale.Status);
+            Assert.Contains("stale_map", stale.Body, StringComparison.Ordinal);
+            Assert.Equal(HttpStatusCode.BadRequest, (await Post(server, "/api/tests/answer", """{"number":1,"call":"critical"}""")).Status);
+
+            Assert.Equal(HttpStatusCode.OK, (await Post(server, "/api/tests/answer", body, origin: $"http://127.0.0.1:{server.Url.Port}")).Status);
+            var saved = await Post(server, "/api/tests/save", "{}");
+            Assert.Equal(HttpStatusCode.OK, saved.Status);
+            Assert.Contains("Nothing was pushed", saved.Body, StringComparison.Ordinal);
+            Assert.Equal("Pat PM", Git("log", "-1", "--format=%an").Trim());
+        }
+        finally
+        {
+            Directory.Delete(pages, true);
+        }
+    }
+
+    [Fact]
+    public async Task With_no_test_map_the_page_is_told_how_to_make_one()
+    {
+        var empty = Directory.CreateTempSubdirectory("stangent-notests-").FullName;
+        var pages = Directory.CreateTempSubdirectory("stangent-pages-").FullName;
+        try
+        {
+            await using var server = await DashboardServer.StartAsync(empty, 0, pages, Path.Combine(RepoRoot.Find(), "design", "tokens.css"), TestContext.Current.CancellationToken);
+            using var http = new HttpClient();
+            using var response = await http.GetAsync(new Uri(server.Url, "/api/tests"), TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Contains("flows build", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(empty, true);
+            Directory.Delete(pages, true);
+        }
+    }
+}

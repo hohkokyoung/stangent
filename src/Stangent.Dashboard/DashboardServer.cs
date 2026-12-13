@@ -97,6 +97,14 @@ public sealed class DashboardServer : IAsyncDisposable
         });
         app.MapPost("/api/review/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Review(doc)) : NoDoc(doc));
         app.MapPost("/api/save/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Save(doc)) : NoDoc(doc));
+        // D708: the Tests page: the test map read, an answer as `tests answer` gives it, and Save (one commit of specs/tests/).
+        app.MapGet("/api/tests", () => Do(writes.Tests));
+        app.MapPost("/api/tests/answer", async (HttpRequest req) =>
+        {
+            var body = await Body(req);
+            return Do(() => writes.TestAnswer((string?)body?["number"], (string?)body?["call"], (string?)body?["note"], (string?)body?["mapId"]));
+        });
+        app.MapPost("/api/tests/save", () => Do(writes.SaveTests));
         app.MapPost("/api/{**rest}", () => Error(StatusCodes.Status404NotFound, "not_found", "No such API."));
         app.MapGet("/api/truth-map/{doc}", (string doc) => TruthMapResult(repoRoot, doc));
         app.MapGet("/api/{**rest}", () => Error(StatusCodes.Status404NotFound, "not_found", "No such API."));

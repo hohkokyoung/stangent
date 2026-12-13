@@ -1,8 +1,9 @@
 # The dashboard (Phase 8)
 
 The PM's and developers' pages, on their own machine (D664, D665): a small web server inside the `stangent` CLI and pages
-in React (D673). Three pages built: Home, the truth map (D674) and Save; since D705 the PM rules from the truth map, the FSD's
-new words are written, and Save commits them, with no Claude Code. How it looks is [`DESIGN.md`](../DESIGN.md);
+in React (D673). Built: Home, the truth map (D674) and Save; since D705 the PM rules from the truth map, the FSD's
+new words are written, and Save commits them, with no Claude Code; the FSD to read (D706); Test coverage (D708), where the
+PM sets test priorities and answers edge cases, also with no Claude Code. How it looks is [`DESIGN.md`](../DESIGN.md);
 its values are [`design/tokens.css`](../design/tokens.css) (D671, D672).
 
 ## Running it
@@ -37,6 +38,9 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/draft/<doc>` | D705, paid: `{maxCost}` (a dollar figure above 0, at most 100) → `plugin/scripts/fsd-write-run.sh --max-cost` in the background; its state in `/api/changes` |
 | `POST /api/review/<doc>` | D705: `fsd check` (gives a new heading its id, the only thing it writes), its list of section changes, and each changed line of the chapters against HEAD, before and after, with the heading above |
 | `POST /api/save/<doc>` | D705: `fsd check` again, then one commit of `rulings.yaml`, `chapters/` and `ids.json` (and `specs/trace.yaml` when the check moved its entries) under `git config user.name`; never a push; then `rulings-check` |
+| `/api/tests` | D708, read only: `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
+| `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 gap` with a note), refused when `mapId` isn't the map's |
+| `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and the pages it writes (`specs/tests/*.md`, `dev/*.md`) under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
 | `/tokens.css` | `design/tokens.css` as it is, copied beside the assemblies by the build (D672) |
 | `/assets/…`, anything else | the built pages; any page address gets `index.html` |
 
@@ -130,6 +134,41 @@ window: the page prints light whatever the screen's theme, the contents on the f
 page numbers at the bottom. No PDF library and nothing installed. `stangent fsd export <doc> --read` writes the same copy
 as Markdown, `<doc>.read.md`.
 
+## Test coverage (D708)
+
+The address `/tests`, "Tests" in the sidebar. The PM's job here is to set each area's priority: areas marked Critical or
+Important are worked on first (their behaviours put in plain words, edge cases looked for, missing tests written: `tests
+words`, `tests fill`). Everything shown comes from `TestPages.Overview` (the same map `stangent tests map` writes its pages
+from); the page decides nothing (D18).
+
+- **Header:** "Test coverage", then "Kavita's tests, area by area. 1 of 28 areas have a priority." (the one figure, in
+  words), then one line on what a priority does.
+- **The notice:** when edge cases wait for an answer, "An edge case waits for your answer in Want To Read." with "Open",
+  which opens each area holding one and goes to the first.
+- **Filter:** All, Not set, Critical, Important.
+- **The table:** Area · Coverage · Priority, one row per area in `tests map`'s order (Kavita: 28; areas are never merged
+  on the page). Coverage is one word (D708 (1)), from the area's paths counted as `tests map` counts them (a shared check
+  once), paths not measured left out, a path read as checked by an AI counted as checked: None (no test runs any of it),
+  Very low (tests run it, check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not
+  measured. Priority is a select (Not set, Critical, Important, Not needed); changing it writes at once through `tests
+  answer`'s code and shows "Not saved" beside it until Save; changing it back is the undo.
+- **An opened area:** one sentence with the counts ("A test checks 2 of the 49 measured ways through this code. Tests run 9
+  of them without checking what they do, and 38 have no test. 4 more weren't measured."), who set the priority, then its
+  behaviours: the business words when `tests words` gave them, else the code's name, marked "(the code's name)"; the FSD
+  sentence a truth map links to it (never a review's note on code the FSD leaves out); its coverage word; its own
+  priority, "Same as the area" unless set. The first ten show, plus any with something waiting or not saved; "Show the
+  other N behaviours" for the rest.
+- **Edge cases** under their behaviour, as the PM's page lists them (`1.1 E6`, the AI's own `1.1 X1` marked so): the case
+  in words, then "Is this a real problem in the app?" with "A real problem" (opens "What should happen instead?
+  (optional)", the `--note`, and "Record answer") and "Fine as it is", equal buttons (DESIGN.md rule 8). An answer reads
+  "Planter PM said on 13 Dec 2026: **a real problem**: “…”", or "Answered: … Not saved yet."; "Change answer" offers the
+  buttons again and "Take the answer back". A kind answered for the whole area in Claude Code (`3 E6 fine`) shows as the
+  area's on each behaviour, with "Answer for this behaviour".
+- **Save:** a bar at the bottom while answers differ from the last commit ("3 answers are not saved yet. They count once
+  saved, as a commit by Planter PM on `main`. Nothing is pushed.") with Save; then "Saved as Planter PM on branch `main`
+  (commit abc1234). Nothing was pushed." With no git name, Save stays off and the bar says how to set one. Separate from
+  the FSD's Save page: a different file, a different commit.
+
 ## Save answers (D705)
 
 The address `/save`. The subtitle names the branch and the git name the commit is made under, and says nothing is
@@ -186,7 +225,15 @@ alone), an answer against an older map refused with nothing written, the PM's ow
 with the chapters, words for code no section covers waiting for the section picked, a sentence given later to a
 committed keep counted as unsaved, Save refused without a git name, a limit required for the paid draft, writes from
 other pages refused (no header, a form, another site's Origin). A ruling code moved (D676) stays its author's though its lines are new to git. Page tests for Home, Save and the answer
-buttons. A fresh reviewer (2026-12-13) read the commit: two real faults (a carried ruling read as a draft; Undo on new
+buttons. `DashboardTestsPageTests` (D708), on a small test map in git: the coverage words and the opened row's sentence, each
+area and behaviour numbered as `tests answer` takes them, an answer written and shown not saved, Save committing only
+`specs/tests/`'s answers and pages as the PM (a staged file elsewhere left alone, the pages naming who answered), a
+priority taken back counted as unsaved, an answer against an older map or with no map refused, Save refused without a
+git name, writes refused without the header or from another Origin, no test map answered 404; `TestCasesTests` for edge
+cases on the page (numbers, an area's answer, saved once committed). Page tests for the Tests page. Tried on a copy of
+Kavita's test map in a headless browser (2026-12-13): Reading Lists set Critical, a behaviour Important, the Want to Read
+edge case answered "A real problem" with a note, Save: one commit as the PM, the index naming the PM; desktop, 375px and
+dark. A fresh reviewer (2026-12-13) read the commit: two real faults (a carried ruling read as a draft; Undo on new
 words would clear the saved ruling), fixed with tests, and five small ones fixed (the commit message for words only,
 the Origin's port, a wrongly typed body, a running draft on stop, "Check again" after a failed check). Tried
 on a copy of Kavita in a headless browser (2026-12-13): Home → Open 7.2 → "The app is right" → Review and save → the PM's
@@ -206,7 +253,16 @@ dashboard as the app (D672).
 - A finding with no question number grouped with numbered ones (D677) shows no answer for its own controls; rare.
 - Tried by no real PM yet: that try comes next, before any other page (D705).
 
+## Known gaps (D708)
+
+- Save commits every page `tests map` rewrites: pages stale for other reasons (the app's code or coverage changed since
+  they were last written) go into the same commit, as they would from `/stangent:tests`.
+- `/stangent:tests` commits the pages it wrote before the commit, so those say "not committed yet" about the answers in it;
+  the dashboard's Save writes them again after the commit and puts them in it. The skill isn't changed.
+- A kind answered for a whole area (`3 E6`) can't be given or taken back on the page; Claude Code still does it.
+- Home doesn't list the edge cases waiting yet; the Tests page's notice does.
+
 ## Not built yet
 
-Every other page in the sidebar (Contents, Questions, Words to write, App map, Tests, Releases, Settings), search,
+Every other page in the sidebar (Contents, Questions, Words to write, App map, Releases, Settings), search,
 the theme switch, a project switcher, hosting beyond this machine (D665).

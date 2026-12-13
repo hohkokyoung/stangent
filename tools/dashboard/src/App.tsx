@@ -6,17 +6,19 @@ import { TruthMap, type Filter } from './TruthMap';
 import { Home } from './Home';
 import { SavePage } from './Save';
 import { FsdPage } from './FsdPage';
+import { TestsPage } from './TestsPage';
 
 export type Load<T> = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; value: T };
 
-type Page = 'home' | 'fsd' | 'truth-map' | 'save';
-const titles: Record<Page, string> = { home: 'Home', fsd: 'FSD', 'truth-map': 'Truth map', save: 'Save answers' };
+type Page = 'home' | 'fsd' | 'truth-map' | 'save' | 'tests';
+const titles: Record<Page, string> = { home: 'Home', fsd: 'FSD', 'truth-map': 'Truth map', save: 'Save answers', tests: 'Test coverage' };
 
-/** Which page an address shows: `/` is Home (D705), `/save` saves, anything else the truth map. */
+/** Which page an address shows: `/` is Home (D705), `/save` saves, `/tests` the test map (D708), anything else the truth map. */
 export function pageFor(path: string): Page {
   if (path === '/' || path === '/home') return 'home';
   if (path === '/save') return 'save';
   if (path === '/fsd') return 'fsd';
+  if (path === '/tests') return 'tests';
   return 'truth-map';
 }
 
@@ -40,9 +42,9 @@ export function App() {
   const project = docs.state === 'ready' ? docs.value.project : '';
   return (
     <div className="shell">
-      <Sidebar project={project} current={page === 'save' ? 'Truth map' : titles[page]} />
+      <Sidebar project={project} current={page === 'save' ? 'Truth map' : page === 'tests' ? 'Tests' : titles[page]} />
       <main className="main">
-        {page !== 'home' && docs.state === 'ready' && docs.value.docs.length > 1 && doc && (
+        {page !== 'home' && page !== 'tests' && docs.state === 'ready' && docs.value.docs.length > 1 && doc && (
           <label className="doc-picker">
             <span>FSD</span>
             <select value={doc.id} onChange={(e) => (location.search = `?doc=${encodeURIComponent(e.target.value)}`)}>
@@ -58,6 +60,8 @@ export function App() {
           <Message title={titles[page]} text="Reading the project…" />
         ) : page === 'home' ? (
           <Home docs={docs.value} />
+        ) : page === 'tests' ? (
+          <TestsPage project={project} />
         ) : page === 'fsd' && doc ? (
           <FsdPage doc={doc.id} />
         ) : docs.value.docs.length === 0 || !doc ? (

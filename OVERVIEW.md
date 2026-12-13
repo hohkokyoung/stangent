@@ -96,7 +96,7 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 **Safe before merge (D564–D567):** the PR is laid on a map of `main` as it is now; other open PRs on the same code are named; a change that seems to go against one of the PM's rules is listed first (⚖️).
 **Caveat:** it points at risk, it never says whether the code is right; the senior still reads the code. The AI's wording and ratings still vary between runs (#4's risk came back ⚪, confirmed, where the bar wanted it ruled out).
 
-### Phase 8 — The dashboard 🚧 started (D664–D674, D705)
+### Phase 8 — The dashboard 🚧 started (D664–D674, D705–D708)
 
 Web pages for the PM and the developers, run on your own machine with `stangent dashboard`. It prints an address such as
 `http://127.0.0.1:53124/`; open it in a browser. Three pages are built. **Home** lists what waits on the PM. **The truth
@@ -105,8 +105,13 @@ a line opens to what was found, and a waiting finding has the answers as buttons
 shows them old and new, and makes one git commit under the PM's name. Example on Kavita: Home says 7.2 needs a ruling on
 the filter box (the FSD says 25 items, the app uses 10); the PM clicks "The app is right: change the FSD", then "Review
 and save", then Save. An AI drafts the new sentence for that ruling, paid, only after the PM types a spending limit.
-Nothing is pushed. No real PM has tried it yet; that's next, before the other pages (Contents, Questions, Tests,
-Releases and the rest, still mockups). How it works: `docs/dashboard.md`.
+Nothing is pushed. **FSD** shows the FSD to read and save as a PDF (D706). **Test coverage** (D708) lists each area of the
+app with one word for how well tests cover it (None, Very low, Low, Medium, High, Not measured) and the PM's priority
+for it; an area opens to one sentence with the counts, its behaviours, and the edge cases an AI proposed, each answered
+"A real problem" or "Fine as it is". Example on Kavita: the PM marks Reading Lists Critical and says clicking the Want to
+Read star twice fast is a real problem; a bar at the bottom says "3 answers are not saved yet" and Save makes one commit
+under the PM's name. The other pages (Contents, Questions, Releases and the rest) are being built next (D707); a real
+PM's try waits until after them. How it works: `docs/dashboard.md`.
 
 ## How work gets checked (why things take the time they do)
 
@@ -122,7 +127,8 @@ Releases and the rest, still mockups). How it works: `docs/dashboard.md`.
 - Phase hk, housekeeping (D658–D662), done: every phase reads the newest version of what it uses (D659); the roadmap and open
   questions brought to today (D660); the developer pages (layer 4) closed as done with known gaps; 1d's part 2 dropped.
 - Phase 8, the dashboard: grilled and designed (D664–D673); the truth map (D674); Home, ruling from the page, the FSD's
-  words and Save, so a PM works without Claude Code (D705, 2026-12-13).
+  words and Save, so a PM works without Claude Code (D705, 2026-12-13); the FSD to read and print (D706); test coverage
+  with the PM's priorities and edge-case answers, saved from the page (D708).
 - Guardrails G.1–G.3, built 2026-12-12 (D684–D691): agents that build and run code do it in a sandbox with the network
   off (.NET still runs with the network, with a warning); text from tickets, comments, code and PRs is fenced as data, not
   orders; run data can't be committed by accident. The cost cap now holds for parallel jobs whatever the timing (D700, D701).
@@ -135,7 +141,8 @@ Releases and the rest, still mockups). How it works: `docs/dashboard.md`.
   that no pack yet teaches writing a secure web API.
 - Not built, by choice: guardrail gaps G.4–G.13 are proposals in `improvements.md`; audit AU.4–AU.6 and AU.10 only if a
   client or regulator asks.
-- Next: one real PM tries the dashboard on one real project (D705).
+- Next: the dashboard's other pages (D707: Contents, Questions, Words to write, App map, Releases, Settings), then one
+  real PM tries it on one real project.
 - Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 
 ## Words you'll see
