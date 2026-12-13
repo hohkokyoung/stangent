@@ -131,6 +131,12 @@ describe('Tests page (D708)', () => {
     expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(1);
     fireEvent.click(cbl);
     expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(13);
+    // Fresh check of D710: a screen with a waiting edge case, folded by hand, opens again from the notice's "Open".
+    const email = screen.getByRole('button', { name: /Change email/ });
+    fireEvent.click(email);
+    expect(email.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Open', exact: true }));
+    expect(screen.getByRole('button', { name: /Change email/ }).getAttribute('aria-expanded')).toBe('true');
   });
 
   it('leads to the waiting edge case and records "a real problem" with what should happen', async () => {

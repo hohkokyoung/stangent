@@ -6522,3 +6522,6 @@ Kavita's Customize still has 55 screens.
 screen groups. Also D709's fresh check (no faults, two small points), fixed here: "reads or saves" counts as a save (as
 D291's PageChart does), and an Important area whose risks sit in different behaviours reads "Some behaviours change saved
 data or decide who may do it.", never Critical's sentence.
+**Fresh check of D710 (2026-12-13), fixed with tests:** two jobs calling a method of one name both read "Sync"; they now
+keep their own job names ("Kavita+ want to read sync"); a screen holding a waiting edge case, folded by hand, now opens
+from the notice's "Open"; screens differing only in case sort apart, never split.

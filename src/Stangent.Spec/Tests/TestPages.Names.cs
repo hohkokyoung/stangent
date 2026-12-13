@@ -27,7 +27,8 @@ public static partial class TestPages
     public static int ScreenRank(string screen) => screen switch { OpeningScreen => 1, JobsScreen => 2, OtherScreen => 3, _ => 0 };
 
     /// <summary>D710 (1): the name a behaviour shows when no AI has worded it. <paramref name="screenLabels"/> are the button
-    /// texts of the clicks on its screen, so a label two buttons share ("Add") gives way to the function's words.</summary>
+    /// texts of the clicks on its screen (for jobs, their methods in words: <see cref="ScreenLabel"/>), so a label two share
+    /// ("Add", "Sync") gives way to something that tells them apart.</summary>
     public static string BehaviourName(FlowRow f, IReadOnlyCollection<string> screenLabels)
     {
         var function = FunctionOf(f.Point);
@@ -39,7 +40,9 @@ public static partial class TestPages
                 var title = m.Groups["t"].Value.Trim();
                 return Placeholder(title) ? $"Opens {m.Groups["r"].Value}" : $"Opens {title} ({m.Groups["r"].Value})";
             case "job":
-                return function is { } job ? Words(job) : Capital(f.Name.Replace('-', ' '));
+                // Two jobs calling a method of one name ("Sync") fall back to their own job names ("Kavita+ want to read sync").
+                var said = function is { } job ? Words(job) : null;
+                return said is not null && screenLabels.Count(l => l == said) <= 1 ? said : Capital(f.Name.Replace('-', ' '));
             default:
                 var label = f.Name.Trim();
                 var isLabel = label.Length > 0 && char.IsUpper(label[0]) && !Placeholder(label) && label != function;
@@ -47,6 +50,11 @@ public static partial class TestPages
                 return function is { } fn ? Words(fn) : label;
         }
     }
+
+    /// <summary>What a behaviour is first called on its screen, before telling it apart: a click's button text, a job's method
+    /// in words.</summary>
+    public static string ScreenLabel(FlowRow f) =>
+        f.FlowKind == "job" ? FunctionOf(f.Point) is { } fn ? Words(fn) : f.Name : f.Name.Trim();
 
     /// <summary>A title or text that isn't one: a template, or a placeholder shown while loading.</summary>
     static bool Placeholder(string text) =>

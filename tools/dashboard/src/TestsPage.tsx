@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Answered, Behaviour, Coverage, EdgeCase, Priority, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, getJson, postJson } from './api';
 import { Attention, ChevronRight } from './icons';
@@ -33,6 +33,9 @@ export function priorityWho(a: Answered & { priority: Priority }): string {
   if (a.priority === '') return '';
   return a.by ? `Priority set by ${a.by}${onDay(a.on)}.` : '';
 }
+
+/** Bumped by the notice's "Open": every screen holding a waiting edge case opens, even one the PM folded. */
+const Reveal = createContext(0);
 
 /** D708 (2): one answer as `tests answer` takes it: a number from the server, a call, and for an edge case the PM's note. */
 export type TestAnswer = (number: string, call: string, note?: string) => Promise<void>;
@@ -89,6 +92,7 @@ export function TestsView({ data, project, onAnswer, onSave, saved = null, initi
 }) {
   const [filter, setFilter] = useState<TestFilter>(initialFilter);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [reveal, setReveal] = useState(0);
   const toggle = (n: string) => setOpen((o) => ({ ...o, [n]: !o[n] }));
   const waiting = data.areas.filter((a) => waitingInArea(a) > 0);
   const shown = data.areas.filter((a) => keepArea(a, filter));
@@ -97,14 +101,17 @@ export function TestsView({ data, project, onAnswer, onSave, saved = null, initi
   const openWaiting = () => {
     setFilter('all');
     setOpen((o) => ({ ...o, ...Object.fromEntries(waiting.map((a) => [a.number, true])) }));
-    requestAnimationFrame(() => {
+    setReveal((r) => r + 1);
+    // Two frames: the areas open, then their screens do.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       const first = document.querySelector<HTMLElement>('.edge-case.waiting');
       first?.scrollIntoView({ block: 'center' });
       first?.querySelector('button')?.focus({ preventScroll: true });
-    });
+    }));
   };
 
   return (
+    <Reveal.Provider value={reveal}>
     <div className="page">
       <header className="page-header">
         <h1>Test coverage</h1>
@@ -164,6 +171,7 @@ export function TestsView({ data, project, onAnswer, onSave, saved = null, initi
 
       <SaveBar data={data} saved={saved} onSave={onSave} />
     </div>
+    </Reveal.Provider>
   );
 }
 
@@ -298,6 +306,9 @@ function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
 }) {
   // Folded screens start closed, except one with an edge case waiting or an answer not saved.
   const [open, setOpen] = useState(!folded || behaviours.some(needsLook));
+  const reveal = useContext(Reveal);
+  const waits = behaviours.some((b) => waitingIn(b) > 0);
+  useEffect(() => { if (reveal > 0 && waits) setOpen(true); }, [reveal, waits]);
   const id = `screen-${behaviours[0].number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
   return (
     <section className="screen-group" aria-labelledby={`${id}-name`}>

@@ -180,8 +180,8 @@ public static partial class TestPages
             var paths = Counted(map, a.Flows.SelectMany(f => f.Paths));
             var behaviours = new List<(string Screen, JsonObject Row)>();
             // D710: the button texts on each screen, so a label two buttons share gives way to the function's words.
-            var labels = a.Flows.Where(f => !f.IsShared && f.FlowKind == "click").GroupBy(Screen, O)
-                .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)[.. g.Select(f => f.Name.Trim())], O);
+            var labels = a.Flows.Where(f => !f.IsShared && f.FlowKind is "click" or "job").GroupBy(Screen, O)
+                .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)[.. g.Select(ScreenLabel)], O);
             for (var i = 0; i < a.Flows.Count; i++)
             {
                 var f = a.Flows[i];
@@ -235,7 +235,7 @@ public static partial class TestPages
             area["priority"] = call?.Call ?? "";
             area["suggested"] = Suggest(map, a, Coverage(paths));
             // D710 (3): by screen, A–Z, pages that open and background jobs last; within a screen, in number order.
-            area["behaviours"] = new JsonArray([.. behaviours.OrderBy(x => ScreenRank(x.Screen)).ThenBy(x => x.Screen, StringComparer.OrdinalIgnoreCase)
+            area["behaviours"] = new JsonArray([.. behaviours.OrderBy(x => ScreenRank(x.Screen)).ThenBy(x => x.Screen, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Screen, O)
                 .Select(x => (JsonNode)x.Row)]);
             areas.Add((JsonNode)area);
         }

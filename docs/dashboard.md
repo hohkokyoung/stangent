@@ -167,7 +167,8 @@ from); the page decides nothing (D18).
   waiting or an answer not saved open. A behaviour's name is the AI's sentence when `tests words` gave one; else, by code,
   the button's text when it reads as a label and no other button on its screen has it, else the function it calls in
   words ("Update filter"; two "Add"s become "Add filter to stream" and "Add external source to stream"); a page opening
-  "Opens Reading Lists (/lists)"; a job its method in words ("Backup database"). One line says where unworded names come
+  "Opens Reading Lists (/lists)"; a job its method in words ("Backup database"), or its own job name when two jobs share a method ("Kavita+ want to read
+  sync"). One line says where unworded names come
   from. The screen is the folder its code starts in, in words, "modal" read as "dialog" ("Import cbl dialog"). Under each
   name, its risks in a sentence ("Changes saved data and decides who may do it.") and the FSD sentence a truth map links to
   it (never a review's note on code the FSD leaves out); its coverage word; its own priority, "Same as the area" unless set.

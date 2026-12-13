@@ -137,6 +137,12 @@ public sealed class DashboardTestsPageTests : IDisposable
         Assert.Equal("Opens /lists/:readingListId", TestPages.BehaviourName(Flow("screen-opens", "Loading... (/lists/:readingListId)", null, "UI/Web/src/app"), []));
         Assert.Equal("Backup database", TestPages.BehaviourName(Flow("job", "backup", "cs|Kavita.Services|M:Kavita.Services.TaskScheduler.BackupDatabaseAsync(System.Int32)", "Kavita.Services"), []));
 
+        // Fresh check of D710: two jobs calling a method named Sync keep their own job names.
+        var stack = Flow("job", "kavita+-stack-sync", "cs|K|M:K.ISmartCollectionSyncService.Sync(System.Threading.CancellationToken)", "Kavita.Services");
+        var want = Flow("job", "kavita+-want-to-read-sync", "cs|K|M:K.IWantToReadSyncService.Sync(System.Threading.CancellationToken)", "Kavita.Services");
+        IReadOnlyCollection<string> jobs = [TestPages.ScreenLabel(stack), TestPages.ScreenLabel(want)];
+        Assert.Equal(("Kavita+ stack sync", "Kavita+ want to read sync"), (TestPages.BehaviourName(stack, jobs), TestPages.BehaviourName(want, jobs)));
+
         Assert.Equal("Customize sidenav streams", TestPages.Screen(filter));
         Assert.Equal("Import cbl dialog", TestPages.Screen(Flow("click", "x", null, "UI/Web/src/app/user-settings/_modals/import-cbl-modal")));
         Assert.Equal("Home", TestPages.Screen(Flow("click", "x", null, "UI/Web/src/app/home/_components")));
