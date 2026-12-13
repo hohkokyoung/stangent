@@ -343,6 +343,16 @@ public sealed class TestCasesTests : IDisposable
         Git("-c", "user.name=Pat", "-c", "user.email=p@x", "commit", "-q", "-m", "answers");
         cases = TestPages.Overview(Root)["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray();
         Assert.Equal((true, "Pat"), ((bool)cases[1]!["saved"]!, (string?)cases[1]!["by"]));
+
+        // Fresh check: the behaviour's own saved answer taken back leaves the area's showing; it is still a change, not saved.
+        TestPages.Answer(Root, "1 E6", "fine", mapId);
+        Git("add", "-A");
+        Git("-c", "user.name=Pat", "-c", "user.email=p@x", "commit", "-q", "-m", "area answer");
+        TestPages.Answer(Root, "1.1 E6", "clear", mapId);
+        page = TestPages.Overview(Root);
+        var e6 = page["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray()[1]!;
+        Assert.Equal(("fine", true, false), ((string)e6["answer"]!, (bool)e6["ofArea"]!, (bool)e6["saved"]!));
+        Assert.Equal(1, (int)page["unsaved"]!);
     }
 
     [Fact]

@@ -565,9 +565,13 @@ public static partial class TestPages
             File.WriteAllText(path, text);
             written++;
         }
-        var removed = 0;
+        var removed = new JsonArray();
         foreach (var path in Directory.GetFiles(dir, "*.md").Concat(Directory.GetFiles(Path.Combine(dir, DevFolder), "*.md")))
-            if (!files.ContainsKey(Path.GetRelativePath(dir, path).Replace('\\', '/')) && File.ReadLines(path).FirstOrDefault() == Marker) { File.Delete(path); removed++; }
+            if (Path.GetRelativePath(dir, path).Replace('\\', '/') is var rel && !files.ContainsKey(rel) && File.ReadLines(path).FirstOrDefault() == Marker)
+            {
+                File.Delete(path);
+                removed.Add((JsonNode)rel);
+            }
         var all = Counted(map, map.Areas.SelectMany(a => a.Flows).SelectMany(f => f.Paths));
         var worded = cases.Values.Count(c => c.Item2 is not null);
         var proposed = map.Areas.SelectMany(a => a.Flows.Select(f => (a, f))).Sum(x => Proposals(view, x.a, x.f).Count);
@@ -577,7 +581,9 @@ public static partial class TestPages
             ["map"] = map.MapId, ["areas"] = map.Areas.Count, ["flows"] = map.Areas.Sum(a => a.Flows.Count), ["paths"] = all.Count,
             ["checks"] = all.Count(p => p.Mark == "checks"), ["read"] = all.Count(p => p.Mark == "read"), ["runs"] = all.Count(p => p.Mark == "runs"),
             ["none"] = all.Count(p => p.Mark == "none"), ["unmeasured"] = all.Count(p => p.Mark == "unmeasured"),
-            ["shared"] = map.Shared.Count, ["ranked"] = map.AreaCalls.Count, ["written"] = written, ["removed"] = removed,
+            ["shared"] = map.Shared.Count, ["ranked"] = map.AreaCalls.Count, ["written"] = written, ["removed"] = removed.Count,
+            // D708: the pages it owns and the ones it took away, by name under specs/tests/, so a save commits exactly those.
+            ["pages"] = new JsonArray([.. files.Keys.Select(k => (JsonNode)k)]), ["removedPages"] = removed,
             ["behaviours"] = cases.Count, ["worded"] = worded, ["cases"] = proposed, ["casesWaiting"] = waiting,
             ["summary"] = $"{map.Areas.Count} area pages, their developer pages and the index in {Folder}/ ({written} changed); {all.Count(p => p.Mark == "checks")} of {all.Count} paths checked by a test{(all.Any(p => p.Mark == "read") ? $" ({all.Count(p => p.Mark == "read")} more read, not proven)" : "")}; {worded} of {cases.Count} behaviours in business words; {waiting} of {proposed} edge cases wait for an answer; {map.AreaCalls.Count} areas ranked.",
         };

@@ -138,6 +138,20 @@ describe('Tests page (D708)', () => {
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'clear', undefined));
   });
 
+  it('keeps the PM\'s note when they change an answer', async () => {
+    const answered = data({
+      casesWaiting: 0,
+      areas: [area({ name: 'Want To Read', behaviours: [behaviour({ number: '3.1', name: 'Toggle', cases: [edge({ answer: 'gap', note: 'once', by: 'Pat', on: '2026-12-01' })] })] })],
+    });
+    const { onAnswer } = view(answered);
+    fireEvent.click(screen.getByRole('button', { name: /Want To Read/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'A real problem' }));
+    expect((screen.getByLabelText('What should happen instead? (optional)') as HTMLTextAreaElement).value).toBe('once');
+    fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'gap', 'once'));
+  });
+
   it('words who answered, the whole area\'s answer and a priority not saved', () => {
     expect(caseSentence(edge({ answer: 'fine', by: 'Pat', on: '2026-12-01' }))).toEqual({ lead: 'Pat said on 1 Dec 2026: ', decision: 'fine as it is', tail: '.' });
     expect(caseSentence(edge({ answer: 'fine', ofArea: true, by: 'Pat', on: '2026-12-01' })).lead).toBe('Pat answered for the whole area on 1 Dec 2026: ');

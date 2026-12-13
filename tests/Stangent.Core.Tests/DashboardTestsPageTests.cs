@@ -132,6 +132,60 @@ public sealed class DashboardTestsPageTests : IDisposable
     }
 
     [Fact]
+    public void Save_commits_only_the_pages_tests_map_writes_never_one_written_by_hand_beside_them()
+    {
+        Directory.CreateDirectory(Path.Combine(root, "specs/tests"));
+        File.WriteAllText(Path.Combine(root, "specs/tests/README.md"), "How we test.\n");
+        Git("add", "specs/tests/README.md");
+        Git("commit", "-q", "-m", "readme");
+        File.AppendAllText(Path.Combine(root, "specs/tests/README.md"), "More.\n");
+        var writes = new DashboardWrites(root);
+        writes.TestAnswer("1", "critical", null, TestPages.Load(root).MapId);
+        Assert.True((bool)writes.SaveTests()["saved"]!);
+        Assert.DoesNotContain("specs/tests/README.md", Git("show", "--name-only", "--format=", "HEAD"), StringComparison.Ordinal);
+        Assert.Contains(" M specs/tests/README.md", Git("status", "--porcelain"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_project_in_a_subfolder_of_its_git_repo_saves_and_then_has_nothing_left_to_save()
+    {
+        // Fresh check (2026-12-13): `HEAD:path` is read from the repo's top, so every answer stayed "not saved" and the
+        // second save failed in git.
+        var top = Directory.CreateTempSubdirectory("stangent-top-").FullName;
+        try
+        {
+            var app = TestPagesTests.Repo(Path.Combine(top, "app"));
+            void G(params string[] args)
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = top, RedirectStandardOutput = true, RedirectStandardError = true };
+                foreach (var a in args) psi.ArgumentList.Add(a);
+                using var p = System.Diagnostics.Process.Start(psi)!;
+                p.StandardOutput.ReadToEnd();
+                p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                Assert.Equal(0, p.ExitCode);
+            }
+            G("init", "-q");
+            G("config", "user.name", "Pat PM");
+            G("config", "user.email", "pat@example.com");
+            G("add", "-A");
+            G("commit", "-q", "-m", "app");
+            var writes = new DashboardWrites(app);
+            writes.TestAnswer("1", "critical", null, TestPages.Load(app).MapId);
+            Assert.Equal(1, (int)writes.Tests()["unsaved"]!);
+            Assert.True((bool)writes.SaveTests()["saved"]!);
+            var page = writes.Tests();
+            Assert.Equal(0, (int)page["unsaved"]!);
+            Assert.Equal(("critical", true), ((string)page["areas"]![0]!["priority"]!, (bool)page["areas"]![0]!["saved"]!));
+            Assert.False((bool)writes.SaveTests()["saved"]!);
+        }
+        finally
+        {
+            Directory.Delete(top, recursive: true);
+        }
+    }
+
+    [Fact]
     public void An_answer_against_an_older_map_or_with_no_map_is_refused_and_nothing_is_written()
     {
         var writes = new DashboardWrites(root);
@@ -182,6 +236,8 @@ public sealed class DashboardTestsPageTests : IDisposable
             Assert.Equal(HttpStatusCode.UnprocessableEntity, stale.Status);
             Assert.Contains("stale_map", stale.Body, StringComparison.Ordinal);
             Assert.Equal(HttpStatusCode.BadRequest, (await Post(server, "/api/tests/answer", """{"number":1,"call":"critical"}""")).Status);
+            // A number too big for the map's own: said, never a crash.
+            Assert.Equal(HttpStatusCode.BadRequest, (await Post(server, "/api/tests/answer", body.Replace("\"1\"", "\"99999999999\"", StringComparison.Ordinal))).Status);
 
             Assert.Equal(HttpStatusCode.OK, (await Post(server, "/api/tests/answer", body, origin: $"http://127.0.0.1:{server.Url.Port}")).Status);
             var saved = await Post(server, "/api/tests/save", "{}");

@@ -342,7 +342,8 @@ function EdgeCaseItem({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
           <div className="answer">
             {waiting && <p className="how-to-rule">Is this a real problem in the app?{c.saved ? '' : ' Your answer was taken back. Not saved yet.'}</p>}
             <div className="answer-buttons">
-              <button type="button" className="button button-secondary" aria-pressed={gap} disabled={busy} onClick={() => setGap(true)}>
+              <button type="button" className="button button-secondary" aria-pressed={gap} disabled={busy}
+                onClick={() => { setGap(true); if (!gap && c.answer === 'gap' && !c.ofArea) setNote(c.note ?? ''); }}>
                 A real problem
               </button>
               <button type="button" className="button button-secondary" disabled={busy} onClick={() => send('fine')}>

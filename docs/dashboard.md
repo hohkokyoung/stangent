@@ -40,7 +40,7 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/save/<doc>` | D705: `fsd check` again, then one commit of `rulings.yaml`, `chapters/` and `ids.json` (and `specs/trace.yaml` when the check moved its entries) under `git config user.name`; never a push; then `rulings-check` |
 | `/api/tests` | D708, read only: `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
 | `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 gap` with a note), refused when `mapId` isn't the map's |
-| `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and the pages it writes (`specs/tests/*.md`, `dev/*.md`) under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
+| `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and exactly the pages it writes or removes, by name (never a page written by hand beside them), under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
 | `/tokens.css` | `design/tokens.css` as it is, copied beside the assemblies by the build (D672) |
 | `/assets/…`, anything else | the built pages; any page address gets `index.html` |
 
@@ -233,7 +233,9 @@ git name, writes refused without the header or from another Origin, no test map 
 cases on the page (numbers, an area's answer, saved once committed). Page tests for the Tests page. Tried on a copy of
 Kavita's test map in a headless browser (2026-12-13): Reading Lists set Critical, a behaviour Important, the Want to Read
 edge case answered "A real problem" with a note, Save: one commit as the PM, the index naming the PM; desktop, 375px and
-dark. A fresh reviewer (2026-12-13) read the commit: two real faults (a carried ruling read as a draft; Undo on new
+dark. A fresh reviewer read the commit (2026-12-13): five faults, each fixed with a test (a project in a subfolder of its
+repo never counted anything saved; "Change answer" dropped the note; a behaviour's answer taken back showed saved; a huge
+number gave a 500; Save could take a hand-written page in `specs/tests/`). A fresh reviewer (2026-12-13) read the commit: two real faults (a carried ruling read as a draft; Undo on new
 words would clear the saved ruling), fixed with tests, and five small ones fixed (the commit message for words only,
 the Origin's port, a wrongly typed body, a running draft on stop, "Check again" after a failed check). Tried
 on a copy of Kavita in a headless browser (2026-12-13): Home → Open 7.2 → "The app is right" → Review and save → the PM's

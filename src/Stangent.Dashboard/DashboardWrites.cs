@@ -343,8 +343,7 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
             var answers = TestPages.Unsaved(root);
             if (answers == 0)
                 return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the priorities and answers are as last saved.", ["answers"] = 0 };
-            TestPages.Write(root);
-            string[] paths = [$"{TestPages.Folder}/{TestPages.AnswersName}", $":(glob){TestPages.Folder}/*.md", $":(glob){TestPages.Folder}/{TestPages.DevFolder}/*.md"];
+            var paths = TestPagePaths(root, TestPages.Write(root));
             // -A: a page `tests map` removed (its area gone) goes out in the same commit.
             GitOrThrow(root, ["add", "-A", "--", .. paths]);
             var what = answers == 1 ? "1 answer" : $"{answers} answers";
@@ -352,7 +351,7 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
             GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
             // The pages name who gave each answer from git, so written before the commit they'd say "not committed yet" about
             // the answers in it: written again now, and put into that same commit (just made here, never pushed).
-            TestPages.Write(root);
+            paths = [.. paths.Union(TestPagePaths(root, TestPages.Write(root)))];
             GitOrThrow(root, ["add", "-A", "--", .. paths]);
             if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is null)
                 GitOrThrow(root, ["commit", "--amend", "-q", "--no-edit", "--", .. paths]);
@@ -364,6 +363,18 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
                 ["summary"] = $"Saved as {user}. Nothing was pushed.",
             };
         }
+    }
+
+    /// <summary>What a test save commits: <c>answers.yaml</c> and exactly the pages <c>tests map</c> wrote, by name, never a page
+    /// someone wrote by hand beside them; a page it took away only when git knows it, so the removal can be committed.</summary>
+    static List<string> TestPagePaths(string root, JsonObject written)
+    {
+        var dir = TestPages.Folder;
+        var paths = new List<string> { $"{dir}/{TestPages.AnswersName}" };
+        paths.AddRange(written["pages"]!.AsArray().Select(p => $"{dir}/{(string)p!}"));
+        foreach (var gone in written["removedPages"]!.AsArray().Select(p => $"{dir}/{(string)p!}"))
+            if (!string.IsNullOrEmpty(Git(root, ["ls-files", "--", gone]))) paths.Add(gone);
+        return paths;
     }
 
     /// <summary>Stopping the dashboard stops a paid draft still running (its whole process tree), so nothing spends unseen.</summary>

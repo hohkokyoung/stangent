@@ -6470,3 +6470,10 @@ each answer with the last commit's `answers.yaml`. **Why:** ranking areas was th
 Code; one word per row keeps the owner's "too much numbers" rule while still telling a well-tested area from a bare one.
 **Cost:** `tests map` runs at Save (about 4 seconds on Kavita) and rewrites every page it owns, so pages stale for other
 reasons (code changed since they were written) go into the same commit, as they would from `/stangent:tests`.
+**Built 2026-12-13:** `TestPages.Overview`, `GET /api/tests`, `POST /api/tests/answer` and `/api/tests/save` behind
+D705's guard; `/tests` in the sidebar. **Found while building:** pages written before Save's commit named its answers "not
+committed yet", so Save writes them again after the commit and puts them in it; a review's note on code the FSD leaves
+out was shown as "The FSD:", now only a quote is (`SpecLink.Quote`). **Fresh check (2026-12-13), fixed with tests:** a
+project in a subfolder of its git repo never read its last commit's answers (`HEAD:./`), so nothing ever counted saved;
+"Change answer" dropped the PM's note; a behaviour's own answer taken back, leaving the area's, showed saved; a huge
+number answered 500; Save could take a page written by hand beside `tests map`'s (now only the pages it wrote, by name).

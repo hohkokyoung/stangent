@@ -195,7 +195,7 @@ public sealed class DashboardServer : IAsyncDisposable
     {
         try { return Json(write()); }
         // A value of the wrong type in the body ("item": "x"): said in the JSON shape, not a bare 500.
-        catch (Exception e) when (e is InvalidOperationException or FormatException)
+        catch (Exception e) when (e is InvalidOperationException or FormatException or OverflowException)
         {
             return Error(StatusCodes.Status400BadRequest, "bad_request", $"The request's body has a value of the wrong type: {e.Message}");
         }

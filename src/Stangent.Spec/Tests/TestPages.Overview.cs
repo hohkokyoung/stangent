@@ -110,10 +110,12 @@ public static partial class TestPages
                 var proposals = new JsonArray();
                 foreach (var pr in Proposals(view, a, f))
                 {
-                    var key = pr.Own ? OwnKey(f.Id, int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture))
-                        : pr.OfArea ? CaseKey(a, int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture)) : CaseKey(f, int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture));
+                    var n = int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture);
+                    var ownKey = pr.Own ? OwnKey(f.Id, n) : CaseKey(f, n);
                     if (pr.Answer is null) waiting++;
-                    var c = Answer(pr.Answer, head.Cases.GetValueOrDefault(key));
+                    var c = Answer(pr.Answer, head.Cases.GetValueOrDefault(pr.OfArea ? CaseKey(a, n) : ownKey));
+                    // A behaviour's own answer taken back leaves the area's showing, itself unchanged: still not saved.
+                    if (pr.OfArea && head.Cases.ContainsKey(ownKey)) c = new JsonObject { ["saved"] = false };
                     c["number"] = $"{number} {pr.Tag}";
                     c["name"] = pr.Name;
                     c["text"] = pr.Text;
@@ -160,7 +162,8 @@ public static partial class TestPages
     /// <summary>D708: <c>answers.yaml</c> as last committed; empty when it isn't in a commit (or isn't readable there).</summary>
     static (Dictionary<string, Given> Areas, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases) HeadAnswers(string root)
     {
-        if (Git.Run(root, $"show HEAD:{Folder}/{AnswersName}") is not { } text) return (new(O), new(O), new(O));
+        // `./`: from this folder, which may sit below the git repo's top (a project in a subfolder).
+        if (Git.Run(root, $"show HEAD:./{Folder}/{AnswersName}") is not { } text) return (new(O), new(O), new(O));
         try { return ParseAnswers(text.Split('\n')); }
         catch (StangentException) { return (new(O), new(O), new(O)); }
     }
