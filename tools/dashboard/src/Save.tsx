@@ -12,6 +12,14 @@ export function unsavedAnswers(map: TruthMapData): { f: Finding; where: string }
     }))));
 }
 
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** Whose ruling a sentence comes from, in words: "From Planter PM's ruling on 18 Nov 2026" or "From your answer, not saved yet". */
+export function fromWords(f: { by: string | null; on: string | null; drafted?: boolean }): string {
+  const ruling = f.by ? `${f.by}'s ruling${f.on ? ` on ${day.format(new Date(`${f.on}T00:00:00Z`))}` : ''}` : 'your answer, not saved yet';
+  return f.drafted ? `Drafted by AI from ${ruling}` : `From ${ruling}`;
+}
+
 const changeWords: Record<keyof Review['changes'], string> = {
   added: 'New section', removed: 'Removed', renamed: 'Renamed', moved: 'Moved', changed: 'Words changed',
 };
@@ -133,6 +141,11 @@ export function SavePage({ doc, map, changes, reload }: { doc: string; map: Trut
                   {words.own === 1 ? '1 ruling has' : `${words.own} rulings have`} the PM's own words, ready to go into the FSD in place of the
                   sentence it was about.
                 </p>
+                {words.ownFrom && words.ownFrom.length > 0 && (
+                  <ul className="from-list">
+                    {words.ownFrom.map((o, i) => <li key={i}><span className="finding-label">{o.where}</span>: {fromWords(o)}</li>)}
+                  </ul>
+                )}
                 <button type="button" className="button button-secondary" disabled={!!busy || drafting}
                   onClick={() => run('own', async () => { await postJson(url('words'), {}); await reload(); })}>
                   {busy === 'own' ? 'Writing…' : 'Write them into the FSD'}
@@ -271,6 +284,7 @@ function ReviewList({ review }: { review: Review }) {
       {review.sentences.map((s, i) => (
         <div key={`s${i}`} className="sentence">
           {s.under && <span className="side-label">In {s.under}</span>}
+          {s.from?.map((f, j) => <span key={j} className="from">{fromWords(f)}</span>)}
           <div className="compare">
             <div className="side">
               <span className="side-label">Before</span>

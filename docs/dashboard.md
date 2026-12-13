@@ -125,12 +125,15 @@ The address `/save`. The subtitle names the branch and the git name the commit i
 pushed; with no git name it says how to set one, and Save stays off. Then, in order:
 
 1. **Your answers:** each answer not saved yet, by section; to change one, Undo on the truth map.
-2. **The FSD's new words:** the PM's own words written into the FSD by "Write them into the FSD" (free); each item of code
+2. **The FSD's new words:** the PM's own words written into the FSD by "Write them into the FSD" (free), each listed
+   first with whose ruling it is ("5 Want to Read: From Planter PM's ruling on 18 Nov 2026", or "From your answer, not
+   saved yet"), since the button writes every ruling waiting for its words, older saved ones too; each item of code
    no section covers with a section list and "Add to this section" (never guessed); and the rulings that the app is
    right: "Draft the sentences" stays off until the PM types a spending limit in dollars, then runs the AI writer in the
    background (the page looks again every 3 seconds and says when it ends and how).
 3. **What saving approves:** `fsd check`'s list (new section, removed, renamed, moved, words changed) and each changed
-   sentence before and after, under its heading; what the check refused, with Save off. Read again after each step.
+   sentence before and after, under its heading, with the ruling it came from (who and when, or "your answer, not
+   saved yet"; "Drafted by AI from …" for a ruling that the app is right); what the check refused, with Save off. Read again after each step.
 4. **Save:** one commit, then "Saved as Pat on branch main (commit abc1234). Nothing was pushed."
 
 ## The pages

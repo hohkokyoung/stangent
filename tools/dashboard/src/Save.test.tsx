@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { limitOf, SavePage } from './Save';
+import { fromWords, limitOf, SavePage } from './Save';
 import type { Changes, Finding, Review, TruthMapData } from './types';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -23,7 +23,8 @@ const changes = (over: Partial<Changes> = {}): Changes => ({
 const review: Review = {
   ok: true, status: 'ready', refused: [], warnings: [],
   changes: { added: [], removed: [], renamed: [], moved: [], changed: [{ id: 'S-0019', heading: '7.2 Reading list details' }] },
-  sentences: [{ file: 'x.md', under: '7.2 Reading list details', before: ['A list holds more than 25 items.'], after: ['A list holds more than 10 items.'] }],
+  sentences: [{ file: 'x.md', under: '7.2 Reading list details', before: ['A list holds more than 25 items.'], after: ['A list holds more than 10 items.'],
+    from: [{ by: null, on: null, drafted: false }] }],
 };
 
 /** A fake server: answers each API by its path, and records the writes. */
@@ -38,6 +39,21 @@ function server(answers: Record<string, unknown>) {
 }
 
 describe('Save answers (D705)', () => {
+  it('says whose ruling each new sentence comes from', () => {
+    expect(fromWords({ by: 'Planter PM', on: '2026-11-18' })).toBe("From Planter PM's ruling on 18 Nov 2026");
+    expect(fromWords({ by: null, on: null })).toBe('From your answer, not saved yet');
+    expect(fromWords({ by: 'Pat', on: '2026-12-01', drafted: true })).toBe("Drafted by AI from Pat's ruling on 1 Dec 2026");
+  });
+
+  it('names the older saved rulings that go in beside the new answer, before writing them', () => {
+    server({ '/api/review/': review });
+    const words = { own: 2, toPlace: [], toDraft: 0, sections: [], ownFrom: [
+      { where: '5 Want to Read', by: 'Planter PM', on: '2026-11-18' }, { where: '7.2 Reading list details', by: null, on: null }] };
+    render(<SavePage doc="kavita-fsd" map={map} changes={changes({ words })} reload={async () => {}} />);
+    expect(screen.getByText("From Planter PM's ruling on 18 Nov 2026", { exact: false })).toBeTruthy();
+    expect(screen.getAllByText(/From your answer, not saved yet/).length).toBeGreaterThan(0);
+  });
+
   it('reads a spending limit only as a dollar figure above 0', () => {
     expect([limitOf('1'), limitOf('$0.5'), limitOf(' 2.25 '), limitOf('0'), limitOf('abc'), limitOf(''), limitOf('500')]).toEqual([1, 0.5, 2.25, null, null, null, null]);
   });

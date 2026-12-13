@@ -103,6 +103,8 @@ export interface Changes {
   words: {
     /** Rulings with the PM's own words, ready to write into the FSD (free). */
     own: number;
+    /** Where each of those goes and whose ruling it is: who and when once saved, null for an answer not saved yet. */
+    ownFrom?: { where: string; by: string | null; on: string | null }[];
     /** Code no section covers, with the PM's words: each needs a section picked. */
     toPlace: { question: number | null; title: string; words: string | null; page: string | null }[];
     /** Rulings that the app is right: an AI drafts each sentence (paid). */
@@ -133,7 +135,14 @@ export interface Review {
   changes: Record<'added' | 'removed' | 'renamed' | 'moved' | 'changed', { id: string; heading?: string; was?: string; now?: string }[]>;
   refused: { kind: string; message: string }[];
   warnings: { kind: string; message: string }[];
-  sentences: { file: string | null; under: string | null; before: string[]; after: string[] }[];
+  sentences: {
+    file: string | null;
+    under: string | null;
+    before: string[];
+    after: string[];
+    /** The rulings the new words came from: who and when once saved (null: an answer not saved yet); drafted by AI or not. */
+    from?: { by: string | null; on: string | null; drafted: boolean }[];
+  }[];
 }
 
 export interface Saved {

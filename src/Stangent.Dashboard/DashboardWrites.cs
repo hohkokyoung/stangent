@@ -100,6 +100,7 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
         // and rulings that the app is right (an AI drafts those, paid).
         int own = 0, toDraft = 0;
         var toPlace = new JsonArray();
+        var ownFrom = new JsonArray();
         var (file, _) = Rulings.Load(root, doc);
         foreach (var e in file?.All.Where(FsdWrite.WaitingToWrite) ?? [])
         {
@@ -113,7 +114,18 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
                 });
             }
             else if (e.Ruling == "code-right") toDraft++;
-            else own++;
+            else
+            {
+                own++;
+                // Whose ruling each one is, so a PM sees an older saved ruling going in beside their own answer.
+                var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["section"] == e.KeySection && (string?)x["key"]?["quote"] == e.KeyQuote);
+                var where = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["sectionId"] == e.KeySection);
+                ownFrom.Add((JsonNode)new JsonObject
+                {
+                    ["where"] = where is null ? e.KeySection : $"{(string?)where["section"]} {(string?)where["title"]}".Trim(),
+                    ["by"] = (bool?)m?["committed"] == true ? (string?)m?["by"] : null, ["on"] = (bool?)m?["committed"] == true ? (string?)m?["on"] : null,
+                });
+            }
         }
         var sections = new JsonArray([.. (map["sections"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(s => (JsonNode)new JsonObject { ["id"] = (string?)s["sectionId"], ["number"] = (string?)s["section"], ["title"] = (string?)s["title"] })]);
@@ -125,7 +137,7 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
         {
             ["doc"] = doc, ["mapId"] = PmAnswers.MapId(map),
             ["unsavedAnswers"] = unsaved, ["files"] = files,
-            ["words"] = new JsonObject { ["own"] = own, ["toPlace"] = toPlace, ["toDraft"] = toDraft, ["sections"] = sections },
+            ["words"] = new JsonObject { ["own"] = own, ["ownFrom"] = ownFrom, ["toPlace"] = toPlace, ["toDraft"] = toDraft, ["sections"] = sections },
             ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(),
             ["user"] = string.IsNullOrEmpty(user) ? null : user,
             ["draft"] = draft,
@@ -245,7 +257,7 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
             {
                 ["ok"] = check["ok"]!.DeepClone(), ["status"] = check["status"]!.DeepClone(),
                 ["changes"] = check["changes"]!.DeepClone(), ["refused"] = check["refused"]!.DeepClone(), ["warnings"] = check["warnings"]!.DeepClone(),
-                ["sentences"] = Sentences(repoRoot, doc),
+                ["sentences"] = From(repoRoot, doc, Sentences(repoRoot, doc)),
             };
         }
     }
@@ -348,6 +360,26 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
             if (hunk is not null && (hunk["before"]!.AsArray().Count > 0 || hunk["after"]!.AsArray().Count > 0)) result.Add((JsonNode)hunk);
             hunk = null;
         }
+    }
+
+    /// <summary>
+    /// Each changed sentence with the ruling it came from (<c>writtenFrom</c>): who ruled and when when that ruling was
+    /// saved, else null (an answer not saved yet), and whether an AI drafted the words (a ruling that the app is right).
+    /// </summary>
+    static JsonArray From(string root, string doc, JsonArray sentences)
+    {
+        var (file, _) = Rulings.Load(root, doc);
+        var written = file?.All.Where(e => e.WrittenFrom is not null && e.KeyQuote is not null).ToList() ?? [];
+        foreach (var s in sentences.OfType<JsonObject>())
+        {
+            var after = string.Join("\n", s["after"]!.AsArray().Select(a => (string?)a));
+            s["from"] = new JsonArray([.. written.Where(e => after.Contains(e.KeyQuote!, StringComparison.Ordinal)).Select(e => (JsonNode)new JsonObject
+            {
+                ["by"] = (string?)e.WrittenFrom!["by"], ["on"] = (string?)e.WrittenFrom["on"],
+                ["drafted"] = (string?)e.WrittenFrom["ruling"] == "code-right",
+            })]);
+        }
+        return sentences;
     }
 
     /// <summary>A heading line without its permanent-id marker ("## 7.2 Reading list details &lt;!-- S-0019 --&gt;" → "7.2 Reading list details").</summary>

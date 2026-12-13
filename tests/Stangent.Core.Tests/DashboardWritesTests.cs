@@ -158,6 +158,9 @@ public sealed class DashboardWritesTests : IDisposable
         Assert.Equal("1 Orders", (string?)sentence!["under"]);
         Assert.Equal(["A refund sends the customer an email."], sentence["before"]!.AsArray().Select(s => (string)s!));
         Assert.Equal(["A refund sends no email; the shop calls the customer."], sentence["after"]!.AsArray().Select(s => (string)s!));
+        // Whose ruling it is: an answer not saved yet names nobody.
+        var from = Assert.Single(sentence["from"]!.AsArray())!;
+        Assert.Equal(((string?)null, false), ((string?)from["by"], (bool)from["drafted"]!));
 
         writes.Save("shop");
         var files = Git("show", "--name-only", "--format=", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries);
@@ -165,6 +168,22 @@ public sealed class DashboardWritesTests : IDisposable
         Assert.Contains(files, f => f.StartsWith("specs/fsd/shop/chapters/", StringComparison.Ordinal));
         Assert.All(files, f => Assert.StartsWith("specs/fsd/shop/", f, StringComparison.Ordinal));
         Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+    }
+
+    [Fact]
+    public void A_ruling_saved_earlier_is_named_with_its_author_beside_the_words_it_brings()
+    {
+        // Ruled and saved long ago in the PM's own words, never written into the FSD: the next write takes it along.
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("conflict")], null, "A refund sends no email; the shop calls the customer.", PmAnswers.MapId(Map()));
+        writes.Save("shop");
+        var own = Assert.Single(writes.Changes("shop")["words"]!["ownFrom"]!.AsArray())!;
+        Assert.Equal(("1 Orders", "Pat PM"), ((string?)own["where"], (string?)own["by"]));
+        Assert.NotNull((string?)own["on"]);
+
+        writes.Words("shop", null, null, null);
+        var from = Assert.Single(Assert.Single(writes.Review("shop")["sentences"]!.AsArray())!["from"]!.AsArray())!;
+        Assert.Equal("Pat PM", (string?)from["by"]);
     }
 
     [Fact]

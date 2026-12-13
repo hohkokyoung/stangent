@@ -6413,3 +6413,6 @@ the carried ruling is now read first; new words on a saved ruling keep its autho
 again" instead of an Undo that would have cleared the saved keep. Also: the commit message for words only, writes only
 from the server's own port, a wrongly typed body answered 400, a running draft stopped with the dashboard, "Check again".
 Left, listed in `docs/dashboard.md`: `specs/trace.yaml` added whole; an unnumbered finding in a group has no answer.
+**Owner's look (2026-12-13), "yeah add that":** "Write them into the FSD" writes every ruling waiting for its words, so
+on a copy of Kavita a ruling Planter PM saved on 18 Nov went in beside the new answer. The Save page now names whose ruling
+each sentence comes from, before writing and under each changed sentence (`ownFrom`, `from` from `writtenFrom`).
