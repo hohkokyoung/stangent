@@ -27,8 +27,8 @@ Rewritten by phase hk (D658, D660). What happened before today is in each phase'
 2. **The guardrail gaps G.1–G.3:** decided (D684–D691) and built 2026-12-12, merged (PRs #19–#22); G.3, G.1 and G.2 are in `improvements-done.md`. Left: .NET runs without the sandbox until G.13 (a container, undecided).
 3. **The audit gaps, scope B (D697):** decided (D697–D699) and built 2026-12-12: AU.1, AU.2, AU.3, AU.7, AU.8, AU.9; the row is in `improvements-done.md`. Merged (PRs #23–#25; a run-log fix in #26). Left: AU.4, AU.5, AU.6, AU.10, only if a client or regulator asks for records an outsider can trust; nothing is pruned yet.
 4. **Phase 8, the dashboard** (D12): the truth map (D674), then Home, ruling from the page with the FSD's words, and Save
-   (D705, built 2026-12-13). **Next: one real PM tries it on one real project**, and what they say shapes the rest; the
-   other sidebar pages wait for that try.
+   (D705, built 2026-12-13); the FSD to read and print (D706). Next: the other sidebar pages (D707, the owner's order); the
+   try with one real PM on one real project is still owed, after them.
 
 Anything else waits in `improvements.md` (not decided) or the tables below (decided, not built).
 

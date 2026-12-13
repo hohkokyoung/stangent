@@ -6438,3 +6438,11 @@ A PDF needs a browser; a CLI-only PDF stays unbuilt (it needs a renderer install
 its requirements, shown one bullet each on the page, in the PDF and in `--read`; the text before the first heading is an
 introduction and stays paragraphs. Not numbered (7.2.1, 7.2.2): a number by position would move when a sentence is added,
 and one cited in a ticket would then point at another requirement (D117, D118). The PDF prints on white.
+
+## D707 · Build the dashboard's other pages before a real PM tries it
+
+**Date:** 2026-12-13. **Who:** the owner, asked who the PM and project for D705's try would be: "nah idw, i wanna develop
+first". Reverses D705 (1)'s order: the other sidebar pages are built now; the try with one real PM on one real project
+waits, still owed, with no date. **Why:** the owner's call. **Cost:** pages are built without a real PM's reactions, so
+some may be built on guesses a try would have caught; each page still gets its grill, page tests, a headless look and a
+fresh check.
