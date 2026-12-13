@@ -113,6 +113,62 @@ public sealed class DashboardTestsPageTests : IDisposable
             TestPages.RisksSaid([TestPages.RiskData, TestPages.RiskAccess, TestPages.RiskOutside]));
     }
 
+    static TestPages.FlowRow Flow(string kind, string name, string? point, string? home) =>
+        new("f-" + name, name, kind, "user", "f.json", "🖥", [], [], Point: point, Home: home);
+
+    [Fact]
+    public void A_behaviour_is_named_from_the_apps_own_words_and_placed_on_its_screen()
+    {
+        const string Home = "UI/Web/src/app/sidenav/_components/customize-sidenav-streams";
+        var filter = Flow("click", "Add", "ts|x.ts#CustomizeSidenavStreamsComponent.addFilterToStream", Home);
+        var source = Flow("click", "Add", "ts|x.ts#CustomizeSidenavStreamsComponent.addExternalSourceToStream", Home);
+        // Two buttons say "Add" on one screen: each gives way to the function it calls, in words.
+        Assert.Equal("Add filter to stream", TestPages.BehaviourName(filter, ["Add", "Add"]));
+        Assert.Equal("Add external source to stream", TestPages.BehaviourName(source, ["Add", "Add"]));
+        // A real label unique on its screen is kept as the app shows it.
+        Assert.Equal("Remove OIDC link", TestPages.BehaviourName(Flow("click", "Remove OIDC link", "ts|x.ts#C.clearOidcLink", Home), ["Remove OIDC link"]));
+        // Not a label: the function's own name, a template, a placeholder, lower case.
+        Assert.Equal("Update filter", TestPages.BehaviourName(Flow("click", "updateFilter", "ts|x.ts#C.updateFilter", Home), ["updateFilter"]));
+        Assert.Equal("Save", TestPages.BehaviourName(Flow("click", "{{seriesName}} Details", "ts|x.ts#C.save", Home), []));
+        Assert.Equal("Search", TestPages.BehaviourName(Flow("click", "Searching…", "ts|x.ts#C.search", Home), []));
+        Assert.Equal("Load image", TestPages.BehaviourName(Flow("click", "image", "ts|x.ts#C.loadImage", Home), []));
+        // A page opening, a placeholder title, a background job.
+        Assert.Equal("Opens Reading Lists (/lists)", TestPages.BehaviourName(Flow("screen-opens", "Reading Lists (/lists)", null, "UI/Web/src/app"), []));
+        Assert.Equal("Opens /lists/:readingListId", TestPages.BehaviourName(Flow("screen-opens", "Loading... (/lists/:readingListId)", null, "UI/Web/src/app"), []));
+        Assert.Equal("Backup database", TestPages.BehaviourName(Flow("job", "backup", "cs|Kavita.Services|M:Kavita.Services.TaskScheduler.BackupDatabaseAsync(System.Int32)", "Kavita.Services"), []));
+
+        Assert.Equal("Customize sidenav streams", TestPages.Screen(filter));
+        Assert.Equal("Import cbl dialog", TestPages.Screen(Flow("click", "x", null, "UI/Web/src/app/user-settings/_modals/import-cbl-modal")));
+        Assert.Equal("Home", TestPages.Screen(Flow("click", "x", null, "UI/Web/src/app/home/_components")));
+        Assert.Equal(TestPages.OpeningScreen, TestPages.Screen(Flow("screen-opens", "x", null, "UI/Web/src/app/_routes")));
+        Assert.Equal(TestPages.JobsScreen, TestPages.Screen(Flow("job", "x", null, "Kavita.Services")));
+        Assert.Equal(TestPages.OtherScreen, TestPages.Screen(Flow("click", "x", null, null)));
+        Assert.Equal("Check expired or expiring auth keys", TestPages.Words("CheckExpiredOrExpiringAuthKeys"));
+        Assert.Equal("Sync CBL file", TestPages.Words("SyncCBLFile"));
+    }
+
+    [Fact]
+    public void An_important_area_whose_risks_sit_in_different_behaviours_doesnt_read_as_critical()
+    {
+        // Fresh check of D709: data in one behaviour and access in another is Important, and its short reason says so.
+        var root2 = TestPagesTests.Repo();
+        try
+        {
+            var path = Path.Combine(root2, "specs/areas/admin/click-other-0.json");
+            var flow = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            flow["steps"] = new JsonArray(new JsonObject { ["kind"] = "database", ["what"] = "reads or saves the Identity user store through UserManager.Foo" });
+            File.WriteAllText(path, flow.ToJsonString());
+            var admin = TestPages.Overview(root2)["areas"]![1]!;
+            // "reads or saves" counts as a save (D291), so Other 0 changes saved data; Delete user decides who may do it.
+            Assert.Equal(("important", "Some behaviours change saved data or decide who may do it."),
+                ((string)admin["suggested"]!["call"]!, (string)admin["suggested"]!["brief"]!));
+        }
+        finally
+        {
+            Directory.Delete(root2, recursive: true);
+        }
+    }
+
     [Fact]
     public void An_answer_is_written_as_tests_answer_writes_it_and_save_commits_only_the_test_answers_and_pages()
     {

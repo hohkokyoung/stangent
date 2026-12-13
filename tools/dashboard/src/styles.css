@@ -536,13 +536,33 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .area-said { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .behaviours-block { display: flex; flex-direction: column; gap: var(--space-2); }
 .behaviours-title { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.screens { border: 1px solid var(--rule-soft); border-radius: var(--radius-container); overflow: hidden; }
+.screen-group + .screen-group { border-top: 1px solid var(--rule-soft); }
+.screen-title { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.screen-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.screen-head:hover { background: var(--subtle); }
+.screen-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Inside a screen the behaviours are rows of the same list, set in under the screen's name. */
+.screens .behaviours { border: 0; border-radius: 0; padding-left: calc(14px + var(--space-3)); }
+.screen-head + .behaviours { border-top: 1px solid var(--rule-soft); }
+.screen-name { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .behaviours { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule-soft); border-radius: var(--radius-container); }
 .behaviour { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .behaviour + .behaviour { border-top: 1px solid var(--rule-soft); }
 .behaviour-head { display: flex; align-items: center; gap: var(--space-3); }
 .behaviour-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .behaviour-name { font-size: var(--text-small); font-weight: 500; line-height: 1.5; color: var(--ink); }
-.code-name { font-weight: 400; color: var(--ink-muted); }
 .behaviour .row-why { line-height: 1.5; }
 .edge-cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .edge-case-text { padding: var(--space-3) var(--space-4); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
@@ -561,5 +581,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   .t-priority .priority select { max-width: 7.5em; }
   .t-detail > td { padding: 0 var(--space-4) var(--space-4); }
   .behaviour-head { flex-wrap: wrap; }
+  .screens .behaviours { padding-left: 0; }
+  .screen-head { padding: var(--space-2) var(--space-3); }
   .behaviour-main { flex-basis: 100%; }
 }

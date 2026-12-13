@@ -161,12 +161,16 @@ from); the page decides nothing (D18).
   lower at High coverage; none for shared code. Nothing is written until the PM uses it. Kavita: 15 Critical, 3
   Important, 10 Not needed.
 - **An opened area:** one sentence with the counts ("A test checks 2 of the 49 measured ways through this code. Tests run 9
-  of them without checking what they do, and 38 have no test. 4 more weren't measured."), who set the priority, then its
-  behaviours: the business words when `tests words` gave them, else the code's name, marked "(the code's name)"; the FSD
-  sentence a truth map links to it (never a review's note on code the FSD leaves out); its coverage word; its own
-  priority, "Same as the area" unless set. Under each behaviour's name, its risks in a sentence ("Changes saved data and
-  decides who may do it."); an opened area also says what code suggests, with counts. The first ten show, plus any with something waiting or not saved; "Show the
-  other N behaviours" for the rest.
+  of them without checking what they do, and 38 have no test. 4 more weren't measured."), who set the priority, what code
+  suggests with counts, then its behaviours **by screen** (D710): screens A–Z, "Opening a page" and "Background jobs" last;
+  an area with more than ten behaviours shows its screens folded ("Cbl manager, 6 behaviours"), one with an edge case
+  waiting or an answer not saved open. A behaviour's name is the AI's sentence when `tests words` gave one; else, by code,
+  the button's text when it reads as a label and no other button on its screen has it, else the function it calls in
+  words ("Update filter"; two "Add"s become "Add filter to stream" and "Add external source to stream"); a page opening
+  "Opens Reading Lists (/lists)"; a job its method in words ("Backup database"). One line says where unworded names come
+  from. The screen is the folder its code starts in, in words, "modal" read as "dialog" ("Import cbl dialog"). Under each
+  name, its risks in a sentence ("Changes saved data and decides who may do it.") and the FSD sentence a truth map links to
+  it (never a review's note on code the FSD leaves out); its coverage word; its own priority, "Same as the area" unless set.
 - **Edge cases** under their behaviour, as the PM's page lists them (`1.1 E6`, the AI's own `1.1 X1` marked so): the case
   in words, then "Is this a real problem in the app?" with "A real problem" (opens "What should happen instead?
   (optional)", the `--note`, and "Record answer") and "Fine as it is", equal buttons (DESIGN.md rule 8). An answer reads
@@ -274,8 +278,8 @@ dashboard as the app (D672).
 - Home doesn't list the edge cases waiting yet; the Tests page's notice does.
 - D709's risks can't tell a delete from a save, and see no money risk (the flow files hold no such fact). An app with access
   checks everywhere gets many Critical suggestions (Kavita 15 of 28).
-- Behaviours no AI has worded still show the code's name ("Add" four times in Customize); names built from the code and
-  grouping by screen were proposed to the owner, not decided.
+- D710's screens are folder names, not the app's own page titles; Kavita's Customize still has 55 of them. A function
+  named after an event reads oddly ("Dropped" for a file dropped on the page).
 
 ## Not built yet
 

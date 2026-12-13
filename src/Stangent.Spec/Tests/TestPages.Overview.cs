@@ -128,7 +128,13 @@ public static partial class TestPages
         if (data > 0) any.Add(RiskData);
         if (access > 0) any.Add(RiskAccess);
         if (outside > 0) any.Add(RiskOutside);
-        var brief = call == Critical ? "Changes saved data and decides who may do it." : RisksSaid(any) ?? "Only shows things.";
+        // Two risks in different behaviours must not read as one behaviour doing both (that would be Critical).
+        var brief = call == Critical ? "Changes saved data and decides who may do it."
+            : any.Count > 1 ? "Some behaviours " + string.Join(" or ", any.Select(r => r switch
+              {
+                  RiskData => "change saved data", RiskAccess => "decide who may do it", _ => "talk to services outside the app",
+              })) + "."
+            : RisksSaid(any) ?? "Only shows things.";
         if (coverage == CoverageHigh && call != NotNeeded)
         {
             call = call == Critical ? Important : NotNeeded;
@@ -172,7 +178,10 @@ public static partial class TestPages
         {
             var call = map.AreaCalls.GetValueOrDefault(a.Name);
             var paths = Counted(map, a.Flows.SelectMany(f => f.Paths));
-            var behaviours = new JsonArray();
+            var behaviours = new List<(string Screen, JsonObject Row)>();
+            // D710: the button texts on each screen, so a label two buttons share gives way to the function's words.
+            var labels = a.Flows.Where(f => !f.IsShared && f.FlowKind == "click").GroupBy(Screen, O)
+                .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)[.. g.Select(f => f.Name.Trim())], O);
             for (var i = 0; i < a.Flows.Count; i++)
             {
                 var f = a.Flows[i];
@@ -204,8 +213,10 @@ public static partial class TestPages
                 // A behaviour's own answer taken back shows as not saved too, though no proposal of it is left on the page.
                 var flowAnswer = Answer(own, head.Flows.GetValueOrDefault(f.Id));
                 flowAnswer["number"] = number;
-                flowAnswer["name"] = title ?? f.Name;
+                var screen = Screen(f);
+                flowAnswer["name"] = title ?? BehaviourName(f, labels.GetValueOrDefault(screen) ?? []);
                 flowAnswer["codeName"] = title is null;
+                flowAnswer["screen"] = screen;
                 // An FSD sentence only: a link to code the FSD leaves out holds the review's note, not the FSD's words.
                 flowAnswer["spec"] = f.Spec.FirstOrDefault(l => l.Quote)?.Sentence;
                 flowAnswer["coverage"] = Coverage(flowPaths);
@@ -214,7 +225,7 @@ public static partial class TestPages
                 flowAnswer["risksSaid"] = RisksSaid(risks);
                 flowAnswer["priority"] = own?.Call ?? "";
                 flowAnswer["cases"] = proposals;
-                behaviours.Add((JsonNode)flowAnswer);
+                behaviours.Add((screen, flowAnswer));
             }
             var area = Answer(call, head.Areas.GetValueOrDefault(a.Name));
             area["number"] = a.N.ToString(CultureInfo.InvariantCulture);
@@ -223,7 +234,9 @@ public static partial class TestPages
             area["said"] = CoverageSaid(paths);
             area["priority"] = call?.Call ?? "";
             area["suggested"] = Suggest(map, a, Coverage(paths));
-            area["behaviours"] = behaviours;
+            // D710 (3): by screen, A–Z, pages that open and background jobs last; within a screen, in number order.
+            area["behaviours"] = new JsonArray([.. behaviours.OrderBy(x => ScreenRank(x.Screen)).ThenBy(x => x.Screen, StringComparer.OrdinalIgnoreCase)
+                .Select(x => (JsonNode)x.Row)]);
             areas.Add((JsonNode)area);
         }
 

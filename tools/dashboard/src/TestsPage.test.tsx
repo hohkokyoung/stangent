@@ -11,7 +11,8 @@ const edge = (over: Partial<EdgeCase> = {}): EdgeCase => ({
   text: 'Clicking the star several times quickly may leave the list wrong.', ...over,
 });
 const behaviour = (over: Partial<Behaviour> = {}): Behaviour => ({
-  number: '1.1', name: 'Edit', codeName: true, spec: null, coverage: 'very-low', risks: [], risksSaid: null, priority: '', saved: true, cases: [], ...over,
+  number: '1.1', name: 'Edit', codeName: true, screen: 'Reading list detail', spec: null, coverage: 'very-low', risks: [], risksSaid: null, priority: '',
+  saved: true, cases: [], ...over,
 });
 const area = (over: Partial<TestArea> = {}): TestArea => ({
   number: '1', name: 'An area', coverage: 'none', said: 'No test checks any of the 3 measured ways through this code.', priority: '', saved: true,
@@ -105,7 +106,10 @@ describe('Tests page (D708)', () => {
     const { onAnswer } = view();
     fireEvent.click(screen.getByRole('button', { name: /Reading Lists/ }));
     expect(screen.getByText(/A test checks 2 of the 49 measured ways.*Priority set by Planter PM on 18 Nov 2026\./)).toBeTruthy();
-    expect(screen.getByText('(the code’s name)')).toBeTruthy();
+    // D710: no marker on each name; one line says where the names come from, and the behaviours sit under their screen.
+    expect(screen.queryByText(/the code’s name/)).toBeNull();
+    expect(screen.getByText(/Named from the app’s buttons and code until an AI describes them/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Reading list detail' })).toBeTruthy();
     expect(screen.getByText(/The FSD: “The list’s owner sees an Edit button\.”/)).toBeTruthy();
     const own = screen.getByRole('combobox', { name: 'Priority for Edit' }) as HTMLSelectElement;
     expect(own.value).toBe('');
@@ -114,12 +118,18 @@ describe('Tests page (D708)', () => {
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1.1', 'not-needed'));
   });
 
-  it('shows the first ten behaviours, then the rest one click away', () => {
-    const many = Array.from({ length: 13 }, (_, i) => behaviour({ number: `1.${i + 1}`, name: `Behaviour ${i + 1}` }));
-    view(data({ areas: [area({ name: 'Customize', behaviours: many })], casesWaiting: 0 }));
+  it('folds a big area by screen, each screen opening to its behaviours (D710)', () => {
+    const many = Array.from({ length: 13 }, (_, i) => behaviour({ number: `1.${i + 1}`, name: `Behaviour ${i + 1}`, screen: i < 12 ? 'Cbl manager' : 'Change email' }));
+    many[12] = { ...many[12], cases: [edge({ number: '1.13 E6' })] };
+    view(data({ areas: [area({ name: 'Customize', behaviours: many })] }));
     fireEvent.click(screen.getByRole('button', { name: /Customize/ }));
-    expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(10);
-    fireEvent.click(screen.getByRole('button', { name: 'Show the other 3 behaviours' }));
+    const cbl = screen.getByRole('button', { name: /Cbl manager/ });
+    expect(cbl.getAttribute('aria-expanded')).toBe('false');
+    expect(cbl.textContent).toContain('12 behaviours');
+    // A screen with an edge case waiting starts open.
+    expect(screen.getByRole('button', { name: /Change email/ }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(1);
+    fireEvent.click(cbl);
     expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(13);
   });
 

@@ -216,8 +216,10 @@ export type EdgeCase = Answered & {
 export type Behaviour = Answered & {
   number: string;
   name: string;
-  /** No business words yet: the code's own name. */
+  /** No business words yet: named by code from the button's text or the function it calls (D710). */
   codeName: boolean;
+  /** D710: the screen it starts on, in words; the server sends behaviours in screen order. */
+  screen: string;
   spec: string | null;
   coverage: Coverage;
   /** D709: what could go wrong at a high level, by code; none when it only shows things. */

@@ -49,8 +49,10 @@ public static partial class TestPages
 
     /// <param name="SavesData">D709: a step saves to the database or writes or deletes a file.</param>
     /// <param name="CallsOutside">D709: a step calls a service outside the app (an outside HTTP call, mail).</param>
+    /// <param name="Point">D710: the code point it starts at, whose function names it when its button's text can't.</param>
+    /// <param name="Home">D710: the folder of the code it starts in: its screen.</param>
     public sealed record FlowRow(string Id, string Name, string FlowKind, string Who, string File, string Kind, IReadOnlyList<PathRow> Paths, IReadOnlyList<SpecLink> Spec,
-        bool SavesData = false, bool CallsOutside = false)
+        bool SavesData = false, bool CallsOutside = false, string? Point = null, string? Home = null)
     {
         /// <summary>Code several flows reach (D176), not something a user or the system starts.</summary>
         public bool IsShared => FlowKind == "shared";
@@ -197,8 +199,11 @@ public static partial class TestPages
         var actor = flow["actor"]?.AsObject();
         return new FlowRow(id, (string?)flow["name"] ?? id, (string?)flow["kind"] ?? "", (string?)actor?["who"] ?? "?", file,
             paths.Any(p => p.Kind == "🔒") ? "🔒" : flowKind, paths, spec.TryGetValue(id, out var links) ? links : [],
-            SavesData: steps.Any(s => (string?)s!["kind"] is "file" || (string?)s["kind"] == "database" && !((string?)s["what"] ?? "").StartsWith("reads ", StringComparison.Ordinal)),
-            CallsOutside: steps.Any(s => (string?)s!["kind"] == "outside-call"));
+            // "reads or saves" (an Identity call whose verb code doesn't know) counts as a save, as PageChart counts it (D291).
+            SavesData: steps.Any(s => (string?)s!["kind"] is "file" || (string?)s["kind"] == "database" && (string?)s["what"] is { } w
+                && (!w.StartsWith("reads ", StringComparison.Ordinal) || w.StartsWith("reads or saves", StringComparison.Ordinal))),
+            CallsOutside: steps.Any(s => (string?)s!["kind"] == "outside-call"),
+            Point: (string?)flow["start"]?["point"] ?? (string?)flow["point"], Home: (string?)flow["home"]);
     }
 
     /// <summary>D518: one 🔒 path per endpoint the flow starts at or runs whose <c>[Authorize]</c> names roles or a role policy

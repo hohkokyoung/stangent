@@ -6498,3 +6498,27 @@ them knowingly. "Changes saved data" can't tell a delete from a save yet; a mone
 the flow files).
 **Built 2026-12-13:** `TestPages.Risks`, `RisksSaid`, `Suggest` (the reason in full for an opened row, `brief` with no
 counts for the row); `FlowRow.SavesData`, `CallsOutside` from the flow's steps; the row's suggestion and "Use Critical".
+
+## D710 · Behaviours named from the app's own words, grouped by screen
+
+**Date:** 2026-12-13. **Who:** the owner ("yes build the names and group by screen"), after asking why Customize showed
+"Add (the code's name)" four times; the rules are my calls (memory "keep going on my calls"). Until an AI words a behaviour
+(`tests words`, D507, paid, ranked areas only), its name is built by code from facts its flow file holds, and an opened
+area lists its behaviours under the screen they start on. (1) **The name:** the AI's sentence when there is one; for a
+click, the button's own text when it reads as a label (starts with a capital, no template `{{…}}`, not a placeholder
+ending "…", not the function's own name) and no other behaviour on the same screen has it; otherwise the function it
+calls in words (`updateFilter` → "Update filter", `addExternalSourceToStream` → "Add external source to stream"); a page
+opening: "Opens Reading Lists" with its address (a placeholder title, "Loading...", gives the address alone); a
+background job: its method in words, "Async" dropped ("Backup database"). (2) **The screen:** the folder of the component it
+starts in, the last part not starting with `_`, in words, "modal" read as "dialog" (`customize-dashboard-streams` →
+"Customize dashboard streams", `import-cbl-modal` → "Import cbl dialog"); pages that open go under "Opening a page",
+jobs under "Background jobs". (3) **On the page:** screens A–Z, those two last; an area with more than ten behaviours shows
+its screens folded, each opening to its behaviours, one with something waiting or not saved open; a smaller area shows
+them open. "(the code's name)" is gone; one line says names come from the app's buttons and code until an AI describes
+them. **Why:** a PM can't rank "Add" ×4; the button's text and its screen are words the PM has seen in the app. **Cost:**
+folder names aren't the app's own page titles (the inventory's titles would be, D679; not every repo has one built);
+Kavita's Customize still has 55 screens.
+**Built 2026-12-13:** `TestPages.Screen`, `BehaviourName`, `FunctionOf`, `Words`; `FlowRow.Point`, `Home`; the page's
+screen groups. Also D709's fresh check (no faults, two small points), fixed here: "reads or saves" counts as a save (as
+D291's PageChart does), and an Important area whose risks sit in different behaviours reads "Some behaviours change saved
+data or decide who may do it.", never Critical's sentence.

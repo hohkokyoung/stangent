@@ -246,16 +246,26 @@ function PriorityPicker({ label, value, saved, none, onPick, suggested }: {
   );
 }
 
-/** Behaviours shown before "Show the other …": the first few, plus every one with something waiting or not saved. */
-const firstShown = 10;
+/** D710 (3): an area with more than this many behaviours shows its screens folded, each opening to its behaviours. */
+const foldAbove = 10;
 const needsLook = (b: Behaviour) => waitingIn(b) > 0 || !b.saved || b.cases.some((c) => !c.saved);
 
+/** The server's order, cut into runs of one screen each. */
+export function byScreen(behaviours: Behaviour[]): { screen: string; behaviours: Behaviour[] }[] {
+  const out: { screen: string; behaviours: Behaviour[] }[] = [];
+  for (const b of behaviours) {
+    const last = out[out.length - 1];
+    if (last && last.screen === b.screen) last.behaviours.push(b);
+    else out.push({ screen: b.screen, behaviours: [b] });
+  }
+  return out;
+}
+
 function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? area.behaviours : area.behaviours.filter((b, i) => i < firstShown || needsLook(b));
-  const rest = area.behaviours.length - shown.length;
   const who = priorityWho(area);
   const same = area.priority === '' ? 'Same as the area' : `Same as the area (${priorityWords[area.priority]})`;
+  const folded = area.behaviours.length > foldAbove;
+  const screens = byScreen(area.behaviours);
   return (
     <div className="area-detail">
       <p className="area-said">{area.said}{who ? ` ${who}` : ''}</p>
@@ -265,42 +275,67 @@ function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }
       {area.behaviours.length === 0 ? (
         <p className="note">No behaviours of its own: this is code other areas share.</p>
       ) : (
-        <>
-          <div className="behaviours-block">
-          <h4 className="behaviours-title">Behaviours</h4>
-          <ul className="behaviours">
-            {shown.map((b) => (
-              <li key={b.number} className="behaviour">
-                <div className="behaviour-head">
-                  <span className="behaviour-main">
-                    <span className="behaviour-name">
-                      <Inline text={b.name} />
-                      {b.codeName && <span className="code-name"> (the code’s name)</span>}
-                    </span>
-                    {b.risksSaid && <span className="row-why">{b.risksSaid}</span>}
-                    {b.spec && <span className="row-why">The FSD: “<Inline text={b.spec} />”</span>}
-                  </span>
-                  <CoverageTag coverage={b.coverage} />
-                  <PriorityPicker label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
-                    none={same} onPick={(p) => onAnswer(b.number, p || 'clear')} />
-                </div>
-                {b.cases.length > 0 && (
-                  <ul className="edge-cases" aria-label={`Edge cases for ${b.name}`}>
-                    {b.cases.map((c) => <EdgeCaseItem key={c.number} c={c} onAnswer={onAnswer} />)}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-          </div>
-          {rest > 0 && (
-            <button type="button" className="link-button show-rest" onClick={() => setAll(true)}>
-              Show the other {rest === 1 ? 'behaviour' : `${rest} behaviours`}
-            </button>
+        <div className="behaviours-block">
+          <h4 className="behaviours-title">Behaviours, by screen</h4>
+          {area.behaviours.some((b) => b.codeName) && (
+            <p className="note">
+              Named from the app’s buttons and code until an AI describes them in plain words, which it does for areas marked Critical or Important.
+            </p>
           )}
-        </>
+          <div className="screens">
+            {screens.map((g) => (
+              <ScreenGroup key={g.screen} screen={g.screen} behaviours={g.behaviours} folded={folded} same={same} onAnswer={onAnswer} />
+            ))}
+          </div>
+        </div>
       )}
     </div>
+  );
+}
+
+function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
+  screen: string; behaviours: Behaviour[]; folded: boolean; same: string; onAnswer: TestAnswer;
+}) {
+  // Folded screens start closed, except one with an edge case waiting or an answer not saved.
+  const [open, setOpen] = useState(!folded || behaviours.some(needsLook));
+  const id = `screen-${behaviours[0].number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
+  return (
+    <section className="screen-group" aria-labelledby={`${id}-name`}>
+      {folded ? (
+        <button type="button" className="screen-head" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+          <ChevronRight className={open ? 'chevron open' : 'chevron'} />
+          <span className="row-main">
+            <span className="screen-name" id={`${id}-name`}>{screen}</span>
+            <span className="row-why">{behaviours.length === 1 ? '1 behaviour' : `${behaviours.length} behaviours`}</span>
+          </span>
+        </button>
+      ) : (
+        <h5 className="screen-title" id={`${id}-name`}>{screen}</h5>
+      )}
+      {open && (
+        <ul className="behaviours" id={id}>
+          {behaviours.map((b) => (
+            <li key={b.number} className="behaviour">
+              <div className="behaviour-head">
+                <span className="behaviour-main">
+                  <span className="behaviour-name"><Inline text={b.name} /></span>
+                  {b.risksSaid && <span className="row-why">{b.risksSaid}</span>}
+                  {b.spec && <span className="row-why">The FSD: “<Inline text={b.spec} />”</span>}
+                </span>
+                <CoverageTag coverage={b.coverage} />
+                <PriorityPicker label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
+                  none={same} onPick={(p) => onAnswer(b.number, p || 'clear')} />
+              </div>
+              {b.cases.length > 0 && (
+                <ul className="edge-cases" aria-label={`Edge cases for ${b.name}`}>
+                  {b.cases.map((c) => <EdgeCaseItem key={c.number} c={c} onAnswer={onAnswer} />)}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
