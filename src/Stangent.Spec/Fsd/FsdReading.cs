@@ -1,0 +1,221 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace Stangent.Spec.Fsd;
+
+/// <summary>
+/// D706: a reading copy of the FSD as last committed: a title, a version line, a contents list, then each section, every
+/// paragraph one sentence per line with its words unchanged. Drawn by the dashboard's FSD page (and printed to PDF there) and
+/// written by <c>fsd export --read</c>. Generated, never read back; the chapters are the FSD.
+/// </summary>
+public static partial class FsdReading
+{
+    [GeneratedRegex(@"^(#{1,6})\s+(.*)$")]
+    private static partial Regex Heading();
+
+    [GeneratedRegex(@"^\s*([-*+]|\d+[.)])\s+(.*)$")]
+    private static partial Regex ListItem();
+
+    [GeneratedRegex(@"^\d+(\.\d+)*\.?$")]
+    private static partial Regex Number();
+
+    /// <summary>A sentence ends at <c>.</c>, <c>!</c> or <c>?</c> (a closing quote or bracket may follow) before a space and a
+    /// capital, a digit or an opening quote.</summary>
+    [GeneratedRegex(@"(?<=[.!?][”""’')\]]?)\s+(?=[“""‘'(\[]?[\p{Lu}\d])")]
+    private static partial Regex SentenceBreak();
+
+    /// <summary>Words after which a full stop doesn't end a sentence.</summary>
+    static readonly HashSet<string> Abbreviations = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "e.g.", "i.e.", "etc.", "vs.", "cf.", "approx.", "no.", "nos.", "fig.", "figs.", "mr.", "mrs.", "ms.", "dr.", "st.", "p.", "pp.",
+        "vol.", "ch.", "sec.", "incl.", "excl.", "min.", "max.", "dept.", "jan.", "feb.", "mar.", "apr.", "jun.", "jul.", "aug.", "sep.",
+        "sept.", "oct.", "nov.", "dec.", "inc.", "ltd.", "co.", "corp.", "a.m.", "p.m.",
+    };
+
+    /// <summary>A paragraph's sentences. Joined with one space they give the paragraph back, its spaces aside: only line breaks are chosen.</summary>
+    public static List<string> Sentences(string paragraph)
+    {
+        var text = Regex.Replace(paragraph.Trim(), @"\s+", " ");
+        var result = new List<string>();
+        var start = 0;
+        foreach (Match m in SentenceBreak().Matches(text))
+        {
+            var before = text[start..m.Index];
+            var last = before[(before.LastIndexOf(' ') + 1)..].TrimEnd('”', '"', '’', '\'', ')', ']');
+            // "e.g." or an initial ("J. Smith"): the full stop belongs to the word, not the sentence.
+            if (Abbreviations.Contains(last) || (last.Length == 2 && char.IsUpper(last[0]) && last[1] == '.')) continue;
+            result.Add(before);
+            start = m.Index + m.Length;
+        }
+        if (start < text.Length) result.Add(text[start..]);
+        return result;
+    }
+
+    /// <summary>The reading copy of <paramref name="doc"/>: the committed chapters (D380), cut into sections and blocks.</summary>
+    public static JsonObject Build(string root, string doc, DateOnly? today = null)
+    {
+        var outline = FsdOutline.Load(root, doc);
+        var markdown = FsdDocument.Markdown(root, doc);
+        // The last commit that changed the chapters: the one whose author approved the words shown (D380).
+        var log = Stangent.Graph.Git.Run(root, $"log -1 --format=%h%x09%cs%x09%an -- \"specs/fsd/{doc}/chapters\"")?.Trim().Split('\t');
+        var front = new JsonArray();
+        var sections = new JsonArray();
+        var contents = new JsonArray();
+        JsonArray blocks = front;
+        var paragraph = new List<string>();
+        JsonObject? list = null;
+        JsonObject? table = null;
+        var n = 0;
+
+        void EndParagraph()
+        {
+            if (paragraph.Count > 0)
+                blocks.Add((JsonNode)new JsonObject { ["kind"] = "sentences", ["sentences"] = new JsonArray([.. Sentences(string.Join(' ', paragraph)).Select(s => (JsonNode)s)]) });
+            paragraph.Clear();
+        }
+        void EndAll()
+        {
+            EndParagraph();
+            list = null;
+            table = null;
+        }
+
+        foreach (var raw in markdown.Split('\n'))
+        {
+            var line = raw.TrimEnd();
+            if (line.Trim().Length == 0) { EndAll(); continue; }
+            if (line.StartsWith("<!--", StringComparison.Ordinal) && line.EndsWith("-->", StringComparison.Ordinal)) continue;
+            if (Heading().Match(line) is { Success: true } h)
+            {
+                EndAll();
+                var words = h.Groups[2].Value.Trim();
+                var first = words.Split(' ', 2);
+                var (number, name) = first.Length == 2 && Number().IsMatch(first[0]) ? (first[0].TrimEnd('.'), first[1]) : ("", words);
+                var id = $"s{++n}";
+                var section = new JsonObject { ["id"] = id, ["level"] = h.Groups[1].Value.Length, ["number"] = number, ["title"] = name, ["blocks"] = new JsonArray() };
+                sections.Add((JsonNode)section);
+                contents.Add((JsonNode)new JsonObject { ["id"] = id, ["level"] = h.Groups[1].Value.Length, ["number"] = number, ["title"] = name });
+                blocks = section["blocks"]!.AsArray();
+                continue;
+            }
+            if (line.TrimStart().StartsWith('|'))
+            {
+                EndParagraph();
+                list = null;
+                var cells = line.Trim().Trim('|').Split('|').Select(c => c.Trim()).ToList();
+                if (cells.All(c => Regex.IsMatch(c, @"^:?-{3,}:?$"))) continue;   // the line under a table's header
+                if (table is null) { table = new JsonObject { ["kind"] = "table", ["rows"] = new JsonArray() }; blocks.Add((JsonNode)table); }
+                table["rows"]!.AsArray().Add((JsonNode)new JsonArray([.. cells.Select(c => (JsonNode)c)]));
+                continue;
+            }
+            if (line.TrimStart().StartsWith("![", StringComparison.Ordinal))
+            {
+                EndAll();
+                var caption = Regex.Match(line, @"!\[([^\]]*)\]").Groups[1].Value;
+                blocks.Add((JsonNode)new JsonObject { ["kind"] = "picture", ["caption"] = caption.Length == 0 ? "A picture" : caption });
+                continue;
+            }
+            if (ListItem().Match(line) is { Success: true } li)
+            {
+                EndParagraph();
+                table = null;
+                var ordered = char.IsDigit(li.Groups[1].Value[0]);
+                if (list is null || (bool)list["ordered"]! != ordered)
+                {
+                    list = new JsonObject { ["kind"] = "list", ["ordered"] = ordered, ["items"] = new JsonArray() };
+                    blocks.Add((JsonNode)list);
+                }
+                list["items"]!.AsArray().Add((JsonNode)li.Groups[2].Value.Trim());
+                continue;
+            }
+            // A line under a list item, indented: it continues that item.
+            if (list is not null && raw.StartsWith(' '))
+            {
+                var items = list["items"]!.AsArray();
+                items[^1] = (string)items[^1]! + " " + line.Trim();
+                continue;
+            }
+            list = null;
+            table = null;
+            paragraph.Add(line.Trim());
+        }
+        EndAll();
+        // The FSD's own first line is often its title, already the copy's heading: not said twice.
+        var title = (string?)outline["title"] ?? doc;
+        if (front.Count > 0 && front[0] is JsonObject { } lead && (string?)lead["kind"] == "sentences"
+            && lead["sentences"]!.AsArray() is { Count: 1 } one && string.Equals(((string?)one[0])?.Trim(), title.Trim(), StringComparison.Ordinal))
+            front.RemoveAt(0);
+
+        return new JsonObject
+        {
+            ["doc"] = doc, ["title"] = title,
+            ["commit"] = log is { Length: 3 } ? log[0] : null, ["date"] = log is { Length: 3 } ? log[1] : null, ["by"] = log is { Length: 3 } ? log[2] : null,
+            ["made"] = (today ?? DateOnly.FromDateTime(DateTime.Now)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ["contents"] = contents, ["front"] = front, ["sections"] = sections,
+        };
+    }
+
+    static string Day(string? iso) => DateOnly.TryParseExact(iso, "yyyy-MM-dd", out var d) ? d.ToString("d MMM yyyy", CultureInfo.InvariantCulture) : iso ?? "";
+
+    /// <summary>The version line both copies print: "Last changed on 13 Dec 2026 by Pat (commit abc1234). Made on 13 Dec 2026."</summary>
+    public static string VersionLine(JsonObject reading) =>
+        ((string?)reading["commit"] is { } commit
+            ? $"Last changed on {Day((string?)reading["date"])} by {(string?)reading["by"]} (commit {commit})."
+            : "Not committed yet.")
+        + $" Made on {Day((string?)reading["made"])}.";
+
+    /// <summary>The reading copy as Markdown: the title as the one top heading, the version, contents, each section a level down,
+    /// each sentence its own paragraph.</summary>
+    public static string Markdown(JsonObject reading)
+    {
+        var sb = new StringBuilder();
+        sb.Append("# ").Append((string?)reading["title"]).Append("\n\n");
+        sb.Append(VersionLine(reading)).Append("\n\n");
+        sb.Append("## Contents\n\n");
+        foreach (var c in reading["contents"]!.AsArray().OfType<JsonObject>())
+            sb.Append(new string(' ', 2 * ((int)c["level"]! - 1))).Append("- ").Append(Heading(c)).Append('\n');
+        sb.Append('\n');
+        Blocks(sb, reading["front"]!.AsArray());
+        foreach (var s in reading["sections"]!.AsArray().OfType<JsonObject>())
+        {
+            sb.Append(new string('#', Math.Min(6, (int)s["level"]! + 1))).Append(' ').Append(Heading(s)).Append("\n\n");
+            Blocks(sb, s["blocks"]!.AsArray());
+        }
+        return sb.ToString().TrimEnd('\n') + "\n";
+    }
+
+    static string Heading(JsonObject s) => (string?)s["number"] is { Length: > 0 } number ? $"{number} {(string?)s["title"]}" : (string?)s["title"] ?? "";
+
+    static void Blocks(StringBuilder sb, JsonArray blocks)
+    {
+        foreach (var b in blocks.OfType<JsonObject>())
+        {
+            switch ((string?)b["kind"])
+            {
+                case "sentences":
+                    foreach (var s in b["sentences"]!.AsArray()) sb.Append((string?)s).Append("\n\n");
+                    break;
+                case "list":
+                    var ordered = (bool)b["ordered"]!;
+                    var i = 0;
+                    foreach (var item in b["items"]!.AsArray()) sb.Append(ordered ? $"{++i}. " : "- ").Append((string?)item).Append('\n');
+                    sb.Append('\n');
+                    break;
+                case "table":
+                    var rows = b["rows"]!.AsArray().OfType<JsonArray>().ToList();
+                    for (var r = 0; r < rows.Count; r++)
+                    {
+                        sb.Append("| ").Append(string.Join(" | ", rows[r].Select(c => (string?)c))).Append(" |\n");
+                        if (r == 0) sb.Append('|').Append(string.Concat(rows[0].Select(_ => " --- |"))).Append('\n');
+                    }
+                    sb.Append('\n');
+                    break;
+                case "picture":
+                    sb.Append("*Picture: ").Append((string?)b["caption"]).Append("*\n\n");
+                    break;
+            }
+        }
+    }
+}

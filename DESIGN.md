@@ -101,7 +101,7 @@ The same word means the same thing on every page.
 
 What the mockups settled; the dashboard's code reuses one of each.
 
-- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, Contents, Truth map,
+- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, FSD (D706), Contents, Truth map,
   Questions, Words to write, App map, Tests, Releases; Settings at the bottom. The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
   A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.

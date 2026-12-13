@@ -73,6 +73,8 @@ public sealed class DashboardServer : IAsyncDisposable
 
         var writes = new DashboardWrites(repoRoot);
         app.MapGet("/api/docs", () => Json(Docs(repoRoot)));
+        // D706: the FSD as last committed, laid out for reading (and printing to PDF).
+        app.MapGet("/api/fsd/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => FsdReading.Build(repoRoot, doc)) : NoDoc(doc));
         app.MapGet("/api/changes/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Changes(doc)) : NoDoc(doc));
         app.MapPost("/api/rule/{doc}", async (string doc, HttpRequest req) =>
         {

@@ -6416,3 +6416,21 @@ Left, listed in `docs/dashboard.md`: `specs/trace.yaml` added whole; an unnumber
 **Owner's look (2026-12-13), "yeah add that":** "Write them into the FSD" writes every ruling waiting for its words, so
 on a copy of Kavita a ruling Planter PM saved on 18 Nov went in beside the new answer. The Save page now names whose ruling
 each sentence comes from, before writing and under each changed sentence (`ownFrom`, `from` from `writtenFrom`).
+
+## D706 · A reading copy of the FSD: a page on the dashboard with Save as PDF, and `fsd export --read`
+
+**Date:** 2026-12-13. **Who:** the owner, on the Markdown export of Kavita's FSD ("very hard to read idk?"), picked "All of
+it" on my recommendation; the shape is my call (memory "keep going on my calls"). (1) **What it holds:** the FSD as last
+committed (never words nobody approved, D380), with a title, a version line (the last commit that changed the chapters:
+its short id, its day and its author, the person whose commit approved those words) and the day it was made, a contents
+list, then every section. (2) **Short lines, same words:** each paragraph is shown one sentence per line, split by code
+(after `.`, `!` or `?` and a space, before a capital or a digit, never after a common abbreviation or an initial);
+the sentences joined back give the paragraph word for word, and a test holds that. Lists, tables and pictures stay as
+they are. (3) **On the dashboard:** a page "FSD" (`/fsd`, in the sidebar under Home) draws it in the dashboard's type,
+with "Save as PDF", the browser's own print to PDF: a print layout with the title first, each chapter on a new page and
+page numbers; no PDF library, nothing installed. (4) **In the CLI:** `stangent fsd export <doc> --read` writes the same
+reading copy as one Markdown file, `<doc>.read.md`, outside git. `--whole` stays exactly the chapters, byte for byte, as its
+test holds, for tools. **Why:** the plain export is the chapters' own Markdown: one block per paragraph (Kavita's 7.2 is
+seven sentences in one), no title, no contents, `#` marks when not rendered. **Cost:** a sentence split by rule can
+still cut after an abbreviation the list doesn't know ("approx. 5"); the words are never changed, only where a line breaks.
+A PDF needs a browser; a CLI-only PDF stays unbuilt (it needs a renderer installed).

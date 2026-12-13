@@ -88,6 +88,7 @@ plugin/scripts/fsd-write-run.sh --max-cost 2 <doc>        # also drafts "the cod
 stangent fsd import <newfile> --id <doc>                  # a later client file: compared in .stangent/fsd/<doc>/compare/, never imported over (D385)
 stangent fsd take <doc> --all-updates                     # copy in what only the file changed (or name sections); then fsd check, commit
 stangent fsd export <doc> --whole                         # the whole FSD as one Markdown file, outside git, markers off
+stangent fsd export <doc> --read                          # D706: a copy to read: title, version, contents, one sentence per line (the dashboard's /fsd prints it to PDF)
 stangent jira login                                       # browser sign-in to Atlassian's MCP v2; token in the OS keychain
 stangent youtrack login --site acme.youtrack.cloud        # D642: YouTrack's permanent token, checked, into the keychain; adapters.tickets: youtrack
 plugin/scripts/fix-run.sh --max-cost 3 --context bundle <KEY>...  # Phase 4: fix start → stangent-fixer → fix check → report; never pushes

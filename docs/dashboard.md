@@ -119,6 +119,16 @@ truth map on that row under "Ruling needed"), the sections whose kept findings o
 written but not saved (opens Save). "Nothing waits on you." when none. "Latest answers": the five newest rulings, who,
 when, what, and where. Search, from the mockup, isn't built.
 
+## The FSD, to read and print (D706)
+
+The address `/fsd`, under Home in the sidebar; `GET /api/fsd/<doc>` (`FsdReading.Build`). The FSD as last committed, so
+never words nobody approved: its title, a version line ("Last changed on 18 November 2026 by Pat (commit f4abc65). Made on
+13 December 2026."), a contents list linking to each section, then every section with each paragraph one sentence per
+line, the words unchanged (`FsdReading.Sentences`, tested word for word). "Save as PDF" opens the browser's own print
+window: the page prints light whatever the screen's theme, the contents on the first page, each chapter on a new page,
+page numbers at the bottom. No PDF library and nothing installed. `stangent fsd export <doc> --read` writes the same copy
+as Markdown, `<doc>.read.md`.
+
 ## Save answers (D705)
 
 The address `/save`. The subtitle names the branch and the git name the commit is made under, and says nothing is

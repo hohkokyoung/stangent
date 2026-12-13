@@ -92,6 +92,35 @@ export interface TruthMapData {
   mapId?: string;
 }
 
+/** D706: the FSD as last committed, laid out for reading (GET /api/fsd/<doc>). */
+export type ReadingBlock =
+  | { kind: 'sentences'; sentences: string[] }
+  | { kind: 'list'; ordered: boolean; items: string[] }
+  | { kind: 'table'; rows: string[][] }
+  | { kind: 'picture'; caption: string };
+
+export interface ReadingSection {
+  id: string;
+  level: number;
+  number: string;
+  title: string;
+  blocks: ReadingBlock[];
+}
+
+export interface Reading {
+  doc: string;
+  title: string;
+  /** The last commit that changed the chapters: its short id, day and author. Null when nothing is committed. */
+  commit: string | null;
+  date: string | null;
+  by: string | null;
+  /** The day this copy was made. */
+  made: string;
+  contents: Omit<ReadingSection, 'blocks'>[];
+  front: ReadingBlock[];
+  sections: ReadingSection[];
+}
+
 /** D705: where saving stands (GET /api/changes/<doc>). */
 export interface Changes {
   doc: string;

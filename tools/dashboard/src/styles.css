@@ -421,3 +421,44 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .answer-part-name { font-size: var(--text-small); color: var(--ink); }
 .from-list { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
 .from { font-size: var(--text-small); color: var(--ink-muted); }
+
+/* ---- the FSD, to read and to print (D706) ------------------------------------------------------------------- */
+
+.fsd { gap: var(--space-7); }
+.fsd-title h1 { font-size: var(--text-h1); }
+.fsd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+.fsd-contents { padding: var(--space-4) var(--space-5); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-container); }
+.fsd-contents ol { list-style: none; margin: var(--space-3) 0 0; padding: 0; columns: 2; column-gap: var(--space-7); }
+.fsd-contents li { break-inside: avoid; padding: 2px 0; font-size: var(--text-small); }
+.fsd-contents .fsd-contents-1 { font-weight: 600; margin-top: var(--space-2); }
+.fsd-contents .fsd-contents-2 { padding-left: var(--space-4); }
+.fsd-contents .fsd-contents-3 { padding-left: var(--space-7); }
+.fsd-contents a { color: var(--ink-body); }
+.fsd-contents a:hover { color: var(--accent); }
+.fsd-contents .num, .fsd-section .num { margin-right: var(--space-2); }
+.fsd-section { display: flex; flex-direction: column; gap: var(--space-3); scroll-margin-top: var(--space-4); }
+.fsd-section h2 { font-size: var(--text-h2); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
+.fsd-section h3, .fsd-section h4, .fsd-section h5, .fsd-section h6 { font-size: var(--text-read); font-weight: 600; color: var(--ink); margin: 0; }
+.fsd-para { display: flex; flex-direction: column; gap: var(--space-2); }
+.fsd-para p, .fsd-list li, .fsd-front p { font-size: var(--text-read); line-height: var(--line-read); color: var(--ink-body); max-width: 72ch; }
+.fsd-list { margin: 0; padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+.fsd-front { display: flex; flex-direction: column; gap: var(--space-2); }
+.fsd-table-wrap { overflow-x: auto; }
+.fsd-table { border-collapse: collapse; font-size: var(--text-small); }
+.fsd-table th, .fsd-table td { border: 1px solid var(--rule); padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; }
+.fsd-table th { background: var(--subtle); color: var(--ink); }
+.fsd-picture { font-size: var(--text-small); color: var(--ink-muted); font-style: italic; }
+
+@page { margin: 18mm 16mm; @bottom-center { content: counter(page) " of " counter(pages); font-size: 9pt; } }
+@media print {
+  .sidebar, .doc-picker, .fsd-actions, .save-bar { display: none !important; }
+  .shell { display: block; }
+  .main { padding: 0; }
+  .page, .fsd-para p, .fsd-list li, .fsd-front p { max-width: none; }
+  .fsd-contents { border: 0; padding: 0; break-after: page; }
+  .fsd-contents a { color: var(--ink); }
+  .fsd-level-1 { break-before: page; }
+  .fsd-section h2 { border-top: 0; padding-top: 0; }
+  .fsd-section h2, .fsd-section h3, .fsd-section h4 { break-after: avoid; }
+  .fsd-para p, .fsd-list li { orphans: 2; widows: 2; }
+}

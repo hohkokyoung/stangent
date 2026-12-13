@@ -56,8 +56,11 @@ static class FsdCommands
         var exportOut = new Option<string?>("--out") { Description = "Where to write (default: .stangent/fsd/<doc>/export/, which git ignores)." };
         var exportMax = new Option<int?>("--max-lines") { Description = "A chapter over this many lines is cut at its next heading level (default: fsd.exportMaxLines, 1500)." };
         var exportWhole = new Option<bool>("--whole") { Description = "One file, <doc>.md, holding the whole FSD (D378)." };
-        var export = new Command("export", "The FSD's chapters without their id markers, one Markdown file per top-level heading or, with --whole, one file; generated, outside git, never read back (D122, D378). Code only.") { docArgument, exportOut, exportMax, exportWhole };
-        export.SetAction(pr => Cli.Run(pr, "fsd export", ctx => FsdExport.Run(ctx.Repo.Root, pr.GetValue(docArgument)!, pr.GetValue(exportOut), pr.GetValue(exportMax) ?? ctx.Repo.Config.Fsd.ExportMaxLines, pr.GetValue(exportWhole))));
+        var exportRead = new Option<bool>("--read") { Description = "A copy to read, <doc>.read.md (D706): a title, the version (last commit, day, author), contents, each sentence on its own line, the words unchanged." };
+        var export = new Command("export", "The FSD's chapters without their id markers, one Markdown file per top-level heading or, with --whole, one file; with --read, a copy laid out for people (D706); generated, outside git, never read back (D122, D378). Code only.") { docArgument, exportOut, exportMax, exportWhole, exportRead };
+        export.SetAction(pr => Cli.Run(pr, "fsd export", ctx => pr.GetValue(exportRead)
+            ? FsdExport.Read(ctx.Repo.Root, pr.GetValue(docArgument)!, pr.GetValue(exportOut))
+            : FsdExport.Run(ctx.Repo.Root, pr.GetValue(docArgument)!, pr.GetValue(exportOut), pr.GetValue(exportMax) ?? ctx.Repo.Config.Fsd.ExportMaxLines, pr.GetValue(exportWhole))));
         fsd.Subcommands.Add(export);
         var migrate = new Command("migrate", "Turn a document imported before phase fs into chapter files: specs/fsd/<doc>/chapters/, each heading with its permanent id, and no document.md (D377, D378, D389). Refused with uncommitted changes under specs/fsd/<doc>/. Code only.") { docArgument };
         migrate.SetAction(pr => Cli.Run(pr, "fsd migrate", ctx => FsdMigrate.Run(ctx.Repo, pr.GetValue(docArgument)!)));

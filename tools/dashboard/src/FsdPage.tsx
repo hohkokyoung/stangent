@@ -1,0 +1,107 @@
+import { useEffect, useState } from 'react';
+import type { Reading, ReadingBlock } from './types';
+import { getJson } from './api';
+import { Inline } from './TruthMap';
+
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayOf = (iso: string | null) => (iso ? day.format(new Date(`${iso}T00:00:00Z`)) : '');
+
+/** The version line under the title: which commit, when and by whom the words were approved (D380), and when this copy was made. */
+export function versionLine(r: Pick<Reading, 'commit' | 'date' | 'by' | 'made'>): string {
+  const last = r.commit ? `Last changed on ${dayOf(r.date)} by ${r.by} (commit ${r.commit}).` : 'Not committed yet.';
+  return `${last} Made on ${dayOf(r.made)}.`;
+}
+
+/** D706: the FSD as last committed, laid out for reading: title, version, contents, each sentence on its own line.
+ * "Save as PDF" is the browser's own print, with a print layout (styles.css, @media print). */
+export function FsdPage({ doc }: { doc: string }) {
+  const [reading, setReading] = useState<Reading | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    getJson<Reading>(`/api/fsd/${encodeURIComponent(doc)}`).then(setReading, (e: Error) => setError(e.message));
+  }, [doc]);
+  if (error)
+    return (
+      <div className="page">
+        <header className="page-header"><h1>FSD</h1><p className="subtitle" role="alert">The FSD couldn't be read: {error}</p></header>
+      </div>
+    );
+  if (!reading)
+    return (
+      <div className="page">
+        <header className="page-header"><h1>FSD</h1><p className="subtitle" role="status">Reading the FSD…</p></header>
+      </div>
+    );
+  return <FsdView reading={reading} />;
+}
+
+export function FsdView({ reading }: { reading: Reading }) {
+  // A PDF is printed in the light theme, whatever the screen uses (DESIGN.md: the PM's daylight look).
+  useEffect(() => {
+    let was: string | undefined;
+    const before = () => { was = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'light'; };
+    const after = () => { if (was) document.documentElement.dataset.theme = was; };
+    addEventListener('beforeprint', before);
+    addEventListener('afterprint', after);
+    return () => { removeEventListener('beforeprint', before); removeEventListener('afterprint', after); };
+  }, []);
+  return (
+    <article className="page fsd">
+      <header className="page-header fsd-title">
+        <h1>{reading.title}</h1>
+        <p className="subtitle">{versionLine(reading)} Only saved words are shown.</p>
+        <div className="fsd-actions">
+          <button type="button" className="button button-secondary" onClick={() => window.print()}>Save as PDF</button>
+          <span className="note">Opens the browser's print window: pick “Save as PDF” as the printer.</span>
+        </div>
+      </header>
+
+      <nav className="fsd-contents" aria-labelledby="contents-heading">
+        <h2 id="contents-heading">Contents</h2>
+        <ol>
+          {reading.contents.map((c) => (
+            <li key={c.id} className={`fsd-contents-${Math.min(c.level, 3)}`}>
+              <a href={`#${c.id}`}>{c.number && <span className="num">{c.number}</span>}{c.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {reading.front.length > 0 && <div className="fsd-front"><Blocks blocks={reading.front} /></div>}
+
+      {reading.sections.map((s) => {
+        const H = (`h${Math.min(6, s.level + 1)}`) as 'h2';
+        return (
+          <section key={s.id} id={s.id} className={`fsd-section fsd-level-${Math.min(s.level, 3)}`} aria-labelledby={`${s.id}-h`}>
+            <H id={`${s.id}-h`}>{s.number && <span className="num">{s.number}</span>}{s.title}</H>
+            <Blocks blocks={s.blocks} />
+          </section>
+        );
+      })}
+    </article>
+  );
+}
+
+function Blocks({ blocks }: { blocks: ReadingBlock[] }) {
+  return (
+    <>
+      {blocks.map((b, i) => {
+        if (b.kind === 'sentences') return <div key={i} className="fsd-para">{b.sentences.map((s, j) => <p key={j}><Inline text={s} /></p>)}</div>;
+        if (b.kind === 'list') {
+          const L = b.ordered ? 'ol' : 'ul';
+          return <L key={i} className="fsd-list">{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</L>;
+        }
+        if (b.kind === 'table')
+          return (
+            <div key={i} className="fsd-table-wrap">
+              <table className="fsd-table">
+                <thead><tr>{b.rows[0]?.map((c, j) => <th key={j}>{c}</th>)}</tr></thead>
+                <tbody>{b.rows.slice(1).map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          );
+        return <p key={i} className="fsd-picture">Picture: {b.caption}</p>;
+      })}
+    </>
+  );
+}

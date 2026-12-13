@@ -5,16 +5,18 @@ import { Sidebar } from './Sidebar';
 import { TruthMap, type Filter } from './TruthMap';
 import { Home } from './Home';
 import { SavePage } from './Save';
+import { FsdPage } from './FsdPage';
 
 export type Load<T> = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; value: T };
 
-type Page = 'home' | 'truth-map' | 'save';
-const titles: Record<Page, string> = { home: 'Home', 'truth-map': 'Truth map', save: 'Save answers' };
+type Page = 'home' | 'fsd' | 'truth-map' | 'save';
+const titles: Record<Page, string> = { home: 'Home', fsd: 'FSD', 'truth-map': 'Truth map', save: 'Save answers' };
 
 /** Which page an address shows: `/` is Home (D705), `/save` saves, anything else the truth map. */
 export function pageFor(path: string): Page {
   if (path === '/' || path === '/home') return 'home';
   if (path === '/save') return 'save';
+  if (path === '/fsd') return 'fsd';
   return 'truth-map';
 }
 
@@ -56,6 +58,8 @@ export function App() {
           <Message title={titles[page]} text="Reading the project…" />
         ) : page === 'home' ? (
           <Home docs={docs.value} />
+        ) : page === 'fsd' && doc ? (
+          <FsdPage doc={doc.id} />
         ) : docs.value.docs.length === 0 || !doc ? (
           <Message
             title={titles[page]}

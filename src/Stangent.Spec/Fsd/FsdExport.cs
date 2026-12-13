@@ -75,6 +75,23 @@ public static partial class FsdExport
         return result;
     }
 
+    /// <summary>D706: the reading copy, <c>&lt;doc&gt;.read.md</c>, with no generated-file comment at its top (it's for people);
+    /// another export leaves it alone.</summary>
+    public static JsonObject Read(string root, string doc, string? outDir)
+    {
+        var reading = FsdReading.Build(root, doc);
+        var dir = outDir is null ? DefaultDir(root, doc) : Path.GetFullPath(outDir, root);
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, $"{doc}.read.md");
+        var text = FsdReading.Markdown(reading);
+        File.WriteAllText(path, text);
+        return new JsonObject
+        {
+            ["doc"] = doc, ["file"] = Path.GetRelativePath(root, path), ["commit"] = (string?)reading["commit"], ["lines"] = text.Count(c => c == '\n'),
+            ["sections"] = reading["sections"]!.AsArray().Count, ["read"] = true,
+        };
+    }
+
     /// <summary>The sections as a tree by heading level. A section's <c>line</c> is its heading's line in <c>document.md</c>; one that isn't a heading means the record is out of step.</summary>
     static List<Node> Tree(List<JsonObject> sections, string[] lines)
     {
