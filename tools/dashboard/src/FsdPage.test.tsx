@@ -1,6 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FsdView, versionLine } from './FsdPage';
+import { FsdPage, FsdView, versionLine } from './FsdPage';
 import type { Reading } from './types';
 
 afterEach(cleanup);
@@ -45,5 +47,48 @@ describe('the FSD to read (D706)', () => {
     render(<FsdView reading={reading} />);
     fireEvent.click(screen.getByRole('button', { name: 'Save as PDF' }));
     expect(print).toHaveBeenCalledOnce();
+  });
+});
+
+// D746: what the PDF looks like is the browser's print, so the rules are checked as written; how they print was checked by
+// printing Kavita's FSD headless in Chromium and Firefox's engine, light and dark (docs/dashboard.md).
+describe('the FSD on paper (D746)', () => {
+  const css = (path: string) => readFileSync(join(import.meta.dirname, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('keeps the dark colours to screens, so paper is light whatever the theme', () => {
+    const tokens = css('../../../design/tokens.css');
+    const dark = tokens.indexOf('[data-theme="dark"]');
+    expect(dark).toBeGreaterThan(-1);
+    expect(tokens.slice(0, dark)).toMatch(/@media screen\s*\{\s*$/);
+    expect(css('styles.css')).not.toMatch(/(^|\})\s*\[data-theme='dark'\]/);
+  });
+
+  it("leaves no page margin for the browser's title, address, date and page count, and keeps its own margins inside", () => {
+    const styles = css('styles.css');
+    expect(styles).toMatch(/@page\s*\{\s*margin:\s*0;\s*\}/);
+    expect(styles).toMatch(/\.main\s*\{[^}]*padding:\s*18mm 16mm;[^}]*box-decoration-break:\s*clone/);
+  });
+});
+
+describe('opening the FSD again (D748)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const answer = (r: Reading) => vi.fn(async () => new Response(JSON.stringify(r), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+  it('shows the copy read last time at once, and changes only when the words did', async () => {
+    const doc = 'kept-fsd';
+    vi.stubGlobal('fetch', answer({ ...reading, doc }));
+    render(<FsdPage doc={doc} />);
+    expect(screen.getByRole('status').textContent).toBe('Reading the FSD…');
+    await screen.findByRole('heading', { level: 1, name: 'Kavita Functional Specification' });
+    cleanup();
+
+    const saved = { ...reading, doc, title: 'Kavita Functional Specification, saved again' };
+    const fetch = answer(saved);
+    vi.stubGlobal('fetch', fetch);
+    render(<FsdPage doc={doc} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Kavita Functional Specification');   // no "Reading…"
+    expect(screen.queryByRole('status')).toBeNull();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Kavita Functional Specification, saved again'));
+    expect(fetch).toHaveBeenCalledOnce();   // still asked each time
   });
 });

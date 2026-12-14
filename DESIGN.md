@@ -84,7 +84,8 @@ Every text colour pair is 6.5:1 or better, light and dark (checked 2026-12-11; t
 Near-black surfaces (`--surface` #16181c on `--canvas` #0e1013), light text, a lighter blue accent (#7ab8ff) with
 dark text on it (`--on-accent`), and each status pair turned round: a light word on a deep tint. The page sets
 `data-theme` on `<html>` from the person's own choice, else from the system's colour scheme; there is one copy of each
-dark value, no `prefers-color-scheme` block repeating it.
+dark value, no `prefers-color-scheme` block repeating it. Dark is for screens only (`@media screen`): paper is always
+light, so a printed page or PDF looks the same whatever the screen's theme (D746).
 
 ## Status words
 

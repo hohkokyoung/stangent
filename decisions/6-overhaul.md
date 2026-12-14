@@ -7067,3 +7067,43 @@ page's own margins inside. (3) **DB.2** (the Tests tab's page) after DB.1, as th
 ideas in `improvements.md`, to grill before they are built. **Why:** DB.1 is the owner's top item and DB.2 waits on it; DB.3
 is small, free and shares no file with DB.1, so waiting on it gains nothing. **Cost:** two changes in flight on the dashboard at
 once; each lands on its own branch.
+
+## D746 · The FSD prints light with no browser corner text: dark is for screens only, no page margin, no page numbers
+
+**Date:** 2026-12-14. **Who:** my call, building DB.3 as D745 set it (the owner: the same in light and dark, without the
+browser's title, address, date and "1 of 13"). **What:** (1) `design/tokens.css` keeps the dark values inside
+`@media screen`, so anything printed takes the light ones, whatever the screen's theme; the FSD page's `beforeprint` script
+(D706), which switched the theme at print time, is removed. (2) `@page { margin: 0 }`: with no margin, Chrome and Firefox
+draw none of their own corner text (Firefox since 48, Mozilla bug 1250674). The page's 18 mm × 16 mm margins move inside, as
+the printed body's padding, repeated on each sheet with `box-decoration-break: clone`. (3) So no page numbers: D706's "1 of
+13" at the bottom needed the page margin, and the owner listed it among the things to go. **Why:** the owner's default
+browser is Zen (Firefox's engine): there Kavita's FSD printed differently in dark and carried all four corner texts, and a
+headless Firefox print of the old page came out as a dark page; Chromium hid the theme fault by darkening pale text itself. One rule in the tokens file covers every
+page and browser, where a script covers only the page that has it. **Checked:** Kavita's FSD printed headless, light and dark,
+in Chromium (its own header and footer on) and in Firefox's engine (Zen): no corner text, the same colours, margins on a
+chapter's second sheet. **Cost:** no page numbers; Safari unchecked: WebKit clones margins only for inline text, so a
+chapter's second sheet starts at the paper's edge there, and its own corner text at a zero margin is untested.
+
+## D747 · The dashboard's pages change without a reload
+
+**Date:** 2026-12-14. **Who:** my call, on the owner's "why when i press fsd or truth map the sidebar jitter … it doesnt feel
+like a smooth react app". **What:** the sidebar's links were plain links, so each click reloaded the whole page: blank, the
+sidebar drawn again, the project and the truth map read again, the fonts set again. Now a click on one of the dashboard's own
+links changes the address and the page in place (`history.pushState`); the sidebar and the data already read stay, and each
+followed link opens its page fresh, as a reload did (clicking "Truth map" there opens on what needs the PM). Back and
+Forward work as before (the main page still moves between sections itself). New tabs, other sites, downloads, `/api/…` and
+jumps within the page are left to the browser. No router library. **Why:** the reload was the jitter; nothing moved in
+the finished layout (measured on Kavita: the sidebar's items at the same place on both pages). **Checked:** in the browser on
+Kavita: Truth map → FSD → Truth map → Back with no reload, the right page and sidebar mark each time, the FSD's contents
+links still jump, no console errors; `inAppPath` tested in `MainPage.test.tsx`. **Cost:** a page opened from a link starts at
+the top, as before; the doc picker still reloads (it changes `?doc=`, which every page reads).
+
+## D748 · The FSD page shows the copy it read last, then checks for new words
+
+**Date:** 2026-12-14. **Who:** my call, on the owner's "why it keeps reload the fsd, is there a reason?" after D747. **What:**
+the FSD page read the whole FSD from the last commit every time it opened (about 0.2 s on Kavita), showing "Reading the
+FSD…" until then, so each visit looked like a reload. Now the last reading of each FSD is kept while the tab is open: the
+page shows it at once, still asks the server, and changes only if the words differ (after a Save). **Why:** the words only
+change on a commit; asking every time keeps the page from showing old words, keeping the copy stops the flash. **Checked:**
+on Kavita, FSD → Truth map → FSD: the second visit shows the document in the first frame, no "Reading…"; a test in
+`FsdPage.test.tsx`. **Cost:** the first visit in a tab still waits the 0.2 s; a copy held in memory, about 16 KB per FSD.

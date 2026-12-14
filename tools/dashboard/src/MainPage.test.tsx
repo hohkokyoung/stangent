@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { backlogSays, listItems, MainView, needsYou, plainArea, sectionSays } from './MainPage';
-import { routeFor } from './App';
+import { inAppPath, routeFor } from './App';
 import { Sidebar } from './Sidebar';
 import { rulingsToPost, Writes } from './TruthMap';
 import type { Behaviour, Finding, LinkedTicket, Row, TestArea, TestsData, TruthMapData } from './types';
@@ -140,6 +140,33 @@ describe('the list on the left (D725, D727)', () => {
     expect(routeFor('/fsd')).toBe('fsd');
     expect(routeFor('/save')).toBe('save');
     expect(routeFor('/settings')).toBe('settings');
+  });
+});
+
+describe('moving between pages without a reload (D747)', () => {
+  const here = new URL('http://127.0.0.1:5199/fsd?doc=kavita-fsd');
+  const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+  const link = (href: string, attrs: Record<string, string> = {}) => {
+    const a = document.createElement('a');
+    a.setAttribute('href', href);
+    for (const [k, v] of Object.entries(attrs)) a.setAttribute(k, v);
+    return a;
+  };
+
+  it('keeps the dashboard\'s own pages in place: the sidebar, Save and Settings', () => {
+    expect(inAppPath(link('/truth-map'), plain, here)).toBe('/truth-map');
+    expect(inAppPath(link('/save?doc=kavita-fsd'), plain, here)).toBe('/save?doc=kavita-fsd');
+    expect(inAppPath(link('/settings'), plain, here)).toBe('/settings');
+  });
+
+  it('leaves the browser to follow a new tab, another site, a download, the API, and a jump within the FSD', () => {
+    expect(inAppPath(link('/truth-map'), { ...plain, metaKey: true }, here)).toBeNull();
+    expect(inAppPath(link('/truth-map'), { ...plain, button: 1 }, here)).toBeNull();
+    expect(inAppPath(link('/truth-map', { target: '_blank' }), plain, here)).toBeNull();
+    expect(inAppPath(link('https://youtrack.example/issue/KAV-1'), plain, here)).toBeNull();
+    expect(inAppPath(link('/api/fsd/kavita-fsd', { download: '' }), plain, here)).toBeNull();
+    expect(inAppPath(link('/api/docs'), plain, here)).toBeNull();
+    expect(inAppPath(link('#s2'), plain, here)).toBeNull();
   });
 });
 

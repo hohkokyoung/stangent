@@ -12,13 +12,27 @@ export function versionLine(r: Pick<Reading, 'commit' | 'date' | 'by' | 'made'>)
   return `${last} Made on ${dayOf(r.made)}.`;
 }
 
+/** The last reading of each FSD this tab has shown (D748). */
+const kept = new Map<string, Reading>();
+
 /** D706: the FSD as last committed, laid out for reading: title, version, contents, each sentence on its own line.
- * "Save as PDF" is the browser's own print, with a print layout (styles.css, @media print). */
+ * "Save as PDF" is the browser's own print, with a print layout (styles.css, @media print): light on paper whatever the
+ * screen's theme, and no browser title, address, date or page count in the corners (D746). */
 export function FsdPage({ doc }: { doc: string }) {
-  const [reading, setReading] = useState<Reading | null>(null);
+  // D748: the copy read last time shows at once when the page opens again; the server is still asked each time (reading
+  // the commit takes a moment), and the page changes only if the words did, after a Save.
+  const [reading, setReading] = useState<Reading | null>(() => kept.get(doc) ?? null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    getJson<Reading>(`/api/fsd/${encodeURIComponent(doc)}`).then(setReading, (e: Error) => setError(e.message));
+    getJson<Reading>(`/api/fsd/${encodeURIComponent(doc)}`).then(
+      (fresh) => {
+        const last = kept.get(doc);
+        if (last && JSON.stringify(last) === JSON.stringify(fresh)) return;
+        kept.set(doc, fresh);
+        setReading(fresh);
+      },
+      (e: Error) => { if (!kept.has(doc)) setError(e.message); },
+    );
   }, [doc]);
   if (error)
     return (
@@ -36,15 +50,6 @@ export function FsdPage({ doc }: { doc: string }) {
 }
 
 export function FsdView({ reading }: { reading: Reading }) {
-  // A PDF is printed in the light theme, whatever the screen uses (DESIGN.md: the PM's daylight look).
-  useEffect(() => {
-    let was: string | undefined;
-    const before = () => { was = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'light'; };
-    const after = () => { if (was) document.documentElement.dataset.theme = was; };
-    addEventListener('beforeprint', before);
-    addEventListener('afterprint', after);
-    return () => { removeEventListener('beforeprint', before); removeEventListener('afterprint', after); };
-  }, []);
   return (
     <article className="page fsd">
       <header className="page-header fsd-title">
