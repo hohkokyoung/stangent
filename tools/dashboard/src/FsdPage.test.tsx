@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FsdView, versionLine } from './FsdPage';
@@ -45,5 +47,25 @@ describe('the FSD to read (D706)', () => {
     render(<FsdView reading={reading} />);
     fireEvent.click(screen.getByRole('button', { name: 'Save as PDF' }));
     expect(print).toHaveBeenCalledOnce();
+  });
+});
+
+// D746: what the PDF looks like is the browser's print, so the rules are checked as written; how they print was checked by
+// printing Kavita's FSD headless in Chromium and Firefox's engine, light and dark (docs/dashboard.md).
+describe('the FSD on paper (D746)', () => {
+  const css = (path: string) => readFileSync(join(import.meta.dirname, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('keeps the dark colours to screens, so paper is light whatever the theme', () => {
+    const tokens = css('../../../design/tokens.css');
+    const dark = tokens.indexOf('[data-theme="dark"]');
+    expect(dark).toBeGreaterThan(-1);
+    expect(tokens.slice(0, dark)).toMatch(/@media screen\s*\{\s*$/);
+    expect(css('styles.css')).not.toMatch(/(^|\})\s*\[data-theme='dark'\]/);
+  });
+
+  it("leaves no page margin for the browser's title, address, date and page count, and keeps its own margins inside", () => {
+    const styles = css('styles.css');
+    expect(styles).toMatch(/@page\s*\{\s*margin:\s*0;\s*\}/);
+    expect(styles).toMatch(/\.main\s*\{[^}]*padding:\s*18mm 16mm;[^}]*box-decoration-break:\s*clone/);
   });
 });

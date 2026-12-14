@@ -21,7 +21,7 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Native parts (scrollbars, the select's list) follow the theme too. */
 :root { color-scheme: light; }
-[data-theme='dark'] { color-scheme: dark; }
+@media screen { [data-theme='dark'] { color-scheme: dark; } }   /* paper is light (tokens.css, D746) */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 h2:focus-visible { outline-offset: 4px; }
 
@@ -397,13 +397,15 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .fsd-table th { background: var(--subtle); color: var(--ink); }
 .fsd-picture { font-size: var(--text-small); color: var(--ink-muted); font-style: italic; }
 
-@page { margin: 18mm 16mm; @bottom-center { content: counter(page) " of " counter(pages); font-size: 9pt; } }
+/* D746: no page margin, so the browser has nowhere to put its own title, address, date and page count; the page's
+ * margins are the printed body's padding instead, repeated on every sheet (box-decoration-break: clone). */
+@page { margin: 0; }
 @media print {
   .sidebar, .doc-picker, .fsd-actions, .save-bar { display: none !important; }
   /* Paper is white: the screen's grey page behind the content stays off it. */
   html, body, .shell, .main { background: var(--surface) !important; }
   .shell { display: block; }
-  .main { padding: 0; }
+  .main { padding: 18mm 16mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .page, .fsd-para p, .fsd-list li, .fsd-front p { max-width: none; }
   .fsd-contents { border: 0; padding: 0; break-after: page; }
   .fsd-contents a { color: var(--ink); }

@@ -7005,3 +7005,19 @@ new list; where the weight comes from (AI proposes, code checks what it can, the
 naming risks per behaviour is an AI step. **Why:** "Decides who may do it." didn't say it was a risk, and one sentence for
 every risk of a behaviour hid which one is serious. **Cost:** (3) changes `test-map` (each behaviour's risks), so the contract
 is bumped and its readers marked `needs review` (D20); the C# tests that hold today's sentences change on purpose with (1)–(2).
+
+## D746 · The FSD prints light with no browser corner text: dark is for screens only, no page margin, no page numbers
+
+**Date:** 2026-12-14. **Who:** my call, building DB.3 as D745 set it (the owner: the same in light and dark, without the
+browser's title, address, date and "1 of 13"). **What:** (1) `design/tokens.css` keeps the dark values inside
+`@media screen`, so anything printed takes the light ones, whatever the screen's theme; the FSD page's `beforeprint` script
+(D706), which switched the theme at print time, is removed. (2) `@page { margin: 0 }`: with no margin, Chrome and Firefox
+draw none of their own corner text (Firefox since 48, Mozilla bug 1250674). The page's 18 mm × 16 mm margins move inside, as
+the printed body's padding, repeated on each sheet with `box-decoration-break: clone`. (3) So no page numbers: D706's "1 of
+13" at the bottom needed the page margin, and the owner listed it among the things to go. **Why:** the owner's default
+browser is Zen (Firefox's engine): there Kavita's FSD printed differently in dark and carried all four corner texts, and a
+headless Firefox print of the old page came out as a dark page; Chromium hid the theme fault by darkening pale text itself. One rule in the tokens file covers every
+page and browser, where a script covers only the page that has it. **Checked:** Kavita's FSD printed headless, light and dark,
+in Chromium (its own header and footer on) and in Firefox's engine (Zen): no corner text, the same colours, margins on a
+chapter's second sheet. **Cost:** no page numbers; Safari unchecked: WebKit clones margins only for inline text, so a
+chapter's second sheet starts at the paper's edge there, and its own corner text at a zero margin is untested.

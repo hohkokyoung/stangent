@@ -178,8 +178,18 @@ never words nobody approved: its title, a version line ("Last changed on 18 Nove
 13 December 2026."), a contents list linking to each section, then every section with each sentence a bullet, since each is a
 requirement (the introduction before the first heading stays paragraphs; no numbers, which would move when a sentence is
 added), the words unchanged (`FsdReading.Sentences`, tested word for word). "Save as PDF" opens the browser's own print
-window: the page prints light whatever the screen's theme, the contents on the first page, each chapter on a new page,
-page numbers at the bottom. No PDF library and nothing installed. `stangent fsd export <doc> --read` writes the same copy
+window: the contents on the first page, each chapter on a new page. No PDF library and nothing installed.
+
+**On paper (D746).** The PDF looks the same whichever theme the screen shows: `design/tokens.css` keeps its dark values
+inside `@media screen`, so print always gets the light ones (no script at print time; the `beforeprint` switch D706 had is
+gone). No browser corner text (the page's title, its address, the date, "1 of 13"): `@page { margin: 0 }` leaves the browser
+no room for them, Chrome and Firefox (Zen) then leave them out, and the page's own 18 mm × 16 mm margins are the printed
+body's padding, repeated on every sheet by `box-decoration-break: clone`. So there are no page numbers. Checked 2026-12-14 on
+Kavita's FSD (13 pages), printed headless in light and dark: Chromium with its own header and footer on and backgrounds on
+(nothing in the corners, the same colours), and Firefox's engine through Zen (light paper in dark; before the change a dark
+page). `FsdPage.test.tsx` holds the rules as written. **Gaps:** Safari is not checked: WebKit takes the light colours (checked
+in a WebKit view), but it clones the margins only for inline text, so a chapter running onto a second sheet starts at the
+paper's top edge there, and whether Safari leaves out its own corner text at a zero margin is untested. `stangent fsd export <doc> --read` writes the same copy
 as Markdown, `<doc>.read.md`.
 
 ## An area of the app (D708, D714)
@@ -267,7 +277,7 @@ Rules the code keeps:
   every colour is a `var(--…)`. `src/colours.test.ts` fails on a hex value, an `rgb()`-style function or a colour name
   anywhere in the dashboard's files (D672). Icons draw in `currentColor`.
 - **Theme.** `data-theme` on `<html>`, set before the first paint from the browser's `stangent.theme` (`light` or
-  `dark`), else the system's scheme; the switch in Settings comes with Settings.
+  `dark`), else the system's scheme; the switch in Settings comes with Settings. Dark is for screens only: print is light (D746).
 - **Nothing from the web.** IBM Plex comes from npm (`@fontsource`), bundled with the pages (D665).
 - **Phone width.** Below 768px the sidebar folds under a "Pages" button and the filter scrolls sideways, faded at the
   right edge.

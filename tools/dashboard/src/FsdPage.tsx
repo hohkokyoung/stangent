@@ -13,7 +13,8 @@ export function versionLine(r: Pick<Reading, 'commit' | 'date' | 'by' | 'made'>)
 }
 
 /** D706: the FSD as last committed, laid out for reading: title, version, contents, each sentence on its own line.
- * "Save as PDF" is the browser's own print, with a print layout (styles.css, @media print). */
+ * "Save as PDF" is the browser's own print, with a print layout (styles.css, @media print): light on paper whatever the
+ * screen's theme, and no browser title, address, date or page count in the corners (D746). */
 export function FsdPage({ doc }: { doc: string }) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,15 +37,6 @@ export function FsdPage({ doc }: { doc: string }) {
 }
 
 export function FsdView({ reading }: { reading: Reading }) {
-  // A PDF is printed in the light theme, whatever the screen uses (DESIGN.md: the PM's daylight look).
-  useEffect(() => {
-    let was: string | undefined;
-    const before = () => { was = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'light'; };
-    const after = () => { if (was) document.documentElement.dataset.theme = was; };
-    addEventListener('beforeprint', before);
-    addEventListener('afterprint', after);
-    return () => { removeEventListener('beforeprint', before); removeEventListener('afterprint', after); };
-  }, []);
   return (
     <article className="page fsd">
       <header className="page-header fsd-title">
