@@ -178,7 +178,10 @@ committed, never read back; pages of areas gone are removed.
 
 Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tests-words-run.sh --max-cost <usd> --map <id> [--area <n>]…`.
 
-- **Which behaviours:** start flows (not shared code) in areas ranked critical or important, plus areas named with `--area`.
+- **Which behaviours:** start flows (not shared code) in areas ranked critical or important, plus areas named with `--area`;
+  D743: also areas the PM hasn't ranked whose suggestion (D709) is Critical or Important (an area ranked Not needed stays out).
+  `tests fill` and `tests read` still take ranked areas only. An entry worded before version 4 is worded again, so its cases
+  get weights.
 - **Code picks per behaviour** (`TestCases`): **B** its start, the start's own branches with their conditions, and what it changes (with conditions, unless made in several branches); **A** who may start it; **H1…** its own exits
   grouped by outcome, 🔒 first, at most 8 (the rest counted on the developer page); **G1…** guards that handle a kind without an
   exit, one per kind of guard (a check before saving, input rules, an exists check, a filter skipping what's there, a button
@@ -210,10 +213,16 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   known guard for its own kind is refused (E1 a filter or duplicate check, an upsert or unique index; E2 an input rule or
   null-or-empty check; E3 an access or privacy check; E4 a role, policy or `Forbid`; E5 not found; E6 a busy binding, a lock
   or debounce, or E1's list). One retry; then a failing line keeps the code's label, marked, and a failing or missing answer
-  is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v3, D634; a v1 file is ignored), reused while a
+  is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v4, D741; v2 and v3 read and carried; a v1 file is ignored), reused while a
   flow's picks and kinds hash the same.
+- **Weights and short names (D717, D741, D742):** the writer gives each `case` and own case a `weight`, serious or minor, with a
+  plain `weightWhy`; code refuses a case without them (one retry, as any problem). Shown: the PM's own weight (`tests answer …
+  --weight`), else serious for E3 and E4 by code ("It lets someone past an access rule."), else the writer's; a case worded
+  before version 4 says "weight not set". Each behaviour also gets a short `name` (at most 8 words, no code names, not its B
+  line cut off); one that fails twice is left out and the page keeps the code's name.
 - **The PM's page:** per behaviour its line as the heading, who starts it, its call and spec sentence; **What the app does**: the
-  usual way and each handled case marked ✅ tested / 🟡 partly tested / 🟡 read, not proven (D534) / ❌ not tested / ⚪ not measured, guards "handled in
+  usual way and each handled case marked ✅ tested / 🟡 partly tested / 🟡 read, not proven (D534) / ❌ not tested / ⚪ not measured, each rule
+  with its tag set by code (D715: Access, Input check or Business rule), guards "handled in
   code, not measured"; **What could go wrong**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
   kinds already handled and by what (a writer's `handled` marked "found by the writer, line checked by code"), then the kinds
   judged no real risk. The developer page lists every answer with its lines and reasons. Unworded behaviours show the code's labels, marked, and the command that words them.
@@ -231,7 +240,7 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   no longer holds its quote, shown ⚠) and listed in the writer's input as never to propose again; unanswered ones are
   replaced and their numbers retired. The PM's page lists them under the six in **What could go wrong**, marked "the AI's own
   case: lines checked by code, not gated by a code fact"; the developer page lists each with its why and lines.
-- **Edge-case answers:** `stangent tests answer "3.7 E6" gap|fine|clear [--note "should be once"] --map <id>`, or `"3 E6"` for
+- **Edge-case answers:** `stangent tests answer "3.7 E6" gap|fine|clear [--note "should be once"] [--weight serious|minor] --map <id>`, or `"3 E6"` for
   the kind across the area (a flow's own answer wins); `answers.yaml` gains `cases:` (`'flow:<id> E6': gap 'note'`,
   `'area:<name> E6': fine`). Refused where the page shows no such proposal. The writer's own: `"3.7 X1"` on its flow only
   (`'flow:<id> X1': gap`); `"3 X1"` and an `area:… X1` line are refused, as each is its own kind. A confirmed gap is shown on

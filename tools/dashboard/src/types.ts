@@ -230,6 +230,10 @@ export type EdgeCase = Answered & {
   own: boolean;
   /** The code it cited has changed since. */
   stale: boolean;
+  /** D742: how much it matters, null when worded before weights; `weightBy` says whose: the PM's, code's (E3, E4) or the AI's. */
+  weight?: 'serious' | 'minor' | null;
+  weightWhy?: string | null;
+  weightBy?: 'pm' | 'code' | 'ai' | null;
 };
 
 export type Behaviour = Answered & {
@@ -237,13 +241,15 @@ export type Behaviour = Answered & {
   name: string;
   /** No business words yet: named by code from the button's text or the function it calls (D710). */
   codeName: boolean;
+  /** D717: the writer's short name (about five words) for the row; `name` is the full sentence, shown when opened. */
+  shortName?: string | null;
   /** D710: the screen it starts on, in words; the server sends behaviours in screen order. */
   screen: string;
   spec: string | null;
   coverage: Coverage;
   /** D709: what could go wrong at a high level, by code; none when it only shows things. */
   risks: ('access' | 'data' | 'outside')[];
-  /** The risks in one sentence ("Changes saved data and decides who may do it."), or null. */
+  /** The risks in one sentence ("Worth testing: it saves data and checks who's allowed."), or null (D740). */
   risksSaid: string | null;
   priority: Priority;
   cases: EdgeCase[];
@@ -255,7 +261,9 @@ export type Behaviour = Answered & {
 
 /** How well a test checks one rule (D713): tested, partly, read not proven, not tested, not measured, handled in code. */
 export type RuleMark = 'checks' | 'runs' | 'read' | 'none' | 'unmeasured' | 'handled';
-export type BehaviourRule = { text: string; code: boolean; mark: RuleMark };
+/** D715: what kind of rule, set by code: who may do it, a check on what's typed or sent, or the rest. */
+export type RuleTag = 'access' | 'input' | 'business';
+export type BehaviourRule = { text: string; code: boolean; mark: RuleMark; tag?: RuleTag | null };
 export type BehaviourParts = {
   does: BehaviourRule[];
   access: BehaviourRule[];

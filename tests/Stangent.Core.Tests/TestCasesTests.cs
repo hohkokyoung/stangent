@@ -247,11 +247,11 @@ public sealed class TestCasesTests : IDisposable
 
         // D513 (2): a kind code closed, a quote not on its line, a case with no line on the flow's way, a case citing a guard
         // against its own kind, and a code name in a line: one retry, nothing kept.
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines.Replace("Someone not signed in is refused.", "HasAccessToSeries refuses it.", StringComparison.Ordinal) + $$"""
-            , "answers": [ { "kind": "E1", "answer": "case", "text": "Adding a series twice adds it twice.", "why": "no check", "looked": [ {{Looked("src/WantController.cs:9", "user.WantToRead.Add(new Want")}} ] },
-                           { "kind": "E2", "answer": "case", "text": "An empty list is accepted.", "why": "no rule on the ids", "looked": [ {{Looked("src/WantController.cs:3", "var idsToAdd = dto.SeriesIds")}} ] },
-                           { "kind": "E4", "answer": "case", "text": "A read-only account can change its list.", "why": "no role check", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
-                           { "kind": "E6", "answer": "case", "text": "Clicking twice quickly may add it twice.", "why": "nothing stops a second request", "looked": [ {{Looked("src/WantController.cs:8", "var idsToAdd = dto.SeriesIds.Except(existing);")}} ] } ] } ] }
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines.Replace("Someone not signed in is refused.", "HasAccessToSeries refuses it.", StringComparison.Ordinal) + $$"""
+            , "answers": [ { "kind": "E1", "answer": "case", "text": "Adding a series twice adds it twice.", "why": "no check", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:9", "user.WantToRead.Add(new Want")}} ] },
+                           { "kind": "E2", "answer": "case", "text": "An empty list is accepted.", "why": "no rule on the ids", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:3", "var idsToAdd = dto.SeriesIds")}} ] },
+                           { "kind": "E4", "answer": "case", "text": "A read-only account can change its list.", "why": "no role check", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
+                           { "kind": "E6", "answer": "case", "text": "Clicking twice quickly may add it twice.", "why": "nothing stops a second request", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:8", "var idsToAdd = dto.SeriesIds.Except(existing);")}} ] } ] } ] }
             """);
         var (_, retry) = TestWords.Check(repo.Repo, null);
         Assert.Equal("retry", retry.Status);
@@ -262,10 +262,10 @@ public sealed class TestCasesTests : IDisposable
         Assert.Contains(retry.Errors!, e => e.Contains("H2: it names `HasAccessToSeries`", StringComparison.Ordinal));
         Assert.False(File.Exists(TestWords.WordsPath(Root)));
 
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + $$"""
-            , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + $$"""
+            , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
                            { "kind": "E4", "answer": "none", "text": "The app has no role that may not keep a list.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
-                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
+                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
             """);
         var (done, check) = TestWords.Check(repo.Repo, null);
         Assert.Equal("checked", check.Status);
@@ -279,7 +279,8 @@ public sealed class TestCasesTests : IDisposable
         // D715: each rule line carries its tag (changed on purpose).
         Assert.Contains("- ✅ tested · Access · Someone who may not see the series is told it doesn't exist.", page, StringComparison.Ordinal);
         Assert.Contains("- ❌ not tested · Access · Someone not signed in is refused.", page, StringComparison.Ordinal);
-        Assert.Contains("- **1.1 E6** The same action twice, fast: Clicking the star twice quickly may add and remove it in the wrong order. — your answer: not yet", page, StringComparison.Ordinal);
+        // D742, changed on purpose: each case says its weight (here the AI's, with its reason).
+        Assert.Contains("- **1.1 E6** The same action twice, fast: Clicking the star twice quickly may add and remove it in the wrong order. · **minor**: It is a small annoyance for the user. (the AI's) — your answer: not yet", page, StringComparison.Ordinal);
         Assert.Contains("- Already handled by the app:\n  - The same thing added twice: A series already on the list isn't added again.\n", page, StringComparison.Ordinal);
         Assert.Contains("- Judged no real risk here: a role that shouldn't get in (the reasons on the [developer page](dev/want-to-read.md))", page, StringComparison.Ordinal);
         Assert.DoesNotContain("WantController.cs", page, StringComparison.Ordinal);
@@ -301,7 +302,8 @@ public sealed class TestCasesTests : IDisposable
         TestPages.Write(Root);
         page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
         Assert.Contains("❌ **a gap, not handled**: you said “should toggle once” (not committed yet)", page, StringComparison.Ordinal);
-        Assert.Contains("Sending an empty list may still say it worked. — fine as it is (not committed yet) (your answer for the area)", page, StringComparison.Ordinal);
+        // D742, changed on purpose: the weight before the answer.
+        Assert.Contains("Sending an empty list may still say it worked. · **minor**: It is a small annoyance for the user. (the AI's) — fine as it is (not committed yet) (your answer for the area)", page, StringComparison.Ordinal);
         var map = TestPages.Load(Root);
         Assert.Equal(("gap", "should toggle once"), (map.CaseCalls["flow:click-toggle E6"].Call, map.CaseCalls["flow:click-toggle E6"].Note));
         File.AppendAllText(TestPages.AnswersPath(Root), "  'flow:click-gone E6': gap\n");
@@ -320,10 +322,10 @@ public sealed class TestCasesTests : IDisposable
         Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
         var mapId = TestPages.Load(Root).MapId;
         TestWords.Run(repo.Repo, mapId, [1], "1");
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + $$"""
-            , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + $$"""
+            , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
                            { "kind": "E4", "answer": "none", "text": "The app has no role that may not keep a list.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
-                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
+                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
             """);
         Assert.Equal("checked", TestWords.Check(repo.Repo, null).Item2.Status);
 
@@ -370,10 +372,10 @@ public sealed class TestCasesTests : IDisposable
         Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
         var mapId = TestPages.Load(Root).MapId;
         TestWords.Run(repo.Repo, mapId, [1], "1");
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + $$"""
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + $$"""
             , "answers": [ { "kind": "E2", "answer": "none", "text": "The star always sends the one series shown.", "looked": [ {{Looked("web/drawer.ts:4", "this.api.add(this.ids);")}} ] },
                            { "kind": "E4", "answer": "handled", "text": "Accounts that may not change lists can't use the star.", "looked": [ {{Looked("web/drawer.ts:3", "if (!this.account.canChangeLists())")}} ] },
-                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add it and take it off again.", "why": "no busy binding on the button", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
+                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add it and take it off again.", "why": "no busy binding on the button", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
             """);
         Assert.Equal("checked", TestWords.Check(repo.Repo, null).Step.Status);
         var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
@@ -525,13 +527,14 @@ public sealed class TestCasesTests : IDisposable
 
     /// <summary>The kinds' answers that pass the check, for tests about the writer's own cases (D634).</summary>
     static string PassingAnswers => $$"""
-        , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
+        , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
                        { "kind": "E4", "answer": "none", "text": "The app has no role that may not keep a list.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
-                       { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ]
+                       { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ]
         """;
 
+    // D717, D741: the writer's answers give a short name and each case a weight, as version 4 of its output asks.
     static string Own(string name, string text, string at, string quote) =>
-        $$"""{ "name": "{{name}}", "text": "{{text}}", "why": "nothing in the handler looks at it", "looked": [ {{Looked(at, quote)}} ] }""";
+        $$"""{ "name": "{{name}}", "text": "{{text}}", "why": "nothing in the handler looks at it", "weight": "serious", "weightWhy": "The user could lose what they meant to keep.", "looked": [ {{Looked(at, quote)}} ] }""";
 
     [Fact]
     public void The_writers_own_cases_are_line_checked_refused_as_one_of_the_six_numbered_for_good_and_answered_per_flow()
@@ -552,7 +555,7 @@ public sealed class TestCasesTests : IDisposable
         var spare = Own("A list shared between two devices", "Two devices may show different lists for a while.", "src/WantController.cs:10", "await db.CommitAsync();");
 
         // One of the six in other words, and one off the flow's way: refused, sent back once; the fourth is past the cap, never checked.
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + PassingAnswers + ", \"free\": [ " + string.Join(", ",
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + PassingAnswers + ", \"free\": [ " + string.Join(", ",
             scan,
             Own("Clicking the star twice", "The series may be added and taken off again.", "web/drawer.html:3", "(click)=\"toggle()\""),
             Own("A role the app forgot", "Some accounts may keep a list they shouldn't.", "src/Roles.cs:1", "public const string Admin"),
@@ -565,7 +568,7 @@ public sealed class TestCasesTests : IDisposable
         Assert.False(File.Exists(TestWords.WordsPath(Root)));
 
         // Four good ones: the first three kept as X1–X3, the fourth dropped and counted.
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + PassingAnswers + ", \"free\": [ " + string.Join(", ", scan, rating, restart, spare) + " ] } ] }");
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + PassingAnswers + ", \"free\": [ " + string.Join(", ", scan, rating, restart, spare) + " ] } ] }");
         Assert.Equal("checked", TestWords.Check(repo.Repo, null).Step.Status);
         Assert.Empty(SchemaRegistry.Embedded.Validate(TestWords.Schema, File.ReadAllText(TestWords.WordsPath(Root))));
         var entry = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!["flows"]!["click-toggle"]!;
@@ -573,7 +576,8 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal(4, (int)entry["freeNext"]!);
         Assert.Equal(1, (int)entry["dropped"]!);
         var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("- **1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. — your answer: not yet *(the AI's own case: lines checked by code, not gated by a code fact)*", page, StringComparison.Ordinal);
+        // D742, changed on purpose: the own case says its weight.
+        Assert.Contains("- **1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · **serious**: The user could lose what they meant to keep. (the AI's) — your answer: not yet *(the AI's own case: lines checked by code, not gated by a code fact)*", page, StringComparison.Ordinal);
         Assert.Contains("Cases numbered X (\"1.1 X1\") are the AI's own", page, StringComparison.Ordinal);
         Assert.Contains("Edge cases: 5 to answer", page, StringComparison.Ordinal);
         Assert.DoesNotContain("two devices", page, StringComparison.Ordinal);
@@ -586,7 +590,17 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1 X1", "fine", mapId)).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X9", "fine", mapId)).Code);
         TestPages.Write(Root);
-        Assert.Contains("1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. — ❌ **a gap, not handled**: you said “should wait for the scan”", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        // D742, changed on purpose: the weight before the answer.
+        Assert.Contains("1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · **serious**: The user could lose what they meant to keep. (the AI's) — ❌ **a gap, not handled**: you said “should wait for the scan”", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        // D742: the PM's own weight goes with the answer, is kept in answers.yaml and wins over the AI's; never on a priority.
+        TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan", "minor");
+        Assert.Contains("'flow:click-toggle X1': gap minor 'should wait for the scan'", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
+        TestPages.Write(Root);
+        Assert.Contains("before the save is done. · **minor** (your weight) — ❌", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1", "critical", mapId, null, "serious")).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X1", "gap", mapId, null, "huge")).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X1", "clear", mapId, null, "minor")).Code);
+        TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan");
         File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': fine\n");
         Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Write(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));
         File.WriteAllText(TestPages.AnswersPath(Root), File.ReadAllText(TestPages.AnswersPath(Root)).Replace("  'area:Want To Read X1': fine\n", "", StringComparison.Ordinal));
@@ -599,7 +613,7 @@ public sealed class TestCasesTests : IDisposable
         File.WriteAllText(TestWords.WordsPath(Root), file.ToJsonString());
         TestWords.Run(repo.Repo, mapId, [1], "1");
         Assert.Contains("Already proposed here and answered, kept, never propose again: X1 Adding a series while the library is being scanned.", File.ReadAllText(Path.Combine(Root, ".stangent/tests/words/input.md")), StringComparison.Ordinal);
-        Answer("{ \"flows\": [ { \"flow\": \"T1\", " + Lines + PassingAnswers + ", \"free\": [ " + rating + " ] } ] }");
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + PassingAnswers + ", \"free\": [ " + rating + " ] } ] }");
         Assert.Equal("checked", TestWords.Check(repo.Repo, null).Step.Status);
         entry = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!["flows"]!["click-toggle"]!;
         Assert.Equal([1, 4], entry["free"]!.AsArray().Select(c => (int)c!["n"]!));
@@ -639,4 +653,31 @@ public sealed class TestCasesTests : IDisposable
     [InlineData("A subscription ending at midnight in another time zone", null)]
     public void A_case_of_the_writers_own_that_reads_as_one_of_the_six_kinds_is_told_apart_by_the_kinds_plain_words(string words, int? kind) =>
         Assert.Equal(kind, TestWords.SixKindOf(words));
+
+    [Fact]
+    public void A_cases_weight_is_the_pms_else_serious_for_access_kinds_else_the_ais()
+    {
+        // D742: the PM's wins; E3 (another user's data) and E4 (a role) are serious by code whatever the AI said; else the AI's.
+        Assert.Equal(("minor", (string?)null, "pm"), TestWords.WeightOf(3, "serious", "x", "minor"));
+        Assert.Equal(("serious", TestWords.AccessWhy, "code"), TestWords.WeightOf(3, "minor", "rare", null));
+        Assert.Equal(("serious", TestWords.AccessWhy, "code"), TestWords.WeightOf(4, null, null, null));
+        Assert.Equal(("minor", "rare", "ai"), TestWords.WeightOf(6, "minor", "rare", null));
+        Assert.Null(TestWords.WeightOf(0, null, null, null));   // worded before weights: none shown
+        // D741: the writer's weight is one of two, with a plain reason.
+        Assert.Contains("serious or minor", TestWords.WeightProblem("E6", "high", "why", "context")!, StringComparison.Ordinal);
+        Assert.Contains("`weightWhy`", TestWords.WeightProblem("E6", "minor", " ", "context")!, StringComparison.Ordinal);
+        Assert.Null(TestWords.WeightProblem("E6", "minor", "Few users click that fast.", "context"));
+    }
+
+    [Fact]
+    public void A_behaviours_short_name_is_a_few_words_of_its_own()
+    {
+        // D717: present, about five words, no code names, never its B line cut off.
+        const string B = "Add a series to your Want to Read list, or take it off if it's already there.";
+        Assert.Null(TestWords.NameProblem("Add or remove from Want to Read", B, ""));
+        Assert.Contains("`name`", TestWords.NameProblem(null, B, "")!, StringComparison.Ordinal);
+        Assert.Contains("about five words", TestWords.NameProblem("Add a series that the user picked to their own Want to Read list now", B, "")!, StringComparison.Ordinal);
+        Assert.Contains("cut off", TestWords.NameProblem("Add a series to your Want", B, "")!, StringComparison.Ordinal);
+        Assert.Null(TestWords.NameProblem("Save the order", "Save the order.", ""));   // the whole line, short, is fine
+    }
 }

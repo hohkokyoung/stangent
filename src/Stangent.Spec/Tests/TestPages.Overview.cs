@@ -176,7 +176,7 @@ public static partial class TestPages
 
         JsonObject Answer(Given? now, Given? before)
         {
-            var saved = now?.Call == before?.Call && now?.Note == before?.Note;
+            var saved = now?.Call == before?.Call && now?.Note == before?.Note && now?.Weight == before?.Weight;
             var o = new JsonObject { ["saved"] = saved };
             if (saved && now is not null && who.TryGetValue(now.Line, out var b)) { o["by"] = b.Author; o["on"] = b.Date; }
             return o;
@@ -218,6 +218,10 @@ public static partial class TestPages
                     c["ofArea"] = pr.OfArea;
                     c["own"] = pr.Own;
                     c["stale"] = pr.Stale;
+                    // D742: the weight shown, who set it (pm, code or ai) and why; null when worded before weights.
+                    c["weight"] = pr.Weight?.Weight;
+                    c["weightWhy"] = pr.Weight?.Why;
+                    c["weightBy"] = pr.Weight?.By;
                     proposals.Add((JsonNode)c);
                 }
                 // A behaviour's own answer taken back shows as not saved too, though no proposal of it is left on the page.
@@ -226,6 +230,8 @@ public static partial class TestPages
                 var screen = Screen(f);
                 flowAnswer["name"] = title ?? BehaviourName(f, labels.GetValueOrDefault(screen) ?? []);
                 flowAnswer["codeName"] = title is null;
+                // D717: the writer's short name for the card, when it gave one that passed; the opened card shows `name` in full.
+                flowAnswer["shortName"] = view.Of(f)?.Words?.Name;
                 flowAnswer["screen"] = screen;
                 // An FSD sentence only: a link to code the FSD leaves out holds the review's note, not the FSD's words.
                 flowAnswer["spec"] = f.Spec.FirstOrDefault(l => l.Quote)?.Sentence;
@@ -306,7 +312,7 @@ public static partial class TestPages
 
     /// <summary>How many answers differ from the last commit's: changed, new, or taken back.</summary>
     static int Differ(IReadOnlyDictionary<string, Given> now, IReadOnlyDictionary<string, Given> before) =>
-        now.Keys.Union(before.Keys, O).Count(k => now.GetValueOrDefault(k) is var n && before.GetValueOrDefault(k) is var b && (n?.Call != b?.Call || n?.Note != b?.Note));
+        now.Keys.Union(before.Keys, O).Count(k => now.GetValueOrDefault(k) is var n && before.GetValueOrDefault(k) is var b && (n?.Call != b?.Call || n?.Note != b?.Note || n?.Weight != b?.Weight));
 
     /// <summary>D708: <c>answers.yaml</c> as last committed; empty when it isn't in a commit (or isn't readable there).</summary>
     static (Dictionary<string, Given> Areas, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases) HeadAnswers(string root)

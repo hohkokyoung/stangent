@@ -105,7 +105,7 @@ public sealed class DashboardServer : IAsyncDisposable
         app.MapPost("/api/tests/answer", async (HttpRequest req) =>
         {
             var body = await Body(req);
-            return Do(() => writes.TestAnswer((string?)body?["number"], (string?)body?["call"], (string?)body?["note"], (string?)body?["mapId"]));
+            return Do(() => writes.TestAnswer((string?)body?["number"], (string?)body?["call"], (string?)body?["note"], (string?)body?["mapId"], (string?)body?["weight"]));
         });
         app.MapPost("/api/tests/save", () => Do(writes.SaveTests));
         // D721, D722: the tickets linked to the truth map; a pull of one ("Check for new comments"); a saved ruling posted to it.

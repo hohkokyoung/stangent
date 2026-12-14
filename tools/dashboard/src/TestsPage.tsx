@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import type { Answered, Behaviour, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
+import type { Answered, Behaviour, BehaviourRule, RuleTag, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, postJson } from './api';
 import { ChevronRight } from './icons';
 import { Dot, Inline } from './TruthMap';
@@ -28,7 +28,7 @@ export function priorityWho(a: Answered & { priority: Priority }): string {
 const Reveal = createContext(0);
 
 /** D708 (2): one answer as `tests answer` takes it: a number from the server, a call, and for an edge case the PM's note. */
-export type TestAnswer = (number: string, call: string, note?: string) => Promise<void>;
+export type TestAnswer = (number: string, call: string, note?: string, weight?: 'serious' | 'minor') => Promise<void>;
 
 /**
  * D714, D719: one area of the app on the main page: where its tests stand in one sentence, its priority (with code's
@@ -182,7 +182,8 @@ function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
   const id = `screen-${behaviours[0].number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
   // D739: a risk sentence every behaviour of the screen shares is said once, under the screen; a behaviour says its own
   // only where it differs.
-  const shared = behaviours.every((b) => b.risksSaid && b.risksSaid === behaviours[0].risksSaid) ? behaviours[0].risksSaid : null;
+  // D740 (3): never over a behaviour whose risks are named one by one.
+  const shared = behaviours.every((b) => b.cases.length === 0 && b.risksSaid && b.risksSaid === behaviours[0].risksSaid) ? behaviours[0].risksSaid : null;
   return (
     <section className="screen-group" aria-labelledby={`${id}-name`}>
       {folded ? (
@@ -211,6 +212,9 @@ const ruleWords: Record<RuleMark, [string, string]> = {
   unmeasured: ['Not measured', 'neutral'], handled: ['Handled in code, not measured', 'neutral'],
 };
 
+/** D715: the tag in the PM's words, as the written page says it. */
+const tagWords: Record<RuleTag, string> = { access: 'Access', input: 'Input check', business: 'Business rule' };
+
 function Rules({ title, rules, none }: { title: string; rules: BehaviourRule[]; none: string }) {
   return (
     <div className="part">
@@ -219,7 +223,10 @@ function Rules({ title, rules, none }: { title: string; rules: BehaviourRule[]; 
         <ul className="rules">
           {rules.map((r, i) => (
             <li key={i} className="rule">
-              <span className={r.code ? 'rule-text code-words' : 'rule-text'}>{r.code ? <code>{r.text}</code> : <Inline text={r.text} />}</span>
+              <span className={r.code ? 'rule-text code-words' : 'rule-text'}>
+                {r.tag && <span className="note">{tagWords[r.tag]}: </span>}
+                {r.code ? <code>{r.text}</code> : <Inline text={r.text} />}
+              </span>
               <Dot tone={ruleWords[r.mark][1]} word={ruleWords[r.mark][0]} />
             </li>
           ))}
@@ -240,10 +247,15 @@ function BehaviourItem({ b, same, onAnswer, shared = null }: { b: Behaviour; sam
   const p = b.parts;
   // D739: a behaviour with nothing under it (no risk of its own, no FSD sentence, no parts, no edge cases) has no chevron:
   // an arrow that opens nothing is noise.
-  const opens = (!!b.risksSaid && b.risksSaid !== shared) || !!b.spec || !!p || b.cases.length > 0;
+  // D740 (3): where the writer named this behaviour's risks one by one (its edge cases, each weighed), they stand in for
+  // the generic risk line.
+  const risk = b.cases.length === 0 && b.risksSaid !== shared ? b.risksSaid : null;
+  // D717: the short name on the row; the full sentence shows when opened.
+  const longer = !!b.shortName && b.shortName !== b.name;
+  const opens = !!risk || longer || !!b.spec || !!p || b.cases.length > 0;
   const main = (
     <span className="behaviour-main">
-      <span className="behaviour-name" title={b.name}><Inline text={b.name} /></span>
+      <span className="behaviour-name" title={b.name}><Inline text={b.shortName || b.name} /></span>
       {behaviourLine(b) && <span className="row-why">{behaviourLine(b)}</span>}
     </span>
   );
@@ -264,7 +276,8 @@ function BehaviourItem({ b, same, onAnswer, shared = null }: { b: Behaviour; sam
       </div>
       {open && opens && (
         <div className="behaviour-parts" id={id}>
-          {b.risksSaid && b.risksSaid !== shared && <p className="note">{b.risksSaid}</p>}
+          {longer && <p><Inline text={b.name} /></p>}
+          {risk && <p className="note">{risk}</p>}
           {b.spec && <p className="note">The FSD: “<Inline text={b.spec} />”</p>}
           {/* Not described yet: "Behaviours, by screen" says so once for the area, not every behaviour. */}
           {p && (
@@ -301,7 +314,17 @@ export function behaviourLine(b: Behaviour): string {
   if (rules.length > 0) bits.push(`${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}: ${tested} tested, ${rules.length - tested} not`);
   const w = waitingIn(b);
   if (w > 0) bits.push(w === 1 ? '1 edge case waiting' : `${w} edge cases waiting`);
+  // D740 (3): how many named risks are serious, so the row says which behaviour to look at first.
+  const serious = b.cases.filter((c) => c.weight === 'serious').length;
+  if (serious > 0) bits.push(serious === 1 ? '1 serious risk' : `${serious} serious risks`);
   return bits.length ? `${bits.join('. ')}.` : '';
+}
+
+/** D742: why a case has its weight, and whose it is. */
+export function weightSaid(c: EdgeCase): string {
+  if (c.weightBy === 'pm') return 'Your weight.';
+  const why = c.weightWhy ? c.weightWhy.replace(/[.!?]?$/, '.') : '';
+  return c.weightBy === 'code' ? `${why} Code makes access risks serious.`.trim() : `${why} The AI's weight; you can change it.`.trim();
 }
 
 /** The PM's answer on an edge case, in one sentence: who and when, the answer in bold, the note. */
@@ -325,11 +348,13 @@ function EdgeCaseItem({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
   const waiting = c.answer === null;
   const asking = waiting || editing;
 
-  const send = async (call: string, words?: string) => {
+  const send = async (call: string, words?: string, weight?: 'serious' | 'minor') => {
     setBusy(true);
     setError(null);
     try {
-      await onAnswer(c.number, call, words);
+      // D742: the PM's own weight is kept when they change their answer.
+      const kept = weight ?? (c.weightBy === 'pm' && call !== 'clear' ? c.weight ?? undefined : undefined);
+      await (kept ? onAnswer(c.number, call, words, kept) : onAnswer(c.number, call, words));
       setEditing(false);
       setGap(false);
       setNote('');
@@ -344,7 +369,9 @@ function EdgeCaseItem({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
   return (
     <li className={waiting ? 'edge-case finding waiting' : 'edge-case finding'}>
       <div className="edge-case-text">
+        {c.weight && <><Dot tone={c.weight === 'serious' ? 'warn' : 'neutral'} word={c.weight === 'serious' ? 'Serious' : 'Minor'} />{' '}</>}
         <span className="finding-label">{c.name}.</span> <Inline text={c.text} />
+        {c.weight && <span className="note"> {weightSaid(c)}</span>}
         {c.own && <span className="note"> The AI’s own case: code checked the lines it read, not that the risk is real, so your answer decides.</span>}
         {c.stale && <span className="note"> The code it cited has changed since; check it still holds.</span>}
       </div>
@@ -383,9 +410,18 @@ function EdgeCaseItem({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
             )}
           </div>
         ) : (
-          <button type="button" className="link-button" onClick={() => setEditing(true)}>
-            {c.ofArea ? 'Answer for this behaviour' : 'Change answer'}
-          </button>
+          <>
+            <button type="button" className="link-button" onClick={() => setEditing(true)}>
+              {c.ofArea ? 'Answer for this behaviour' : 'Change answer'}
+            </button>
+            {/* D742: the PM changes a weight with one click, kept with their answer. */}
+            {!c.ofArea && c.answer && (
+              <button type="button" className="link-button" disabled={busy}
+                onClick={() => send(c.answer!, c.note ?? undefined, c.weight === 'serious' ? 'minor' : 'serious')}>
+                {c.weight === 'serious' ? 'Mark as minor' : 'Mark as serious'}
+              </button>
+            )}
+          </>
         )}
         {busy && <p className="note" role="status">Recording your answer…</p>}
         {error && <p className="answer-error" role="alert">{error}</p>}

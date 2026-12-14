@@ -159,8 +159,8 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
     await postJson(`/api/rule/${encodeURIComponent(doc)}`, { questions, answer: a, words, mapId: map.mapId });
     await reload();
   };
-  const testAnswer: TestAnswer = async (number, call, note) => {
-    await postJson('/api/tests/answer', { number, call, note: note ?? null, mapId: tests?.mapId });
+  const testAnswer: TestAnswer = async (number, call, note, weight) => {
+    await postJson('/api/tests/answer', { number, call, note: note ?? null, weight: weight ?? null, mapId: tests?.mapId });
     await reload();
   };
   const actions: TicketActions = {

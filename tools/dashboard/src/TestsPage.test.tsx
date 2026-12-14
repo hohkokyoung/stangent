@@ -119,6 +119,40 @@ describe('an area of the app (D708, D714)', () => {
     expect(screen.getByText('Judged no real risk here: too long text.')).toBeTruthy();
   });
 
+  it('says each rule\'s tag, set by code (D715)', () => {
+    const parts = { does: [{ text: 'The usual way, start to finish', code: false, mark: 'runs' as const, tag: null },
+      { text: 'An empty name is refused', code: false, mark: 'none' as const, tag: 'input' as const }],
+      access: [{ text: 'Only the list\'s owner may edit it', code: false, mark: 'checks' as const, tag: 'access' as const }], handled: [], quiet: [], moreHandled: 0 };
+    view(data({ areas: [area({ name: 'Reading Lists', behaviours: [behaviour({ number: '1.1', name: 'Edit', codeName: false, parts })] })] }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
+    expect([...document.querySelectorAll('.rule')].map((r) => r.textContent)).toEqual(
+      ['The usual way, start to finishPartly tested', 'Input check: An empty name is refusedNot tested', 'Access: Only the list\'s owner may edit itTested']);
+  });
+
+  it('names a behaviour\'s risks one by one with their weight, and the PM changes one in a click (D740, D742)', async () => {
+    const serious = edge({ number: '3.1 X1', name: 'A file posing as an image', own: true, answer: 'gap', text: 'It could carry harmful code.',
+      weight: 'serious', weightWhy: 'Harmful code could reach every reader', weightBy: 'ai' });
+    const minor = edge({ number: '3.1 X2', name: 'An image in another format', own: true, answer: 'fine', note: 'rare', text: 'A WebP image may not load.',
+      weight: 'minor', weightWhy: 'Few covers are WebP.', weightBy: 'pm' });
+    const b = behaviour({ number: '3.1', name: 'Choose a new cover image for the series from a file or a link.', shortName: 'Select an image',
+      codeName: false, risksSaid: 'Worth testing: it saves data.', cases: [serious, minor] });
+    expect(behaviourLine(b)).toBe('1 serious risk.');
+    const { onAnswer } = view(data({ areas: [area({ number: '3', name: 'Series', behaviours: [b] })] }), 'Series');
+    // D717: the short name on the row, the full sentence once opened; the named risks stand in for the generic line.
+    fireEvent.click(screen.getByRole('button', { name: /^Select an image/ }));
+    expect(screen.getByText('Choose a new cover image for the series from a file or a link.')).toBeTruthy();
+    expect(screen.queryByText('Worth testing: it saves data.')).toBeNull();
+    expect(screen.getByText('Serious')).toBeTruthy();
+    expect(screen.getByText(/Harmful code could reach every reader\. The AI's weight; you can change it\./)).toBeTruthy();
+    expect(screen.getByText(/Your weight\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as minor' }));
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 X1', 'gap', undefined, 'minor'));
+    // Changing the answer keeps the PM's own weight.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Change answer' })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Fine as it is' })[0]);
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 X2', 'fine', undefined, 'minor'));
+  });
+
   it('folds a big area by screen, each screen opening to its behaviours (D710)', () => {
     const many = Array.from({ length: 13 }, (_, i) => behaviour({ number: `1.${i + 1}`, name: `Behaviour ${i + 1}`, screen: i < 12 ? 'Cbl manager' : 'Change email' }));
     many[12] = { ...many[12], cases: [edge({ number: '1.13 E6' })] };

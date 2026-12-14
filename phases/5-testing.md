@@ -3,7 +3,7 @@ phase: 5
 name: testing
 status: done
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 9, rulings: 2, truth-map: 3, ticket-bundle: 3 }
-provides: { test-map: 2, test-words: 3, test-pick: 1 }
+provides: { test-map: 3, test-words: 4, test-pick: 1 }
 ---
 
 # Phase 5: the app as a whole, and the tests each change needs
@@ -204,6 +204,12 @@ and its judge (asked) → layer 7 with fakes → fresh check → bar 5's paid ru
   `read-doesnt` with a `quote` (read inside Phase 5 only: `flows build`, `tests map`).
 - `test-words` v1 (layer 5, D508): `specs/tests/words.json`; `answers.yaml` gains `cases:` (additive).
 - `test-pick` v1 (layer 4): the pick's JSON, read by Phases 6 and 7.
+- `test-words` v3 (D634): the writer's own cases (`free`, `freeNext`); v4 (D717, D741, D742, 2026-12-14): an entry's short
+  `name` and `weighed`, each case's and own case's `weight` (serious or minor) and `weightWhy`; a v2 or v3 file is still read and
+  its entries worded again on the next paid run.
+- `test-map` v3 (D742, 2026-12-14): a case line in `answers.yaml` may carry the PM's weight between the answer and the note
+  (`'flow:<id> X1': gap minor 'note'`), additive; D715's rule tags on the PM pages are computed, not stored. Read by Phase 6
+  (`PrReview` through `TestPages.Load`, priorities only): marked `needs review` (D20).
 
 ## End-of-phase report
 

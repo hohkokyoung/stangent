@@ -7125,3 +7125,25 @@ from "What the app does" to "Who may do it". (4) **D743 is for `tests words` onl
 only areas the PM ranked (their own runs, not asked about). **Why:** the owner asked what "Decides who may do it." means; the
 same idea in two wordings on one screen would ask it again. **Cost:** the C# tests holding the old sentences, the page lines and
 `tests words`' old refusal with no area ranked changed on purpose (D740, D715, D743), each marked so in the test.
+
+## D750 · DB.1's weights and short names as built: a case needs its weight; the PM's weight goes with an answer
+
+**Date:** 2026-12-14. **Who:** my calls under the owner's standing rule, building D741, D742 and D717 (D744). **What:**
+(1) **The writer's output v4** (`tests-words-output.v4.json`): each `case` and own case gives `weight` (serious or minor) and
+`weightWhy`; each flow gives `name`. A case without a valid weight or with a code name in its reason is refused like one without
+`why` (one retry; then dropped and counted), so every kept case has a weight. A short name that fails twice is left out and the
+page keeps the code's name or the AI's sentence. (2) **Stored as the writer gave it:** `words.json` v4 keeps the AI's weight;
+code's E3/E4 rule and the PM's own weight are applied when shown (`TestWords.WeightOf`), so a later rule change needs no
+rewording. An entry from version 2 or 3 is read as it is and worded again on the next paid run (`weighed` absent), as D634 did
+for own cases: Kavita's 3 worded behaviours are paid for again. (3) **The PM's weight goes with an answer:** `tests answer "3.7
+X1" gap --weight minor` (the line reads `gap minor 'note'` in `answers.yaml`, `test-map` v3); refused on a priority or with
+`clear`. On the dashboard "Mark as minor" / "Mark as serious" shows under an answered case and resends its answer with the new
+weight; changing an answer keeps the PM's weight; a waiting case shows the AI's or code's weight until answered. (4) **The
+dashboard reuses what it has:** the weight is the existing dot and word (Serious in the warning tone, Minor neutral) with its
+reason; the tag a muted "Input check: " before the rule; the short name on the row and the full sentence first when opened; the
+generic risk line goes where cases name the risks, also under a screen; the row says "1 serious risk." No new component, so
+no design options were drawn (D728 not run); the owner hasn't seen it yet. (5) **Phase 6** reads `test-map` only through
+`TestPages.Load` for priorities; it is marked `needs review` (D20), its `consumes` left at 2 for the owner. **Why:** a case kept
+with no weight would show the old bundled sentence's problem again (which one is serious?); a weight with no answer would need
+a third value in `answers.yaml` for little gain. **Cost:** a case the writer weighs badly twice is lost from the page (counted
+as dropped); the PM can't set a weight before answering.

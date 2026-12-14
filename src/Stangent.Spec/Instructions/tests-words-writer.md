@@ -30,6 +30,8 @@ kept per user. Keep your reading to what the open kinds need.
 
 For each flow, give:
 
+0. `name` (D717): the behaviour in about five plain words, a title for the PM's list ("Add or remove from Want to Read",
+   "Change a series' cover image"). At most 8 words, no code names, and not your B line cut short: name it in words of its own.
 1. `lines`: one line per item, every item listed and no others, each one plain sentence of at most 200 characters:
    - B: what the user gets done, in business words, covering every branch ("Add a series to your Want to Read list, or take
      it off if it's already there").
@@ -42,7 +44,11 @@ For each flow, give:
    - `case`: a real risk the app doesn't handle. `text` says what could go wrong for the user, as a PM would ("Clicking the
      star twice quickly may leave the series on the list when the user meant to take it off"); `why` says for developers
      what is missing ("no check that the list is non-empty before saving"); `looked` cites the lines you checked and found
-     no guard in.
+     no guard in. `weight` says how much it matters (D741): `serious` when it could do harm (data lost, changed or seen by the
+     wrong person, harmful content let in, money, the app unusable for someone) or `minor` when it is an annoyance or a rare
+     corner (a format that doesn't load, a list briefly out of order). `weightWhy` says why, in one plain sentence ("A file
+     posing as an image could carry harmful code to every reader"; "Most covers are JPEG or PNG, so few users meet it"). Code
+     makes E3 and E4 serious whatever you say; the PM can change any weight.
    - `handled`: the app prevents it. `text` says what it prevents, in business words; the first line in `looked` is the line
      that prevents it (a unique index, an upsert, a check, a disabled button).
    - `none`: not a real risk here. `text` is the plain reason ("The app has one account and no roles"); `looked` cites the
@@ -54,7 +60,8 @@ For each flow, give:
    two people changing the same thing, a limit (a page far down the list, a file too big, a quota used up). Those are
    examples, not a list: name what this flow can really get wrong. Each gives `name` (a short name in plain words, at most
    80 characters: "Cancelling an order that has already shipped"), `text` (what could go wrong for the user, one sentence),
-   `why` (what is missing, for developers) and `looked` (the lines you read, as for the kinds). Propose only a risk the
+   `why` (what is missing, for developers), `weight` and `weightWhy` (as for a case) and `looked` (the lines you read, as
+   for the kinds). Propose only a risk the
    code you read shows is unhandled, never a guess; fewer good ones beat three weak ones, and none is fine.
 
 Rules, each checked by code:
@@ -63,7 +70,9 @@ Rules, each checked by code:
 - No code names in `text`: no class, method, table or variable names, no dotted names, no backticks. A word on screen in
   quotes is fine. If a code name really is the only word for it, a quote, item or fact must contain it exactly. `why` may
   name code.
-- One sentence per `text`, no line breaks.
+- One sentence per `text` and per `weightWhy`, no line breaks, no code names in `weightWhy`.
+- Every `case` and own case has `weight` (serious or minor) and `weightWhy`; `handled` and `none` have neither.
+- Every flow has `name`: at most 8 words, not its B line's first words.
 - Every listed kind gets one answer; no other kinds.
 - Each `looked` entry is `path:line` as the repo has it (the paths the input cites) and a `quote` copied from that line, at
   least 10 characters. Code checks the quote is on that line or within two lines of it.

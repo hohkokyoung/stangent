@@ -195,27 +195,29 @@ as Markdown, `<doc>.read.md`.
 ## An area of the app (D708, D714)
 
 An area of the list opens on the right: its name in plain words, one sentence with its coverage word and the counts ("Tests:
-Very low. No test checks any of the 52 measured ways through this code. …"), its priority (a select; Critical and
+Very low. This code can go 52 ways. Tests pass through 9 of them without checking the result, and never try 43.", D740), its priority (a select; Critical and
 Important are worked on first), who set it, and code's suggestion with "Use Critical". Then its behaviours by screen
-(D710), each one line (its name clamped to two lines until D717's short names; its rules tested and not, and what waits),
+(D710), each one line (D717: the writer's short name, "Select an image", else its name clamped to two lines; its rules tested
+and not, what waits, and how many of its risks are serious: "1 serious risk."),
 its coverage as a dot and word, and its own priority. A behaviour opens to D713's three parts: **What the app does** (the
 usual way and each case it handles), **Who may do it** (cases on a 🔒 path, role rules), each rule with Tested, Partly
-tested, Read, not proven, Not tested, Not measured, or Handled in code, not measured; **What could go wrong** (the edge
+tested, Read, not proven, Not tested, Not measured, or Handled in code, not measured, and its tag before it (D715: "Input check:
+…", "Access: …", "Business rule: …"; an access guard sits under Who may do it); **What could go wrong** (the edge
 cases to answer, those the app already handles, kinds judged no real risk). A behaviour the writer hasn't worded says so.
 One with an edge case waiting opens by itself. Coverage words: None (no test runs any of it), Very low (tests run it,
 check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not measured, counted as `tests map`
 counts them.
 
 - **Suggested priority (D709):** while an area has none, its row says code's suggestion and why, without counts
-  ("Suggested: Critical. Changes saved data and decides who may do it."), and "Use Critical" under the select sets it in
-  one click, as any priority. Code reads three risks per behaviour from the flow files: *decides who may do it* (an access
-  check or role rule of its own, not the shared sign-in check), *changes saved data* (a database save, a file written or
-  deleted), *talks to services outside the app* (an outside call). Critical when one behaviour changes saved data and
-  decides who may do it; Important when any behaviour has a risk; Not needed when the area only shows things; one step
+  ("Suggested: Critical. Saves data and checks who's allowed."), and "Use Critical" under the select sets it in
+  one click, as any priority. Code reads three risks per behaviour from the flow files: *checks who's allowed* (an access
+  check or role rule of its own, not the shared sign-in check), *saves data* (a database save, a file written or
+  deleted), *talks to services outside the app* (an outside call); the same words as the risk sentence (D740, D749).
+  Critical when one behaviour saves data and checks who's allowed; Important when any behaviour has a risk; Not needed when the area only shows things; one step
   lower at High coverage; none for shared code. Nothing is written until the PM uses it. Kavita: 15 Critical, 3
   Important, 10 Not needed.
-- **An opened area:** one sentence with the counts ("A test checks 2 of the 49 measured ways through this code. Tests run 9
-  of them without checking what they do, and 38 have no test. 4 more weren't measured."), who set the priority, what code
+- **An opened area:** one sentence with the counts (D740: "This code can go 53 ways. Tests prove 2 of them work, pass through 9
+  without checking the result, and never try 38. The other 4 couldn't be measured."), who set the priority, what code
   suggests with counts, then its behaviours **by screen** (D710): screens A–Z, "Opening a page" and "Background jobs" last;
   an area with more than ten behaviours shows its screens folded ("Cbl manager, 6 behaviours"), one with an edge case
   waiting or an answer not saved open. A behaviour's name is the AI's sentence when `tests words` gave one; else, by code,
@@ -224,13 +226,18 @@ counts them.
   "Opens Reading Lists (/lists)"; a job its method in words ("Backup database"), or its own job name when two jobs share a method ("Kavita+ want to read
   sync"). One line says where unworded names come
   from. The screen is the folder its code starts in, in words, "modal" read as "dialog" ("Import cbl dialog"). Under each
-  name, its risks in a sentence ("Changes saved data and decides who may do it.") and the FSD sentence a truth map links to
+  name, its risks in a sentence ("Worth testing: it saves data and checks who's allowed.", D740), left out where its edge cases
+  name them one by one, the full sentence when the row shows a short name, and the FSD sentence a truth map links to
   it (never a review's note on code the FSD leaves out); its coverage word; its own priority, "Same as the area" unless set.
-- **Edge cases** under their behaviour, as the PM's page lists them (`1.1 E6`, the AI's own `1.1 X1` marked so): the case
+- **Edge cases** under their behaviour, as the PM's page lists them (`1.1 E6`, the AI's own `1.1 X1` marked so): its weight
+  as a dot and word, Serious or Minor, and why ("Harmful code could reach every reader. The AI's weight; you can change it.";
+  code's for E3 and E4, "Code makes access risks serious."; or "Your weight."), D741, D742; the case
   in words, then "Is this a real problem in the app?" with "A real problem" (opens "What should happen instead?
   (optional)", the `--note`, and "Record answer") and "Fine as it is", equal buttons (DESIGN.md rule 8). An answer reads
   "Planter PM said on 13 Dec 2026: **a real problem**: “…”", or "Answered: … Not saved yet."; "Change answer" offers the
-  buttons again and "Take the answer back". A kind answered for the whole area in Claude Code (`3 E6 fine`) shows as the
+  buttons again and "Take the answer back"; "Mark as minor" (or "as serious") changes the weight in one click, kept with
+  the answer (`--weight`), and an answer changed later keeps the PM's weight. A weight goes with an answer: a case waiting
+  shows the AI's or code's until answered. A kind answered for the whole area in Claude Code (`3 E6 fine`) shows as the
   area's on each behaviour, with "Answer for this behaviour".
 - **Save:** a bar at the bottom while answers differ from the last commit ("3 answers are not saved yet. They count once
   saved, as a commit by Planter PM on `main`. Nothing is pushed.") with Save; then "Saved as Planter PM on branch `main`
