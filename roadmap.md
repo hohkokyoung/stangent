@@ -141,8 +141,8 @@ Every switch is gone, so each item below runs. Where an item still says "off" or
 ## Checks owed
 
 **Still owed:**
-- DB.1 (D740–D750, 2026-12-14): a narrow fresh check of the weights, short names, tags and sentences; then the paid
-  `tests words` run on Kavita (about $13 estimated, D743) after the owner's yes;
+- DB.1 (D740–D751, 2026-12-14, fresh-checked): the paid `tests words` run on Kavita (about $13 estimated, D743) after the
+  owner's yes;
 - the features built under D120 with no fresh check and turned on by D381 that never ran on a real repo (D388 lists them);
 - D161's real `--repeat` (a three-run repeatability check against real Claude Code);
 - the proof re-run on its own bar (D109; tm's verdict in front of it is measured, D407–D409);

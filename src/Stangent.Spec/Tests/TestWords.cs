@@ -194,7 +194,7 @@ public static partial class TestWords
         TestPages.CheckMapId(map, mapId);
         var chosen = Chosen(map, areas, suggested: true);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "No area is ranked critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "No area is ranked or suggested critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
         var words = Load(root);
         var picks = chosen.SelectMany(a => a.Flows).Select(f => TestCases.For(root, f, map.IsShared)).OfType<TestCases.Picks>().ToList();
         // D634: an entry written before the writer's own cases were asked for is worded again, so it gets them; D741: so is
@@ -587,7 +587,8 @@ public static partial class TestWords
             {
                 ["itemsHash"] = hash,
                 ["lines"] = new JsonObject([.. r.Lines.OrderBy(kv => kv.Key, O).Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))]),
-                ["failed"] = new JsonArray([.. r.Failed.Order(O).Select(f => (JsonNode)f)]),
+                // A short name that failed asks for the retry but is no line: the page counts only lines as kept in code's words.
+                ["failed"] = new JsonArray([.. r.Failed.Where(f => f != "name").Order(O).Select(f => (JsonNode)f)]),
                 ["weighed"] = true,
                 ["answers"] = new JsonArray([.. r.Answers.OrderBy(c => c.Kind).Select(c => (JsonNode)WriteAnswer(c))]),
                 ["dropped"] = r.Refused + r.Over,

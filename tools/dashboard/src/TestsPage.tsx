@@ -315,7 +315,8 @@ export function behaviourLine(b: Behaviour): string {
   const w = waitingIn(b);
   if (w > 0) bits.push(w === 1 ? '1 edge case waiting' : `${w} edge cases waiting`);
   // D740 (3): how many named risks are serious, so the row says which behaviour to look at first.
-  const serious = b.cases.filter((c) => c.weight === 'serious').length;
+  // A case the PM answered "fine as it is" isn't a risk any more.
+  const serious = b.cases.filter((c) => c.weight === 'serious' && c.answer !== 'fine').length;
   if (serious > 0) bits.push(serious === 1 ? '1 serious risk' : `${serious} serious risks`);
   return bits.length ? `${bits.join('. ')}.` : '';
 }

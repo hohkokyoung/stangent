@@ -44,6 +44,7 @@ public static partial class TestPages
         int Count(string mark) => paths.Count(p => p.Mark == mark);
         var total = paths.Count;
         var one = total == 1;
+        if (total == 0) return "No ways through this code were found yet.";
         var first = one ? "This code can go 1 way." : $"This code can go {total} ways.";
         var unmeasured = Count("unmeasured");
         if (unmeasured == total)
@@ -51,11 +52,12 @@ public static partial class TestPages
         var (proved, read, runs, none) = (Count("checks"), Count("read"), Count("runs"), Count("none"));
         // Each count once, in this order; the first says "of them" so the rest read as parts of the same whole, and a count
         // that is every measured way says so ("all 3", "any of the 3").
-        var only = new[] { proved, runs, none }.Count(n => n > 0) == 1 && read == 0;
+        // "all 3" only when that one kind is every way there is: with some unmeasured, "all 2" of 7 would mislead.
+        var only = new[] { proved, runs, none }.Count(n => n > 0) == 1 && read == 0 && unmeasured == 0;
         var verbs = new List<string>();
         string Of(int n, bool any = false) => one ? "it" : only ? (any ? $"any of the {n}" : $"all {n}")
             : verbs.Count == 0 ? $"{n} of them" : n.ToString(CultureInfo.InvariantCulture);
-        if (proved > 0) verbs.Add(one ? "prove it works" : $"prove {Of(proved)} work{(proved == 1 && !only ? "s" : "")}");
+        if (proved > 0) verbs.Add(one ? "prove it works" : $"prove {Of(proved)} work{(proved == 1 ? "s" : "")}");
         if (runs > 0) verbs.Add($"pass through {Of(runs)} without checking the result");
         if (none > 0) verbs.Add($"never try {Of(none, any: true)}");
         var said = first;

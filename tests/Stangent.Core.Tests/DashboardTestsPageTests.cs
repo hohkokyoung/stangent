@@ -65,6 +65,13 @@ public sealed class DashboardTestsPageTests : IDisposable
         Assert.Equal("This code can go 2 ways. Tests prove 1 of them works. For 1 more, an AI read the test as checking it, but that isn't proven.",
             TestPages.CoverageSaid([P("checks"), P("read")]));
         Assert.Equal("This code can go 2 ways. None of them has been measured by a coverage run yet.", TestPages.CoverageSaid([P("unmeasured"), P("unmeasured")]));
+        // The fresh check of D749: "all" only when that kind is every way there is, never "all 1" or "all 2" of 7.
+        Assert.Equal("This code can go 2 ways. Tests prove 1 of them works. The other one couldn't be measured.", TestPages.CoverageSaid([P("checks"), P("unmeasured")]));
+        Assert.Equal("This code can go 7 ways. Tests prove 2 of them work. The other 5 couldn't be measured.",
+            TestPages.CoverageSaid([P("checks"), P("checks"), .. Enumerable.Repeat(P("unmeasured"), 5)]));
+        Assert.Equal("This code can go 3 ways. Tests prove all 3 work.", TestPages.CoverageSaid([P("checks"), P("checks"), P("checks")]));
+        Assert.Equal("This code can go 1 way. Tests never try it.", TestPages.CoverageSaid([P("none")]));
+        Assert.Equal("No ways through this code were found yet.", TestPages.CoverageSaid([]));
     }
 
     [Fact]

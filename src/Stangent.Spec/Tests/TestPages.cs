@@ -518,7 +518,8 @@ public static partial class TestPages
             key = CaseKey(area, kind);
             what = $"{area.N} E{kind}, {TestCases.KindNames[kind].ToLowerInvariant()} across {area.Name} (a flow's own answer wins)";
         }
-        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight);
+        // D742: an answer changed without --weight keeps the PM's weight; clear takes both back.
+        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight ?? map.CaseCalls.GetValueOrDefault(key)?.Weight);
         Directory.CreateDirectory(Path.Combine(root, Folder));
         File.WriteAllText(AnswersPath(root), RenderAnswers(map.AreaCalls, map.FlowCalls, cases));
         return new JsonObject
@@ -543,7 +544,8 @@ public static partial class TestPages
         var cases = new Dictionary<string, Given>(map.CaseCalls, O);
         var key = OwnKey(flow.Id, n);
         var what = $"{area.N}.{f} X{n}{(own is null ? "" : $", {own.Name.TrimEnd('.')}")} on {flow.Name}";
-        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight);
+        // D742: an answer changed without --weight keeps the PM's weight; clear takes both back.
+        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight ?? map.CaseCalls.GetValueOrDefault(key)?.Weight);
         Directory.CreateDirectory(Path.Combine(root, Folder));
         File.WriteAllText(AnswersPath(root), RenderAnswers(map.AreaCalls, map.FlowCalls, cases));
         return new JsonObject

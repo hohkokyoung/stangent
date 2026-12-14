@@ -600,6 +600,10 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1", "critical", mapId, null, "serious")).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X1", "gap", mapId, null, "huge")).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X1", "clear", mapId, null, "minor")).Code);
+        // An answer changed without --weight keeps the PM's weight (the fresh check of D750); clear takes both back.
+        TestPages.Answer(Root, "1.1 X1", "fine", mapId);
+        Assert.Contains("'flow:click-toggle X1': fine minor", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
+        TestPages.Answer(Root, "1.1 X1", "clear", mapId);
         TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan");
         File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': fine\n");
         Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Write(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));

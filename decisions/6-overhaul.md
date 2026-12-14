@@ -7147,3 +7147,16 @@ no design options were drawn (D728 not run); the owner hasn't seen it yet. (5) *
 with no weight would show the old bundled sentence's problem again (which one is serious?); a weight with no answer would need
 a third value in `answers.yaml` for little gain. **Cost:** a case the writer weighs badly twice is lost from the page (counted
 as dropped); the PM can't set a weight before answering.
+
+## D751 · DB.1's fresh check: five fixes, two gaps kept
+
+**Date:** 2026-12-14. **Who:** a fresh reviewer agent (D61) on `ecd3d3b..88103e2`; the fixes my calls. **Found and fixed:**
+(1) the tests sentence said "Tests prove all 1 work" and "all 2" of 7 when some ways weren't measured: "all"/"any of the" now
+only when one kind is every way there is, and "This code can go 0 ways" became "No ways through this code were found yet."
+(new assertions, none changed); (2) the row's "1 serious risk" counted a case the PM answered "fine as it is": no longer;
+(3) a short name that failed was stored among `failed` lines, so the developer page counted a line in code's words that wasn't
+one: it asks for the retry but is no longer stored; (4) `tests answer` without `--weight` erased the PM's weight while the
+dashboard kept it: both keep it now, `clear` takes both back; (5) the `no_areas` refusal now says "ranked or suggested".
+**Kept, known gaps:** an own case the PM answered before version 4 is carried as it is and shows "weight not set" until the
+PM marks it (the writer is told never to repeat it); `TestChecks.cs`/`TestRead.cs` still call `checked.json` `test-map` v2,
+true of that file (v3 changed only `answers.yaml`). **Cost:** the reviewer's run, about 158k tokens on the owner's plan.
