@@ -501,6 +501,12 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   moving it: `carriedFrom: {ruling, by, on, commit}` says who ruled while the ruling is still that one (otherwise the moved
   line reads as a draft and D417 refuses a bare keep). A screen link's fingerprint leaves out page fields. The refresh's
   result counts `placedByPage`, `splitByPage` and lists `notInScope` by page. Kavita: 6 placed, 28 split, 66 not in scope.
+- **Each left-out control its own entry** (D732): undocumented code the review could tie only to its whole screen (no flow of
+  its own) is keyed by the screen's link and the control, `screen:…|/series|control:button “All”`, so each control is answered,
+  and given its sentence, on its own. An entry ruled before D732 that held a screen's controls together carries its ruling and
+  `carriedFrom` to each control split out of it (counted `splitByControl`), as D676 carries one into entries split by page.
+  The reviewer's own notes, not in the left-out shape, stay keyed by the screen. Kavita: 252 controls split out, none flagged,
+  none lost; kept findings owing a sentence went from 70 to 315 (most listed, asked only when a ticket lands on one, D414).
 - **Keep comes with the PM's sentence** (D417): `keep` needs `statement`, what the kept code should do. `fsd rule … keep`
   without `--words` is refused; `rulings-check` refuses a bare keep whose `ruling` line isn't committed, and one already
   committed is listed (`needsWords`, a warning) and counts as blank (`standing: blank`, `needsWords: true` in the map)

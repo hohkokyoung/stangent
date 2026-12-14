@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Changes, Finding, Review, Saved, TruthMapData } from './types';
+import type { Changes, Finding, LinkedTicket, Review, Saved, TruthMapData } from './types';
 import { ApiError, postJson } from './api';
-import { Inline, rulingSentence } from './TruthMap';
+import { Inline, PostRuling, rulingSentence, rulingsToPost, type TicketActions } from './TruthMap';
 
 /** The answers not saved yet, with the section each is in. */
 export function unsavedAnswers(map: TruthMapData): { f: Finding; where: string }[] {
@@ -37,7 +37,9 @@ export function limitOf(text: string): number | null {
  * covers placed where the PM picks, "the app is right" drafted by AI under a limit the PM types), then exactly what the
  * commit approves (D380), then Save: one commit under the PM's git name, never pushed.
  */
-export function SavePage({ doc, map, changes, reload }: { doc: string; map: TruthMapData; changes: Changes | null; reload: () => Promise<void> }) {
+export function SavePage({ doc, map, changes, reload, tickets = [] }: {
+  doc: string; map: TruthMapData; changes: Changes | null; reload: () => Promise<void>; tickets?: LinkedTicket[];
+}) {
   const url = (what: string) => `/api/${what}/${encodeURIComponent(doc)}`;
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState<{ message: string; details: string[] } | null>(null);
@@ -81,6 +83,7 @@ export function SavePage({ doc, map, changes, reload }: { doc: string; map: Trut
             team shares code.
           </p>
         </header>
+        <PostAfterSave doc={doc} map={map} tickets={tickets} reload={reload} />
         <p><a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>Open the truth map</a></p>
       </div>
     );
@@ -298,5 +301,28 @@ function ReviewList({ review }: { review: Review }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** D722: after Save, one "Post to KEY" per ticket whose question the saved rulings answer; nothing is posted by itself. */
+function PostAfterSave({ doc, map, tickets, reload }: { doc: string; map: TruthMapData; tickets: LinkedTicket[]; reload: () => Promise<void> }) {
+  const findings = map.chapters.flatMap((c) => c.rows.flatMap((r) => r.findings));
+  const posts = rulingsToPost(findings, tickets);
+  if (posts.length === 0) return null;
+  const actions: TicketActions = {
+    pull: async () => {},
+    post: async (key, entry) => { await postJson(`/api/ticket-post/${encodeURIComponent(doc)}`, { key, entry }); await reload(); },
+  };
+  return (
+    <section className="save-step list" aria-labelledby="post-heading">
+      <h2 id="post-heading">Tell the tickets that asked</h2>
+      <p>{posts.length === 1 ? 'A ticket asked for a ruling you just saved.' : `${posts.length} tickets asked for rulings you just saved.`} Post each when you're ready; nothing is posted by itself.</p>
+      {posts.map(({ t, f }) => (
+        <div key={`${t.key}-${f.entry}`} className="post-line">
+          <span>{t.key}{t.title ? `: ${t.title}` : ''}</span>
+          <PostRuling t={t} entry={f.entry!} actions={actions} />
+        </div>
+      ))}
+    </section>
   );
 }

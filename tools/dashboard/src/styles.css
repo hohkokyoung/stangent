@@ -101,23 +101,6 @@ h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; colo
   min-height: 36px;
   padding: 0 var(--space-3);
 }
-
-/* ---- notice: the one thing that waits ------------------------------------------------------------------------- */
-
-.notice {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-control);
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-.notice-icon { color: var(--accent); }
-.notice-text { font-size: var(--text-small); line-height: 1.5; }
-.notice-text strong { font-weight: 600; }
 .link-button {
   border: 0;
   background: transparent;
@@ -130,30 +113,8 @@ h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; colo
   color: var(--accent);
 }
 .link-button:hover { color: var(--accent-strong); }
-
-/* ---- sections and the filter ---------------------------------------------------------------------------------- */
-
-.sections { display: flex; flex-direction: column; gap: var(--space-4); }
-.sections-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
 h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-/* No grey baseline: the filter sits on the list, whose border is already the line there (D675). */
-.tabs { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
-.tab {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  min-height: 36px;
-  padding: var(--space-2) 0 var(--space-2);
-  font-size: var(--text-small);
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-.tab:hover { color: var(--ink); }
-.tab:focus-visible { outline-offset: -2px; }
-.tab[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
 .empty { font-size: var(--text-small); color: var(--ink-muted); }
-
-.chapters { display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* ---- list: one container, rows split by hairlines ------------------------------------------------------------- */
 
@@ -163,54 +124,11 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
   border-radius: var(--radius-container);
   overflow: hidden;
 }
-.list-title {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5) var(--space-2);
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--ink);
-}
-/* D679: a heading from the app's own menu inside a list ("Server"), a hairline above all but the first. */
-.list-group + .list-group { border-top: 1px solid var(--rule-soft); }
-.list-group-title {
-  padding: var(--space-3) var(--space-5) var(--space-1);
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--ink-muted);
-}
 .num { color: var(--ink-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
-/* The first row has no top line: the container's border is the only line there (DESIGN.md, List). */
-.row + .row { border-top: 1px solid var(--rule-soft); }
-.row { scroll-margin-top: var(--space-4); }
-.row-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  padding: var(--space-3) var(--space-5);
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-}
-.row-head:hover { background: var(--subtle); }
-.row-head:focus-visible { outline-offset: -2px; }
 .chevron { flex-shrink: 0; color: var(--ink-icon); transition: transform 0.15s; }
 .chevron.open { transform: rotate(90deg); }
-.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.row-name { display: flex; gap: var(--space-2); font-size: var(--text-body); font-weight: 500; color: var(--ink); }
-/* D680: why the row has its tag, under its name. */
-.row-why { font-size: var(--text-small); color: var(--ink-muted); }
-.show-rest { margin-top: var(--space-3); }
-/* Space at the top, so the heading's hover band never touches the first finding. */
-.row-detail { padding: var(--space-3) var(--space-5) var(--space-4) calc(var(--space-5) + 14px + var(--space-3)); }
 /* D681: the findings are a numbered list; the numbers sit in the margin under the row's chevron, the boxes where they were. */
 .row-detail:has(.findings) { padding-left: var(--space-5); }
-.row-detail:has(.findings) > :not(.findings) { margin-left: calc(14px + var(--space-3)); }
-.finding-item { display: grid; grid-template-columns: calc(14px + var(--space-3)) minmax(0, 1fr); align-items: start; }
-.finding-n { padding-top: var(--space-2); font-size: var(--text-small); font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; line-height: 1.7; }
 .note { font-size: var(--text-small); color: var(--ink-muted); }
 
 /* ---- status tags: tinted, small corners, a word always ------------------------------------------------------- */
@@ -224,11 +142,9 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
   border-radius: var(--radius-tag);
   padding: 2px var(--space-2);
 }
-.tag-ruling-needed { background: var(--accent); color: var(--on-accent); }
-.tag-words-needed, .tag-not-in-fsd { background: var(--info-bg); color: var(--info-fg); }
-.tag-settled, .tag-agreed { background: var(--ok-bg); color: var(--ok-fg); }
-.tag-differs { background: var(--warn-bg); color: var(--warn-fg); }
-.tag-not-checked, .tag-out-of-scope, .tag-not-in-app, .tag-not-a-match { background: var(--neutral-bg); color: var(--neutral-fg); }
+.tag-not-in-fsd { background: var(--info-bg); color: var(--info-fg); }
+.tag-agreed { background: var(--ok-bg); color: var(--ok-fg); }
+.tag-out-of-scope, .tag-not-in-app, .tag-not-a-match { background: var(--neutral-bg); color: var(--neutral-fg); }
 
 /* ---- findings inside an opened row ---------------------------------------------------------------------------- */
 
@@ -251,8 +167,6 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
   background: var(--subtle);
 }
 .ruling-strip.waiting { background: var(--accent-soft); border-top-color: var(--accent-line); }
-/* D693: how to give a waiting ruling, on its own line under "Waiting for a ruling". */
-.how-to-rule { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .ruling-words { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .finding-label { font-weight: 600; color: var(--ink); }
 /* A finding's controls: the screen once, then one short line each (D677). */
@@ -344,7 +258,7 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
   cursor: pointer;
   text-align: center;
 }
-.button:focus-visible, .link-button:focus-visible, .home-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.button:focus-visible, .link-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .button:disabled { cursor: default; opacity: 0.55; }
 .button-primary { min-height: var(--target-min); border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
 a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
@@ -396,7 +310,6 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .home-row + .home-row, .save-step + .save-step, .sentence + .sentence, .home-row + .sentence { border-top: 1px solid var(--rule-soft); }
 .home-text { font-size: var(--text-body); line-height: 1.5; color: var(--ink); }
 .home-text strong { font-weight: 600; }
-.home-open { flex-shrink: 0; font-size: var(--text-small); font-weight: 600; padding: var(--space-2); }
 .tag-unsaved, .tag-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
 
 .save-step { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-5); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
@@ -416,9 +329,44 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   .save-step, .sentence { padding: var(--space-4); }
 }
 .answer-parts { flex-basis: 100%; display: flex; flex-direction: column; }
-.answer-part { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0; }
+.answer-part { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; }
 .answer-part + .answer-part { border-top: 1px solid var(--rule); }
-.answer-part-name { font-size: var(--text-small); color: var(--ink); }
+/* D739: a group of controls below the tinted ruling line, on the box's own background: one plain line each, hairlines
+ * between, the row being written in tinted with its field under it (no panel). */
+.control-list { padding: 0 var(--space-4) var(--space-2); }
+.control-list .answer-parts { gap: 0; }
+.control-list .answer-part { padding: var(--space-3) 0; }
+.control-list .answer-part + .answer-part { border-top: 1px solid var(--rule-soft); }
+/* The row being written in keeps its place in the list (no panel, no tint): its field sits under its name, with room
+ * before the next hairline. */
+.control-list .answer-part:has(.answer-words) { padding-bottom: var(--space-5); }
+.answer-part-name code { font-size: var(--text-meta); color: var(--ink-muted); }
+.controls-where { margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--rule-soft); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.answer-part-name { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); min-width: 0; overflow-wrap: anywhere; }
+.answer-part-name .control-name { color: var(--ink); }
+.answer-part-control { display: block; }
+/* D737: a keep with a description: a check (take it as it is) and a pencil (edit it first), square, the same weight. */
+.icon-pair { display: inline-flex; gap: var(--space-1); }
+.icon-button {
+  width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-icon); cursor: pointer;
+}
+.icon-button:hover:not(:disabled) { background: var(--subtle); color: var(--ink); }
+.icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.icon-button:disabled { opacity: 0.5; cursor: default; }
+/* D736: a control's row: its name and what it does, its answer buttons at the right; a sentence field opens under it. */
+.answer-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); row-gap: var(--space-2); align-items: start; }
+.answer-part .answer { display: contents; }
+.answer-part .answer-buttons { grid-column: 2; grid-row: 1; }
+.answer-part .answer > :not(.answer-buttons) { grid-column: 1 / -1; }
+/* D736: the strip's first line keeps the ruling, its toggle at the right; the rest folds. */
+.strip-head { flex-basis: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.strip-toggle { flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--space-2); }
+.strip-body { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+@media (max-width: 767px) {
+  .answer-part { grid-template-columns: minmax(0, 1fr); }
+  .answer-part .answer-buttons { grid-column: 1; grid-row: auto; }
+}
 .from-list { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
 .from { font-size: var(--text-small); color: var(--ink-muted); }
 
@@ -467,53 +415,8 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .fsd-reqs { list-style: disc; }
 .fsd-reqs li::marker, .fsd-list li::marker { color: var(--ink-muted); }
 
-/* ---- the Tests page (D708) ------------------------------------------------------------------------------------- */
-
-/* One plain line of guidance under the subtitle (DESIGN.md rule 4). */
-.guidance { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
-
 /* Coverage words (DESIGN.md's status words): Low, Very low, None as the mockups had them; Medium, High, Not measured added. */
 .tag-cov-low { background: var(--low-bg); color: var(--low-fg); }
-.tag-cov-very-low { background: var(--warn-bg); color: var(--warn-fg); }
-.tag-cov-none, .tag-cov-not-measured { background: var(--neutral-bg); color: var(--neutral-fg); }
-.tag-cov-medium { background: var(--info-bg); color: var(--info-fg); }
-.tag-cov-high { background: var(--ok-bg); color: var(--ok-fg); }
-
-.test-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-/* Fixed columns, so opening a row never moves Coverage and Priority sideways. */
-.test-table thead th:nth-child(2) { width: 9em; }
-.test-table thead th:nth-child(3) { width: 12em; }
-.test-table thead th {
-  padding: var(--space-3) var(--space-5) var(--space-2);
-  text-align: left;
-  font-size: var(--text-meta);
-  font-weight: 600;
-  color: var(--ink-muted);
-  border-bottom: 1px solid var(--rule-soft);
-}
-.test-table thead th:first-child { padding-left: calc(var(--space-5) + 14px + var(--space-3)); }
-.test-table tbody + tbody { border-top: 1px solid var(--rule-soft); }
-.test-table td, .test-table th { vertical-align: middle; }
-.t-name { width: 100%; padding: 0; text-align: left; font-weight: inherit; }
-.t-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 52px;
-  padding: var(--space-3) var(--space-5);
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-}
-.t-head:hover { background: var(--subtle); }
-/* An area named like a namespace ("Kavita.Services › ReadingLists") must still wrap on a phone. */
-.t-name .row-name { overflow-wrap: anywhere; }
-.t-head:focus-visible { outline-offset: -2px; }
-.t-coverage { padding: var(--space-2) var(--space-5) var(--space-2) 0; white-space: nowrap; }
-.t-priority { padding: var(--space-2) var(--space-5) var(--space-2) 0; }
-.t-detail > td { padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 14px + var(--space-3)); }
 
 .priority { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
 .priority-pick { display: flex; align-items: center; gap: var(--space-2); }
@@ -533,11 +436,11 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .priority select:disabled { opacity: 0.55; }
 
 .area-detail { display: flex; flex-direction: column; gap: var(--space-4); }
-.area-said { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .behaviours-block { display: flex; flex-direction: column; gap: var(--space-2); }
 .behaviours-title { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .screens { border: 1px solid var(--rule-soft); border-radius: var(--radius-container); overflow: hidden; }
 .screen-group + .screen-group { border-top: 1px solid var(--rule-soft); }
+.screen-risk { padding: var(--space-1) var(--space-4) 0; }
 .screen-title { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .screen-head {
   width: 100%;
@@ -570,18 +473,300 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .edge-case .answer { margin-top: 0; }
 
 @media (max-width: 767px) {
-  .test-table thead th { padding: var(--space-3) var(--space-3) var(--space-2); }
-  .test-table thead th:first-child { padding-left: var(--space-4); }
-  .test-table thead th:nth-child(2) { width: 6.5em; }
-  .test-table thead th:nth-child(3) { width: 9em; }
-  .t-head { padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); gap: var(--space-2); }
-  .t-coverage, .t-priority { padding-right: var(--space-3); }
-  .t-coverage { white-space: normal; }
-  .t-coverage .tag { white-space: normal; display: inline-block; }
-  .t-priority .priority select { max-width: 7.5em; }
-  .t-detail > td { padding: 0 var(--space-4) var(--space-4); }
   .behaviour-head { flex-wrap: wrap; }
   .screens .behaviours { padding-left: 0; }
   .screen-head { padding: var(--space-2) var(--space-3); }
   .behaviour-main { flex-basis: 100%; }
 }
+
+/* ---- the main page (D723–D729): the list on the left, the picked section or area on the right ------------------- */
+
+.main-split { padding: 0; }
+.split { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); min-height: 100vh; }
+.pane {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--rule);
+  background: var(--surface);
+  padding: var(--space-5) 0 var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.pane-toggle { display: none; }
+.pane-body { display: flex; flex-direction: column; gap: var(--space-5); }
+.pane-top { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-4); }
+.search input {
+  width: 100%;
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+}
+.search input::placeholder { color: var(--ink-muted); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* D729: the list's own filter stays quiet text tabs. */
+.quiet-tabs { display: flex; gap: var(--space-4); }
+.quiet-tab {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 0;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.quiet-tab:hover { color: var(--ink); box-shadow: inset 0 -2px 0 var(--control-border); }
+.quiet-tab[aria-pressed='true'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.quiet-tab:focus:not(:focus-visible) { outline: none; }
+.quiet-count { font-variant-numeric: tabular-nums; color: var(--ink-muted); font-weight: 500; }
+.legend { font-size: var(--text-meta); line-height: 1.5; color: var(--ink-muted); }
+.pane-group { display: flex; flex-direction: column; gap: var(--space-1); }
+.pane-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.pane-heading span { font-weight: 400; color: var(--ink-muted); font-size: var(--text-meta); }
+.pane-list { list-style: none; margin: 0; padding: 0 var(--space-2); }
+.pane-chapter { display: block; padding: var(--space-3) var(--space-2) var(--space-1); font-size: var(--text-meta); font-weight: 600; color: var(--ink-muted); }
+.pane-item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 36px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--ink-body);
+}
+.pane-item:hover { background: var(--subtle); color: var(--ink); }
+.pane-item:focus-visible { outline-offset: -2px; }
+.pane-item[aria-current='true'] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.pane-label { min-width: 0; overflow-wrap: anywhere; }
+/* DESIGN.md rule 3's exception (D725): a plain bold count of what waits; grey for the backlog (D727 (5)). */
+.pane-count { flex-shrink: 0; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pane-count.backlog { font-weight: 500; color: var(--ink-muted); }
+.pane-note { flex-shrink: 0; font-size: var(--text-meta); font-weight: 400; color: var(--ink-muted); }
+.pane-empty { padding: var(--space-1) var(--space-4); font-size: var(--text-meta); color: var(--ink-muted); }
+.pane-more { align-self: flex-start; margin-left: var(--space-1); }
+
+.detail { min-width: 0; padding: var(--space-7) var(--space-10) calc(var(--space-10) + var(--space-6)); display: flex; flex-direction: column; gap: var(--space-6); }
+.section-view { max-width: var(--content-max); display: flex; flex-direction: column; gap: var(--space-6); }
+.section-view h1:focus { outline: none; }
+/* D733: a section's own text in The text tab, laid out as on the FSD page, with no marks. */
+.section-text { display: flex; flex-direction: column; gap: var(--space-3); }
+/* D734: an area opened from a Tests tab goes back to the section it came from; the unsaved bar stays as wide as the content. */
+.back-link { align-self: flex-start; padding: 0; }
+.detail > .save-bar { max-width: var(--content-max); }
+.prev-next { max-width: var(--content-max); display: flex; justify-content: space-between; gap: var(--space-4); border-top: 1px solid var(--rule-soft); padding-top: var(--space-4); }
+.prev-next .link-button { padding: 0; text-align: left; }
+.prev-next .link-button:last-child { text-align: right; }
+
+/* D725, D729: text tabs, no baseline; a grey underline on hover, the accent's when picked; a muted count for what waits. */
+.tabbed { display: flex; flex-direction: column; gap: var(--space-4); }
+.text-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.text-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink-body);
+}
+.text-tab:hover { color: var(--ink); box-shadow: inset 0 -2px 0 var(--control-border); }
+.text-tab[aria-selected='true'] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.text-tab:focus:not(:focus-visible) { outline: none; }
+.text-tab:focus-visible { outline-offset: 2px; border-radius: var(--radius-tag); }
+.show { position: relative; }
+.show-button { gap: var(--space-2); font-weight: 600; }
+.show-label { font-weight: 400; color: var(--ink-muted); }
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-1));
+  z-index: 5;
+  min-width: 13em;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-popover);
+}
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+.menu-item:hover { background: var(--subtle); }
+.menu-item[aria-checked='true'] { font-weight: 600; color: var(--accent); }
+.menu-count { color: var(--ink-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.hint { font-size: var(--text-small); color: var(--ink-muted); }
+
+/* D724, D729: a status is a 6px dot and its word, one shape throughout. */
+.dot-word { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-meta); font-weight: 600; color: var(--ink); white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--neutral-fg); }
+.dot-accent { background: var(--accent); }
+.dot-ok { background: var(--ok-fg); }
+.dot-ruled, .dot-info { background: var(--info-fg); }
+.dot-warn { background: var(--warn-fg); }
+.dot-low { background: var(--low-fg); }
+.dot-neutral { background: var(--ink-muted); }
+.dot-none, .dot-hollow { background: transparent; box-shadow: inset 0 0 0 1px var(--ink-icon); width: 8px; height: 8px; }
+
+.sentence-line { display: flex; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule-soft); }
+.read { font-size: var(--text-read); line-height: var(--line-read); color: var(--ink-body); }
+
+.ruling-page { font-size: var(--text-small); font-weight: 600; color: var(--ink); margin: 0 0 var(--space-2); }
+.answer-say { flex-basis: 100%; font-size: var(--text-meta); line-height: 1.5; color: var(--ink-muted); }
+.link-button.inline { min-height: 0; padding: 0; }
+.ticket-note { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
+.ticket-comment { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--canvas); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.ticket-comment p { margin: 0 0 var(--space-1); }
+.ticket-comment footer { font-size: var(--text-meta); color: var(--ink-muted); }
+.ticket-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
+.post-ruling { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.post-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; }
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+.link-main { flex: 1 1 22em; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.link-name { font-size: var(--text-body); font-weight: 500; color: var(--ink); }
+.link-why { font-size: var(--text-small); line-height: 1.5; color: var(--ink-muted); }
+.link-why.waits { color: var(--ink); font-weight: 600; }
+.link-side { display: flex; align-items: baseline; gap: var(--space-3); white-space: nowrap; }
+.link-state { font-size: var(--text-small); color: var(--ink-body); }
+.inline-link { font-size: var(--text-small); font-weight: 600; }
+/* D738: a part of the app on a Tests tab: a row opening in place to its priority and behaviours. */
+.area-row-head {
+  width: 100%; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit;
+}
+.area-row-head:hover { background: var(--subtle); }
+.area-row-head .chevron { margin-top: 5px; }
+.area-row-head .link-state { white-space: nowrap; }
+.area-row-body { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-2) var(--space-4) var(--space-5) calc(var(--space-4) + 14px + var(--space-3)); }
+.area-row-body.only { padding: 0; }
+
+/* An area (D714): its priority, then behaviours by screen, each opening to D713's three parts. */
+.area-priority { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.behaviours-title { font-size: var(--text-h2); }
+.behaviour-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.behaviour-open .chevron { margin-top: 3px; }
+/* Nothing to open: no chevron, the name kept in line with the names that have one (14px chevron + gap). */
+.behaviour-open.still { cursor: default; padding-left: calc(14px + var(--space-3)); }
+.behaviour-open:hover .behaviour-name { color: var(--accent-strong); }
+/* D717 not built yet: a long name is clamped to two lines; the whole name is in its title and in the opened card. */
+.behaviour-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.behaviour-parts { display: flex; flex-direction: column; gap: var(--space-4); padding-left: calc(14px + var(--space-3)); }
+.part { display: flex; flex-direction: column; gap: var(--space-2); }
+.part-title { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rule { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--rule-soft); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.rule:first-child { border-top: 0; }
+.rule-text { min-width: 0; overflow-wrap: anywhere; }
+
+.nav-count { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.setting { margin: 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius-container); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-2); }
+.setting legend { padding: 0 var(--space-1); font-weight: 600; color: var(--ink); }
+.setting-choice { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: var(--text-small); color: var(--ink-body); }
+
+@media (max-width: 1023px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .pane { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); max-height: none; padding: var(--space-2) var(--space-4); }
+  .pane-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--target-min);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pane-body { display: none; padding: var(--space-4) 0 var(--space-2); }
+  .pane-body.open { display: flex; }
+  .pane-top { padding: 0; }
+  .pane-heading { padding: 0; }
+  .pane-list { padding: 0; }
+  .detail { padding: var(--space-5) var(--space-4) var(--space-10); }
+}
+@media (max-width: 767px) {
+  .behaviour-parts { padding-left: 0; }
+  .link-side { white-space: normal; flex-wrap: wrap; }
+  .prev-next { flex-direction: column; }
+  .prev-next .link-button:last-child { text-align: left; }
+}
+.ruling-group { font-size: var(--text-small); font-weight: 600; color: var(--ink-muted); margin: var(--space-2) 0 var(--space-1); }
+
+/* Kept from the old list: a line's name and the line under it (behaviours, screens). */
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-name { display: flex; gap: var(--space-2); font-size: var(--text-body); font-weight: 500; color: var(--ink); }
+.row-why { font-size: var(--text-small); color: var(--ink-muted); }
+
+/* The section's tab bar and panel (D725, D729). */
+.tab-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tab-count { font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.tab-panel { display: flex; flex-direction: column; gap: var(--space-4); }
+.tab-panel > div:last-child .sentence-line { border-bottom: 0; padding-bottom: 0; }
+/* DESIGN.md's List: one container, lines split by hairlines, never a card per line. */
+.tab-panel.as-list { gap: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-container); overflow: hidden; }
+.tab-panel.as-list > div + div { border-top: 1px solid var(--rule-soft); }

@@ -180,7 +180,9 @@ Layer 3 names what a user sees with one lookup (`Labels`), which the PM inventor
   `device-card.save`, are found as written), then .NET resource XML (a neutral or English `.resx`, an `.xml` named for resources such
   as `defaultResources.nopres.xml`), keys looked up ignoring case. JSON first, then path order; the first file holding a key wins;
   `|`-joined keys are alternatives, the first found wins. A value that only refers to another key (`"{{common.cancel}}"`) is that
-  key's words.
+  key's words. D731: words that hold `{{…}}` among other words put each other key's words in, and name a value the app fills in
+  as it runs in square brackets: `"{{settings.scrobbling}}: {{value}}"` reads "Scrobbling: [value]", `"{{seriesName}} Details"`
+  reads "[series name] Details". A review's notes stored before D731 are read the same way when `fsd rulings` refreshes.
 - **Buttons:** text key, else the words written in the markup, else ❓ with the handler's short name.
 - **Fields** (`form-field`): label keys, else label words; a Razor field bound with `asp-for` takes the label of the property it
   reaches (its `property`, the compiler's answer, joined to that property's server `form-field`: `[NopResourceDisplayName]`,

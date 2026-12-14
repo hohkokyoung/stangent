@@ -1,3 +1,4 @@
+using Stangent.Spec.Fsd;
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json.Nodes;
@@ -51,6 +52,94 @@ public class DashboardTests
 
     static JsonObject Row(JsonObject page, string number) =>
         page["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).OfType<JsonObject>().Single(r => (string)r["number"]! == number);
+
+    [Fact]
+    public void Each_section_counts_what_waits_on_the_pm_once_and_the_backlog_is_marked_apart()
+    {
+        var page = TruthMapPage.Build(Map(), "Shop");
+        // D727 (1): rulings waiting plus kept findings owing the FSD's words; a settled section counts nothing.
+        Assert.Equal(2, (int)Row(page, "7.2")["need"]!);
+        Assert.Equal(1, (int)Row(page, "7.1")["need"]!);
+        Assert.Equal(0, (int)Row(page, "1")["need"]!);
+        var none = page["chapters"]!.AsArray().OfType<JsonObject>().Single(c => (string)c["title"]! == "Not in any section")["rows"]![0]!;
+        Assert.True((bool)none["backlog"]!);
+        Assert.Equal(1, (int)none["need"]!);
+    }
+
+    [Fact]
+    public void Each_sentence_of_a_section_gets_its_mark_from_the_findings_that_quote_it()
+    {
+        var map = Map();
+        var s72 = map["sections"]!.AsArray().OfType<JsonObject>().Single(x => (string)x["section"]! == "7.2");
+        s72["text"] = "A list shows its summary. A filter box appears after 25 items. The owner can share it. Nobody said this one.";
+        var entries = s72["entries"]!.AsArray();
+        entries[0]!["key"]!["quote"] = "A list shows its summary.";
+        entries[2]!["key"]!["quote"] = "A filter box appears after 25 items.";
+        entries.Add((JsonNode)Entry("gap", "ruled", "code-right", quote: "The owner can share it."));
+        entries[3]!["jira"] = new JsonObject { ["key"] = "SHOP-7" };
+        var row = Row(TruthMapPage.Build(map, "Shop"), "7.2");
+        Assert.Equal(["agreed", "needs-you", "ruled-app", "none"], row["sentences"]!.AsArray().Select(x => (string)x!["mark"]!));
+        Assert.Equal("Nobody said this one.", (string?)row["sentences"]![3]!["text"]);
+        var findings = row["findings"]!.AsArray().OfType<JsonObject>().ToList();
+        var shared = findings.Single(f => (string?)f["fsd"] == "The owner can share it.");
+        // The sentence it quotes, the ticket its ruling came from, and its identity as a bug proof names it.
+        Assert.Equal((2, "SHOP-7", "S-1|The owner can share it."), ((int)shared["sentence"]!, (string)shared["ticket"]!, (string)shared["entry"]!));
+        Assert.Null(findings.Single(f => (string)f["kind"]! == "not-in-fsd")["sentence"]);
+    }
+
+    [Fact]
+    public void Each_list_item_and_table_row_is_its_own_sentence_with_its_own_mark()
+    {
+        // A bulleted list: each item is quoted and ruled on its own, so each keeps its own mark (never the whole list as one).
+        const string text = """
+            - The series screen shows the cover, with a Read button.
+            - A star button adds the series to Want to Read. It also removes it.
+            - The Edit button is shown only to administrators.
+
+            Each type starts with its own file types:
+
+            | Library type | File types |
+            |---|---|
+            | Manga | Archive, Image |
+
+            Manga series open on the Volumes tab.
+            """;
+        var marks = TruthMapPage.SentenceMarks(text,
+        [
+            new JsonObject { ["fsd"] = "The series screen shows the cover, with a Read button.", ["waiting"] = false, ["kind"] = "not-a-match" },
+            new JsonObject { ["fsd"] = "A star button adds the series to Want to Read.", ["waiting"] = false, ["kind"] = "agreed" },
+            new JsonObject { ["fsd"] = "Manga | Archive, Image", ["waiting"] = true, ["kind"] = "differs" },
+        ]);
+        Assert.Equal(
+        [
+            "The series screen shows the cover, with a Read button.", "A star button adds the series to Want to Read.", "It also removes it.",
+            "The Edit button is shown only to administrators.", "Each type starts with its own file types:", "Library type | File types",
+            "Manga | Archive, Image", "Manga series open on the Volumes tab.",
+        ], marks.Select(x => (string)x!["text"]!));
+        Assert.Equal(["not-a-match", "agreed", "none", "none", "none", "none", "needs-you", "none"], marks.Select(x => (string)x!["mark"]!));
+
+        // D733: The text tab gets the same text laid out as the FSD page lays it out: the list, the sentence, the table, the
+        // sentence, with no marks, and every word of it.
+        var blocks = FsdReading.SectionBlocks(text).OfType<JsonObject>().ToList();
+        Assert.Equal(["list", "sentences", "table", "sentences"], blocks.Select(b => (string)b["kind"]!));
+        Assert.Equal("A star button adds the series to Want to Read. It also removes it.", (string?)blocks[0]["items"]![1]);
+        Assert.Equal(["Manga", "Archive, Image"], blocks[2]["rows"]![1]!.AsArray().Select(c => (string)c!));
+        Assert.DoesNotContain(blocks, b => b.ContainsKey("mark"));
+        Assert.Empty(FsdReading.SectionBlocks(""));
+    }
+
+    [Fact]
+    public void A_short_sentence_never_takes_the_mark_of_a_longer_quote_that_contains_it()
+    {
+        var marks = TruthMapPage.SentenceMarks("Yes. The list shows yes or no for each item. Nothing else.",
+            [new JsonObject { ["fsd"] = "The list shows yes or no for each item.", ["waiting"] = true, ["kind"] = "differs" }]);
+        Assert.Equal(["none", "needs-you", "none"], marks.Select(x => (string)x!["mark"]!));
+        // A quote across two whole sentences marks both.
+        var f = new JsonObject { ["fsd"] = "A list has a title. The title must be unique.", ["waiting"] = false, ["kind"] = "agreed" };
+        marks = TruthMapPage.SentenceMarks("A list has a title. The title must be unique. It has a cover.", [f]);
+        Assert.Equal(["agreed", "agreed", "none"], marks.Select(x => (string)x!["mark"]!));
+        Assert.Equal(0, (int)f["sentence"]!);
+    }
 
     [Fact]
     public void Each_section_gets_one_status_by_the_rule()

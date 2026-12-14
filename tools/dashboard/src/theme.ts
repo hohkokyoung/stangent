@@ -11,12 +11,13 @@ export function chosenTheme(): 'light' | 'dark' | null {
   }
 }
 
+/** Sets data-theme from the choice now (Settings calls it when the PM picks one). */
+export function applyTheme(): void {
+  const dark = chosenTheme() === 'dark' || (chosenTheme() === null && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+
 export function followTheme(): void {
-  const media = matchMedia('(prefers-color-scheme: dark)');
-  const apply = () => {
-    const dark = chosenTheme() === 'dark' || (chosenTheme() === null && media.matches);
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  };
-  apply();
-  media.addEventListener('change', apply);
+  applyTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 }

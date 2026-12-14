@@ -222,3 +222,10 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
     "write a test" would be wrong). Owner: "yeah i think its pretty good". A short name per behaviour
     (the AI sentence wraps to three lines): D717, `tests words` writes one later with D715; until then the card clamps
     the sentence to two lines.
+26. **The main page built (D730, 2026-12-14).** D712–D729 built from board B6-dd on Kavita's real data: the list with its
+    counts, filter, search and folded app areas; a section in tabs with the Show dropdown; findings in DESIGN.md's box with
+    answers named by outcome and "Change"; linked tickets, "Check for new comments" and "Post to KEY" (once, after Save,
+    read back by a pull as `already`); areas with behaviours by screen and their three parts; Print the FSD; Settings with
+    the theme. Home, the Tests table and the FSD page removed. Checked: `dotnet build`, page tests, targeted C# tests,
+    a headless try (desktop, dark, 375px), `impeccable detect` (two hairlines named), a fresh review (29/36; faults fixed).
+    Not built: "Leave it out of the FSD" (asked, D730 (1)). Not committed: waits on the owner's yes.

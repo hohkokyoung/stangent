@@ -44,6 +44,10 @@ public static class TruthMapPage
             if (entries.Count == 0 && hasChildren) continue;
             var whole = level == 1;   // the chapter heading names it already (the mockup: "The chapter as a whole")
             var row = Row((string?)s["sectionId"] ?? number, number, title, whole, entries);
+            // D723, D724: the section's own sentences as the FSD has them (the committed text, D380), each with its mark.
+            row["sentences"] = SentenceMarks((string?)s["text"] ?? "", row["findings"]!.AsArray().OfType<JsonObject>().ToList());
+            // D733: The text tab shows the section clean, laid out as the FSD page lays it out; marks stay in Rulings.
+            row["blocks"] = FsdReading.SectionBlocks((string?)s["text"] ?? "");
             rows.Add((JsonNode)row);
             counted++;
             if ((string)row["sectionStatus"]! == Settled) settled++;
@@ -58,6 +62,8 @@ public static class TruthMapPage
         if (undocumented.Count > 0)
         {
             var row = Row("undocumented", "", "App behaviour the FSD doesn't cover", false, undocumented);
+            // D727 (5): what no section says is a backlog, not waiting on the PM: its count is shown grey, never in "Needs you".
+            row["backlog"] = true;
             chapters.Add((JsonNode)new JsonObject { ["number"] = "", ["title"] = "Not in any section", ["extra"] = true, ["rows"] = new JsonArray(row) });
             if ((string)row["sectionStatus"]! == RulingNeeded) waiting.Add((JsonNode)Waiting(row, "", "the code no section covers"));
         }
@@ -111,6 +117,8 @@ public static class TruthMapPage
         {
             ["key"] = key, ["number"] = number, ["title"] = title, ["whole"] = whole,
             ["sectionStatus"] = Status(needsRuling, needsWords, findings.Count),
+            // D727 (1): the one count of what waits on the PM here: rulings waiting plus kept findings owing the FSD's words.
+            ["need"] = findings.Count(f => (bool)f["waiting"]! || (bool)f["needsWords"]!),
             ["why"] = Why(findings),
             ["needsRuling"] = needsRuling, ["needsWords"] = needsWords,
             ["differsOrMissing"] = findings.Any(f => (string)f["kind"]! is "differs" or "not-in-app"),
@@ -190,6 +198,16 @@ public static class TruthMapPage
         },
     };
 
+    /// <summary>Whether an entry waits for the PM's ruling. A listed control nobody has ruled on is asked only when a ticket
+    /// lands on it (D414): it isn't waiting now; nor is anything on a page the FSD leaves out.</summary>
+    public static bool IsWaiting(JsonObject e) =>
+        (bool?)e["notInScope"] != true && ((string?)e["standing"] ?? "blank") switch
+        {
+            "blank" => (bool?)e["needsWords"] != true && !((bool?)e["onDemand"] == true && (string?)e["ruling"] is null),
+            "flagged" or "not-found" or "unconfirmed" => true,
+            _ => false,
+        };
+
     /// <summary>One finding in words: what the FSD says, what the app does, and its ruling.</summary>
     static JsonObject Finding(JsonObject e)
     {
@@ -207,13 +225,7 @@ public static class TruthMapPage
             "undocumented" => "not-in-fsd",
             _ => standing == "not-a-match" ? "not-a-match" : "agreed",
         };
-        // A listed control nobody has ruled on is asked only when a ticket lands on it (D414): it isn't waiting now.
-        var waiting = !outOfScope && standing switch
-        {
-            "blank" => !needsWords && !(listed && ruling is null),
-            "flagged" or "not-found" or "unconfirmed" => true,
-            _ => false,
-        };
+        var waiting = IsWaiting(e);
         var fsd = (string?)e["key"]?["quote"];
         // The review's notes on a match are its checklist, not the app's behaviour; the FSD's sentence says it all.
         var app = state == "match" ? [] : notes;
@@ -245,8 +257,60 @@ public static class TruthMapPage
             ["by"] = (string?)e["by"], ["on"] = (string?)e["on"], ["committed"] = (bool?)e["committed"],
             // D693: the question's number in truth-map.json, the one the PM says to Claude ("28 the FSD is right", D371).
             ["question"] = (int?)e["n"],
+            // D721: the ticket a ruling came from (its `jira:` line in rulings.yaml), and the entry's identity, which a pulled
+            // ticket's bug proof names when it stopped on this entry.
+            ["ticket"] = (string?)e["jira"]?["key"],
+            ["entry"] = EntryKey(e["key"] as JsonObject),
+            ["rulingCode"] = ruling,
         };
     }
+
+    /// <summary>An entry's identity, as <c>truth-map.json</c>'s <c>key</c> and a bug proof's <c>verdict.entry.key</c> both
+    /// write it: its section, then its FSD sentence or its link. Stable across reviews; the question number is not.</summary>
+    public static string? EntryKey(JsonObject? key) =>
+        key is null ? null : $"{(string?)key["section"] ?? ""}|{(string?)key["quote"] ?? (string?)key["link"] ?? ""}";
+
+    /// <summary>
+    /// D724: each sentence of a section (a list item and a table row are one each) with its mark, from the findings whose FSD sentence it is: <c>needs-you</c> (a ruling
+    /// waits), <c>agreed</c>, <c>ruled-app</c>, <c>ruled-fsd</c>, <c>ruled-words</c>, <c>ruled</c>, <c>not-a-match</c>, or
+    /// <c>none</c> when no finding quotes it ("No finding"). Several findings on one sentence: the one that waits wins. Each
+    /// finding quoting a sentence gets that sentence's index (<c>sentence</c>), so the page can show them together.
+    /// </summary>
+    public static JsonArray SentenceMarks(string text, List<JsonObject> findings)
+    {
+        // Cut as the reading copy cuts it (FsdReading.SectionSentences): each list item and table row on its own line, never
+        // a whole list run into one sentence that a finding on one item would mark.
+        var sentences = string.IsNullOrWhiteSpace(text) ? [] : FsdReading.SectionSentences(text);
+        var plain = sentences.Select(Plain).ToList();
+        var on = sentences.Select(_ => new List<JsonObject>()).ToList();
+        foreach (var f in findings)
+        {
+            if ((string?)f["fsd"] is not { } q || Plain(q) is not { Length: > 0 } pq) continue;
+            // The quote is a whole sentence (the usual case); else the sentences it spans, whole; else the one sentence it
+            // is part of. A short sentence ("Yes.") never takes the mark of a longer quote that merely contains it.
+            var spans = Enumerable.Range(0, plain.Count).Where(i => plain[i].Length >= 12 && pq.Contains(plain[i], StringComparison.Ordinal)).ToList();
+            var part = pq.Length >= 12 ? plain.FindIndex(s => s.Contains(pq, StringComparison.Ordinal)) : -1;
+            List<int> hit = plain.IndexOf(pq) is var eq and >= 0 ? [eq] : spans.Count >= 2 ? spans : part >= 0 ? [part] : [];
+            foreach (var i in hit) on[i].Add(f);
+            if (hit.Count > 0) f["sentence"] = hit[0];
+        }
+        var marks = new JsonArray();
+        for (var i = 0; i < sentences.Count; i++)
+            marks.Add((JsonNode)new JsonObject { ["text"] = sentences[i], ["mark"] = on[i].Count == 0 ? "none" : on[i].Select(Mark).OrderBy(MarkOrder).First() });
+        return marks;
+    }
+
+    static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s.Replace('’', '\'').Replace('‘', '\'').Replace('“', '"').Replace('”', '"'), @"\s+", " ").Trim();
+
+    static string Mark(JsonObject f)
+    {
+        if ((bool)f["waiting"]!) return "needs-you";
+        if ((string)f["kind"]! == "not-a-match") return "not-a-match";
+        if ((string)f["kind"]! == "agreed") return "agreed";
+        return (string?)f["rulingCode"] switch { "code-right" => "ruled-app", "fsd-right" => "ruled-fsd", "restated" => "ruled-words", _ => "ruled" };
+    }
+
+    static int MarkOrder(string mark) => mark switch { "needs-you" => 0, "ruled-fsd" => 1, "ruled-app" => 2, "ruled-words" => 3, "ruled" => 4, "not-a-match" => 5, _ => 6 };
 
     /// <summary>D676: a finding on a page the FSD leaves out: nothing asked, an earlier ruling kept on record.</summary>
     public static string OutOfScopeWords(string? ruling) => ruling switch

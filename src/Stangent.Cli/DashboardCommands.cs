@@ -21,7 +21,10 @@ static class DashboardCommands
             var wanted = pr.GetValue(port);
             if (wanted is < 0 or > 65535) throw new StangentException("usage", "--port must be between 0 and 65535.", ExitCodes.Usage);
             DashboardServer server;
-            try { server = await DashboardServer.StartAsync(root, wanted, pages, DashboardServer.TokensFile()); }
+            // D721, D722: the tracker stangent.yaml names, opened per pull or post under this person's own sign-in.
+            static Stangent.Tickets.IIssueTracker Open(StangentRepo repo) =>
+                Stangent.Tickets.Trackers.Open(repo, Stangent.Tickets.Secrets.SecretStores.Os(), Console.Error, new Stangent.Tickets.FolderRawSink(Stangent.Tickets.TicketPaths.TicketsDir(repo.Root)));
+            try { server = await DashboardServer.StartAsync(root, wanted, pages, DashboardServer.TokensFile(), openTracker: Open); }
             catch (IOException e) { throw new StangentException("port_in_use", $"Port {wanted} on 127.0.0.1 is taken: {e.Message} Leave --port out to take a free one.", ExitCodes.Usage); }
             await using (server)
             {

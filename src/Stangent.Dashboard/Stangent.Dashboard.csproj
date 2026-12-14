@@ -4,6 +4,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\Stangent.Core\Stangent.Core.csproj" />
     <ProjectReference Include="..\Stangent.Spec\Stangent.Spec.csproj" />
+    <ProjectReference Include="..\Stangent.Tickets\Stangent.Tickets.csproj" />
   </ItemGroup>
 
   <!-- The pages (React, D673): built by npm in tools/dashboard, shipped beside the stangent assemblies in dashboard/,

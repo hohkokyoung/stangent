@@ -1,24 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { Answered, Behaviour, Coverage, EdgeCase, Priority, TestArea, TestsData, TestsSaved } from './types';
-import { ApiError, getJson, postJson } from './api';
-import { Attention, ChevronRight } from './icons';
-import { Inline } from './TruthMap';
-import type { Load } from './App';
+import { createContext, useContext, useEffect, useState } from 'react';
+import type { Answered, Behaviour, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
+import { ApiError, postJson } from './api';
+import { ChevronRight } from './icons';
+import { Dot, Inline } from './TruthMap';
 
 // D708 (1): the server decides the word; the page only says it (DESIGN.md's status words).
 export const coverageWords: Record<Coverage, string> = {
   none: 'None', 'very-low': 'Very low', low: 'Low', medium: 'Medium', high: 'High', 'not-measured': 'Not measured',
 };
 export const priorityWords: Record<Exclude<Priority, ''>, string> = { critical: 'Critical', important: 'Important', 'not-needed': 'Not needed' };
-
-export type TestFilter = 'all' | 'not-set' | 'critical' | 'important';
-const filters: [TestFilter, string][] = [['all', 'All'], ['not-set', 'Not set'], ['critical', 'Critical'], ['important', 'Important']];
-
-export function keepArea(a: TestArea, filter: TestFilter): boolean {
-  if (filter === 'not-set') return a.priority === '';
-  if (filter === 'all') return true;
-  return a.priority === filter;
-}
 
 /** Edge cases waiting for the PM's answer (none given, for the behaviour or its area). */
 const waitingIn = (b: Behaviour) => b.cases.filter((c) => c.answer === null).length;
@@ -34,185 +24,70 @@ export function priorityWho(a: Answered & { priority: Priority }): string {
   return a.by ? `Priority set by ${a.by}${onDay(a.on)}.` : '';
 }
 
-/** Bumped by the notice's "Open": every screen holding a waiting edge case opens, even one the PM folded. */
+/** Bumped by "Open": every screen holding a waiting edge case opens, even one the PM folded. */
 const Reveal = createContext(0);
 
 /** D708 (2): one answer as `tests answer` takes it: a number from the server, a call, and for an edge case the PM's note. */
 export type TestAnswer = (number: string, call: string, note?: string) => Promise<void>;
 
-/** The Tests page (D708): loads the test map, sends each answer, and Save. */
-export function TestsPage({ project }: { project: string }) {
-  const [data, setData] = useState<Load<TestsData>>({ state: 'loading' });
-  const [saved, setSaved] = useState<TestsSaved | null>(null);
-  const reload = useCallback(async () => {
-    try {
-      setData({ state: 'ready', value: await getJson<TestsData>('/api/tests') });
-    } catch (e) {
-      setData({ state: 'error', message: (e as Error).message });
-    }
-  }, []);
-  useEffect(() => { reload(); }, [reload]);
-
-  if (data.state === 'loading') return <Header project={project} text="Reading the test map…" />;
-  if (data.state === 'error') return <Header project={project} text={`The test map couldn't be read: ${data.message}`} alert />;
-  const map = data.value;
-  const answer: TestAnswer = async (number, call, note) => {
-    await postJson('/api/tests/answer', { number, call, note: note ?? null, mapId: map.mapId });
-    setSaved(null);
-    await reload();
-  };
-  const save = async () => {
-    const result = await postJson<TestsSaved>('/api/tests/save');
-    setSaved(result);
-    await reload();
-  };
-  return <TestsView data={map} project={project} onAnswer={answer} onSave={save} saved={saved} />;
-}
-
-function Header({ project, text, alert = false }: { project: string; text: string; alert?: boolean }) {
-  return (
-    <div className="page">
-      <header className="page-header">
-        <h1>Test coverage</h1>
-        <p className="subtitle" role={alert ? 'alert' : 'status'}>{project ? `${project}: ` : ''}{text}</p>
-      </header>
-    </div>
-  );
-}
-
-const rowId = (number: string) => `area-${number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
-
-export function TestsView({ data, project, onAnswer, onSave, saved = null, initialFilter = 'all' }: {
-  data: TestsData;
-  project: string;
-  onAnswer: TestAnswer;
-  onSave: () => Promise<void>;
-  saved?: TestsSaved | null;
-  initialFilter?: TestFilter;
+/**
+ * D714, D719: one area of the app on the main page: where its tests stand in one sentence, its priority (with code's
+ * suggestion, D709), then its behaviours by screen (D710), each opening to its three parts (D713) and its edge cases.
+ * Its own Save (D708): one commit of the test answers and pages, apart from the FSD's.
+ */
+export function AreaView({ area, data, title, onAnswer, onSaved, onSave = () => postJson<TestsSaved>('/api/tests/save') }: {
+  area: TestArea; data: TestsData; title: string; onAnswer: TestAnswer; onSaved?: () => Promise<void>;
+  /** Save's call; the page tests give their own. */
+  onSave?: () => Promise<TestsSaved>;
 }) {
-  const [filter, setFilter] = useState<TestFilter>(initialFilter);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [reveal, setReveal] = useState(0);
-  const toggle = (n: string) => setOpen((o) => ({ ...o, [n]: !o[n] }));
-  const waiting = data.areas.filter((a) => waitingInArea(a) > 0);
-  const shown = data.areas.filter((a) => keepArea(a, filter));
-
-  // "Open" on the notice opens each area with an edge case waiting, under All, and goes to the first.
-  const openWaiting = () => {
-    setFilter('all');
-    setOpen((o) => ({ ...o, ...Object.fromEntries(waiting.map((a) => [a.number, true])) }));
-    setReveal((r) => r + 1);
-    // Two frames: the areas open, then their screens do.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const first = document.querySelector<HTMLElement>('.edge-case.waiting');
-      first?.scrollIntoView({ block: 'center' });
-      first?.querySelector('button')?.focus({ preventScroll: true });
-    }));
-  };
-
-  return (
-    <Reveal.Provider value={reveal}>
-    <div className="page">
-      <header className="page-header">
-        <h1>Test coverage</h1>
-        <p className="subtitle">
-          {project ? `${project}'s` : 'The app’s'} tests, area by area. {data.ranked} of {data.areas.length} {data.areas.length === 1 ? 'area has' : 'areas have'} a priority.
-        </p>
-        <p className="guidance">
-          Areas marked Critical or Important are worked on first: their behaviours put in plain words, their edge cases looked for, and missing tests written.
-          Each area has a suggestion from what its code does; use it or pick another.
-        </p>
-      </header>
-
-      {data.casesWaiting > 0 && (
-        <div className="notice">
-          <Attention className="notice-icon" />
-          <span className="notice-text">
-            <strong>
-              {data.casesWaiting === 1 ? 'An edge case waits for your answer' : `${data.casesWaiting} edge cases wait for your answer`}
-              {waiting.length === 1 ? ` in ${waiting[0].name}.` : '.'}
-            </strong>
-          </span>
-          <button type="button" className="link-button" onClick={openWaiting}>Open</button>
-        </div>
-      )}
-
-      <section className="sections" aria-labelledby="areas-heading">
-        <div className="sections-head">
-          <h2 id="areas-heading">Areas</h2>
-          <div role="group" aria-label="Show" className="tabs">
-            {filters.map(([f, label]) => (
-              <button key={f} type="button" className="tab" aria-pressed={f === filter} onClick={() => setFilter(f)}>{label}</button>
-            ))}
-          </div>
-        </div>
-        <p className="visually-hidden" aria-live="polite">
-          {filter === 'all' ? '' : `Showing ${shown.length} areas: ${filters.find(([f]) => f === filter)![1]}.`}
-        </p>
-        {shown.length === 0 ? (
-          <p className="empty">No area matches this filter.</p>
-        ) : (
-          <div className="list">
-            <table className="test-table">
-              <thead>
-                <tr>
-                  <th scope="col">Area</th>
-                  <th scope="col">Coverage</th>
-                  <th scope="col">Priority</th>
-                </tr>
-              </thead>
-              {shown.map((a) => (
-                <AreaRows key={a.number} area={a} open={!!open[a.number]} onToggle={() => toggle(a.number)} onAnswer={onAnswer} />
-              ))}
-            </table>
-          </div>
-        )}
-      </section>
-
-      <SaveBar data={data} saved={saved} onSave={onSave} />
-    </div>
-    </Reveal.Provider>
-  );
-}
-
-function CoverageTag({ coverage }: { coverage: Coverage }) {
-  return <span className={`tag tag-cov-${coverage}`}>{coverageWords[coverage]}</span>;
-}
-
-function AreaRows({ area, open, onToggle, onAnswer }: { area: TestArea; open: boolean; onToggle: () => void; onAnswer: TestAnswer }) {
-  const id = rowId(area.number);
   const waits = waitingInArea(area);
   return (
-    <tbody id={id}>
-      <tr className="t-row">
-        <th scope="row" className="t-name">
-          <button type="button" className="t-head" aria-expanded={open} aria-controls={open ? `${id}-detail` : undefined} onClick={onToggle}>
-            <ChevronRight className={open ? 'chevron open' : 'chevron'} />
-            <span className="row-main">
-              <span className="row-name">{area.name}</span>
-              {area.priority === '' && area.suggested && (
-                <span className="row-why">Suggested: {priorityWords[area.suggested.call]}. {area.suggested.brief}</span>
-              )}
-              {waits > 0 && <span className="row-why">{waits === 1 ? 'An edge case waits for your answer.' : `${waits} edge cases wait for your answer.`}</span>}
-            </span>
-          </button>
-        </th>
-        <td className="t-coverage"><CoverageTag coverage={area.coverage} /></td>
-        <td className="t-priority">
-          <PriorityPicker label={`Priority for ${area.name}`} value={area.priority} saved={area.saved} none="Not set"
-            onPick={(p) => onAnswer(area.number, p || 'clear')}
-            suggested={area.priority === '' ? area.suggested?.call : undefined} />
-        </td>
-      </tr>
-      {open && (
-        <tr className="t-detail" id={`${id}-detail`}>
-          <td colSpan={3}>
-            <AreaDetail area={area} onAnswer={onAnswer} />
-          </td>
-        </tr>
-      )}
-    </tbody>
+    <article className="section-view area-view" aria-labelledby="area-title">
+      <header className="page-header">
+        <h1 id="area-title" tabIndex={-1}>{title}</h1>
+        <p className="subtitle">
+          Tests: {coverageWords[area.coverage]}. {area.said}
+          {waits > 0 && (waits === 1 ? ' An edge case waits for your answer.' : ` ${waits} edge cases wait for your answer.`)}
+        </p>
+      </header>
+      <AreaBody area={area} title={title} onAnswer={onAnswer} />
+      <TestsSave data={data} onSaved={onSaved} onSave={onSave} />
+    </article>
   );
+}
+
+/** D738: an area's priority and its behaviours, with no page header: shown on its own page or opened inside a Tests tab. */
+export function AreaBody({ area, title, onAnswer }: { area: TestArea; title: string; onAnswer: TestAnswer }) {
+  const who = priorityWho(area);
+  return (
+    <>
+      <div className="area-priority">
+        <span className="side-label" id={`area-priority-label-${area.number}`}>Priority</span>
+        <PriorityPicker label={`Priority for ${title}`} value={area.priority} saved={area.saved} none="Not set"
+          onPick={(p) => onAnswer(area.number, p || 'clear')} suggested={area.priority === '' ? area.suggested?.call : undefined} />
+        {who && <p className="note">{who}</p>}
+        {area.suggested && <p className="note">Code suggests {priorityWords[area.suggested.call]}: {area.suggested.why}</p>}
+        <p className="note">Areas marked Critical or Important are worked on first: their behaviours put in plain words, their edge cases looked for, and missing tests written.</p>
+      </div>
+      <AreaDetail area={area} onAnswer={onAnswer} />
+    </>
+  );
+}
+
+/** D708: the tests' own Save, shown once wherever test answers are given (D738: once under a Tests tab). */
+export function TestsSave({ data, onSaved, onSave = () => postJson<TestsSaved>('/api/tests/save') }: {
+  data: TestsData; onSaved?: () => Promise<void>; onSave?: () => Promise<TestsSaved>;
+}) {
+  const [saved, setSaved] = useState<TestsSaved | null>(null);
+  // A new answer after a save shows the "not saved" bar again (unsaved > 0), so the old "Saved as" note can't linger.
+  const save = async () => { setSaved(await onSave()); await onSaved?.(); };
+  return <SaveBar data={data} saved={data.unsaved > 0 ? null : saved} onSave={save} />;
+}
+
+/** D724, D729: on the main page every status is a dot and its word, coverage too. */
+const coverageTone: Record<Coverage, string> = { none: 'neutral', 'very-low': 'warn', low: 'low', medium: 'info', high: 'ok', 'not-measured': 'neutral' };
+function CoverageTag({ coverage }: { coverage: Coverage }) {
+  return <Dot tone={coverageTone[coverage]} word={`Tests: ${coverageWords[coverage]}`} />;
 }
 
 /** A priority as a select: changing it back is the undo (D708). "Not saved" beside it until Save. */
@@ -270,21 +145,16 @@ export function byScreen(behaviours: Behaviour[]): { screen: string; behaviours:
 }
 
 function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }) {
-  const who = priorityWho(area);
   const same = area.priority === '' ? 'Same as the area' : `Same as the area (${priorityWords[area.priority]})`;
   const folded = area.behaviours.length > foldAbove;
   const screens = byScreen(area.behaviours);
   return (
     <div className="area-detail">
-      <p className="area-said">{area.said}{who ? ` ${who}` : ''}</p>
-      {area.suggested && (
-        <p className="area-said">Code suggests {priorityWords[area.suggested.call]}: {area.suggested.why}</p>
-      )}
       {area.behaviours.length === 0 ? (
         <p className="note">No behaviours of its own: this is code other areas share.</p>
       ) : (
         <div className="behaviours-block">
-          <h4 className="behaviours-title">Behaviours, by screen</h4>
+          <h2 className="behaviours-title">Behaviours, by screen</h2>
           {area.behaviours.some((b) => b.codeName) && (
             <p className="note">
               Named from the app’s buttons and code until an AI describes them in plain words, which it does for areas marked Critical or Important.
@@ -310,6 +180,9 @@ function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
   const waits = behaviours.some((b) => waitingIn(b) > 0);
   useEffect(() => { if (reveal > 0 && waits) setOpen(true); }, [reveal, waits]);
   const id = `screen-${behaviours[0].number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
+  // D739: a risk sentence every behaviour of the screen shares is said once, under the screen; a behaviour says its own
+  // only where it differs.
+  const shared = behaviours.every((b) => b.risksSaid && b.risksSaid === behaviours[0].risksSaid) ? behaviours[0].risksSaid : null;
   return (
     <section className="screen-group" aria-labelledby={`${id}-name`}>
       {folded ? (
@@ -323,31 +196,112 @@ function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
       ) : (
         <h5 className="screen-title" id={`${id}-name`}>{screen}</h5>
       )}
+      {open && shared && <p className="note screen-risk">{shared}</p>}
       {open && (
         <ul className="behaviours" id={id}>
-          {behaviours.map((b) => (
-            <li key={b.number} className="behaviour">
-              <div className="behaviour-head">
-                <span className="behaviour-main">
-                  <span className="behaviour-name"><Inline text={b.name} /></span>
-                  {b.risksSaid && <span className="row-why">{b.risksSaid}</span>}
-                  {b.spec && <span className="row-why">The FSD: “<Inline text={b.spec} />”</span>}
-                </span>
-                <CoverageTag coverage={b.coverage} />
-                <PriorityPicker label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
-                  none={same} onPick={(p) => onAnswer(b.number, p || 'clear')} />
-              </div>
-              {b.cases.length > 0 && (
-                <ul className="edge-cases" aria-label={`Edge cases for ${b.name}`}>
-                  {b.cases.map((c) => <EdgeCaseItem key={c.number} c={c} onAnswer={onAnswer} />)}
-                </ul>
-              )}
-            </li>
-          ))}
+          {behaviours.map((b) => <BehaviourItem key={b.number} b={b} same={same} onAnswer={onAnswer} shared={shared} />)}
         </ul>
       )}
     </section>
   );
+}
+
+const ruleWords: Record<RuleMark, [string, string]> = {
+  checks: ['Tested', 'ok'], runs: ['Partly tested', 'low'], read: ['Read, not proven', 'low'], none: ['Not tested', 'warn'],
+  unmeasured: ['Not measured', 'neutral'], handled: ['Handled in code, not measured', 'neutral'],
+};
+
+function Rules({ title, rules, none }: { title: string; rules: BehaviourRule[]; none: string }) {
+  return (
+    <div className="part">
+      <h4 className="part-title">{title}</h4>
+      {rules.length === 0 ? <p className="note">{none}</p> : (
+        <ul className="rules">
+          {rules.map((r, i) => (
+            <li key={i} className="rule">
+              <span className={r.code ? 'rule-text code-words' : 'rule-text'}>{r.code ? <code>{r.text}</code> : <Inline text={r.text} />}</span>
+              <Dot tone={ruleWords[r.mark][1]} word={ruleWords[r.mark][0]} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** D714 (2): one line per behaviour (its name clamped to two lines until D717's short names), opening to D713's three
+ * parts: what the app does, who may do it, what could go wrong (the edge cases to answer first). */
+function BehaviourItem({ b, same, onAnswer, shared = null }: { b: Behaviour; same: string; onAnswer: TestAnswer; shared?: string | null }) {
+  const reveal = useContext(Reveal);
+  const waits = waitingIn(b) > 0;
+  const [open, setOpen] = useState(waits);
+  useEffect(() => { if (reveal > 0 && waits) setOpen(true); }, [reveal, waits]);
+  const id = `behaviour-${b.number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
+  const p = b.parts;
+  // D739: a behaviour with nothing under it (no risk of its own, no FSD sentence, no parts, no edge cases) has no chevron:
+  // an arrow that opens nothing is noise.
+  const opens = (!!b.risksSaid && b.risksSaid !== shared) || !!b.spec || !!p || b.cases.length > 0;
+  const main = (
+    <span className="behaviour-main">
+      <span className="behaviour-name" title={b.name}><Inline text={b.name} /></span>
+      {behaviourLine(b) && <span className="row-why">{behaviourLine(b)}</span>}
+    </span>
+  );
+  return (
+    <li className="behaviour">
+      <div className="behaviour-head">
+        {opens ? (
+          <button type="button" className="behaviour-open" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+            <ChevronRight className={open ? 'chevron open' : 'chevron'} />
+            {main}
+          </button>
+        ) : (
+          <span className="behaviour-open still">{main}</span>
+        )}
+        <CoverageTag coverage={b.coverage} />
+        <PriorityPicker label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
+          none={same} onPick={(pr) => onAnswer(b.number, pr || 'clear')} />
+      </div>
+      {open && opens && (
+        <div className="behaviour-parts" id={id}>
+          {b.risksSaid && b.risksSaid !== shared && <p className="note">{b.risksSaid}</p>}
+          {b.spec && <p className="note">The FSD: “<Inline text={b.spec} />”</p>}
+          {/* Not described yet: "Behaviours, by screen" says so once for the area, not every behaviour. */}
+          {p && (
+            <>
+              <Rules title="What the app does" rules={p.does} none="Nothing recorded." />
+              <Rules title="Who may do it" rules={p.access} none="No check of its own on who may do it." />
+            </>
+          )}
+          {/* Nothing looked for yet: no heading over nothing; the area's header says Critical and Important come first. */}
+          {(b.cases.length > 0 || p) && <div className="part">
+            <h4 className="part-title">What could go wrong</h4>
+            {b.cases.length > 0 && (
+              <ul className="edge-cases" aria-label={`Edge cases for ${b.name}`}>
+                {b.cases.map((c) => <EdgeCaseItem key={c.number} c={c} onAnswer={onAnswer} />)}
+              </ul>
+            )}
+            {p && p.handled.length > 0 && (
+              <p className="note">Already handled by the app: {p.handled.map((h, i) => <span key={i}>{i > 0 && '; '}{h.kind.toLowerCase()} (<Inline text={h.by} />)</span>)}.</p>
+            )}
+            {p && p.quiet.length > 0 && <p className="note">Judged no real risk here: {p.quiet.map((k) => k.toLowerCase()).join(', ')}.</p>}
+            {p && b.cases.length === 0 && p.handled.length === 0 && p.quiet.length === 0 && <p className="note">Nothing found: this behaviour saves nothing and takes no id or text.</p>}
+          </div>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** D714 (2): a behaviour's one line: its rules tested and not, and what waits. */
+export function behaviourLine(b: Behaviour): string {
+  const rules = b.parts ? [...b.parts.does, ...b.parts.access] : [];
+  const tested = rules.filter((r) => r.mark === 'checks').length;
+  const bits: string[] = [];
+  if (rules.length > 0) bits.push(`${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}: ${tested} tested, ${rules.length - tested} not`);
+  const w = waitingIn(b);
+  if (w > 0) bits.push(w === 1 ? '1 edge case waiting' : `${w} edge cases waiting`);
+  return bits.length ? `${bits.join('. ')}.` : '';
 }
 
 /** The PM's answer on an edge case, in one sentence: who and when, the answer in bold, the note. */

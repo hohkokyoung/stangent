@@ -6791,3 +6791,217 @@ truth map; the main page's list shows counts of what waits (an exception to rule
 Settings; the Tabs component gains the hover and the "Show" dropdown. **Why:** the owner prefers keeping a filter at
 hand; the line under the bar answers the review's main objection (the PM couldn't tell the list was cut). **Cost:** one
 more control than the folded version; the PM opens a menu to see the choices.
+
+## D730 · The main page built: the calls made while building it
+
+**Date:** 2026-12-14. **Who:** my calls under the owner's standing rule (take my own recommendation and keep going), while
+building D712–D729 from board B6-dd. **What:** (1) **"Leave it out of the FSD" isn't built.** No ruling in `rulings.yaml`
+records "the app keeps it and the FSD stays silent": `keep` owes the FSD a sentence (D417) and `remove` asks for the app to
+change. So a kept finding owing words gets one button, "Add it to the FSD" (D727 (4)'s words, was "Write what it should
+do"), and a finding not yet ruled gets "Add it to the FSD" / "Take it out of the app". A third ruling would be a Phase 2
+change (rulings, truth map, `fsd rule`); asked of the owner in `questions.md`. (2) **The count** is per section: rulings
+waiting plus kept findings owing words (`need`, from the server); "Needs you" and the sidebar count the places with any
+(Kavita: 9, eight sections and Want to Read's edge case); the 55 things no section says are a grey backlog, never counted.
+(3) **Status is a dot and its word everywhere on the main page**, the area view's coverage and each rule's mark too, so one
+shape holds throughout (D724, D729). (4) **Below 1024px the list folds** under a "Contents" button showing the picked
+section, so the section comes first on a phone. (5) **Tickets:** a ticket is linked by its proof's stopped entry (by the
+entry's section and sentence or link, not its number, which can change) or by a ruling's `jira:` line; a ticket's question
+counts as its ruling, once; a question about nothing in the FSD is listed under "Not in any section" and answered in the
+tracker for now, since there is no finding to answer. "Post to KEY" is refused until the ruling is committed, and a second
+time; the post is kept in `.stangent/tickets/<KEY>/ruling-posted.json` and the posted log, and `ticket pull` reads that
+comment as `already`, so it is never drafted into `rulings.yaml`. (6) **Pages the FSD leaves out** are one line of the list,
+"Pages the FSD leaves out", each page under its menu heading inside it (D679 kept). (7) **`impeccable detect`** reports two
+things, both 1px grey dividers it reads as side stripes: the list's edge and the line between a Finding box's two sides,
+which DESIGN.md's Finding asks for. Kept and named here, not hidden by restyling (D728 asks for a clean detector; this is
+the conflict D728 says to name). (8) **Tests dropped or changed on purpose** by D724–D729: the old truth map list's notice,
+one status word per row, rows opening in place, the "why" line, numbered findings and tinted row tags; Home's tests; the
+Tests table, its priority filter and notice. The rest were moved to the new page and still pass. **Why:** each follows a
+decision already made or the data the page reads; (1) is the one place the drawing asked for something the rulings can't
+record. (9) **A fresh Sonnet review (D61, D728; ~105K tokens)** read the diff and screenshots: 29/36 on design. Fixed: a post is
+known by its own closing words ("Posted from Stangent's dashboard."), so a pull on another machine reads it as `already`
+and it isn't posted twice from there; Post is refused while `rulings.yaml` differs from the last commit, and for a page left
+out of scope; the backlog line counts what it holds; a sentence's mark comes from an exact quote, else the whole sentences a
+quote spans, else the one sentence holding it (a short sentence no longer takes a longer quote's mark); the Show list is a
+plain group of buttons with arrow keys, focus moved in and back; tab counts carry hidden words; the strip no longer repeats
+"Waiting for a ruling" under the box's "Needs your ruling". Kept against it, as the owner chose them: the list's and tabs'
+counts (D725, D727; its rule 3 at 2/4), the accent on every waiting strip and on links (D681, D729; rule 6 at 2/4), the
+labels "The FSD says" / "The app does" in small muted type (DESIGN.md's Finding). Left: a reload that fails after a write
+keeps the older ticket list until the next reload. **Cost:** until the owner answers (1), a kept finding can only be given
+its sentence or re-ruled with "Change".
+
+## D731 · A button's words read as the app shows them, never as `{{…}}`
+
+**Date:** 2026-12-14. **Who:** the owner ("these {{}} make no sense to PM", "fix the {{}} names also"), on Kavita's series
+screen, where a kept finding named the button "{{settings.scrobbling}}: {{value}}". **What:** amends D333. The translation
+lookup every reader shares (`Translations.Text`: flows, the inventory, page summaries, menus) says words holding `{{…}}`
+among other words as a user reads them: a `{{key}}` another file holds is that key's words (three hops at most), any other
+is a value the app fills in as it runs, named in plain words in square brackets (`{{value}}` → "[value]", `{{seriesName}}`
+→ "[series name]"). A value that is only a reference stays D333's: followed, and no words when no file holds the key.
+Kavita's 12 flow names with braces all read now ("Scrobbling: [value]", "[num] Series", "Liked by [amount] people,
+including you"). A review recorded before this stored the old name in its notes and checklist (code's words, not the
+agent's), so `fsd rulings` reads each note through the same rule: the page shows the new name with no paid review. **Why:**
+the PM can't answer about a button named in template code. Brackets say "the app puts something here" without guessing it
+("On" or "Off" is decided while the app runs). **Cost:** a flow's changed name changes its link's fingerprint; a refresh
+counts it as only Stangent's description changing (the app's code didn't), so no ruling is flagged.
+
+## D732 · Each left-out control is its own entry, answered on its own
+
+**Date:** 2026-12-14. **Who:** the owner ("these are all individual features no?", "this one also"), on Kavita's 3.1, where
+one kept finding held ten unrelated buttons (Kavita+ filters, a warning, a card click) and asked for one sentence for all.
+**What:** undocumented findings were keyed by section and link (D366); a control with no flow of its own links to its whole
+screen, so every such control on a screen shared one entry, one ruling and one sentence. Now a control in the left-out
+shape (`FsdReview.LeftOutNote`) linked to a screen is keyed by the screen's link plus the control by kind and name (its code
+name when it shows none): `screen:page:…|/library/:libraryId/series/:seriesId|control:button “All”`. The link itself, its
+fingerprint and the rulings contract's fields are unchanged (the key's `link` is a longer string, read and matched as
+before, so `rulings` stays v2). An entry ruled before this carries its ruling to each control split out of it, with
+`carriedFrom` from git blame (as D676 does for pages), counted `splitByControl` and said in the refresh's summary; what
+stays of it (the reviewer's own notes) keeps its key. The Rulings tab now counts questions, not boxes: two kept controls in
+one box are two answers (3.1 read "1" where the list read "2"). **Why:** the PM rules and words one feature at a time; one
+sentence for ten buttons can't go into the FSD. **Cost:** a control renamed in the app is a new entry and its old one is
+marked not found (a label is the key, where a flow's id was). Kavita: 252 controls split out, 0 flagged, 0 lost, 0 new;
+entries 118 → 363, kept findings owing a sentence 70 → 315 (3.1: 2 → 11; the grey backlog 55 → 273). Most are listed, asked
+only when a ticket lands on one (D414), so "Needs you" still counts 9 places. The page still shows a section's kept controls
+in one box (D705), each with its own answer.
+
+## D733 · The text tab is the clean FSD; marks live only in Rulings; the whole FSD gets its own page again
+
+**Date:** 2026-12-14. **Who:** the owner ("i prefer the text part being a clean way to show the fsd, no ruling or whatever
+said, but ruling shown the ruling u know, and i want a page specifically to show the full fsd md"), after I showed that on
+Kavita's 3.1 six of Rulings' seven boxes repeated a sentence The text already marked (three Agreed, one Not a match, two
+Ruled). **What:** amends D723, D724, D726 and D729. (1) **The text** shows the picked section as the FSD page shows it: its
+sentences as bullets, its lists and tables as they are, with no dot, no status word, no "Show" dropdown and no waiting-first
+order. (2) **Rulings** is the one place a sentence's standing shows: unchanged, Agreed and Not a match boxes kept (with The
+text clean, they no longer repeat anything). (3) **A page for the whole FSD:** D706's page comes back at `/fsd`, "FSD" in the
+sidebar between Truth map and Settings: title, version line, contents, every section, Save as PDF; never a mark (D716). The
+section header's "Print the FSD" link moves there as that page's Save as PDF. My calls on the owner's standing word: reuse
+D706's page as it is (`FsdPage.tsx`, its tests kept), and draw The text with the same pieces, so a section reads the same
+in both places. **Why:** the owner wants one tab to read the FSD and one to rule; marks on both said the same thing twice;
+a PM also wants the whole document in one scroll, not one section at a time. **Cost:** the reader can't see at a glance which
+sentences are agreed without opening Rulings; the page tests for The text's dots and filter change on purpose (this decision);
+DESIGN.md's sidebar and Tabs notes updated.
+
+## D734 · The app's parts leave the left list; each is reached from a section's Tests tab, unlinked ones from the backlog's
+
+**Date:** 2026-12-14. **Who:** the owner ("i dont want to show these in the left side bar, its a tab in individual area
+right, just kepe it that way", then "Yes, do that" to my recommendation). **What:** amends D727 (3) and D730. "The app" and
+its parts (Kavita: 28) leave the main page's left list, which then holds only the FSD: its sections, "What the app does that
+no section says" and "Pages the FSD leaves out". A part is opened from a Tests tab: a section's lists the parts its sentences
+link to (Kavita: 7 of 28, as before); the tab of "What the app does that no section says" lists the parts no sentence links
+to (Kavita: 21, Want To Read with its waiting edge case among them), so every part stays reachable and its priority and edge
+cases stay answerable (D708). That entry's number adds the edge cases waiting in those parts, so "Needs you" still finds Want
+To Read; a part linked to a section counts its waiting edge cases on that section. "Open" shows the part in the right pane,
+with "Back to <section>" to return. While here: a part's name reads with a capital letter as the other names do (`browse` →
+"Browse"), and the "not saved yet" bar no longer runs past the pane's right edge. **Why:** the owner reads the left list as
+the FSD's contents; 28 code areas under it looked like a second, stale list. Dropping them outright would have left 21 parts,
+and the only waiting test answer, unreachable. **Cost:** a part no longer shows in the list at a glance; finding one means
+knowing which section, or the backlog, links to it. Built with it (my call): the backlog's line shows the waiting edge cases
+as a bold count while any wait (it then counts in "Needs you"), else its grey backlog count, so one line never shows two
+numbers; search still finds a part by its name or a screen, landing on the section whose Tests tab lists it.
+
+## D735 · A box of controls lists each with what it does and folds its answers; the answer's note is said once, only when it adds something
+
+**Date:** 2026-12-14. **Who:** the owner ("Your sentence goes into the FSD. Your answer is a draft until you review and save.
+<< redundant, lets remove anything redudannt, it just makes the user fatigue, and also show the desfcription of that feature
+so the user dont have to scroll to the top to read, also have make the decisions a drop down, so that the user dont have to
+scroll so far down to move on to the next ruling"), on Kavita's 3.1, where one box held 11 kept controls (D732), each with
+its own "Add it to the FSD" button and the same line under it. **What:** amends D727 (4) and D732's box. (1) **The line
+under the answer buttons** goes where it repeats something on screen: "Your answer is a draft until you review and save"
+never shows (the ruling line says "Not saved yet" and the save bar appears once an answer is given), and "Your sentence goes
+into the FSD" never shows (the sentence field's label says it). What stays is the line saying what each of two answers
+changes ("The FSD is right" asks for the app to change; …), once per box. (2) **A box of several controls** lists each
+control once, as a row: its name and what it does ("“Scrobbling: [value]” button: turns scrobbling on or off"), so the PM
+reads the feature beside its answer; the "The app does" side then says only where they are and how many ("On the series
+screen: 11 controls the FSD doesn't mention, each below"), not the list again. (3) **Each row's answer is folded** behind an
+"Answer" button that opens it in place (and closes it), so a box of 11 is 11 short rows and the next ruling is a short
+scroll away. A box with one question keeps its buttons open: folding them would add a click for nothing. **Why:** the same
+sentence under 11 buttons, and a list of controls far above their answers, made the PM scroll and re-read. **Cost:** one more
+click per control in a group; the outcome line for "Add it to the FSD" is only in the field's label.
+
+## D736 · The whole answer strip folds behind one toggle; a control's answer sits at its row's right
+
+**Date:** 2026-12-14. **Who:** the owner ("no i dont mean like this, i mean the entire blue thing. can be a toggle to show or
+hide instead, revert that but keep the button to the right"), on D735 as built. **What:** amends D735 (3). The fold is the
+finding's whole strip (the blue part under the two sides), not each control: its first line keeps the ruling ("Kept: words
+still to write (Planter PM, 18 Nov 2026)") with a toggle at the right, "Show answers" / "Hide answers" (with how many when
+several: "Show 11 answers"); everything else in the strip (each control's row, the answer buttons, "Change", the new words,
+"Post to KEY") shows only when opened. Each control's row has its answer buttons at the row's right, no per-row "Answer"
+button; a sentence field opens under the row, full width. My calls: a strip with several questions starts hidden, one with
+one question starts shown (hiding a single waiting ruling's two buttons would add a click to the one thing to do); the toggle
+shows only when the strip holds more than its ruling line. **Why:** the PM wants to pass a ruling they aren't answering now
+with one click, not scroll past every control. **Cost:** a box of controls takes one click before its controls and their
+descriptions show. **Amended the same day** by the owner ("if its just one no need this toggle"): a strip with one question
+has no toggle at all, its answers always shown; only a strip of several questions folds, starting hidden.
+
+## D737 · A left-out control is answered by two icons: take its description as the FSD's sentence, or edit it first
+
+**Date:** 2026-12-14. **Who:** the owner ("cant we just have a simple icon button that indicates, accept the description as
+fsd, and another button to open the text box like usual for more elaboration if needed (with the description as draft text
+already there)"). **What:** amends D735/D736's rows. Where a kept control (or one not yet ruled) has a description from the
+review (`does`), its "Add it to the FSD" button becomes two icon buttons at the row's right: a check, "Add this description
+to the FSD as it is", which records the keep with the description as its sentence in one click; and a pencil, "Edit the
+sentence first", which opens the usual field with the description already in it. Both say what they do on hover and to a
+screen reader. A row of several controls takes their descriptions in order as one sentence each. A control with no
+description, and a kept finding that isn't a control (its "app does" notes are the review's, not a sentence: "An All
+Annotations browse screen exists…"), keep the worded "Add it to the FSD" with an empty field. "Take it out of the app" stays a
+worded button. While here: two controls in one row read one per line, not run together with "; ". **Why:** most descriptions
+are fine as they stand; typing what's already on screen was the slow part. The PM's click is still the approval (D18): nothing
+goes in until they press one. **Cost:** an icon button doesn't show its words until hovered, against DESIGN.md rule 8 ("name
+what happens") and rule 7's no-glyph icons; named here as D728 asks and DESIGN.md updated for this one pair. The review's
+descriptions are rough ("Kavita+ tooltip filter for match events."), so one click can put rough words in the FSD; they show
+in Save's review before anything is committed.
+
+## D738 · A part of the app opens inside the Tests tab, not on a page of its own
+
+**Date:** 2026-12-14. **Who:** the owner ("feel like the test tab is an extra CTA, why not just show that, rather than a
+dedicated page", then "Yes, inside the tab" to my recommendation). **What:** amends D734. On a section's Tests tab (and the
+backlog's) each part of the app is a row that opens in place: its name, the sentences it covers, its test word and its waiting
+edge cases on the row; opened, the sentence on its tests, its priority (with code's suggestion) and its behaviours by screen
+with their edge cases, as the area page showed them. A tab with one part opens it at once. The tests' "not saved yet" bar
+shows once under the tab, not once per part. The area page, its "Open" button and "Back to <section>" go; an old link to an
+area (`?area=5`) opens the section that lists it on its Tests tab with that part open. **Why:** opening a page to answer a
+priority was an extra step; the PM stays on the section. **Cost:** a long part (Kavita's Customize: 452 measured paths, many
+behaviours) makes the tab long while open; its screens stay folded above ten behaviours (D710). **Amended the same day** by
+the owner ("do we need this, because we aleady know we are under series details no?"): a tab with one part shows it with no
+row above it (no name, no "Covers", no fold): its first line is its tests sentence ("Tests: Low. A test checks 1 of the 152 …").
+Rows, with names and what they cover, are only for a tab with several parts, where they tell the parts apart.
+
+## D739 · A group of left-out controls reads as a quiet checklist; the Tests tab loses its box and says a risk once
+
+**Date:** 2026-12-14. **Who:** the owner ("this part feels so ugly, let's thik of some redesign", then "A, also redesign this
+slightly, no need box, feels like not necessary, also this wording is redundant all over"). **What:** amends D735–D737.
+(1) **A box holding several controls** (D732's group): the two sides go (the FSD's side always said "Says nothing about
+this"); one line under the box's top says where and how many ("On /pdf-reader: 243 things the FSD doesn't mention."). The
+tinted strip keeps only the ruling line and its toggle; the controls, when shown, sit below it on the box's own background,
+one plain line each (the name in `--ink`, a code name muted, then what it does), split by `--rule-soft` hairlines. The check
+and pencil (D737) become borderless icon buttons in `--ink-icon`, a `--subtle` background on hover. A row being edited takes a
+`--subtle` background with its field under it; no bordered panel. (2) **A section's Tests tab with one part** has no box
+around it: the part reads on the page itself. (3) **A behaviour's risk sentence** ("Changes saved data, decides who may do
+it…") is said once under its screen when every behaviour there shares it, and under a behaviour only where it differs. My
+calls: (1)'s look follows DESIGN.md's List (hairlines, no card per line), so no new component; (3) keeps which behaviours are
+risky visible rather than dropping the sentence. **Why:** four layers of background, 486 bordered squares for 243 controls and
+a tint covering the whole list made the box read as a wall; the same sentence under every behaviour was noise. **Cost:** the
+icons are fainter until hovered; an edited row is set apart by a tint, not a border. **Amended the same day** by the owner
+("weird boxing and when both opens still abit hard to dfiferentiate", "why still show dropdown if there's nothing to show"):
+no tint or panel on any row (hairlines and spacing only); a behaviour with nothing under it (its risk said by its screen, no FSD sentence, parts or edge cases) has no
+chevron, its name kept in line with the others. One field open at a time was tried and taken back the same day (owner: "dont
+hide it when i wanna edit both"): several rows' fields can be open together.
+
+## D740 · A behaviour's risks named one by one, each with its weight; the tests and risk sentences in plain words
+
+**Date:** 2026-12-14. **Who:** the owner ("i feel like ur more descriptive should be added, include to here also, like image
+could have like virus embedded or something, and it shouldn't have one group generalize all error in save image, some ppl
+could upload other format of image like webp, but its not a huge risk, bundling them tgt is weird, i think this is under phase
+5 right? we can fix that retrospectively after, we can record it now first"), after asking what "Decides who may do it." and
+"A test checks 2 of the 138 measured ways…" mean. **Decided, not built** (Phase 5, after the dashboard work). **What:**
+(1) **The tests sentence** (`TestPages.CoverageSaid`) says it plainly: "This code can go 172 ways. Tests prove 2 of them work,
+pass through 13 without checking the result, and never try 123. The other 34 couldn't be measured." (2) **The risk sentence**
+(`TestPages.RisksSaid`, D709) says why it matters: "Worth testing: it saves data and checks who's allowed." (3) **A
+behaviour's risks named one by one**, not three generic kinds bundled into one sentence: each concrete thing that could go
+wrong for that behaviour, with how much it matters. Kavita's "Select an image" (cover image chooser): "A file posing as an
+image could carry harmful code" (serious); "An image in another format, such as WebP, may not load" (minor). Shown on the
+behaviour's row in the Tests tab, in place of today's line. **Open, to grill when built (D22):** whether (3) is Phase 5's edge
+cases (D713's "What could go wrong", AI-proposed, checked by code, confirmed by the PM) given a weight and shown earlier, or a
+new list; where the weight comes from (AI proposes, code checks what it can, the PM confirms, D18); its cost cap (D126), since
+naming risks per behaviour is an AI step. **Why:** "Decides who may do it." didn't say it was a risk, and one sentence for
+every risk of a behaviour hid which one is serious. **Cost:** (3) changes `test-map` (each behaviour's risks), so the contract
+is bumped and its readers marked `needs review` (D20); the C# tests that hold today's sentences change on purpose with (1)–(2).

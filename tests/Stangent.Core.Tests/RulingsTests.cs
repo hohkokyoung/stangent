@@ -885,24 +885,84 @@ public sealed class RulingsTests : IDisposable
     }
 
     [Fact]
+    public void Each_control_left_out_on_a_screen_is_its_own_entry_answered_on_its_own()
+    {
+        // D732: four controls the review could tie only to their screen (no flow of their own) are four entries, never
+        // one entry for the screen that one answer and one sentence would have to cover.
+        Write("web/settings.html", "<p>1</p>\n<p>2</p>\n<p>3</p>\n<p>4</p>\n");
+        SettingsInventory(pages: false);
+        UnsortedReview();
+        Rulings.Refresh(Repo, "shop");
+        var entries = Read().Undocumented;
+        Assert.Equal(
+        [
+            "screen:page:p|/settings|control:button “Back”", "screen:page:p|/settings|control:button “Try beta”",
+            "screen:page:p|/settings|control:field “Currency”", "screen:page:p|/settings|control:field “Page size”",
+        ], entries.Select(e => e.KeyLink!).Order(StringComparer.Ordinal));
+        Assert.All(entries, e => Assert.Equal(("screen", 1), (e.Link.Kind, e.Notes.Count)));
+        // A second refresh finds each again by its key.
+        var result = Rulings.Refresh(Repo, "shop");
+        Assert.Equal((4, 0, 0), ((int)result["counts"]!["carried"]!, (int)result["counts"]!["new"]!, (int)result["counts"]!["splitByControl"]!));
+    }
+
+    [Fact]
+    public void A_controls_name_a_review_recorded_with_braces_reads_as_the_apps_english_text_says_it_today()
+    {
+        // D731, as on Kavita's series screen: the name a review stored before D731 is code's words, said again by today's rule.
+        Write("web/settings.html", "<p>1</p>\n");
+        Write("web/i18n/en.json", """{ "settings": { "scrobbling": "Scrobbling" }, "tip": "{{settings.scrobbling}}: {{value}}" }""");
+        SettingsInventory(pages: false);
+        Review(Item(F("F-010", "undocumented", null, null, null, "/settings", "The FSD doesn't mention the button “{{settings.scrobbling}}: {{value}}” on /settings. Shows scrobbling status.", Both, "web/settings.html:1"), "S01.001"));
+        var review = JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "specs/fsd/shop/review.json")))!.AsObject();
+        review["checklist"] = new JsonObject { ["items"] = new JsonArray(new JsonObject { ["id"] = "S01.001", ["screen"] = "/settings", ["at"] = "web/settings.html:1" }) };
+        Write("specs/fsd/shop/review.json", review.ToJsonString());
+        Rulings.Refresh(Repo, "shop");
+        var e = Assert.Single(Read().Undocumented);
+        Assert.Equal("screen:page:p|/settings|control:button “Scrobbling: [value]”", e.KeyLink);
+        Assert.Equal(["The FSD doesn't mention the button “Scrobbling: [value]” on /settings. Shows scrobbling status."], e.Notes);
+    }
+
+    [Fact]
     public void Findings_ruled_before_pages_are_re_sorted_by_code_placed_by_page_title_or_listed_as_not_in_scope_rulings_carried()
     {
         Write("web/settings.html", "<p>1</p>\n<p>2</p>\n<p>3</p>\n<p>4</p>\n");
         SettingsInventory(pages: false);
         UnsortedReview();
-        Rulings.Refresh(Repo, "shop");
-        var before = Assert.Single(Read().Undocumented);
-        Assert.Equal(("screen:page:p|/settings", 4), (before.KeyLink, before.Notes.Count));
-        Rule("screen:page:p|/settings", "ruling", "keep");
-        Rule("screen:page:p|/settings", "statement", "\"Kept as the app has it.\"");
+        // Ruled before pages, and before D732 gave each control its own entry: one entry for the whole screen, as the
+        // refresh wrote it then, its four controls together.
+        Write("specs/fsd/shop/rulings.yaml", """
+            contract: rulings
+            version: 2
+            doc: "shop"
+            review: { commit: "c0ffee", fsdVersion: "3a5c231332fe5337f9adb63fa96f4873809c116c3ef9ebadeb60e0dea02cf1d9", runs: 2, hash: "9d186704970cb305e6db59b52d2a89a77f10ebf45a24b5b151bba457385da55d" }
+            sections: []
+            undocumented:
+              - key: { section: null, link: "screen:page:p|/settings" }
+                state: "undocumented"
+                link: { kind: "screen", id: "page:p|/settings", title: "Settings (/settings)", hash: "e454de256e95fa9a058bb9d0b7a1b8ee3338bab95b8a49ec18b25d48a0e563f4", exact: true }
+                evidence: ["web/settings.html:1", "web/settings.html:2", "web/settings.html:3", "web/settings.html:4"]
+                runs: [1, 2]
+                notes:
+                  - "The FSD doesn't mention the field “Currency” on /settings."
+                  - "The FSD doesn't mention the field “Page size” on /settings."
+                  - "The FSD doesn't mention the button “Try beta” on /settings."
+                  - "The FSD doesn't mention the button “Back” on /settings."
+                onDemand: true
+                ruling: keep
+                statement: "Kept as the app has it."
+                pmNote:
+            """ + "\n");
         Commit("PM rules", "Pat PM");
+        var before = Assert.Single(Read().Undocumented);
+        Assert.Equal(("screen:page:p|/settings", 4, "keep"), (before.KeyLink, before.Notes.Count, before.Ruling));
 
         // Today: the inventory reads the pages, and fsd.scope names two of them (the bare route is gone).
         SettingsInventory(pages: true);
         Write("stangent.yaml", $"version: 1\nfsd: {{ archive: {{ name: a, path: '{archive.Root}', git: false }}, scope: ['/orders', '/settings#general', '/settings#LISTS'] }}\n");
         var result = Rulings.Refresh(Repo, "shop");
-        Assert.Equal((2, 1, 0), ((int)result["counts"]!["placedByPage"]!, (int)result["counts"]!["splitByPage"]!, (int)result["counts"]!["notFoundNow"]!));
-        Assert.Contains("2 placed in a section by their page, 1 split by page, rulings carried; 1 on pages not in scope", (string)result["summary"]!);
+        // D732: the control on no page leaves its screen's entry too, its ruling with it.
+        Assert.Equal((2, 1, 1, 0), ((int)result["counts"]!["placedByPage"]!, (int)result["counts"]!["splitByPage"]!, (int)result["counts"]!["splitByControl"]!, (int)result["counts"]!["notFoundNow"]!));
+        Assert.Contains("2 placed in a section by their page, 1 split by page, rulings carried; 1 control split out of its screen's entry, ruling carried; 1 on pages not in scope", (string)result["summary"]!);
         var outOf = Assert.Single(result["notInScope"]!.AsArray())!;
         Assert.Equal(("#beta", "Beta", 1), ((string)outOf["page"]!, (string)outOf["title"]!, (int)outOf["entries"]!));
 
@@ -921,7 +981,8 @@ public sealed class RulingsTests : IDisposable
         Assert.Equal(("#beta", "Beta", true, "keep"), (beta.KeyPage, beta.PageTitle, beta.NotInScope, beta.Ruling));
         Assert.False(beta.NeedsWords);
         var text = File.ReadAllText(RulingsPath);
-        Assert.Contains("- key: { section: null, link: \"screen:page:p|/settings\", page: \"#beta\" }", text);
+        // D732: each control keyed by its own name after its screen's link.
+        Assert.Contains("- key: { section: null, link: \"screen:page:p|/settings|control:button “Try beta”\", page: \"#beta\" }", text);
         Assert.Contains("page: { address: \"#beta\", title: \"Beta\" }", text);
         Assert.Contains("notInScope: true", text);
 

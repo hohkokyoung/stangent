@@ -80,6 +80,20 @@ public sealed class LabelsTests : IDisposable
     }
 
     [Fact]
+    public void Words_that_hold_another_key_put_its_words_in_and_a_value_filled_in_as_the_app_runs_is_named_in_brackets()
+    {
+        // D731, shaped like Kavita's series screen: transloco text pointing at another key, and values the app fills in.
+        Write("web/src/assets/langs/en.json", """{ "series-detail": { "scrobbling-tooltip": "{{settings.scrobbling}}: {{value}}", "title": "{{ seriesName }} Details", "liked": "Liked by {{amount}} people, including {{common.you}}" }, "settings": { "scrobbling": "Scrobbling" }, "common": { "you": "{{common.me}}", "me": "you" } }""");
+        var labels = Build();
+        Assert.Equal("Scrobbling: [value]", labels.Text("series-detail.scrobbling-tooltip"));
+        Assert.Equal("[series name] Details", labels.Text("series-detail.title"));
+        Assert.Equal("Liked by [amount] people, including you", labels.Text("series-detail.liked"));
+        // A value that is only a reference is followed as before; one to no key is still no words.
+        Assert.Equal("Cancel", labels.Text("dialog.cancel"));
+        Assert.Null(labels.Text("dialog.copy"));
+    }
+
+    [Fact]
     public void A_fields_label_and_help_come_from_its_keys_its_words_or_the_property_asp_for_reaches()
     {
         var server = Add("form-field", "Shop|P:Shop.Models.ProductModel.Name", 10, ("via", "server"), ("bind", "Name"), ("to", "Shop.Models.ProductModel"),

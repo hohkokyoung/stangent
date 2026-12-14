@@ -96,10 +96,16 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 **Safe before merge (D564–D567):** the PR is laid on a map of `main` as it is now; other open PRs on the same code are named; a change that seems to go against one of the PM's rules is listed first (⚖️).
 **Caveat:** it points at risk, it never says whether the code is right; the senior still reads the code. The AI's wording and ratings still vary between runs (#4's risk came back ⚪, confirmed, where the bar wanted it ruled out).
 
-### Phase 8 — The dashboard 🚧 started (D664–D674, D705–D708)
+### Phase 8 — The dashboard 🚧 started (D664–D674, D705–D730)
 
 Web pages for the PM and the developers, run on your own machine with `stangent dashboard`. It prints an address such as
-`http://127.0.0.1:53124/`; open it in a browser. Three pages are built. **Home** lists what waits on the PM. **The truth
+`http://127.0.0.1:53124/`; open it in a browser. **Since 2026-12-14 it is one main page** (D712–D730): on the left the
+FSD's sections, each with a plain number of what waits on the PM, and the app's areas; on the right the picked one in tabs:
+The text (each sentence with a dot and a word), Rulings (each finding with its answer buttons), Tests (the test areas its
+sentences link to) and Tickets (the tickets linked to it, with a link to the original). Example on Kavita: 7.2 shows "3";
+the PM opens it, rules on the filter box, saves, and if a ticket had asked, clicks "Post to KAVR-10" to tell it. The
+paragraph below describes the pages before this change; Home, the separate Tests and FSD pages are now parts of the main
+page. Before: three pages were built. **Home** lists what waits on the PM. **The truth
 map** has one line per FSD section with one word for where it stands (Ruling needed, Words needed, Settled, Not checked);
 a line opens to what was found, and a waiting finding has the answers as buttons. **Save** writes the FSD's new sentences,
 shows them old and new, and makes one git commit under the PM's name. Example on Kavita: Home says 7.2 needs a ruling on
@@ -142,8 +148,9 @@ works: `docs/dashboard.md`.
   that no pack yet teaches writing a secure web API.
 - Not built, by choice: guardrail gaps G.4–G.13 are proposals in `improvements.md`; audit AU.4–AU.6 and AU.10 only if a
   client or regulator asks.
-- Next: the dashboard's other pages (D711: Releases, Settings), then one
-  real PM tries it on one real project.
+- The dashboard reshaped as one main page and built, 2026-12-14 (D712–D730): tickets linked to the truth map, "Post to
+  KEY" after Save, areas with each behaviour's three parts. Waits on you: whether to add "Leave it out of the FSD" (a new
+  kind of ruling, D730 (1)). Then one real PM tries it on one real project.
 - Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 
 ## Words you'll see

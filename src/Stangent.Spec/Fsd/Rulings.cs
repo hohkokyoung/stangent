@@ -72,6 +72,22 @@ public sealed class RulingEntry
     internal static string LinkKey(string? section, string? link, string? page) =>
         $"{section ?? "-"}\u0001link\u0001{link}" + (page is null ? "" : $"\u0001page\u0001{page}");
 
+    /// <summary>D732: what a left-out control's link says after its screen's, so each control the review could only tie to
+    /// its screen is its own entry: <c>screen:…|/series|control:button “All”</c>.</summary>
+    public const string ControlMark = "|control:";
+
+    /// <summary>D732: the link a left-out control is keyed by: its screen's, then the control by kind and name (its code
+    /// name when it shows none). Any other link, or a note that isn't a control's, keeps its link as it is.</summary>
+    internal static string ControlLink(string link, string kind, string? note)
+    {
+        if (kind != "screen" || note is null || FsdReview.ReadLeftOutNote(note) is not { } c) return link;
+        return link + ControlMark + c.Kind + " " + (c.Label is { } label ? $"“{label}”" : $"`{c.Code ?? "?"}`");
+    }
+
+    /// <summary>D732: the screen's link a control's link was split from, or null for a link that names no control.</summary>
+    internal static string? GroupLink(string? link) =>
+        link?.IndexOf(ControlMark, StringComparison.Ordinal) is >= 0 and var at ? link[..at] : null;
+
     /// <summary>For people: "S-0012 · “A refund sends …”" or "S-0012 · screen:page:…".</summary>
     public string Describe(int quoteChars = 60)
     {
@@ -408,10 +424,12 @@ public static partial class Rulings
 
         var built = Build(repo, doc, review, reviewText!, document);
         var file = built.File;
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal) { ["new"] = 0, ["carried"] = 0, ["foundAgain"] = 0, ["notFoundNow"] = 0, ["stillNotFound"] = 0, ["flaggedNow"] = 0, ["writtenByHand"] = 0, ["placedByPage"] = 0, ["splitByPage"] = 0, ["descriptionRebuilt"] = 0 };
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal) { ["new"] = 0, ["carried"] = 0, ["foundAgain"] = 0, ["notFoundNow"] = 0, ["stillNotFound"] = 0, ["flaggedNow"] = 0, ["writtenByHand"] = 0, ["placedByPage"] = 0, ["splitByPage"] = 0, ["splitByControl"] = 0, ["descriptionRebuilt"] = 0 };
         var dropped = new JsonArray();
         var changedSections = new JsonArray();
         var oldByKey = (old?.WithSections ?? []).ToDictionary(x => x.Entry.Key, x => x);
+        // D732: every old entry by key, for the controls one screen's entry held together: each now its own entry.
+        var oldAll = new Dictionary<string, (RulingSection? Section, RulingEntry Entry)>(oldByKey, StringComparer.Ordinal);
         // D676: undocumented code ruled before pages (no section, no page in its key): its ruling goes with each entry it is now
         // re-sorted into by code, placed in a section by its page or split by page; the old entry is then accounted for.
         var unsorted = (old?.WithSections ?? []).Where(x => x.Entry.IsUndocumented && x.Entry.KeySection is null && x.Entry.KeyPage is null && x.Entry.KeyLink is not null)
@@ -419,7 +437,8 @@ public static partial class Rulings
         var resorted = new HashSet<string>(StringComparer.Ordinal);
         var remainders = new List<(RulingEntry Now, RulingEntry Before)>();
         // Who ruled each of them, from git, before their lines move.
-        var blame = unsorted.Count > 0 ? TruthMap.Blame(root, PathFor(root, doc)) : new Dictionary<int, TruthMap.BlameLine>();
+        IReadOnlyDictionary<int, TruthMap.BlameLine>? blamed = null;
+        IReadOnlyDictionary<int, TruthMap.BlameLine> Blame() => blamed ??= TruthMap.Blame(root, PathFor(root, doc));
         var oldSections = (old?.Sections ?? []).ToDictionary(s => s.SectionId, StringComparer.Ordinal);
         var blocks = file.Sections.ToDictionary(s => s.SectionId, StringComparer.Ordinal);
         var oldHash = new Dictionary<RulingEntry, (string Hash, bool Ruled)>();
@@ -442,21 +461,36 @@ public static partial class Rulings
             if (oldByKey.Remove(e.Key, out var was))
             {
                 Carry(was.Entry, e);
-                if (unsorted.ContainsKey(e.KeyLink ?? "") && e.KeySection is null && e.KeyPage is null) remainders.Add((e, was.Entry));
+                // What stays of an entry split by page (D676) or by control (D732) keeps its key; it records who ruled below.
+                if (e.IsUndocumented) remainders.Add((e, was.Entry));
                 oldHash[e] = (was.Entry.Link.Hash, Ruled(was.Entry, was.Section));
                 oldOf[e] = was;
                 counts["carried"]++;
                 if (was.Entry.NotFound is not null) counts["foundAgain"]++;
             }
-            else if (e.IsUndocumented && (e.KeySection is not null || e.KeyPage is not null) && e.KeyLink is not null && unsorted.TryGetValue(e.KeyLink, out var before))
+            else if (e.IsUndocumented && (e.KeySection is not null || e.KeyPage is not null) && e.KeyLink is not null
+                && (unsorted.TryGetValue(e.KeyLink, out var before) || RulingEntry.GroupLink(e.KeyLink) is { } g && unsorted.TryGetValue(g, out before)))
             {
                 Carry(before.Entry, e);
-                if (e.CarriedFrom is null && e.Ruling is { } r && blame.TryGetValue(before.Entry.RulingLine, out var b))
+                if (e.CarriedFrom is null && e.Ruling is { } r && Blame().TryGetValue(before.Entry.RulingLine, out var b))
                     e.CarriedFrom = new JsonObject { ["ruling"] = r, ["by"] = b.Author, ["on"] = b.Date, ["commit"] = b.Commit };
                 oldHash[e] = (before.Entry.Link.Hash, Ruled(before.Entry, before.Section));
                 oldOf[e] = before;
                 counts[e.KeySection is not null ? "placedByPage" : "splitByPage"]++;
                 resorted.Add(before.Entry.Key);
+            }
+            // D732: a control that one entry for its whole screen held, with the screen's other controls: its own entry now,
+            // carrying that entry's ruling and who made it, as D676 carries a ruling into the entries it is re-sorted into.
+            else if (e.IsUndocumented && RulingEntry.GroupLink(e.KeyLink) is { } group
+                && oldAll.TryGetValue(RulingEntry.LinkKey(e.KeySection, group, e.KeyPage), out var grouped))
+            {
+                Carry(grouped.Entry, e);
+                if (e.CarriedFrom is null && e.Ruling is { } r && Blame().TryGetValue(grouped.Entry.RulingLine, out var b))
+                    e.CarriedFrom = new JsonObject { ["ruling"] = r, ["by"] = b.Author, ["on"] = b.Date, ["commit"] = b.Commit };
+                oldHash[e] = (grouped.Entry.Link.Hash, Ruled(grouped.Entry, grouped.Section));
+                oldOf[e] = grouped;
+                counts["splitByControl"]++;
+                resorted.Add(grouped.Entry.Key);
             }
             else
             {
@@ -467,7 +501,7 @@ public static partial class Rulings
         foreach (var key in resorted) oldByKey.Remove(key);
         // What stayed of an entry split by page keeps its key, but its lines move with the split: it records who ruled too.
         foreach (var (now, before) in remainders)
-            if (resorted.Contains(before.Key) && now.CarriedFrom is null && now.Ruling is { } r && blame.TryGetValue(before.RulingLine, out var b))
+            if (resorted.Contains(before.Key) && now.CarriedFrom is null && now.Ruling is { } r && Blame().TryGetValue(before.RulingLine, out var b))
                 now.CarriedFrom = new JsonObject { ["ruling"] = r, ["by"] = b.Author, ["on"] = b.Date, ["commit"] = b.Commit };
         // Old entries no run found again: kept when they hold a person's work, marked with the review's commit (D363).
         foreach (var (oldSection, e) in oldByKey.Values)
@@ -594,6 +628,7 @@ public static partial class Rulings
                 + $"{counts["notFoundNow"] + counts["stillNotFound"]} not found again, {all.Count(e => e.Flagged is not null)} flagged"
                 + (counts["descriptionRebuilt"] > 0 ? $" ({counts["descriptionRebuilt"]} not: only Stangent's description of their code changed, the app's code didn't)" : "")
                 + (counts["placedByPage"] + counts["splitByPage"] > 0 ? $"; {counts["placedByPage"]} placed in a section by their page, {counts["splitByPage"]} split by page, rulings carried" : "")
+                + (counts["splitByControl"] > 0 ? $"; {counts["splitByControl"]} {(counts["splitByControl"] == 1 ? "control split out of its screen's entry, ruling" : "controls split out of their screen's entry, rulings")} carried" : "")
                 + (all.Any(e => e.NotInScope) ? $"; {all.Count(e => e.NotInScope)} on pages not in scope" : ""),
             ["warnings"] = warnings,
         };
@@ -670,9 +705,14 @@ public static partial class Rulings
         var scope = repo.Config.Fsd.Scope;
         var groups = new Dictionary<string, List<(JsonObject Finding, TruthLink Link, string? Section, (string Address, string Title)? Page, bool Out)>>(StringComparer.Ordinal);
         var keys = new List<string>();
+        // D731: a note naming a control as a review recorded it before D731 ("“{{settings.scrobbling}}: {{value}}”") is read
+        // as the app's English text says it today ("“Scrobbling: [value]”"): code wrote that name, so code may say it again.
+        var translations = new Stangent.Flows.Translations(root, resources: true);
+        var noteOf = new Dictionary<JsonObject, string?>(ReferenceEqualityComparer.Instance);
         foreach (var f in review["findings"]!.AsArray().OfType<JsonObject>())
         {
             var state = (string)f["state"]!;
+            var note = noteOf[f] = (string?)f["note"] is { } n ? translations.Words(n) : null;
             var section = (string?)f["sectionId"] ?? ((string?)f["section"] is { } s ? permanent.GetValueOrDefault(s, s) : null);
             var link = linker.Link(f).Link;
             (string Address, string Title)? page = state != "undocumented" ? null
@@ -681,7 +721,7 @@ public static partial class Rulings
             var outOfScope = page is { } pg && (string?)f["screen"] is { } screen && !FsdReview.PageInScope(scope, screen, pg.Address);
             if (section is null && page is { } p && !outOfScope) section = FsdReview.PageSection(p.Title, titled);
             var key = state == "undocumented"
-                ? RulingEntry.LinkKey(section, link.Key, link.Kind == "screen" && page is { } kp ? kp.Address : null)
+                ? RulingEntry.LinkKey(section, RulingEntry.ControlLink(link.Key, link.Kind, note), link.Kind == "screen" && page is { } kp ? kp.Address : null)
                 : $"{section ?? "-"}\u0001quote\u0001{FsdReview.NormalizeQuote((string?)f["fsdQuote"])}";
             if (!groups.TryGetValue(key, out var list)) { groups[key] = list = []; keys.Add(key); }
             list.Add((f, link, section, page, outOfScope));
@@ -708,7 +748,7 @@ public static partial class Rulings
             };
             if (state == "undocumented")
             {
-                e.KeyLink = e.Link.Key;
+                e.KeyLink = RulingEntry.ControlLink(e.Link.Key, e.Link.Kind, noteOf[first.Finding]);
                 if (e.Link.Kind == "screen" && use.Select(x => x.Page?.Address).Distinct().Single() is { } keyPage) e.KeyPage = keyPage;
                 // D676: the page every finding is on, and whether fsd.scope leaves it out.
                 if (use.Select(x => x.Page).Distinct().ToList() is [{ } onePage])
@@ -723,7 +763,7 @@ public static partial class Rulings
             {
                 foreach (var ev in f["evidence"]!.AsArray().Select(x => ((string)x!).Trim())) if (!e.Evidence.Contains(ev)) e.Evidence.Add(ev);
                 foreach (var r in f["runs"]?.AsArray().Select(x => (int)x!) ?? []) e.Runs.Add(r);
-                if ((string?)f["note"] is { } note && !e.Notes.Contains(note)) e.Notes.Add(note);
+                if (noteOf[f] is { } note && !e.Notes.Contains(note)) e.Notes.Add(note);
             }
             if (e.IsMatch) e.Confidence = Confidence(e.Runs.Count >= reviewRuns && reviewRuns > 0, !e.Link.Fallback);
             if (e.KeySection is null) { file.Undocumented.Add(e); continue; }

@@ -104,8 +104,10 @@ The same word means the same thing on every page.
 
 What the mockups settled; the dashboard's code reuses one of each.
 
-- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Truth map, with Settings at the
-  bottom (D719: one main page holding the FSD, rulings, tests and tickets; no Home D718, Releases D719, Contents D712). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
+- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Truth map, FSD (D733: the whole
+  document to read and print, never a mark), with Settings at the bottom (D719: one main page holding the FSD's sections,
+  rulings, tests and tickets; no Home D718, Releases D719, Contents D712; no Tests page D734: a part of the app opens from a
+  section's Tests tab). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
   A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
@@ -138,7 +140,20 @@ What the mockups settled; the dashboard's code reuses one of each.
   `--ink-muted` ("Differs  The FSD and the app say different things."). At the bottom, with no gap, the ruling in a strip on
   `--subtle` (on `--accent-soft` under an `--accent-line` while it waits). On a phone the sides stack, the FSD first. An
   opened row's findings are a numbered list: 1, 2, 3 in `--ink-muted` in the margin under the row's chevron, level with
-  each box's top line.
+  each box's top line. A box of several controls (D732, D735) lists each control once in the strip, as a row: its name in
+  `--ink` and what it does in `--ink-body`, its answer buttons at the row's right (D736); the "The app does" side then says
+  only where they are and how many. The strip's first line keeps the ruling with a "Show answers" / "Hide answers" toggle
+  (chevron) at its right, only when it holds several questions; the rest of the strip folds, starting hidden (D736). A strip
+  with one question has no toggle. A keep whose control has a description from the review (D737) is answered by a pair of
+  square secondary icon buttons of equal weight: a check ("Add this description to the FSD as it is") and a pencil ("Edit
+  the sentence first", the field opening with the description in it), each naming its outcome in its tooltip and accessible
+  name: the one place rule 8's words live in a tooltip, by the owner's choice. Two controls in a row read one per line.
+  D739: a group of controls has no two sides; one line under the top says where and how many. Its rows sit below the
+  tinted ruling line on the box's background, DESIGN's List inside the box: one line each (name in `--ink`, a code name in
+  `--ink-muted`, what it does), `--rule-soft` hairlines, no tint or panel on any row; several rows' fields may be open at once. A behaviour with nothing to open has
+  no chevron. The check and
+  pencil are borderless 36px icon buttons in `--ink-icon`, `--subtle` behind them on hover. A line under answers says only what it adds: what
+  each of two answers changes, once per box; never that an answer is a draft (the ruling line and the save bar say it).
 - **Table (D708).** For a page whose rows compare the same few facts (the Tests page: Area · Coverage · Priority): one
   List container holding a `<table>` with column headers in `--ink-muted` at 13px, fixed columns so opening a row never
   moves them, rows split by `--rule-soft`. The name cell is the row's opening button (chevron, name, the why line); a

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { caseSentence, keepArea, priorityWho, TestsView } from './TestsPage';
+import { AreaView, behaviourLine, caseSentence, priorityWho } from './TestsPage';
 import type { Behaviour, EdgeCase, TestArea, TestsData } from './types';
 
 afterEach(cleanup);
@@ -40,89 +40,89 @@ const data = (over: Partial<TestsData> = {}): TestsData => ({
   ...over,
 });
 
-const view = (d: TestsData = data(), onAnswer = vi.fn(async () => {}), onSave = vi.fn(async () => {})) => {
-  render(<TestsView data={d} project="Kavita" onAnswer={onAnswer} onSave={onSave} />);
+/** One area on the main page (D714, D719), as the list's "Open" shows it. */
+const view = (d: TestsData = data(), name = 'Reading Lists', onAnswer = vi.fn(async () => {}),
+  onSave = vi.fn(async () => ({ saved: true, summary: '', answers: 1, by: 'Planter PM', branch: 'main', commit: 'abc1234' }))) => {
+  const a = d.areas.find((x) => x.name === name)!;
+  render(<AreaView area={a} data={d} title={a.name} onAnswer={onAnswer} onSave={onSave} />);
   return { onAnswer, onSave };
 };
 
-describe('Tests page (D708)', () => {
-  it('leads with the coverage table: one word per area and its priority, one figure in words', () => {
-    view();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Test coverage');
-    expect(screen.getByText(/Kavita's tests, area by area\. 1 of 4 areas have a priority\./)).toBeTruthy();
-    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Area', 'Coverage', 'Priority']);
-    const row = screen.getByRole('rowheader', { name: /Reading Lists/ }).closest('tr')!;
-    expect(within(row).getByText('Low')).toBeTruthy();
-    expect((within(row).getByRole('combobox', { name: 'Priority for Reading Lists' }) as HTMLSelectElement).value).toBe('critical');
-    expect(within(screen.getByRole('rowheader', { name: /Home/ }).closest('tr')!).getByText('Not measured')).toBeTruthy();
-    // No counts on the rows (DESIGN.md rule 3): the sentence appears only once a row is opened.
-    expect(screen.queryByText(/measured ways/)).toBeNull();
+// The Tests page's table of areas, its priority filter and its notice were dropped on purpose (D714, D719: the areas are
+// lines in the main page's list, each opening its own view). What an area shows and how the PM answers there is kept.
+describe('an area of the app (D708, D714)', () => {
+  it('says a risk sentence every behaviour of a screen shares once, under the screen, and a different one where it differs (D739)', () => {
+    const risk = 'Changes saved data and decides who may do it.';
+    const d = data({ areas: [area({ number: '9', name: 'Series', behaviours: [
+      behaviour({ number: '9.1', name: 'Rate', risksSaid: risk }), behaviour({ number: '9.2', name: 'Review', risksSaid: risk }),
+    ] })] });
+    view(d, 'Series');
+    expect(screen.getAllByText(risk)).toHaveLength(1);
+    // With the shared risk said above them, these behaviours have nothing to open: no chevron, no button (D739).
+    expect(screen.queryByRole('button', { name: /Rate/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Review/ })).toBeNull();
+    expect(screen.getByText('Rate')).toBeTruthy();
   });
 
-  it('filters by priority: Not set, Critical, Important', () => {
-    view();
-    fireEvent.click(screen.getByRole('button', { name: 'Not set' }));
-    expect(screen.queryByRole('rowheader', { name: /Reading Lists/ })).toBeNull();
-    expect(screen.getByRole('rowheader', { name: /Collections/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Critical' }));
-    expect(screen.getAllByRole('rowheader').map((r) => r.textContent)).toEqual(['Reading Lists']);
-    fireEvent.click(screen.getByRole('button', { name: 'Important' }));
-    expect(screen.getByText('No area matches this filter.')).toBeTruthy();
-    expect(keepArea(area({ priority: 'not-needed' }), 'not-set')).toBe(false);
-  });
-
-  it('sets an area\'s priority by its number, and "Not set" clears it', async () => {
+  it('says where its tests stand in one sentence under its name, and sets its priority by its number', async () => {
     const { onAnswer } = view();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Collections' }), { target: { value: 'important' } });
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('2', 'important'));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Reading Lists');
+    expect(screen.getByText(/Tests: Low\. A test checks 2 of the 49 measured ways/)).toBeTruthy();
+    expect(screen.getByText('Priority set by Planter PM on 18 Nov 2026.')).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Reading Lists' }), { target: { value: '' } });
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1', 'clear'));
   });
 
   it('suggests a priority with its reason while none is set, and uses it in one click (D709)', async () => {
-    const { onAnswer } = view();
-    const row = screen.getByRole('rowheader', { name: /Collections/ }).closest('tr')!;
-    expect(within(row).getByText('Suggested: Critical. Changes saved data and decides who may do it.')).toBeTruthy();
+    const { onAnswer } = view(data(), 'Collections');
+    expect(screen.getByText('Code suggests Critical: 2 behaviours change saved data and decide who may do it.')).toBeTruthy();
     // Never chosen for the PM: the select stays "Not set" until they act.
-    expect((within(row).getByRole('combobox') as HTMLSelectElement).value).toBe('');
-    fireEvent.click(within(row).getByRole('button', { name: 'Use Critical' }));
+    expect((screen.getByRole('combobox', { name: 'Priority for Collections' }) as HTMLSelectElement).value).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Use Critical' }));
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('2', 'critical'));
-    // Once set, the row shows no suggestion; the opened row still says what code suggested and why.
-    const set = screen.getByRole('rowheader', { name: /Reading Lists/ }).closest('tr')!;
-    expect(within(set).queryByText(/Suggested:/)).toBeNull();
-    expect(within(set).queryByRole('button', { name: /^Use / })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Reading Lists/ }));
+    cleanup();
+    view();
+    expect(screen.queryByRole('button', { name: /^Use / })).toBeNull();
     expect(screen.getByText('Code suggests Important: 6 behaviours decide who may do it.')).toBeTruthy();
-    expect(screen.getByText('Changes saved data and decides who may do it.', { selector: '.behaviour .row-why' })).toBeTruthy();
   });
 
   it('says what refused an answer beside the control', async () => {
-    view(data(), vi.fn(async () => { throw new Error('The pages you read are numbered for map 9eb6022b; today\'s is 1234abcd.'); }));
+    view(data(), 'Collections', vi.fn(async () => { throw new Error('The pages you read are numbered for map 9eb6022b; today\'s is 1234abcd.'); }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Collections' }), { target: { value: 'critical' } });
     expect((await screen.findByRole('alert')).textContent).toContain('numbered for map');
   });
 
-  it('opens an area to one sentence with the counts, who set its priority, and its behaviours', async () => {
+  it('lists its behaviours under their screen, each opening to its FSD sentence and its own priority', async () => {
     const { onAnswer } = view();
-    fireEvent.click(screen.getByRole('button', { name: /Reading Lists/ }));
-    expect(screen.getByText(/A test checks 2 of the 49 measured ways.*Priority set by Planter PM on 18 Nov 2026\./)).toBeTruthy();
-    // D710: no marker on each name; one line says where the names come from, and the behaviours sit under their screen.
-    expect(screen.queryByText(/the code’s name/)).toBeNull();
     expect(screen.getByText(/Named from the app’s buttons and code until an AI describes them/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Reading list detail' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
     expect(screen.getByText(/The FSD: “The list’s owner sees an Edit button\.”/)).toBeTruthy();
+    expect(screen.getByText('Changes saved data and decides who may do it.')).toBeTruthy();
     const own = screen.getByRole('combobox', { name: 'Priority for Edit' }) as HTMLSelectElement;
-    expect(own.value).toBe('');
     expect(own.options[0].textContent).toBe('Same as the area (Critical)');
     fireEvent.change(own, { target: { value: 'not-needed' } });
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1.1', 'not-needed'));
   });
 
+  it('opens a behaviour to its three parts, each rule marked tested or not (D713)', () => {
+    const parts = { does: [{ text: 'The usual way, start to finish', code: false, mark: 'runs' as const }, { text: 'Refuses a list name already taken', code: false, mark: 'none' as const }],
+      access: [{ text: 'Only the list\'s owner may edit it', code: false, mark: 'checks' as const }], handled: [{ kind: 'Empty input', by: 'The title is required' }], quiet: ['Too long text'], moreHandled: 0 };
+    const b = behaviour({ number: '1.1', name: 'Edit', codeName: false, parts });
+    expect(behaviourLine(b)).toBe('3 rules: 1 tested, 2 not.');
+    view(data({ areas: [area({ name: 'Reading Lists', behaviours: [b] })] }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['What the app does', 'Who may do it', 'What could go wrong']);
+    const rules = [...document.querySelectorAll('.rule')].map((r) => r.textContent);
+    expect(rules).toEqual(['The usual way, start to finishPartly tested', 'Refuses a list name already takenNot tested', 'Only the list\'s owner may edit itTested']);
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Already handled by the app: empty input (The title is required).')).toBeTruthy();
+    expect(screen.getByText('Judged no real risk here: too long text.')).toBeTruthy();
+  });
+
   it('folds a big area by screen, each screen opening to its behaviours (D710)', () => {
     const many = Array.from({ length: 13 }, (_, i) => behaviour({ number: `1.${i + 1}`, name: `Behaviour ${i + 1}`, screen: i < 12 ? 'Cbl manager' : 'Change email' }));
     many[12] = { ...many[12], cases: [edge({ number: '1.13 E6' })] };
-    view(data({ areas: [area({ name: 'Customize', behaviours: many })] }));
-    fireEvent.click(screen.getByRole('button', { name: /Customize/ }));
+    view(data({ areas: [area({ name: 'Customize', behaviours: many })] }), 'Customize');
     const cbl = screen.getByRole('button', { name: /Cbl manager/ });
     expect(cbl.getAttribute('aria-expanded')).toBe('false');
     expect(cbl.textContent).toContain('12 behaviours');
@@ -131,18 +131,11 @@ describe('Tests page (D708)', () => {
     expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(1);
     fireEvent.click(cbl);
     expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(13);
-    // Fresh check of D710: a screen with a waiting edge case, folded by hand, opens again from the notice's "Open".
-    const email = screen.getByRole('button', { name: /Change email/ });
-    fireEvent.click(email);
-    expect(email.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: /^Open$/ }));
-    expect(screen.getByRole('button', { name: /Change email/ }).getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('leads to the waiting edge case and records "a real problem" with what should happen', async () => {
-    const { onAnswer } = view();
-    expect(screen.getByText('An edge case waits for your answer in Want To Read.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+  it('opens the behaviour with an edge case waiting and records "a real problem" with what should happen', async () => {
+    const { onAnswer } = view(data(), 'Want To Read');
+    expect(screen.getByText(/An edge case waits for your answer\./)).toBeTruthy();
     const box = screen.getByRole('list', { name: /Edge cases for Take a series off/ });
     expect(within(box).getByText(/Clicking the star several times quickly/)).toBeTruthy();
     // Equal weight (DESIGN.md rule 8): two secondary buttons, named by what they mean.
@@ -155,8 +148,7 @@ describe('Tests page (D708)', () => {
   });
 
   it('records "fine as it is" in one click', async () => {
-    const { onAnswer } = view();
-    fireEvent.click(screen.getByRole('button', { name: /Want To Read/ }));
+    const { onAnswer } = view(data(), 'Want To Read');
     fireEvent.click(screen.getByRole('button', { name: 'Fine as it is' }));
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'fine', undefined));
   });
@@ -166,8 +158,8 @@ describe('Tests page (D708)', () => {
       casesWaiting: 0, unsaved: 1,
       areas: [area({ name: 'Want To Read', behaviours: [behaviour({ number: '3.1', name: 'Toggle', cases: [edge({ answer: 'gap', note: 'once', saved: false })] })] })],
     });
-    const { onAnswer } = view(answered);
-    fireEvent.click(screen.getByRole('button', { name: /Want To Read/ }));
+    const { onAnswer } = view(answered, 'Want To Read');
+    fireEvent.click(screen.getByRole('button', { name: /^Toggle/ }));
     expect(screen.getByText((_, el) => el?.className === 'finding-ruling' && el.textContent === 'Answered: a real problem: “once”. Not saved yet.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Take the answer back' }));
@@ -179,8 +171,8 @@ describe('Tests page (D708)', () => {
       casesWaiting: 0,
       areas: [area({ name: 'Want To Read', behaviours: [behaviour({ number: '3.1', name: 'Toggle', cases: [edge({ answer: 'gap', note: 'once', by: 'Pat', on: '2026-12-01' })] })] })],
     });
-    const { onAnswer } = view(answered);
-    fireEvent.click(screen.getByRole('button', { name: /Want To Read/ }));
+    const { onAnswer } = view(answered, 'Want To Read');
+    fireEvent.click(screen.getByRole('button', { name: /^Toggle/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
     fireEvent.click(screen.getByRole('button', { name: 'A real problem' }));
     expect((screen.getByLabelText('What should happen instead? (optional)') as HTMLTextAreaElement).value).toBe('once');
@@ -200,9 +192,8 @@ describe('Tests page (D708)', () => {
   it('marks an answer not saved, and Save commits them as the PM', async () => {
     const d = data({ unsaved: 2 });
     d.areas[1] = area({ number: '2', name: 'Collections', coverage: 'very-low', priority: 'important', saved: false });
-    const { onSave } = view(d);
-    const row = screen.getByRole('rowheader', { name: /Collections/ }).closest('tr')!;
-    expect(within(row).getByText('Not saved')).toBeTruthy();
+    const { onSave } = view(d, 'Collections');
+    expect(screen.getByText('Not saved')).toBeTruthy();
     const bar = screen.getByRole('region', { name: 'Not saved yet' });
     expect(bar.textContent).toContain('2 answers are not saved yet.');
     expect(bar.textContent).toContain('a commit by Planter PM on main. Nothing is pushed.');

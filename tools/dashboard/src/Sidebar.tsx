@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { ChevronDown } from './icons';
 
-// DESIGN.md's sidebar: the same pages in the same order on every page; Settings at the bottom. Home and the truth map are
-// built (D674, D705), and Tests (D708), so every other page is a plain line that says so, never a link to nothing.
-// D707: no Questions, Words to write or app map pages; their jobs are the truth map's filters and section page.
-// D712: no Contents page; a section's tests and releases go on its section page, screens are found by search.
-const pages = ['Home', 'FSD', 'Truth map', 'Tests', 'Releases'];
-const built: Record<string, string> = { Home: '/', FSD: '/fsd', 'Truth map': '/truth-map', Tests: '/tests' };
+// DESIGN.md's sidebar (D718, D719, D733): the one main page, Truth map, with the count of what waits on the PM; FSD, the
+// whole document to read and print; Settings at the bottom. No Home (D718), Tests page (D734: a part of the app opens from a
+// Tests tab), Contents (D712) or Releases (D719).
+export type Page = 'Truth map' | 'FSD' | 'Settings';
+const hrefs: Record<Page, string> = { 'Truth map': '/truth-map', FSD: '/fsd', Settings: '/settings' };
 
-export function Sidebar({ project, current }: { project: string; current: string }) {
+export function Sidebar({ project, current, need = 0 }: { project: string; current: Page; need?: number }) {
   // Below tablet width the list folds under a "Pages" button, so the page's content comes first on a phone.
   const [open, setOpen] = useState(false);
   return (
@@ -26,28 +25,16 @@ export function Sidebar({ project, current }: { project: string; current: string
           <span className="project-name">{project}</span>
         </div>
         <nav aria-label="Dashboard" className="nav">
-          {pages.map((p) => <NavItem key={p} name={p} current={current} />)}
+          <a className="nav-item" href={hrefs['Truth map']} aria-current={current === 'Truth map' ? 'page' : undefined}>
+            Truth map
+            {need > 0 && <span className="nav-count" aria-label={`, ${need} ${need === 1 ? 'place needs' : 'places need'} you`}>{need}</span>}
+          </a>
+          <a className="nav-item" href={hrefs.FSD} aria-current={current === 'FSD' ? 'page' : undefined}>FSD</a>
         </nav>
         <div className="nav nav-bottom">
-          <NavItem name="Settings" current={current} />
+          <a className="nav-item" href={hrefs.Settings} aria-current={current === 'Settings' ? 'page' : undefined}>Settings</a>
         </div>
       </div>
     </aside>
-  );
-}
-
-function NavItem({ name, current }: { name: string; current: string }) {
-  const href = built[name];
-  if (!href)
-    return (
-      <span className="nav-item nav-off">
-        {name}
-        <span className="nav-note">Not built</span>
-      </span>
-    );
-  return (
-    <a className="nav-item" href={href} aria-current={name === current ? 'page' : undefined}>
-      {name}
-    </a>
   );
 }

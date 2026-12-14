@@ -323,3 +323,19 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   draft, name the PM set in `stangent.yaml` in the comment and, where the tracker allows, assign the ticket to them;
   still posted by a person (nothing goes out alone). Open: who the PM is per project or per area; YouTrack and Jira
   assign differently.*
+
+## 21. From the owner's dashboard pass (2026-12-14)
+
+The owner's list for the next session (2026-12-14: "i wanna do the improvement after especially the way tests are categorized
+and written, then the page itself, and also fix the way the pdf print of the fsd when its light or dark mode and these weird
+corner things"), in their order:
+
+- DB.1 · How tests are grouped and worded: D740 (decided, on the roadmap) with D715's rule tags and D717's short names;
+  grill first (D22).
+- DB.2 · The Tests tab's page itself, after DB.1 changes what it shows.
+- DB.3 · The FSD page printed to PDF: it should print the same in light and dark, and without the browser's own corner
+  text (the page title top left, the address top right, the date and "1 of 13" at the bottom), which `@page { margin: 0 }`
+  with the page's own margins inside usually removes. *Seen 2026-12-14 on Kavita's FSD: page 1 of 13 carried all four.*
+- DB.4 · A ruling that "the FSD is right" makes no ticket by itself: the PM's ruling is recorded and judges tickets, but
+  nobody is asked to change the app. Recommend: offer a ticket draft from such a ruling (posted by a person, as `ticket
+  post` is). Not discussed with the owner yet.

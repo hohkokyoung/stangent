@@ -4,6 +4,11 @@ Only what's still open, sorted by when it needs answering (D136). When one is an
 
 ## Waiting on the owner now
 
+- **"Leave it out of the FSD" on a kept finding (D730 (1), 2026-12-14):** the drawing (B6-dd) offers it beside "Add it to the
+  FSD", but no ruling records "the app keeps it, the FSD stays silent". Recommended: add that ruling (`keep-silent`), so
+  the 55 things no section says can be cleared without writing 55 sentences; it is a Phase 2 change (rulings, truth map,
+  `fsd rule`), its contract bumped and readers marked `needs review` (D20). Until then only "Add it to the FSD" is offered.
+
 - **`.stangent/` isn't always ignored by git (found 2026-11-05):** in the cyberbullying clone `.stangent/` shows as untracked, so it could get committed by accident. `docs/spec.md` used to say `fsd export`'s default folder is always ignored. That's fixed (D146): it now says only `stangent init` adds the line, and `ignoredByGit` in the result reports it. Still the owner's call: whether `stangent` should add the line to the repo's ignore list by itself on first use. **New evidence (2026-12-09, D640):** the Sonarr fork, set up before Phase 7b layer 2 added `.stangent/releases/` to the list, never got that line, and a `git add -A` committed two release builds' worktrees and state. Recommended: every command that writes under `.stangent/` adds Stangent's missing ignore lines first and says so; a line the repo removed on purpose is left alone.
 
 ## In the test phase

@@ -1,9 +1,10 @@
 # The dashboard (Phase 8)
 
 The PM's and developers' pages, on their own machine (D664, D665): a small web server inside the `stangent` CLI and pages
-in React (D673). Built: Home, the truth map (D674) and Save; since D705 the PM rules from the truth map, the FSD's
-new words are written, and Save commits them, with no Claude Code; the FSD to read (D706); Test coverage (D708), where the
-PM sets test priorities and answers edge cases, also with no Claude Code. How it looks is [`DESIGN.md`](../DESIGN.md);
+in React (D673). Since 2026-12-14 (D712–D730) it is one main page, Save and Settings: the FSD's sections and the app's
+areas on the left, the picked one on the right. The PM rules there, writes the FSD's words, answers test priorities and
+edge cases, sees the tickets linked to each section and, after Save, tells a ticket the ruling it asked for, all with no
+Claude Code. Home, the separate Tests and FSD pages, Contents and Releases are gone (D712, D718, D719). How it looks is [`DESIGN.md`](../DESIGN.md);
 its values are [`design/tokens.css`](../design/tokens.css) (D671, D672).
 
 ## Running it
@@ -38,9 +39,12 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/draft/<doc>` | D705, paid: `{maxCost}` (a dollar figure above 0, at most 100) → `plugin/scripts/fsd-write-run.sh --max-cost` in the background; its state in `/api/changes` |
 | `POST /api/review/<doc>` | D705: `fsd check` (gives a new heading its id, the only thing it writes), its list of section changes, and each changed line of the chapters against HEAD, before and after, with the heading above |
 | `POST /api/save/<doc>` | D705: `fsd check` again, then one commit of `rulings.yaml`, `chapters/` and `ids.json` (and `specs/trace.yaml` when the check moved its entries) under `git config user.name`; never a push; then `rulings-check` |
-| `/api/tests` | D708, read only: `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
+| `/api/tests` | D708, read only (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
 | `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 gap` with a note), refused when `mapId` isn't the map's |
 | `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and exactly the pages it writes or removes, by name (never a page written by hand beside them), under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
+| `/api/tickets/<doc>` | D721, read only: `TicketLinks.Build`, the tickets linked to the truth map: by a ruling's `jira:` line (committed, every machine) or a ticket pulled here whose latest bug proof stopped on an entry (matched by the entry's section and sentence or link); each with its title, status, a link to the original (none for a replay's `.invalid` site), when it was pulled, Stangent's posted question, the latest comment after it (Stangent's own left out), whether the question still waits, and the rulings posted back |
+| `POST /api/ticket-pull` | D721 (3), "Check for new comments": `{key}` → `ticket pull`'s code under this person's tracker sign-in, then its `Ruling:` replies read as the pull reads them (a reply drafted into `rulings.yaml`, uncommitted, the truth map rebuilt); free, no AI; refused while the AI drafts |
+| `POST /api/ticket-post/<doc>` | D722, "Post to KEY": `{key, entry}` → one comment on the ticket (`RulingPosts`): "Ruling: the app is right", who ruled and when, the section and sentence; refused unless the ticket is linked to that finding and its ruling is committed, and a second time (who posted it and when); kept in `.stangent/tickets/<KEY>/ruling-posted.json` and `.stangent/posted.jsonl`, and a later pull reads it as `already` |
 | `/tokens.css` | `design/tokens.css` as it is, copied beside the assemblies by the build (D672) |
 | `/assets/…`, anything else | the built pages; any page address gets `index.html` |
 
@@ -115,17 +119,61 @@ Built from `truth-map.json` (contract `truth-map` v3, written by `stangent fsd r
   Stangent's own files left out); if it did, some rulings may be out of date until `stangent fsd rulings-check` runs. Routes and code names show in
   monospace.
 
-## Home (D705)
+## The main page (D719, D723–D730)
 
-The address `/`. The subtitle says each FSD's settled sections in words and whether the app's code changed since the
-comparison. "Waiting on you" lists, one line each with its tag and "Open": each section waiting for a ruling (opens the
-truth map on that row under "Ruling needed"), the sections whose kept findings owe the PM's words (one line), and answers
-written but not saved (opens Save). "Nothing waits on you." when none. "Latest answers": the five newest rulings, who,
-when, what, and where. Search, from the mockup, isn't built.
+The address `/truth-map` (and `/`, `/home`, `/tests`, `/fsd`, which land here). The sidebar has Truth map, with the number
+of places that need the PM, and Settings. The page opens on the first place that needs the PM. The address keeps what is
+picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link work.
+
+- **The list on the left:** a search field ("Section, screen or ticket": a section by its number, title or words, or by
+  a part of the app on its Tests tab (its name or a screen in it), a ticket by its key or title, landing on its section); a quiet filter, All, Needs
+  you, Not checked, each with its count; one line saying what a number means. Then "The FSD": sections by chapter (a
+  chapter with one section has no header of its own), each with a plain bold count of what waits on the PM there (rulings
+  waiting plus kept findings owing words; nothing when settled; the words "Not checked" when no code was compared), and
+  "Not in any section": the code no section covers with its count in grey (a backlog, never "Needs you") and "Pages the
+  FSD leaves out". The app's areas are not in the list (D734): each opens from a Tests tab. A section's count adds the
+  edge cases waiting in the parts its Tests tab lists; the backlog's line shows those of the parts no sentence links to in
+  bold (it then counts in "Needs you"), else its grey backlog count. Below 1024px the list folds under a "Contents" button
+  naming the picked section.
+- **A section on the right:** its number and title, and one sentence saying what waits in words ("A ruling and two things the FSD doesn't say yet
+  wait on you. Of the six sentences, three are settled and two have no finding."). Text tabs: The text, Rulings, Tests,
+  Tickets, a muted count only for what waits; arrow keys move between them. A "Show" dropdown at the bar's right narrows
+  the tab (Needs you, Ruled, Agreed, … All), opening on Needs you when something waits, with a line saying how many it
+  hides. Previous / Next follow the list's filter ("Next that needs you: …").
+- **The text (D733):** the section's own text (the committed text, D380), clean, laid out as the FSD page lays it out:
+  its sentences as bullets, its lists and tables as they are (`FsdReading.SectionBlocks`, the row's `blocks`). No dot, no
+  word, no "Show" dropdown: a sentence's standing is in Rulings only.
+- **Rulings:** each finding in DESIGN.md's Finding box, what waits first: its status as a dot and word at the top with the
+  kind in words, "The FSD says" beside "The app does", then the strip (tinted while it waits) with the answers named by
+  their outcome and, for two answers, one line saying what each changes (D735: never "a draft until saved", which the
+  ruling line and save bar say); a kept finding owing words gets "Add it to the FSD". A box of several controls lists
+  each control as a row, its name and what it does, its buttons at the right (D735, D736); the app side then says where
+  they are and how many. The strip folds behind "Show answers" / "Hide answers" beside its ruling line (D736): a box of
+  several questions starts hidden ("Show 11 answers"); a box with one question has no toggle. A
+  control with a description is answered by a check (its description becomes the FSD's sentence in one click) or a pencil
+  (the field opens holding the description), D737; without one, "Add it to the FSD" and an empty field. A group has
+  no two sides, only "On <screen>: N things the FSD doesn't mention.", and its rows sit below the tinted ruling line as a
+  quiet list with borderless icons (D739); a ruled one says who and when, with "Change" (its answers again). A ticket whose posted question
+  asks this finding shows inside the box: "Also asked in ticket KEY", the latest comment, "Check for new comments".
+  Once its ruling is saved, "Post to KEY".
+- **Tests:** the app's areas whose behaviours the section's sentences link to (D714), each with the sentences it covers,
+  its coverage word and its waiting edge cases, each a row that opens in place (D738) to its tests sentence, its priority
+  (with code's suggestion) and its behaviours by screen; a tab with one area shows it at once with no row above it (its
+  first line "Tests: Low. …"), since the section's title already says where it is; the tests' save bar shows
+  once under the tab. On "What the app does that no section says" the tab lists the areas no sentence links to (Kavita: 21
+  of 28), so every area is reachable; the tab's count is the edge cases waiting. An old `?area=N` link opens the section
+  that lists it on its Tests tab. A tab with one part has no box around it; under a screen, a risk sentence all its
+  behaviours share is said once (D739).
+- **Tickets:** the tickets linked to the section, waiting ones first, each with what it is about and "Open in the
+  tracker".
+- **An area of the app:** inside a Tests tab (D738), no page of its own; what it shows is below.
+- **Save:** a bar at the bottom while answers aren't saved, "Review and save" (D705's page). After a save, that page lists
+  one "Post to KEY" per ticket whose question the saved rulings answer; nothing is posted by itself.
+- **Settings:** the theme, Same as this computer, Light or Dark, kept in this browser.
 
 ## The FSD, to read and print (D706)
 
-The address `/fsd`, under Home in the sidebar; `GET /api/fsd/<doc>` (`FsdReading.Build`). The FSD as last committed, so
+Its own page again since D733 (`/fsd`, "FSD" in the sidebar; D723 had folded it into a print link): `GET /api/fsd/<doc>` (`FsdReading.Build`). The FSD as last committed, so
 never words nobody approved: its title, a version line ("Last changed on 18 November 2026 by Pat (commit f4abc65). Made on
 13 December 2026."), a contents list linking to each section, then every section with each sentence a bullet, since each is a
 requirement (the introduction before the first heading stays paragraphs; no numbers, which would move when a sentence is
@@ -134,24 +182,20 @@ window: the page prints light whatever the screen's theme, the contents on the f
 page numbers at the bottom. No PDF library and nothing installed. `stangent fsd export <doc> --read` writes the same copy
 as Markdown, `<doc>.read.md`.
 
-## Test coverage (D708)
+## An area of the app (D708, D714)
 
-The address `/tests`, "Tests" in the sidebar. The PM's job here is to set each area's priority: areas marked Critical or
-Important are worked on first (their behaviours put in plain words, edge cases looked for, missing tests written: `tests
-words`, `tests fill`). Everything shown comes from `TestPages.Overview` (the same map `stangent tests map` writes its pages
-from); the page decides nothing (D18).
+An area of the list opens on the right: its name in plain words, one sentence with its coverage word and the counts ("Tests:
+Very low. No test checks any of the 52 measured ways through this code. …"), its priority (a select; Critical and
+Important are worked on first), who set it, and code's suggestion with "Use Critical". Then its behaviours by screen
+(D710), each one line (its name clamped to two lines until D717's short names; its rules tested and not, and what waits),
+its coverage as a dot and word, and its own priority. A behaviour opens to D713's three parts: **What the app does** (the
+usual way and each case it handles), **Who may do it** (cases on a 🔒 path, role rules), each rule with Tested, Partly
+tested, Read, not proven, Not tested, Not measured, or Handled in code, not measured; **What could go wrong** (the edge
+cases to answer, those the app already handles, kinds judged no real risk). A behaviour the writer hasn't worded says so.
+One with an edge case waiting opens by itself. Coverage words: None (no test runs any of it), Very low (tests run it,
+check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not measured, counted as `tests map`
+counts them.
 
-- **Header:** "Test coverage", then "Kavita's tests, area by area. 1 of 28 areas have a priority." (the one figure, in
-  words), then one line on what a priority does.
-- **The notice:** when edge cases wait for an answer, "An edge case waits for your answer in Want To Read." with "Open",
-  which opens each area holding one and goes to the first.
-- **Filter:** All, Not set, Critical, Important.
-- **The table:** Area · Coverage · Priority, one row per area in `tests map`'s order (Kavita: 28; areas are never merged
-  on the page). Coverage is one word (D708 (1)), from the area's paths counted as `tests map` counts them (a shared check
-  once), paths not measured left out, a path read as checked by an AI counted as checked: None (no test runs any of it),
-  Very low (tests run it, check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not
-  measured. Priority is a select (Not set, Critical, Important, Not needed); changing it writes at once through `tests
-  answer`'s code and shows "Not saved" beside it until Save; changing it back is the undo.
 - **Suggested priority (D709):** while an area has none, its row says code's suggestion and why, without counts
   ("Suggested: Critical. Changes saved data and decides who may do it."), and "Use Critical" under the select sets it in
   one click, as any priority. Code reads three risks per behaviour from the flow files: *decides who may do it* (an access
@@ -257,6 +301,16 @@ own words written → Save, one commit as the PM; a control in a group answered 
 dark (D674), and read against `DESIGN.md` by a fresh reviewer. Not yet: `stangent design page --screens` with the
 dashboard as the app (D672).
 
+Built and checked 2026-12-14 (D730): `DashboardTests` gains the count per section, sentence marks (a short sentence
+never taking a longer quote's mark) and the entry's identity; `RulingRepliesTests` gains the tickets on Kavita's shape: a
+ticket asking an open ruling with its latest comment, a saved ruling posted once and read back by a later pull as
+`already` (also on a machine with no record), and a ruling changed since saving refused. Page tests: `MainPage.test.tsx`
+(the list, its filter and counts, Previous / Next, search, the tabs, Tests and Tickets, Post to KEY), `TruthMap.test.tsx`
+and `TestsPage.test.tsx` moved to the new page. Tried on a copy of Kavita with its nine pulled tickets in a headless
+browser: 7.2's three things waiting, the backlog's 55, desktop, dark and 375px, no console errors, nothing wider than the
+window. `impeccable detect` on the rendered pages: only D730 (7)'s two hairlines. A fresh reviewer read the diff and the
+screenshots: its faults fixed with tests, its design points fixed or kept with reasons (D730 (9)).
+
 ## Known gaps (D705)
 
 - Save commits the whole `rulings.yaml`: a change Stangent made there and nobody committed (a review refresh) goes in
@@ -282,8 +336,17 @@ dashboard as the app (D672).
 - D710's screens are folder names, not the app's own page titles; Kavita's Customize still has 55 of them. A function
   named after an event reads oddly ("Dropped" for a file dropped on the page).
 
+## Known gaps (D730)
+
+- "Leave it out of the FSD" isn't offered: no ruling records it (D730 (1), asked in `questions.md`).
+- A ticket question about nothing in the FSD is listed under "Not in any section" and answered in the tracker; there is no
+  finding to answer on the page.
+- A ticket pulled only on a developer's machine shows on that machine alone (D721's cost); "Check for new comments" needs
+  the tracker sign-in (`stangent jira login` or `youtrack login`).
+- Search finds a screen and lands on its area, not on the sections that describe it.
+- Rule tags Input check and Business rule wait for D715; short behaviour names for D717.
+- `impeccable detect` reports the list's 1px edge and the Finding box's middle line as side stripes (D730 (7)).
+
 ## Not built yet
 
-Every other page in the sidebar (Releases, Settings), search (D712: it also finds a screen and lands on its sections),
-a section's test area and releases on its section page (D712),
-the theme switch, a project switcher, hosting beyond this machine (D665).
+A project switcher, hosting beyond this machine (D665).

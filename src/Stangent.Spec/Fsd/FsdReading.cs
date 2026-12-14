@@ -63,11 +63,78 @@ public static partial class FsdReading
         var front = new JsonArray();
         var sections = new JsonArray();
         var contents = new JsonArray();
-        JsonArray blocks = front;
+        var n = 0;
+        Cut(markdown.Split('\n'), front, h =>
+        {
+            var words = h.Groups[2].Value.Trim();
+            var first = words.Split(' ', 2);
+            var (number, name) = first.Length == 2 && Number().IsMatch(first[0]) ? (first[0].TrimEnd('.'), first[1]) : ("", words);
+            var id = $"s{++n}";
+            var section = new JsonObject { ["id"] = id, ["level"] = h.Groups[1].Value.Length, ["number"] = number, ["title"] = name, ["blocks"] = new JsonArray() };
+            sections.Add((JsonNode)section);
+            contents.Add((JsonNode)new JsonObject { ["id"] = id, ["level"] = h.Groups[1].Value.Length, ["number"] = number, ["title"] = name });
+            return section["blocks"]!.AsArray();
+        });
+        // The FSD's own first line is often its title, already the copy's heading: not said twice.
+        var title = (string?)outline["title"] ?? doc;
+        if (front.Count > 0 && front[0] is JsonObject { } lead && (string?)lead["kind"] == "sentences"
+            && lead["sentences"]!.AsArray() is { Count: 1 } one && string.Equals(((string?)one[0])?.Trim(), title.Trim(), StringComparison.Ordinal))
+            front.RemoveAt(0);
+
+        return new JsonObject
+        {
+            ["doc"] = doc, ["title"] = title,
+            ["commit"] = log is { Length: 3 } ? log[0] : null, ["date"] = log is { Length: 3 } ? log[1] : null, ["by"] = log is { Length: 3 } ? log[2] : null,
+            ["made"] = (today ?? DateOnly.FromDateTime(DateTime.Now)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ["contents"] = contents, ["front"] = front, ["sections"] = sections,
+        };
+    }
+
+    /// <summary>
+    /// The things a section's text says, one per line on the page, cut as the reading copy cuts them: a paragraph's sentences,
+    /// each list item (cut into sentences too, when it has several), each table row with its cells joined by <c> | </c> as the
+    /// review quotes a row (D99). Pictures aren't sentences. A heading inside the text is its own line, so nothing is lost.
+    /// </summary>
+    public static List<string> SectionSentences(string text)
+    {
+        var result = new List<string>();
+        foreach (var b in SectionBlocks(text).OfType<JsonObject>())
+        {
+            switch ((string)b["kind"]!)
+            {
+                case "sentences": result.AddRange(b["sentences"]!.AsArray().Select(s => (string)s!)); break;
+                case "list": result.AddRange(b["items"]!.AsArray().SelectMany(i => Sentences((string)i!))); break;
+                case "table": result.AddRange(b["rows"]!.AsArray().Select(r => string.Join(" | ", r!.AsArray().Select(c => (string)c!).Where(c => c.Length > 0)))); break;
+            }
+        }
+        return [.. result.Where(s => s.Length > 0)];
+    }
+
+    /// <summary>
+    /// D733: a section's text as the reading copy lays it out (sentences, lists, tables, pictures), for the dashboard's "The
+    /// text" tab, so a section reads there as it does on the FSD page. A heading inside the text is a line of its own.
+    /// </summary>
+    public static JsonArray SectionBlocks(string text)
+    {
+        var blocks = new JsonArray();
+        if (string.IsNullOrWhiteSpace(text)) return blocks;
+        Cut(text.Replace("\r\n", "\n").Split('\n'), blocks, h =>
+        {
+            blocks.Add((JsonNode)new JsonObject { ["kind"] = "sentences", ["sentences"] = new JsonArray((JsonNode)h.Groups[2].Value.Trim()) });
+            return blocks;
+        });
+        return blocks;
+    }
+
+    /// <summary>
+    /// FSD Markdown cut into blocks: paragraphs as sentences, lists, tables and pictures, added to <paramref name="blocks"/>. At a
+    /// heading, <paramref name="heading"/> says where the blocks after it go. The one cut the reading copy and the dashboard share.
+    /// </summary>
+    static void Cut(IEnumerable<string> lines, JsonArray blocks, Func<Match, JsonArray> heading)
+    {
         var paragraph = new List<string>();
         JsonObject? list = null;
         JsonObject? table = null;
-        var n = 0;
 
         void EndParagraph()
         {
@@ -82,7 +149,7 @@ public static partial class FsdReading
             table = null;
         }
 
-        foreach (var raw in markdown.Split('\n'))
+        foreach (var raw in lines)
         {
             var line = raw.TrimEnd();
             if (line.Trim().Length == 0) { EndAll(); continue; }
@@ -90,14 +157,7 @@ public static partial class FsdReading
             if (Heading().Match(line) is { Success: true } h)
             {
                 EndAll();
-                var words = h.Groups[2].Value.Trim();
-                var first = words.Split(' ', 2);
-                var (number, name) = first.Length == 2 && Number().IsMatch(first[0]) ? (first[0].TrimEnd('.'), first[1]) : ("", words);
-                var id = $"s{++n}";
-                var section = new JsonObject { ["id"] = id, ["level"] = h.Groups[1].Value.Length, ["number"] = number, ["title"] = name, ["blocks"] = new JsonArray() };
-                sections.Add((JsonNode)section);
-                contents.Add((JsonNode)new JsonObject { ["id"] = id, ["level"] = h.Groups[1].Value.Length, ["number"] = number, ["title"] = name });
-                blocks = section["blocks"]!.AsArray();
+                blocks = heading(h);
                 continue;
             }
             if (line.TrimStart().StartsWith('|'))
@@ -142,19 +202,6 @@ public static partial class FsdReading
             paragraph.Add(line.Trim());
         }
         EndAll();
-        // The FSD's own first line is often its title, already the copy's heading: not said twice.
-        var title = (string?)outline["title"] ?? doc;
-        if (front.Count > 0 && front[0] is JsonObject { } lead && (string?)lead["kind"] == "sentences"
-            && lead["sentences"]!.AsArray() is { Count: 1 } one && string.Equals(((string?)one[0])?.Trim(), title.Trim(), StringComparison.Ordinal))
-            front.RemoveAt(0);
-
-        return new JsonObject
-        {
-            ["doc"] = doc, ["title"] = title,
-            ["commit"] = log is { Length: 3 } ? log[0] : null, ["date"] = log is { Length: 3 } ? log[1] : null, ["by"] = log is { Length: 3 } ? log[2] : null,
-            ["made"] = (today ?? DateOnly.FromDateTime(DateTime.Now)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            ["contents"] = contents, ["front"] = front, ["sections"] = sections,
-        };
     }
 
     static string Day(string? iso) => DateOnly.TryParseExact(iso, "yyyy-MM-dd", out var d) ? d.ToString("d MMM yyyy", CultureInfo.InvariantCulture) : iso ?? "";

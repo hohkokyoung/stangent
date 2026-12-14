@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Stangent.Core;
 using Stangent.Spec.Fsd;
 using Stangent.Spec.Tests;
+using Stangent.Tickets;
 
 namespace Stangent.Dashboard;
 
@@ -15,7 +16,7 @@ namespace Stangent.Dashboard;
 /// outside <c>specs/fsd/&lt;doc&gt;/</c> (or, for the Tests page, <c>specs/tests/</c>'s answers and pages) is committed, and
 /// nothing is pushed.
 /// </summary>
-public sealed class DashboardWrites(string repoRoot) : IDisposable
+public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTracker>? openTracker = null) : IDisposable
 {
     /// <summary>Points at a folder holding <c>fsd-write-run.sh</c>, when the plugin's scripts aren't beside this build.</summary>
     public const string ScriptsVariable = "STANGENT_PLUGIN_SCRIPTS";
@@ -378,6 +379,117 @@ public sealed class DashboardWrites(string repoRoot) : IDisposable
     }
 
     /// <summary>Stopping the dashboard stops a paid draft still running (its whole process tree), so nothing spends unseen.</summary>
+    // ---- tickets (D721, D722) -----------------------------------------------------------------------------------------
+
+    /// <summary>D721: the tickets linked to <paramref name="doc"/>'s truth map, read only (<see cref="TicketLinks"/>).</summary>
+    public JsonObject Tickets(string doc) => TicketLinks.Build(repoRoot, doc, TruthMapJson(doc));
+
+    JsonObject TruthMapJson(string doc) =>
+        JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(repoRoot, doc))) as JsonObject
+        ?? throw new StangentException("invalid_truth_map", $"specs/fsd/{doc}/truth-map.json isn't a truth map.", ExitCodes.Failed);
+
+    IIssueTracker Tracker(StangentRepo repo) => openTracker?.Invoke(repo)
+        ?? throw new StangentException("no_tracker", "This dashboard wasn't started with a ticket tracker.", ExitCodes.Usage);
+
+    /// <summary>A tracker call that failed for a reason of its own (no sign-in, no network), said in words.</summary>
+    static StangentException TrackerFailed(IIssueTracker? tracker, Exception e) =>
+        e as StangentException ?? new StangentException("tracker_failed", $"{Trackers.Name(tracker?.Source ?? "")} couldn't be reached: {e.Message}", ExitCodes.Failed);
+
+    /// <summary>
+    /// D721 (3): "Check for new comments": <c>ticket pull</c> of one ticket, as the CLI runs it, then its <c>Ruling:</c>
+    /// replies read (a reply's ruling is drafted into <c>rulings.yaml</c>, uncommitted, as the pull does); free, no AI.
+    /// The truth map is rebuilt when a reply was drafted, so the page shows it.
+    /// </summary>
+    public JsonObject PullTicket(string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) throw new StangentException("bad_ticket", "Say which ticket to pull.", ExitCodes.Usage);
+        lock (gate)
+        {
+            if (drafts.Values.Any(d => d.State == "running")) throw Busy();
+            var repo = Repo();
+            Trackers.CheckProject(repo.Config.Tickets, key);
+            IIssueTracker? tracker = null;
+            JsonObject pulled;
+            try
+            {
+                tracker = Tracker(repo);
+                pulled = TicketPull.RunAsync(repo, tracker, key).GetAwaiter().GetResult();
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { throw TrackerFailed(tracker, e); }
+            finally { tracker?.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            JsonObject rulings;
+            try { rulings = RulingReplies.Read(repo, key, pulled); }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                rulings = new JsonObject { ["state"] = "failed", ["summary"] = $"Ruling replies weren't read: {e.Message}" };
+            }
+            var result = new JsonObject { ["key"] = key, ["comments"] = pulled["comments"]?.AsArray().Count ?? 0, ["rulings"] = rulings };
+            if ((string?)rulings["state"] == "drafted" && (string?)rulings["drafted"]?["doc"] is { } doc) result["rebuilt"] = Rebuild(repo, doc);
+            return result;
+        }
+    }
+
+    /// <summary>The ruling's words for the ticket (D722): the same words the page shows, never a code name.</summary>
+    public static string? RulingSaid(JsonObject e) => (string?)e["standing"] switch
+    {
+        "confirmed" => "yes, the app does what the FSD says",
+        "not-a-match" => "no, this isn't what the FSD's sentence describes",
+        _ => (string?)e["ruling"] switch
+        {
+            "code-right" => "the app is right" + ((string?)e["statement"] is { } w ? $"; the FSD will say “{w}”" : ""),
+            "fsd-right" => "the FSD is right; the app changes to match it",
+            "restated" => $"the rule is “{(string?)e["statement"]}”",
+            "keep" => "keep it" + ((string?)e["statement"] is { } k ? $"; the FSD will say “{k}”" : ""),
+            "remove" => "take it out of the app",
+            _ => null,
+        },
+    };
+
+    /// <summary>
+    /// D722: "Post to KEY": once the PM's ruling on an entry a ticket asked about is saved (committed), one comment tells the
+    /// ticket, under the PM's own tracker login, through the tracker's own posting (as <c>ticket post</c> posts). Refused while
+    /// the ruling isn't saved, for a ticket not linked to the entry, and a second time (who posted it and when).
+    /// </summary>
+    public JsonObject PostRuling(string doc, string? key, string? entry)
+    {
+        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(entry))
+            throw new StangentException("bad_ticket", "Say which ticket and which ruling to post.", ExitCodes.Usage);
+        lock (gate)
+        {
+            var map = TruthMapJson(doc);
+            var linked = TicketLinks.Build(repoRoot, doc, map)["tickets"]!.AsArray().OfType<JsonObject>().FirstOrDefault(t => (string?)t["key"] == key);
+            if (linked is null || !linked["entries"]!.AsArray().OfType<JsonObject>().Any(l => (string?)l["entry"] == entry))
+                throw new StangentException("not_linked", $"{key} isn't linked to that finding.", ExitCodes.Usage);
+            JsonObject? section = null;
+            JsonObject? found = null;
+            foreach (var s in (map["sections"] as JsonArray ?? []).OfType<JsonObject>())
+                if ((s["entries"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(e => TruthMapPage.EntryKey(e["key"] as JsonObject) == entry) is { } e) { (section, found) = (s, e); break; }
+            found ??= (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(e => TruthMapPage.EntryKey(e["key"] as JsonObject) == entry);
+            if (found is null) throw new StangentException("not_found", "That finding isn't in the truth map any more: reload the page.", ExitCodes.NotFound);
+            if ((bool?)found["notInScope"] == true)
+                throw new StangentException("not_in_scope", "That finding is on a page the FSD leaves out: there is no ruling to post.", ExitCodes.Usage);
+            if (TruthMapPage.IsWaiting(found) || RulingSaid(found) is not { } said)
+                throw new StangentException("not_ruled", "There is no ruling on this finding to post yet.", ExitCodes.Usage);
+            // The map says committed; an answer changed since and not saved (rulings.yaml differs from the last commit) would
+            // post words nobody saved.
+            if ((bool?)found["committed"] != true || Git(repoRoot, ["status", "--porcelain", "--", Rulings.PathFor(repoRoot, doc)]) is not "")
+                throw new StangentException("not_saved", "Save the ruling first: only a saved ruling is posted to the ticket.", ExitCodes.Usage);
+            var repo = Repo();
+            var who = Git(repoRoot, ["config", "user.name"])?.Trim() is { Length: > 0 } u ? u : (string?)found["by"] ?? "the PM";
+            var where = section is null ? "code no section covers" : $"{(string?)section["section"]} {(string?)section["title"]}".Trim();
+            var text = RulingPosts.Text(said, (string?)found["by"], (string?)found["on"], where, (string?)found["key"]?["quote"]);
+            IIssueTracker? tracker = null;
+            try
+            {
+                tracker = Tracker(repo);
+                return RulingPosts.PostAsync(repo, tracker, key, entry, text, who, TimeProvider.System).GetAwaiter().GetResult();
+            }
+            catch (StangentException) { throw; }
+            catch (Exception e) when (e is not OperationCanceledException) { throw TrackerFailed(tracker, e); }
+            finally { tracker?.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+        }
+    }
+
     public void Dispose()
     {
         lock (gate)

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Stangent.Flows;
 
@@ -7,7 +8,7 @@ namespace Stangent.Flows;
 /// <c>en-US.json</c> or <c>en_US.json</c> in the repo (outside build output and packages), flat or nested, read in path order;
 /// the first file holding the key wins.
 /// </summary>
-internal sealed class Translations
+public sealed partial class Translations
 {
     static readonly HashSet<string> Names = new(["en.json", "en-us.json", "en_us.json"], StringComparer.OrdinalIgnoreCase);
     static readonly HashSet<string> Skip = new(["node_modules", ".git", "bin", "obj", "dist", ".stangent", "specs", "artifacts"], StringComparer.OrdinalIgnoreCase);
@@ -30,8 +31,20 @@ internal sealed class Translations
         return lower.EndsWith(".xml", StringComparison.Ordinal) && lower.Contains("resource", StringComparison.Ordinal);
     }
 
-    /// <summary>The words for the first of these <c>|</c>-separated keys any file holds; null when none does.</summary>
+    /// <summary>
+    /// The words for the first of these <c>|</c>-separated keys any file holds; null when none does. D731: words that hold
+    /// <c>{{…}}</c> are said as a user reads them: another key's words put in its place (transloco's
+    /// <c>"{{settings.scrobbling}}: {{value}}"</c> → <c>Scrobbling: [value]</c>), and a value the app fills in as it runs named
+    /// in plain words in square brackets (<c>{{seriesName}} Details</c> → <c>[series name] Details</c>). A value that is only a
+    /// reference stays as written: <see cref="Labels.Text"/> follows it, and one to a key no file holds is no words (D333).
+    /// </summary>
     public string? Text(string keys)
+    {
+        var text = Raw(keys);
+        return text is null || WholeReference().IsMatch(text.Trim()) ? text : Expand(text, 0);
+    }
+
+    string? Raw(string keys)
     {
         if (keys == "") return null;
         files ??= Load();
@@ -40,6 +53,27 @@ internal sealed class Translations
                 if (f.TryGetValue(key, out var text)) return text;
         return null;
     }
+
+    /// <summary>D731: words already looked up, as stored before D731 (a review's notes), said as <see cref="Text"/> says them now.
+    /// Words that hold no <c>{{…}}</c> come back unchanged, and no translation file is read for them.</summary>
+    public string Words(string text) => !text.Contains("{{", StringComparison.Ordinal) || WholeReference().IsMatch(text.Trim()) ? text : Expand(text, 0);
+
+    /// <summary>Each <c>{{key}}</c> in words: that key's words (three hops at most), else what it stands for in brackets.</summary>
+    string Expand(string text, int depth) => Reference().Replace(text, m =>
+        depth < 3 && Raw(m.Groups[1].Value) is { } inner ? Expand(inner, depth + 1) : $"[{Spoken(m.Groups[1].Value)}]");
+
+    /// <summary>A value's name as words: <c>seriesName</c>, <c>series_name</c> and <c>series.name</c> are "series name".</summary>
+    static string Spoken(string name) =>
+        string.Join(' ', Humps().Replace(name, "$1 $2").Split(['.', '_', '-', ' '], StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+
+    [GeneratedRegex(@"\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}")]
+    private static partial Regex Reference();
+
+    [GeneratedRegex(@"^\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}$")]
+    private static partial Regex WholeReference();
+
+    [GeneratedRegex(@"([a-z0-9])([A-Z])")]
+    private static partial Regex Humps();
 
     List<Dictionary<string, string>> Load()
     {

@@ -219,6 +219,11 @@ public static partial class TestPages
                 flowAnswer["screen"] = screen;
                 // An FSD sentence only: a link to code the FSD leaves out holds the review's note, not the FSD's words.
                 flowAnswer["spec"] = f.Spec.FirstOrDefault(l => l.Quote)?.Sentence;
+                // D714 (3): the FSD sections whose sentences link this behaviour, so a section's Tests tab finds its areas.
+                flowAnswer["sections"] = new JsonArray([.. f.Spec.Where(l => l.Quote && l.Section is not null)
+                    .Select(l => (JsonNode)new JsonObject { ["doc"] = l.Doc, ["section"] = l.Section, ["sentence"] = l.Sentence })]);
+                // D713: the three parts, where the writer has worded this behaviour (the same facts as the PM's page).
+                if (view.Of(f) is { } worded3) flowAnswer["parts"] = Parts(map, f, worded3.Picks, worded3.Words);
                 flowAnswer["coverage"] = Coverage(flowPaths);
                 var risks = Risks(map, f);
                 flowAnswer["risks"] = new JsonArray([.. risks.Select(r => (JsonNode)r)]);
@@ -244,6 +249,46 @@ public static partial class TestPages
         return new JsonObject
         {
             ["mapId"] = map.MapId, ["areas"] = areas, ["ranked"] = map.AreaCalls.Count, ["casesWaiting"] = waiting, ["unsaved"] = unsaved,
+        };
+    }
+
+    /// <summary>
+    /// D713: a behaviour's three parts as the PM's page writes them (<c>Page</c>): what the app does (the usual way and each
+    /// case it handles, each with its weakest mark: <c>checks</c> tested, <c>runs</c> partly, <c>read</c> read not proven,
+    /// <c>none</c> not tested, <c>unmeasured</c>; a guard handled in code is <c>handled</c>), who may do it (the same, for
+    /// cases on a 🔒 path and role rules), and what could go wrong beyond the proposed edge cases (those the app already
+    /// handles, and kinds judged no real risk). <c>code</c> marks a line still in the code's words. D715: the Input check
+    /// and Business rule tags come later; Access is the 🔒 mark.
+    /// </summary>
+    static JsonObject Parts(TestMap map, FlowRow f, TestCases.Picks p, TestWords.Worded? w)
+    {
+        JsonObject Rule(string text, bool code, string mark) => new() { ["text"] = text, ["code"] = code, ["mark"] = mark };
+        JsonObject Item(string id, string label, string mark) =>
+            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(said, false, mark) : Rule(label, true, mark);
+        var does = new JsonArray { (JsonNode)Rule("The usual way, start to finish", false, Weakest(p.Paths["B"])) };
+        var access = new JsonArray();
+        foreach (var item in p.Items.Where(x => x.Kind == "handled"))
+        {
+            var paths = p.Paths[item.Id];
+            (paths.Any(x => x.Kind == "🔒") ? access : does).Add((JsonNode)Item(item.Id, HandledLabel(item), Weakest(paths)));
+        }
+        foreach (var item in p.Items.Where(x => x.Kind == "guard")) does.Add((JsonNode)Item(item.Id, item.Code, "handled"));
+        foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x))) access.Add((JsonNode)Rule(r.Name, true, r.Mark));
+        var handled = new JsonArray();
+        foreach (var g in p.Gates.Where(g => g.State == TestCases.Handled))
+            handled.Add((JsonNode)new JsonObject
+            {
+                ["kind"] = TestCases.KindNames[g.Kind],
+                ["by"] = string.Join(" ", g.By.Select(id => p.Get(id) is { } it ? (w is not null && w.Lines.TryGetValue(id, out var t) ? t : it.Kind == "handled" ? HandledLabel(it) : it.Code) : id)),
+            });
+        foreach (var x in w?.Answers.Where(x => x.Said == TestWords.HandledAnswer) ?? [])
+            handled.Add((JsonNode)new JsonObject { ["kind"] = TestCases.KindNames[x.Kind], ["by"] = x.Text });
+        var quiet = w is null ? [] : p.OpenGates.Select(g => g.Kind).Where(k => w.Of(k)?.Said == TestWords.NoneAnswer).Select(k => TestCases.KindNames[k]).ToList();
+        return new JsonObject
+        {
+            ["does"] = does, ["access"] = access, ["handled"] = handled,
+            ["quiet"] = new JsonArray([.. quiet.Select(k => (JsonNode)k)]),
+            ["moreHandled"] = p.MoreHandled,
         };
     }
 

@@ -82,6 +82,13 @@ public static class RulingReplies
         var jiraReply = new JiraRulings.Reply(paths.Key, commentId, (string?)chosen["author"] ?? "", (string?)chosen["created"] ?? "", said.Words ?? said.Word!);
         result["reply"] = commentId;
 
+        // D722: the PM's ruling posted from the dashboard after it was saved: in rulings.yaml already, never drafted again.
+        if (RulingPosts.ByComment(paths, commentId) is { } || RulingPosts.IsPost((string?)chosen["text"]))
+        {
+            result["state"] = "already";
+            result["summary"] = $"Comment {commentId} is the ruling {(string?)chosen["author"]} posted from the dashboard after saving it; it is in rulings.yaml already.";
+            return result;
+        }
         if (JiraRulings.Recorded(repo.Root, paths.Key, commentId) is { } done)
         {
             result["state"] = "already";

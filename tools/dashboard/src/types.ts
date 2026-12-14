@@ -41,7 +41,18 @@ export interface Finding {
   /** D705: every question a merged group stands for (listed controls shown as one), each with its own controls, so each
    * control gets its own answer and sentence. */
   parts?: { question: number; controls: Control[] }[];
+  /** D721: the ticket the ruling came from (its `jira:` line in rulings.yaml). */
+  ticket?: string | null;
+  /** The entry's identity (section and sentence or link), as a pulled ticket's bug proof names it. */
+  entry?: string | null;
+  /** The ruling as rulings.yaml stores it (`code-right`, `fsd-right`, `restated`, `keep`, `remove`), or null. */
+  rulingCode?: string | null;
+  /** D724: the index of the section's sentence this finding quotes, when it quotes one. */
+  sentence?: number | null;
 }
+
+/** D724: a sentence's mark in The text tab. */
+export type Mark = 'needs-you' | 'agreed' | 'ruled-app' | 'ruled-fsd' | 'ruled-words' | 'ruled' | 'not-a-match' | 'none';
 
 export interface Row {
   key: string;
@@ -60,6 +71,14 @@ export interface Row {
   /** D679: in "Not in scope", the heading the app's own menu lists this page under ("Server"; "Other pages" for none).
    * Absent when the list has no headings at all. */
   group?: string;
+  /** D727 (1): the one count of what waits on the PM here (rulings waiting plus words owed). */
+  need?: number;
+  /** D724: the section's own sentences, each with its mark. */
+  sentences?: { text: string; mark: Mark }[];
+  /** D733: the section's text laid out as the FSD page lays it out, for The text tab: no marks. */
+  blocks?: ReadingBlock[];
+  /** D727 (5): the code no section covers: its count is a backlog, shown grey, never "Needs you". */
+  backlog?: boolean;
 }
 
 export interface Chapter {
@@ -228,6 +247,21 @@ export type Behaviour = Answered & {
   risksSaid: string | null;
   priority: Priority;
   cases: EdgeCase[];
+  /** D714 (3): the FSD sections whose sentences link this behaviour. */
+  sections?: { doc: string; section: string; sentence: string }[];
+  /** D713: the three parts, once the writer has worded the behaviour. */
+  parts?: BehaviourParts;
+};
+
+/** How well a test checks one rule (D713): tested, partly, read not proven, not tested, not measured, handled in code. */
+export type RuleMark = 'checks' | 'runs' | 'read' | 'none' | 'unmeasured' | 'handled';
+export type BehaviourRule = { text: string; code: boolean; mark: RuleMark };
+export type BehaviourParts = {
+  does: BehaviourRule[];
+  access: BehaviourRule[];
+  handled: { kind: string; by: string }[];
+  quiet: string[];
+  moreHandled: number;
 };
 
 /** D709: code's suggested priority with its reason; never an answer until the PM uses it. */
@@ -258,3 +292,32 @@ export type TestsData = {
 };
 
 export type TestsSaved = { saved: boolean; summary: string; commit?: string; by?: string; branch?: string; answers: number };
+
+// ---- tickets (D721, D722) ---------------------------------------------------------------------------------------------
+
+export interface LinkedTicket {
+  key: string;
+  title: string | null;
+  status: string | null;
+  /** The ticket in its own tracker; null when the pull recorded no real site. */
+  url: string | null;
+  /** When it was last pulled on this machine; null for a ticket known only from a ruling's `jira:` line. */
+  pulled: string | null;
+  /** The findings it is linked to: a ruling drawn from its reply, or the entry its bug proof stopped on. */
+  entries: { entry: string; how: 'ruling' | 'proof' }[];
+  /** Stangent's question to the PM, posted on the ticket. */
+  question: { at: string; by: string | null } | null;
+  /** The latest comment after that question, Stangent's own left out. */
+  comment: { author: string | null; created: string | null; text: string | null } | null;
+  /** The question waits on the PM: its finding has no ruling yet. */
+  waiting: boolean;
+  /** Asked about nothing the FSD covers. */
+  notCovered?: boolean;
+  /** D722: rulings posted to it from the dashboard. */
+  posted: { entry: string; by: string | null; at: string | null; commentId: string | null }[];
+}
+
+export interface TicketsData {
+  doc: string;
+  tickets: LinkedTicket[];
+}

@@ -83,7 +83,7 @@ export function FsdView({ reading }: { reading: Reading }) {
 }
 
 /** A section's sentences are its requirements, one bullet each; the introduction before the first heading stays paragraphs. */
-function Blocks({ blocks, intro = false }: { blocks: ReadingBlock[]; intro?: boolean }) {
+export function Blocks({ blocks, intro = false }: { blocks: ReadingBlock[]; intro?: boolean }) {
   return (
     <>
       {blocks.map((b, i) => {

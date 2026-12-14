@@ -48,7 +48,10 @@ public sealed class DashboardServer : IAsyncDisposable
     public static bool PagesBuilt(string pagesDir) => File.Exists(Path.Combine(pagesDir, "index.html"));
 
     /// <summary>Starts serving <paramref name="repoRoot"/>; <paramref name="port"/> 0 takes a free one.</summary>
-    public static async Task<DashboardServer> StartAsync(string repoRoot, int port, string pagesDir, string tokensFile, CancellationToken ct = default)
+    /// <param name="openTracker">D721, D722: opens the ticket tracker <c>stangent.yaml</c> names, for "Check for new comments"
+    /// and "Post to KEY"; none, and those say the dashboard has no tracker.</param>
+    public static async Task<DashboardServer> StartAsync(string repoRoot, int port, string pagesDir, string tokensFile, CancellationToken ct = default,
+        Func<StangentRepo, Stangent.Tickets.IIssueTracker>? openTracker = null)
     {
         // The content root is Stangent's own folder, so nothing in the user's repo (an appsettings.json) configures this server.
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory, Args = [] });
@@ -71,7 +74,7 @@ public sealed class DashboardServer : IAsyncDisposable
             await next(ctx);
         });
 
-        var writes = new DashboardWrites(repoRoot);
+        var writes = new DashboardWrites(repoRoot, openTracker);
         app.MapGet("/api/docs", () => Json(Docs(repoRoot)));
         // D706: the FSD as last committed, laid out for reading (and printing to PDF).
         app.MapGet("/api/fsd/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => FsdReading.Build(repoRoot, doc)) : NoDoc(doc));
@@ -105,6 +108,19 @@ public sealed class DashboardServer : IAsyncDisposable
             return Do(() => writes.TestAnswer((string?)body?["number"], (string?)body?["call"], (string?)body?["note"], (string?)body?["mapId"]));
         });
         app.MapPost("/api/tests/save", () => Do(writes.SaveTests));
+        // D721, D722: the tickets linked to the truth map; a pull of one ("Check for new comments"); a saved ruling posted to it.
+        app.MapGet("/api/tickets/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Tickets(doc)) : NoDoc(doc));
+        app.MapPost("/api/ticket-pull", async (HttpRequest req) =>
+        {
+            var body = await Body(req);
+            return Do(() => writes.PullTicket((string?)body?["key"]));
+        });
+        app.MapPost("/api/ticket-post/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.PostRuling(doc, (string?)body?["key"], (string?)body?["entry"]));
+        });
         app.MapPost("/api/{**rest}", () => Error(StatusCodes.Status404NotFound, "not_found", "No such API."));
         app.MapGet("/api/truth-map/{doc}", (string doc) => TruthMapResult(repoRoot, doc));
         app.MapGet("/api/{**rest}", () => Error(StatusCodes.Status404NotFound, "not_found", "No such API."));

@@ -1,3 +1,4 @@
+using Stangent.Core;
 using System.Text.Json.Nodes;
 using Stangent.Spec.Fsd;
 using Stangent.Tickets;
@@ -268,5 +269,123 @@ public sealed class RulingRepliesTests : IDisposable
         Assert.Equal("drafted", (string)Pull(Comment("103", "Pat PM", "Ruling: A deleted order leaves the order list at once."))["state"]!);
         Assert.False((bool)TruthMap.Check(Repo, "shop", out _)["fromJira"]![0]!["committed"]!);
         Assert.False((bool)TruthList.Build(Repo, ["src/config.ts"])["entries"]![0]!["usable"]!);
+    }
+
+    // ---- the dashboard's tickets (D721, D722) ---------------------------------------------------------------------------
+
+    /// <summary>The ticket as pulled on this machine: its summary, status, site and comments.</summary>
+    void PulledHere(params JsonObject[] after) => Write($".stangent/tickets/{Key}/ticket.json", new JsonObject
+    {
+        ["schemaVersion"] = 1, ["key"] = Key, ["source"] = "jira", ["site"] = "acme.atlassian.net",
+        ["ticket"] = new JsonObject { ["key"] = Key, ["summary"] = "Refund email never arrives", ["status"] = "To Do" },
+        ["comments"] = Pulled(after)["comments"]!.DeepClone(),
+    }.ToJsonString());
+
+    sealed class RecordingTracker : IIssueTracker
+    {
+        public List<(string Key, string Text)> Posted { get; } = [];
+        public string Source => "jira";
+        public bool Replaying => false;
+        public Task<Ticket> GetAsync(string key, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default)
+        {
+            Posted.Add((key, markdown));
+            return Task.FromResult(new PostedComment(key, "42"));
+        }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    static JsonObject Linked(string root) =>
+        Stangent.Dashboard.TicketLinks.Build(root, "shop", JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(root, "shop")))!.AsObject())["tickets"]!.AsArray().OfType<JsonObject>().Single();
+
+    [Fact]
+    public void A_ticket_asking_an_open_ruling_shows_with_its_latest_comment_and_waits_on_the_pm()
+    {
+        Asked(BundleEntry("A refund sends"));
+        PulledHere(Comment("101", "Pat Reporter", "We'd like the email within the hour."), Comment("102", "Sam Dev", "Noted."));
+        var t = Linked(Root);
+        Assert.Equal(("SHOP-1", "Refund email never arrives", "To Do"), ((string)t["key"]!, (string)t["title"]!, (string)t["status"]!));
+        Assert.Equal("https://acme.atlassian.net/browse/SHOP-1", (string?)t["url"]);
+        var link = Assert.Single(t["entries"]!.AsArray())!;
+        Assert.Equal(("S-0001|A refund sends the customer an email.", "proof"), ((string)link["entry"]!, (string)link["how"]!));
+        Assert.True((bool)t["waiting"]!);
+        Assert.Equal("2026-11-17T09:00:00Z", (string?)t["question"]!["at"]);
+        // The latest comment after the question, Stangent's own posts left out.
+        Assert.Equal(("Sam Dev", "Noted."), ((string)t["comment"]!["author"]!, (string)t["comment"]!["text"]!));
+        // A replay's made-up site gets no link to the original.
+        Assert.Null(Stangent.Dashboard.TicketLinks.Url("jira", "kavita-replay.invalid", "KAVR-1"));
+        Assert.Equal("https://acme.youtrack.cloud/issue/KAVR-1", Stangent.Dashboard.TicketLinks.Url("youtrack", "acme.youtrack.cloud", "KAVR-1"));
+    }
+
+    [Fact]
+    public void A_saved_ruling_is_posted_to_the_ticket_that_asked_once_and_a_pull_reads_it_as_already()
+    {
+        Asked(BundleEntry("A refund sends"));
+        PulledHere();
+        Git("config", "user.name", "Pat PM");
+        var tracker = new RecordingTracker();
+        using var writes = new Stangent.Dashboard.DashboardWrites(Root, _ => tracker);
+        const string entry = "S-0001|A refund sends the customer an email.";
+
+        // Nothing to post while it waits, nor while the answer isn't saved.
+        Assert.Equal("not_ruled", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, entry)).Code);
+        var map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+        var n = (int)map["sections"]!.AsArray().OfType<JsonObject>().SelectMany(x => x["entries"]!.AsArray().OfType<JsonObject>()).Single(e => (string)e["state"]! == "conflict")["n"]!;
+        writes.Rule("shop", [n], "code", null, PmAnswers.MapId(map));
+        Assert.Equal("not_saved", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, entry)).Code);
+        Assert.Equal("not_linked", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, "S-0001|Orders ship within two days of payment.")).Code);
+        Assert.Empty(tracker.Posted);
+
+        Commit("Rule SHOP-1", "Pat PM");
+        TruthMap.Check(Repo, "shop", out _);
+        Assert.False((bool)Linked(Root)["waiting"]!);
+        var posted = writes.PostRuling("shop", Key, entry);
+        var (key, text) = Assert.Single(tracker.Posted);
+        Assert.Equal("SHOP-1", key);
+        Assert.StartsWith("Ruling: the app is right\n\nRuled by Pat PM on ", text);
+        Assert.Contains("in the FSD's §1 Orders, on “A refund sends the customer an email.”", text);
+        Assert.Equal(("42", "Pat PM"), ((string)posted["commentId"]!, (string)posted["by"]!));
+        Assert.Equal(entry, (string?)Linked(Root)["posted"]![0]!["entry"]);
+        // Once: a second click says who posted it and when, and posts nothing.
+        var again = Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, entry));
+        Assert.Equal("already_posted", again.Code);
+        Assert.Contains("by Pat PM", again.Message);
+        Assert.Single(tracker.Posted);
+
+        // The next pull finds the posted comment after the question: it is the ruling already saved, never drafted again.
+        var before = File.ReadAllText(RulingsPath);
+        var read = Pull(Comment("42", "Pat PM", text));
+        Assert.Equal("already", (string)read["state"]!);
+        Assert.Contains("posted from the dashboard", (string)read["summary"]!);
+        Assert.Equal(before, File.ReadAllText(RulingsPath));
+
+        // Another machine has no record beside the ticket: the post is still known by its own words, never drafted.
+        File.Delete(Path.Combine(TicketDir, RulingPosts.FileName));
+        Assert.Equal("already", (string)Pull(Comment("42", "Pat PM", text))["state"]!);
+        // And it isn't posted a second time from there once a pull brought the comment in.
+        PulledHere(Comment("42", "Pat PM", text));
+        Assert.Equal("already_posted", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, entry)).Code);
+        Assert.Single(tracker.Posted);
+        // Nor is the post taken for the reporter's latest comment.
+        Assert.Null(Linked(Root)["comment"]);
+    }
+
+    [Fact]
+    public void A_ruling_changed_since_it_was_saved_is_not_posted()
+    {
+        Asked(BundleEntry("A refund sends"));
+        PulledHere();
+        var tracker = new RecordingTracker();
+        using var writes = new Stangent.Dashboard.DashboardWrites(Root, _ => tracker);
+        var map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+        var n = (int)map["sections"]!.AsArray().OfType<JsonObject>().SelectMany(x => x["entries"]!.AsArray().OfType<JsonObject>()).Single(e => (string)e["state"]! == "conflict")["n"]!;
+        writes.Rule("shop", [n], "code", null, PmAnswers.MapId(map));
+        Commit("Rule SHOP-1", "Pat PM");
+        TruthMap.Check(Repo, "shop", out _);
+        // The PM changes the answer; the map still says the old one is committed until it is rebuilt.
+        File.AppendAllText(RulingsPath, "\n");
+        Assert.Equal("not_saved", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, "S-0001|A refund sends the customer an email.")).Code);
+        Assert.Empty(tracker.Posted);
     }
 }
