@@ -10,7 +10,8 @@ legacy: []
 For every page Stangent draws for itself: first the dashboard (Phase 8), later anything else. Decided by the owner, round by
 round, on the mockups of 2026-12-11 (D667, D668, D671), and checked with the three stages of the `ui-design` pack (UI UX
 Pro Max, frontend-design, impeccable). The values live in [`design/tokens.css`](design/tokens.css); this page says when to
-use them and why. The mockups: <https://claude.ai/artifact/LoahFBzKqGLioYMMTnMPW9>.
+use them and why. The mockups: <https://claude.ai/artifact/LoahFBzKqGLioYMMTnMPW9>; the Tests pages reworked (D714):
+<https://claude.ai/artifact/QEZGEsewKQc6r2ianoU9SS>.
 
 This is not the design system of a project Stangent works on. Those keep their own `DESIGN.md`, pulled from their CSS
 (`docs/design.md`).
@@ -33,7 +34,8 @@ Each rule comes from something the owner rejected. The quote is the reason.
    first glance, but expandable if needed."*
 3. **Few numbers.** At most one figure in a page's header, and usually none: put it in the subtitle as words ("11 of 23
    sections are settled"). A row shows one status word; counts appear only inside an opened row, in a sentence. *"too much
-   numbers, so hard to read??"*
+   numbers, so hard to read??"* One exception (D725): the main page's list of sections shows each section's count of
+   things waiting on the PM, plain bold, nothing when settled, the words "Not checked" when no code was compared.
 4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Truth map"), never questions; no verdict words
    ("Mostly not."); no "Your job" boxes. Guidance is one plain line. *"feels like a quiz page, not professional or working
    env."*
@@ -102,8 +104,8 @@ The same word means the same thing on every page.
 
 What the mockups settled; the dashboard's code reuses one of each.
 
-- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Home, FSD (D706), Contents, Truth map,
-  Tests, Releases; Settings at the bottom (D707: rulings and words live on the truth map, no app map). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
+- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Truth map, with Settings at the
+  bottom (D719: one main page holding the FSD, rulings, tests and tickets; no Home D718, Releases D719, Contents D712). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
   A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
@@ -115,9 +117,12 @@ What the mockups settled; the dashboard's code reuses one of each.
   row and rejected it (D680).
 - **Row that opens.** A chevron (`--ink-icon`) that turns 90° when open; `aria-expanded`; the detail indented under the
   name.
-- **Tabs.** Text tabs; the current one has a 2px `--accent` underline. A `--rule` baseline only when the tabs head a
-  panel of their own; a filter sitting on a list has none, since the list's border is already the line there (D675,
-  owner: "the lines here feels redundant"). Counts on tabs are fine ("Waiting 1"). Not pills in a grey track.
+- **Tabs.** Text tabs; the current one has a 2px `--accent` underline. No baseline under the tabs (D675, owner: "the
+  lines here feels redundant"; 2026-12-14: "and the grey horizontal lines"). Counts on tabs are fine ("Waiting 1"), in `--ink-muted`. Not pills in a grey track. A hovered tab takes a `--control-border`
+  underline (no background, no box edges; owner: "i dont like these verical lines"), so it reads as clickable; the
+  focus ring shows only for the keyboard. To narrow a tab, one "Show" dropdown at the tab bar's right
+  (a secondary button opening a menu, `--shadow-popover`), and a line under the bar saying how many it hides (D729);
+  never a second row of chips under the tabs.
 - **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
   link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows. D705: a finding's
   answers are secondary buttons of equal weight in the ruling strip (rule 8), "In my own words" a link after them; a
@@ -125,8 +130,8 @@ What the mockups settled; the dashboard's code reuses one of each.
 - **Save bar (D705).** When answers aren't saved, one bar floats at the bottom of the truth map (`--surface`, `--rule`
   border, `--shadow-popover`, since it floats): how many in bold, then "Review and save" as the primary button.
 - **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.
-  On the truth map every status and every finding's kind is the tinted tag, one shape throughout: the owner tried a dot
-  and the word, then a mark and the word, and chose the tinted tag (D681, D683).
+  On the truth map every status and every finding's kind is a 6px dot and the word, one shape throughout (D724, D729:
+  the owner asked to try it on the section view and kept it; this replaces D681's and D683's tinted tag there).
 - **Finding (D681).** One closed box (`--rule-soft` border, `--radius-container`): two sides, "The FSD says" and "The app
   does", each a label in `--ink-muted` over the words, split by a `--rule-soft` line; a side with nothing says so in
   `--ink-muted` ("Says nothing about this."). Its top line is its kind: the tinted tag and the kind in plain words in
@@ -154,7 +159,7 @@ The three stages of the `ui-design` pack, in order (D429 (6), D667):
 1. **Before:** UI UX Pro Max for direction. For Stangent it gave Minimalism & Swiss style and IBM Plex Sans; it also
    advised dark by default for developer tools, not taken for a PM in daylight.
 2. **During:** frontend-design's plan, then build; its list of generated-page marks is rule 7.
-3. **After:** impeccable (it reads `PRODUCT.md` first and refuses without it, D692): `impeccable detect` on every page, and its critique by a separate reviewer with a fresh context
+3. **After:** impeccable (D728: on every option before the owner sees it, not only when asked) (it reads `PRODUCT.md` first and refuses without it, D692): `impeccable detect` on every page, and its critique by a separate reviewer with a fresh context
    (D61). For Stangent's own pages it runs when the owner asks (D695); impeccable's plugin still scans each edited file
    on its own. Real projects get it in their PR pipeline (D695).
 

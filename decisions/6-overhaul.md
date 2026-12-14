@@ -6548,3 +6548,246 @@ some may be built on guesses a try would have caught; each page still gets its g
 fresh check.
 Numbered D707 when made on branch `claude/dashboard-tests-891aad`; renumbered D711 at the merge with main, whose
 own D707 (dropping three pages) took the number first. D708–D710 keep theirs.
+
+## D712 · The dashboard drops the Contents page; its links go on the section page and in search
+
+**Date:** 2026-12-13. **Who:** the owner ("ok"), to my recommendation, after asking what the Contents page was. **What:**
+replaces phase 8's Contents mockup (item 12) and the brief's table of contents (`spec.md` item 8) as a page of its own.
+(1) **No Contents page.** The truth map already lists every section with its status, and Home has the search bar (D666).
+(2) **What Contents added moves:** the truth map's section page gains the section's test area with its coverage word
+(D708) and the releases that touched it (D669); Home's search finds a screen by its address or title and lands on the
+sections that describe it. (3) The sidebar is Home, FSD, Truth map, Tests, Releases, with Settings at the bottom.
+**Why:** the same reason as D707: a second list of the truth map's rows is a second place to keep in step; the two things
+only Contents had (a section's tests and releases, starting from a screen) fit pages that exist. **Cost:** no one screen
+shows every section beside its tests and releases at once; they are opened one section at a time or found by search. How a
+section reaches its test area: D714 (through the behaviours it links).
+
+## D713 · An opened behaviour shows its rules in three parts, each rule tagged by code and marked tested or not
+
+**Date:** 2026-12-13. **Who:** the owner ("yes that"), to my recommendation, after saying the Tests page is hard to read
+and asking how one tells whether a feature's tests check input or business logic. **What:** amends D708's opened
+behaviour, which showed only its coverage word, risks and edge cases waiting. It shows what `tests map` already writes on
+the PM's page (D506, D508), in three parts: (1) **What the app does:** the usual way and each rule the app enforces, each
+marked Tested, Partly tested, Not tested, or Handled in code, not measured. (2) **Who may do it:** the access rules, marked
+the same. (3) **What could go wrong:** the edge cases waiting for an answer, then those the app already handles and by
+what, then those judged no real risk. Each rule carries one tag set by code, no AI: **Access** (a 🔒 exit or role rule, as
+`tests map` marks it), **Input check** (an exit throwing a validation or argument error or answering 400, or an input rule
+guard: D508's E2 list), **Business rule** (the rest). Where the page puts it is the next question. **Why:** the coverage
+word says how much is tested, never what; the PM's page already knows each rule and whether a test checks it, and the
+dashboard showed none of it. **Cost:** a tag is code's guess from names and error types: a business rule written as a
+validation error is tagged Input check; tags are not checked by a test run. Test names stay on the developer page.
+
+## D714 · Tests: a short index, one page per area, and a line from each truth-map section
+
+**Date:** 2026-12-13. **Who:** the owner ("Yes, that layout"), to my recommendation, after saying the Tests page "is just
+bad", one list "feels overwhelming", floating a page per area and asking whether tests belong under the FSD or the truth
+map. **What:** replaces D708's one-page layout; D708's coverage words, priorities, Save bar and answers, D709's
+suggestions and D710's names stay. (1) **`/tests` is a short index:** one line per area, its name, coverage word, priority
+(with D709's suggestion) and what waits on the PM; a line opens the area's page, never a row opened in place. (2) **One
+page per area** (`/tests/<area>`): behaviours grouped by screen (D710), each a card with one line ("3 rules: 1 tested, 2
+not · 1 edge case waiting"); a card opens D713's three parts. (3) **The truth map links in:** a section page shows one line
+per behaviour it describes ("Tested: Low · 1 edge case waiting", to that area's page), making D712's link concrete; a
+behaviour's card shows the FSD sentence it is linked to, as today. **Why:** tests follow the code, not the FSD: on Kavita
+22 of 294 behaviours are linked to a section, so a home under the FSD would leave 9 in 10 without one; the section page
+already holds the FSD beside the app and would double with every rule; and Phase 5 already stores the facts per flow
+(`testedBy`) and writes them per area (`specs/tests/<area>.md`), so the page per area follows the data. **Cost:** one more
+click from the index to a behaviour. **Also settles DB.2** (`improvements.md`, joining a section to its test areas): no
+new join; a section links its behaviours (flows) and `specs/areas.yaml` puts each in one area; a section linking no
+behaviour shows no test line.
+
+## D715 · D713's rule tags are set in Phase 5's `tests map`, later
+
+**Date:** 2026-12-13. **Who:** the owner ("ok we can plan for that in the future"), to my recommendation. **What:** the tag
+on each rule (Access, Input check, Business rule; D713) is worked out where `tests map` already sets a path's kind (🔒, 💼,
+🖥, `TestPages.cs`), so the PM's written page (`specs/tests/<area>.md`) and the dashboard show the same tag; not in the
+dashboard alone. Phase 5's `test-map` contract is bumped then and its readers (the dashboard, `ci main`'s rebuild of the
+pages) marked `needs review` (D20). Not now: planned, no date; until then the dashboard's three parts (D713) show the
+rules without the Input check tag, Access from the 🔒 mark. **Why:** one place decides a tag, so two pages never
+disagree (fix at the layer it lives in). **Cost:** a Phase 5 change with its contract bump, on top of the dashboard work.
+
+## D716 · FSD, Truth map and Tests stay three pages, joined by links
+
+**Date:** 2026-12-13. **Who:** the owner ("okay"), to my recommendation, after asking whether the truth map and tests, or
+the FSD page, should be combined. **What:** the FSD page (D706) stays the document's words only, never a test mark (it is
+printed for clients); the truth map keeps "what the FSD says against what the app does"; Tests keeps "would a test catch
+it". They meet by links (D714): a section's sentence linked to a behaviour shows one test line; a behaviour's card shows
+the FSD sentence it is linked to and opens it on the truth map. **Why:** each answers its own question for its own
+moment; tests follow the code (22 of Kavita's 294 behaviours are in the FSD), and a combined page would double the
+section page while leaving most behaviours out. **Cost:** no one page shows the FSD, the app and the tests at once; the
+third is one click away.
+
+## D717 · `tests words` also writes a short name for each behaviour
+
+**Date:** 2026-12-13. **Who:** my call under the owner's standing rule (take my own recommendation and keep going), after
+the owner approved the Tests redesign ("yeah i think its pretty good") without answering the naming question. **What:**
+Phase 5's `tests words` step also writes, per behaviour, a short name in the PM's words (about five words, e.g. "Add or
+remove from Want to Read"), checked by code (present, short, not the sentence cut off); the card on `/tests/<area>` shows
+it and the opened card shows the full sentence. Until then the dashboard shows D710's name, else the AI's sentence clamped
+to two lines. Planned with D715's Phase 5 change: the `test-map` contract bumped once for both, its readers marked
+`needs review` (D20). **Why:** on Kavita a behaviour's name is the AI's whole sentence, which wraps to three lines, so the
+"one-line card" of D714 is not one line; a clamp hides the end of the sentence, where the meaning often is. **Cost:** a
+paid AI step writes a little more per behaviour (same run, same cap); one more field for the check.
+
+## D718 · The dashboard drops Home
+
+**Date:** 2026-12-13. **Who:** the owner ("remove the home because its useless"). **What:** no Home page (D705's `/`).
+Its two jobs move to the page the dashboard opens on: "Waiting on you" (rulings, words owed, answers not saved) and
+search (never built). Which page that is waits on the next question (whether Truth map and Tests become one page).
+Releases stays its own page (owner, "keep releases separate"). **Why:** Home only repeated what the truth map's filters
+already show; a page that only points elsewhere costs a click. **Cost:** D705's Home and its tests are removed when the
+new start page is built; "Latest answers" (the five newest rulings) loses its place unless the start page takes it.
+
+## D719 · What the dashboard is for: keep the FSD true to the app, and look up how things link; no Releases page
+
+**Date:** 2026-12-13. **Who:** the owner ("ok that sounds good", to my recommendation, after "lets rediscuss what this
+dashbaord is all about" and "the releases here is kinda uselesss … we should verify correctness at ticket level").
+**What:** the dashboard has two jobs, both things the tracker and GitHub can't show. (1) **Keep the FSD true to the
+app:** the PM rules where they disagree and writes the FSD's words (the truth map, D705). (2) **Look up how things
+link:** a ticket key, a section or an area shows the flows it touches, the FSD sentences and rulings on them, the tests
+that cover them, and a link out to the ticket (D666: no ticket page). Talk about a ticket (comments, questions, who it's
+assigned to) stays in the tracker; the dashboard is never a second tracker. **No Releases page:** D669's job (a release
+touching a settled section) stays in the release's MR check, where the developer already looks; D666 (5) and D711's
+Releases page are dropped. **Proposed with it and accepted:** one main page (the truth map and Tests together, D718's
+"Waiting on you" and search, which also finds ticket keys), Settings, and the FSD's reading copy (D706) as a button on
+that page; its layout is redrawn before the owner picks (the A/B/C canvas of 2026-12-13 predates this). **Why:** a page
+earns its place only by a link the tracker, GitHub and CI can't show (D664); a release is already read in its MR, and a
+ticket's correctness is judged against the truth map at the ticket (D361). **Cost:** the ticket lookup reads ticket
+bundles from the machine's run data (`.stangent/`), so it shows only tickets someone pulled there; a release's sections
+are seen only in its MR.
+
+## D720 · Security review isn't a Stangent step for now; each project runs its own scanners
+
+**Date:** 2026-12-13. **Who:** the owner ("for security review, i plan to have [two outside scanners] integrated, but that
+can be project specific so we dont need it to be under stangent (at least now)"). **What:** D132's security review as its
+own checked step is set aside: a project adds the scanners it wants to its own CI pipeline beside Stangent's recipes
+(Phase 7); Stangent neither runs nor reads them. The roadmap row moves to `improvements-done.md`. **Why:** which scanners
+a team uses differs per project and per client, and good ones exist; Stangent's own guardrails (sandbox, fenced input,
+D684–D691) protect against its agents, which is a different job. **Cost:** the PR review (Phase 6) doesn't show a
+scanner's findings beside its risks; a later change could read them in, if a team asks.
+
+## D721 · Tickets on the dashboard: the ones linked to the truth map, a link to the original, the comment the PM must answer, and FSD right or app right
+
+**Date:** 2026-12-14. **Who:** the owner ("im not planning to host it … for tickets pulled and have been linked to the
+(truth map right?) we should dispaly, and have a way to click to show the orig, and show the latest commemnt of concern
+should the PM need to address, or just a simple wayto say FSD or app is correct"); the details my calls on the owner's
+standing word. **What:** (1) **Not hosted by Stangent:** the dashboard stays on the user's machine (D665); a project that
+wants it on a server sets that up itself. No bulk pull of the tracker and no "find this ticket's flows" button (my
+2026-12-13 proposal): a ticket shows only once someone pulled it. (2) **Which tickets show:** those linked to the truth
+map: a ruling that came from a ticket's reply (its `jira:` lines in `rulings.yaml`, committed, so every machine sees
+them) and a ticket pulled on this machine whose bug proof stopped on a truth-map entry. Each shows under its section and
+sentence as its key, opening the original in the tracker. (3) **What waits on the PM:** a ticket whose posted question
+has no ruling yet goes in "Waiting on you": the question, the latest comment after it (stangent's own left out), when it
+was pulled, and "Check for new comments" (a free pull). (4) **Answering:** "The FSD is right" or "The app is right" (and
+the PM's own words, as the truth map already offers) writes the ruling as D705's buttons do, recording the ticket it
+answers; it is a draft until Save, like every answer. Nothing is posted to the ticket by itself. **Why:** a PM answers
+where they already look; the tracker stays the place for talk (D719); a ruling recorded with its ticket is what the next
+bug proof reads (D361). **Cost:** tickets pulled only on a developer's machine, with no ruling yet, show on that machine
+alone; a comment newer than the last pull shows only after "Check for new comments".
+
+## D722 · After Save, a "Post to <ticket>" button tells the ticket the PM's ruling
+
+**Date:** 2026-12-14. **Who:** the owner ("Yes, a post button"), to my recommendation. **What:** once a ruling answering
+a ticket's question is saved (D721), Save's result shows one "Post to KAVR-8" button per ticket it answered. The PM's click
+posts one comment through `ticket post`'s code under the PM's own tracker login: the ruling in words ("Ruling: the app is
+right", or the PM's sentence), who and when, and the FSD section. Never posted without that click; posted once (a second
+click shows it was posted, by whom and when, as `release tickets` does). A ticket pull afterwards reads that comment as
+`already`, so it isn't drafted twice. **Why:** without it, the person who asked waits for an answer the PM already gave.
+**Cost:** the PM needs a tracker sign-in on the machine (`stangent jira login` or `youtrack login`); without one the
+button says how to sign in.
+
+## D723 · The main page reads as the FSD itself: contents on the left, the document on the right, marks you switch off to print
+
+**Date:** 2026-12-14. **Who:** the owner ("i think we should also show the fsd document no?", then "yes", to my
+recommendation). **What:** the main page (D719) is layout B with the FSD as its reading pane. Left: search, "Waiting on
+you", the FSD's contents (chapters and sections, each with its status word), then the app's areas. Right: the FSD in
+order, every sentence of every section, those nothing was found on included; with "Show marks" on, each sentence carries
+its mark (Agreed, Ruled, Ruling needed, Words needed, Not a match), the app's words where they differ, a test line and
+linked ticket keys under it, a waiting ruling answered in place; with marks off it is the clean FSD (D706's reading copy),
+and Print prints that, so a printed FSD never carries a mark (D716 kept). D706's separate reading screen goes; four
+screens become three (main page, Review and save, Settings). **Why:** a PM knows the FSD as a document; reading it in
+order with what the app does beside each sentence is the truth map's whole point, and one view serves reading, ruling and
+printing. **Cost:** the reading pane renders the whole FSD (Kavita: 10 chapters, small; a long FSD may need loading a
+chapter at a time); D706's page and its tests are reworked into the pane.
+
+## D724 · Picking a section shows that section alone; status as an icon or dot with words, not coloured pills
+
+**Date:** 2026-12-14. **Who:** the owner ("why we showing the other section when hovering 5. Want to Read", "tag wise
+also try somethign different, i prefer B, so pivot from there only"). **What:** amends D723. Picking a section in the
+left list shows only that section, with a line of its facts (sentences, rulings waiting, agreed, ruled, the app areas its
+tests sit in, its tickets) and Previous / Next links; the whole FSD in one scroll is only the clean copy that Print
+prints. A sentence's status is an icon or a coloured dot with its words (Agreed, Ruled: the app is right, Ruled: the FSD
+is right, Needs your ruling, Not a match, Nothing found), not a filled pill. How the things to read are grouped is open:
+B1 (each sentence a card, its facts in labelled rows: The app, Your call, Tests, Tickets) or B2 (the section in tabs: The
+text, Rulings, Tests, Tickets). **Why:** a section scrolling into the next one hid where the picked section ends; pills of
+many colours were noise. **Cost:** reading two sections takes a click (Next).
+
+## D725 · A section opens in tabs (B2); the list shows counts of what needs you, with a filter
+
+**Date:** 2026-12-14. **Who:** the owner ("i think tabs is way better, make the tabs look more interactable, and texts if
+no ruling needed we dont need number right? and we can show number instead of the texts in the the table of content …
+but also have filter on there so we knows which one needs actions"); settles D724's open grouping. **What:** (1) a picked
+section opens in tabs: The text, Rulings, Tests, Tickets; the tabs look like buttons (a segmented control, the picked one
+raised). (2) A tab carries a number only for what needs the PM: Rulings the rulings waiting, Tickets the ticket questions
+waiting; The text and Tests carry none. (3) The left list shows, per section, the number of things that need the PM
+(rulings waiting plus words to write) instead of status words; a settled section shows nothing, a section not checked a
+small dashed mark. (4) A filter above the list: All, Needs you, Not checked. **Why:** tabs keep one kind of thing on
+screen at a time; a number says how much is left, a word only that something is; the filter answers "what do I do next".
+**Cost:** the status words leave the list (they stay on the section's own fact line).
+
+## D726 · In every tab, what waits on the PM comes first, and a filter narrows the tab
+
+**Date:** 2026-12-14. **Who:** the owner ("in the ruling ones, the one that needs ruling should be at the top … and then
+a filter would be nice also right, for other tabs also"). **What:** amends D725. Inside each tab of a section, items
+waiting on the PM sort first (a ruling needed, words to write, a ticket question), then the rest in the FSD's order. Each
+tab has a row of filter chips built from what it holds, so no chip is ever empty: The text and Rulings by status
+(All, Needs you, Agreed, Ruled, Not a match, Nothing found), Tests by coverage word, Tickets by state (Waiting on you,
+open, done). **Why:** the PM opens a section to act; the first thing on screen should be the thing to act on, and a long
+section (Kavita's 10.1 has 8 sentences, an FSD can have dozens) needs narrowing. **Cost:** The text tab no longer reads
+in the FSD's order when sorted; "All" keeps the FSD's order there, only the other tabs sort waiting first.
+
+## D727 · The fresh review's fixes to the main page: one count, no separate waiting list, plain words
+
+**Date:** 2026-12-14. **Who:** my calls on the owner's standing word, from a fresh Sonnet review of D725's drawing
+(21/36; ~73K tokens) the owner asked for ("Yes, review it"). **What:** (1) **One count:** a section's number is the
+things in it waiting on the PM (rulings plus things to add to the FSD); a ticket asking an open ruling is that ruling,
+counted once; the sidebar, the list filter "Needs you" and the fact line use the same count (Kavita: 9, 8 sections and
+Want To Read). (2) **No separate "Waiting on you" item:** the list's "Needs you" filter is it, over the FSD and the app's
+areas (replaces D718's and D721's "Waiting on you" list; a ticket question about no section sits under "Not in any
+section"). (3) **The app's areas fold** under "The app" until opened or filtered, named in plain words by code
+(`series-detail` → "Series detail"). (4) **Plain labels:** "Add this to the FSD" / "Leave it out of the FSD" (was
+"Write the words"), "Write my own answer", "No finding" (was "Nothing found"), a one-line legend for the numbers and the
+"not checked" mark, a line under the answer buttons saying what each answer changes and that it is a draft until saved,
+"Change" on a ruled sentence. (5) The 55 "no section says" count is grey: a backlog, not waiting. (6) The fact line drops
+tests and tickets (their tabs show them). (7) Previous / Next follow the list's filter ("Next that needs you"). (8) A
+ruled sentence's dot is teal, apart from grey "not a match". **Kept:** two equal answer buttons (neither answer is the
+default). **Why:** the review found three different numbers on one section and a list of 28 code names as the main
+clutter. **Cost:** none beyond the build.
+
+## D728 · No design option reaches the owner before all three design stages have run on it
+
+**Date:** 2026-12-14. **Who:** the owner ("did u ran through the front-end skills, make sure no AI slop looking ui
+elements, and good UI UX", then "feel like this should be guaranteed to run before im deciding something"). **What:**
+every mockup or option shown to the owner for a decision has first passed, in this order: (1) `impeccable context` read
+and the page checked by hand against DESIGN.md's nine rules and its components (tabs, counts, status tags, the Finding
+box, buttons naming their outcome); (2) frontend-design's list of generated-page marks (eyebrows, pills, identical
+cards, side stripes, arrows in links, middle-dot strings); (3) `impeccable detect` with no findings left, and a critique
+by a separate reviewer with a fresh context (D61) given PRODUCT.md and DESIGN.md. The message presenting the options
+says which ran and what was fixed; when an owner's ask conflicts with DESIGN.md (D681's tinted tags, rule 3's few
+numbers, text tabs), the conflict is named and DESIGN.md is updated once the owner decides. Amends D695 (impeccable's
+critique for Stangent's own pages ran only when the owner asked). **Why:** the rounds of 2026-12-13/14 showed options
+that broke DESIGN.md (an eyebrow, pills in a grey track, round count badges, answer buttons not naming the outcome)
+because only the detector and one review ran; the owner shouldn't decide on a page the rules would refuse. **Cost:** each
+round of options takes a fresh review (~70–110K tokens) before it is shown.
+
+## D729 · A tab is narrowed by one "Show" dropdown; DESIGN.md takes the dots and the list counts
+
+**Date:** 2026-12-14. **Who:** the owner ("Dropdown"), over my recommendation (the folded version, which the fresh review
+scored 29/36 against the dropdown's 26/36). **What:** settles D726's filter: inside a section's tab, what waits on the PM
+comes first; a "Show" dropdown at the right of the tab bar narrows the tab (Rulings: Needs you, Ruled, Agreed, All;
+opening on Needs you when something waits); a line under the bar says how many the filter hides ("3 more are hidden by
+the filter. Choose All to see them."). The list's own filter stays quiet text tabs (All, Needs you, Not checked).
+DESIGN.md is updated to match the owner's choices of D724–D729: the dot and the word replace D681's tinted tag on the
+truth map; the main page's list shows counts of what waits (an exception to rule 3); the sidebar is Truth map and
+Settings; the Tabs component gains the hover and the "Show" dropdown. **Why:** the owner prefers keeping a filter at
+hand; the line under the bar answers the review's main objection (the PM couldn't tell the list was cut). **Cost:** one
+more control than the folded version; the PM opens a menu to see the choices.

@@ -201,4 +201,24 @@ records are kept for it (D612). Open since earlier: sign-in for the PM, company 
 22. **Pages before the PM's try (D711, 2026-12-13, owner: "nah idw, i wanna develop first").** Reverses item 20's order:
     the other sidebar pages are built first, the try with one real PM on one real project after them, still owed.
     First built: the Tests page (D708), priorities suggested from each area's risks (D709), behaviours named from the
-    app's own words and grouped by screen (D710); `docs/dashboard.md`. Next: Contents, Releases, Settings.
+    app's own words and grouped by screen (D710); `docs/dashboard.md`. Next: Releases, Settings.
+23. **Contents dropped (D712, 2026-12-13, owner "ok").** Item 12's Contents page won't be built: the truth map lists every
+    section and Home has search. Its two extras move: a section's test area, coverage word and releases go on the section
+    page (reached through the behaviours it links, D714), and search finds a screen and lands on its sections. Sidebar: Home, FSD, Truth map,
+    Tests, Releases; Settings at the bottom.
+24. **Tests reworked (D713, D714, 2026-12-13, owner: the Tests page "is just bad", "overwhelming").** Each behaviour's
+    rules in three parts, tagged Access, Input check or Business rule by code (D713); `/tests` a short index, one page per
+    area with behaviours as cards, a line from each truth-map section (D714). Tests don't move under the FSD: 22 of
+    Kavita's 294 behaviours are linked to a section.
+25. **Tests redesign drawn (D713, D714, D716; owner: "redesign it with UI UX in mind … use the front-end skills … run
+    the check").** Three artboards with Kavita's real data on a new canvas, https://claude.ai/artifact/QEZGEsewKQc6r2ianoU9SS
+    (the first canvas belongs to another Claude account): the Tests list, Want To Read's area page with 7.1 opened, and
+    truth-map section 3.1 with test lines. Direction from DESIGN.md (UI UX Pro Max's earlier pick); frontend-design while
+    building; impeccable after: detector (only the known padding false positive) and a fresh Sonnet critique from source,
+    26/36. Fixed from it: the list without a select per row (priority set on the area page), no dead tabs, phone layouts,
+    no counts in closed rows, the area page's own notice for the edge case, "To confirm" instead of an eyebrow, "Handled,
+    not measured" as a tag, each rule's kind as a column, no repeated handled list or canned "no real risk" line, the
+    unranked note said once. Kept against it: "A real problem" / "Fine as it is" (a gap means the app doesn't handle it, so
+    "write a test" would be wrong). Owner: "yeah i think its pretty good". A short name per behaviour
+    (the AI sentence wraps to three lines): D717, `tests words` writes one later with D715; until then the card clamps
+    the sentence to two lines.

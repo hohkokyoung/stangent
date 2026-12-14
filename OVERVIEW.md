@@ -111,7 +111,7 @@ for it; an area opens to one sentence with the counts, its behaviours, and the e
 "A real problem" or "Fine as it is". Example on Kavita: the PM marks Reading Lists Critical and says clicking the Want to
 Read star twice fast is a real problem; a bar at the bottom says "3 answers are not saved yet" and Save makes one commit
 under the PM's name. Questions, Words to write and the app map are dropped, their jobs on the truth map (D707). The
-other pages (Contents, Releases, Settings) are being built next (D711); a real PM's try waits until after them. How it
+other pages (Releases, Settings; Contents dropped, D712) are being built next (D711); a real PM's try waits until after them. How it
 works: `docs/dashboard.md`.
 
 ## How work gets checked (why things take the time they do)
@@ -142,7 +142,7 @@ works: `docs/dashboard.md`.
   that no pack yet teaches writing a secure web API.
 - Not built, by choice: guardrail gaps G.4–G.13 are proposals in `improvements.md`; audit AU.4–AU.6 and AU.10 only if a
   client or regulator asks.
-- Next: the dashboard's other pages (D711: Contents, Releases, Settings), then one
+- Next: the dashboard's other pages (D711: Releases, Settings), then one
   real PM tries it on one real project.
 - Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 

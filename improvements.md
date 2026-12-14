@@ -299,14 +299,6 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   it. Found by phase hk's fresh check (D662). Recommend: only with HK.2, if a PM's view or a ticket needs it; reference pages are
   frozen (D342) and a change marks every such page stale.*
 
-## 18. From designing the dashboard (2026-12-11, D668)
-
-- DB.2 · Join each FSD section to the test areas that cover it.  
-  *The Contents page shows, per section, its screen, what the app does there and its tests. The first two come from the truth
-  map's links; the test map knows areas and their flows, but nothing joins a section to a test area. The mockup matched them by
-  name (Reading list details to the Reading Lists area). Recommend: code joins through the flows a section links to, which the
-  test map already places in areas; a section with no linked flow says "not linked yet". Needed before Contents is built.*
-
 ## 19. From reading the FSD as a PM (2026-12-13, D706)
 
 - FR.1 · A PM-style read of the FSD on its own: what it leaves unsaid.  
@@ -322,3 +314,12 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   answered by the PM in words that go into the FSD as `fsd write` writes them; a finding answered "fine as it is" is
   kept and not asked again. Open: whether findings belong in the truth map or a list of their own; how to keep two runs
   from asking the same thing in other words.*
+
+## 20. From rediscussing the dashboard (2026-12-13)
+
+- TK.1 · A question for the PM goes to the PM by itself: the ticket assigned back, or the PM named in the comment.  
+  *Today a person posts the questions draft (`ticket post`) and nobody is told. The owner (2026-12-13): "we should be
+  able to auto ping the PM or even assign the ticket back to PM to clarify". Recommend: on `ticket post` of a questions
+  draft, name the PM set in `stangent.yaml` in the comment and, where the tracker allows, assign the ticket to them;
+  still posted by a person (nothing goes out alone). Open: who the PM is per project or per area; YouTrack and Jira
+  assign differently.*

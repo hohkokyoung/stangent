@@ -284,5 +284,6 @@ dashboard as the app (D672).
 
 ## Not built yet
 
-Every other page in the sidebar (Contents, Releases, Settings), search,
+Every other page in the sidebar (Releases, Settings), search (D712: it also finds a screen and lands on its sections),
+a section's test area and releases on its section page (D712),
 the theme switch, a project switcher, hosting beyond this machine (D665).
