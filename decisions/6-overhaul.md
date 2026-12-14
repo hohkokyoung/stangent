@@ -7107,3 +7107,21 @@ page shows it at once, still asks the server, and changes only if the words diff
 change on a commit; asking every time keeps the page from showing old words, keeping the copy stops the flash. **Checked:**
 on Kavita, FSD → Truth map → FSD: the second visit shows the document in the first frame, no "Reading…"; a test in
 `FsdPage.test.tsx`. **Cost:** the first visit in a tab still waits the 0.2 s; a copy held in memory, about 16 KB per FSD.
+
+## D749 · DB.1's free parts as built: the suggestion speaks the risk sentence's words; an access guard sits under who may do it
+
+**Date:** 2026-12-14. **Who:** my calls under the owner's standing rule, while building D740 (1)–(2), D715 and D743 (D744).
+**What:** (1) **One set of words for risks:** code's suggested priority (D709) uses the words of the new risk sentence too:
+"A behaviour saves data and checks who's allowed.", "Some behaviours save data or check who's allowed.", "Checks who's allowed."
+(was "changes saved data", "decides who may do it"), so the PM never sees two words for one risk. (2) **The tests sentence's
+edges:** one way reads "This code can go 1 way. Tests prove it works."; a count that is every measured way says so ("Tests
+never try any of the 3.", "Tests prove all 3 work."); ways only read as checked by an AI are said apart ("For 1 more, an AI
+read the test as checking it, but that isn't proven."); none measured: "None of them has been measured by a coverage run
+yet." (3) **Tags (D715):** `TestPages.TagOf` sets them from a rule's paths (Access: a 🔒 path or role rule; Input check: an
+exit refusing input, by E2's own pattern, `TestCases.IsInputExit`; else Business rule) and from a guard's kind (an input rule:
+Input check; who may start it, a shared access check: Access; the rest Business rule). The written PM page says the tag on each
+line ("✅ tested · Access · Someone not signed in is refused."), the dashboard's parts carry `tag`; a guard tagged Access moves
+from "What the app does" to "Who may do it". (4) **D743 is for `tests words` only:** `tests fill` and `tests read` still take
+only areas the PM ranked (their own runs, not asked about). **Why:** the owner asked what "Decides who may do it." means; the
+same idea in two wordings on one screen would ask it again. **Cost:** the C# tests holding the old sentences, the page lines and
+`tests words`' old refusal with no area ranked changed on purpose (D740, D715, D743), each marked so in the test.

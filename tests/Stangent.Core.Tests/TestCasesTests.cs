@@ -226,8 +226,11 @@ public sealed class TestCasesTests : IDisposable
         Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
         var mapId = TestPages.Load(Root).MapId;
 
-        // No area ranked and none named: refused; named, but no cost choice: counted, nothing prepared (rule 9).
-        Assert.Equal("no_areas", Assert.Throws<StangentException>(() => TestWords.Run(repo.Repo, mapId, [], "1")).Code);
+        // D743, changed on purpose (it was refused): no area ranked and none named, code's suggestion picks the area whose
+        // behaviour saves data; with no cost choice it is counted, nothing prepared (rule 9). Named, the same.
+        var (byCode, nothing) = TestWords.Run(repo.Repo, mapId, [], null);
+        Assert.Null(nothing);
+        Assert.Equal(1, (int)byCode["waiting"]!);
         Assert.Equal("map_needed", Assert.Throws<StangentException>(() => TestWords.Run(repo.Repo, null, [1], "1")).Code);
         var (counted, none) = TestWords.Run(repo.Repo, mapId, [1], null);
         Assert.Null(none);
@@ -273,8 +276,9 @@ public sealed class TestCasesTests : IDisposable
         var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
         Assert.Contains("## 1.1 Add a series to your Want to Read list.", page, StringComparison.Ordinal);
         Assert.Contains("Started by: Any signed-in user. · call: not ranked yet", page, StringComparison.Ordinal);
-        Assert.Contains("- ✅ tested · Someone who may not see the series is told it doesn't exist.", page, StringComparison.Ordinal);
-        Assert.Contains("- ❌ not tested · Someone not signed in is refused.", page, StringComparison.Ordinal);
+        // D715: each rule line carries its tag (changed on purpose).
+        Assert.Contains("- ✅ tested · Access · Someone who may not see the series is told it doesn't exist.", page, StringComparison.Ordinal);
+        Assert.Contains("- ❌ not tested · Access · Someone not signed in is refused.", page, StringComparison.Ordinal);
         Assert.Contains("- **1.1 E6** The same action twice, fast: Clicking the star twice quickly may add and remove it in the wrong order. — your answer: not yet", page, StringComparison.Ordinal);
         Assert.Contains("- Already handled by the app:\n  - The same thing added twice: A series already on the list isn't added again.\n", page, StringComparison.Ordinal);
         Assert.Contains("- Judged no real risk here: a role that shouldn't get in (the reasons on the [developer page](dev/want-to-read.md))", page, StringComparison.Ordinal);

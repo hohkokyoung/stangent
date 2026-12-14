@@ -365,6 +365,9 @@ public static partial class TestCases
     [GeneratedRegex(@"ValidationException|throws Argument(?:Null)?Exception|InvalidSearchTerm|Invalid\w*Exception|answers 400|answers 422")]
     private static partial Regex InputExitRx();
 
+    /// <summary>D715: an exit that refuses input (a validation or argument error, 400 or 422), as E2 counts it.</summary>
+    public static bool IsInputExit(string? what) => InputExitRx().IsMatch(what ?? "");
+
     // A named role or policy (`Roles = "Admin"`, `Policy = "RequireAdminRole"`), not the app's fallback policy that only asks for a sign-in.
     [GeneratedRegex(@"(?i)\broles?\s*=|(?<!fallback)policy\s*=\s*""|require\w*role|\badmin|DisallowRole|IsInRole|RequireRole")]
     private static partial Regex RoleRx();

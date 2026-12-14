@@ -104,12 +104,16 @@ public static partial class TestWords
         return o;
     }
 
-    /// <summary>D508 (4): the areas a run covers: those ranked critical or important, and those named by number.</summary>
-    public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named)
+    /// <summary>D508 (4): the areas a run covers: those ranked critical or important, and those named by number. D743, for
+    /// <c>tests words</c> only (<paramref name="suggested"/>): also an area the PM hasn't ranked whose suggestion (D709) is
+    /// critical or important; one the PM ranked not needed stays out.</summary>
+    public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named, bool suggested = false)
     {
         foreach (var n in named.Where(n => map.Areas.All(a => a.N != n)))
             throw new StangentException("bad_area", $"There's no area {n}: the index lists 1 to {map.Areas.Count}.", ExitCodes.Usage);
-        return [.. map.Areas.Where(a => named.Contains(a.N) || map.CallOf(a) is TestPages.Critical or TestPages.Important)];
+        string Call(TestPages.AreaRow a) => map.CallOf(a) is { Length: > 0 } c ? c
+            : suggested && TestPages.Suggest(map, a, TestPages.Coverage(TestPages.Counted(map, a.Flows.SelectMany(f => f.Paths)))) is { } s ? (string)s["call"]! : "";
+        return [.. map.Areas.Where(a => named.Contains(a.N) || Call(a) is TestPages.Critical or TestPages.Important)];
     }
 
     static Answer ReadAnswer(JsonObject c) => new((int)c["kind"]!, (string)c["answer"]!, (string)c["text"]!, (string?)c["why"],
@@ -139,7 +143,7 @@ public static partial class TestWords
         };
         var map = TestPages.Load(root);
         TestPages.CheckMapId(map, mapId);
-        var chosen = Chosen(map, areas);
+        var chosen = Chosen(map, areas, suggested: true);
         if (chosen.Count == 0)
             throw new StangentException("no_areas", "No area is ranked critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
         var words = Load(root);

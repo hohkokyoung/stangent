@@ -32,35 +32,40 @@ public static partial class TestPages
         return checkedBy * 10 >= measured * 9 ? CoverageHigh : checkedBy * 2 >= measured ? CoverageMedium : CoverageLow;
     }
 
-    /// <summary>The counts behind the word, said once, in an opened row (DESIGN.md rule 3: counts only in a sentence).</summary>
+    /// <summary>
+    /// D740 (1): the counts behind the word, said once, in plain words (DESIGN.md rule 3: counts only in a sentence): how many
+    /// ways the code can go, how many tests prove work (checked), pass through without checking the result (run), never try
+    /// (no test), and how many couldn't be measured. A way only read as checked by an AI (D534) is said apart: not proven.
+    /// "This code can go 172 ways. Tests prove 2 of them work, pass through 13 without checking the result, and never try
+    /// 123. The other 34 couldn't be measured."
+    /// </summary>
     public static string CoverageSaid(IReadOnlyCollection<PathRow> paths)
     {
         int Count(string mark) => paths.Count(p => p.Mark == mark);
-        var measured = paths.Count - Count("unmeasured");
-        var notMeasured = Count("unmeasured") switch
-        {
-            0 => "",
-            1 => " 1 more wasn't measured.",
-            var u => $" {u} more weren't measured.",
-        };
-        if (measured == 0) return $"No coverage run has measured the {Plural(paths.Count, "way")} through this code yet.";
-        var checkedBy = Count("checks") + Count("read");
-        var ways = measured == 1 ? "the 1 measured way through this code" : $"the {measured} measured ways through this code";
-        var first = checkedBy == 0 ? $"No test checks {(measured == 1 ? "" : "any of ")}{ways}."
-            : $"A test checks {(checkedBy == measured ? (measured == 1 ? "" : "all of ") : $"{checkedBy} of ")}{ways}"
-              + (Count("read") > 0 ? $" ({(Count("read") == checkedBy && checkedBy == 1 ? "only" : $"{Count("read")} of them only")} read as checked by an AI, not proven)." : ".");
-        var runs = Count("runs");
-        var none = Count("none");
-        var run = measured == 1 ? "Tests run it without checking what it does" : $"Tests run {runs} of them without checking what {(runs == 1 ? "it does" : "they do")}";
-        var bare = measured == 1 ? "It has no test" : $"{none} {(none == 1 ? "has" : "have")} no test";
-        var rest = (runs, none) switch
-        {
-            (0, 0) => "",
-            (_, 0) => $" {run}.",
-            (0, _) => $" {bare}.",
-            _ => $" {run}, and {none} {(none == 1 ? "has" : "have")} no test.",
-        };
-        return first + rest + notMeasured;
+        var total = paths.Count;
+        var one = total == 1;
+        var first = one ? "This code can go 1 way." : $"This code can go {total} ways.";
+        var unmeasured = Count("unmeasured");
+        if (unmeasured == total)
+            return first + (one ? " It hasn't been measured by a coverage run yet." : " None of them has been measured by a coverage run yet.");
+        var (proved, read, runs, none) = (Count("checks"), Count("read"), Count("runs"), Count("none"));
+        // Each count once, in this order; the first says "of them" so the rest read as parts of the same whole, and a count
+        // that is every measured way says so ("all 3", "any of the 3").
+        var only = new[] { proved, runs, none }.Count(n => n > 0) == 1 && read == 0;
+        var verbs = new List<string>();
+        string Of(int n, bool any = false) => one ? "it" : only ? (any ? $"any of the {n}" : $"all {n}")
+            : verbs.Count == 0 ? $"{n} of them" : n.ToString(CultureInfo.InvariantCulture);
+        if (proved > 0) verbs.Add(one ? "prove it works" : $"prove {Of(proved)} work{(proved == 1 && !only ? "s" : "")}");
+        if (runs > 0) verbs.Add($"pass through {Of(runs)} without checking the result");
+        if (none > 0) verbs.Add($"never try {Of(none, any: true)}");
+        var said = first;
+        if (verbs.Count > 0)
+            said += " Tests " + (verbs.Count == 1 ? verbs[0] : string.Join(", ", verbs.Take(verbs.Count - 1)) + ", and " + verbs[^1]) + ".";
+        if (read > 0)
+            said += one ? " An AI read its test as checking it, but that isn't proven."
+                : $" For {read} {(verbs.Count > 0 ? "more" : "of them")}, an AI read the {(read == 1 ? "test as checking it" : "tests as checking them")}, but that isn't proven.";
+        if (unmeasured > 0) said += unmeasured == 1 ? " The other one couldn't be measured." : $" The other {unmeasured} couldn't be measured.";
+        return said;
     }
 
     /// <summary>D709: what could go wrong at a high level, from facts code has: the flow decides who may do it (an access
@@ -76,18 +81,24 @@ public static partial class TestPages
 
     public const string RiskAccess = "access", RiskData = "data", RiskOutside = "outside";
 
-    /// <summary>A behaviour's risks in one sentence, or null when it only shows things.</summary>
-    public static string? RisksSaid(IReadOnlyList<string> risks)
+    /// <summary>D740 (2): a risk in the plain words every sentence uses ("saves data", "checks who's allowed").</summary>
+    static string RiskWord(string risk, bool many = false) => risk switch
     {
-        // Always in this order, the way D709 words them: data, then who may do it, then outside.
-        var words = risks.OrderBy(r => r switch { RiskData => 0, RiskAccess => 1, _ => 2 }).Select(r => r switch
-        {
-            RiskData => "changes saved data", RiskAccess => "decides who may do it", _ => "talks to services outside the app",
-        }).ToList();
-        if (words.Count == 0) return null;
-        var said = words.Count == 1 ? words[0] : string.Join(", ", words.Take(words.Count - 1)) + " and " + words[^1];
-        return char.ToUpperInvariant(said[0]) + said[1..] + ".";
-    }
+        RiskData => many ? "save data" : "saves data",
+        RiskAccess => many ? "check who's allowed" : "checks who's allowed",
+        _ => many ? "talk to services outside the app" : "talks to services outside the app",
+    };
+
+    static string Joined(IReadOnlyList<string> words) =>
+        words.Count == 1 ? words[0] : string.Join(", ", words.Take(words.Count - 1)) + " and " + words[^1];
+
+    /// <summary>Data, then who's allowed, then outside: the order every sentence says them in.</summary>
+    static IEnumerable<string> InOrder(IEnumerable<string> risks) => risks.OrderBy(r => r switch { RiskData => 0, RiskAccess => 1, _ => 2 });
+
+    /// <summary>D740 (2): why a behaviour is worth testing, in one sentence ("Worth testing: it saves data and checks who's
+    /// allowed."), or null when it only shows things.</summary>
+    public static string? RisksSaid(IReadOnlyList<string> risks) =>
+        risks.Count == 0 ? null : "Worth testing: it " + Joined([.. InOrder(risks).Select(r => RiskWord(r))]) + ".";
 
     /// <summary>
     /// D709 (2): code's suggested priority for an area, with its reason, or null for an area with no behaviours of its own.
@@ -106,35 +117,34 @@ public static partial class TestPages
         if (both > 0)
         {
             call = Critical;
-            why = both == 1 ? "A behaviour changes saved data and decides who may do it." : $"{both} behaviours change saved data and decide who may do it.";
+            why = both == 1 ? "A behaviour saves data and checks who's allowed." : $"{both} behaviours save data and check who's allowed.";
         }
         else if (data + access + outside > 0)
         {
             call = Important;
-            static string Part(int n, string one, string many) => n == 1 ? $"1 behaviour {one}" : $"{n} behaviours {many}";
+            static string Part(int n, string risk) => n == 1 ? $"1 behaviour {RiskWord(risk)}" : $"{n} behaviours {RiskWord(risk, many: true)}";
             var parts = new List<string>();
-            if (data > 0) parts.Add(Part(data, "changes saved data", "change saved data"));
-            if (access > 0) parts.Add(Part(access, "decides who may do it", "decide who may do it"));
-            if (outside > 0) parts.Add(Part(outside, "talks to services outside the app", "talk to services outside the app"));
-            why = (parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1]) + ".";
+            if (data > 0) parts.Add(Part(data, RiskData));
+            if (access > 0) parts.Add(Part(access, RiskAccess));
+            if (outside > 0) parts.Add(Part(outside, RiskOutside));
+            why = Joined(parts) + ".";
         }
         else
         {
             call = NotNeeded;
-            why = "It only shows things: nothing here changes saved data, decides who may do it or talks to services outside the app.";
+            why = "It only shows things: nothing here saves data, checks who's allowed or talks to services outside the app.";
         }
         // The row's short form, no counts (DESIGN.md rule 3): the risks the area has, in the same words as a behaviour's.
         var any = new List<string>();
         if (data > 0) any.Add(RiskData);
         if (access > 0) any.Add(RiskAccess);
         if (outside > 0) any.Add(RiskOutside);
+        static string Upper(string s) => char.ToUpperInvariant(s[0]) + s[1..];
         // Two risks in different behaviours must not read as one behaviour doing both (that would be Critical).
-        var brief = call == Critical ? "Changes saved data and decides who may do it."
-            : any.Count > 1 ? "Some behaviours " + string.Join(" or ", any.Select(r => r switch
-              {
-                  RiskData => "change saved data", RiskAccess => "decide who may do it", _ => "talk to services outside the app",
-              })) + "."
-            : RisksSaid(any) ?? "Only shows things.";
+        var brief = call == Critical ? "Saves data and checks who's allowed."
+            : any.Count > 1 ? "Some behaviours " + string.Join(" or ", any.Select(r => RiskWord(r, many: true))) + "."
+            : any.Count == 1 ? Upper(RiskWord(any[0])) + "."
+            : "Only shows things.";
         if (coverage == CoverageHigh && call != NotNeeded)
         {
             call = call == Critical ? Important : NotNeeded;
@@ -257,23 +267,25 @@ public static partial class TestPages
     /// case it handles, each with its weakest mark: <c>checks</c> tested, <c>runs</c> partly, <c>read</c> read not proven,
     /// <c>none</c> not tested, <c>unmeasured</c>; a guard handled in code is <c>handled</c>), who may do it (the same, for
     /// cases on a 🔒 path and role rules), and what could go wrong beyond the proposed edge cases (those the app already
-    /// handles, and kinds judged no real risk). <c>code</c> marks a line still in the code's words. D715: the Input check
-    /// and Business rule tags come later; Access is the 🔒 mark.
+    /// handles, and kinds judged no real risk). <c>code</c> marks a line still in the code's words. D715: each rule's tag,
+    /// <c>access</c>, <c>input</c> or <c>business</c> (<see cref="TagOf(IReadOnlyCollection{PathRow})"/>); an access guard sits with who may do it.
     /// </summary>
     static JsonObject Parts(TestMap map, FlowRow f, TestCases.Picks p, TestWords.Worded? w)
     {
-        JsonObject Rule(string text, bool code, string mark) => new() { ["text"] = text, ["code"] = code, ["mark"] = mark };
-        JsonObject Item(string id, string label, string mark) =>
-            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(said, false, mark) : Rule(label, true, mark);
-        var does = new JsonArray { (JsonNode)Rule("The usual way, start to finish", false, Weakest(p.Paths["B"])) };
+        // D715: each rule with its tag (none on the usual way, which is no rule).
+        JsonObject Rule(string text, bool code, string mark, string? tag) => new() { ["text"] = text, ["code"] = code, ["mark"] = mark, ["tag"] = tag };
+        JsonObject Item(string id, string label, string mark, string tag) =>
+            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(said, false, mark, tag) : Rule(label, true, mark, tag);
+        var does = new JsonArray { (JsonNode)Rule("The usual way, start to finish", false, Weakest(p.Paths["B"]), null) };
         var access = new JsonArray();
         foreach (var item in p.Items.Where(x => x.Kind == "handled"))
         {
             var paths = p.Paths[item.Id];
-            (paths.Any(x => x.Kind == "🔒") ? access : does).Add((JsonNode)Item(item.Id, HandledLabel(item), Weakest(paths)));
+            var tag = TagOf(paths);
+            (tag == TagAccess ? access : does).Add((JsonNode)Item(item.Id, HandledLabel(item), Weakest(paths), tag));
         }
-        foreach (var item in p.Items.Where(x => x.Kind == "guard")) does.Add((JsonNode)Item(item.Id, item.Code, "handled"));
-        foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x))) access.Add((JsonNode)Rule(r.Name, true, r.Mark));
+        foreach (var item in p.Items.Where(x => x.Kind == "guard")) (TagOf(item) == TagAccess ? access : does).Add((JsonNode)Item(item.Id, item.Code, "handled", TagOf(item)));
+        foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x))) access.Add((JsonNode)Rule(r.Name, true, r.Mark, TagAccess));
         var handled = new JsonArray();
         foreach (var g in p.Gates.Where(g => g.State == TestCases.Handled))
             handled.Add((JsonNode)new JsonObject

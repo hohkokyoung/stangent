@@ -43,6 +43,28 @@ public static partial class TestPages
         public bool CheckedByReading => Mark == "read";
     }
 
+    /// <summary>
+    /// D715 (D713's tags, set by code with no AI): a rule the app enforces is <c>access</c> (a 🔒 path or role rule: who may
+    /// do it), <c>input</c> (an exit refusing input, as E2 counts it, or an input rule guard) or <c>business</c> (the rest).
+    /// A tag is code's guess from names and error types: a business rule thrown as a validation error reads as an input check.
+    /// </summary>
+    public const string TagAccess = "access", TagInput = "input", TagBusiness = "business";
+
+    /// <summary>D715: the tag of a handled case from its paths: access when any is 🔒, else input when any refuses input.</summary>
+    public static string TagOf(IReadOnlyCollection<PathRow> paths) =>
+        paths.Any(p => p.Kind == "🔒" || p.Rule) ? TagAccess : paths.Any(p => TestCases.IsInputExit(p.What)) ? TagInput : TagBusiness;
+
+    /// <summary>D715: the tag of a guard from its kind (<c>TestCases.Gates</c>' labels).</summary>
+    public static string TagOf(TestCases.Item guard) => guard.Code.Split(": ", 2)[0] switch
+    {
+        "an input rule" => TagInput,
+        "who may start it" or "a shared access check on its way" => TagAccess,
+        _ => TagBusiness,
+    };
+
+    /// <summary>D715: the tag in the PM's words, as the written page and the dashboard both say it.</summary>
+    public static string TagSaid(string tag) => tag switch { TagAccess => "Access", TagInput => "Input check", _ => "Business rule" };
+
     /// <summary>A truth map's link to a flow: its FSD sentence, or (<paramref name="Quote"/> false) the review's note on code the FSD
     /// leaves out.</summary>
     public sealed record SpecLink(string Doc, string? Section, string Sentence, string? Ruling, bool Quote = true);
@@ -790,11 +812,11 @@ public static partial class TestPages
             sb.Append("**What the app does**\n\n");
             sb.Append($"- {SaidFor(p.Paths["B"])} · the usual way, start to finish\n");
             foreach (var item in p.Items.Where(x => x.Kind == "handled"))
-                sb.Append($"- {SaidFor(p.Paths[item.Id])} · {Line(w, item.Id, HandledLabel(item))}\n");
+                sb.Append($"- {SaidFor(p.Paths[item.Id])} · {TagSaid(TagOf(p.Paths[item.Id]))} · {Line(w, item.Id, HandledLabel(item))}\n");
             foreach (var item in p.Items.Where(x => x.Kind == "guard"))
-                sb.Append($"- ⚪ handled in code, not measured · {Line(w, item.Id, item.Code)}\n");
+                sb.Append($"- ⚪ handled in code, not measured · {TagSaid(TagOf(item))} · {Line(w, item.Id, item.Code)}\n");
             foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x)))
-                sb.Append($"- {Said(r.Mark)} · {Code(r.Name)} *(the code's words)*\n");
+                sb.Append($"- {Said(r.Mark)} · {TagSaid(TagAccess)} · {Code(r.Name)} *(the code's words)*\n");
             if (p.MoreHandled > 0) sb.Append($"- and {p.MoreHandled} more handled case{(p.MoreHandled == 1 ? "" : "s")} on the [developer page]({dev})\n");
             var shared = f.Paths.Where(x => !x.Main && map.IsShared(x)).ToList();
             if (shared.Count > 0) sb.Append($"- and {shared.Count} check{(shared.Count == 1 ? "" : "s")} shared with other parts of the app (✅ {shared.Count(x => x.Mark == "checks")} of {shared.Count} tested; [developer page]({dev}))\n");

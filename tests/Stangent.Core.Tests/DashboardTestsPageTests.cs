@@ -58,12 +58,13 @@ public sealed class DashboardTestsPageTests : IDisposable
     [Fact]
     public void An_opened_row_says_the_counts_in_one_sentence()
     {
-        Assert.Equal("A test checks 1 of the 4 measured ways through this code. Tests run 2 of them without checking what they do, and 1 has no test. 1 more wasn't measured.",
+        // D740 (1): changed on purpose, the owner's plainer words.
+        Assert.Equal("This code can go 5 ways. Tests prove 1 of them works, pass through 2 without checking the result, and never try 1. The other one couldn't be measured.",
             TestPages.CoverageSaid([P("checks"), P("runs"), P("runs"), P("none"), P("unmeasured")]));
-        Assert.Equal("No test checks any of the 3 measured ways through this code. 3 have no test.", TestPages.CoverageSaid([P("none"), P("none"), P("none")]));
-        Assert.Equal("A test checks all of the 2 measured ways through this code (1 of them only read as checked by an AI, not proven).",
+        Assert.Equal("This code can go 3 ways. Tests never try any of the 3.", TestPages.CoverageSaid([P("none"), P("none"), P("none")]));
+        Assert.Equal("This code can go 2 ways. Tests prove 1 of them works. For 1 more, an AI read the test as checking it, but that isn't proven.",
             TestPages.CoverageSaid([P("checks"), P("read")]));
-        Assert.Equal("No coverage run has measured the 2 ways through this code yet.", TestPages.CoverageSaid([P("unmeasured"), P("unmeasured")]));
+        Assert.Equal("This code can go 2 ways. None of them has been measured by a coverage run yet.", TestPages.CoverageSaid([P("unmeasured"), P("unmeasured")]));
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class DashboardTestsPageTests : IDisposable
         var orders = areas[0]!;
         Assert.Equal("1", (string?)orders["number"]);
         // Its four paths: the main path run, an exit checked, one run, and the shared exit no test runs (counted once).
-        Assert.Equal("A test checks 1 of the 4 measured ways through this code. Tests run 2 of them without checking what they do, and 1 has no test.", (string?)orders["said"]);
+        Assert.Equal("This code can go 4 ways. Tests prove 1 of them works, pass through 2 without checking the result, and never try 1.", (string?)orders["said"]);
         var save = orders["behaviours"]!.AsArray().Single()!;
         Assert.Equal(("1.1", "Save order", true), ((string)save["number"]!, (string)save["name"]!, (bool)save["codeName"]!));
         Assert.Equal(("", true), ((string)orders["priority"]!, (bool)orders["saved"]!));
@@ -92,14 +93,14 @@ public sealed class DashboardTestsPageTests : IDisposable
         var page = new DashboardWrites(root).Tests();
         var orders = page["areas"]![0]!;
         // Save order saves an Order and refuses someone with Forbid: data and access in one behaviour.
-        Assert.Equal(("critical", "A behaviour changes saved data and decides who may do it."),
+        Assert.Equal(("critical", "A behaviour saves data and checks who's allowed."),
             ((string)orders["suggested"]!["call"]!, (string)orders["suggested"]!["why"]!));
         var save = orders["behaviours"]![0]!;
         Assert.Equal(["access", "data"], save["risks"]!.AsArray().Select(r => (string)r!));
-        Assert.Equal("Changes saved data and decides who may do it.", (string?)save["risksSaid"]);
+        Assert.Equal("Worth testing: it saves data and checks who's allowed.", (string?)save["risksSaid"]);
         // Admin: a role rule on Delete user, nothing saved: important; the other nine only show things.
         var admin = page["areas"]![1]!;
-        Assert.Equal(("important", "1 behaviour decides who may do it.", "Decides who may do it."),
+        Assert.Equal(("important", "1 behaviour checks who's allowed.", "Checks who's allowed."),
             ((string)admin["suggested"]!["call"]!, (string)admin["suggested"]!["why"]!, (string)admin["suggested"]!["brief"]!));
         Assert.Null((string?)admin["behaviours"]![1]!["risksSaid"]);
         // A suggestion is never an answer: nothing is written, nothing is unsaved, the priority stays unset.
@@ -109,8 +110,27 @@ public sealed class DashboardTestsPageTests : IDisposable
         // Tests that already check most of an area lower it one step.
         var map = TestPages.Load(root);
         Assert.Equal("important", (string?)TestPages.Suggest(map, map.Areas[0], TestPages.CoverageHigh)!["call"]);
-        Assert.Equal("Changes saved data, decides who may do it and talks to services outside the app.",
+        Assert.Equal("Worth testing: it saves data, checks who's allowed and talks to services outside the app.",
             TestPages.RisksSaid([TestPages.RiskData, TestPages.RiskAccess, TestPages.RiskOutside]));
+    }
+
+    static TestPages.PathRow Exit(string kind, string what, bool rule = false) =>
+        new(kind, what, "none", null, [], [], false, "a.cs:1", what, null, false, Rule: rule);
+
+    [Fact]
+    public void Code_tags_each_rule_access_input_check_or_business_rule()
+    {
+        // D715: a 🔒 path or role rule is Access; an exit refusing input is an Input check; the rest are Business rules.
+        Assert.Equal(TestPages.TagAccess, TestPages.TagOf([Exit("💼", "throws ValidationException"), Exit("🔒", "answers Forbid")]));
+        Assert.Equal(TestPages.TagAccess, TestPages.TagOf([Exit("🔒", "only users Admin may run X", rule: true)]));
+        Assert.Equal(TestPages.TagInput, TestPages.TagOf([Exit("💼", "throws ValidationException")]));
+        Assert.Equal(TestPages.TagInput, TestPages.TagOf([Exit("🖥", "answers 400")]));
+        Assert.Equal(TestPages.TagBusiness, TestPages.TagOf([Exit("💼", "answers NotFound")]));
+        TestCases.Item Guard(string kind) => new("G1", "guard", $"{kind}: x != null", "a.cs:1", []);
+        Assert.Equal(TestPages.TagInput, TestPages.TagOf(Guard("an input rule")));
+        Assert.Equal(TestPages.TagAccess, TestPages.TagOf(Guard("who may start it")));
+        Assert.Equal(TestPages.TagBusiness, TestPages.TagOf(Guard("a check before saving")));
+        Assert.Equal(["Access", "Input check", "Business rule"], new[] { TestPages.TagAccess, TestPages.TagInput, TestPages.TagBusiness }.Select(TestPages.TagSaid));
     }
 
     static TestPages.FlowRow Flow(string kind, string name, string? point, string? home) =>
@@ -166,7 +186,7 @@ public sealed class DashboardTestsPageTests : IDisposable
             File.WriteAllText(path, flow.ToJsonString());
             var admin = TestPages.Overview(root2)["areas"]![1]!;
             // "reads or saves" counts as a save (D291), so Other 0 changes saved data; Delete user decides who may do it.
-            Assert.Equal(("important", "Some behaviours change saved data or decide who may do it."),
+            Assert.Equal(("important", "Some behaviours save data or check who's allowed."),   // D740 (2), on purpose
                 ((string)admin["suggested"]!["call"]!, (string)admin["suggested"]!["brief"]!));
         }
         finally
