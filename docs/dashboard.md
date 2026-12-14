@@ -278,6 +278,13 @@ Rules the code keeps:
   anywhere in the dashboard's files (D672). Icons draw in `currentColor`.
 - **Theme.** `data-theme` on `<html>`, set before the first paint from the browser's `stangent.theme` (`light` or
   `dark`), else the system's scheme; the switch in Settings comes with Settings. Dark is for screens only: print is light (D746).
+- **Moving between pages (D747).** The dashboard's own links (the sidebar, "Review and save", Save's links back) change the
+  page without reloading it: the sidebar and the truth map already read stay, and each followed link opens its page fresh.
+  Back and Forward work as before. The browser follows the rest itself: a new tab (a modifier key, `target`), another site,
+  a download, `/api/…`, and a jump within the page such as the FSD's contents (`App.tsx`, `inAppPath`).
+- **The FSD opened again (D748).** The page keeps the last copy it read of each FSD while the tab is open and shows it at
+  once; it still asks the server each time (reading the commit takes about 0.2 s on Kavita) and changes only if the words
+  did. The first visit shows "Reading the FSD…" for that moment.
 - **Nothing from the web.** IBM Plex comes from npm (`@fontsource`), bundled with the pages (D665).
 - **Phone width.** Below 768px the sidebar folds under a "Pages" button and the filter scrolls sideways, faded at the
   right edge.

@@ -7021,3 +7021,27 @@ page and browser, where a script covers only the page that has it. **Checked:** 
 in Chromium (its own header and footer on) and in Firefox's engine (Zen): no corner text, the same colours, margins on a
 chapter's second sheet. **Cost:** no page numbers; Safari unchecked: WebKit clones margins only for inline text, so a
 chapter's second sheet starts at the paper's edge there, and its own corner text at a zero margin is untested.
+
+## D747 · The dashboard's pages change without a reload
+
+**Date:** 2026-12-14. **Who:** my call, on the owner's "why when i press fsd or truth map the sidebar jitter … it doesnt feel
+like a smooth react app". **What:** the sidebar's links were plain links, so each click reloaded the whole page: blank, the
+sidebar drawn again, the project and the truth map read again, the fonts set again. Now a click on one of the dashboard's own
+links changes the address and the page in place (`history.pushState`); the sidebar and the data already read stay, and each
+followed link opens its page fresh, as a reload did (clicking "Truth map" there opens on what needs the PM). Back and
+Forward work as before (the main page still moves between sections itself). New tabs, other sites, downloads, `/api/…` and
+jumps within the page are left to the browser. No router library. **Why:** the reload was the jitter; nothing moved in
+the finished layout (measured on Kavita: the sidebar's items at the same place on both pages). **Checked:** in the browser on
+Kavita: Truth map → FSD → Truth map → Back with no reload, the right page and sidebar mark each time, the FSD's contents
+links still jump, no console errors; `inAppPath` tested in `MainPage.test.tsx`. **Cost:** a page opened from a link starts at
+the top, as before; the doc picker still reloads (it changes `?doc=`, which every page reads).
+
+## D748 · The FSD page shows the copy it read last, then checks for new words
+
+**Date:** 2026-12-14. **Who:** my call, on the owner's "why it keeps reload the fsd, is there a reason?" after D747. **What:**
+the FSD page read the whole FSD from the last commit every time it opened (about 0.2 s on Kavita), showing "Reading the
+FSD…" until then, so each visit looked like a reload. Now the last reading of each FSD is kept while the tab is open: the
+page shows it at once, still asks the server, and changes only if the words differ (after a Save). **Why:** the words only
+change on a commit; asking every time keeps the page from showing old words, keeping the copy stops the flash. **Checked:**
+on Kavita, FSD → Truth map → FSD: the second visit shows the document in the first frame, no "Reading…"; a test in
+`FsdPage.test.tsx`. **Cost:** the first visit in a tab still waits the 0.2 s; a copy held in memory, about 16 KB per FSD.
