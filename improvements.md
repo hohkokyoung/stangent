@@ -328,14 +328,15 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 
 The owner's list for the next session (2026-12-14: "i wanna do the improvement after especially the way tests are categorized
 and written, then the page itself, and also fix the way the pdf print of the fsd when its light or dark mode and these weird
-corner things"), in their order:
+corner things"), in their order. DB.1 (D740–D745) and DB.3 (D745) are decided and on the roadmap; DB.2 comes after DB.1.
 
-- DB.1 · How tests are grouped and worded: D740 (decided, on the roadmap) with D715's rule tags and D717's short names;
-  grill first (D22).
 - DB.2 · The Tests tab's page itself, after DB.1 changes what it shows.
-- DB.3 · The FSD page printed to PDF: it should print the same in light and dark, and without the browser's own corner
-  text (the page title top left, the address top right, the date and "1 of 13" at the bottom), which `@page { margin: 0 }`
-  with the page's own margins inside usually removes. *Seen 2026-12-14 on Kavita's FSD: page 1 of 13 carried all four.*
 - DB.4 · A ruling that "the FSD is right" makes no ticket by itself: the PM's ruling is recorded and judges tickets, but
   nobody is asked to change the app. Recommend: offer a ticket draft from such a ruling (posted by a person, as `ticket
   post` is). Not discussed with the owner yet.
+- DB.5 · A saved ruling changes the FSD by itself. Today Save records the ruling, but the FSD's words change only after
+  someone clicks "Write them into the FSD" on Review and save and saves again; until then the ruling shows "Kept: words
+  still to write" (*Kavita's 3.1 has 11 like this, 2026-12-14*). Recommend: Save writes the PM's own words into the FSD
+  in the same commit, so one click records the answer and updates the FSD. AI-drafted words for "the app is right"
+  (`fsd-write-run.sh`) are a paid step and still need a cost cap (D126). The owner agreed to list it (2026-12-14); not
+  discussed further yet.

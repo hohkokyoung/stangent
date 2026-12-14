@@ -7005,3 +7005,65 @@ new list; where the weight comes from (AI proposes, code checks what it can, the
 naming risks per behaviour is an AI step. **Why:** "Decides who may do it." didn't say it was a risk, and one sentence for
 every risk of a behaviour hid which one is serious. **Cost:** (3) changes `test-map` (each behaviour's risks), so the contract
 is bumped and its readers marked `needs review` (D20); the C# tests that hold today's sentences change on purpose with (1)–(2).
+
+## D741 · A behaviour's named risks are Phase 5's edge cases, each given a weight; no new list
+
+**Date:** 2026-12-14. **Who:** the owner ("Edge cases + weight"), to my recommendation, grilling D740 (3) before it is built
+(D22). **What:** answers D740's first open question. The risks named one by one on a behaviour's row are the edge cases
+`tests words` already writes per behaviour (the six kinds E1–E6 answered `case`, and the writer's own X1–X3, D634), each
+gaining a weight, **serious** or **minor**; no second list and no second AI step. Kavita's "Select an image": "a file posing
+as an image could carry harmful code" and "an image in another format, such as WebP, may not load" are two of the writer's
+own cases (X) on that behaviour. The weights live in `specs/tests/words.json`, so the contract bumped is `test-words` (v3 →
+v4, read by the PM pages and the dashboard), not `test-map` as D740 guessed; its readers are marked `needs review` (D20).
+**Why:** a new list would name the same things twice (Kavita's "clicking the star several times quickly" is already E6 on
+Want to Read) and make the PM answer each risk twice. **Cost:** a behaviour only has named risks where `tests words` has run
+on it (today: areas ranked critical or important; Kavita has 3 behaviours worded); the rest still show D709's generic line.
+
+## D742 · A risk's weight: the AI suggests it, code forces access risks to serious, the PM can change it
+
+**Date:** 2026-12-14. **Who:** the owner ("AI, code rule, PM flips"), to my recommendation. **What:** answers D740's second
+open question (D18). (1) The case writer gives each case it writes (`case` and its own `free`) a weight, serious or minor,
+with a reason of at most one sentence, in the same run. (2) Code checks the weight is one of the two and the reason passes
+D416's line check; one fixed rule overrides it: E3 (another user's data) and E4 (a role that shouldn't get in) are always
+serious, whatever the AI said, and the page says "serious: it lets someone past an access rule". (3) The PM can change any
+weight when answering the case (`tests answer "3.7 X1" gap --weight minor`, and one click on the dashboard), kept in
+`answers.yaml` beside the answer; the PM's weight wins over both. Kavita: the harmful image, AI serious; WebP not loading,
+AI minor; another user's Want to Read list (E3), serious by the rule. **Why:** the AI can judge a risk's size from the code
+it read; code can only be sure of the access kinds, so it rules only there; the PM owns what matters to the client.
+**Cost:** a weight the AI gets wrong shows until the PM changes it; the rule may call an E3 serious where the data is harmless
+(a user's own reading list), and the PM lowers it.
+
+## D743 · Risks are named in areas the PM ranked Critical or Important, and in unranked ones code suggests so
+
+**Date:** 2026-12-14. **Who:** the owner ("PM-ranked + code's picks"), to my recommendation. **What:** answers D740's third
+open question (D126) and amends which behaviours `tests words` takes (D507: areas ranked critical or important). It also takes
+areas the PM hasn't ranked whose suggestion (D709) is Critical or Important; an area the PM ranked Not needed is skipped, and
+`--area` still adds any. The run keeps its cost cap (`tests-words-run.sh --max-cost`) and shows its estimate (`--estimate`)
+before it starts; reused words cost nothing (D513). Kavita: 18 of 28 areas, about $13 by my estimate ($0.53 per area measured
+in D515, plus about a third for the writer's own cases, D634), unmeasured. **Why:** with only ranked areas, Kavita would
+show named risks on 3 behaviours, so the row the owner asked for would be empty almost everywhere until the PM ranks all 28.
+**Cost:** money on areas the PM may later rank Not needed (their words are then kept, unused); the estimate is a guess until
+the first run.
+
+## D744 · DB.1 is one Phase 5 change: D740's sentences, D741–D743's weights, D715's tags and D717's short names
+
+**Date:** 2026-12-14. **Who:** my call under the owner's standing rule (take my own recommendation and keep going). **What:**
+D740 (1)–(2) (the tests and risk sentences, free), D741–D743 (weighted edge cases as the named risks), D715 (rule tags, set
+in `tests map`) and D717 (a short name per behaviour, written by `tests words`) are built together, then shown on the Tests
+tab. Each contract bumps once: `test-map` for D715's tags, `test-words` (v3 → v4) for the weights and short names, their
+readers (the PM pages, the dashboard, `ci main`'s rebuild) marked `needs review` (D20). The C# tests that hold today's
+sentences change on purpose (D740). **Why:** the same writer run produces the weights and the short names, and the same pages
+show all four; two bumps of one contract in a week would mark the same readers twice. **Cost:** one larger change before
+the owner sees any of it; the paid run (D743) comes after the free parts are built and fresh-checked.
+
+## D745 · DB.1 is built first; DB.3 (the FSD printed to PDF) alongside it in its own session
+
+**Date:** 2026-12-14. **Who:** the owner ("DB.1, DB.3 alongside"), to my recommendation, after DB.1 was grilled (D741–D744).
+**What:** the order of `improvements.md` §21's list. (1) **DB.1 first** (D744): the free parts built and fresh-checked first,
+then the paid `tests words` run (D743) only after the owner says yes to its estimate. (2) **DB.3 at the same time, in its own
+session**, since it touches only the FSD page's print style: the page prints the same in light and dark (the light colours on
+paper), without the browser's corner text (title, address, date, "1 of 13"), most likely by `@page { margin: 0 }` with the
+page's own margins inside. (3) **DB.2** (the Tests tab's page) after DB.1, as the owner listed it; **DB.4** and **DB.5** stay
+ideas in `improvements.md`, to grill before they are built. **Why:** DB.1 is the owner's top item and DB.2 waits on it; DB.3
+is small, free and shares no file with DB.1, so waiting on it gains nothing. **Cost:** two changes in flight on the dashboard at
+once; each lands on its own branch.
