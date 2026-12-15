@@ -114,11 +114,14 @@ public static partial class TestWords
 
     /// <summary>D508 (4): the areas a run covers: those ranked critical or important, and those named by number. D743, for
     /// <c>tests words</c> only (<paramref name="suggested"/>): also an area the PM hasn't ranked whose suggestion (D709) is
-    /// critical or important; one the PM ranked not needed stays out.</summary>
+    /// critical or important, when no area is named (D752); one the PM ranked not needed stays out.</summary>
     public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named, bool suggested = false)
     {
         foreach (var n in named.Where(n => map.Areas.All(a => a.N != n)))
             throw new StangentException("bad_area", $"There's no area {n}: the index lists 1 to {map.Areas.Count}.", ExitCodes.Usage);
+        // D752: code's suggestions fill in only when no area is named, so `--area 7` words area 7 (and the ranked ones) alone,
+        // and a big app can be worded one area at a time.
+        suggested = suggested && named.Count == 0;
         string Call(TestPages.AreaRow a) => map.CallOf(a) is { Length: > 0 } c ? c
             : suggested && TestPages.Suggest(map, a, TestPages.Coverage(TestPages.Counted(map, a.Flows.SelectMany(f => f.Paths)))) is { } s ? (string)s["call"]! : "";
         return [.. map.Areas.Where(a => named.Contains(a.N) || Call(a) is TestPages.Critical or TestPages.Important)];

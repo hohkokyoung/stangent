@@ -116,6 +116,9 @@ public sealed class DashboardTestsPageTests : IDisposable
 
         // Tests that already check most of an area lower it one step.
         var map = TestPages.Load(root);
+        // D743, D752: `tests words` takes the areas code suggests while none is named; naming one words that one alone.
+        Assert.Equal(["Orders", "Admin"], TestWords.Chosen(map, [], suggested: true).Select(a => a.Name));
+        Assert.Equal(["Admin"], TestWords.Chosen(map, [2], suggested: true).Select(a => a.Name));
         Assert.Equal("important", (string?)TestPages.Suggest(map, map.Areas[0], TestPages.CoverageHigh)!["call"]);
         Assert.Equal("Worth testing: it saves data, checks who's allowed and talks to services outside the app.",
             TestPages.RisksSaid([TestPages.RiskData, TestPages.RiskAccess, TestPages.RiskOutside]));

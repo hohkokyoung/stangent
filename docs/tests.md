@@ -179,7 +179,8 @@ committed, never read back; pages of areas gone are removed.
 Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tests-words-run.sh --max-cost <usd> --map <id> [--area <n>]…`.
 
 - **Which behaviours:** start flows (not shared code) in areas ranked critical or important, plus areas named with `--area`;
-  D743: also areas the PM hasn't ranked whose suggestion (D709) is Critical or Important (an area ranked Not needed stays out).
+  D743: also areas the PM hasn't ranked whose suggestion (D709) is Critical or Important (an area ranked Not needed stays out),
+  only when no `--area` is named (D752), so a big app is worded one area at a time.
   `tests fill` and `tests read` still take ranked areas only. An entry worded before version 4 is worded again, so its cases
   get weights.
 - **Code picks per behaviour** (`TestCases`): **B** its start, the start's own branches with their conditions, and what it changes (with conditions, unless made in several branches); **A** who may start it; **H1…** its own exits
