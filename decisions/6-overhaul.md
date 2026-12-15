@@ -7160,3 +7160,118 @@ dashboard kept it: both keep it now, `clear` takes both back; (5) the `no_areas`
 **Kept, known gaps:** an own case the PM answered before version 4 is carried as it is and shows "weight not set" until the
 PM marks it (the writer is told never to repeat it); `TestChecks.cs`/`TestRead.cs` still call `checked.json` `test-map` v2,
 true of that file (v3 changed only `answers.yaml`). **Cost:** the reviewer's run, about 158k tokens on the owner's plan.
+
+## D752 · Naming an area words that area alone; Kavita's estimate, and one call is too small for its biggest area
+
+**Date:** 2026-12-14. **Who:** my call (a fix to D743) while getting the free estimate the owner asked for. **What:** (1)
+**`--area` narrows again:** with D743, code's suggested areas were added to every run, so `tests words --area 7` still took
+all 17 of Kavita's suggested areas; now suggestions fill in only when no area is named (`TestWords.Chosen`), so a big app is
+worded one area at a time. (2) **Kavita, counted free (`tests words --map 9eb6022b`):** 17 areas, 255 behaviours, 819 open
+edge-case kinds, none worded under version 4. By area: Customize 131 behaviours (454 kinds), series-detail 17, book-reader 14,
+manga-reader 14, Reading Lists 9, Collections 9, Kavita.Services 9, registration 8, App frame 8, chapter-detail 7,
+person-detail 7, volume-detail 7, profile 6, Want To Read 3, library-detail 3, all-filters 2, pdf-reader 1. (3) **Cost:** the
+repo's 6 earlier `tests words-check` calls averaged $0.09 for Want To Read's 3 behaviours, about $0.03 a behaviour; with
+weights, names and own cases about a third more, so about $0.04 a behaviour: about $10 for all 255, about $5 without
+Customize. Unmeasured: D743's $13 was per area and is replaced by this. (4) **A gap found, not fixed:** `tests words` sends
+every waiting behaviour of a run to the writer in one call (40 turns, the output's 200-flow limit); Customize's 131 behaviours
+and 454 kinds can't be done well in one call. Raised with the owner (improvements TW.1), not built. **Why:** an estimate the
+owner can't run in one go is no estimate; the area flag is how a run is kept small. **Cost:** a run with no area named still
+takes all suggested areas in one call.
+
+## D753 · The first weighted run, on Kavita's Want To Read: it works, and it costs about $0.17 a behaviour
+
+**Date:** 2026-12-14. **Who:** the owner ("Yes, try it", cap $1); measured. **What:** `tests-words-run.sh --max-cost 1 --map
+9eb6022b --area 7` on the Kavita copy: 1 AI call, **$0.51** for 3 behaviours, nothing refused or dropped, `words.json` v4.
+Short names: "Star or unstar a series for later", "Filter or sort Want to Read", "Open the Want to Read page". Risks, each
+weighed with a plain reason: E6 "Clicking the star several times quickly … opposite to what the star shows" (minor: "Only the
+user's own reading list is affected and they can fix it by clicking again"); own cases "Star shows a change that was never
+saved" (minor) and "Whole list loaded in one go with no paging" (minor). **Cost, corrected:** D752's $0.04 a behaviour was
+wrong by four times; at $0.17 a behaviour all 255 would be about $43, without Customize about $21 (unmeasured beyond this
+area; a bigger batch may cost less a behaviour). The run also reported the owner's Claude plan at 96% of its seven-day window
+(resets 2026-12-19). **Why recorded:** the owner decides the rest from the measured price, not the guess.
+
+## D754 · A section's Tests tab shows only the behaviours its own sentences link to
+
+**Date:** 2026-12-16. **Who:** the owner ("yes exact links", to my recommendation). **What:** amends D714, D734 and D738. A
+section lists the behaviours its own sentences link to, with their tests, and nothing else. Today one linked sentence brings in
+the whole part of the app (`sectionAreas` in `tools/dashboard/src/MainPage.tsx`), so on Kavita 9.1 Account (2 linked
+behaviours), 10.2 Users (3) and 10.3 Libraries (1) each show the same 131 of Customize. **Leftovers by behaviour, not by part:**
+a behaviour no sentence links to is in "What the app does that no section says". Today a part with one linked behaviour leaves
+that list whole, so 125 of Customize's 131 are said by no sentence and yet missing from it. **Linked from two sections:** shown
+under both, counted once (none on Kavita today). **Why:** it is the only rule under which the numbers add up: linked + not
+linked = all. **Cost:** sections look emptier until links are added: 22 of Kavita's 294 behaviours are linked (D714's count,
+counted again 2026-12-16). A part's own priority has to stay reachable when its behaviours sit in several places: settled when
+built. **Not built.**
+
+## D755 · What belongs to a section but has no sentence is kept apart from the true leftovers
+
+**Date:** 2026-12-16. **Who:** the owner ("make sure we will address the things that should be belong in the section but got
+categorized as not recognized"; earlier "only the ones not able to be categorized will be after the proper fix"); how it is done
+is my call. Takes over ideas TP.1 and TP.2. **The gap:** under D754, 272 of Kavita's 294 behaviours have no link. Most of the
+app's parts still plainly match a section by name ("series-detail" and 3.1 Series details): about 98 behaviours, counted by
+part name by hand, and about 20 more of Customize's by settings tab. Put in one list with the rest, they read as unknown.
+**What, in order:**
+1. **Built together with D754 (free, by code):** the leftovers split in two. *Looks like it belongs to <section>*: its screen
+   is one that section alone links to, or its part, screen or tab has the section's name. *No section fits*: the rest. A
+   suggestion is never a link: it doesn't count as covered, and it sits in the leftovers until the PM places it through
+   "Add to this section", with that section already picked, or says it belongs elsewhere. The section's Tests tab says how many
+   look like its own and links there.
+2. **Tabs inside one address become screens of their own (TP.2):** see the roadmap. Without it nothing on `/settings` can be
+   suggested by screen. Changes `code-graph`, `flows` and areas, so readers are marked `needs review` (D20); grilled first (D22).
+3. **A second, paid review of the FSD for missing links (TP.1 B):** 40 of 86 sentences had no link at all (counted
+   2026-12-14), because sentences the code gets right were not recorded with links before D366. Likely the main cause. Its
+   price is estimated first; it runs only on the owner's yes, with a cap (D126).
+**TP.1 (A) changed:** it would have counted a link to a screen as a link to every behaviour starting there. Seven Kavita
+sections link to `/settings` (4.1, 4.2, 9.1, 9.2, 10.1, 10.2, 10.3), so it would have put the whole list back under all of them, against
+D754. A screen link only suggests. **TP.1 (C)**, splitting Customize by hand in `specs/areas.yaml`, is dropped: step 2 does it
+for every app. **Cost:** a name match can be wrong, which is why it stays a suggestion; a part spread over two sections
+("collections": 6.1 and 6.2) is offered with both. **Not built.**
+**Corrected the same day (step 3 here, step 4 since D756): a plain rerun of the review would add almost no links.** The
+reviewer's prompt asks only for gaps, conflicts and undocumented code (D401); all 52 of Kavita's matches come from code's
+checklist of screens and controls (D405), so a sentence the app gets right is linked only when it describes one of those. 46 of
+Kavita's 86 sentences have a finding, 40 don't. The step therefore needs something new: a separate AI call that, for each
+sentence with no finding, names the code lines that do it, checked by code and confirmed by the PM. Separate, because asking the
+reviewer for matches as well made it find less (D399, D401, D404). The last review cost $2.94; this call's price is unknown.
+
+## D756 · Claude suggests a section for the behaviours code can't place
+
+**Date:** 2026-12-16. **Who:** the owner ("yes add it first", read as: into the plan before building), to my recommendation.
+**What:** a step added to D755, after its step 2 (tabs as screens) and before its step 3 (the paid second review). In D60's
+three parts: code prepares the behaviours still under "No section fits" and the FSD's sections; Claude gives each one a section
+with a one-sentence reason, or says no section fits; code checks that every behaviour sent has one answer, that the section
+exists and that nothing else was added. A passing answer shows under "Looks like it belongs to <section>", marked as
+Claude's suggestion with its reason. It is never a link and never counts as covered; the PM places it, as with code's
+suggestions (D18). **Why:** code matches names and screens only, so it misses a behaviour whose words differ from the
+section's ("Remove OIDC link" is about signing in, so 9.1 Account). D755's second review can't help there: it starts from the
+FSD's sentences, and no sentence mentions these. **Why after the tabs:** code has placed the easy ones by then, so fewer are
+paid for. **Cost:** paid: estimated first, under a cap, on the owner's yes (D126); the price is unknown. **Not built.**
+
+## D757 · The PM ranks tests per FSD section, not per part of the app
+
+**Date:** 2026-12-16. **Who:** the owner ("yes per section, add it to the plan"), to my recommendation; the rules marked * are my
+calls. **What:** amends D487, D714 and D738; built with D754. The PM ranks a section critical, important or not needed, and that
+covers the behaviours its own sentences link to. One behaviour can still have its own rank. Behaviours no section links to,
+those that only look like they belong to one included*, are ranked by part of the app, as today. **Which rank counts*:** the
+behaviour's own, then its section's, then its part's, so part answers already given keep working. A behaviour linked from two
+sections ranked differently takes the more serious one*. **What reads it:** `specs/tests/answers.yaml` keeps `areas:` and
+`flows:` and gains sections, by their permanent id; the PM's test pages, `/stangent:tests` and the dashboard take a section's
+rank; `tests words`, `tests read` and `tests fill` pick whole parts by rank today (`TestWords.Chosen`) and must pick behaviours
+instead*, or one critical section would pull in all of Customize again, and be paid for; the PR review reads a behaviour's rank
+(`PrReview.Flows.cs`), so it follows. `test-map` gets a new version and Phase 6 is marked `needs review` (D20), together with the
+review it already owes for v3. **Why:** Customize is one part with 131 mixed behaviours: one rank makes changing a font count as
+much as deleting a user, unless the PM corrects them one by one. The PM thinks in sections. **Cost:** more answers to give
+(Kavita's FSD has 30 sections, counting chapter headings); a section with no linked behaviour has nothing to rank. No ranking is lost on Kavita: 0
+of its 28 parts are ranked. **Not built.**
+
+## D758 · `main`'s failing checks fixed: the status test's list, and Phase 6 against `test-map` v3
+
+**Date:** 2026-12-16. **Who:** the owner ("Yes, fix first", then "Yes, update the list"). **Found:** GitHub's `ci` run failed on
+the last six pushes to `main`, from 2026-12-12 18:59; the handoffs said only that the full suite wasn't run. **What:** (1)
+`StateChangesTests.Lifecycle_fields_are_written_only_through_the_module` listed writes added since D702. All six were read: copies
+for the page (`TicketLinks.cs` status and posted, `DashboardWrites.cs` status), one check's result (`SkillUpstream.cs` status) and
+a bug-proof attempt's fields (`BugProof.cs` outcome 4 → 3, verdict 4 → 5, D702). None is a state that moves, so there was nothing
+to put on the module: the test's own `Exceptions` list gained four entries and two new counts, each with its reason. The rule is
+unchanged. Per D447 the owner was asked before the test was edited. (2) Phase 6 was owed a review since `test-map` v3 (D742): it
+reads areas, flows, ranks and path marks, never an edge case's answer or weight, so only its `consumes` changed.
+**Why it went unseen:** targeted tests are run while building, and nobody looked at GitHub's result after the push. After a push,
+read its `ci` run and say so in the handoff.

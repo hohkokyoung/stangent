@@ -336,7 +336,13 @@ corner things"), in their order. DB.1 (D740–D745) and DB.3 (D745) are decided 
   post` is). Not discussed with the owner yet.
 - DB.5 · A saved ruling changes the FSD by itself. Today Save records the ruling, but the FSD's words change only after
   someone clicks "Write them into the FSD" on Review and save and saves again; until then the ruling shows "Kept: words
-  still to write" (*Kavita's 3.1 has 11 like this, 2026-12-14*). Recommend: Save writes the PM's own words into the FSD
+  still to write" (*Kavita's 3.1 has 11 like this, 2026-12-14; counted 2026-12-16 in the
+  truth map: 87 rulings with no words in the FSD, 70 "keep" marked `needsWords` and 17 "the app is right", not marked so; one of
+  the 17 is 9.2's download limit, 500 MB in the FSD, 100 MB in the app. Its section says only "Ruled: the app is right", never that the
+  FSD's sentence is still the old one (`TruthMapPage.cs:337`); whatever is decided, say so there*). Recommend: Save writes the PM's own words into the FSD
   in the same commit, so one click records the answer and updates the FSD. AI-drafted words for "the app is right"
   (`fsd-write-run.sh`) are a paid step and still need a cost cap (D126). The owner agreed to list it (2026-12-14); not
   discussed further yet.
+- TW.1 · `tests words` sends a run's behaviours to the writer in batches, not one call (D752). Today every waiting behaviour
+  of a run goes in one call (40 turns, at most 200 flows out); Kavita's Customize area has 131 behaviours and 454 open kinds.
+  Recommend: batches of about 10 behaviours per call, each checked as today, under the run's one cap. Not discussed yet.
