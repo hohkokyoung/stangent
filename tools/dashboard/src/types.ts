@@ -257,6 +257,25 @@ export type Behaviour = Answered & {
   sections?: { doc: string; section: string; sentence: string }[];
   /** D713: the three parts, once the writer has worded the behaviour. */
   parts?: BehaviourParts;
+  /** The behaviour's permanent id, as a sentence added for it is linked (D755). */
+  id?: string;
+  /** D755: no sentence links it: the sections it looks like it belongs to, by code, and why. A suggestion, never a link. */
+  fits?: { doc: string; section: string }[];
+  fitWhy?: string | null;
+  /** D757: the rank it takes with none of its own, and whose: its section's, else its area's; null when neither has one. */
+  inherits?: Priority;
+  inheritsFrom?: 'section' | 'area' | null;
+};
+
+/** D757: an FSD section whose sentences link to a behaviour, with the rank that covers them. `number` is how an answer names it. */
+export type SectionRank = Answered & {
+  doc: string;
+  section: string;
+  number: string;
+  priority: Priority;
+  coverage: Coverage;
+  said: string;
+  suggested: Suggested | null;
 };
 
 /** How well a test checks one rule (D713): tested, partly, read not proven, not tested, not measured, handled in code. */
@@ -285,12 +304,16 @@ export type TestArea = Answered & {
   priority: Priority;
   /** Null for an area with no behaviours of its own (shared code). */
   suggested: Suggested | null;
+  /** D754: the same three for what's left of the area once its behaviours sit with a section, or look like one's. */
+  left?: { coverage: Coverage; said: string; suggested: Suggested | null };
   behaviours: Behaviour[];
 };
 
 export type TestsData = {
   mapId: string;
   areas: TestArea[];
+  /** D757: each FSD section with a linked behaviour. */
+  sections?: SectionRank[];
   ranked: number;
   casesWaiting: number;
   /** Answers that differ from the last commit: Save commits them. */

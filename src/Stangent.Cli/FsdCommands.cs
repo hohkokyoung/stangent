@@ -1,6 +1,6 @@
 using System.CommandLine;
 using System.Text.Json.Nodes;
-using Stangent.Spec;
+using Stangent.Core; using Stangent.Spec;
 using Stangent.Spec.Fsd;
 using Stangent.Spec.Pages;
 using Stangent.Spec.Trace;
@@ -186,10 +186,19 @@ static class FsdCommands
         var writeCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI that drafts the FSD's words for rulings that the code is right (rule 9), or `none` for the drafter's own cap. Without it those rulings are listed; the PM's own words are written either way." };
         var writeSection = new Option<string?>("--section") { Description = "Where the PM's words about code no section covers go, by permanent id (S-0012) or number: added at the end of that section. Without it they are listed, never guessed." };
         var writeItem = new Option<int?>("--item") { Description = "With --section, when more than one is waiting: the code's number in the PM's view." };
-        var write = new Command("write", "Turn rulings into the FSD's words (D379, D386, D387), uncommitted: the PM's own words replace the quoted sentence, or go at the end of the --section named; a ruling that the code is right goes to an AI step under --max-cost (D60), checked by `fsd write-check`. Each written entry becomes a confirmed match with writtenFrom, and its section's recorded hash moves to the new text. A ruling drafted from Jira waits until committed. Then `fsd check`, read the diff, commit.") { docArgument, writeCost, writeSection, writeItem, ruleMap };
+        var writeFlow = new Option<string?>("--flow") { Description = "With --section and --words: a behaviour no sentence mentions, by its flow id; the words go in as its sentence and link to it (D755)." };
+        var write = new Command("write", "Turn rulings into the FSD's words (D379, D386, D387), uncommitted: the PM's own words replace the quoted sentence, or go at the end of the --section named; a ruling that the code is right goes to an AI step under --max-cost (D60), checked by `fsd write-check`. Each written entry becomes a confirmed match with writtenFrom, and its section's recorded hash moves to the new text. A ruling drafted from Jira waits until committed. Then `fsd check`, read the diff, commit.") { docArgument, writeCost, writeSection, writeItem, ruleMap, writeFlow, ruleWords };
         write.SetAction(pr => Cli.Run(pr, "fsd write", ctx =>
         {
             var doc = pr.GetValue(docArgument)!;
+            if (pr.GetValue(writeFlow) is { } flow)
+            {
+                if (pr.GetValue(writeSection) is not { } into || pr.GetValue(ruleWords) is not { } said)
+                    throw new StangentException("usage", "--flow needs --section (where its sentence goes) and --words (the sentence).", ExitCodes.Usage);
+                var placed = FsdWrite.Place(ctx.Repo, doc, into, flow, said);
+                ctx.Span.Attributes["stangent.artifact.count"] = 1;
+                return placed;
+            }
             var (result, step) = FsdWrite.Run(ctx.Repo, doc, pr.GetValue(writeCost), pr.GetValue(writeSection), pr.GetValue(writeItem), pr.GetValue(ruleMap));
             ctx.Span.Attributes["stangent.artifact.count"] = result["written"]!.AsArray().Count;
             if (step is null) return result;

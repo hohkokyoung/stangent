@@ -168,6 +168,26 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
         }
     }
 
+    /// <summary>
+    /// D755: the PM's sentence about a behaviour no sentence mentions, into the section they picked (<see cref="FsdWrite.Place"/>),
+    /// then the truth map rebuilt so the behaviour shows there. <paramref name="mapId"/> is the test map the page was built from.
+    /// Nothing is committed.
+    /// </summary>
+    public JsonObject Place(string doc, string? flow, string? section, string? words, string? mapId)
+    {
+        if (string.IsNullOrWhiteSpace(flow) || string.IsNullOrWhiteSpace(section) || string.IsNullOrWhiteSpace(words))
+            throw new StangentException("usage", "Pick a section and write the sentence first.", ExitCodes.Usage);
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            TestPages.CheckMapId(TestPages.Load(repoRoot), mapId);
+            var repo = Repo();
+            var result = FsdWrite.Place(repo, doc, section.Trim(), flow.Trim(), words);
+            result["rebuilt"] = Rebuild(repo, doc);
+            return result;
+        }
+    }
+
     /// <summary>The plugin's scripts: <see cref="ScriptsVariable"/>, else a <c>plugin/scripts</c> above this build (a build
     /// from Stangent's own repo); null when neither has <c>fsd-write-run.sh</c>.</summary>
     public static string? ScriptsDir()

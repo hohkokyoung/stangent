@@ -7201,7 +7201,9 @@ that list whole, so 125 of Customize's 131 are said by no sentence and yet missi
 under both, counted once (none on Kavita today). **Why:** it is the only rule under which the numbers add up: linked + not
 linked = all. **Cost:** sections look emptier until links are added: 22 of Kavita's 294 behaviours are linked (D714's count,
 counted again 2026-12-16). A part's own priority has to stay reachable when its behaviours sit in several places: settled when
-built. **Not built.**
+built. **Built 2026-12-16:** `TestPages.Linked`, `listItems` in `MainPage.tsx`. **The count corrected:** 13 of Kavita's 272
+behaviours are linked, not 22 of 294: 22 of the 294 are shared code, 8 of the 22 "linked" ones held only the review's note with no
+sentence (now suggestions), and one is a link the PM turned down. 13 + 112 suggested + 147 left = 272.
 
 ## D755 · What belongs to a section but has no sentence is kept apart from the true leftovers
 
@@ -7225,7 +7227,12 @@ part name by hand, and about 20 more of Customize's by settings tab. Put in one 
 sections link to `/settings` (4.1, 4.2, 9.1, 9.2, 10.1, 10.2, 10.3), so it would have put the whole list back under all of them, against
 D754. A screen link only suggests. **TP.1 (C)**, splitting Customize by hand in `specs/areas.yaml`, is dropped: step 2 does it
 for every app. **Cost:** a name match can be wrong, which is why it stays a suggestion; a part spread over two sections
-("collections": 6.1 and 6.2) is offered with both. **Not built.**
+("collections": 6.1 and 6.2) is offered with both. **Step 1 built 2026-12-16 (my calls):** `TestPages.Fits`; the strongest signal turned out to be the
+code folder: each finding cites files, and a behaviour starting in a folder only one section's findings cite is offered to it. It
+places 47 of the 112, some inside `/settings` ("Change email" to 9.1), so less is left for the tabs than expected; Customize still
+keeps 107. "Belongs elsewhere" is the form's list of every other section. 90 of the suggestions had no finding to rule on, so
+the sentence got a path of its own (`fsd write --flow`, `POST /api/place`). The two halves sit in the Tests tab of the one "What the
+app does that no section says" line, not as two lines in the list. **Known gap:** no undo on the page once a sentence is in the FSD.
 **Corrected the same day (step 3 here, step 4 since D756): a plain rerun of the review would add almost no links.** The
 reviewer's prompt asks only for gaps, conflicts and undocumented code (D401); all 52 of Kavita's matches come from code's
 checklist of screens and controls (D405), so a sentence the app gets right is linked only when it describes one of those. 46 of
@@ -7261,7 +7268,10 @@ instead*, or one critical section would pull in all of Customize again, and be p
 review it already owes for v3. **Why:** Customize is one part with 131 mixed behaviours: one rank makes changing a font count as
 much as deleting a user, unless the PM corrects them one by one. The PM thinks in sections. **Cost:** more answers to give
 (Kavita's FSD has 30 sections, counting chapter headings); a section with no linked behaviour has nothing to rank. No ranking is lost on Kavita: 0
-of its 28 parts are ranked. **Not built.**
+of its 28 parts are ranked. **Built 2026-12-16:** `sections:` in `answers.yaml`, `test-map` v3 → v4; `TestMap.Inherited`;
+`TestWords.Chosen` returns each area with only the behaviours whose own rank counts. A behaviour's own "not needed" now also keeps
+it out of a critical area's paid steps, and its own "critical" brings it in alone: before, both were ignored there. Phase 6
+reviewed: `PrReview` reads ranks through `CallOf`, so a section's rank reaches its warnings with no change but `Ranks.Any`.
 
 ## D758 · `main`'s failing checks fixed: the status test's list, and Phase 6 against `test-map` v3
 

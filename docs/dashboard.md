@@ -39,7 +39,8 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/draft/<doc>` | D705, paid: `{maxCost}` (a dollar figure above 0, at most 100) → `plugin/scripts/fsd-write-run.sh --max-cost` in the background; its state in `/api/changes` |
 | `POST /api/review/<doc>` | D705: `fsd check` (gives a new heading its id, the only thing it writes), its list of section changes, and each changed line of the chapters against HEAD, before and after, with the heading above |
 | `POST /api/save/<doc>` | D705: `fsd check` again, then one commit of `rulings.yaml`, `chapters/` and `ids.json` (and `specs/trace.yaml` when the check moved its entries) under `git config user.name`; never a push; then `rulings-check` |
-| `/api/tests` | D708, read only (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
+| `POST /api/place/<doc>` | D755: `{flow, section, words, mapId}` (the test map's id): the PM's sentence about a behaviour no sentence mentions, at the end of the section, linked to it; then `rulings-check` |
+| `/api/tests` | D708, read only (D754–D757: `sections`, each section with a linked behaviour and its rank; each behaviour's `fits`, `fitWhy`, `inherits`; each area's `left`) (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
 | `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 gap` with a note), refused when `mapId` isn't the map's |
 | `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and exactly the pages it writes or removes, by name (never a page written by hand beside them), under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
 | `/api/tickets/<doc>` | D721, read only: `TicketLinks.Build`, the tickets linked to the truth map: by a ruling's `jira:` line (committed, every machine) or a ticket pulled here whose latest bug proof stopped on an entry (matched by the entry's section and sentence or link); each with its title, status, a link to the original (none for a replay's `.invalid` site), when it was pulled, Stangent's posted question, the latest comment after it (Stangent's own left out), whether the question still waits, and the rulings posted back |
@@ -156,14 +157,19 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
   quiet list with borderless icons (D739); a ruled one says who and when, with "Change" (its answers again). A ticket whose posted question
   asks this finding shows inside the box: "Also asked in ticket KEY", the latest comment, "Check for new comments".
   Once its ruling is saved, "Post to KEY".
-- **Tests:** the app's areas whose behaviours the section's sentences link to (D714), each with the sentences it covers,
-  its coverage word and its waiting edge cases, each a row that opens in place (D738) to its tests sentence, its priority
-  (with code's suggestion) and its behaviours by screen; a tab with one area shows it at once with no row above it (its
-  first line "Tests: Low. …"), since the section's title already says where it is; the tests' save bar shows
-  once under the tab. On "What the app does that no section says" the tab lists the areas no sentence links to (Kavita: 21
-  of 28), so every area is reachable; the tab's count is the edge cases waiting. An old `?area=N` link opens the section
-  that lists it on its Tests tab. A tab with one part has no box around it; under a screen, a risk sentence all its
-  behaviours share is said once (D739).
+- **Tests (D754, D755, D757):** the behaviours the section's own sentences link to, and nothing else of their part of the app:
+  how well they are tested, the section's priority (with code's suggestion; a behaviour's own wins), then the behaviours by
+  screen. A link the PM answered "no" to is none. Under them, "N more things the app does look like they belong here", leading
+  to those, opened. On "What the app does that no section says" the tab has two halves: **Looks like it belongs to a section**,
+  a row per section (or "7.1 … or 7.2 …" when two fit), and **No section fits**, a row per part of the app holding what is left
+  of it. Each behaviour of the app is in one place: linked (under each section that links it), suggested, or left; Kavita 13,
+  112 and 147 of 272. The heading says how the review's findings and the tab's behaviours differ. A part whose every behaviour
+  is suggested is ranked from those rows. The tab opens on "Needs you" when an edge case waits (D729). An old `?area=N` link
+  opens the line holding that area. A risk sentence all behaviours of a screen share is said once (D739).
+- **Add it to the FSD (D755):** under a behaviour no sentence mentions: its sentence, and the section it goes at the end of, code's
+  one suggestion picked already, every other in the same list. `POST /api/place/<doc>` writes it (`fsd write --flow`), the truth
+  map is rebuilt and the behaviour moves under that section, "not saved yet" until Save. To take one back before Save, undo the
+  chapter and `rulings.yaml` in git: the page has no undo for words already in the FSD.
 - **Tickets:** the tickets linked to the section, waiting ones first, each with what it is about and "Open in the
   tracker".
 - **An area of the app:** inside a Tests tab (D738), no page of its own; what it shows is below.

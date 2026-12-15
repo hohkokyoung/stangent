@@ -772,3 +772,11 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 /* DESIGN.md's List: one container, lines split by hairlines, never a card per line. */
 .tab-panel.as-list { gap: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-container); overflow: hidden; }
 .tab-panel.as-list > div + div { border-top: 1px solid var(--rule-soft); }
+
+/* D755: a behaviour no sentence mentions: the way to add one, under its row, in line with its name. */
+.place-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding-left: calc(14px + var(--space-3)); }
+.place-line.open { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-3); padding-bottom: var(--space-3); }
+.place-line > .link-button { margin-left: calc(-1 * var(--space-3)); }
+.tests-group { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-4) var(--space-3); }
+.looks-like { font-size: var(--text-small); color: var(--ink); }
+@media (max-width: 640px) { .place-line { padding-left: 0; } }

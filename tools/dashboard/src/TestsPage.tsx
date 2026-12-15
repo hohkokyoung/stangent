@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Answered, Behaviour, BehaviourRule, RuleTag, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, postJson } from './api';
 import { ChevronRight } from './icons';
@@ -56,8 +56,16 @@ export function AreaView({ area, data, title, onAnswer, onSaved, onSave = () => 
   );
 }
 
-/** D738: an area's priority and its behaviours, with no page header: shown on its own page or opened inside a Tests tab. */
-export function AreaBody({ area, title, onAnswer }: { area: TestArea; title: string; onAnswer: TestAnswer }) {
+/** What a set of behaviours is ranked as: a part of the app, or an FSD section (D757). */
+export type RankedAs = 'area' | 'section';
+/** D755: what stands under a behaviour no sentence mentions: the way to add its sentence. */
+export type UnderBehaviour = (b: Behaviour) => ReactNode;
+
+/** D738: an area's priority and its behaviours, with no page header: shown on its own page or opened inside a Tests tab.
+ * D757: an FSD section's the same way. */
+export function AreaBody({ area, title, onAnswer, as = 'area', under }: {
+  area: TestArea; title: string; onAnswer: TestAnswer; as?: RankedAs; under?: UnderBehaviour;
+}) {
   const who = priorityWho(area);
   return (
     <>
@@ -67,9 +75,9 @@ export function AreaBody({ area, title, onAnswer }: { area: TestArea; title: str
           onPick={(p) => onAnswer(area.number, p || 'clear')} suggested={area.priority === '' ? area.suggested?.call : undefined} />
         {who && <p className="note">{who}</p>}
         {area.suggested && <p className="note">Code suggests {priorityWords[area.suggested.call]}: {area.suggested.why}</p>}
-        <p className="note">Areas marked Critical or Important are worked on first: their behaviours put in plain words, their edge cases looked for, and missing tests written.</p>
+        <p className="note">{as === 'section' ? 'Sections' : 'Areas'} marked Critical or Important are worked on first: their behaviours put in plain words, their edge cases looked for, and missing tests written.</p>
       </div>
-      <AreaDetail area={area} onAnswer={onAnswer} />
+      <AreaDetail area={area} onAnswer={onAnswer} as={as} under={under} />
     </>
   );
 }
@@ -91,7 +99,7 @@ function CoverageTag({ coverage }: { coverage: Coverage }) {
 }
 
 /** A priority as a select: changing it back is the undo (D708). "Not saved" beside it until Save. */
-function PriorityPicker({ label, value, saved, none, onPick, suggested }: {
+export function PriorityPicker({ label, value, saved, none, onPick, suggested }: {
   label: string; value: Priority; saved: boolean; none: string; onPick: (p: Priority) => Promise<void>;
   /** D709: offered as one click while nothing is set; never chosen for the PM. */
   suggested?: Exclude<Priority, ''>;
@@ -144,8 +152,15 @@ export function byScreen(behaviours: Behaviour[]): { screen: string; behaviours:
   return out;
 }
 
-function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }) {
-  const same = area.priority === '' ? 'Same as the area' : `Same as the area (${priorityWords[area.priority]})`;
+/** The rank a behaviour takes with none of its own, named by whose it is (D757). */
+function sameAs(b: Behaviour, as: RankedAs, rank: Priority): string {
+  const from = b.inheritsFrom ?? as;
+  const taken = b.inheritsFrom ? b.inherits ?? '' : rank;
+  return `Same as the ${from}${taken === '' ? '' : ` (${priorityWords[taken]})`}`;
+}
+
+function AreaDetail({ area, onAnswer, as, under }: { area: TestArea; onAnswer: TestAnswer; as: RankedAs; under?: UnderBehaviour }) {
+  const same = (b: Behaviour) => sameAs(b, as, area.priority);
   const folded = area.behaviours.length > foldAbove;
   const screens = byScreen(area.behaviours);
   return (
@@ -157,12 +172,12 @@ function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }
           <h2 className="behaviours-title">Behaviours, by screen</h2>
           {area.behaviours.some((b) => b.codeName) && (
             <p className="note">
-              Named from the app’s buttons and code until an AI describes them in plain words, which it does for areas marked Critical or Important.
+              Named from the app’s buttons and code until an AI describes them in plain words, which it does for what is marked Critical or Important.
             </p>
           )}
           <div className="screens">
             {screens.map((g) => (
-              <ScreenGroup key={g.screen} screen={g.screen} behaviours={g.behaviours} folded={folded} same={same} onAnswer={onAnswer} />
+              <ScreenGroup key={g.screen} screen={g.screen} behaviours={g.behaviours} folded={folded} same={same} onAnswer={onAnswer} under={under} />
             ))}
           </div>
         </div>
@@ -171,8 +186,8 @@ function AreaDetail({ area, onAnswer }: { area: TestArea; onAnswer: TestAnswer }
   );
 }
 
-function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
-  screen: string; behaviours: Behaviour[]; folded: boolean; same: string; onAnswer: TestAnswer;
+export function ScreenGroup({ screen, behaviours, folded, same, onAnswer, under }: {
+  screen: string; behaviours: Behaviour[]; folded: boolean; same: (b: Behaviour) => string; onAnswer: TestAnswer; under?: UnderBehaviour;
 }) {
   // Folded screens start closed, except one with an edge case waiting or an answer not saved.
   const [open, setOpen] = useState(!folded || behaviours.some(needsLook));
@@ -200,7 +215,7 @@ function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
       {open && shared && <p className="note screen-risk">{shared}</p>}
       {open && (
         <ul className="behaviours" id={id}>
-          {behaviours.map((b) => <BehaviourItem key={b.number} b={b} same={same} onAnswer={onAnswer} shared={shared} />)}
+          {behaviours.map((b) => <BehaviourItem key={b.number} b={b} same={same(b)} onAnswer={onAnswer} shared={shared} under={under} />)}
         </ul>
       )}
     </section>
@@ -238,7 +253,9 @@ function Rules({ title, rules, none }: { title: string; rules: BehaviourRule[]; 
 
 /** D714 (2): one line per behaviour (its name clamped to two lines until D717's short names), opening to D713's three
  * parts: what the app does, who may do it, what could go wrong (the edge cases to answer first). */
-function BehaviourItem({ b, same, onAnswer, shared = null }: { b: Behaviour; same: string; onAnswer: TestAnswer; shared?: string | null }) {
+function BehaviourItem({ b, same, onAnswer, shared = null, under }: {
+  b: Behaviour; same: string; onAnswer: TestAnswer; shared?: string | null; under?: UnderBehaviour;
+}) {
   const reveal = useContext(Reveal);
   const waits = waitingIn(b) > 0;
   const [open, setOpen] = useState(waits);
@@ -274,6 +291,7 @@ function BehaviourItem({ b, same, onAnswer, shared = null }: { b: Behaviour; sam
         <PriorityPicker label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
           none={same} onPick={(pr) => onAnswer(b.number, pr || 'clear')} />
       </div>
+      {under?.(b)}
       {open && opens && (
         <div className="behaviour-parts" id={id}>
           {longer && <p><Inline text={b.name} /></p>}

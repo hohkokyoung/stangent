@@ -85,6 +85,7 @@ stangent fsd check <doc>                                  # before every FSD com
 stangent fsd migrate <doc>                                # once, for a document imported before phase fs
 stangent fsd write <doc>                                  # the PM's own words from rulings, uncommitted; then fsd check, read the diff, commit
 plugin/scripts/fsd-write-run.sh --max-cost 2 <doc>        # also drafts "the code is right" rulings by AI, checked by fsd write-check (paid)
+stangent fsd write <doc> --section S-0025 --flow <id> --words "…"   # D755: the PM's sentence for a behaviour no sentence mentions, linked to it
 stangent fsd import <newfile> --id <doc>                  # a later client file: compared in .stangent/fsd/<doc>/compare/, never imported over (D385)
 stangent fsd take <doc> --all-updates                     # copy in what only the file changed (or name sections); then fsd check, commit
 stangent fsd export <doc> --whole                         # the whole FSD as one Markdown file, outside git, markers off

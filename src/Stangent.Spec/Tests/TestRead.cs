@@ -282,7 +282,7 @@ public static partial class TestRead
         TestPages.CheckMapId(map, mapId);
         var chosen = TestWords.Chosen(map, areas);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "No area is ranked critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name areas with --area <n>.", ExitCodes.Usage);
         var coverage = TestCoverage.Load(root)
             ?? throw new StangentException("no_coverage", "No .stangent/coverage.json: run `stangent tests coverage` first (D495); the reader reads only what a test runs.", ExitCodes.Usage);
         var checks = TestChecks.Load(root);

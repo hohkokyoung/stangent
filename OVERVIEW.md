@@ -101,8 +101,8 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 Web pages for the PM and the developers, run on your own machine with `stangent dashboard`. It prints an address such as
 `http://127.0.0.1:53124/`; open it in a browser. **Since 2026-12-14 it is one main page** (D712–D730): on the left the
 FSD's sections, each with a plain number of what waits on the PM, and the app's areas; on the right the picked one in tabs:
-The text (each sentence with a dot and a word), Rulings (each finding with its answer buttons), Tests (the test areas its
-sentences link to) and Tickets (the tickets linked to it, with a link to the original). Example on Kavita: 7.2 shows "3";
+The text (each sentence with a dot and a word), Rulings (each finding with its answer buttons), Tests (what the app does that
+its own sentences are about, nothing else: Kavita's 9.1 Account shows 2 things, where it showed 131) and Tickets (the tickets linked to it, with a link to the original). Example on Kavita: 7.2 shows "3";
 the PM opens it, rules on the filter box, saves, and if a ticket had asked, clicks "Post to KAVR-10" to tell it. The
 paragraph below describes the pages before this change; Home, the separate Tests and FSD pages are now parts of the main
 page. Before: three pages were built. **Home** lists what waits on the PM. **The truth
@@ -117,6 +117,9 @@ for it; an area opens to one sentence with the counts, its behaviours, and the e
 "A real problem" or "Fine as it is". Example on Kavita: the PM marks Reading Lists Critical and says clicking the Want to
 Read star twice fast is a real problem; a bar at the bottom says "3 answers are not saved yet" and Save makes one commit
 under the PM's name. Questions, Words to write and the app map are dropped, their jobs on the truth map (D707). The
+**Since 2026-12-16 everything the app does has one place** (D754–D757): under the section whose sentence says it, else in a list
+"Looks like it belongs to 9.1 Account", where the PM writes its sentence and it moves there, else under "No section fits". On
+Kavita that is 13, 112 and 147 of 272. The PM ranks tests by FSD section. The
 other pages (Releases, Settings; Contents dropped, D712) are being built next (D711); a real PM's try waits until after them. How it
 works: `docs/dashboard.md`.
 

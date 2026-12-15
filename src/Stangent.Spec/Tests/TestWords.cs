@@ -114,7 +114,9 @@ public static partial class TestWords
 
     /// <summary>D508 (4): the areas a run covers: those ranked critical or important, and those named by number. D743, for
     /// <c>tests words</c> only (<paramref name="suggested"/>): also an area the PM hasn't ranked whose suggestion (D709) is
-    /// critical or important, when no area is named (D752); one the PM ranked not needed stays out.</summary>
+    /// critical or important, when no area is named (D752); one the PM ranked not needed stays out. D757: each area comes back
+    /// with only the behaviours whose own rank counts (their own, their FSD section's, then the area's), so ranking a section
+    /// never pays for the whole part of the app it touches; an area named with <c>--area</c> comes whole.</summary>
     public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named, bool suggested = false)
     {
         foreach (var n in named.Where(n => map.Areas.All(a => a.N != n)))
@@ -122,9 +124,16 @@ public static partial class TestWords
         // D752: code's suggestions fill in only when no area is named, so `--area 7` words area 7 (and the ranked ones) alone,
         // and a big app can be worded one area at a time.
         suggested = suggested && named.Count == 0;
-        string Call(TestPages.AreaRow a) => map.CallOf(a) is { Length: > 0 } c ? c
-            : suggested && TestPages.Suggest(map, a, TestPages.Coverage(TestPages.Counted(map, a.Flows.SelectMany(f => f.Paths)))) is { } s ? (string)s["call"]! : "";
-        return [.. map.Areas.Where(a => named.Contains(a.N) || Call(a) is TestPages.Critical or TestPages.Important)];
+        var chosen = new List<TestPages.AreaRow>();
+        foreach (var a in map.Areas)
+        {
+            if (named.Contains(a.N)) { chosen.Add(a); continue; }
+            var fallback = suggested && map.CallOf(a).Length == 0
+                && TestPages.Suggest(map, a, TestPages.Coverage(TestPages.Counted(map, a.Flows.SelectMany(f => f.Paths)))) is { } s ? (string)s["call"]! : "";
+            var flows = a.Flows.Where(f => (map.CallOf(a, f) is { Length: > 0 } c ? c : fallback) is TestPages.Critical or TestPages.Important).ToList();
+            if (flows.Count > 0) chosen.Add(a with { Flows = flows });
+        }
+        return chosen;
     }
 
     static Answer ReadAnswer(JsonObject c) => new((int)c["kind"]!, (string)c["answer"]!, (string)c["text"]!, (string?)c["why"],
@@ -197,7 +206,7 @@ public static partial class TestWords
         TestPages.CheckMapId(map, mapId);
         var chosen = Chosen(map, areas, suggested: true);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "No area is ranked or suggested critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked or suggested critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name areas with --area <n>.", ExitCodes.Usage);
         var words = Load(root);
         var picks = chosen.SelectMany(a => a.Flows).Select(f => TestCases.For(root, f, map.IsShared)).OfType<TestCases.Picks>().ToList();
         // D634: an entry written before the writer's own cases were asked for is worded again, so it gets them; D741: so is

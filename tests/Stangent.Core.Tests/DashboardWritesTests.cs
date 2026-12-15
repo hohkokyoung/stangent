@@ -201,6 +201,68 @@ public sealed class DashboardWritesTests : IDisposable
         Assert.Contains("The settings page has a filters screen.", string.Concat(Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Select(File.ReadAllText)), StringComparison.Ordinal);
     }
 
+    /// <summary>Two behaviours: one the review's undocumented finding is about, one it never listed; and shared code.</summary>
+    string Flows()
+    {
+        var flows = new JsonArray();
+        foreach (var (id, kind, at) in new[] { ("click-filters", "click", "web/settings.html:3"), ("click-export", "click", "web/settings.html:1"), ("shared-mail", "shared", "src/config.ts:2") })
+        {
+            Write($"specs/areas/settings/{id}.json", new JsonObject
+            {
+                ["contract"] = "flows", ["version"] = 9, ["id"] = id, ["name"] = id, ["kind"] = kind, ["start"] = new JsonObject { ["at"] = at },
+                ["actor"] = new JsonObject { ["who"] = "anyone" }, ["steps"] = new JsonArray(), ["exits"] = new JsonArray(), ["scenarios"] = new JsonArray(),
+            }.ToJsonString());
+            flows.Add((JsonNode)new JsonObject { ["id"] = id, ["name"] = id, ["kind"] = kind, ["file"] = $"specs/areas/settings/{id}.json" });
+        }
+        Write("specs/areas.yaml", "areas:\n- name: 'Settings'\n");
+        Write("specs/flows/index.json", new JsonObject { ["flows"] = flows }.ToJsonString());
+        Commit("flows");
+        return Stangent.Spec.Tests.TestPages.Load(Root).MapId;
+    }
+
+    string Chapters() => string.Concat(Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Select(File.ReadAllText));
+
+    [Fact]
+    public void A_sentence_for_a_behaviour_the_review_never_listed_links_it_to_the_section_and_outlives_the_next_review()
+    {
+        var map = Flows();
+        var writes = new DashboardWrites(Root);
+        Assert.Single(writes.Place("shop", "click-export", "S-0003", " Settings can be exported to a file. ", map)["written"]!.AsArray());
+        Assert.Contains("Settings can be exported to a file.", Chapters(), StringComparison.Ordinal);
+
+        // The test map now has it under that section, linked by its own sentence.
+        var linked = Stangent.Spec.Tests.TestPages.Load(Root).Areas.SelectMany(a => a.Flows).Single(f => f.Id == "click-export");
+        var link = Assert.Single(Stangent.Spec.Tests.TestPages.Linked(linked));
+        Assert.Equal(("S-0003", "Settings can be exported to a file."), (link.Section, link.Sentence));
+
+        // Save commits it with the FSD's files, and a refresh from the same review keeps it.
+        Assert.True((bool)writes.Review("shop")["ok"]!);
+        writes.Save("shop");
+        Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok);
+        Assert.Single(Stangent.Spec.Tests.TestPages.Linked(Stangent.Spec.Tests.TestPages.Load(Root).Areas.SelectMany(a => a.Flows).Single(f => f.Id == "click-export")));
+    }
+
+    [Fact]
+    public void A_sentence_that_cant_go_in_is_refused_with_why_and_nothing_is_written()
+    {
+        var map = Flows();
+        var writes = new DashboardWrites(Root);
+        var (chapters, rulings) = (Chapters(), File.ReadAllText(Rulings.PathFor(Root, "shop")));
+        string Refused(string? flow, string? section, string? words, string? id) => Assert.Throws<StangentException>(() => writes.Place("shop", flow, section, words, id)).Code;
+        Assert.Equal("usage", Refused("click-export", "", "Words.", map));
+        Assert.Equal("usage", Refused("click-export", "S-0003", "  ", map));
+        Assert.Equal("usage", Refused("click-export", "S-0099", "Words.", map));
+        Assert.Equal("stale_map", Refused("click-export", "S-0003", "Words.", "0ld"));
+        Assert.Equal("no_behaviour", Refused("click-gone", "S-0003", "Words.", map));
+        Assert.Equal("no_behaviour", Refused("shared-mail", "S-0003", "Words.", map));
+        Assert.Equal("bad_words", Refused("click-export", "S-0003", "# A heading", map));
+        Assert.Equal("said_already", Refused("click-export", "S-0002", "The order list shows 20 orders per page.", map));
+        Assert.Equal((chapters, rulings), (Chapters(), File.ReadAllText(Rulings.PathFor(Root, "shop"))));
+    }
+
     [Fact]
     public void A_sentence_given_later_to_a_committed_keep_counts_as_an_answer_not_saved_yet()
     {

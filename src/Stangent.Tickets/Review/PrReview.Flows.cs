@@ -104,7 +104,7 @@ public static partial class PrReview
         public Ranks(TestPages.TestMap? map, FlowIndex index)
         {
             if (map is null) return;
-            Any = map.AreaCalls.Count > 0 || map.FlowCalls.Count > 0;
+            Any = map.AreaCalls.Count > 0 || map.SectionCalls.Count > 0 || map.FlowCalls.Count > 0;
             foreach (var a in map.Areas)
                 foreach (var f in a.Flows) { rows[f.Id] = (a, f); rank[f.Id] = map.CallOf(a, f); }
             foreach (var f in index.Flows.Where(f => f.Kind != "shared" && rank.ContainsKey(f.Id)))

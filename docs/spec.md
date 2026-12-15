@@ -571,6 +571,11 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   (looked at). The map isn't rebuilt, so a number keeps its meaning until `fsd rulings-check` runs; nothing is committed,
   and the commit's author is who answered. Kavita: numbers 1–42, the answers wrote only their lines (and, once, the
   header's new wording).
+- **A sentence for a behaviour no sentence mentions** (D755; `stangent fsd write <doc> --section <id> --flow <flow id> --words "…"`,
+  the dashboard's "Add it to the FSD"): the PM's words go at the end of the section, uncommitted, as a confirmed match linked to
+  that behaviour with `writtenFrom` (`ruling: keep`), whether the review listed it or not; its finding, when it had one, is the
+  one that moves. A later review keeps it. Refused: shared code, a section or flow that isn't there, words that would change
+  the layout, a sentence the section already has, code ruled "remove".
 - **Rulings become the FSD's words** (phase fs layer 4, D379, D386, D387; `stangent fsd write <doc> [--max-cost N|none]
   [--section <id> [--item <n> --map <id>]]`): every ruling that becomes words, not written yet, is turned into a chapter
   edit in the working tree, uncommitted; a person runs `fsd check`, reads the chapter diff and commits (D380). The PM's

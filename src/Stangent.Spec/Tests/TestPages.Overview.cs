@@ -184,8 +184,29 @@ public static partial class TestPages
             return o;
         }
 
+        // D757: each FSD section whose sentences link to a behaviour, with its rank, as an area is sent.
+        JsonArray SectionRanks()
+        {
+            var rows = new JsonArray();
+            var linked = map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared)
+                .SelectMany(f => Linked(f).Select(l => SectionKey(l.Doc, l.Section!)).Distinct(O).Select(k => (Key: k, Flow: f))).ToLookup(x => x.Key, x => x.Flow, O);
+            foreach (var s in map.Sections.Where(s => linked.Contains(s.Key)))
+            {
+                var call = map.SectionCalls.GetValueOrDefault(s.Key);
+                var row = Answer(call, head.Sections.GetValueOrDefault(s.Key));
+                row["doc"] = s.Doc;
+                row["section"] = s.Id;
+                row["number"] = s.Key;
+                row["priority"] = call?.Call ?? "";
+                foreach (var (k, v) in Standing(map, new AreaRow(0, s.Label, "", [.. linked[s.Key]]))) row[k] = v?.DeepClone();
+                rows.Add((JsonNode)row);
+            }
+            return rows;
+        }
+
         var areas = new JsonArray();
         var waiting = 0;
+        var fits = Fits(map);
         foreach (var a in map.Areas)
         {
             var call = map.AreaCalls.GetValueOrDefault(a.Name);
@@ -238,8 +259,18 @@ public static partial class TestPages
                 // An FSD sentence only: a link to code the FSD leaves out holds the review's note, not the FSD's words.
                 flowAnswer["spec"] = f.Spec.FirstOrDefault(l => l.Quote)?.Sentence;
                 // D714 (3): the FSD sections whose sentences link this behaviour, so a section's Tests tab finds its areas.
-                flowAnswer["sections"] = new JsonArray([.. f.Spec.Where(l => l.Quote && l.Section is not null)
+                // D754: they alone list it; a link the PM said doesn't match is none.
+                flowAnswer["sections"] = new JsonArray([.. Linked(f)
                     .Select(l => (JsonNode)new JsonObject { ["doc"] = l.Doc, ["section"] = l.Section, ["sentence"] = l.Sentence })]);
+                // D755: no sentence links it: the sections it looks like it belongs to, and why; a suggestion, never a link.
+                flowAnswer["id"] = f.Id;
+                var fit = fits.GetValueOrDefault(f.Id);
+                flowAnswer["fits"] = new JsonArray([.. (fit?.Sections ?? []).Select(s => (JsonNode)new JsonObject { ["doc"] = s.Doc, ["section"] = s.Id })]);
+                flowAnswer["fitWhy"] = fit?.Why;
+                // D757: the rank it takes without one of its own, and whose: its section's, else its area's.
+                var inherited = map.Inherited(a, f);
+                flowAnswer["inherits"] = inherited.Call;
+                flowAnswer["inheritsFrom"] = inherited.From is null ? null : inherited.Section is null ? "area" : "section";
                 // D713: the three parts, where the writer has worded this behaviour (the same facts as the PM's page).
                 if (view.Of(f) is { } worded3) flowAnswer["parts"] = Parts(map, f, worded3.Picks, worded3.Words);
                 flowAnswer["coverage"] = Coverage(flowPaths);
@@ -257,17 +288,26 @@ public static partial class TestPages
             area["said"] = CoverageSaid(paths);
             area["priority"] = call?.Call ?? "";
             area["suggested"] = Suggest(map, a, Coverage(paths));
+            // D754, D755: what's left of the part once its behaviours sit with their sections, or look like a section's: worded alone.
+            area["left"] = Standing(map, a with { Flows = [.. a.Flows.Where(f => !Linked(f).Any() && !fits.ContainsKey(f.Id))] });
             // D710 (3): by screen, A–Z, pages that open and background jobs last; within a screen, in number order.
             area["behaviours"] = new JsonArray([.. behaviours.OrderBy(x => ScreenRank(x.Screen)).ThenBy(x => x.Screen, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Screen, O)
                 .Select(x => (JsonNode)x.Row)]);
             areas.Add((JsonNode)area);
         }
 
-        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases);
+        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.SectionCalls, head.Sections) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases);
         return new JsonObject
         {
-            ["mapId"] = map.MapId, ["areas"] = areas, ["ranked"] = map.AreaCalls.Count, ["casesWaiting"] = waiting, ["unsaved"] = unsaved,
+            ["mapId"] = map.MapId, ["areas"] = areas, ["sections"] = SectionRanks(), ["ranked"] = map.AreaCalls.Count, ["casesWaiting"] = waiting, ["unsaved"] = unsaved,
         };
+    }
+
+    /// <summary>How well tests cover a set of behaviours, in a word and a sentence, with code's suggested priority.</summary>
+    static JsonObject Standing(TestMap map, AreaRow of)
+    {
+        var paths = Counted(map, of.Flows.SelectMany(f => f.Paths));
+        return new JsonObject { ["coverage"] = Coverage(paths), ["said"] = CoverageSaid(paths), ["suggested"] = Suggest(map, of, Coverage(paths)) };
     }
 
     /// <summary>
@@ -317,19 +357,19 @@ public static partial class TestPages
         now.Keys.Union(before.Keys, O).Count(k => now.GetValueOrDefault(k) is var n && before.GetValueOrDefault(k) is var b && (n?.Call != b?.Call || n?.Note != b?.Note || n?.Weight != b?.Weight));
 
     /// <summary>D708: <c>answers.yaml</c> as last committed; empty when it isn't in a commit (or isn't readable there).</summary>
-    static (Dictionary<string, Given> Areas, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases) HeadAnswers(string root)
+    static AnswerSet HeadAnswers(string root)
     {
         // `./`: from this folder, which may sit below the git repo's top (a project in a subfolder).
-        if (Git.Run(root, $"show HEAD:./{Folder}/{AnswersName}") is not { } text) return (new(O), new(O), new(O));
+        if (Git.Run(root, $"show HEAD:./{Folder}/{AnswersName}") is not { } text) return new AnswerSet();
         try { return ParseAnswers(text.Split('\n')); }
-        catch (StangentException) { return (new(O), new(O), new(O)); }
+        catch (StangentException) { return new AnswerSet(); }
     }
 
     /// <summary>The number of answers the dashboard's Save would commit (D708 (3)).</summary>
     public static int Unsaved(string root)
     {
-        var (areas, flows, cases) = ReadAnswers(root);
+        var now = ReadAnswers(root);
         var head = HeadAnswers(root);
-        return Differ(areas, head.Areas) + Differ(flows, head.Flows) + Differ(cases, head.Cases);
+        return Differ(now.Areas, head.Areas) + Differ(now.Sections, head.Sections) + Differ(now.Flows, head.Flows) + Differ(now.Cases, head.Cases);
     }
 }

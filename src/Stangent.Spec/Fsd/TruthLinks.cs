@@ -51,6 +51,9 @@ public sealed partial class TruthLinks
     public bool HasFlows => flows.Count > 0;
     public bool HasInventory => groups.Count > 0;
 
+    /// <summary>D755: the link to a behaviour a person named, or null when there is no such start flow.</summary>
+    public TruthLink? ToBehaviour(string id) => flows.TryGetValue(id, out var f) && f.Kind != "shared" ? Flow(id, exact: true) : null;
+
     public TruthLinks(string root, CodeGraph? graph)
     {
         this.root = root;

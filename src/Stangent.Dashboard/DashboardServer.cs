@@ -92,6 +92,13 @@ public sealed class DashboardServer : IAsyncDisposable
             var body = await Body(req);
             return Do(() => writes.Words(doc, (string?)body?["section"], (int?)body?["item"], (string?)body?["mapId"]));
         });
+        // D755: a sentence for a behaviour no section mentions, put in the section the PM picked.
+        app.MapPost("/api/place/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.Place(doc, (string?)body?["flow"], (string?)body?["section"], (string?)body?["words"], (string?)body?["mapId"]));
+        });
         app.MapPost("/api/draft/{doc}", async (string doc, HttpRequest req) =>
         {
             if (!Known(repoRoot, doc)) return NoDoc(doc);

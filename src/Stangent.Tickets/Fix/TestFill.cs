@@ -208,10 +208,12 @@ public static class TestFill
         if (perArea < 1) throw new StangentException("usage", "--max takes a number of paths per area, 1 or more.", ExitCodes.Usage);
         var map = TestPages.Load(root);
         TestPages.CheckMapId(map, mapId);
-        // D525 (3): critical areas before important ones; areas only named come last.
-        var chosen = TestWords.Chosen(map, areas).OrderBy(a => map.CallOf(a) switch { TestPages.Critical => 0, TestPages.Important => 1, _ => 2 }).ThenBy(a => a.N).ToList();
+        // D525 (3): critical areas before important ones; areas only named come last. D757: an area counts as its most serious
+        // behaviour picked does, whether the rank is the area's, an FSD section's or the behaviour's own.
+        string Call(TestPages.AreaRow a) => a.Flows.Select(f => map.CallOf(a, f)).Append(map.CallOf(a)).OrderBy(c => c switch { TestPages.Critical => 0, TestPages.Important => 1, TestPages.NotNeeded => 2, _ => 3 }).First();
+        var chosen = TestWords.Chosen(map, areas).OrderBy(a => Call(a) switch { TestPages.Critical => 0, TestPages.Important => 1, _ => 2 }).ThenBy(a => a.N).ToList();
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "No area is ranked critical or important and none was named: rank areas first (`/stangent:tests`), or name them with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name areas with --area <n>.", ExitCodes.Usage);
         var checks = TestChecks.Load(root);
         var wordsFile = TestWords.Load(root);
         var picksOf = new Dictionary<string, (TestCases.Picks? Picks, TestWords.Worded? Words)>(O);
@@ -235,7 +237,7 @@ public static class TestFill
             ["paths"] = waiting.Sum(x => x.Pick.Picked.Count), ["left"] = byArea.Sum(x => x.Pick.Left), ["noTest"] = byArea.Sum(x => x.Pick.NoTest.Count),
             ["byArea"] = new JsonArray([.. byArea.Select(x => (JsonNode)new JsonObject
             {
-                ["area"] = x.Area.N, ["name"] = x.Area.Name, ["call"] = map.CallOf(x.Area), ["branch"] = Branch(x.Area.Slug),
+                ["area"] = x.Area.N, ["name"] = x.Area.Name, ["call"] = Call(x.Area), ["branch"] = Branch(x.Area.Slug),
                 ["paths"] = new JsonArray([.. x.Pick.Picked.Select(g => (JsonNode)$"{g.Id} {g.Group} {Mark(g.Mark)} {g.Place} {g.Name}")]),
                 ["left"] = x.Pick.Left,
                 ["noTest"] = new JsonArray([.. x.Pick.NoTest.Select(n => (JsonNode)new JsonObject { ["place"] = n.Place, ["flow"] = n.FlowName, ["path"] = n.Name, ["why"] = n.Why })]),

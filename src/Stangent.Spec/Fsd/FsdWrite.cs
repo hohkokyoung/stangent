@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Stangent.Core;
+using Stangent.Flows;
 using Stangent.Core.State;
 using Stangent.Graph;
 using Stangent.Spec.Pages;
@@ -461,6 +462,61 @@ public static partial class FsdWrite
         }
         return (Report(root, doc, written, listed, drafting, ch), step);
     }
+
+    /// <summary>
+    /// <c>fsd write &lt;doc&gt; --section S --flow ID --words "…"</c> (D755 (1)): the PM's sentence about a behaviour no sentence of the
+    /// FSD mentions, put at the end of the section they picked, whether the review ever listed it or not. It becomes what any
+    /// written ruling is (D386): a confirmed match on the new sentence, linked to that behaviour, so the behaviour is the
+    /// section's from then on. Uncommitted: the commit approves the words (D380).
+    /// </summary>
+    public static JsonObject Place(StangentRepo repo, string doc, string section, string flow, string words)
+    {
+        var root = repo.Root;
+        var path = Rulings.PathFor(root, doc);
+        if (!File.Exists(path)) throw new StangentException("no_rulings", $"{doc} has no rulings.yaml: run `stangent fsd rulings {doc}` first.", ExitCodes.NotFound);
+        var yaml = File.ReadAllText(path);
+        var (file, parseProblems) = Rulings.Parse(yaml);
+        var problems = TruthMap.Problems(file, parseProblems);
+        if (problems.Count > 0) throw new StangentException("invalid_rulings", "rulings.yaml needs fixing before anything is written (nothing was written).", ExitCodes.Failed, problems);
+        words = words.Trim();
+        if (WordsProblem(words) is { } bad) throw new StangentException("bad_words", $"The sentence can't go into the FSD: {bad}.", ExitCodes.Usage);
+        var link = new TruthLinks(root, null).ToBehaviour(flow)
+            ?? throw new StangentException("no_behaviour", $"There's no behaviour {flow} in specs/flows/: rebuild the flows, or reload the page.", ExitCodes.NotFound);
+        var ch = new Chapters(root, doc, file);
+        var matches = ch.Read.Sections.Where(s => s.PermanentId == section || s.Id == section).ToList();
+        if (matches.Count != 1)
+            throw new StangentException("usage", matches.Count == 0 ? $"No section {section} in the chapter files: give its id (S-0012) or its number." : $"{section} names {matches.Count} sections: give its id (S-0012).", ExitCodes.Usage);
+        var target = matches[0];
+
+        if (file.All.Any(e => e.KeySection == target.PermanentId && e.KeyQuote is { } q && FsdReview.NormalizeQuote(q) == FsdReview.NormalizeQuote(words)))
+            throw new StangentException("said_already", $"{target.Id} {target.Title} already has this sentence, with a ruling of its own: word it differently.", ExitCodes.Usage);
+
+        // The finding the review made of it, when it made one, so the PM isn't asked about it again; else an entry of its own.
+        var found = file.WithSections.FirstOrDefault(x => x.Entry.IsUndocumented && x.Entry.WrittenFrom is null && x.Entry.KeyLink == link.Key);
+        if (found.Entry?.Ruling == "remove")
+            throw new StangentException("ruled_out", "This was ruled out of the app (\"remove\"), so the FSD can't say the app does it: change that ruling first.", ExitCodes.Failed);
+        var entry = found.Entry;
+        if (entry is null)
+        {
+            var start = (string?)FlowFiles.Load(root, FlowFile(root, flow))?["start"]?["at"];
+            entry = new RulingEntry { State = "undocumented", KeyLink = link.Key, Link = link, Evidence = start is null ? [] : [start], Notes = ["The PM added this sentence for a behaviour no section mentioned."] };
+            file.Undocumented.Add(entry);
+        }
+        (entry.Ruling, entry.RulingRaw, entry.Statement) = ("keep", null, words);
+        var old = entry.Describe();
+        if (Append(ch, target, words) is { } why) throw new StangentException("not_written", $"Nothing was written: {why}.", ExitCodes.Failed);
+        Move(file, new Pending(entry, found.Section), target);
+        MakeWritten(entry, target.PermanentId!, words, null);
+        MoveHashes(file, ch);
+        CheckWritable(file);
+        ch.Save();
+        PmAnswers.Save(path, yaml, file);
+        return Report(root, doc, new JsonArray((JsonNode)Written(old, entry, target, "added")), [], null, ch);
+    }
+
+    /// <summary>A flow's file, from the flows' index.</summary>
+    static string FlowFile(string root, string flow) =>
+        (string)(PageRun.LoadJson(Path.Combine(root, FlowFiles.IndexFile)) as JsonObject)!["flows"]!.AsArray().First(f => (string?)f!["id"] == flow)!["file"]!;
 
     /// <summary>The rulings as they would be written must pass every check a reader makes, the schema included, or nothing is written.</summary>
     static void CheckWritable(RulingsFile file)

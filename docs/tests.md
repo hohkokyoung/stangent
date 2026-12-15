@@ -169,6 +169,16 @@ committed, never read back; pages of areas gone are removed.
 - **Answers:** `stangent tests answer <n> critical|important|not-needed|clear --map <id>` (`--map` required) (an area `3`, a flow `3.7`) writes
   `answers.yaml` (`areas:` by name, `flows:` by id), refusing an old map id, an unknown number or call. `tests map` refuses an
   `answers.yaml` naming an area or flow that's gone (`answers_stale`, each listed). Who and when from `git blame` once committed.
+- **Which section a behaviour looks like (D755, `TestPages.Fits`), when no sentence links to it:** by code, the first that answers:
+  the review placed it there; its screen's code folder is one that section's findings cite (or where a behaviour it links
+  starts); it opens the page only that section is about; its screen, then its area, has the section's name (singular or plural,
+  without "details", "page", "screen"); more than half its area is that one section's. At most three sections, all named; a
+  heading with no text of its own is never one. A suggestion is never a link and counts as nothing until a sentence is written.
+- **An FSD section's rank (D757):** `stangent tests answer S-0025 critical --map <id>` (`"shop S-0025"` when two FSDs have that id) writes
+  `sections:` by document and permanent id; it covers the behaviours the section's own sentences link to (D754), and is refused
+  for a section that links to none. A behaviour's rank is its own, else its section's (the most serious of several), else its
+  area's. `tests words`, `read` and `fill` take the behaviours ranked critical or important, never the whole area a ranked
+  section touches; an area named with `--area` comes whole. The index lists the sections under "By FSD section".
   `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist. The
   dashboard's Test coverage page (D708, `docs/dashboard.md`) gives the same answers from the browser and commits them.
 - **Two pages per area (D507, D508):** `specs/tests/<area>.md` is the PM's (next section); `specs/tests/dev/<area>.md` is the page

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { backlogSays, listItems, MainView, needsYou, plainArea, sectionSays } from './MainPage';
+import { backlogSays, leftoverSays, listItems, MainView, needsYou, plainArea, sectionSays } from './MainPage';
 import { inAppPath, routeFor } from './App';
 import { Sidebar } from './Sidebar';
 import { rulingsToPost, Writes } from './TruthMap';
@@ -48,6 +48,8 @@ const behaviour = (over: Partial<Behaviour>): Behaviour => ({
 const area = (over: Partial<TestArea>): TestArea => ({ number: '5', name: 'Reading Lists', coverage: 'low', said: 'A test checks 2 of 49.', priority: '', saved: true, suggested: null, behaviours: [], ...over });
 const tests: TestsData = {
   mapId: 't1', ranked: 0, casesWaiting: 1, unsaved: 0, user: 'Pat', branch: 'main',
+  // D757: as the server sends it, one for each section with a linked behaviour.
+  sections: [{ doc: 'kavita-fsd', section: 'S-0019', number: 'kavita-fsd S-0019', priority: '', saved: true, coverage: 'low', said: 'A test checks 2 of 49.', suggested: null }],
   areas: [
     area({ behaviours: [behaviour({ sections: [{ doc: 'kavita-fsd', section: 'S-0019', sentence: publicLink.fsd! }] })] }),
     area({ number: '6', name: 'want-to-read', coverage: 'very-low', behaviours: [behaviour({ number: '6.1', cases: [{ number: '6.1 E6', name: 'Twice', text: 'Twice fast.', answer: null, note: null, ofArea: false, own: false, stale: false, saved: true }] })] }),
@@ -236,16 +238,17 @@ describe('a picked section (D724–D726)', () => {
     expect(sectionSays([map.chapters[0].rows[0]], 0)).toBe('Nothing waits on you here. Its one sentence is settled.');
   });
 
-  it('shows the test areas its sentences link to, with the coverage word, opening in place (D714, D738)', () => {
+  it('shows the behaviours its sentences link to, with the coverage word and its own priority (D754, D757)', () => {
     page('/truth-map?section=S-0019&tab=tests');
     const panel = screen.getByRole('tabpanel');
     expect(panel.textContent).toContain('Tests: Low. A test checks 2 of 49.');
-    // D738: the section's one part shows at once, in the tab, with no row above it (the section's title says where we are):
-    // its priority, no page of its own, no "Open".
+    // D738: they show at once, in the tab, with no row above them (the section's title says where we are). D757: the
+    // priority is the section's, not its part of the app's.
     expect(within(panel).queryByRole('button', { name: 'Open' })).toBeNull();
     expect(within(panel).queryByRole('button', { name: /Reading Lists/ })).toBeNull();
     expect(panel.textContent).not.toContain('Covers:');
-    expect(within(panel).getByRole('combobox', { name: 'Priority for Reading Lists' })).toBeTruthy();
+    expect(within(panel).getByRole('combobox', { name: 'Priority for 7.2 Reading list details' })).toBeTruthy();
+    expect(within(panel).queryByRole('combobox', { name: 'Priority for Reading Lists' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('7.2 Reading list details');
     cleanup();
     // An old link to the area's page opens the section that lists it, on its Tests tab.
@@ -260,13 +263,94 @@ describe('a picked section (D724–D726)', () => {
     // What waits first (D729): the tab opens on "Needs you", the rest a choice away.
     expect([...panel.querySelectorAll('.link-name')].map((n) => n.textContent)).toEqual(['Want to read']);
     expect(screen.getByText('1 more is hidden by the filter. Choose All to see them.')).toBeTruthy();
-    expect(panel.textContent).toContain('No sentence of the FSD links to it.');
+    // D755: said once over the half, not on every row.
+    expect(panel.textContent).toContain('No section fitsNo sentence of the FSD links to these');
     expect(panel.textContent).toContain('An edge case waits for your answer.');
     expect(screen.getByRole('tab', { name: /Tests/ }).textContent).toBe('Tests1 waiting');
     // D738: several parts start folded; one opens in place.
     expect(within(panel).queryByRole('combobox')).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: /Want to read/ }));
     expect(within(panel).getByRole('combobox', { name: 'Priority for Want to read' })).toBeTruthy();
+  });
+});
+
+describe('where each behaviour of the app shows (D754, D755, D757)', () => {
+  const doc = 'kavita-fsd';
+  const b = (id: string, over: Partial<Behaviour> = {}) => behaviour({ number: `2.${id}`, id, name: `Do ${id}`, screen: 'Settings', ...over });
+  const link = (section: string) => ({ doc, section, sentence: 'A sentence.' });
+  // One part of the app spread over the FSD, as Kavita's settings are: linked to two sections, looking like one, like either of two, and like none.
+  const spread = [
+    b('a', { sections: [link('S-0018')], inherits: 'critical', inheritsFrom: 'section' }), b('b', { sections: [link('S-0018'), link('S-0019')] }),
+    b('c', { fits: [{ doc, section: 'S-0019' }], fitWhy: 'Its screen is one this section is about.' }), b('d', { fits: [{ doc, section: 'S-0018' }, { doc, section: 'S-0019' }] }),
+    b('e'), b('f', { sections: [{ doc: 'another-fsd', section: 'S-0019', sentence: 'Elsewhere.' }] }),
+  ];
+  const rank = (section: string, priority: '' | 'critical' = '') => ({ doc, section, number: `${doc} ${section}`, priority, saved: true, coverage: 'low' as const, said: 'Said.', suggested: null });
+  const t: TestsData = { ...tests, areas: [area({ number: '2', name: 'Customize', behaviours: spread, left: { coverage: 'none', said: 'What is left.', suggested: null } })], sections: [rank('S-0018', 'critical'), rank('S-0019')] };
+  const at = (key: string) => listItems(map, t).find((i) => i.key === key)!;
+  const ids = (list: Behaviour[]) => list.map((x) => x.id);
+
+  it('lists under a section only what its own sentences link to, never the rest of that part of the app', () => {
+    expect(ids(at('S-0018').behaviours)).toEqual(['a', 'b']);
+    expect(ids(at('S-0019').behaviours)).toEqual(['b']);
+    expect(at('S-0001').behaviours).toEqual([]);
+  });
+
+  it('puts every behaviour in one place: linked, looking like a section\'s, or fitting none', () => {
+    const left = at('undocumented');
+    expect(left.suggestions.map((s) => [s.label, ids(s.behaviours)])).toEqual([
+      ['7.1 Reading lists screen or 7.2 Reading list details', ['d']], ['7.2 Reading list details', ['c']]]);
+    // Another FSD's sentence is not this one's.
+    expect(left.areas.map((a) => [a.name, ids(a.behaviours), a.said])).toEqual([['Customize', ['e', 'f'], 'What is left.']]);
+    expect(leftoverSays(left)).toBe(' Tests lists everything without a sentence, found by the review or not: 4 behaviours, two of which look like a section’s.');
+    const linked = new Set(listItems(map, t).flatMap((i) => ids(i.behaviours)));
+    expect(linked.size + left.suggestions.flatMap((s) => s.behaviours).length + left.areas.flatMap((a) => a.behaviours).length).toBe(spread.length);
+  });
+
+  it('says how many more look like a section\'s, and leads to them', () => {
+    page('/truth-map?section=S-0019&tab=tests', { t });
+    expect(screen.getByRole('tabpanel').textContent).toContain('2 more things the app does look like they belong here, but no sentence says them.');
+    fireEvent.click(screen.getByRole('button', { name: 'See them' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('What the app does that no section says');
+    expect(screen.getByRole('tab', { name: /Tests/ }).getAttribute('aria-selected')).toBe('true');
+    const heads = [...screen.getByRole('tabpanel').querySelectorAll('.tests-group h2')].map((h) => h.textContent);
+    expect(heads).toEqual(['Looks like it belongs to a section', 'No section fits']);
+    // Its own are open already, though another section's waiting edge case would open the tab on "Needs you".
+    cleanup();
+    const waits = { ...t, areas: t.areas.map((a) => ({ ...a, behaviours: a.behaviours.map((x) => (x.id === 'e' ? { ...x, cases: tests.areas[1].behaviours[0].cases } : x)) })) };
+    page('/truth-map?section=S-0019&tab=tests', { t: waits });
+    fireEvent.click(screen.getByRole('button', { name: 'See them' }));
+    const open = [...screen.getByRole('tabpanel').querySelectorAll('.area-row-head[aria-expanded="true"] .link-name')].map((n) => n.textContent);
+    expect(open).toEqual(['7.1 Reading lists screen or 7.2 Reading list details', '7.2 Reading list details']);
+  });
+
+  it('names whose rank a behaviour takes: its section\'s, else its part\'s', () => {
+    page('/truth-map?section=S-0018&tab=tests', { t });
+    const first = (name: string) => (screen.getByRole('combobox', { name }) as HTMLSelectElement).options[0].textContent;
+    expect(first('Priority for Do a')).toBe('Same as the section (Critical)');
+  });
+
+  it('adds a sentence for a behaviour to the section picked: code\'s one suggestion picked already, two left to the PM', async () => {
+    const onPlace = vi.fn(async () => {});
+    history.replaceState(null, '', '/truth-map?section=undocumented&tab=tests');
+    render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={onPlace} /></Writes.Provider>);
+    fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: /^7\.2 Reading list details/ }));
+    expect(screen.getByRole('tabpanel').textContent).toContain('Its screen is one this section is about.');
+    fireEvent.click(screen.getByRole('button', { name: 'Add “Do c” to the FSD' }));
+    expect((screen.getByLabelText('At the end of') as HTMLSelectElement).value).toBe('S-0019');
+    const add = screen.getByRole('button', { name: 'Add to this section' }) as HTMLButtonElement;
+    fireEvent.change(screen.getByLabelText('The FSD’s sentence about it'), { target: { value: '  ' } });
+    expect(add.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('The FSD’s sentence about it'), { target: { value: 'Users can do c. ' } });
+    // "Belongs elsewhere" is the same list.
+    fireEvent.change(screen.getByLabelText('At the end of'), { target: { value: 'S-0020' } });
+    fireEvent.click(add);
+    await waitFor(() => expect(onPlace).toHaveBeenCalledWith('c', 'S-0020', 'Users can do c.'));
+    cleanup();
+    history.replaceState(null, '', '/truth-map?section=undocumented&tab=tests');
+    render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={onPlace} /></Writes.Provider>);
+    fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: /^7\.1 Reading lists screen or/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add “Do d” to the FSD' }));
+    expect((screen.getByLabelText('At the end of') as HTMLSelectElement).value).toBe('');
   });
 });
 
