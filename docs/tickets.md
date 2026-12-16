@@ -177,7 +177,7 @@ and deleted, attachments added, removed and changed. All from the kept files; no
 
 ## The bundle (D71, D101)
 
-`bundle.json` (validated against `schemas/ticket-bundle.v3.json`; v3 adds `truth`, below) and `bundle.md`: the ticket and attachments; the
+`bundle.json` (validated against `schemas/ticket-bundle.v3.json`; v3 adds `truth`, below; D760, in place: `takenOut` on an entry whose sentence the PM took out of the FSD) and `bundle.md`: the ticket and attachments; the
 starting points with their reasons (a found file with its ticket quote, its line and the finder's reason, labelled as an
 unchecked guess and left out of the reproducer's input, D107); the reference pages that explain
 them, each saying which found files it explains (its statements cite code in the file, or the file is in its slice),

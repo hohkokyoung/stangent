@@ -33,8 +33,8 @@ export function limitOf(text: string): number | null {
 }
 
 /**
- * Save answers (D705): the answers not saved yet, then the FSD's new words (the PM's own written by code, code no section
- * covers placed where the PM picks, "the app is right" drafted by AI under a limit the PM types), then exactly what the
+ * Save answers (D705): the answers not saved yet, then the FSD's new words (the PM's own go in with Save, D760; code no section
+ * covers is placed where the PM picks, "the app is right" drafted by AI under a limit the PM types), then exactly what the
  * commit approves (D380), then Save: one commit under the PM's git name, never pushed.
  */
 export function SavePage({ doc, map, changes, reload, tickets = [] }: {
@@ -90,7 +90,7 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
 
   const answers = unsavedAnswers(map);
   const words = changes?.words;
-  const nothingToSave = answers.length === 0 && (changes?.files.length ?? 0) === 0;
+  const nothingToSave = answers.length === 0 && (changes?.files.length ?? 0) === 0 && !review?.sentences.length;
   const canSave = !!review?.ok && !!changes?.user && !nothingToSave && !busy && !drafting;
   return (
     <div className="page">
@@ -122,14 +122,15 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
                 <div key={i} className="home-row">
                   <span className="row-main">
                     <span className="home-text">{a.where}</span>
-                    <span className="row-why">{s.lead}<strong>{s.decision}</strong>{s.tail}{a.f.words ? <> “<Inline text={a.f.words} />”</> : null}</span>
+                    <span className="row-why">{s.lead}<strong>{s.decision}</strong>{s.tail}{a.f.words ? <> “<Inline text={a.f.words} />”</> : null}
+                      {a.f.takeOut && ' Its sentence goes out of the FSD.'}{a.f.oldWords === 'owed' && ' The FSD keeps the old words for now.'}</span>
                   </span>
                 </div>
               );
             })}
           </div>
         )}
-        <p className="note">To change one, open it on the <a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>truth map</a> and use Undo.</p>
+        <p className="note">To change one, open it on the <a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>truth map</a> and change or undo it there.</p>
       </section>
 
       <section className="sections" aria-labelledby="words-heading">
@@ -140,19 +141,12 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
           <div className="list">
             {words.own > 0 && (
               <div className="save-step">
-                <p>
-                  {words.own === 1 ? '1 ruling has' : `${words.own} rulings have`} the PM's own words, ready to go into the FSD in place of the
-                  sentence it was about.
-                </p>
+                <p>{words.own === 1 ? '1 ruling changes a sentence' : `${words.own} rulings change a sentence each`} when you save. Old and new are shown below.</p>
                 {words.ownFrom && words.ownFrom.length > 0 && (
                   <ul className="from-list">
                     {words.ownFrom.map((o, i) => <li key={i}><span className="finding-label">{o.where}</span>: {fromWords(o)}</li>)}
                   </ul>
                 )}
-                <button type="button" className="button button-secondary" disabled={!!busy || drafting}
-                  onClick={() => run('own', async () => { await postJson(url('words'), {}); await reload(); })}>
-                  {busy === 'own' ? 'Writing…' : 'Write them into the FSD'}
-                </button>
               </div>
             )}
             {words.toPlace.map((p) => (
@@ -183,7 +177,7 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
 
       <div className="save-actions">
         <button type="button" className="button button-primary" disabled={!canSave}
-          onClick={() => run('save', async () => { const s = await postJson<Saved>(url('save')); setSaved(s); await reload(); if (!s.saved) setError({ message: s.summary, details: [] }); })}>
+          onClick={() => run('save', async () => { const s = await postJson<Saved>(url('save'), { mapId: map.mapId }); setSaved(s); await reload(); if (!s.saved) setError({ message: s.summary, details: [] }); })}>
           {busy === 'save' ? 'Saving…' : 'Save'}
         </button>
         <span className="note">
@@ -236,8 +230,9 @@ function DraftStep({ count, draft, aiScripts, disabled, start }: {
     <div className="save-step">
       {count > 0 && (
         <p>
-          {count === 1 ? '1 ruling says' : `${count} rulings say`} the app is right, so the FSD's sentence must change to what the app does. An AI
-          drafts each new sentence and Stangent checks it against the code. This costs money, so it runs only under a limit you set.
+          {count === 1 ? '1 ruling says' : `${count} rulings say`} the app is right, and the FSD still has the old words. Write the new sentence
+          yourself on the truth map, or have an AI draft {count === 1 ? 'it' : 'them'}; Stangent checks each draft against the code. The AI costs money,
+          so it runs only under a limit you set.
         </p>
       )}
       {draft?.state === 'running' && <p role="status">The AI is drafting (limit ${draft.capUsd}). This can take a few minutes; the page updates by itself.</p>}
@@ -262,6 +257,17 @@ function DraftStep({ count, draft, aiScripts, disabled, start }: {
   );
 }
 
+/** D760: the PM's words that can't go in as they are, each with why; the rest is saved. */
+function NotGoingIn({ list }: { list: NonNullable<Review['notGoingIn']> }) {
+  if (list.length === 0) return null;
+  return (
+    <div className="save-step">
+      <p>{list.length === 1 ? 'One ruling’s words stay out of the FSD for now:' : `The words of ${list.length} rulings stay out of the FSD for now:`}</p>
+      <ul className="from-list">{list.map((n, i) => <li key={i}>“{n.quote}”: <Inline text={n.why} />.</li>)}</ul>
+    </div>
+  );
+}
+
 function ReviewList({ review }: { review: Review }) {
   if (!review.ok)
     return (
@@ -272,7 +278,7 @@ function ReviewList({ review }: { review: Review }) {
     );
   const changed = (Object.keys(changeWords) as (keyof Review['changes'])[]).flatMap((k) => (review.changes[k] ?? []).map((c) => ({ k, c })));
   if (review.sentences.length === 0 && changed.length === 0)
-    return <p className="empty">The FSD's words stay as they are; only the answers are saved.</p>;
+    return <><p className="empty">The FSD's words stay as they are; only the answers are saved.</p><NotGoingIn list={review.notGoingIn ?? []} /></>;
   return (
     <div className="list">
       {changed.map(({ k, c }, i) => (
@@ -300,6 +306,7 @@ function ReviewList({ review }: { review: Review }) {
           </div>
         </div>
       ))}
+      <NotGoingIn list={review.notGoingIn ?? []} />
     </div>
   );
 }

@@ -37,7 +37,7 @@ public class DashboardTests
         ["contract"] = "truth-map", ["version"] = 3, ["doc"] = "shop-fsd", ["title"] = "Shop FSD",
         ["review"] = new JsonObject { ["commit"] = "f4abc65c5e04bf2ccdbd681550c92a3ed1b50893" },
         ["sections"] = new JsonArray(
-            Section("1", 1, "Home", Entry("conflict", "ruled", "code-right", notes: ["The app shows 20."])),
+            Section("1", 1, "Home", Entry("conflict", "ruled", "code-right", notes: ["The app shows 20."], statement: "The row shows 20.")),   // D760: with no new sentence it isn't settled
             Section("7", 1, "Reading lists"),
             Section("7.1", 2, "Reading lists screen", Entry("undocumented", "blank", "keep", needsWords: true, onDemand: true, quote: null, notes: ["Selects a card."])),
             Section("7.2", 2, "Reading list details",
@@ -75,7 +75,7 @@ public class DashboardTests
         var entries = s72["entries"]!.AsArray();
         entries[0]!["key"]!["quote"] = "A list shows its summary.";
         entries[2]!["key"]!["quote"] = "A filter box appears after 25 items.";
-        entries.Add((JsonNode)Entry("gap", "ruled", "code-right", quote: "The owner can share it."));
+        entries.Add((JsonNode)Entry("gap", "ruled", "code-right", quote: "The owner can share it.", statement: "Nobody can share it."));
         entries[3]!["jira"] = new JsonObject { ["key"] = "SHOP-7" };
         var row = Row(TruthMapPage.Build(map, "Shop"), "7.2");
         Assert.Equal(["agreed", "needs-you", "ruled-app", "none"], row["sentences"]!.AsArray().Select(x => (string)x!["mark"]!));

@@ -69,6 +69,8 @@ public static partial class TruthMap
                 problems.Add($"{where}: ruling \"{r}\" isn't one of {string.Join(", ", allowed)} (a {e.State})");
             if (e.Ruling == "restated" && e.Statement is null)
                 problems.Add($"{where}: a restated ruling needs a statement, the rule in your words");
+            if (e.TakeOut && (e.State != "gap" || e.Ruling != "code-right" || e.Statement is not null || e.WrittenFrom is not null))
+                problems.Add($"{where}: takeOut goes with code-right on something the app doesn't do, with no new sentence");
         }
         return problems;
     }
@@ -275,6 +277,9 @@ public static partial class TruthMap
         // committed, they are a draft. The ruling itself stays its author's, so the page can tell new words from a new ruling.
         if (e.Statement is not null && e.StatementLine > 0 && e.StatementLine != line && !blame.ContainsKey(e.StatementLine))
             return new Person(false, b.Author, b.Date, b.Commit);
+        // D760: so is taking its sentence out, asked for or done: the ruling's own line doesn't change.
+        if (e.TakeOut && e.TakeOutLine > 0 && !blame.ContainsKey(e.TakeOutLine) || e.TakenOut && e.WrittenLine > 0 && !blame.ContainsKey(e.WrittenLine))
+            return new Person(false, b.Author, b.Date, b.Commit);
         return new Person(true, b.Author, b.Date, b.Commit);
     }
 
@@ -393,6 +398,7 @@ public static partial class TruthMap
         // Only when true, so a map with neither reads as before (D414, D417).
         if (e.OnDemand) o["onDemand"] = true;
         if (e.NeedsWords) o["needsWords"] = true;
+        if (e.TakeOut) o["takeOut"] = true;
         // D676: also only when there is one.
         if (e.PageAddress is not null) o["page"] = new JsonObject { ["address"] = e.PageAddress, ["title"] = e.PageTitle ?? e.PageAddress };
         if (e.NotInScope) o["notInScope"] = true;
@@ -565,8 +571,13 @@ public static partial class TruthMap
     /// commit) the commit's author; who committed the words is blame on the entry's ruling line now.</summary>
     public static string Written(JsonObject w, JsonNode entry)
     {
-        var from = (string?)w["ruling"] == "code-right" ? "a ruling that the code is right (an AI drafted the words, code checked them)" : "the PM's own words";
+        // D760: words the PM gave with "the code is right" are theirs; only a draft cites code lines.
+        var from = (string?)w["ruling"] != "code-right" ? "the PM's own words"
+            : (string?)w["statement"] is not null ? "a ruling that the code is right, in the PM's own words"
+            : "a ruling that the code is right (an AI drafted the words, code checked them)";
         var committed = (bool?)entry["committed"] == true;
+        if ((bool?)w["removed"] == true)
+            return $"Taken out of the FSD: the app doesn't do this, and the code was ruled right{((string?)entry["by"] is { } r ? $" by {r} on {(string?)entry["on"]}" : "")}{(committed ? "" : ", _not committed_")}";
         var by = (string?)w["by"] is { } b ? $" by {b} on {(string?)w["on"]}" : "";
         var jira = entry["jira"] is JsonObject j ? $" (on {(string?)j["key"]} by {(string?)j["author"]})" : "";
         var commit = committed ? (by.Length == 0 ? $" by {(string?)entry["by"]} on {(string?)entry["on"]}, in the commit that wrote it" : $", written in a commit by {(string?)entry["by"]} on {(string?)entry["on"]}") : ", written and _not committed_";

@@ -84,7 +84,7 @@ public sealed class DashboardServer : IAsyncDisposable
             if (!Known(repoRoot, doc)) return NoDoc(doc);
             var body = await Body(req);
             var questions = (body?["questions"] as JsonArray ?? []).Select(q => q is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1).Where(n => n >= 0).ToList();
-            return Do(() => writes.Rule(doc, questions, (string?)body?["answer"], (string?)body?["words"], (string?)body?["mapId"]));
+            return Do(() => writes.Rule(doc, questions, (string?)body?["answer"], (string?)body?["words"], (string?)body?["mapId"], (bool?)body?["takeOut"] == true));
         });
         app.MapPost("/api/words/{doc}", async (string doc, HttpRequest req) =>
         {
@@ -106,7 +106,12 @@ public sealed class DashboardServer : IAsyncDisposable
             return Do(() => writes.StartDraft(doc, body?["maxCost"]?.ToString()));
         });
         app.MapPost("/api/review/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Review(doc)) : NoDoc(doc));
-        app.MapPost("/api/save/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Save(doc)) : NoDoc(doc));
+        app.MapPost("/api/save/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.Save(doc, (string?)body?["mapId"]));
+        });
         // D708: the Tests page: the test map read, an answer as `tests answer` gives it, and Save (one commit of specs/tests/).
         app.MapGet("/api/tests", () => Do(writes.Tests));
         app.MapPost("/api/tests/answer", async (HttpRequest req) =>

@@ -168,6 +168,7 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
 }
 .ruling-strip.waiting { background: var(--accent-soft); border-top-color: var(--accent-line); }
 .ruling-words { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.old-words { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; font-weight: 500; color: var(--ink); }
 .finding-label { font-weight: 600; color: var(--ink); }
 /* A finding's controls: the screen once, then one short line each (D677). */
 .controls { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }

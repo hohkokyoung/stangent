@@ -32,6 +32,12 @@ export interface Finding {
   ruling: string;
   /** The PM's own words, when a ruling has them. */
   words: string | null;
+  /** D760: ruled so that the FSD changes, and it still has the old words: `owed` while nobody has said to what, `on-save` once
+   * they have (the new sentence, or `takeOut`: the sentence goes), so the next Save changes it. */
+  oldWords?: 'owed' | 'on-save' | null;
+  takeOut?: boolean;
+  /** D760: its sentence is out of the FSD; the finding stays as the record of why. */
+  takenOut?: boolean;
   /** Who answered and on what day (from git), and whether that answer is committed (final) or a draft. */
   by: string | null;
   on: string | null;
@@ -149,13 +155,13 @@ export interface Changes {
   /** Files under specs/fsd/<doc>/ a save would commit. */
   files: string[];
   words: {
-    /** Rulings with the PM's own words, ready to write into the FSD (free). */
+    /** Rulings whose sentence Save changes or takes out (D760): the PM said to what (free). */
     own: number;
     /** Where each of those goes and whose ruling it is: who and when once saved, null for an answer not saved yet. */
     ownFrom?: { where: string; by: string | null; on: string | null }[];
     /** Code no section covers, with the PM's words: each needs a section picked. */
     toPlace: { question: number | null; title: string; words: string | null; page: string | null }[];
-    /** Rulings that the app is right: an AI drafts each sentence (paid). */
+    /** Rulings that the app is right with no new sentence: the PM writes one, or an AI drafts it (paid). */
     toDraft: number;
     sections: { id: string; number: string; title: string }[];
   };
@@ -183,6 +189,8 @@ export interface Review {
   changes: Record<'added' | 'removed' | 'renamed' | 'moved' | 'changed', { id: string; heading?: string; was?: string; now?: string }[]>;
   refused: { kind: string; message: string }[];
   warnings: { kind: string; message: string }[];
+  /** D760: the PM's words that can't go into the FSD as they are: the sentence each was for, and why. */
+  notGoingIn?: { quote: string | null; why: string }[];
   sentences: {
     file: string | null;
     under: string | null;

@@ -405,13 +405,15 @@ public static partial class TruthView
         // One line each, so a note with a line break can't end the quote.
         var notes = e["notes"]!.AsArray().Select(x => Regex.Replace((string)x!, @"\s+", " ").Trim()).ToList();
         var lines = new List<string>();
-        if (quote.Length > 0) lines.Add($"**Spec says:** {quote}");
+        var takenOut = (bool?)e["writtenFrom"]?["removed"] == true;
+        if (quote.Length > 0) lines.Add($"**Spec {(takenOut ? "said" : "says")}:** {quote}");
         foreach (var note in notes) lines.Add($"**App does:** {note}");
         if (lines.Count > 0) sb.Append(string.Join("\n>\n", lines.Select(l => "> " + l))).Append("\n\n");
         sb.Append($"**Where it stands:** {TruthMap.StandingWords(e)}{((bool)e["new"]! ? " · **new** since its section was confirmed" : "")}\n\n");
         var link = e["link"]!;
         sb.Append($"**How sure:** {TruthMap.Found(e, runs)}{((bool)e["disagrees"]! ? " · the runs disagree: one called it a match" : "")} · linked to the {(string)link["kind"]!} `{LinkTitle(e)}`\n\n");
         if ((string?)e["statement"] is { } st) sb.Append($"**Your words:** {st}\n\n");
+        if ((bool?)e["takeOut"] == true) sb.Append("**Your answer:** take this sentence out of the spec.\n\n");
         if ((string?)e["pmNote"] is { } pm) sb.Append($"**Your note:** {pm}\n\n");
         if (e["writtenFrom"] is JsonObject w) sb.Append($"{TruthMap.Written(w, e)}\n\n");
         if ((string)link["kind"]! == "flow" && flows.Pick((string)link["id"]!) is { } p) HowItWorks(sb, p, flows.Words(p), flows.Doc);
@@ -421,7 +423,7 @@ public static partial class TruthView
     /// <summary>What each answer causes (D415 (3)).</summary>
     static string Answers(string state, bool needsWords) => state switch
     {
-        "gap" => "**Is it still wanted?**\n- `fsd`: yes. It's a missing feature, and a ticket asking for it is backed.\n- `code`: no. The spec's sentence changes to say what the app does.\n- or the rule in your own words.",
+        "gap" => "**Is it still wanted?**\n- `fsd`: yes. It's a missing feature, and a ticket asking for it is backed.\n- `code`: no. The spec's sentence is taken out, or changed to say what the app does: say which.\n- or the rule in your own words.",
         "conflict" => "**Which is right?**\n- `fsd`: the spec is right. The app has a bug, and a ticket about it gets a test.\n- `code`: the app is right. The spec changes to say what the app does, and a ticket asking for the spec's way is turned away.\n- or the rule in your own words.",
         "undocumented" => (needsWords ? "**Say what it should do.** A keep needs one sentence (D417).\n" : "**Should it stay?**\n")
             + "- `keep \"…\"`: keep it, and say in one sentence what it should do. That sentence judges tickets and goes into the spec.\n- `remove`: it shouldn't be there. A ticket to take it out is backed.",

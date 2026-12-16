@@ -574,3 +574,9 @@ From "Was off until its test said so", cut, so no test is owed:
 - **Step 1's fresh check, three gaps fixed (owner 2026-12-16; D759):** one FSD section worded, read or tested alone (`--section`); a
   gap-test run and branch per section; a sentence the section has already linked, not written twice. *Built 2026-12-16. What it
   leaves: DB.6 and DB.7 in `improvements.md`.*
+
+## From `improvements.md` §21, moved 2026-12-16
+
+- **DB.5 · A saved ruling changes the FSD by itself (owner 2026-12-14, "build it" 2026-12-16; D760):** 17 Kavita rulings said the app is right
+  while the FSD kept the old words, 9.2's 500 MB among them, and nothing showed it. *Built 2026-12-16: the ruling asks for the new sentence,
+  or takes it out when the app doesn't do it; Save writes it in the same commit; a ruling left without one says so and counts as waiting.*

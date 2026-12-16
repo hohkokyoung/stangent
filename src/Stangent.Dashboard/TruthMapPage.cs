@@ -121,7 +121,7 @@ public static class TruthMapPage
             ["need"] = findings.Count(f => (bool)f["waiting"]! || (bool)f["needsWords"]!),
             ["why"] = Why(findings),
             ["needsRuling"] = needsRuling, ["needsWords"] = needsWords,
-            ["differsOrMissing"] = findings.Any(f => (string)f["kind"]! is "differs" or "not-in-app"),
+            ["differsOrMissing"] = findings.Any(f => (string)f["kind"]! is "differs" or "not-in-app" && (bool?)f["takenOut"] != true),
             ["findings"] = new JsonArray([.. ordered]),
         };
     }
@@ -137,8 +137,13 @@ public static class TruthMapPage
         string Findings(int k) => k == 1 ? "1 finding" : $"{k} findings";
         var waiting = findings.Count(f => (bool)f["waiting"]!);
         if (waiting > 0) return n == 1 ? "Its one finding waits for a ruling." : $"{waiting} of {n} findings wait for a ruling.";
-        var words = findings.Count(f => (bool)f["needsWords"]!);
-        if (words > 0) return $"{(words == 1 ? "1 kept finding still needs" : $"{words} kept findings still need")} the PM's words of what the code should do.";
+        // D760: a ruling that the app is right isn't finished while the FSD still says the old thing.
+        var old = findings.Count(f => (string?)f["oldWords"] == "owed");
+        var words = findings.Count(f => (bool)f["needsWords"]!) - old;
+        var owed = new List<string>();
+        if (words > 0) owed.Add($"{(words == 1 ? "1 kept finding still needs" : $"{words} kept findings still need")} the PM's words of what the code should do.");
+        if (old > 0) owed.Add($"The FSD still has the old words in {(old == 1 ? "1 place" : $"{old} places")} where the app was ruled right.");
+        if (owed.Count > 0) return string.Join(' ', owed);
         var answered = findings.Where(f => (string?)f["by"] is not null).ToList();
         var line = Findings(n);
         if (answered.Count > 0)
@@ -214,7 +219,13 @@ public static class TruthMapPage
         var state = (string?)e["state"] ?? "";
         var standing = (string?)e["standing"] ?? "blank";
         var ruling = (string?)e["ruling"];
-        var needsWords = (bool?)e["needsWords"] == true;
+        var keepNeedsWords = (bool?)e["needsWords"] == true;
+        var takeOut = (bool?)e["takeOut"] == true;
+        var takenOut = (bool?)e["writtenFrom"]?["removed"] == true;
+        // D760: ruled so that the FSD changes, and it hasn't: "owed" while nobody has said to what, "on-save" once they have.
+        var oldWords = state is "gap" or "conflict" && standing == "ruled" && e["writtenFrom"] is not JsonObject && (bool?)e["notInScope"] != true && ruling is "code-right" or "restated"
+            ? (string?)e["statement"] is null && !takeOut ? "owed" : "on-save" : null;
+        var needsWords = keepNeedsWords || oldWords == "owed";
         var listed = (bool?)e["onDemand"] == true;
         var outOfScope = (bool?)e["notInScope"] == true;
         var notes = (e["notes"] as JsonArray ?? []).Select(n => (string?)n).OfType<string>().ToList();
@@ -251,8 +262,9 @@ public static class TruthMapPage
             ["fsd"] = fsd,
             ["app"] = new JsonArray([.. app.Select(a => (JsonNode)a)]),
             ["controls"] = controls,
-            ["ruling"] = outOfScope ? OutOfScopeWords(ruling) : RulingWords(standing, ruling, needsWords, listed, e),
+            ["ruling"] = outOfScope ? OutOfScopeWords(ruling) : RulingWords(standing, ruling, keepNeedsWords, listed, e),
             ["words"] = (string?)e["statement"],
+            ["oldWords"] = oldWords, ["takeOut"] = takeOut, ["takenOut"] = takenOut,
             // Who answered and when come from git blame on the ruling's line (TruthMap); not committed is a draft.
             ["by"] = (string?)e["by"], ["on"] = (string?)e["on"], ["committed"] = (bool?)e["committed"],
             // D693: the question's number in truth-map.json, the one the PM says to Claude ("28 the FSD is right", D371).
@@ -272,7 +284,7 @@ public static class TruthMapPage
 
     /// <summary>
     /// D724: each sentence of a section (a list item and a table row are one each) with its mark, from the findings whose FSD sentence it is: <c>needs-you</c> (a ruling
-    /// waits), <c>agreed</c>, <c>ruled-app</c>, <c>ruled-fsd</c>, <c>ruled-words</c>, <c>ruled</c>, <c>not-a-match</c>, or
+    /// waits, or the new sentence a ruling owes, D760), <c>agreed</c>, <c>ruled-app</c>, <c>ruled-fsd</c>, <c>ruled-words</c>, <c>ruled</c>, <c>not-a-match</c>, or
     /// <c>none</c> when no finding quotes it ("No finding"). Several findings on one sentence: the one that waits wins. Each
     /// finding quoting a sentence gets that sentence's index (<c>sentence</c>), so the page can show them together.
     /// </summary>
@@ -304,7 +316,7 @@ public static class TruthMapPage
 
     static string Mark(JsonObject f)
     {
-        if ((bool)f["waiting"]!) return "needs-you";
+        if ((bool)f["waiting"]! || (bool?)f["needsWords"] == true) return "needs-you";
         if ((string)f["kind"]! == "not-a-match") return "not-a-match";
         if ((string)f["kind"]! == "agreed") return "agreed";
         return (string?)f["rulingCode"] switch { "code-right" => "ruled-app", "fsd-right" => "ruled-fsd", "restated" => "ruled-words", _ => "ruled" };
@@ -334,7 +346,7 @@ public static class TruthMapPage
         "not-a-match" => "Ruled: not a match",
         _ => ruling switch
         {
-            "code-right" => "Ruled: the app is right",
+            "code-right" => (bool?)e["writtenFrom"]?["removed"] == true ? "Ruled: the app is right, and the sentence was taken out of the FSD" : "Ruled: the app is right",
             "fsd-right" => "Ruled: the FSD is right, the app changes",
             "restated" => "Ruled: new words",
             "keep" => "Ruled: kept, words written",

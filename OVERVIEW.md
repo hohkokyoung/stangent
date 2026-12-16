@@ -138,7 +138,8 @@ works: `docs/dashboard.md`.
   questions brought to today (D660); the developer pages (layer 4) closed as done with known gaps; 1d's part 2 dropped.
 - Phase 8, the dashboard: grilled and designed (D664–D673); the truth map (D674); Home, ruling from the page, the FSD's
   words and Save, so a PM works without Claude Code (D705, 2026-12-13); the FSD to read and print (D706); test coverage
-  with the PM's priorities and edge-case answers, saved from the page (D708).
+  with the PM's priorities and edge-case answers, saved from the page (D708). Ruling "the app is right" now changes the FSD's
+  sentence in the same save (500 MB becomes 100 MB), or takes it out when the app never did it (D760, 2026-12-16).
 - Guardrails G.1–G.3, built 2026-12-12 (D684–D691): agents that build and run code do it in a sandbox with the network
   off (.NET still runs with the network, with a warning); text from tickets, comments, code and PRs is fenced as data, not
   orders; run data can't be committed by accident. The cost cap now holds for parallel jobs whatever the timing (D700, D701).

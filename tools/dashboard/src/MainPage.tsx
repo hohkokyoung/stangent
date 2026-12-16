@@ -198,8 +198,8 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
   // padded column a section does, so reading and failing keep the page's margin.
   if (error) return <div className="detail"><Message title="Truth map" text={`The truth map couldn't be read: ${error}`} alert /></div>;
   if (!map) return <div className="detail"><Message title="Truth map" text="Reading the truth map…" /></div>;
-  const answer = async (questions: number[], a: string | null, words?: string) => {
-    await postJson(`/api/rule/${encodeURIComponent(doc)}`, { questions, answer: a, words, mapId: map.mapId });
+  const answer = async (questions: number[], a: string | null, words?: string, takeOut?: boolean) => {
+    await postJson(`/api/rule/${encodeURIComponent(doc)}`, { questions, answer: a, words, takeOut, mapId: map.mapId });
     await reload();
   };
   const testAnswer: TestAnswer = async (number, call, note, weight) => {
@@ -277,6 +277,8 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : at < 0 ? order[0] ?? null : null;
   const unsaved = changes?.unsavedAnswers ?? 0;
   const other = (changes?.files.length ?? 0) > 0;
+  // D760: rulings saved earlier whose new sentence never went into the FSD: Save puts it in.
+  const toWrite = changes?.words.own ?? 0;
 
   return (
     <div className="split">
@@ -296,13 +298,18 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
           {prev ? <button type="button" className="link-button" onClick={() => pick(prev.key)}>{filter === 'needs' ? 'Previous that needs you: ' : 'Previous: '}{prev.label}</button> : <span />}
           {next && <button type="button" className="link-button" onClick={() => pick(next.key)}>{filter === 'needs' ? 'Next that needs you: ' : 'Next: '}{next.label}</button>}
         </nav>
-        {(unsaved > 0 || other || notice) && (
+        {(unsaved > 0 || other || notice || toWrite > 0) && (
           <div className="save-bar" role="region" aria-label="Not saved yet">
             {notice && <p className="save-said" role="status">{notice}</p>}
-            <span>
+            {unsaved === 0 && !other && toWrite > 0 ? (
+              <span>
+                <strong>{toWrite === 1 ? '1 ruling isn’t in the FSD yet.' : `${toWrite} rulings aren’t in the FSD yet.`}</strong>{' '}
+                Saving changes the FSD’s sentence.
+              </span>
+            ) : <span>
               <strong>{unsaved === 0 ? "The FSD's changes are" : unsaved === 1 ? '1 answer is' : `${unsaved} answers are`} not saved yet.</strong>{' '}
               They count once saved.
-            </span>
+            </span>}
             <a className="button button-primary" href={`/save?doc=${encodeURIComponent(map.doc)}`}>Review and save</a>
           </div>
         )}
@@ -413,16 +420,18 @@ const findingGroup = (f: Finding) => (needsYouFinding(f) ? 'Needs you' : f.kind 
 export function sectionSays(rows: Row[], waitingTickets: number): string {
   const findings = rows.flatMap((r) => r.findings);
   const rulings = findings.filter((f) => f.waiting).length;
-  const words = findings.filter((f) => !f.waiting && f.needsWords).length;
+  const old = findings.filter((f) => f.oldWords === 'owed').length;
+  const words = findings.filter((f) => !f.waiting && f.needsWords).length - old;
   const sentences = rows.flatMap((r) => r.sentences ?? []);
   const parts: string[] = [];
   if (rulings) parts.push(rulings === 1 ? 'a ruling' : `${num(rulings)} rulings`);
   if (words) parts.push(words === 1 ? 'one thing the FSD doesn’t say yet' : `${num(words)} things the FSD doesn’t say yet`);
-  const lead = parts.length === 0 ? 'Nothing waits on you here.' : `${capital(parts.join(' and '))} ${rulings + words === 1 ? 'waits' : 'wait'} on you${waitingTickets ? `; a ticket asks ${waitingTickets === 1 ? 'one of them' : 'some of them'} too` : ''}.`;
+  if (old) parts.push(old === 1 ? 'a sentence to change in the FSD' : `${num(old)} sentences to change in the FSD`);
+  const lead = parts.length === 0 ? 'Nothing waits on you here.' : `${capital(parts.join(' and '))} ${rulings + words + old === 1 ? 'waits' : 'wait'} on you${waitingTickets ? `; a ticket asks ${waitingTickets === 1 ? 'one of them' : 'some of them'} too` : ''}.`;
   if (rows.length === 1 && rows[0].sectionStatus === 'not-checked') return 'Not checked: no code was found to compare these sentences with.';
   if (sentences.length === 0) return lead;
   const settled = sentences.filter((s) => s.mark !== 'none' && s.mark !== 'needs-you').length;
-  if (sentences.length === 1) return `${lead} Its one sentence ${settled ? 'is settled' : sentences[0].mark === 'none' ? 'has no finding' : 'waits on your ruling'}.`;
+  if (sentences.length === 1) return `${lead} Its one sentence ${settled ? 'is settled' : sentences[0].mark === 'none' ? 'has no finding' : old ? 'still has the old words' : 'waits on your ruling'}.`;
   const none = sentences.filter((s) => s.mark === 'none').length;
   const rest = [settled ? `${num(settled)} ${settled === 1 ? 'is' : 'are'} settled` : '', none ? `${num(none)} ${none === 1 ? 'has' : 'have'} no finding` : ''].filter(Boolean);
   return `${lead} Of the ${num(sentences.length)} sentences, ${rest.join(' and ') || 'none is settled yet'}.`;

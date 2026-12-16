@@ -51,7 +51,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     /// as <c>fsd rule</c> writes it, against the map the page was built from (<paramref name="mapId"/>), then the truth map
     /// is rebuilt so the page shows it, "Not saved yet". Nothing is committed.
     /// </summary>
-    public JsonObject Rule(string doc, IReadOnlyList<int> questions, string? answer, string? words, string? mapId)
+    public JsonObject Rule(string doc, IReadOnlyList<int> questions, string? answer, string? words, string? mapId, bool takeOut = false)
     {
         if (questions.Count == 0) throw new StangentException("bad_answer", "Say which question the answer is for.", ExitCodes.Usage);
         if (string.IsNullOrWhiteSpace(mapId))
@@ -62,7 +62,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var repo = Repo();
             var said = new JsonArray();
             foreach (var n in questions.Distinct())
-                said.Add((JsonNode)(string)PmAnswers.Apply(repo, doc, n, answer, words, null, mapId)["summary"]!);
+                said.Add((JsonNode)(string)PmAnswers.Apply(repo, doc, n, answer, words, null, mapId, takeOut)["summary"]!);
             return new JsonObject { ["said"] = said, ["rebuilt"] = Rebuild(repo, doc) };
         }
     }
@@ -100,8 +100,8 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
                      .Split('\n', StringSplitOptions.RemoveEmptyEntries))
             if (line.Length > 3) files.Add((JsonNode)line[3..].Trim().Trim('"'));
 
-        // What `fsd write` would write now: the PM's own words on a difference, code no section covers (a section to pick),
-        // and rulings that the app is right (an AI drafts those, paid).
+        // What `fsd write` would write now: the PM's own words on a difference, or a sentence to take out (Save writes both, D760), code
+        // no section covers (a section to pick), and rulings that the app is right with no sentence yet (an AI can draft those, paid).
         int own = 0, toDraft = 0;
         var toPlace = new JsonArray();
         var ownFrom = new JsonArray();
@@ -117,7 +117,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
                     ["page"] = e.PageAddress,
                 });
             }
-            else if (e.Ruling == "code-right") toDraft++;
+            else if (FsdWrite.NeedsSentence(e)) toDraft++;
             else
             {
                 own++;
@@ -269,7 +269,9 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
 
     /// <summary>
     /// <c>fsd check</c> (which gives a new heading its id, the only thing it writes) and each sentence of the chapters that
-    /// changed against HEAD, old and new, with the heading it sits under: exactly what Save commits (D380).
+    /// changed against HEAD, old and new, with the heading it sits under; then (D760) each sentence Save itself will change, from
+    /// the PM's words or their "take it out": exactly what Save commits (D380). Those aren't in the chapters yet, so an answer can
+    /// still be undone. <c>notGoingIn</c>: the words that can't go in, with why.
     /// </summary>
     public JsonObject Review(string doc)
     {
@@ -277,18 +279,36 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
         {
             EnsureIdle(doc);
             var check = FsdCheck.Run(Repo(), doc);
+            var sentences = From(repoRoot, doc, Sentences(repoRoot, doc));
+            var notGoingIn = new JsonArray();
+            if ((bool)check["ok"]!)
+            {
+                var will = FsdWrite.Preview(Repo(), doc);
+                foreach (var w in will["written"]!.AsArray().OfType<JsonObject>())
+                    sentences.Add((JsonNode)new JsonObject
+                    {
+                        ["file"] = $"specs/fsd/{doc}/chapters/{(string?)w["file"]}", ["under"] = (string?)w["under"],
+                        ["before"] = new JsonArray((JsonNode)(string)w["was"]!), ["after"] = (string?)w["words"] is { } now ? new JsonArray((JsonNode)now) : new JsonArray(),
+                        ["from"] = new JsonArray((JsonNode)new JsonObject { ["by"] = (string?)w["by"], ["on"] = (string?)w["on"], ["drafted"] = false }),
+                    });
+                // Words about code no section covers have their own step (a section to pick).
+                foreach (var l in will["listed"]!.AsArray().OfType<JsonObject>().Where(l => (bool?)l["undocumented"] != true))
+                    notGoingIn.Add((JsonNode)new JsonObject { ["quote"] = (string?)l["quote"] ?? (string?)l["entry"], ["why"] = (string?)l["why"] });
+            }
             return new JsonObject
             {
                 ["ok"] = check["ok"]!.DeepClone(), ["status"] = check["status"]!.DeepClone(),
                 ["changes"] = check["changes"]!.DeepClone(), ["refused"] = check["refused"]!.DeepClone(), ["warnings"] = check["warnings"]!.DeepClone(),
-                ["sentences"] = From(repoRoot, doc, Sentences(repoRoot, doc)),
+                ["sentences"] = sentences, ["notGoingIn"] = notGoingIn,
             };
         }
     }
 
     /// <summary>Save (D705 (3)): <c>fsd check</c> again, then one commit under the git name set on this machine, holding only
-    /// the FSD's rulings, chapters and ids (and the trace file when the check moved its entries). Never a push.</summary>
-    public JsonObject Save(string doc)
+    /// the FSD's rulings, chapters and ids (and the trace file when the check moved its entries). D760: the sentences the PM gave,
+    /// and the ones they want out, go into the chapters in that same commit; if anything fails after that, the files are put back
+    /// as they were. <paramref name="mapId"/>: the map the page showed; refused when the answers changed since. Never a push.</summary>
+    public JsonObject Save(string doc, string? mapId = null)
     {
         lock (gate)
         {
@@ -297,30 +317,72 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var user = Git(root, ["config", "user.name"])?.Trim();
             if (string.IsNullOrEmpty(user))
                 throw new StangentException("no_git_name", "Git doesn't know your name on this computer, so a save couldn't say who answered. Run `git config --global user.name \"Your Name\"` (and user.email), then save again.", ExitCodes.Failed);
+            if (mapId is { Length: > 0 } && mapId.Trim() != PmAnswers.MapId(TruthMapJson(doc)))
+                throw new StangentException("map_rebuilt", "The answers changed since this page showed them: reload it, look again, then save. Nothing was saved.", ExitCodes.Failed);
             var repo = Repo();
-            var check = FsdCheck.Run(repo, doc);
-            if (check["ok"]!.GetValue<bool>() != true)
-                throw new StangentException("fsd_check_refused", "The FSD's chapters can't be saved as they are; nothing was saved.", ExitCodes.Failed,
-                    [.. check["refused"]!.AsArray().Select(r => (string?)r!["message"] ?? "")]);
-            var paths = SavePaths(root, doc, existingOnly: true);
-            if (check["trace"]?["traceIds"]?.AsArray().Count > 0 && File.Exists(Path.Combine(root, "specs", "trace.yaml"))) paths.Add("specs/trace.yaml");
-            GitOrThrow(root, ["add", "--", .. paths]);
-            // Exit 0: nothing staged under these paths differs from HEAD, so there is nothing to save.
-            if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is not null)
-                return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the FSD's answers and words are as last saved.", ["answers"] = 0 };
-            var answers = Changes(doc)["unsavedAnswers"]!.GetValue<int>();
-            var what = answers switch { 0 => "The FSD's words", 1 => "1 answer and the FSD's words", _ => $"{answers} answers and the FSD's words" };
-            var message = $"Rulings on {doc}, saved from the Stangent dashboard\n\n{what} shown before saving, approved by {user} (D380, D705).";
-            GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
-            var sha = Git(root, ["rev-parse", "HEAD"])?.Trim();
-            var rebuilt = Rebuild(repo, doc);
-            return new JsonObject
+            var check = Checked(repo, doc);
+            var before = Snapshot(root, doc);
+            JsonObject saved;
+            try
             {
-                ["saved"] = true, ["commit"] = sha is { Length: >= 7 } ? sha[..7] : sha, ["by"] = user,
-                ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(), ["answers"] = answers, ["rebuilt"] = rebuilt,
-                ["summary"] = $"Saved as {user}. Nothing was pushed.",
-            };
+                // The map isn't rebuilt yet, so the answers are counted as the page showed them.
+                var words = FsdWrite.Run(repo, doc, null, null, null, null).Result["written"]!.AsArray().Count;
+                if (words > 0) check = Checked(repo, doc);
+                saved = Commit(doc, user, check, words);
+            }
+            catch
+            {
+                Restore(root, doc, before);
+                throw;
+            }
+            if ((bool)saved["saved"]!) saved["rebuilt"] = Rebuild(repo, doc);
+            return saved;
         }
+    }
+
+    static JsonObject Checked(StangentRepo repo, string doc)
+    {
+        var check = FsdCheck.Run(repo, doc);
+        return check["ok"]!.GetValue<bool>() ? check : throw new StangentException("fsd_check_refused", "The FSD's chapters can't be saved as they are; nothing was saved.", ExitCodes.Failed,
+            [.. check["refused"]!.AsArray().Select(r => (string?)r!["message"] ?? "")]);
+    }
+
+    /// <summary>The rulings and chapter files as they are, to put back when a save fails half way.</summary>
+    static Dictionary<string, byte[]> Snapshot(string root, string doc)
+    {
+        var dir = FsdChapters.Dir(FsdImport.DocDir(root, doc));
+        return (Directory.Exists(dir) ? Directory.GetFiles(dir) : []).Append(Rulings.PathFor(root, doc)).Where(File.Exists).ToDictionary(f => f, File.ReadAllBytes, StringComparer.Ordinal);
+    }
+
+    static void Restore(string root, string doc, Dictionary<string, byte[]> before)
+    {
+        var changed = before.Where(f => !File.Exists(f.Key) || !File.ReadAllBytes(f.Key).AsSpan().SequenceEqual(f.Value)).ToList();
+        if (changed.Count == 0) return;
+        foreach (var (path, bytes) in changed) File.WriteAllBytes(path, bytes);
+        Git(root, ["reset", "-q", "--", .. SavePaths(root, doc, existingOnly: true)]);
+    }
+
+    /// <summary>The commit itself: what it says of the save, or that there was nothing to save.</summary>
+    JsonObject Commit(string doc, string user, JsonObject check, int words)
+    {
+        var root = repoRoot;
+        var paths = SavePaths(root, doc, existingOnly: true);
+        if (check["trace"]?["traceIds"]?.AsArray().Count > 0 && File.Exists(Path.Combine(root, "specs", "trace.yaml"))) paths.Add("specs/trace.yaml");
+        GitOrThrow(root, ["add", "--", .. paths]);
+        // Exit 0: nothing staged under these paths differs from HEAD, so there is nothing to save.
+        if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is not null)
+            return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the FSD's answers and words are as last saved.", ["answers"] = 0 };
+        var answers = Changes(doc)["unsavedAnswers"]!.GetValue<int>();
+        var what = answers switch { 0 => "The FSD's words", 1 => "1 answer and the FSD's words", _ => $"{answers} answers and the FSD's words" };
+        var message = $"Rulings on {doc}, saved from the Stangent dashboard\n\n{what} shown before saving, approved by {user} (D380, D705).";
+        GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
+        var sha = Git(root, ["rev-parse", "HEAD"])?.Trim();
+        return new JsonObject
+        {
+            ["saved"] = true, ["commit"] = sha is { Length: >= 7 } ? sha[..7] : sha, ["by"] = user,
+            ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(), ["answers"] = answers, ["words"] = words,
+            ["summary"] = $"Saved as {user}. Nothing was pushed.",
+        };
     }
 
     // ---- test priorities and edge cases (D708) ----------------------------------------------------------------------------
@@ -452,6 +514,14 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     /// <summary>The ruling's words for the ticket (D722): the same words the page shows, never a code name.</summary>
     public static string? RulingSaid(JsonObject e) => (string?)e["standing"] switch
     {
+        // D760: written into the FSD in the commit that saved it: what was ruled, and what the FSD says now.
+        "confirmed" when e["writtenFrom"] is JsonObject w && (bool?)w["linked"] != true => ((string?)w["ruling"] switch
+        {
+            "code-right" => "the app is right",
+            "keep" => "keep it",
+            _ => "the rule in the PM's words",
+        }) + $"; the FSD now says “{(string?)e["key"]?["quote"]}”",
+        "ruled" when (bool?)e["writtenFrom"]?["removed"] == true => "the app is right; the sentence was taken out of the FSD",
         "confirmed" => "yes, the app does what the FSD says",
         "not-a-match" => "no, this isn't what the FSD's sentence describes",
         _ => (string?)e["ruling"] switch
@@ -497,7 +567,11 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var repo = Repo();
             var who = Git(repoRoot, ["config", "user.name"])?.Trim() is { Length: > 0 } u ? u : (string?)found["by"] ?? "the PM";
             var where = section is null ? "code no section covers" : $"{(string?)section["section"]} {(string?)section["title"]}".Trim();
-            var text = RulingPosts.Text(said, (string?)found["by"], (string?)found["on"], where, (string?)found["key"]?["quote"]);
+            // D760: posted before its sentence went into the FSD, the record names the old one: still never posted twice.
+            if (linked["posted"]!.AsArray().OfType<JsonObject>().FirstOrDefault(p => (string?)p["entry"] == entry) is { } done && found["writtenFrom"] is JsonObject)
+                throw new StangentException("already_posted", $"This ruling was posted to {key} already, by {(string?)done["by"]} on {(string?)done["at"]}.", ExitCodes.Usage);
+            // The sentence the ticket asked about, which the ruling may have replaced since.
+            var text = RulingPosts.Text(said, (string?)found["by"], (string?)found["on"], where, (string?)found["writtenFrom"]?["quote"] ?? (string?)found["key"]?["quote"]);
             IIssueTracker? tracker = null;
             try
             {
@@ -586,7 +660,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             s["from"] = new JsonArray([.. written.Where(e => after.Contains(e.KeyQuote!, StringComparison.Ordinal)).Select(e => (JsonNode)new JsonObject
             {
                 ["by"] = (string?)e.WrittenFrom!["by"], ["on"] = (string?)e.WrittenFrom["on"],
-                ["drafted"] = (string?)e.WrittenFrom["ruling"] == "code-right",
+                ["drafted"] = (string?)e.WrittenFrom["ruling"] == "code-right" && e.WrittenFrom["statement"] is null,
             })]);
         }
         return sentences;

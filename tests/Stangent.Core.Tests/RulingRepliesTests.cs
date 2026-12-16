@@ -371,6 +371,31 @@ public sealed class RulingRepliesTests : IDisposable
         Assert.Null(Linked(Root)["comment"]);
     }
 
+    /// <summary>D760: Save puts the new sentence into the FSD, so the finding is keyed by it: the ticket that asked still finds it.</summary>
+    [Fact]
+    public void A_ruling_whose_sentence_was_written_in_the_same_save_is_still_posted_to_the_ticket_that_asked()
+    {
+        Asked(BundleEntry("A refund sends"));
+        PulledHere();
+        Git("config", "user.name", "Pat PM");
+        Git("config", "user.email", "pat@example.com");
+        var tracker = new RecordingTracker();
+        using var writes = new Stangent.Dashboard.DashboardWrites(Root, _ => tracker);
+        TruthMap.Check(Repo, "shop", out _);
+        var map = JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+        var n = (int)map["sections"]!.AsArray().OfType<JsonObject>().SelectMany(x => x["entries"]!.AsArray().OfType<JsonObject>()).Single(e => (string)e["state"]! == "conflict")["n"]!;
+        writes.Rule("shop", [n], "code", "A refund sends the customer a text.", PmAnswers.MapId(map));
+        writes.Save("shop");
+        const string entry = "S-0001|A refund sends the customer a text.";
+        var t = Linked(Root);
+        Assert.Equal((entry, false), ((string?)t["entries"]![0]!["entry"], (bool)t["waiting"]!));
+        writes.PostRuling("shop", Key, entry);
+        var text = Assert.Single(tracker.Posted).Item2;
+        Assert.StartsWith("Ruling: the app is right; the FSD now says “A refund sends the customer a text.”", text);
+        Assert.Contains("on “A refund sends the customer an email.”", text);
+        Assert.Equal("already_posted", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, entry)).Code);
+    }
+
     [Fact]
     public void A_ruling_changed_since_it_was_saved_is_not_posted()
     {

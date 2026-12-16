@@ -18,6 +18,9 @@ edit `rulings.yaml`; you turn their words into `stangent fsd rule` calls, and th
    - a section's question (are all its matches right?): `… <n> yes`; a "no" goes on the one match that isn't right
    - which is right: `… <n> code` (the code is right, the FSD needs updating) or `… <n> fsd` (the FSD is right, the code
      has a bug)
+     With `code`, the FSD's sentence has to change (D760). Read the PM the old sentence and ask what it should say: then
+     `… <n> code --words '<the new sentence>'`. If the app doesn't do it at all, ask whether the sentence goes: then
+     `… <n> code --take-out`. If they leave it for later, plain `code`, and say the FSD keeps the old words until then.
    - code the FSD doesn't mention: `… <n> keep --words '<what it should do, in their words>'` or `… <n> remove`. A keep
      needs one sentence (D417): if the PM says only "keep it", ask what the kept code should do, and use their answer.
    - the rule in their own words: `… <n> --words '<their words, as they said them>'`
@@ -32,7 +35,7 @@ edit `rulings.yaml`; you turn their words into `stangent fsd rule` calls, and th
    the wrong one (then `… <n> clear`, or the right answer). If `ok` is false, say what `error.message` says in
    plain words and ask the PM what they meant.
 5. When the PM is done answering, turn the answers into the FSD's words (D379, D387): run `stangent fsd write $ARGUMENTS`.
-   It writes the PM's own words into the chapters, uncommitted: they replace the sentence the item quoted, and for code no
+   It writes the PM's own words into the chapters, uncommitted: they replace the sentence the item quoted (or take it out, when they said so), and for code no
    section covers they go at the end of a section the PM names. For each item in `result.listed` that needs a section,
    ask the PM which section, then run `stangent fsd write $ARGUMENTS --section <id>` (add `--item <n> --map <id>` when
    more than one waits); never pick one yourself. Read every other `listed` reason back in plain words.

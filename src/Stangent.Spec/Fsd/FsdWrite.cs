@@ -13,7 +13,8 @@ namespace Stangent.Spec.Fsd;
 /// Phase fs layer 4 (D379, D386, D387): <c>stangent fsd write &lt;doc&gt;</c> turns the rulings not yet written into chapter
 /// edits, uncommitted, for a person to read and commit (D380). The PM's own words (<c>restated</c>) are placed by code: they
 /// replace the quoted sentence of a gap or conflict, or, for code no section covers, go at the end of the section named
-/// with <c>--section</c> (without one it is listed, never guessed). A <c>code-right</c> ruling goes to an AI step (D60):
+/// with <c>--section</c> (without one it is listed, never guessed). So is the sentence a PM gave with <c>code-right</c>, and a
+/// sentence they want out of the FSD is taken out (D760). Any other <c>code-right</c> ruling goes to an AI step (D60):
 /// <c>fsd write</c> prepares the drafter's input under a cost cap (rule 9), <see cref="Writer"/> drafts the replacing
 /// sentence with the code lines it describes, and <c>fsd write-check</c> checks each draft by code (the sentence it
 /// replaces is the ruled quote word for word, it replaces only that, every cited <c>path:line</c> is real and inside the
@@ -54,7 +55,7 @@ public static partial class FsdWrite
         var w = new JsonObject { ["state"] = e.State, ["section"] = e.KeySection };
         if (e.KeyQuote is not null) w["quote"] = e.KeyQuote; else w["link"] = e.KeyLink;
         w["ruling"] = e.Ruling;
-        if (e.Ruling is "restated" or "keep" && e.Statement is not null) w["statement"] = e.Statement;
+        if (e.Ruling is "restated" or "keep" or "code-right" && e.Statement is not null && cites is null) w["statement"] = e.Statement;
         if (cites is { Count: > 0 }) w["cites"] = new JsonArray([.. cites.Select(c => (JsonNode)c)]);
         if (who is { Committed: true }) { w["by"] = who.By; w["on"] = who.On; }
         e.WrittenFrom = w;
@@ -65,6 +66,21 @@ public static partial class FsdWrite
         (e.Ruling, e.RulingRaw, e.Statement) = ("confirmed", null, null);
         (e.Flagged, e.New, e.NotFound, e.Disagrees) = (null, false, null, false);
     }
+
+    /// <summary>D760: the entry, its sentence taken out of the FSD: it keeps its state, its key (the sentence as it was) and the ruling,
+    /// as the record of why, and no review brings it back (<see cref="FromKey"/>).</summary>
+    static void MakeTakenOut(RulingEntry e, TruthMap.Person? who)
+    {
+        var w = new JsonObject { ["state"] = e.State, ["section"] = e.KeySection, ["quote"] = e.KeyQuote, ["ruling"] = e.Ruling, ["removed"] = true };
+        if (who is { Committed: true }) { w["by"] = who.By; w["on"] = who.On; }
+        e.WrittenFrom = w;
+        e.TakeOut = false;
+        (e.New, e.Disagrees) = (false, false);
+    }
+
+    /// <summary>D760: a <c>code-right</c> ruling with neither the PM's sentence nor a sentence to take out: the FSD still has the old
+    /// words, until the PM writes new ones or an AI drafts them (paid).</summary>
+    public static bool NeedsSentence(RulingEntry e) => e.IsDifference && e.Ruling == "code-right" && e.Statement is null && !e.TakeOut && e.WrittenFrom is null;
 
     /// <summary>Waiting to be written: a restated or code-right difference, or undocumented code restated or kept with the
     /// PM's sentence (D417), not written, flagged or lost by the last review.</summary>
@@ -270,7 +286,7 @@ public static partial class FsdWrite
     private static partial Regex BreakInside();
 
     /// <summary>Why words can't go into the FSD as they are, or null: one line, no marker, not a heading, not too long.</summary>
-    static string? WordsProblem(string words)
+    internal static string? WordsProblem(string words)
     {
         if (words.Trim().Length == 0) return "the words are empty";
         if (words.Contains('\n') || words.Contains('\r')) return "the words hold a line break; they go in as one sentence or paragraph";
@@ -290,6 +306,20 @@ public static partial class FsdWrite
     {
         where = null;
         if (WordsProblem(words) is { } wp) return wp;
+        if (Find(ch, sectionId, quote, out var sec, out var start, out var end) is { } missing) return missing;
+        var raw = ch.BodyText(sec!);
+        var line = raw[..start].Split('\n')[^1] + raw[start..].Split('\n')[0];
+        if (line.Contains('|') && words.Contains('|')) return "the words hold a `|`, and the sentence sits in a table row";
+        where = sec;
+        if (ch.Replace(sec!, raw[..start] + words + raw[end..]) is { } bad) return bad;
+        ch.Place(sec!, start, end, words.Length);
+        return null;
+    }
+
+    /// <summary>The quote's one place, in the key section or one under it, free to be edited; why not, or null.</summary>
+    static string? Find(Chapters ch, string sectionId, string quote, out ChapterSection? where, out int start, out int end)
+    {
+        (where, start, end) = (null, 0, 0);
         var tree = ch.Subtree(sectionId);
         if (tree.Count == 0) return $"section {sectionId} isn't in the chapter files";
         var hits = new List<(ChapterSection Section, int Start, int End)>();
@@ -304,17 +334,71 @@ public static partial class FsdWrite
         }
         if (total > 1) return $"the quoted words appear {total} times in section {sectionId} and the sections under it, so which to replace can't be told: edit it by hand";
         if (hits.Count == 0) return why ?? $"the quoted words aren't word for word in section {sectionId} any more";
-        var (sec, start, end) = hits[0];
-        if (ch.Unchanged(sec) is { } changed) return changed;
-        var raw = ch.BodyText(sec);
-        var line = raw[..start].Split('\n')[^1] + raw[start..].Split('\n')[0];
-        if (line.Contains('|') && words.Contains('|')) return "the words hold a `|`, and the sentence sits in a table row";
-        if (ch.Overlaps(sec, start, end)) return "the quoted words now sit in words this run wrote for another ruling: write it again after a commit, or by hand";
+        (where, start, end) = hits[0];
+        if (ch.Unchanged(where) is { } changed) return changed;
+        return ch.Overlaps(where, start, end) ? "the quoted words now sit in words this run wrote for another ruling: write it again after a commit, or by hand" : null;
+    }
+
+    /// <summary>
+    /// D760: the quoted sentence taken out of its section: its whole paragraph or list item when it is alone there, else the
+    /// sentence with the space beside it. Checked by code: every other sentence of the section reads as before, so half a
+    /// sentence is never left behind. Why not, or null.
+    /// </summary>
+    static string? RemoveQuote(Chapters ch, string sectionId, string quote, out ChapterSection? where)
+    {
+        where = null;
+        if (Find(ch, sectionId, quote, out var sec, out var start, out var end) is { } missing) return missing;
+        var raw = ch.BodyText(sec!);
+        // A quote copied without its full stop takes the stop with it.
+        if (end < raw.Length && raw[end] is '.' or '!' or '?' && raw[end - 1] is not ('.' or '!' or '?')) end++;
+        var lines = raw.Split('\n');
+        int LineOf(int at) => raw[..at].Count(c => c == '\n');
+        var (from, to) = (LineOf(start), LineOf(end));
+        if (lines[from].TrimStart().StartsWith('|')) return "it sits in a table row: take the row out by hand";
+        static bool Blank(string l) => l.Trim().Length == 0;
+        while (from > 0 && !ItemStart().IsMatch(lines[from]) && !Blank(lines[from - 1])) from--;
+        while (to + 1 < lines.Length && !Blank(lines[to + 1]) && !ItemStart().IsMatch(lines[to + 1])) to++;
+        var blockStart = lines.Take(from).Sum(l => l.Length + 1);
+        var blockEnd = lines.Take(to + 1).Sum(l => l.Length + 1) - 1;
+        var lead = ItemStart().Match(lines[from]) is { Success: true } m ? m.Length : 0;
+        string after;
+        if ((raw[(blockStart + lead)..start] + raw[end..blockEnd]).Trim().Length == 0)
+        {
+            static int Indent(string l) => l.Length - l.TrimStart().Length;
+            var next = lines.Skip(to + 1).FirstOrDefault(l => !Blank(l));
+            if (lead > 0 && next is not null && Indent(next) > Indent(lines[from])) return "other points sit under it in the list: take it out by hand";
+            var kept = lines[..from].Concat(lines[(to + 1)..]).ToList();
+            // The blank lines on both sides of it become one.
+            if (from > 0 && from < kept.Count && Blank(kept[from]) && Blank(kept[from - 1])) kept.RemoveAt(from);
+            after = string.Join('\n', kept);
+        }
+        else
+        {
+            var left = raw[..start];
+            var right = raw[end..].TrimStart(' ', '\t');
+            if (start == blockStart + lead) right = right.TrimStart();
+            else
+            {
+                left = left.TrimEnd(' ', '\t');
+                if (left.EndsWith('\n')) right = right.StartsWith('\n') ? right[1..] : right;
+                else if (right.Length > 0 && !right.StartsWith('\n')) left += " ";
+            }
+            after = left + right;
+        }
+        List<string> had = FsdReading.SectionSentences(raw), has = FsdReading.SectionSentences(after);
+        var gone = had.Count - has.Count;
+        var whole = gone > 0 && Enumerable.Range(0, has.Count + 1).Any(i => had.Take(i).SequenceEqual(has.Take(i)) && had.Skip(i + gone).SequenceEqual(has.Skip(i))
+            && SentenceKey(string.Join(' ', had.GetRange(i, gone))) == SentenceKey(quote));
+        if (!whole) return "the quoted words are only part of a sentence, so taking them out would leave half of one: write a new sentence, or edit it by hand";
         where = sec;
-        if (ch.Replace(sec, raw[..start] + words + raw[end..]) is { } bad) return bad;
-        ch.Place(sec, start, end, words.Length);
+        if (ch.Replace(sec!, after) is { } bad) return bad;
+        var same = raw.Zip(after).TakeWhile(p => p.First == p.Second).Count();
+        ch.Place(sec!, same, Math.Max(same, raw.Length - (after.Length - same)), 0);
         return null;
     }
+
+    [GeneratedRegex(@"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")]
+    private static partial Regex ItemStart();
 
     /// <summary>The words added as a paragraph at the end of the section's own text, before any section under it.</summary>
     static string? Append(Chapters ch, ChapterSection s, string words)
@@ -340,7 +424,14 @@ public static partial class FsdWrite
     /// and with a cost choice (<paramref name="maxCost"/>: a dollar figure, or <c>none</c> for the drafter's own cap)
     /// prepares the AI run for the code-right ones. A ruling drafted from a ticket reply waits until it is committed (D374).
     /// </summary>
-    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, string doc, string? maxCost, string? section, int? item, string? mapId)
+    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, string doc, string? maxCost, string? section, int? item, string? mapId) =>
+        Run(repo, doc, maxCost, section, item, mapId, save: true);
+
+    /// <summary>D760: what <see cref="Run(StangentRepo, string, string?, string?, int?, string?)"/> would write now with no cost cap,
+    /// each sentence old and new, and what it would list; nothing is written.</summary>
+    public static JsonObject Preview(StangentRepo repo, string doc) => Run(repo, doc, null, null, null, null, save: false).Result;
+
+    static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, string doc, string? maxCost, string? section, int? item, string? mapId, bool save)
     {
         var root = repo.Root;
         var path = Rulings.PathFor(root, doc);
@@ -360,7 +451,7 @@ public static partial class FsdWrite
         var blame = TruthMap.Blame(root, path);
         var written = new JsonArray();
         var listed = new JsonArray();
-        void List(RulingEntry e, string why) => listed.Add(new JsonObject { ["entry"] = e.Describe(), ["ruling"] = e.Ruling, ["why"] = why });
+        void List(RulingEntry e, string why) => listed.Add(new JsonObject { ["entry"] = e.Describe(), ["ruling"] = e.Ruling, ["why"] = why, ["undocumented"] = e.IsUndocumented, ["quote"] = e.KeyQuote });
 
         // Nothing is dropped silently (rule 10): a ruling held back by a flag or a lost finding is listed.
         foreach (var (_, e) in file.WithSections.Where(x => Writable(x.Entry) && !Waiting(x.Entry)))
@@ -410,8 +501,9 @@ public static partial class FsdWrite
             target = matches[0];
         }
 
-        // The PM's own words: a restated ruling, or a keep with its sentence (D417), placed as restated words are.
-        foreach (var p in ready.Where(p => p.Entry.Ruling == "restated" || p.Entry.IsUndocumented))
+        // The PM's own words: a restated ruling, a keep with its sentence (D417) or "the code is right" with one (D760), placed as
+        // restated words are; and a sentence the PM wants out.
+        foreach (var p in ready.Where(p => !NeedsSentence(p.Entry)))
         {
             var e = p.Entry;
             var who = TruthMap.Who(e, p.Block, blame);
@@ -426,6 +518,12 @@ public static partial class FsdWrite
                 MakeWritten(e, target!.PermanentId!, e.Statement!, who);
                 written.Add(Written(old, e, target!, "added"));
             }
+            else if (e.TakeOut)
+            {
+                if (RemoveQuote(ch, e.KeySection!, e.KeyQuote!, out var where) is { } why) { List(e, why); continue; }
+                MakeTakenOut(e, who);
+                written.Add(Written(old, e, where!, "taken out"));
+            }
             else
             {
                 if (ReplaceQuote(ch, e.KeySection!, e.KeyQuote!, e.Statement!, out var where) is { } why) { List(e, why); continue; }
@@ -435,7 +533,7 @@ public static partial class FsdWrite
             MoveHashes(file, ch);
         }
 
-        var drafts = ready.Where(p => p.Entry.Ruling == "code-right").ToList();
+        var drafts = ready.Where(p => NeedsSentence(p.Entry)).ToList();
         RunStep? step = null;
         JsonObject? drafting = null;
         if (drafts.Count > 0)
@@ -457,8 +555,11 @@ public static partial class FsdWrite
         if (written.Count > 0)
         {
             CheckWritable(file);
-            ch.Save();
-            PmAnswers.Save(path, yaml, file);
+            if (save)
+            {
+                ch.Save();
+                PmAnswers.Save(path, yaml, file);
+            }
         }
         return (Report(root, doc, written, listed, drafting, ch), step);
     }
@@ -563,7 +664,9 @@ public static partial class FsdWrite
     static JsonObject Written(string old, RulingEntry e, ChapterSection where, string how) => new()
     {
         ["entry"] = old, ["ruling"] = (string?)e.WrittenFrom!["ruling"], ["how"] = how, ["section"] = where.PermanentId, ["title"] = where.Title,
-        ["file"] = where.File, ["words"] = e.KeyQuote,
+        ["file"] = where.File, ["words"] = e.TakenOut ? null : e.KeyQuote,
+        // D760: what stood there before, under which heading, and who ruled (null for an answer not committed yet).
+        ["was"] = (string?)e.WrittenFrom["quote"], ["under"] = $"{where.Id} {where.Title}".Trim(), ["by"] = (string?)e.WrittenFrom["by"], ["on"] = (string?)e.WrittenFrom["on"],
     };
 
     /// <summary>Undocumented code written into a section moves into that section's block (made when it has none).</summary>
@@ -730,7 +833,7 @@ public static partial class FsdWrite
             if (!seen.Add(id)) { errors.Add($"draft {id}: two drafts for {id}; give one"); continue; }
             var probe = new RulingEntry { KeySection = (string?)a["section"], KeyQuote = (string?)a["quote"], State = (string)a["state"]! };
             var found = file.WithSections.FirstOrDefault(x => x.Entry.Problem is null && x.Entry.Key == probe.Key);
-            if (found.Entry is not { } e || !Waiting(e) || e.Ruling != "code-right")
+            if (found.Entry is not { } e || !Waiting(e) || !NeedsSentence(e))
             {
                 (failed[id] = []).Add("its ruling changed since the run was prepared (answered again, flagged, or written)");
                 continue;

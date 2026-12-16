@@ -7310,3 +7310,25 @@ sees it in the diff. A sentence holds one ruling and so one link: one already ru
 behaviour it truly describes (`improvements.md`, DB.6). Two sections' runs can each change `checked.json`, so the second merge may
 conflict there, as two areas' already could. **Built 2026-12-16**; tried on a copy of Kavita, unpaid: 3 behaviours for 10.2, a run each
 for 10.2 and 9.1, and 2.3's own sentence linked with no chapter changed. No AI step was run.
+
+## D760 · "The app is right" changes the FSD's sentence in the same save, or takes it out
+
+**Date:** 2026-12-16. **Who:** the owner ("build it on new sess" to DB.5; "Offer to remove it" for a feature the app never had); the rest is
+my call. Kavita's 9.2 still said 500 MB after the PM ruled the app's 100 MB right, and nothing said the FSD was unchanged.
+**What:**
+1. **The sentence is asked for with the ruling.** "The app is right" opens the FSD's sentence to edit. The ruling stays `code-right` and
+   keeps the words as its `statement`; `fsd write` puts them in by code, free. Before, words given with `code-right` were kept and never
+   used: the AI drafter got the ruling without them.
+2. **Save writes it.** The PM's own words for a difference (this, and `restated`) go into the chapter in the commit that saves the ruling;
+   "Write them into the FSD" is gone. Review and save shows each old and new first, from a dry run that writes nothing, so an answer can be
+   undone until Save (D380 stands). A save that fails half way puts the files back. Save is refused when the answers changed since shown.
+3. **Something the app doesn't do: the sentence can go** (`takeOut`, `fsd rule <n> code --take-out`). Code takes out the sentence, its list
+   item or its paragraph, only when every other sentence reads as before. The ruling stays on record (`writtenFrom.removed`).
+4. **Left for later, it says so:** "The FSD still has the old words", counted in "Needs you"; the AI draft (D379, paid, under a cap) stays
+   the other way to get the words.
+5. A ticket that asked about the old sentence stays linked to the ruling once the sentence changes, so "Post to KEY" still works.
+**Contracts:** `rulings` v2 (`takeOut`, `writtenFrom.removed`), `truth-map` v3 (`takeOut`) and `ticket-bundle` v3 (`takenOut`) gain optional
+fields in place, as D414 and D759 did. **Not included:** words about code no section covers still need a section picked; the 70 bare
+keeps on Kavita have no words to write. **Cost:** recording "the app is right" takes more than one click; Save takes older saved rulings' words along
+with today's, shown but not held back; a sentence in the FSD is undone in git only. **Built 2026-12-16:** on a copy of Kavita in a hidden browser,
+9.2 and 9.1's two-factor sentence saved in one commit, with the two older rulings that had words; 14 rulings there still wait. No AI step was run.

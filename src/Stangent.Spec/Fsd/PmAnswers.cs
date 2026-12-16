@@ -24,7 +24,7 @@ public static class PmAnswers
 
     static StangentException Refuse(string message) => new("bad_answer", message, ExitCodes.Failed);
 
-    public static JsonObject Apply(StangentRepo repo, string doc, int n, string? answer, string? words, string? note, string? mapId = null)
+    public static JsonObject Apply(StangentRepo repo, string doc, int n, string? answer, string? words, string? note, string? mapId = null, bool takeOut = false)
     {
         var root = repo.Root;
         var mapPath = TruthMap.JsonPath(root, doc);
@@ -47,7 +47,7 @@ public static class PmAnswers
         answer = string.IsNullOrWhiteSpace(answer) ? null : Norm(answer);
         words = string.IsNullOrWhiteSpace(words) ? null : words.Trim();
         note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
-        if (answer is null && words is null && note is null)
+        if (answer is null && words is null && note is null && !takeOut)
             throw Refuse($"Say the answer to {n}: for example `yes`, `fsd`, `keep`, or `--words \"the rule in your words\"`.");
 
         var (section, entry) = Find(map, n);
@@ -58,7 +58,7 @@ public static class PmAnswers
             var sid = (string)section!["sectionId"]!;
             var block = file.Sections.FirstOrDefault(b => b.SectionId == sid)
                 ?? throw Refuse($"{n} ({Heading(section)}) isn't in rulings.yaml any more: a review refresh changed it. Run `stangent fsd rulings-check {doc}` and read the view again.");
-            if (words is not null || note is not null) throw Refuse($"{n} asks whether {Heading(section)}'s matches are all right: answer `yes`, or answer `no` on the one that isn't. Words and notes go on an entry's own number.");
+            if (words is not null || note is not null || takeOut) throw Refuse($"{n} asks whether {Heading(section)}'s matches are all right: answer `yes`, or answer `no` on the one that isn't. Words and notes go on an entry's own number.");
             if (answer is "clear") { (block.Matches, block.MatchesRaw) = (null, null); said = "not confirmed (cleared)"; }
             else if (Yes.Contains(answer))
             {
@@ -81,10 +81,12 @@ public static class PmAnswers
         if (target.State != probe.State)
             throw Refuse($"{n} ({what}) has changed since the view was made: the review now calls it a {target.State}. Run `stangent fsd rulings-check {doc}` and read it again.");
 
+        // D760: the FSD no longer says it, so there is nothing to answer.
+        if (target.TakenOut) throw Refuse($"{n}: its sentence was taken out of the FSD. To rule on it again, put the sentence back in the chapter first.");
         if (answer is "drop")
         {
             if (target.NotFound is null && !JiraRulings.FromTicket(target)) throw Refuse($"Only an item the last review didn't find again, or one a ticket's reply added, can be dropped; {n} was found. Answer it instead.");
-            if (words is not null || note is not null) throw Refuse("`drop` removes the item, so it takes no words or note.");
+            if (words is not null || note is not null || takeOut) throw Refuse("`drop` removes the item, so it takes no words or note.");
             if (found.Section is { } sb)
             {
                 sb.Entries.Remove(target);
@@ -106,8 +108,17 @@ public static class PmAnswers
         // D417: a bare keep says nothing about how the kept code should work, so it would back no ticket and could turn a real bug away.
         if (ruling == "keep" && words is null && target.Statement is null)
             throw Refuse($"{n}: keep needs one sentence in your words, what the kept code should do: `keep --words \"…\"` (D417).");
+        // D760: "the app is right" on something it doesn't do may mean the sentence goes; the app doing it differently needs new words.
+        if (takeOut && (target.State != "gap" || ruling != "code-right" || words is not null))
+            throw Refuse($"{n}: a sentence is taken out of the FSD only when the app doesn't do what it says and the app is right: `code --take-out`, with no words.");
+        if (ruling == "code-right" && words is not null)
+        {
+            if (FsdReview.NormalizeQuote(words) == FsdReview.NormalizeQuote(target.KeyQuote)) throw Refuse("That is the sentence the FSD has now. Change it to say what the app does.");
+            if (FsdWrite.WordsProblem(words) is { } bad) throw Refuse($"The sentence can't go into the FSD: {bad}.");
+        }
         if (ruling is not null)
         {
+            target.TakeOut = takeOut;
             var oldStatement = target.Statement;
             if (ruling.Length == 0) (target.Ruling, target.RulingRaw, target.Statement) = (null, null, null);
             else
@@ -131,15 +142,15 @@ public static class PmAnswers
         {
             null => "note added",
             "" => "cleared: not answered",
-            _ => RulingWordsWith(ruling, target.Statement) + (note is not null ? ", with your note" : ""),
+            _ => RulingWordsWith(ruling, target.Statement, target.TakeOut) + (note is not null ? ", with your note" : ""),
         };
         if (replacedNote) said += " (your earlier note was replaced)";
         if (target.NotFound is not null && ruling is { Length: > 0 }) said += $" (still marked: the review of `{target.NotFound}` didn't find it again)";
         return Report(doc, n, what, said, path, root, "ruling", target.Ruling, target.Statement, target.PmNote, builtId);
     }
 
-    static string RulingWordsWith(string ruling, string? statement) =>
-        ruling == "restated" ? $"in your words: \"{statement}\"" : TruthMap.RulingWords(ruling) + (statement is not null ? $", in your words: \"{statement}\"" : "");
+    static string RulingWordsWith(string ruling, string? statement, bool takeOut) =>
+        ruling == "restated" ? $"in your words: \"{statement}\"" : takeOut ? "the code is right; the FSD's sentence is taken out" : TruthMap.RulingWords(ruling) + (statement is not null ? $", in your words: \"{statement}\"" : "");
 
     /// <summary>The answer as a ruling of the entry's kind, or a refusal naming the answers it takes.</summary>
     static string Ruling(string state, string answer, int n)

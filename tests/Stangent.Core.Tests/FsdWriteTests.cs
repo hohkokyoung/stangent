@@ -374,6 +374,42 @@ public sealed class FsdWriteTests : IDisposable
         Assert.Contains("Orders ship **within two days of payment. Always** on time.", text);
     }
 
+    /// <summary>D760: a sentence taken out leaves every other one as it was, whatever it sits in; what can't be is listed, with why.</summary>
+    [Theory]
+    [InlineData("Before it. Orders ship within two days of payment. After it.", "Before it. After it.")]
+    [InlineData("Before it. Orders ship within two days of payment.", "Before it.")]
+    [InlineData("Orders ship within two days of payment. After it.", "After it.")]
+    [InlineData("Before it.\nOrders ship within two days of payment.\nAfter it.", "Before it.\nAfter it.")]
+    [InlineData("Before it. Orders ship within\ntwo days of payment. After it.", "Before it. After it.")]
+    [InlineData("Before it.\n\nOrders ship within two days of payment.\n\nAfter it.", "Before it.\n\nAfter it.")]
+    [InlineData("- One point.\n- Orders ship within two days of payment.\n- Another point.", "- One point.\n- Another point.")]
+    [InlineData("- One point.\n- **Orders ship within two days of payment.**\n\nAfter it.", "- One point.\n\nAfter it.")]
+    [InlineData("- Orders ship within two days of payment. And more.\n- Another point.", "- And more.\n- Another point.")]
+    [InlineData("- Orders ship within two days of payment.\n  - Under it.", null, "other points sit under it")]
+    [InlineData("When it rains, Orders ship within two days of payment.", null, "only part of a sentence")]
+    [InlineData("| Rule |\n| --- |\n| Orders ship within two days of payment. |", null, "table row")]
+    public void A_sentence_is_taken_out_and_nothing_else_changes(string text, string? left, string? why = null)
+    {
+        var path = ChapterOf("S-0001");
+        var whole = File.ReadAllText(path).Replace("Orders ship within two days of payment.", text, StringComparison.Ordinal);
+        File.WriteAllText(path, whole);
+        Commit("the shape");
+        Rulings.Refresh(Repo, "shop");
+        Rule("Orders ship within", "ruling", "code-right\n        takeOut: true");
+        var (result, step) = FsdWrite.Run(Repo, "shop", null, null, null, null);
+        Assert.Null(step);
+        if (left is null)
+        {
+            Assert.Contains(why!, (string)Assert.Single(result["listed"]!.AsArray())!["why"]!, StringComparison.Ordinal);
+            Assert.Equal(whole, File.ReadAllText(path));
+            return;
+        }
+        Assert.Equal("taken out", (string?)Assert.Single(result["written"]!.AsArray())!["how"]);
+        Assert.Equal(whole.Replace(text, left, StringComparison.Ordinal), File.ReadAllText(path));
+        Assert.True((bool)FsdCheck.Run(Repo, "shop", [], [])["ok"]!);
+        Assert.Equal(("gap", "code-right", true), (Written(Read()).State, Written(Read()).Ruling, Written(Read()).TakenOut));
+    }
+
     string ChapterOf(string id) => Path.Combine(ChapterDir, Chapters().Keys.Single(k => k.Contains(id.Replace("-", "").ToLowerInvariant(), StringComparison.Ordinal)));
 
     [Fact]

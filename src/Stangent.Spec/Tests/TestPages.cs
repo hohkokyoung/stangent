@@ -344,6 +344,7 @@ public static partial class TestPages
             {
                 var link = e!["link"];
                 if ((string?)link?["kind"] != "flow" || (string?)link["id"] is not { } flow) continue;
+                if ((bool?)e["writtenFrom"]?["removed"] == true) continue;   // D760: the FSD no longer says it
                 var quote = (string?)e["key"]?["quote"];
                 var sentence = quote ?? e["notes"]?.AsArray().Select(n => (string?)n).FirstOrDefault() ?? "";
                 (result.TryGetValue(flow, out var list) ? list : result[flow] = [])

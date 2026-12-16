@@ -1087,6 +1087,10 @@
                   "null"
                 ]
               },
+              "takenOut": {
+                "description": "D760: the PM took its sentence out of the FSD, as the app doesn't do it; key.quote is the sentence as it was. Absent means false.",
+                "type": "boolean"
+              },
               "via": {
                 "description": "How it reaches the ticket (D410): file (an evidence line in a ticket file), flow:<id> (its link is a flow the ticket's own code sits in), screen:<id> (its link is the screen that screen-opens flow opens). Absent in bundles from before D410. section (D426 (4)): a feature's FSD sentence in a section the ticket's other entries sit in.",
                 "type": "string",

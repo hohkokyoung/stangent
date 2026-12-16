@@ -176,7 +176,9 @@ public sealed class DashboardWritesTests : IDisposable
         // Ruled and saved long ago in the PM's own words, never written into the FSD: the next write takes it along.
         var writes = new DashboardWrites(Root);
         writes.Rule("shop", [Question("conflict")], null, "A refund sends no email; the shop calls the customer.", PmAnswers.MapId(Map()));
-        writes.Save("shop");
+        // Committed as `/stangent:rule` can leave it, or a save from before D760: the page's own Save writes the words too.
+        Commit("ruled, words not written");
+        TruthMap.Check(Repo, "shop", out _);
         var own = Assert.Single(writes.Changes("shop")["words"]!["ownFrom"]!.AsArray())!;
         Assert.Equal(("1 Orders", "Pat PM"), ((string?)own["where"], (string?)own["by"]));
         Assert.NotNull((string?)own["on"]);
@@ -184,6 +186,127 @@ public sealed class DashboardWritesTests : IDisposable
         writes.Words("shop", null, null, null);
         var from = Assert.Single(Assert.Single(writes.Review("shop")["sentences"]!.AsArray())!["from"]!.AsArray())!;
         Assert.Equal("Pat PM", (string?)from["by"]);
+    }
+
+    JsonObject Finding(string fsd) => TruthMapPage.Build(Map(), "Shop")["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray())
+        .SelectMany(r => r!["findings"]!.AsArray()).OfType<JsonObject>().Single(f => (string?)f["fsd"] == fsd);
+    JsonObject RowOf(string key) => TruthMapPage.Build(Map(), "Shop")["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).OfType<JsonObject>().Single(r => (string?)r["key"] == key);
+
+    /// <summary>D760: Kavita's 9.2 said 500 MB after the PM ruled the app's 100 MB right.</summary>
+    [Fact]
+    public void The_app_is_right_with_the_new_sentence_changes_the_fsd_in_the_same_save()
+    {
+        const string old = "A refund sends the customer an email.", now = "A refund sends the customer a text.";
+        var writes = new DashboardWrites(Root);
+        var before = Chapters();
+        var e = Assert.Throws<StangentException>(() => writes.Rule("shop", [Question("conflict")], "code", old, PmAnswers.MapId(Map())));
+        Assert.Contains("the sentence the FSD has now", e.Message, StringComparison.Ordinal);
+        writes.Rule("shop", [Question("conflict")], "code", now, PmAnswers.MapId(Map()));
+        var words = writes.Changes("shop")["words"]!;
+        Assert.Equal((1, 0), ((int)words["own"]!, (int)words["toDraft"]!));   // the PM's words, so no AI
+        Assert.Equal(("on-save", false, 0), ((string?)Finding(old)["oldWords"], (bool)Finding(old)["needsWords"]!, (int)RowOf("S-0001")["need"]!));
+
+        // Shown old and new before anything is written: the answer can still be undone.
+        var sentence = Assert.Single(writes.Review("shop")["sentences"]!.AsArray())!;
+        Assert.Equal(("1 Orders", old, now), ((string?)sentence["under"], (string?)sentence["before"]![0], (string?)sentence["after"]![0]));
+        Assert.False((bool)sentence["from"]![0]!["drafted"]!);
+        Assert.Equal(before, Chapters());
+
+        // A page that showed older answers can't save these.
+        Assert.Equal("map_rebuilt", Assert.Throws<StangentException>(() => writes.Save("shop", "00000000")).Code);
+        var head = Git("rev-list", "--count", "HEAD").Trim();
+        Assert.Equal(1, (int)writes.Save("shop", PmAnswers.MapId(Map()))["words"]!);
+        Assert.Equal(int.Parse(head, System.Globalization.CultureInfo.InvariantCulture) + 1, int.Parse(Git("rev-list", "--count", "HEAD"), System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(before.Replace(old, now, StringComparison.Ordinal), Chapters());
+        Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+
+        // Settled: the sentence agrees with the app, from the PM's own words, and the next review's refresh keeps it.
+        Assert.Equal(("agreed", "Written into the FSD", (string?)null), ((string?)Finding(now)["kind"], (string?)Finding(now)["ruling"], (string?)Finding(now)["oldWords"]));
+        Assert.Contains("a ruling that the code is right, in the PM's own words", TruthView.ReadAll(Root, "shop"), StringComparison.Ordinal);
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok);
+        Assert.Equal("Written into the FSD", (string?)Finding(now)["ruling"]);
+    }
+
+    [Fact]
+    public void The_app_is_right_with_no_sentence_says_the_fsd_has_the_old_words_and_waits()
+    {
+        const string old = "A refund sends the customer an email.";
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("conflict")], "code", null, PmAnswers.MapId(Map()));
+        writes.Save("shop");
+        var row = RowOf("S-0001");
+        Assert.Equal(("owed", true, 1, TruthMapPage.WordsNeeded), ((string?)Finding(old)["oldWords"], (bool)Finding(old)["needsWords"]!, (int)row["need"]!, (string?)row["sectionStatus"]));
+        Assert.Equal("The FSD still has the old words in 1 place where the app was ruled right.", (string?)row["why"]);
+
+        // The sentence given later is a draft on a saved ruling: its author stays, and the next save writes it.
+        writes.Rule("shop", [Question("conflict")], "code", "A refund sends the customer a text.", PmAnswers.MapId(Map()));
+        Assert.Equal((false, "Pat PM"), ((bool?)Finding(old)["committed"], (string?)Finding(old)["by"]));
+        // Left for later again: the saved ruling stands as it was.
+        writes.Rule("shop", [Question("conflict")], "code", null, PmAnswers.MapId(Map()));
+        Assert.Equal((true, "owed"), ((bool?)Finding(old)["committed"], (string?)Finding(old)["oldWords"]));
+        Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+    }
+
+    /// <summary>The app never did it: the FSD shouldn't say it at all.</summary>
+    [Fact]
+    public void A_sentence_about_something_the_app_doesnt_do_can_be_taken_out()
+    {
+        const string gap = "Orders ship within two days of payment.";
+        var path = Path.Combine(Root, "specs", "fsd", "shop", "review.json");
+        var review = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        review["findings"]!.AsArray().Add((JsonNode)F("gap", "1", "S-0001", gap, "No shipping rule.", "src/orders.ts:9"));
+        File.WriteAllText(path, review.ToJsonString());
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("a gap");
+        var writes = new DashboardWrites(Root);
+        var before = Chapters();
+        // Only for what the app doesn't do: an app that does it differently needs a new sentence.
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => writes.Rule("shop", [Question("conflict")], "code", null, PmAnswers.MapId(Map()), takeOut: true)).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => writes.Rule("shop", [Question("gap")], "fsd", null, PmAnswers.MapId(Map()), takeOut: true)).Code);
+
+        writes.Rule("shop", [Question("gap")], "code", null, PmAnswers.MapId(Map()), takeOut: true);
+        Assert.Equal((true, "on-save"), ((bool)Finding(gap)["takeOut"]!, (string?)Finding(gap)["oldWords"]));
+        var sentence = Assert.Single(writes.Review("shop")["sentences"]!.AsArray())!;
+        Assert.Equal((gap, 0), ((string?)sentence["before"]![0], sentence["after"]!.AsArray().Count));
+        writes.Rule("shop", [Question("gap")], "clear", null, PmAnswers.MapId(Map()));
+        Assert.Empty(writes.Review("shop")["sentences"]!.AsArray());
+
+        writes.Rule("shop", [Question("gap")], "code", null, PmAnswers.MapId(Map()), takeOut: true);
+        writes.Save("shop");
+        Assert.Equal(before.Replace(gap + "\n\n", "", StringComparison.Ordinal), Chapters());
+        // On record: what it said and who ruled, nothing owed.
+        var f = Finding(gap);
+        Assert.Equal((true, false, "Pat PM", "Ruled: the app is right, and the sentence was taken out of the FSD"), ((bool)f["takenOut"]!, (bool)f["needsWords"]!, (string?)f["by"], (string?)f["ruling"]));
+        Assert.Equal((0, 0), ((int)writes.Changes("shop")["words"]!["own"]!, (int)writes.Changes("shop")["words"]!["toDraft"]!));
+
+        // The same review doesn't bring it back; an FSD that says it again asks again.
+        Rulings.Refresh(Repo, "shop");
+        Assert.Equal((true, (string?)null), (Entry().TakenOut, Entry().Flagged));
+        Commit("refresh");
+        var chapter = Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Single(x => File.ReadAllText(x).Contains("A refund sends", StringComparison.Ordinal));
+        File.WriteAllText(chapter, File.ReadAllText(chapter).Replace("A refund sends", gap + "\n\nA refund sends", StringComparison.Ordinal));
+        Commit("said again");
+        Rulings.Refresh(Repo, "shop");
+        Assert.Equal((false, (string?)null, Rulings.SaidAgain), (Entry().TakenOut, Entry().Ruling, Entry().Flagged));
+
+        RulingEntry Entry() => Rulings.Load(Root, "shop").File!.All.Single(x => x.KeyQuote == gap);
+    }
+
+    [Fact]
+    public void A_save_that_fails_half_way_puts_the_fsd_and_the_answers_back()
+    {
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("conflict")], "code", "A refund sends the customer a text.", PmAnswers.MapId(Map()));
+        var (chapters, rulings) = (Chapters(), File.ReadAllText(Rulings.PathFor(Root, "shop")));
+        // A commit that can't be made: another git is using the repo.
+        Write(".git/refs/heads/" + Git("rev-parse", "--abbrev-ref", "HEAD").Trim() + ".lock", "");
+        Assert.Equal("git_failed", Assert.Throws<StangentException>(() => writes.Save("shop")).Code);
+        Assert.Equal((chapters, rulings), (Chapters(), File.ReadAllText(Rulings.PathFor(Root, "shop"))));
+        File.Delete(Assert.Single(Directory.GetFiles(Path.Combine(Root, ".git", "refs", "heads"), "*.lock")));
+        Assert.Equal(1, (int)writes.Save("shop")["words"]!);
     }
 
     [Fact]

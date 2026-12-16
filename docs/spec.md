@@ -443,7 +443,7 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   appear, undocumented code by link, then matches; the order is stable, so a refresh moves no line. Each match has a
   **confidence** set by code (D366 (4)): high when every run found it and it links to a flow or a screen, medium for one of
   those, low for neither. The PM edits only `ruling` (gap or conflict: `code-right`, `fsd-right`, `restated`; undocumented:
-  `keep`, `remove`, `restated`; match: `confirmed`, `not-a-match`), `statement` (required for `restated`), `pmNote` and a
+  `keep`, `remove`, `restated`; match: `confirmed`, `not-a-match`), `statement` (required for `restated`), `takeOut: true` (D760, with `code-right` on a gap: its sentence goes out of the FSD), `pmNote` and a
   section's `matches: confirmed` (all its matches at once), and deletes a `flagged:` or `new:` line once they've looked.
   On a refresh: the same key keeps its ruling; a new finding gets a blank entry, and a new match in a section whose
   matches are confirmed gets `new: true`; an old entry no run finds again stays, marked `notFound: <review commit>`, when
@@ -526,7 +526,7 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   a `no`), then each difference or undocumented entry with a headline (the review's first note), "Spec says" / "App
   does", where it stands, how sure, the PM's words, how it works today (D416) and, while open, the answers with what each
   causes ("`code`: the app is right. The spec changes to say what the app does, and a ticket asking for the spec's way is
-  turned away"). The code is folded at the bottom for developers: each entry's lines and link, and each linked flow's
+  turned away"; for something the app doesn't do, the sentence is taken out or changed, D760). The code is folded at the bottom for developers: each entry's lines and link, and each linked flow's
   picks with their words. `TruthView.ReadAll` gives the whole view as one text, for Claude and checks.
 - **Flows in plain words** (D416, `FlowWords`; `stangent fsd view <doc> [--max-cost N|none]`, `fsd view-check <doc>`,
   `plugin/scripts/fsd-view-run.sh --max-cost N <doc>`): code picks from each flow a numbered question links to (never a
@@ -558,7 +558,8 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   with no matches). The PM tells Claude "12 yes, 13 the FSD is right" (`/stangent:rule <doc>`, `plugin/commands/rule.md`),
   and Claude runs **`stangent fsd rule <doc> <n> [answer] [--words "…"] [--note "…"]`**: `yes`/`no` for a match or a
   section's matches, `code`/`fsd` for a difference, `keep`/`remove` for undocumented code, `--words` for the rule in the
-  PM's words (restated, or with any answer), `clear` to undo, `drop` for an item the review didn't find again. The number
+  PM's words (restated, or with any answer; with `code`, the sentence the FSD should have instead, D760), `code --take-out` for a
+  sentence about something the app doesn't do, `clear` to undo, `drop` for an item the review didn't find again. The number
   goes back to its key through `truth-map.json` (the map the PM read), and the key is looked up in today's
   `rulings.yaml`: an item a refresh removed or changed in kind is refused, never put on another. An answer that doesn't
   fit its item, or would leave the file one `rulings-check` refuses (a match `restated`), is refused, and nothing is
@@ -584,7 +585,12 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   own words (`restated`) are placed by code: for a gap or conflict they replace the quoted sentence, found word for word
   (spacing, curly quotes and `*`/`` ` `` marks aside) in the entry's section or one under it; for code no section covers
   they are added as a paragraph at the end of the section `--section` names (by id or number; `--item`, the truth-map
-  number, when more than one waits), and without `--section` they are listed, never guessed. A ruling that the code is
+  number, when more than one waits), and without `--section` they are listed, never guessed. D760: the sentence a PM gave
+  with `code-right` is placed the same way, with `ruling: code-right` and their `statement` in `writtenFrom` (no `cites`: those are a
+  draft's); and one ruled `takeOut` is taken out: its whole list item or paragraph when alone there, else the sentence, and only
+  when every other sentence of the section reads as before (a part of a sentence, a table row or a point with others under it is
+  listed for a hand edit). Its entry keeps its state, key and ruling with `writtenFrom.removed: true`, as the record of why; no
+  review brings it back, and if the FSD says it again it is flagged and asked again. Any other ruling that the code is
   right goes to an AI step (D60): with `--max-cost` (dollars, or `none` for the drafter's own $2) `fsd write` writes the
   input of `stangent-fsd-writer` (each entry W1, W2, … with the sentence to replace, its section's text, the review's
   words and the linked code), the driver `plugin/scripts/fsd-write-run.sh --max-cost N <doc>` runs it read-only in a

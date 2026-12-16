@@ -71,6 +71,22 @@ describe('Save answers (D705)', () => {
     expect(await screen.findByText(/Saved as Pat on branch/)).toBeTruthy();
     expect(screen.getByText(/Nothing was pushed/)).toBeTruthy();
     expect(posts.map((p) => p.url)).toEqual(['/api/review/kavita-fsd', '/api/save/kavita-fsd']);
+    // D760: the answers shown are the ones saved: the map they came from goes with it.
+    expect(posts[1].body).toEqual({ mapId: 'ab12cd34' });
+  });
+
+  it('needs no click of its own for the PM\'s sentences: Save puts them in, and says which stay out (D760)', async () => {
+    server({ '/api/review/': { ...review, changes: { added: [], removed: [], renamed: [], moved: [], changed: [] },
+      sentences: [{ file: 'x.md', under: '9.1 Account', before: ['Two-factor sign-in.'], after: [], from: [{ by: 'Test PM', on: '2026-12-15', drafted: false }] }],
+      notGoingIn: [{ quote: 'Old words.', why: 'it sits in a table row' }] } });
+    const none = { ...map, chapters: [] };
+    render(<SavePage doc="kavita-fsd" map={none} changes={changes({ unsavedAnswers: 0, files: [], words: { own: 1, toPlace: [], toDraft: 0, sections: [] } })} reload={async () => {}} />);
+    expect(screen.getByText(/1 ruling changes a sentence when you save/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Write them/ })).toBeNull();
+    expect(await screen.findByText('Removed.')).toBeTruthy();
+    expect(screen.getByText(/it sits in a table row/)).toBeTruthy();
+    // Nothing new answered, yet a ruling saved before still has its sentence to change.
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(false));
   });
 
   it("won't save without a git name, and says how to set one", async () => {

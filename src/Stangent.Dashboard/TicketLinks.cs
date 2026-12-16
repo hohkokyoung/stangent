@@ -23,6 +23,11 @@ public static class TicketLinks
             .Concat((map["undocumented"] as JsonArray ?? []).OfType<JsonObject>()).ToList();
         var byKey = entries.Where(e => TruthMapPage.EntryKey(e["key"] as JsonObject) is not null)
             .GroupBy(e => TruthMapPage.EntryKey(e["key"] as JsonObject)!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        // D760: Save writes a ruling into the FSD in the same commit, and the entry is then keyed by its new sentence: a ticket that
+        // asked about the old one is linked to the entry it became.
+        var became = entries.Where(e => e["writtenFrom"] is JsonObject w && TruthMapPage.EntryKey(w) is not null)
+            .GroupBy(e => TruthMapPage.EntryKey(e["writtenFrom"] as JsonObject)!).ToDictionary(g => g.Key, g => TruthMapPage.EntryKey(g.First()["key"] as JsonObject), StringComparer.Ordinal);
+        string? Now(string? entry) => entry is not null && !byKey.ContainsKey(entry) && became.GetValueOrDefault(entry) is { } now ? now : entry;
         var tickets = new SortedDictionary<string, JsonObject>(Comparer<string>.Create(CompareKeys));
 
         JsonObject Ticket(string key) => tickets.TryGetValue(key, out var t) ? t : tickets[key] = new JsonObject
@@ -54,7 +59,7 @@ public static class TicketLinks
                 var verdict = stop?["verdict"] as JsonObject;
                 var stoppedOn = verdict?["entry"] as JsonObject;
                 // Only this FSD's entries; a proof that stopped on nothing ("not covered") links to no entry.
-                var entry = stoppedOn is not null && ((string?)stoppedOn["doc"] ?? doc) == doc ? TruthMapPage.EntryKey(stoppedOn["key"] as JsonObject) : null;
+                var entry = stoppedOn is not null && ((string?)stoppedOn["doc"] ?? doc) == doc ? Now(TruthMapPage.EntryKey(stoppedOn["key"] as JsonObject)) : null;
                 var question = Question(paths, pulled);
                 // A ticket that neither stopped on this FSD nor asked anything here isn't linked to it.
                 if (entry is null && !tickets.ContainsKey(key) && (question is null || stoppedOn is not null)) continue;
@@ -79,7 +84,7 @@ public static class TicketLinks
                 }
                 t["posted"] = new JsonArray([.. RulingPosts.Load(paths).Select(p => (JsonNode)new JsonObject
                 {
-                    ["entry"] = (string?)p["entry"], ["by"] = (string?)p["by"], ["at"] = (string?)p["at"], ["commentId"] = (string?)p["commentId"],
+                    ["entry"] = Now((string?)p["entry"]), ["by"] = (string?)p["by"], ["at"] = (string?)p["at"], ["commentId"] = (string?)p["commentId"],
                 })]);
             }
 

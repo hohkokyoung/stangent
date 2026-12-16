@@ -167,7 +167,7 @@ public static class TruthList
                 // D364, D374: a ruling drafted from a ticket reply counts once a person confirms it by committing.
                 if (usable && e["jira"] is JsonObject jira && (bool?)e["committed"] != true)
                     (usable, why) = (false, $"its ruling was drafted from a ticket reply ({(string?)jira["key"]}, comment {(string?)jira["comment"]}) and isn't committed yet: commit {Path.GetRelativePath(repo.Root, Path.Combine(Path.GetDirectoryName(path)!, "rulings.yaml")).Replace('\\', '/')}, then run `stangent fsd rulings-check {doc}`");
-                entries.Add(new JsonObject
+                var listed = new JsonObject
                 {
                     ["id"] = $"T{++n}", ["doc"] = doc, ["n"] = (int)e["n"]!,
                     ["section"] = (string?)s?["section"], ["sectionId"] = (string?)s?["sectionId"], ["title"] = (string?)s?["title"],
@@ -175,7 +175,10 @@ public static class TruthList
                     ["ruling"] = (string?)e["ruling"], ["statement"] = (string?)e["statement"], ["confidence"] = (string?)e["confidence"],
                     ["by"] = (string?)e["by"], ["notes"] = e["notes"]!.DeepClone(), ["evidence"] = new JsonArray([.. evidence.Select(v => (JsonNode)v)]),
                     ["usable"] = usable, ["why"] = why, ["via"] = via,
-                });
+                };
+                // D760: the PM took its sentence out of the FSD, as the app doesn't do it.
+                if ((bool?)e["writtenFrom"]?["removed"] == true) listed["takenOut"] = true;
+                entries.Add(listed);
                 if (s is not null && !used.Contains(s)) used.Add(s);
             }
             // D426 (4): sentences features wrote into this doc on their branches: pending until merged.
@@ -298,11 +301,12 @@ public static class TruthList
         if (entries.Count == 0) { md.Append("Nothing in the truth map covers this ticket's files, or the flows and screens its code is on: no rule the PM agreed says what should happen here.\n\n"); return; }
         foreach (var e in entries)
         {
-            md.Append($"- **{e["id"]}** ({e["doc"]} {Heading(e)}, item {e["n"]}): {TruthMap.StateWords((string)e["state"]!)}");
+            md.Append($"- **{e["id"]}** ({e["doc"]} {Heading(e)}, item {e["n"]}): {((bool?)e["takenOut"] == true ? "Not in the app, and taken out of the FSD" : TruthMap.StateWords((string)e["state"]!))}");
             if ((string?)e["confidence"] is { } c) md.Append($" ({c} confidence)");
             md.Append((string?)e["ruling"] is { } r ? $" · ruled: {TruthMap.RulingWords(r)}" : "");
             md.Append((bool)e["usable"]! ? (string?)e["why"] is { } w ? $" · can back a ticket ({w})" : " · can back a ticket" : $" · **can't back a ticket**: {e["why"]}").Append('\n');
-            if ((string?)e["key"]!["quote"] is { } q) md.Append($"  - The FSD says: “{Quotes.Normalize(q)}”\n");
+            if ((string?)e["key"]!["quote"] is { } q)
+                md.Append((bool?)e["takenOut"] == true ? $"  - The FSD said, until the PM took it out because the app doesn't do it: “{Quotes.Normalize(q)}”\n" : $"  - The FSD says: “{Quotes.Normalize(q)}”\n");
             if ((string?)e["statement"] is { } st)
                 md.Append((string?)e["ruling"] == "keep" ? $"  - The PM's words (how the kept code should work): {st}\n" : $"  - The PM's words: {st}\n");
             foreach (var note in e["notes"]!.AsArray()) md.Append($"  - The review: {(string)note!}\n");

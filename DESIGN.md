@@ -94,7 +94,7 @@ The same word means the same thing on every page.
 | Word | Tokens | Meaning |
 |---|---|---|
 | Ruling needed, To confirm | `--accent` | waits on a person's decision |
-| Words needed, Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
+| Words needed, FSD still to change (D760), Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
 | Differs, Deploy failed | `--warn-*` | the FSD and the app disagree; a step failed |
 | Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
 | Not in the app, Not checked, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |

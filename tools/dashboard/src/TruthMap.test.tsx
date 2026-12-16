@@ -185,8 +185,79 @@ describe('ruling from the page (D705)', () => {
     expect(screen.queryByText(/draft until you review and save/)).toBeNull();
     // D736: one question, no toggle: its answers are always shown.
     expect(screen.queryByRole('button', { name: /answers/ })).toBeNull();
-    fireEvent.click(within(group).getByRole('button', { name: 'The app is right: change the FSD' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'The FSD is right: change the app' }));
+    await waitFor(() => expect(calls).toEqual([[[28], 'fsd', undefined]]));
+  });
+
+  // D760 (the owner): "the app is right" no longer records in one click: the FSD's sentence must change with it.
+  it('opens the FSD\'s sentence to change when the app is right, and records it only once it is changed (D760)', async () => {
+    const calls: unknown[][] = [];
+    open(data, 'S-0019', 'rulings', async (...a) => { calls.push(a); });
+    fireEvent.click(screen.getByRole('button', { name: 'The app is right: change the FSD' }));
+    const field = screen.getByLabelText(/Change the FSD's sentence/) as HTMLTextAreaElement;
+    const record = screen.getByRole('button', { name: 'Record answer' }) as HTMLButtonElement;
+    expect([field.value, record.disabled]).toEqual(['More than 25 items.', true]);
+    fireEvent.change(field, { target: { value: 'More than 10 items.' } });
+    fireEvent.click(record);
+    await waitFor(() => expect(calls).toEqual([[[28], 'code', 'More than 10 items.']]));
+  });
+
+  it('can leave the old words for now, and then says the FSD still has them and asks for the new sentence (D760)', async () => {
+    const calls: unknown[][] = [];
+    open(data, 'S-0019', 'rulings', async (...a) => { calls.push(a); });
+    fireEvent.click(screen.getByRole('button', { name: 'The app is right: change the FSD' }));
+    expect(screen.getByText(/an AI can draft new ones under a spending limit/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Leave the old words for now' }));
     await waitFor(() => expect(calls).toEqual([[[28], 'code', undefined]]));
+    cleanup();
+
+    const owed = finding({ kind: 'differs', standing: 'ruled', question: 58, fsd: 'Larger than 500 MB.', ruling: 'Ruled: the app is right', rulingCode: 'code-right',
+      by: 'Test PM', on: '2026-12-15', committed: true, needsWords: true, oldWords: 'owed' });
+    open(only(row({ key: 'S-0026', number: '9.2', title: 'Preferences', sectionStatus: 'words-needed', need: 1, findings: [owed], sentences: [{ text: 'Larger than 500 MB.', mark: 'needs-you' }] })),
+      'S-0026', 'rulings', async (...a) => { calls.push(a); });
+    expect(document.querySelector('.subtitle')!.textContent).toBe('A sentence to change in the FSD waits on you. Its one sentence still has the old words.');
+    expect(document.querySelector('.finding-head')!.textContent).toContain('FSD still to change');
+    expect(document.querySelector('.old-words')!.textContent).toBe('The FSD still has the old words.');
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Write the new sentence' }));
+    fireEvent.change(screen.getByLabelText(/Change the FSD's sentence/), { target: { value: 'Larger than 100 MB.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
+    await waitFor(() => expect(calls[1]).toEqual([[58], 'code', 'Larger than 100 MB.']));
+  });
+
+  it('offers to take the sentence out when the app doesn\'t do it, or to write a new one (D760)', async () => {
+    const calls: unknown[][] = [];
+    const gap = finding({ kind: 'not-in-app', standing: 'blank', waiting: true, question: 53, fsd: 'Two-factor sign-in.', ruling: 'Waiting for a ruling' });
+    const account = (f: Finding) => only(row({ key: 'S-0025', number: '9.1', title: 'Account', findings: [f] }));
+    open(account(gap), 'S-0025', 'rulings', async (...a) => { calls.push(a); });
+    fireEvent.click(screen.getByRole('button', { name: 'The app is right: change the FSD' }));
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Write a new sentence' }));
+    expect((screen.getByLabelText(/Change the FSD's sentence/) as HTMLTextAreaElement).value).toBe('Two-factor sign-in.');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'The app is right: change the FSD' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Take it out of the FSD' }));
+    await waitFor(() => expect(calls).toEqual([[[53], 'code', undefined, true]]));
+    cleanup();
+
+    // Ruled before, the old words still there: one click.
+    const ruled = { ...gap, waiting: false, standing: 'ruled', ruling: 'Ruled: the app is right', rulingCode: 'code-right', by: 'Test PM', on: '2026-12-15', committed: true };
+    open(account({ ...ruled, needsWords: true, oldWords: 'owed' }), 'S-0025', 'rulings', async (...a) => { calls.push(a); });
+    fireEvent.click(screen.getByRole('button', { name: 'Take the sentence out of the FSD' }));
+    await waitFor(() => expect(calls[1]).toEqual([[53], 'code', undefined, true]));
+    cleanup();
+
+    // Asked for, not saved: said, and it can still be left.
+    open(account({ ...ruled, committed: false, oldWords: 'on-save', takeOut: true }), 'S-0025');
+    expect(document.querySelector('.old-words')!.textContent).toBe('The FSD still has this sentence. Saving takes it out.');
+    expect(screen.getByRole('button', { name: 'Leave the old words for now' })).toBeTruthy();
+    cleanup();
+
+    // Done: what it said, and nothing to answer.
+    open(account({ ...ruled, takenOut: true, ruling: 'Ruled: the app is right, and the sentence was taken out of the FSD' }), 'S-0025');
+    expect(document.querySelector('.side-fsd')!.textContent).toBe('The FSD saidTwo-factor sign-in.');
+    expect(document.querySelector('.finding-head')!.textContent).toBe("Taken out of the FSDThe FSD said it; the app doesn't do it.");
+    expect(within(document.querySelector('.ruling-strip') as HTMLElement).queryByRole('button')).toBeNull();
   });
 
   it('asks for the sentence before recording an answer that needs one', async () => {

@@ -68,7 +68,7 @@ public static partial class TestPages
                 facts.Sections.Add(row);
                 foreach (var e in (s["entries"] as JsonArray ?? []).OfType<JsonObject>())
                 {
-                    if ((string?)e["ruling"] == NotAMatch) continue;
+                    if ((string?)e["ruling"] == NotAMatch || (bool?)e["writtenFrom"]?["removed"] == true) continue;
                     foreach (var at in e["evidence"] as JsonArray ?? [])
                         if (FolderOf((string?)at) is { } folder) SectionFacts.Add(facts.Folders, folder, row.Key);
                     if ((string?)e["link"]?["kind"] == "screen" && (string?)e["link"]?["id"] is { } page) SectionFacts.Add(facts.Pages, page, row.Key);

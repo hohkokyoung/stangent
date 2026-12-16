@@ -47,6 +47,9 @@ public sealed class RulingEntry
     public JsonObject? WrittenFrom;
     public string? Ruling;
     public string? Statement;
+    /// <summary>D760: with <c>code-right</c> on a gap (the FSD says it, the app doesn't do it): the PM wants the sentence out of the
+    /// FSD, not reworded. Not done yet; once it is, <see cref="TakenOut"/>.</summary>
+    public bool TakeOut;
     public string? PmNote;
     /// <summary>The <c>ruling:</c> line's value as the PM typed it, written back unchanged so <c>git blame</c> keeps naming them.</summary>
     public string? RulingRaw;
@@ -55,6 +58,9 @@ public sealed class RulingEntry
     /// <summary>The <c>statement:</c> and <c>jira:</c> lines (1-based, 0 when absent): a ruling from Jira counts as committed only with them (D374).</summary>
     public int StatementLine;
     public int JiraLine;
+    /// <summary>The <c>takeOut:</c> and <c>writtenFrom:</c> lines: a sentence taken out counts as committed only with them (D760).</summary>
+    public int TakeOutLine;
+    public int WrittenLine;
     /// <summary>A problem found reading the entry (no key, an unknown state).</summary>
     public string? Problem;
 
@@ -63,6 +69,9 @@ public sealed class RulingEntry
     public bool IsDifference => State is "gap" or "conflict";
     /// <summary>Ruled keep with no sentence (D417): counts as blank until the PM says what the kept code should do.</summary>
     public bool NeedsWords => Ruling == "keep" && Statement is null && !NotInScope;
+    /// <summary>D760: its sentence was taken out of the FSD (<c>writtenFrom.removed</c>): the entry keeps the old sentence and the
+    /// ruling as the record of why.</summary>
+    public bool TakenOut => (bool?)WrittenFrom?["removed"] == true;
 
     /// <summary>The key compared across review runs: a quote as the merge joins it, a link by its kind and id.</summary>
     public string Key => IsUndocumented || (KeyQuote is null && KeyLink is not null)
@@ -149,6 +158,7 @@ public static partial class Rulings
     public static readonly string[] UndocumentedRulings = ["keep", "remove", "restated"];
     public static readonly string[] MatchRulings = ["confirmed", "not-a-match"];
     public const string LinkChanged = "link changed since ruled";
+    public const string SaidAgain = "the FSD says this again since it was taken out (ruled code-right)";
 
     public static string[] RulingsFor(string state) => state switch
     {
@@ -241,6 +251,7 @@ public static partial class Rulings
             CarriedFrom = e["carriedFrom"] as JsonObject is { } cf ? (JsonObject)cf.DeepClone() : null,
             Ruling = Str(e["ruling"]),
             Statement = Str(e["statement"]),
+            TakeOut = e["takeOut"] is JsonValue to && to.TryGetValue<bool>(out var tov) && tov,
             PmNote = Str(e["pmNote"]),
         };
         foreach (var r in (e["runs"] as JsonArray ?? []).OfType<JsonValue>()) if (r.TryGetValue<int>(out var run)) entry.Runs.Add(run);
@@ -258,6 +269,8 @@ public static partial class Rulings
         (entry.RulingLine, entry.RulingRaw) = Raw(node, "ruling", lines, entry.Ruling);
         entry.StatementLine = Raw(node, "statement", lines, null).Line;
         entry.JiraLine = Raw(node, "jira", lines, null).Line;
+        entry.TakeOutLine = Raw(node, "takeOut", lines, null).Line;
+        entry.WrittenLine = Raw(node, "writtenFrom", lines, null).Line;
         return entry;
     }
 
@@ -284,7 +297,7 @@ public static partial class Rulings
         node.Children.FirstOrDefault(c => c.Key is YamlScalarNode { Value: var v } && v == key).Value;
 
     static readonly HashSet<string> IntKeys = ["version", "runs"];
-    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "notInScope"];
+    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "notInScope", "takeOut", "removed"];
 
     /// <summary>YAML → the JSON the schema checks: plain scalars typed by their key (numbers in <c>version</c> and <c>runs</c>,
     /// booleans in <c>exact</c>, <c>disagrees</c>, <c>new</c> and a v1 file's <c>inFsd</c>), blanks as null, everything else a string.</summary>
@@ -315,6 +328,7 @@ public static partial class Rulings
         sb.Append("#   ruling:    a gap or conflict: code-right, fsd-right or restated; undocumented code: keep, remove or restated;\n");
         sb.Append("#              a match: confirmed or not-a-match\n");
         sb.Append("#   statement: the rule in your words; required for restated and keep (say what the kept code should do, D417)\n");
+        sb.Append("#   takeOut:   true, with code-right on something the app doesn't do: its sentence goes out of the FSD (D760)\n");
         sb.Append("#   pmNote:    anything else\n");
         sb.Append("#   matches:   confirmed, once a section's matches look right (a match added later shows `new: true`)\n");
         sb.Append("# and delete a `flagged:` or `new:` line once you have looked. Put text holding a colon or a # in quotes. An entry marked\n");
@@ -375,6 +389,7 @@ public static partial class Rulings
         if (e.CarriedFrom is not null) sb.Append($"{p}carriedFrom: {e.CarriedFrom.ToJsonString(Json)}\n");
         sb.Append(Pm(p, "ruling", e.Ruling, e.RulingRaw));
         sb.Append($"{p}statement:{(e.Statement is null ? "" : " " + S(e.Statement))}\n");
+        if (e.TakeOut) sb.Append($"{p}takeOut: true\n");
         sb.Append($"{p}pmNote:{(e.PmNote is null ? "" : " " + S(e.PmNote))}\n");
     }
 
@@ -546,6 +561,16 @@ public static partial class Rulings
             foreach (var e in block.Entries)
             {
                 var quoteGone = e.KeyQuote is { } q && !FsdReview.Quoted(q, full);
+                // D760: a sentence taken out of the FSD isn't in the section, and that is right; one the FSD says again is asked again.
+                if (e.TakenOut)
+                {
+                    if (quoteGone) continue;
+                    e.WrittenFrom = null;
+                    (e.Ruling, e.RulingRaw) = (null, null);
+                    e.Flagged = SaidAgain;
+                    counts["flaggedNow"]++;
+                    continue;
+                }
                 if (!changed && !quoteGone) continue;
                 // A restated statement the new text holds is simply a match (D386): written, as `fsd write` would have.
                 if (e.Ruling == "restated" && e.Statement is { } st && FsdReview.Quoted(st, full) && !e.IsMatch && e.Jira is null)
@@ -558,7 +583,7 @@ public static partial class Rulings
                 if (e.Ruling is { } r)
                 {
                     e.Flagged = $"{why} since ruled (was {r})";
-                    (e.Ruling, e.RulingRaw) = (null, null);
+                    (e.Ruling, e.RulingRaw, e.TakeOut) = (null, null, false);
                     counts["flaggedNow"]++;
                 }
                 else if (e.IsMatch && wasConfirmed && !e.New)
@@ -639,6 +664,7 @@ public static partial class Rulings
         to.Ruling = from.Ruling;
         to.RulingRaw = from.RulingRaw;
         to.Statement = from.Statement;
+        to.TakeOut = from.TakeOut && to.State == "gap";
         to.PmNote = from.PmNote;
         to.Flagged = from.Flagged;
         to.New = from.New;
@@ -649,7 +675,7 @@ public static partial class Rulings
         // A gap that became a match (or the other way) can't keep a ruling of the other kind: blank, and say why.
         if (from.Ruling is { } r && !RulingsFor(to.State).Contains(r) && RulingsFor(from.State).Contains(r))
         {
-            (to.Ruling, to.RulingRaw) = (null, null);
+            (to.Ruling, to.RulingRaw, to.TakeOut) = (null, null, false);
             to.Flagged = $"the review now calls this a {to.State}; it was a {from.State}, ruled {r}";
         }
     }
