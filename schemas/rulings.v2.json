@@ -63,6 +63,7 @@
             "ruling": { "description": "code-right (an AI's checked draft), restated (the PM's words), or keep with the PM's sentence (D417).", "enum": ["code-right", "restated", "keep"] },
             "statement": { "type": ["string", "null"] },
             "cites": { "description": "code-right: the code lines the AI's new words describe, checked by `fsd write-check`.", "type": "array", "items": { "type": "string" } },
+            "linked": { "description": "D759: true when the FSD had the sentence already: no words were written, the PM linked the behaviour to it.", "type": "boolean" },
             "by": { "type": ["string", "null"] },
             "on": { "type": ["string", "null"] }
           }

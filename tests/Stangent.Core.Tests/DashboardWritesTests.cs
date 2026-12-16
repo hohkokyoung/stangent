@@ -245,6 +245,43 @@ public sealed class DashboardWritesTests : IDisposable
         Assert.Single(Stangent.Spec.Tests.TestPages.Linked(Stangent.Spec.Tests.TestPages.Load(Root).Areas.SelectMany(a => a.Flows).Single(f => f.Id == "click-export")));
     }
 
+    /// <summary>D759: the section says it, and no ruling holds that sentence: never written a second time.</summary>
+    [Fact]
+    public void A_sentence_the_section_has_already_is_linked_not_written_again()
+    {
+        var file = Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Single(f => File.ReadAllText(f).Contains("S-0003", StringComparison.Ordinal));
+        File.AppendAllText(file, "\nSettings can be **exported** to a file. Only an admin can do it.\n\n| Setting | What it does |\n| --- | --- |\n| Export | Saves every setting to a file |\n");
+        Commit("the FSD says it");
+        Rulings.Refresh(Repo, "shop");
+        Commit("rulings");
+        var map = Flows();
+        var writes = new DashboardWrites(Root);
+        var chapters = Chapters();
+        StangentException Refused(string words) => Assert.Throws<StangentException>(() => writes.Place("shop", "click-export", "S-0003", words, map));
+        // Only part of what is typed is there: which part is said, and nothing is written.
+        Assert.Contains("already says “Only an admin can do it.”", Refused("Exports hold every setting. Only an admin can do it.").Message, StringComparison.Ordinal);
+        Assert.Equal(chapters, Chapters());
+
+        // The same words, whatever the marks, capitals or last full stop.
+        var done = writes.Place("shop", "click-export", "S-0003", "settings can be exported to a file", map);
+        Assert.Equal(("linked", chapters), ((string?)done["written"]![0]!["how"], Chapters()));
+        Assert.Contains("no words were added", (string?)done["summary"], StringComparison.Ordinal);
+        Stangent.Spec.Tests.TestPages.SpecLink Link() => Assert.Single(Stangent.Spec.Tests.TestPages.Linked(Stangent.Spec.Tests.TestPages.Load(Root).Areas.SelectMany(a => a.Flows).Single(f => f.Id == "click-export")));
+        Assert.Equal("S-0003", Link().Section);
+        Assert.Equal("said_already", Refused("Settings can be exported to a file.").Code);
+        Assert.Equal("linked", (string?)writes.Place("shop", "click-filters", "S-0003", "Saves every setting to a file.", map)["written"]![0]!["how"]);
+
+        // Save commits the links, and the next review's refresh keeps them.
+        Assert.True((bool)writes.Review("shop")["ok"]!);
+        writes.Save("shop");
+        Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok);
+        Assert.Equal("S-0003", Link().Section);
+        Assert.Contains("Linked by the PM to a sentence the FSD already had", string.Concat(Directory.GetFiles(Path.Combine(Root, "specs", "fsd", "shop"), "*.md", SearchOption.AllDirectories).Select(File.ReadAllText)), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_sentence_that_cant_go_in_is_refused_with_why_and_nothing_is_written()
     {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # D507, D508: the PM's test pages in business words, with edge cases, through headless Claude Code.
-#   stangent tests words --map <id> [--area N]… --max-cost <cap> → code picks each behaviour's start, changes and handled
+#   stangent tests words --map <id> [--area N]… [--section ID]… --max-cost <cap> → code picks each behaviour's start, changes and handled
 #   cases, and the edge-case kinds the code leaves open; stangent-case-writer (D512: Read, Grep and Glob inside the repo,
 #   never .stangent/ or .git/, under the read-only hook, capped) words each pick and answers each open kind as a case,
 #   handled or none, citing the lines it read → stangent tests words-check (cited lines exist, quotes match, lines on the
@@ -9,7 +9,7 @@
 #   The words land in specs/tests/words.json and the pages are rewritten; commit both. The logic lives in
 #   `stangent tests words*`; this only runs the agent.
 #
-# usage: tests-words-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] --map ID [--area N]...
+# usage: tests-words-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] --map ID [--area N]... [--section ID]...
 # --max-cost (T.2): the hard stop, see cost-guard.sh; `stangent tests words` caps the writer's call at it too.
 # Exit: 0 ok, 1 the run or its check was refused, 2 no cap chosen, 5 stopped on the cap or a limit, 125 anything else.
 # env:   STANGENT (default: stangent), CLAUDE (default: claude), STANGENT_MAX_COST, STANGENT_STOP_AT_USAGE
@@ -30,7 +30,7 @@ ESTIMATE=""
 MAP=""
 AREAS=()
 while [ $# -gt 0 ]; do
-  case "$1" in --model|--effort|--max-cost|--stop-at-usage|--map|--area) [ $# -ge 2 ] || usage ;; esac
+  case "$1" in --model|--effort|--max-cost|--stop-at-usage|--map|--area|--section) [ $# -ge 2 ] || usage ;; esac
   case "$1" in
     --max-cost) MAXCOST="$2"; shift 2 ;;
     --stop-at-usage) STOPUSAGE="$2"; shift 2 ;;
@@ -39,6 +39,7 @@ while [ $# -gt 0 ]; do
     --effort) EFFORT="$2"; shift 2 ;;
     --map) MAP="$2"; shift 2 ;;
     --area) AREAS+=(--area "$2"); shift 2 ;;
+    --section) AREAS+=(--section "$2"); shift 2 ;;
     *) usage ;;
   esac
 done

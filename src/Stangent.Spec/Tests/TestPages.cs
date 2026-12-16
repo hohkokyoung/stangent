@@ -532,11 +532,8 @@ public static partial class TestPages
         if (!string.IsNullOrWhiteSpace(weight) || !string.IsNullOrWhiteSpace(note))
             throw new StangentException("bad_answer", "--note and --weight go with an edge case's answer (3.7 E6 gap), not a section's rank.", ExitCodes.Usage);
         var value = RankOf(call);
-        var found = map.Sections.Where(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase) && (doc is null || s.Doc == doc)).ToList();
-        if (found.Count != 1)
-            throw new StangentException("bad_answer", found.Count == 0 ? $"There's no FSD section {(doc is null ? "" : doc + " ")}{id}." : $"{found.Count} FSDs have a section {id}: say which, for example \"{found[0].Key}\".");
-        var section = found[0];
-        var count = map.Areas.SelectMany(a => a.Flows).Count(f => !f.IsShared && Linked(f).Any(l => SectionKey(l.Doc, l.Section!) == section.Key));
+        var section = SectionOf(map, doc, id, "bad_answer");
+        var count = map.Areas.SelectMany(a => a.Flows).Count(f => IsIn(f, section));
         if (value != "clear" && count == 0)
             throw new StangentException("bad_answer", $"No sentence of {section.Label} links to a behaviour, so there's nothing in it to rank.");
         var sections = new Dictionary<string, Given>(map.SectionCalls, O);
@@ -550,6 +547,33 @@ public static partial class TestPages
             ["summary"] = value == "clear" ? $"Cleared the call on {what}." : $"{what}: {value.Replace('-', ' ')}.",
         };
     }
+
+    static SectionRow SectionOf(TestMap map, string? doc, string id, string code)
+    {
+        var found = map.Sections.Where(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase) && (doc is null || s.Doc == doc)).ToList();
+        return found.Count == 1 ? found[0]
+            : throw new StangentException(code, found.Count == 0 ? $"There's no FSD section {(doc is null ? "" : doc + " ")}{id}." : $"{found.Count} FSDs have a section {id}: say which, for example \"{found[0].Key}\".");
+    }
+
+    /// <summary>D759: the section a paid step's <c>--section</c> names: <c>S-0025</c>, or <c>shop S-0025</c> when two FSDs have that
+    /// id. Refused when its sentences link to no behaviour: there is nothing in it to take.</summary>
+    public static SectionRow NamedSection(TestMap map, string named)
+    {
+        var m = SectionIdRx().Match(named.Trim());
+        if (!m.Success)
+            throw new StangentException("bad_section", $"'{named}' isn't a section's id: give it as the index lists it (S-0012), or \"<fsd> S-0012\" when two FSDs have it.", ExitCodes.Usage);
+        var section = SectionOf(map, m.Groups["doc"].Success ? m.Groups["doc"].Value : null, m.Groups["id"].Value, "bad_section");
+        return map.Areas.SelectMany(a => a.Flows).Any(f => IsIn(f, section)) ? section
+            : throw new StangentException("bad_section", $"No sentence of {section.Label} links to a behaviour, so there's nothing in it to take.", ExitCodes.Usage);
+    }
+
+    /// <summary>D754: a behaviour (never shared code) one of the section's own sentences links to.</summary>
+    public static bool IsIn(FlowRow f, SectionRow section) => !f.IsShared && Linked(f).Any(l => SectionKey(l.Doc, l.Section!) == section.Key);
+
+    /// <summary>The choice as typed back in a command: <c> --area 7</c>, <c> --section S-0025</c>.</summary>
+    public static string ChoiceArgs(TestMap map, IReadOnlyCollection<int> areas, IReadOnlyCollection<SectionRow> sections) =>
+        string.Concat(areas.Order().Select(n => $" --area {n}").Concat(sections.Select(s =>
+            map.Sections.Count(x => x.Id == s.Id) > 1 ? $" --section \"{s.Key}\"" : $" --section {s.Id}")));
 
     [GeneratedRegex(@"^(?:(?<doc>\S+)\s+)?(?<id>[Ss]-\d+)$")]
     private static partial Regex SectionIdRx();

@@ -207,8 +207,9 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
     await reload();
   };
   const place: PlaceSentence = async (flow, section, words) => {
-    await postJson(`/api/place/${encodeURIComponent(doc)}`, { flow, section, words, mapId: tests?.mapId });
+    const done = await postJson<{ summary: string; written: { how: string }[] }>(`/api/place/${encodeURIComponent(doc)}`, { flow, section, words, mapId: tests?.mapId });
     await reload();
+    return done.written.some((w) => w.how === 'linked') ? done.summary : undefined;
   };
   const actions: TicketActions = {
     pull: async (key) => { await postJson('/api/ticket-pull', { key }); await reload(); },
@@ -238,6 +239,9 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   const [filter, setFilter] = useState<ListFilter>('all');
   const [query, setQuery] = useState('');
   const detail = useRef<HTMLDivElement>(null);
+  // D759: said once, until the PM goes to another section: their sentence was there already, so none was added.
+  const [notice, setNotice] = useState<string | null>(null);
+  const place: PlaceSentence | undefined = onPlace && (async (flow, section, words) => { setNotice((await onPlace(flow, section, words)) || null); });
   useEffect(() => {
     const back = () => setSel(readSelection());
     addEventListener('popstate', back);
@@ -252,6 +256,7 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
     if (current && current.key !== sel.item) writeSelection({ item: current.key, tab: sel.tab }, false);
   }, [current, sel]);
   const pick = (key: string, tab: Tab = sel.tab, fits: string | null = null) => {
+    setNotice(null);
     const next = { item: key, tab, fits };
     setSel(next);
     writeSelection(next, true);
@@ -284,15 +289,16 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
           <SectionView key={`${current.key}|${sel.fits ?? ''}`} item={current} openFits={sel.fits ?? null} map={map} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions}
             tab={sel.item === current.key || !sel.area ? sel.tab : 'tests'} openArea={sel.area ?? null}
             onTab={(t) => { setSel({ item: current.key, tab: t, fits: sel.fits }); writeSelection({ item: current.key, tab: t }, false); }}
-            onTestAnswer={onTestAnswer} onTestsSaved={onTestsSaved} onPlace={onPlace}
+            onTestAnswer={onTestAnswer} onTestsSaved={onTestsSaved} onPlace={place}
             onLeftovers={() => { const left = items.find((i) => i.backlog); if (left) pick(left.key, 'tests', current.key); }} />
         )}
         <nav className="prev-next" aria-label="Sections">
           {prev ? <button type="button" className="link-button" onClick={() => pick(prev.key)}>{filter === 'needs' ? 'Previous that needs you: ' : 'Previous: '}{prev.label}</button> : <span />}
           {next && <button type="button" className="link-button" onClick={() => pick(next.key)}>{filter === 'needs' ? 'Next that needs you: ' : 'Next: '}{next.label}</button>}
         </nav>
-        {(unsaved > 0 || other) && (
+        {(unsaved > 0 || other || notice) && (
           <div className="save-bar" role="region" aria-label="Not saved yet">
+            {notice && <p className="save-said" role="status">{notice}</p>}
             <span>
               <strong>{unsaved === 0 ? "The FSD's changes are" : unsaved === 1 ? '1 answer is' : `${unsaved} answers are`} not saved yet.</strong>{' '}
               They count once saved.

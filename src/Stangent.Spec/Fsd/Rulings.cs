@@ -284,7 +284,7 @@ public static partial class Rulings
         node.Children.FirstOrDefault(c => c.Key is YamlScalarNode { Value: var v } && v == key).Value;
 
     static readonly HashSet<string> IntKeys = ["version", "runs"];
-    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "new", "inFsd", "onDemand", "notInScope"];
+    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "notInScope"];
 
     /// <summary>YAML → the JSON the schema checks: plain scalars typed by their key (numbers in <c>version</c> and <c>runs</c>,
     /// booleans in <c>exact</c>, <c>disagrees</c>, <c>new</c> and a v1 file's <c>inFsd</c>), blanks as null, everything else a string.</summary>

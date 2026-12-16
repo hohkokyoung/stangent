@@ -178,7 +178,8 @@ committed, never read back; pages of areas gone are removed.
   `sections:` by document and permanent id; it covers the behaviours the section's own sentences link to (D754), and is refused
   for a section that links to none. A behaviour's rank is its own, else its section's (the most serious of several), else its
   area's. `tests words`, `read` and `fill` take the behaviours ranked critical or important, never the whole area a ranked
-  section touches; an area named with `--area` comes whole. The index lists the sections under "By FSD section".
+  section touches; an area named with `--area` comes whole, and a section named with `--section` (D759)
+  comes alone: its linked behaviours and nothing else, whatever is ranked or suggested (not with `--area`). The index lists the sections under "By FSD section".
   `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist. The
   dashboard's Test coverage page (D708, `docs/dashboard.md`) gives the same answers from the browser and commits them.
 - **Two pages per area (D507, D508):** `specs/tests/<area>.md` is the PM's (next section); `specs/tests/dev/<area>.md` is the page
@@ -186,11 +187,11 @@ committed, never read back; pages of areas gone are removed.
 
 ## `stangent tests words` and `words-check`: business words and edge cases (D507, D508, D512, D513)
 
-Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tests-words-run.sh --max-cost <usd> --map <id> [--area <n>]…`.
+Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tests-words-run.sh --max-cost <usd> --map <id> [--area <n>]… [--section <id>]…`.
 
 - **Which behaviours:** start flows (not shared code) in areas ranked critical or important, plus areas named with `--area`;
   D743: also areas the PM hasn't ranked whose suggestion (D709) is Critical or Important (an area ranked Not needed stays out),
-  only when no `--area` is named (D752), so a big app is worded one area at a time.
+  only when no `--area` is named (D752), so a big app is worded one area at a time. `--section S-0025` words that section alone (D759).
   `tests fill` and `tests read` still take ranked areas only. An entry worded before version 4 is worded again, so its cases
   get weights.
 - **Code picks per behaviour** (`TestCases`): **B** its start, the start's own branches with their conditions, and what it changes (with conditions, unless made in several branches); **A** who may start it; **H1…** its own exits
@@ -260,7 +261,7 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
 
 ## `stangent tests read` and `read-check`: an AI reads what code can't switch off (D522, D523, D528)
 
-Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --max-cost <usd> --map <id> [--area <n>]…`. Needs
+Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --max-cost <usd> --map <id> [--area <n>]… [--section <id>]…`. Needs
 `.stangent/coverage.json`, a built graph and, for exits and changes, `tests check`'s verdicts.
 
 - **Which paths:** in areas ranked critical or important, plus those named, each 🟡 path code can't switch off: an exit or a main
@@ -315,6 +316,12 @@ rethrow wrapped), a main path by skipping its first change step (a save, a messa
 "no test written: nothing code can switch off to prove it", with why (a role rule, D518; a condition past an `else`; a
 declaration; a flow that changes nothing). A place goes to the first area that has it, so a shared check is written once.
 
+**One run per section or area (D759).** A behaviour goes with the section named by `--section`, else the section whose rank it
+takes, else its area (an area named with `--area` stays whole). A section's folder and branch are its document and permanent id
+(`stangent/tests-kavita-fsd-s-0029`), so a new number or title changes nothing. A run already there is left alone and listed
+(`held`) while the others go on; `fill_exists` when it was named or nothing else is left. `--replace` starts again only what is
+named, or the one run there is (`replace_which` otherwise).
+
 **Order.** The 🔒 list, each flow's main path, its own exits, shared checks last; within a group ❌ before 🟡, and a grouped
 "N ways" line's first way before any line's second; then the page's flow order. `--max` paths per area (default 8); the rest
 are counted as left for a later run.
@@ -322,7 +329,7 @@ are counted as left for a later run.
 **Without `--max-cost`** nothing is made: the result lists per area the paths (`P1 🔒 ❌ file:line name`), the ones with no
 test and why, and the command to run. **With it**, the checkout must have no tracked change (`dirty_base`), and each area
 gets the branch `stangent/tests-<area slug>` in a worktree at `.stangent/tests-fill/<slug>/worktree` from HEAD, as
-`fix start` makes one (`stangent.yaml` and the graph copied in; `fill_exists` until `--replace`). The writer's input
+`fix start` makes one (`stangent.yaml` and the graph copied in). The writer's input
 (`.stangent/tests-fill/<slug>/input.md`): the gap-mode instructions, the test targets (unit and integration only) with their
 build and test commands, the services (`tests.services` in `stangent.yaml` once a developer confirms it; compose files or an
 Aspire AppHost found are named), the repo's committed skills, and per path its PM words (layer 5's line where worded), place,

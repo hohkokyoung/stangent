@@ -467,7 +467,8 @@ public static partial class FsdWrite
     /// <c>fsd write &lt;doc&gt; --section S --flow ID --words "…"</c> (D755 (1)): the PM's sentence about a behaviour no sentence of the
     /// FSD mentions, put at the end of the section they picked, whether the review ever listed it or not. It becomes what any
     /// written ruling is (D386): a confirmed match on the new sentence, linked to that behaviour, so the behaviour is the
-    /// section's from then on. Uncommitted: the commit approves the words (D380).
+    /// section's from then on. Uncommitted: the commit approves the words (D380). D759: a sentence the section says already is
+    /// never written twice: the behaviour is linked to the one that is there (<c>writtenFrom.linked</c>) and no chapter changes.
     /// </summary>
     public static JsonObject Place(StangentRepo repo, string doc, string section, string flow, string words)
     {
@@ -488,8 +489,12 @@ public static partial class FsdWrite
             throw new StangentException("usage", matches.Count == 0 ? $"No section {section} in the chapter files: give its id (S-0012) or its number." : $"{section} names {matches.Count} sections: give its id (S-0012).", ExitCodes.Usage);
         var target = matches[0];
 
-        if (file.All.Any(e => e.KeySection == target.PermanentId && e.KeyQuote is { } q && FsdReview.NormalizeQuote(q) == FsdReview.NormalizeQuote(words)))
+        var (there, part) = Said(target.Text, words);
+        if (file.All.Any(e => e.KeySection == target.PermanentId && e.KeyQuote is { } q && (SentenceKey(q) == SentenceKey(words) || there is not null && SentenceKey(q) == SentenceKey(there))))
             throw new StangentException("said_already", $"{target.Id} {target.Title} already has this sentence, with a ruling of its own: word it differently.", ExitCodes.Usage);
+
+        if (part is not null)
+            throw new StangentException("said_already", $"{target.Id} {target.Title} already says “{part}”: leave that out, or give that sentence alone to link this behaviour to it.", ExitCodes.Usage);
 
         // The finding the review made of it, when it made one, so the PM isn't asked about it again; else an entry of its own.
         var found = file.WithSections.FirstOrDefault(x => x.Entry.IsUndocumented && x.Entry.WrittenFrom is null && x.Entry.KeyLink == link.Key);
@@ -499,19 +504,48 @@ public static partial class FsdWrite
         if (entry is null)
         {
             var start = (string?)FlowFiles.Load(root, FlowFile(root, flow))?["start"]?["at"];
-            entry = new RulingEntry { State = "undocumented", KeyLink = link.Key, Link = link, Evidence = start is null ? [] : [start], Notes = ["The PM added this sentence for a behaviour no section mentioned."] };
+            entry = new RulingEntry { State = "undocumented", KeyLink = link.Key, Link = link, Evidence = start is null ? [] : [start], Notes = [there is null ? "The PM added this sentence for a behaviour no section mentioned." : "The PM linked this behaviour to a sentence the FSD already had."] };
             file.Undocumented.Add(entry);
         }
         (entry.Ruling, entry.RulingRaw, entry.Statement) = ("keep", null, words);
         var old = entry.Describe();
-        if (Append(ch, target, words) is { } why) throw new StangentException("not_written", $"Nothing was written: {why}.", ExitCodes.Failed);
+        if ((there is null ? Append(ch, target, words) : ch.Unchanged(target)) is { } why) throw new StangentException("not_written", $"Nothing was written: {why}.", ExitCodes.Failed);
         Move(file, new Pending(entry, found.Section), target);
-        MakeWritten(entry, target.PermanentId!, words, null);
+        MakeWritten(entry, target.PermanentId!, there ?? words, null);
+        if (there is not null) entry.WrittenFrom!["linked"] = true;
         MoveHashes(file, ch);
         CheckWritable(file);
         ch.Save();
         PmAnswers.Save(path, yaml, file);
-        return Report(root, doc, new JsonArray((JsonNode)Written(old, entry, target, "added")), [], null, ch);
+        var report = Report(root, doc, new JsonArray((JsonNode)Written(old, entry, target, there is null ? "added" : "linked")), [], null, ch);
+        if (there is not null)
+        {
+            report["summary"] = $"{target.Id} {target.Title} already says this, so no words were added: the behaviour is linked to that sentence.";
+            report["next"] = $"Run `stangent fsd check {doc}` and commit rulings.yaml: the commit approves the link (D380).";
+        }
+        return report;
+    }
+
+    /// <summary>D759: a sentence as two are compared here: <see cref="FsdReview.NormalizeQuote"/>, without its last full stop and in
+    /// small letters, so "Users can export" is "Users can export.". The same words only: a sentence saying it another way isn't found.</summary>
+    static string SentenceKey(string s) => FsdReview.NormalizeQuote(s).TrimEnd('.', '!', '?', ' ').ToLowerInvariant();
+
+    /// <summary>D759: whether the section's own text says <paramref name="words"/> already. <c>There</c>: all of it, as the FSD has
+    /// it, one sentence or several in a row, or one table cell of four words or more (the least a quote may hold, D53).
+    /// <c>Part</c>: only a sentence of it, or all of it where a quote can't hold it.</summary>
+    static (string? There, string? Part) Said(string text, string words)
+    {
+        var has = FsdReading.SectionSentences(text);
+        var typed = FsdReading.Sentences(words).Select(SentenceKey).Where(k => k.Length > 0).ToList();
+        if (typed.Count == 0) return (null, null);
+        for (var i = 0; i + typed.Count <= has.Count; i++)
+        {
+            var run = has.GetRange(i, typed.Count);
+            if (run.Select(SentenceKey).SequenceEqual(typed) && string.Join(' ', run) is var quote && FsdReview.Quoted(quote, text)) return (quote, null);
+        }
+        var cells = has.Where(s => s.Contains(" | ", StringComparison.Ordinal)).SelectMany(s => s.Split(" | ")).Where(c => c.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 4).ToList();
+        if (cells.FirstOrDefault(c => SentenceKey(c) == SentenceKey(words)) is { } cell && FsdReview.Quoted(cell, text)) return (cell, null);
+        return (null, has.Concat(cells).FirstOrDefault(s => typed.Contains(SentenceKey(s))));
     }
 
     /// <summary>A flow's file, from the flows' index.</summary>

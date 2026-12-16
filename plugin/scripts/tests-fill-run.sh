@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # D525: Phase 5 layer 7, gap tests for the paths no test proves, through headless Claude Code.
-#   stangent tests fill --map <id> [--area N]… [--max N] --max-cost <cap> → code picks per area the ❌ and 🟡 paths it can switch
+#   stangent tests fill --map <id> [--area N]… [--section ID]… [--max N] --max-cost <cap> → code picks per area the ❌ and 🟡 paths it can switch
 #   off (🔒, main paths, own exits, shared last; --max per area, default 8), makes each area's branch stangent/tests-<area> in a
 #   worktree under .stangent/tests-fill/<area>/ (a clean checkout needed); stangent-test-writer (in that worktree, editing only
 #   the test targets' folders, running only their build and test commands, capped) writes one test per path, one call per
@@ -10,7 +10,7 @@
 #   Nothing is pushed: read each area's report in /stangent:tests and merge its branch in your own pull request.
 #   The logic lives in `stangent tests fill*`; this only runs the agent.
 #
-# usage: tests-fill-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] [--max N] [--replace] --map ID [--area N]...
+# usage: tests-fill-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] [--max N] [--replace] --map ID [--area N]... [--section ID]...
 # --max-cost (T.2): the hard stop, see cost-guard.sh; `stangent tests fill` caps each writer call at what is left of it.
 # Exit: 0 ok, 1 the run or its check was refused, 2 no cap chosen, 5 stopped on the cap or a limit, 125 anything else.
 # env:   STANGENT (default: stangent), CLAUDE (default: claude), STANGENT_MAX_COST, STANGENT_STOP_AT_USAGE
@@ -31,7 +31,7 @@ ESTIMATE=""
 MAP=""
 EXTRA=()
 while [ $# -gt 0 ]; do
-  case "$1" in --model|--effort|--max-cost|--stop-at-usage|--map|--area|--max) [ $# -ge 2 ] || usage ;; esac
+  case "$1" in --model|--effort|--max-cost|--stop-at-usage|--map|--area|--section|--max) [ $# -ge 2 ] || usage ;; esac
   case "$1" in
     --max-cost) MAXCOST="$2"; shift 2 ;;
     --stop-at-usage) STOPUSAGE="$2"; shift 2 ;;
@@ -40,6 +40,7 @@ while [ $# -gt 0 ]; do
     --effort) EFFORT="$2"; shift 2 ;;
     --map) MAP="$2"; shift 2 ;;
     --area) EXTRA+=(--area "$2"); shift 2 ;;
+    --section) EXTRA+=(--section "$2"); shift 2 ;;
     --max) EXTRA+=(--max "$2"); shift 2 ;;
     --replace) EXTRA+=(--replace); shift ;;
     *) usage ;;

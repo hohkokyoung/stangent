@@ -465,7 +465,7 @@ public static partial class TruthMap
         return (string)e["standing"]! switch
         {
             "ruled" => $"answered: **{RulingWords(ruling!)}** {By(e)}",
-            "confirmed" => ruling is null ? "confirmed with its section" : e["writtenFrom"] is JsonObject ? $"**written into the FSD** {By(e)}" : $"answered: **{RulingWords(ruling)}** {By(e)}",
+            "confirmed" => ruling is null ? "confirmed with its section" : e["writtenFrom"] is JsonObject w ? $"**{((bool?)w["linked"] == true ? "linked to this sentence" : "written into the FSD")}** {By(e)}" : $"answered: **{RulingWords(ruling)}** {By(e)}",
             "not-a-match" => $"answered: **{RulingWords("not-a-match")}** {By(e)}",
             "unconfirmed" => "not confirmed yet",
             "blank" when (bool?)e["needsWords"] == true => $"answered **keep** {By(e)}, but with no sentence: **say what the kept code should do** (D417)",
@@ -570,6 +570,9 @@ public static partial class TruthMap
         var by = (string?)w["by"] is { } b ? $" by {b} on {(string?)w["on"]}" : "";
         var jira = entry["jira"] is JsonObject j ? $" (on {(string?)j["key"]} by {(string?)j["author"]})" : "";
         var commit = committed ? (by.Length == 0 ? $" by {(string?)entry["by"]} on {(string?)entry["on"]}, in the commit that wrote it" : $", written in a commit by {(string?)entry["by"]} on {(string?)entry["on"]}") : ", written and _not committed_";
+        // D759: the FSD said it already, so nothing was written: the PM linked a behaviour to the sentence.
+        if ((bool?)w["linked"] == true)
+            return $"Linked by the PM to a sentence the FSD already had{by}" + (!committed ? ", _not committed_" : by.Length == 0 ? $", by {(string?)entry["by"]} on {(string?)entry["on"]}" : $", in a commit by {(string?)entry["by"]} on {(string?)entry["on"]}");
         var old = (string?)w["quote"] is { } q ? $"; it replaced: “{Quotes.Normalize(q)}”" : "; added for code no section covered";
         return $"Written into the FSD from {from}{jira}{by}{commit}{old}";
     }

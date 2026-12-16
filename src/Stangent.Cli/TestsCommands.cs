@@ -53,11 +53,12 @@ static class TestsCommands
 
         var wordsMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
         var wordsArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var wordsSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id on the index (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
         var wordsCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the behaviours waiting are counted." };
-        var words = new Command("words", "Business words and edge cases for the PM's test pages (D507, D508): code picks each behaviour's start, changes and handled cases and the edge-case kinds the code leaves open; with --max-cost, `stangent-case-writer` words them and proposes at most one case per open kind, checked by `tests words-check`. Areas ranked critical or important, plus those named.") { wordsMap, wordsArea, wordsCost };
+        var words = new Command("words", "Business words and edge cases for the PM's test pages (D507, D508): code picks each behaviour's start, changes and handled cases and the edge-case kinds the code leaves open; with --max-cost, `stangent-case-writer` words them and proposes at most one case per open kind, checked by `tests words-check`. Areas ranked critical or important, plus those named.") { wordsMap, wordsArea, wordsSection, wordsCost };
         words.SetAction(pr => Cli.Run(pr, "tests words", ctx =>
         {
-            var (result, step) = TestWords.Run(ctx.Repo, pr.GetValue(wordsMap), pr.GetValue(wordsArea) ?? [], pr.GetValue(wordsCost));
+            var (result, step) = TestWords.Run(ctx.Repo, pr.GetValue(wordsMap), pr.GetValue(wordsArea) ?? [], pr.GetValue(wordsCost), pr.GetValue(wordsSection) ?? []);
             if (step is null) return result;
             var json = SpecCommands.Finish(step, "tests words").AsObject();
             json["next"]!["limits"] = TestWords.DriverLimits(ctx.Repo);
@@ -87,11 +88,12 @@ static class TestsCommands
 
         var readMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
         var readArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var readSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id on the index (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
         var readCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the pairs waiting are counted per area." };
-        var read = new Command("read", "Phase 5 layer 6b (D522, D523): for the partly tested paths code can't switch off (an exit or change step `cant-switch-off` or `doesnt-compile`, a read-only flow's main path), pick up to 5 test classes each that coverage saw run it; with --max-cost, `stangent-check-reader` reads whether each checks the path, one call per area, checked by `tests read-check`. Areas ranked critical or important, plus those named.") { readMap, readArea, readCost };
+        var read = new Command("read", "Phase 5 layer 6b (D522, D523): for the partly tested paths code can't switch off (an exit or change step `cant-switch-off` or `doesnt-compile`, a read-only flow's main path), pick up to 5 test classes each that coverage saw run it; with --max-cost, `stangent-check-reader` reads whether each checks the path, one call per area, checked by `tests read-check`. Areas ranked critical or important, plus those named.") { readMap, readArea, readSection, readCost };
         read.SetAction(pr => Cli.Run(pr, "tests read", ctx =>
         {
-            var (result, step) = TestRead.Run(ctx.Repo, Cli.LoadGraph(ctx), pr.GetValue(readMap), pr.GetValue(readArea) ?? [], pr.GetValue(readCost));
+            var (result, step) = TestRead.Run(ctx.Repo, Cli.LoadGraph(ctx), pr.GetValue(readMap), pr.GetValue(readArea) ?? [], pr.GetValue(readCost), pr.GetValue(readSection) ?? []);
             if (step is null) return result;
             var json = SpecCommands.Finish(step, "tests read").AsObject();
             json["next"]!["limits"] = TestRead.DriverLimits(ctx.Repo);
@@ -122,13 +124,14 @@ static class TestsCommands
 
         var fillMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
         var fillArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var fillSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id on the index (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
         var fillMax = new Option<int?>("--max") { Description = $"Paths per area this run at most (default {TestFill.DefaultMax}), most important first." };
         var fillCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the paths are listed per area." };
-        var fillReplace = new Option<bool>("--replace") { Description = "Start an area again: removes its earlier fill branch and worktree." };
-        var fill = new Command("fill", "Phase 5 layer 7 (D525): gap tests for the ❌ and 🟡 paths code can switch off, most important first (🔒, main paths, own exits, shared last; --max per area). With --max-cost, each area gets the branch stangent/tests-<area> in a worktree (`fix start`'s, a clean checkout needed) and `stangent-test-writer` writes one test per path there, checked by `tests fill-check`; nothing is pushed. Paths code can't switch off are listed: no test written.") { fillMap, fillArea, fillMax, fillCost, fillReplace };
+        var fillReplace = new Option<bool>("--replace") { Description = "Start again the area or section named (or the only one with a run): removes its earlier fill branch and worktree." };
+        var fill = new Command("fill", "Phase 5 layer 7 (D525): gap tests for the ❌ and 🟡 paths code can switch off, most important first (🔒, main paths, own exits, shared last; --max per area). With --max-cost, each area, or each FSD section whose rank or name picked it (D759), gets its own branch stangent/tests-<area or section> in a worktree (`fix start`'s, a clean checkout needed) and `stangent-test-writer` writes one test per path there, checked by `tests fill-check`; nothing is pushed. Paths code can't switch off are listed: no test written.") { fillMap, fillArea, fillSection, fillMax, fillCost, fillReplace };
         fill.SetAction(pr => Cli.Run(pr, "tests fill", ctx =>
         {
-            var (result, step) = TestFill.Run(ctx.Repo, Cli.LoadGraph(ctx), pr.GetValue(fillMap), pr.GetValue(fillArea) ?? [], pr.GetValue(fillMax), pr.GetValue(fillCost), pr.GetValue(fillReplace));
+            var (result, step) = TestFill.Run(ctx.Repo, Cli.LoadGraph(ctx), pr.GetValue(fillMap), pr.GetValue(fillArea) ?? [], pr.GetValue(fillMax), pr.GetValue(fillCost), pr.GetValue(fillReplace), pr.GetValue(fillSection) ?? []);
             if (step is null) return result;
             var json = SpecCommands.Finish(step, "tests fill").AsObject();
             if (step.Action == "write") json["next"]!["limits"] = TestFill.DriverLimits(ctx.Repo);

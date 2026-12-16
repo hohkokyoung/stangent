@@ -18,7 +18,7 @@ you turn their words into `stangent tests answer` calls, and the command checks 
    anything the PM didn't name.
    **An FSD section:** "Account is critical" or "9.1 critical" said about the FSD: find its id in the index's "By FSD section" and
    run `stangent tests answer S-0025 critical --map <id>`. It covers the behaviours that section's sentences link to, before
-   their area's call; a behaviour's own still wins. `9.1` alone is also a behaviour's number: ask which they mean.
+   their area's call; a behaviour's own still wins. To word or test that section alone, the paid scripts take `--section S-0025` (D759). `9.1` alone is also a behaviour's number: ask which they mean.
    **Edge cases** are numbered on an area's page like `3.7 E6` (behaviour 3.7, kind E6). "3.7 E6 gap: should be once" means a
    real problem: `stangent tests answer "3.7 E6" gap --note "should be once" --map <id>` (the note is what should happen, in the
    PM's words; leave it out if they gave none). "3.7 E6 fine" or "not a problem": `stangent tests answer "3.7 E6" fine --map <id>`.
@@ -38,7 +38,8 @@ you turn their words into `stangent tests answer` calls, and the command checks 
 ## Gap tests a developer reads (D525)
 
 When a developer asks about the tests `stangent tests fill` wrote (or `plugin/scripts/tests-fill-run.sh` has run), read each
-area's `.stangent/tests-fill/<area>/report.md`. Each kept test sits on the area's branch `stangent/tests-<area>`, committed
+`.stangent/tests-fill/<area or section>/report.md`. Each kept test sits on that run's branch, `stangent/tests-<area>` or, for an FSD
+section (D759), `stangent/tests-<fsd>-<section id>`, committed
 as `test: fill <area> (<n> paths)`, with its verdict in that branch's `specs/tests/checked.json`; nothing was pushed.
 
 1. For each kept test say, in plain words: the path (its place and what it does), the test's name and file, and "passes today,

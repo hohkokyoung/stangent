@@ -265,10 +265,10 @@ public static partial class TestRead
 
     // ---- tests read: prepare ----------------------------------------------------------------------------------------------
 
-    /// <summary><c>tests read --map &lt;id&gt; [--area n]… [--max-cost N|none]</c>: the chosen areas' paths code can't switch off and
+    /// <summary><c>tests read --map &lt;id&gt; [--area n]… [--section id]… [--max-cost N|none]</c>: the chosen areas' paths code can't switch off and
     /// their pairs, one input per area. Without a cost choice they are counted per area and the command named (rule 9): the
     /// count is how bar 6b picks its areas (D523 (5)).</summary>
-    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, CodeGraph graph, string? mapId, IReadOnlyCollection<int> areas, string? maxCost)
+    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, CodeGraph graph, string? mapId, IReadOnlyCollection<int> areas, string? maxCost, IReadOnlyCollection<string>? sections = null)
     {
         var root = repo.Root;
         double? cap = maxCost switch
@@ -280,9 +280,10 @@ public static partial class TestRead
         };
         var map = TestPages.Load(root);
         TestPages.CheckMapId(map, mapId);
-        var chosen = TestWords.Chosen(map, areas);
+        var named = TestWords.NamedSections(map, areas, sections);
+        var chosen = TestWords.Chosen(map, areas, sections: named);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name areas with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name some with --section <id> or --area <n>.", ExitCodes.Usage);
         var coverage = TestCoverage.Load(root)
             ?? throw new StangentException("no_coverage", "No .stangent/coverage.json: run `stangent tests coverage` first (D495); the reader reads only what a test runs.", ExitCodes.Usage);
         var checks = TestChecks.Load(root);
@@ -312,11 +313,10 @@ public static partial class TestRead
             result["summary"] = counts.Reused > 0 ? $"Nothing to read: {counts.Reused} pairs read already, unchanged since." : "Nothing to read: no partly tested path here is left that code can't switch off.";
             return (result, null);
         }
-        var areaArgs = string.Join(" ", areas.Order().Select(n => $"--area {n}"));
         if (cap is null)
         {
             result["summary"] = $"{pairs} (path, test class) pairs on {result["paths"]} partly tested paths in {waiting.Count} area{(waiting.Count == 1 ? "" : "s")} wait for an AI to read whether the test checks the path (paid, rule 9).";
-            result["next"] = $"Choose a cost cap: `plugin/scripts/tests-read-run.sh --max-cost 1 --map {map.MapId}{(areaArgs.Length > 0 ? " " + areaArgs : "")}` (or `--max-cost none` for the reader's own ${DefaultUsd.ToString(CultureInfo.InvariantCulture)}).";
+            result["next"] = $"Choose a cost cap: `plugin/scripts/tests-read-run.sh --max-cost 1 --map {map.MapId}{TestPages.ChoiceArgs(map, areas, named)}` (or `--max-cost none` for the reader's own ${DefaultUsd.ToString(CultureInfo.InvariantCulture)}).";
             return (result, null);
         }
         var step = Prepare(repo, map.MapId, waiting, cap.Value, maxCost == "none");

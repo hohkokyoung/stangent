@@ -15,6 +15,7 @@ public sealed class TestWordsDriverTests : IDisposable
 
     void Fake() => rig.Stangent($$"""
         "tests words --map abc --area 7 --area 2 --max-cost "*) echo '{{Step}}' ;;
+        "tests words --map abc --section shop S-0003 --max-cost "*) echo '{{Step}}' ;;
         "tests words-check --usage "*) echo '{{Done}}' ;;
         """);
 
@@ -28,6 +29,17 @@ public sealed class TestWordsDriverTests : IDisposable
         Assert.Equal(2, run.Exit);
         Assert.Empty(rig.ClaudeCalls());
         Assert.DoesNotContain(rig.Calls(), c => c.StartsWith("stangent tests words", StringComparison.Ordinal));
+    }
+
+    /// <summary>D759: one FSD section, its id with the FSD's name in front passed on as one value.</summary>
+    [Fact]
+    public void A_section_named_is_passed_on_whole()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        Fake();
+        rig.ClaudeAnswers(DriverRig.GoodAnswer);
+        Assert.Equal(0, rig.Run(Driver, "--max-cost", "1", "--map", "abc", "--section", "shop S-0003").Exit);
+        Assert.Contains("stangent tests words --map abc --section shop S-0003 --max-cost 1", rig.StangentCalls());
     }
 
     [Fact]

@@ -169,6 +169,27 @@ public sealed class TestSectionsTests : IDisposable
     }
 
     [Fact]
+    public void A_section_named_comes_alone_whatever_is_ranked_or_suggested()
+    {
+        Shop();
+        Answer("1", "critical");
+        var map = TestPages.Load(root);
+        var users = TestWords.NamedSections(map, [], ["s-0003", "shop S-0003"]);
+        Assert.Equal("2.1 Users", Assert.Single(users).Label);
+        foreach (var suggested in new[] { false, true })
+        {
+            var chosen = Assert.Single(TestWords.Chosen(map, [], suggested, users));
+            Assert.Equal(("Admin", "click-delete-user"), (chosen.Name, chosen.Flows.Single().Id));
+        }
+        Assert.Equal((" --section S-0003", " --area 2"), (TestPages.ChoiceArgs(map, [], users), TestPages.ChoiceArgs(map, [2], [])));
+        string Refused(int[] areas, string section) => Assert.Throws<StangentException>(() => TestWords.NamedSections(map, areas, [section])).Message;
+        Assert.Contains("not both", Refused([2], "S-0003"), StringComparison.Ordinal);
+        Assert.Contains("nothing in it to take", Refused([], "S-0002"), StringComparison.Ordinal);
+        Assert.Contains("no FSD section S-0099", Refused([], "S-0099"), StringComparison.Ordinal);
+        Assert.Contains("isn't a section's id", Refused([], "Users"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_written_pages_list_the_sections_and_say_whose_rank_a_behaviour_has_and_a_section_gone_is_refused()
     {
         Shop();

@@ -169,7 +169,8 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
 - **Add it to the FSD (D755):** under a behaviour no sentence mentions: its sentence, and the section it goes at the end of, code's
   one suggestion picked already, every other in the same list. `POST /api/place/<doc>` writes it (`fsd write --flow`), the truth
   map is rebuilt and the behaviour moves under that section, "not saved yet" until Save. To take one back before Save, undo the
-  chapter and `rulings.yaml` in git: the page has no undo for words already in the FSD.
+  chapter and `rulings.yaml` in git: the page has no undo for words already in the FSD. When the section has the sentence already
+  (D759) none is added: the behaviour is linked to it, and the save bar says so until the PM opens another section.
 - **Tickets:** the tickets linked to the section, waiting ones first, each with what it is about and "Open in the
   tracker".
 - **An area of the app:** inside a Tests tab (D738), no page of its own; what it shows is below.

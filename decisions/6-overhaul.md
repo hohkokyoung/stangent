@@ -7285,3 +7285,28 @@ unchanged. Per D447 the owner was asked before the test was edited. (2) Phase 6 
 reads areas, flows, ranks and path marks, never an edge case's answer or weight, so only its `consumes` changed.
 **Why it went unseen:** targeted tests are run while building, and nobody looked at GitHub's result after the push. After a push,
 read its `ci` run and say so in the handoff.
+
+## D759 · One FSD section can be paid for alone, has its own gap-test run, and never gets a sentence twice
+
+**Date:** 2026-12-16. **Who:** the owner ("yes, fix all three"), after step 1's fresh check (D754, D755, D757); how each is done is
+my call. The check held the counts (13 + 112 + 147 = 272) and which rank counts, and found three gaps any project can meet.
+**What:**
+1. **`--section <id>`** on `tests words`, `tests read` and `tests fill` and their run scripts (`S-0025`, or `"shop S-0025"` when two
+   FSDs have that id; repeatable): the behaviours that section's own sentences link to, and nothing else, whatever is ranked or
+   suggested. D743 stays: with no name, code's suggested parts still fill in. Before, with 10.2 Users (3 behaviours) ranked critical,
+   `tests words` took 255 on Kavita and nothing could ask for the 3. Refused with `--area`, which brings the ranked ones along.
+2. **A gap-test run per section.** A behaviour that takes a section's rank, or whose section is named, goes in that section's run,
+   with its own folder and branch `stangent/tests-<doc>-<section id>`; the rest stay in their part's. One behaviour is in one run. A run
+   already there is left alone and listed (`held`), and the others go on; it is refused (`fill_exists`) when it was named or
+   nothing else is left. `--replace` takes away a run only when it is named or is the only one (`replace_which`): with more
+   branches per command, one word could have deleted several runs of unmerged tests.
+3. **"Add it to the FSD" reads the section first.** A sentence the section has already (same words; marks, capitals and the last full
+   stop aside; a table cell of four words or more counts) is not written again: the behaviour is linked to it, with
+   `writtenFrom.linked: true`, and the page says so in the save bar. If only part of what was typed is there, it is refused and
+   that part named. `rulings` v2 gains the optional field in place, as D414's.
+**Why:** 1 and 2 finish D757, whose point was that one critical section doesn't pay for all of Customize. 3: 40 of Kavita's 86
+sentences have no ruling, and only ruled ones were looked at. **Cost:** the same thing said in other words still goes in twice; the PM
+sees it in the diff. A sentence holds one ruling and so one link: one already ruled is refused as before, even for a second
+behaviour it truly describes (`improvements.md`, DB.6). Two sections' runs can each change `checked.json`, so the second merge may
+conflict there, as two areas' already could. **Built 2026-12-16**; tried on a copy of Kavita, unpaid: 3 behaviours for 10.2, a run each
+for 10.2 and 9.1, and 2.3's own sentence linked with no chapter changed. No AI step was run.

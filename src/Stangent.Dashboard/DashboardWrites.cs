@@ -579,7 +579,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     static JsonArray From(string root, string doc, JsonArray sentences)
     {
         var (file, _) = Rulings.Load(root, doc);
-        var written = file?.All.Where(e => e.WrittenFrom is not null && e.KeyQuote is not null).ToList() ?? [];
+        var written = file?.All.Where(e => e.WrittenFrom is { } w && (bool?)w["linked"] != true && e.KeyQuote is not null).ToList() ?? [];
         foreach (var s in sentences.OfType<JsonObject>())
         {
             var after = string.Join("\n", s["after"]!.AsArray().Select(a => (string?)a));

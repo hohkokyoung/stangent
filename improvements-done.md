@@ -571,3 +571,6 @@ From "Was off until its test said so", cut, so no test is owed:
   "Looks like it belongs to a section" and "No section fits"; a sentence added from there links the behaviour; the PM ranks by
   section, and `tests words`, `read` and `fill` pick behaviours by that rank. *Built 2026-12-16: Kavita 13 linked, 112 suggested,
   147 left, of 272. Steps 2 to 4 stay on `roadmap.md`.*
+- **Step 1's fresh check, three gaps fixed (owner 2026-12-16; D759):** one FSD section worded, read or tested alone (`--section`); a
+  gap-test run and branch per section; a sentence the section has already linked, not written twice. *Built 2026-12-16. What it
+  leaves: DB.6 and DB.7 in `improvements.md`.*

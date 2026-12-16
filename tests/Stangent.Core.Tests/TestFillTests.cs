@@ -315,4 +315,72 @@ public sealed class TestFillTests : IDisposable
         // A second run refuses while the branch is there, unless --replace.
         Assert.Equal("fill_exists", Assert.Throws<StangentException>(() => TestFill.Run(repo.Repo, graph, TestPages.Load(Root).MapId, [1], null, "4", false)).Code);
     }
+
+    /// <summary>D759: two FSD sections whose behaviours sit in one part of the app: each has a run of its own.</summary>
+    [Fact]
+    public void Two_sections_of_one_part_each_get_their_own_run_and_one_there_already_is_left_alone()
+    {
+        Setup();
+        Write("src/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>\n");
+        Write("tests/App.Tests.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Microsoft.NET.Test.Sdk\" /><ProjectReference Include=\"..\\src\\App.csproj\" /></ItemGroup></Project>\n");
+        static JsonObject Says(string id, string number, string title, string quote, string flow) => new()
+        {
+            ["sectionId"] = id, ["section"] = number, ["title"] = title, ["level"] = 1, ["text"] = quote,
+            ["entries"] = new JsonArray(new JsonObject
+            {
+                ["key"] = new JsonObject { ["quote"] = quote, ["section"] = id }, ["link"] = new JsonObject { ["kind"] = "flow", ["id"] = flow },
+                ["ruling"] = null, ["notes"] = new JsonArray(), ["evidence"] = new JsonArray(),
+            }),
+        };
+        Write("specs/fsd/shop/truth-map.json", new JsonObject
+        {
+            ["doc"] = "shop", ["undocumented"] = new JsonArray(),
+            ["sections"] = new JsonArray(Says("S-0001", "1", "Adding", "Users add a series.", "click-add"), Says("S-0002", "2", "Removing", "Users remove a series.", "click-remove")),
+        }.ToJsonString());
+        Git(Root, "init", "-q");
+        void Save() { Git(Root, "add", "-A"); Git(Root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"); }
+        var graph = new CodeGraph { Commit = "c0ffee1" };
+        (JsonObject Result, Stangent.Spec.Pages.RunStep? Step) Fill(string? cost = "4", bool replace = false, int[]? areas = null, params string[] sections) =>
+            TestFill.Run(repo.Repo, graph, TestPages.Load(Root).MapId, areas ?? [], null, cost, replace, sections);
+        string Refused(Action run) => Assert.Throws<StangentException>(run).Code;
+        string[] Branches() => [.. Git(Root, "branch", "--list", "stangent/tests-*", "--format=%(refname:short)").Split('\n', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal)];
+        string Tip(string branch) => Git(Root, "rev-parse", branch).Trim();
+        const string Adding = "stangent/tests-shop-s-0001", Removing = "stangent/tests-shop-s-0002", Whole = "stangent/tests-want-to-read";
+
+        // Monday: Adding is ranked, and only its behaviour is in the run.
+        TestPages.Answer(Root, "S-0001", "critical", TestPages.Load(Root).MapId);
+        Save();
+        var (monday, _) = Fill();
+        Assert.Equal([Adding], Branches());
+        Assert.Equal(("shop S-0001", "1 Adding"), ((string?)monday["byArea"]![0]!["section"], (string?)monday["byArea"]![0]!["name"]));
+        var input = File.ReadAllText(Path.Combine(TestFill.AreaDir(Root, "shop-s-0001"), "input.md"));
+        Assert.Contains("# FSD section 1 Adding", input, StringComparison.Ordinal);
+        Assert.DoesNotContain("Remove from Want To Read", input, StringComparison.Ordinal);
+
+        // The same command again has nothing new: refused, and the run stays.
+        Assert.Equal("fill_exists", Refused(() => Fill()));
+
+        // Tuesday: Removing is ranked too. It gets its own run, and Monday's is left alone and said.
+        TestPages.Answer(Root, "S-0002", "important", TestPages.Load(Root).MapId);
+        Save();
+        var before = Tip(Adding);
+        var (free, none) = Fill(cost: null);
+        Assert.Null(none);
+        Assert.Contains("Left alone, with a run of its own to read and merge first: 1 Adding (stangent/tests-shop-s-0001).", (string?)free["summary"], StringComparison.Ordinal);
+        var (tuesday, _) = Fill();
+        Assert.Equal([Adding, Removing], Branches());
+        Assert.Equal((before, Adding), (Tip(Adding), (string?)Assert.Single(tuesday["held"]!.AsArray())!["branch"]));
+
+        // --replace never takes away two runs at once; named, it takes away that one alone.
+        Assert.Equal("replace_which", Refused(() => Fill(replace: true)));
+        Assert.Equal("fill_exists", Refused(() => Fill(sections: "S-0001")));
+        var tuesdays = Tip(Removing);
+        Fill(replace: true, sections: "S-0001");
+        Assert.Equal((tuesdays, false), (Tip(Removing), Tip(Adding) == before));   // Adding starts again from today's commit
+        Assert.Equal([Adding, Removing], Branches());
+
+        // The whole part named by the person is one run, its own.
+        Fill(areas: [1]);
+        Assert.Equal([Adding, Removing, Whole], Branches());
+    }
 }

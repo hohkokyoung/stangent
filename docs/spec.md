@@ -575,7 +575,9 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   the dashboard's "Add it to the FSD"): the PM's words go at the end of the section, uncommitted, as a confirmed match linked to
   that behaviour with `writtenFrom` (`ruling: keep`), whether the review listed it or not; its finding, when it had one, is the
   one that moves. A later review keeps it. Refused: shared code, a section or flow that isn't there, words that would change
-  the layout, a sentence the section already has, code ruled "remove".
+  the layout, a sentence that has a ruling already, code ruled "remove". D759: a sentence the section has with no ruling (same
+  words; marks, capitals and the last full stop aside) isn't written again: the behaviour is linked to it, `writtenFrom.linked: true`
+  (`rulings` v2, in place), and no chapter changes; when only part of the words is there, refused, naming that part.
 - **Rulings become the FSD's words** (phase fs layer 4, D379, D386, D387; `stangent fsd write <doc> [--max-cost N|none]
   [--section <id> [--item <n> --map <id>]]`): every ruling that becomes words, not written yet, is turned into a chapter
   edit in the working tree, uncommitted; a person runs `fsd check`, reads the chapter diff and commits (D380). The PM's

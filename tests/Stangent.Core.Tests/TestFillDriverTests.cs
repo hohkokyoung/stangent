@@ -25,6 +25,7 @@ public sealed class TestFillDriverTests : IDisposable
 
     void Fake() => rig.Stangent($$$"""
         "tests fill --map abc --area 7 --max 4 --max-cost "*) echo '{{{Step("want-to-read", "prepared")}}}' ;;
+        "tests fill --map abc --section S-0003 --max-cost "*) echo '{{{Step("want-to-read", "prepared")}}}' ;;
         "tests fill-check --usage "*)
           if [ -f "$FAKE_DIR/area-done" ]; then echo '{{{Done}}}'; else touch "$FAKE_DIR/area-done"; echo '{{{Step("other", "prepared")}}}'; fi ;;
         """);
@@ -39,6 +40,16 @@ public sealed class TestFillDriverTests : IDisposable
         Assert.Equal(2, run.Exit);
         Assert.Empty(rig.ClaudeCalls());
         Assert.DoesNotContain(rig.Calls(), c => c.StartsWith("stangent tests fill", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_section_named_is_passed_on()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        Fake();
+        rig.ClaudeAnswers(DriverRig.GoodAnswer);
+        Assert.Equal(0, rig.Run(Driver, "--max-cost", "4", "--map", "abc", "--section", "S-0003").Exit);
+        Assert.Contains("stangent tests fill --map abc --section S-0003 --max-cost 4", rig.StangentCalls());
     }
 
     [Fact]

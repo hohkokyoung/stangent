@@ -343,6 +343,11 @@ corner things"), in their order. DB.1 (D740–D745) and DB.3 (D745) are decided 
   in the same commit, so one click records the answer and updates the FSD. AI-drafted words for "the app is right"
   (`fsd-write-run.sh`) are a paid step and still need a cost cap (D126). The owner agreed to list it (2026-12-14); not
   discussed further yet.
+- DB.6 · A sentence can be tied to one behaviour only (found 2026-12-16, D759). A ruling is kept per sentence and holds one link, so
+  "Users can edit or delete a list" can't be linked to both "Edit" and "Delete", and "Add it to the FSD" refuses a sentence that
+  has a ruling already. Letting a ruling hold several links would fix it; it changes the `rulings` contract.
+- DB.7 · Two FSDs in one project (found by D754's fresh check, read in the code, not tried): a behaviour linked only in the second FSD
+  shows under "No section fits" on the first one's page, as if nothing described it. It could say "in <other FSD>, 2.1".
 - TW.1 · `tests words` sends a run's behaviours to the writer in batches, not one call (D752). Today every waiting behaviour
   of a run goes in one call (40 turns, at most 200 flows out); Kavita's Customize area has 131 behaviours and 454 open kinds.
   Recommend: batches of about 10 behaviours per call, each checked as today, under the run's one cap. Not discussed yet.

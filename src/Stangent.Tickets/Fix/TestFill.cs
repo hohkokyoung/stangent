@@ -189,12 +189,56 @@ public static class TestFill
 
     // ---- tests fill: pick and prepare -------------------------------------------------------------------------------------
 
+    /// <summary>D759: one run's worth: an FSD section's behaviours, or what is left of a part of the app. Each has its own folder,
+    /// worktree and branch, so two sections of one part never stand in each other's way. <see cref="Row"/> carries its name,
+    /// its folder name and its behaviours; <see cref="Call"/> its most serious rank.</summary>
+    public sealed record Unit(TestPages.AreaRow Row, TestPages.SectionRow? Section, string Call)
+    {
+        public string Title => Section is null ? $"Area {Row.N} · {Row.Name}" : $"FSD section {Row.Name}";
+        public string Short => Section is null ? $"Area {Row.N}" : Row.Name;
+    }
+
+    /// <summary>A section's folder and branch name: its document and permanent id, which a new number or title never changes.</summary>
+    public static string SlugOf(TestPages.SectionRow s) =>
+        string.Join('-', $"{s.Doc} {s.Id}".ToLowerInvariant().Split([.. $"{s.Doc} {s.Id}".ToLowerInvariant().Where(c => !char.IsAsciiLetterOrDigit(c)).Distinct()], StringSplitOptions.RemoveEmptyEntries));
+
+    static int Serious(string call) => call switch { TestPages.Critical => 0, TestPages.Important => 1, TestPages.NotNeeded => 2, _ => 3 };
+
     /// <summary>
-    /// <c>tests fill --map &lt;id&gt; [--area n]… [--max N] [--max-cost N|none] [--replace]</c>: the chosen areas' paths, critical
-    /// areas first. Without a cost choice they are counted and listed (rule 9). With one, each area with a path gets its branch
-    /// and worktree (the checkout must be clean, D350's <c>dirty_base</c>) and the writer's input; one call per area.
+    /// D759: the chosen areas' behaviours as runs. A behaviour goes with the section named, else with the section whose rank it
+    /// takes (<see cref="TestPages.TestMap.Inherited"/>: one section, so never in two runs), else with its area; an area named with
+    /// <c>--area</c> stays whole. Critical ones first (D525 (3)), a run counting as its most serious behaviour does (D757).
     /// </summary>
-    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, CodeGraph graph, string? mapId, IReadOnlyCollection<int> areas, int? max, string? maxCost, bool replace)
+    public static List<Unit> Units(TestPages.TestMap map, IReadOnlyList<TestPages.AreaRow> chosen, IReadOnlyCollection<int> areas, IReadOnlyCollection<TestPages.SectionRow> named)
+    {
+        var all = chosen.SelectMany(a => a.Flows.Select(f => (Area: a, Flow: f,
+            Section: named.Count > 0 ? named.First(s => TestPages.IsIn(f, s)) : areas.Contains(a.N) || f.IsShared ? null : map.Inherited(a, f).Section))).ToList();
+        var order = map.Sections.Select((s, i) => (s.Key, i)).ToDictionary(x => x.Key, x => x.i, O);
+        string Most(IEnumerable<string> calls) => calls.OrderBy(Serious).First();
+        var units = all.Where(x => x.Section is not null).GroupBy(x => x.Section!.Key, O).Select(g =>
+            {
+                var s = g.First().Section!;
+                return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), s.Label, SlugOf(s), [.. g.Select(x => x.Flow)]), s, Most(g.Select(x => map.CallOf(x.Area, x.Flow))));
+            })
+            .Concat(all.Where(x => x.Section is null).GroupBy(x => x.Area.N).Select(g =>
+            {
+                var a = g.First().Area;
+                return new Unit(a with { Flows = [.. g.Select(x => x.Flow)] }, null, Most(g.Select(x => map.CallOf(a, x.Flow)).Append(map.CallOf(a))));
+            }));
+        return [.. units.OrderBy(u => Math.Min(Serious(u.Call), 2)).ThenBy(u => u.Row.N).ThenBy(u => u.Section is null ? 1 : 0).ThenBy(u => u.Section is null ? 0 : order[u.Section.Key])];
+    }
+
+    static bool HasRun(string root, string slug) =>
+        Git.Run(root, "rev-parse", "--verify", "--quiet", "refs/heads/" + Branch(slug)).Ok || Directory.Exists(Worktree(root, slug));
+
+    /// <summary>
+    /// <c>tests fill --map &lt;id&gt; [--area n]… [--section id]… [--max N] [--max-cost N|none] [--replace]</c>: the chosen areas' and
+    /// sections' paths, critical ones first. Without a cost choice they are counted and listed (rule 9). With one, each with a
+    /// path gets its branch and worktree (the checkout must be clean, D350's <c>dirty_base</c>) and the writer's input; one call
+    /// each. D759: one that has a run already is left alone and listed (<c>held</c>), and the others go on; it is refused when
+    /// it was named or nothing else is left. <c>--replace</c> takes away only a run that was named, or the only one there is.
+    /// </summary>
+    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, CodeGraph graph, string? mapId, IReadOnlyCollection<int> areas, int? max, string? maxCost, bool replace, IReadOnlyCollection<string>? sections = null)
     {
         var root = repo.Root;
         double? cap = maxCost switch
@@ -208,12 +252,10 @@ public static class TestFill
         if (perArea < 1) throw new StangentException("usage", "--max takes a number of paths per area, 1 or more.", ExitCodes.Usage);
         var map = TestPages.Load(root);
         TestPages.CheckMapId(map, mapId);
-        // D525 (3): critical areas before important ones; areas only named come last. D757: an area counts as its most serious
-        // behaviour picked does, whether the rank is the area's, an FSD section's or the behaviour's own.
-        string Call(TestPages.AreaRow a) => a.Flows.Select(f => map.CallOf(a, f)).Append(map.CallOf(a)).OrderBy(c => c switch { TestPages.Critical => 0, TestPages.Important => 1, TestPages.NotNeeded => 2, _ => 3 }).First();
-        var chosen = TestWords.Chosen(map, areas).OrderBy(a => Call(a) switch { TestPages.Critical => 0, TestPages.Important => 1, _ => 2 }).ThenBy(a => a.N).ToList();
+        var named = TestWords.NamedSections(map, areas, sections);
+        var chosen = TestWords.Chosen(map, areas, sections: named);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name areas with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name some with --section <id> or --area <n>.", ExitCodes.Usage);
         var checks = TestChecks.Load(root);
         var wordsFile = TestWords.Load(root);
         var picksOf = new Dictionary<string, (TestCases.Picks? Picks, TestWords.Worded? Words)>(O);
@@ -229,35 +271,49 @@ public static class TestFill
             return item is null ? null : w.Words.Lines.GetValueOrDefault(item);
         }
         var taken = new HashSet<string>(O);
-        var byArea = chosen.Select(a => (Area: a, Pick: Pick(root, map, a, checks, taken, perArea, Words))).ToList();
-        var waiting = byArea.Where(x => x.Pick.Picked.Count > 0).ToList();
+        var byArea = Units(map, chosen, areas, named).Select(u => (Unit: u, Pick: Pick(root, map, u.Row, checks, taken, perArea, Words))).ToList();
+        var open = byArea.Where(x => x.Pick.Picked.Count > 0).ToList();
+        // D759: a run already there holds tests nobody has merged yet: it is never in the way of another one.
+        bool Asked(Unit u) => u.Section is null ? areas.Contains(u.Row.N) : named.Count > 0;
+        var anyAsked = areas.Count > 0 || named.Count > 0;
+        var there = open.Where(x => HasRun(root, x.Unit.Row.Slug)).Select(x => x.Unit).ToList();
+        if (cap is not null && replace && !anyAsked && there.Count > 1)
+            throw new StangentException("replace_which", $"--replace would take away {there.Count} runs and the tests on them: {string.Join(", ", there.Select(u => $"{u.Short} ({Branch(u.Row.Slug)})"))}. Say which with --section <id> or --area <n>.", ExitCodes.Usage);
+        var held = there.Where(u => !(replace && (Asked(u) || !anyAsked))).ToList();
+        var waiting = open.Where(x => !held.Contains(x.Unit)).ToList();
+        if (cap is not null && (held.FirstOrDefault(Asked) ?? (waiting.Count == 0 ? held.FirstOrDefault() : null)) is { } first)
+            throw new StangentException("fill_exists", $"{first.Short} already has a fill run (branch {Branch(first.Row.Slug)}). Merge or read it first; pass --replace to start again: it removes that worktree and branch.", ExitCodes.Usage);
         var result = new JsonObject
         {
             ["map"] = map.MapId, ["max"] = perArea,
             ["paths"] = waiting.Sum(x => x.Pick.Picked.Count), ["left"] = byArea.Sum(x => x.Pick.Left), ["noTest"] = byArea.Sum(x => x.Pick.NoTest.Count),
+            ["held"] = new JsonArray([.. held.Select(u => (JsonNode)new JsonObject { ["name"] = u.Short, ["branch"] = Branch(u.Row.Slug) })]),
             ["byArea"] = new JsonArray([.. byArea.Select(x => (JsonNode)new JsonObject
             {
-                ["area"] = x.Area.N, ["name"] = x.Area.Name, ["call"] = Call(x.Area), ["branch"] = Branch(x.Area.Slug),
+                ["area"] = x.Unit.Section is null ? x.Unit.Row.N : null, ["section"] = x.Unit.Section?.Key, ["name"] = x.Unit.Row.Name, ["call"] = x.Unit.Call,
+                ["branch"] = Branch(x.Unit.Row.Slug), ["held"] = held.Contains(x.Unit),
                 ["paths"] = new JsonArray([.. x.Pick.Picked.Select(g => (JsonNode)$"{g.Id} {g.Group} {Mark(g.Mark)} {g.Place} {g.Name}")]),
                 ["left"] = x.Pick.Left,
                 ["noTest"] = new JsonArray([.. x.Pick.NoTest.Select(n => (JsonNode)new JsonObject { ["place"] = n.Place, ["flow"] = n.FlowName, ["path"] = n.Name, ["why"] = n.Why })]),
             })]),
         };
+        var heldNote = held.Count == 0 ? "" : $" Left alone, with a run of {(held.Count == 1 ? "its" : "their")} own to read and merge first: {string.Join(", ", held.Select(u => $"{u.Short} ({Branch(u.Row.Slug)})"))}.";
         if (waiting.Count == 0)
         {
-            result["summary"] = "Nothing to fill: no ❌ or 🟡 path in these areas is one code can switch off to prove a new test.";
+            result["summary"] = held.Count > 0 ? "Nothing new to fill." + heldNote : "Nothing to fill: no ❌ or 🟡 path here is one code can switch off to prove a new test.";
             return (result, null);
         }
-        var areaArgs = string.Join(" ", areas.Order().Select(n => $"--area {n}"));
+        var (inAreas, inSections) = (waiting.Count(x => x.Unit.Section is null), waiting.Count(x => x.Unit.Section is not null));
+        var where = string.Join(" and ", new[] { inSections > 0 ? $"{inSections} FSD section{(inSections == 1 ? "" : "s")}" : "", inAreas > 0 ? $"{inAreas} area{(inAreas == 1 ? "" : "s")}" : "" }.Where(x => x.Length > 0));
         if (cap is null)
         {
-            result["summary"] = $"{result["paths"]} path{((int)result["paths"]! == 1 ? "" : "s")} in {waiting.Count} area{(waiting.Count == 1 ? "" : "s")} wait for the test writer (paid, rule 9); {result["noTest"]} get no test (nothing code can switch off), {result["left"]} wait for a later run (--max {perArea}).";
-            result["next"] = $"Choose a cost cap: `plugin/scripts/tests-fill-run.sh --max-cost {DefaultUsd.ToString(CultureInfo.InvariantCulture)} --map {map.MapId}{(areaArgs.Length > 0 ? " " + areaArgs : "")}` (about $1–3 per area).";
+            result["summary"] = $"{result["paths"]} path{((int)result["paths"]! == 1 ? "" : "s")} in {where} wait for the test writer (paid, rule 9); {result["noTest"]} get no test (nothing code can switch off), {result["left"]} wait for a later run (--max {perArea}).{heldNote}";
+            result["next"] = $"Choose a cost cap: `plugin/scripts/tests-fill-run.sh --max-cost {DefaultUsd.ToString(CultureInfo.InvariantCulture)} --map {map.MapId}{TestPages.ChoiceArgs(map, areas, named)}` (about $1–3 each).";
             return (result, null);
         }
-        var (step, warnings) = Prepare(repo, graph, map.MapId, waiting.Select(x => (x.Area, x.Pick.Picked)).ToList(), cap.Value, replace);
+        var (step, warnings) = Prepare(repo, graph, map.MapId, waiting.Select(x => (x.Unit, x.Pick.Picked)).ToList(), cap.Value);
         if (warnings.Count > 0) result["warnings"] = new JsonArray([.. warnings.Select(w => (JsonNode)w)]);
-        result["summary"] = $"{result["paths"]} paths in {waiting.Count} area{(waiting.Count == 1 ? "" : "s")} prepared for the test writer, one call per area, each on its own branch.";
+        result["summary"] = $"{result["paths"]} paths in {where} prepared for the test writer, one call each, each on its own branch.{heldNote}";
         return (result, step);
     }
 
@@ -272,7 +328,7 @@ public static class TestFill
             .Where(p => p != ".stangent" && !p.StartsWith(".stangent/", StringComparison.Ordinal)).Order(O)];
     }
 
-    static (RunStep Step, List<string> Warnings) Prepare(StangentRepo repo, CodeGraph graph, string mapId, List<(TestPages.AreaRow Area, List<Gap> Gaps)> areas, double cap, bool replace)
+    static (RunStep Step, List<string> Warnings) Prepare(StangentRepo repo, CodeGraph graph, string mapId, List<(Unit Unit, List<Gap> Gaps)> units, double cap)
     {
         var root = repo.Root;
         if (!Git.Run(root, "rev-parse", "--is-inside-work-tree").Ok)
@@ -282,12 +338,6 @@ public static class TestFill
             throw new StangentException("dirty_base", $"The checkout has changes ({string.Join(", ", dirty.Take(5))}{(dirty.Count > 5 ? ", …" : "")}): commit or put them aside first, so each area's branch starts from a known commit.", ExitCodes.Usage, dirty);
         var baseCommit = Git.Must(root, "rev-parse", "HEAD").Trim();
         var prefix = Git.Must(root, "rev-parse", "--show-prefix").Trim();
-        foreach (var (a, _) in areas)
-        {
-            var exists = Git.Run(root, "rev-parse", "--verify", "--quiet", "refs/heads/" + Branch(a.Slug)).Ok || Directory.Exists(Worktree(root, a.Slug));
-            if (exists && !replace)
-                throw new StangentException("fill_exists", $"Area {a.N} already has a fill run (branch {Branch(a.Slug)}). Merge or read it first; pass --replace to start again: it removes that worktree and branch.", ExitCodes.Usage);
-        }
         var dir = RunDir(root);
         var warnings = new List<string>();
         if (!Git.Run(root, "check-ignore", "-q", ".stangent/tests-fill/x").Ok)
@@ -296,8 +346,9 @@ public static class TestFill
         var coverage = TestCoverage.Load(root);
         var byFile = graph.AllNodes.Where(n => n.File is not null).ToLookup(n => n.File!, O);
         var list = new JsonArray();
-        foreach (var (a, gaps) in areas)
+        foreach (var (u, gaps) in units)
         {
+            var a = u.Row;
             var wt = Worktree(root, a.Slug);
             if (Directory.Exists(wt)) Git.Run(root, "worktree", "remove", "--force", wt);
             Git.Run(root, "worktree", "prune");
@@ -318,10 +369,10 @@ public static class TestFill
             var targets = TestTargets.Find(wtRepo, projects, files).Where(t => t.Kind != TestTarget.Playwright).Select(t => (Level: TestTargets.IsIntegration(wtRepo, t.Project) ? AcceptanceTests.Integration : AcceptanceTests.Unit, Target: t)).ToList();
             foreach (var t in TestTargets.Integration(wtRepo)) if (!targets.Any(x => x.Target.Id == t.Id)) targets.Add((AcceptanceTests.Integration, t));
             var nearest = gaps.ToDictionary(g => g.Id, g => Nearest(g, facts, coverage), O);
-            File.WriteAllText(Path.Combine(AreaDir(root, a.Slug), InputFile), Input(repo, a, gaps, targets, nearest));
+            File.WriteAllText(Path.Combine(AreaDir(root, a.Slug), InputFile), Input(repo, u, gaps, targets, nearest));
             var area = new JsonObject
             {
-                ["n"] = a.N, ["name"] = a.Name, ["slug"] = a.Slug, ["branch"] = Branch(a.Slug), ["worktree"] = Rel(root, wt), ["wtRoot"] = Rel(root, wtRoot),
+                ["n"] = u.Section is null ? a.N : null, ["section"] = u.Section?.Key, ["name"] = a.Name, ["slug"] = a.Slug, ["branch"] = Branch(a.Slug), ["worktree"] = Rel(root, wt), ["wtRoot"] = Rel(root, wtRoot),
                 ["retryUsed"] = false, ["before"] = ExistingTests.Snapshot(wtRoot),
                 ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject { ["level"] = t.Level, ["spec"] = t.Target.ToJson() })]),
                 ["paths"] = new JsonArray([.. gaps.Select(g => (JsonNode)new JsonObject
@@ -379,10 +430,10 @@ public static class TestFill
         return [.. found.Order(O).Take(10)];
     }
 
-    static string Input(StangentRepo repo, TestPages.AreaRow a, List<Gap> gaps, List<(string Level, TestTarget Target)> targets, Dictionary<string, List<(string Class, IReadOnlyList<string> Files)>> nearest)
+    static string Input(StangentRepo repo, Unit u, List<Gap> gaps, List<(string Level, TestTarget Target)> targets, Dictionary<string, List<(string Class, IReadOnlyList<string> Files)>> nearest)
     {
         static string C(string s) => "`" + s.Replace("`", "'", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal) + "`";
-        var sb = new StringBuilder("# Instructions\n\n").Append(AiStep.Instructions(Instructions)).Append($"\n# Area {a.N} · {a.Name}\n\n");
+        var sb = new StringBuilder("# Instructions\n\n").Append(AiStep.Instructions(Instructions)).Append($"\n# {u.Title}\n\n");
         sb.Append("## Test targets (write only in these, run only these commands)\n\n");
         foreach (var (level, t) in targets)
         {

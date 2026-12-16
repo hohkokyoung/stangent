@@ -300,6 +300,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   color: var(--ink-body);
 }
 .save-bar strong { color: var(--ink); font-weight: 600; }
+.save-said { flex-basis: 100%; }
 
 .home-row {
   display: flex;

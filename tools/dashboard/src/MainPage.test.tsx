@@ -345,12 +345,24 @@ describe('where each behaviour of the app shows (D754, D755, D757)', () => {
     fireEvent.change(screen.getByLabelText('At the end of'), { target: { value: 'S-0020' } });
     fireEvent.click(add);
     await waitFor(() => expect(onPlace).toHaveBeenCalledWith('c', 'S-0020', 'Users can do c.'));
+    expect(document.querySelector('.save-said')).toBeNull();
     cleanup();
     history.replaceState(null, '', '/truth-map?section=undocumented&tab=tests');
     render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={onPlace} /></Writes.Provider>);
     fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: /^7\.1 Reading lists screen or/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Add “Do d” to the FSD' }));
     expect((screen.getByLabelText('At the end of') as HTMLSelectElement).value).toBe('');
+  });
+
+  it('says so when the section had the sentence already, so none was added (D759)', async () => {
+    history.replaceState(null, '', '/truth-map?section=undocumented&tab=tests');
+    const said = '7.2 Reading list details already says this, so no words were added: the behaviour is linked to that sentence.';
+    render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={async () => said} /></Writes.Provider>);
+    fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: /^7\.2 Reading list details/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add “Do c” to the FSD' }));
+    fireEvent.change(screen.getByLabelText('The FSD’s sentence about it'), { target: { value: 'Users can do c.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to this section' }));
+    await waitFor(() => expect(screen.getByText(said)).toBeTruthy());
   });
 });
 

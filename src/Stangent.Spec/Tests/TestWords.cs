@@ -116,9 +116,12 @@ public static partial class TestWords
     /// <c>tests words</c> only (<paramref name="suggested"/>): also an area the PM hasn't ranked whose suggestion (D709) is
     /// critical or important, when no area is named (D752); one the PM ranked not needed stays out. D757: each area comes back
     /// with only the behaviours whose own rank counts (their own, their FSD section's, then the area's), so ranking a section
-    /// never pays for the whole part of the app it touches; an area named with <c>--area</c> comes whole.</summary>
-    public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named, bool suggested = false)
+    /// never pays for the whole part of the app it touches; an area named with <c>--area</c> comes whole. D759: sections named
+    /// with <c>--section</c> come alone: the behaviours their own sentences link to, whatever is ranked or suggested.</summary>
+    public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named, bool suggested = false, IReadOnlyCollection<TestPages.SectionRow>? sections = null)
     {
+        if (sections is { Count: > 0 })
+            return [.. map.Areas.Select(a => a with { Flows = [.. a.Flows.Where(f => sections.Any(s => TestPages.IsIn(f, s)))] }).Where(a => a.Flows.Count > 0)];
         foreach (var n in named.Where(n => map.Areas.All(a => a.N != n)))
             throw new StangentException("bad_area", $"There's no area {n}: the index lists 1 to {map.Areas.Count}.", ExitCodes.Usage);
         // D752: code's suggestions fill in only when no area is named, so `--area 7` words area 7 (and the ranked ones) alone,
@@ -134,6 +137,15 @@ public static partial class TestWords
             if (flows.Count > 0) chosen.Add(a with { Flows = flows });
         }
         return chosen;
+    }
+
+    /// <summary>D759: the sections <c>--section</c> names, each once. Not with <c>--area</c>: an area brings the ranked ones along, a
+    /// section comes alone, so the two together would say nothing clear about what is paid for.</summary>
+    public static List<TestPages.SectionRow> NamedSections(TestPages.TestMap map, IReadOnlyCollection<int> areas, IReadOnlyCollection<string>? named)
+    {
+        if (named is not { Count: > 0 }) return [];
+        if (areas.Count > 0) throw new StangentException("usage", "Give --section or --area, not both: a section comes alone, an area comes with what is ranked.", ExitCodes.Usage);
+        return [.. named.Select(n => TestPages.NamedSection(map, n)).DistinctBy(s => s.Key)];
     }
 
     static Answer ReadAnswer(JsonObject c) => new((int)c["kind"]!, (string)c["answer"]!, (string)c["text"]!, (string?)c["why"],
@@ -190,9 +202,9 @@ public static partial class TestWords
 
     // ---- tests words: prepare ----------------------------------------------------------------------------------------------
 
-    /// <summary><c>tests words --map &lt;id&gt; [--area n]… [--max-cost N|none]</c>: the chosen areas' behaviours whose picks have no
+    /// <summary><c>tests words --map &lt;id&gt; [--area n]… [--section id]… [--max-cost N|none]</c>: the chosen areas' behaviours whose picks have no
     /// checked words yet, prepared for the writer. Without a cost choice they are counted and the command named (rule 9).</summary>
-    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, string? mapId, IReadOnlyCollection<int> areas, string? maxCost)
+    public static (JsonObject Result, RunStep? Step) Run(StangentRepo repo, string? mapId, IReadOnlyCollection<int> areas, string? maxCost, IReadOnlyCollection<string>? sections = null)
     {
         var root = repo.Root;
         double? cap = maxCost switch
@@ -204,9 +216,10 @@ public static partial class TestWords
         };
         var map = TestPages.Load(root);
         TestPages.CheckMapId(map, mapId);
-        var chosen = Chosen(map, areas, suggested: true);
+        var named = NamedSections(map, areas, sections);
+        var chosen = Chosen(map, areas, suggested: true, named);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "Nothing is ranked or suggested critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name areas with --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked or suggested critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name some with --section <id> or --area <n>.", ExitCodes.Usage);
         var words = Load(root);
         var picks = chosen.SelectMany(a => a.Flows).Select(f => TestCases.For(root, f, map.IsShared)).OfType<TestCases.Picks>().ToList();
         // D634: an entry written before the writer's own cases were asked for is worded again, so it gets them; D741: so is
@@ -219,17 +232,18 @@ public static partial class TestWords
             ["openKinds"] = waiting.Sum(p => p.OpenGates.Count()),
             ["flows"] = new JsonArray([.. waiting.Select(p => (JsonNode)p.Flow)]),
         };
+        if (named.Count > 0) result["sections"] = new JsonArray([.. named.Select(s => (JsonNode)s.Label)]);
+        var where = named.Count > 0 ? string.Join(", ", named.Select(s => s.Label)) : $"{chosen.Count} area{(chosen.Count == 1 ? "" : "s")}";
         if (TestCases.GraphNote(root) is { } note) result["graph"] = note;
         if (waiting.Count == 0)
         {
             result["summary"] = $"{picks.Count} behaviour{(picks.Count == 1 ? " is" : "s are")} in plain words already; nothing to word.";
             return (result, null);
         }
-        var areaArgs = string.Join(" ", areas.Order().Select(n => $"--area {n}"));
         if (cap is null)
         {
-            result["summary"] = $"{waiting.Count} of {picks.Count} behaviours in {chosen.Count} area{(chosen.Count == 1 ? "" : "s")} wait for business words and edge cases, which an AI writes (paid, rule 9).";
-            result["next"] = $"Choose a cost cap: `plugin/scripts/tests-words-run.sh --max-cost 1 --map {map.MapId}{(areaArgs.Length > 0 ? " " + areaArgs : "")}` (or `--max-cost none` for the writer's own ${DefaultUsd.ToString(CultureInfo.InvariantCulture)}).";
+            result["summary"] = $"{waiting.Count} of {picks.Count} behaviours in {where} wait for business words and edge cases, which an AI writes (paid, rule 9).";
+            result["next"] = $"Choose a cost cap: `plugin/scripts/tests-words-run.sh --max-cost 1 --map {map.MapId}{TestPages.ChoiceArgs(map, areas, named)}` (or `--max-cost none` for the writer's own ${DefaultUsd.ToString(CultureInfo.InvariantCulture)}).";
             return (result, null);
         }
         var step = Prepare(repo, map.MapId, waiting, cap.Value, maxCost == "none");

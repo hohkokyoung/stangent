@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # D522, D523 (3): Phase 5 layer 6b, an AI reads whether existing tests check the partly tested paths code can't switch off,
 # through headless Claude Code.
-#   stangent tests read --map <id> [--area N]… --max-cost <cap> → code picks per area the paths whose switch-off verdict is
+#   stangent tests read --map <id> [--area N]… [--section ID]… --max-cost <cap> → code picks per area the paths whose switch-off verdict is
 #   cant-switch-off or doesnt-compile (an exit, a change whose result is used) and read-only flows' main paths, with up to 5
 #   test classes each that coverage saw run it; stangent-check-reader (Read, Grep and Glob inside the repo, never .stangent/
 #   or .git/, under the read-only hook, 30 turns, capped) answers each pair checks (the assert line quoted) or doesnt, one
@@ -10,7 +10,7 @@
 #   The verdicts land in specs/tests/checked.json; then `stangent flows build` and `stangent tests map` show them, and you
 #   commit them. The logic lives in `stangent tests read*`; this only runs the agent.
 #
-# usage: tests-read-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] --map ID [--area N]...
+# usage: tests-read-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] --map ID [--area N]... [--section ID]...
 # --max-cost (T.2): the hard stop, see cost-guard.sh; `stangent tests read` caps each reader call at what is left of it.
 # Exit: 0 ok, 1 the run or its check was refused, 2 no cap chosen, 5 stopped on the cap or a limit, 125 anything else.
 # env:   STANGENT (default: stangent), CLAUDE (default: claude), STANGENT_MAX_COST, STANGENT_STOP_AT_USAGE
@@ -31,7 +31,7 @@ ESTIMATE=""
 MAP=""
 AREAS=()
 while [ $# -gt 0 ]; do
-  case "$1" in --model|--effort|--max-cost|--stop-at-usage|--map|--area) [ $# -ge 2 ] || usage ;; esac
+  case "$1" in --model|--effort|--max-cost|--stop-at-usage|--map|--area|--section) [ $# -ge 2 ] || usage ;; esac
   case "$1" in
     --max-cost) MAXCOST="$2"; shift 2 ;;
     --stop-at-usage) STOPUSAGE="$2"; shift 2 ;;
@@ -40,6 +40,7 @@ while [ $# -gt 0 ]; do
     --effort) EFFORT="$2"; shift 2 ;;
     --map) MAP="$2"; shift 2 ;;
     --area) AREAS+=(--area "$2"); shift 2 ;;
+    --section) AREAS+=(--section "$2"); shift 2 ;;
     *) usage ;;
   esac
 done

@@ -3,8 +3,9 @@ import type { Behaviour } from './types';
 
 /** A section of the FSD as the form lists it. */
 export type SectionChoice = { id: string; label: string };
-/** Puts the PM's sentence about a behaviour at the end of a section (POST /api/place). */
-export type PlaceSentence = (flow: string, section: string, words: string) => Promise<void>;
+/** Puts the PM's sentence about a behaviour at the end of a section (POST /api/place). When the section says it already (D759)
+ * nothing is added and the behaviour is linked to that sentence: what to tell the PM comes back. */
+export type PlaceSentence = (flow: string, section: string, words: string) => Promise<string | void>;
 
 /**
  * D755: a behaviour no sentence of the FSD mentions gets one here: the sentence in the PM's words, at the end of the section

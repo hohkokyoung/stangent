@@ -330,7 +330,7 @@ public static class TruthMapPage
         "flagged" => "Look again: " + TruthMap.FlagWords((string?)e["flagged"] ?? "", (string?)e["codeSince"]),
         "not-found" => "The last review didn't find this again",
         "unconfirmed" => "To confirm",
-        "confirmed" => e["writtenFrom"] is JsonObject ? "Written into the FSD" : "Confirmed",
+        "confirmed" => e["writtenFrom"] is JsonObject w ? (bool?)w["linked"] == true ? "Linked to this sentence" : "Written into the FSD" : "Confirmed",
         "not-a-match" => "Ruled: not a match",
         _ => ruling switch
         {
