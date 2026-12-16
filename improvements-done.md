@@ -575,6 +575,9 @@ From "Was off until its test said so", cut, so no test is owed:
 - **Every "Add it to the FSD" asks which section (owner, built 2026-12-16; D767):** kept with the answer and written at the save; no status tags in that list; new words on a ruling code moved are a draft until saved.
 - **One priority per feature (owner, built 2026-12-16; D768):** one box covering everything in it, in place of one per old part of the app; the paid steps, the gap-test runs, the index and the PR review follow it.
 - **Icons instead of the same two answers on every row (owner, built 2026-12-16; D769):** a page with a plus and a bin, what they mean said once above the list.
+- **Behaviours on Tests as one table (owner, built 2026-12-16; D770):** one row each with its screen, risk and FSD sentence in sight; only an AI's write-up opens under a row, in fewer words (D771).
+- **Each rule of a behaviour has its own priority (owner, built 2026-12-16; D773):** the test writer follows it; a risk can be weighed before it is answered, and one is open at a time.
+- **An opened behaviour on Tests made readable (owner, built 2026-12-17; D774):** bold starts, group names at the side, edge cases named as such and ranked with the same flag as everything else.
 - **Sections list only what their own sentences link to, and what belongs to a section isn't lost in the leftovers, step 1 (owner
   2026-12-16; D754, D755 (1), D757):** a section's Tests tab shows its linked behaviours alone; the leftovers by behaviour, split in
   "Looks like it belongs to a section" and "No section fits"; a sentence added from there links the behaviour; the PM ranks by

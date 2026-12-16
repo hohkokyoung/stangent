@@ -229,14 +229,13 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   is dropped and counted. Words in `specs/tests/words.json` (contract `test-words` v4, D741; v2 and v3 read and carried; a v1 file is ignored), reused while a
   flow's picks and kinds hash the same.
 - **Weights and short names (D717, D741, D742):** the writer gives each `case` and own case a `weight`, serious or minor, with a
-  plain `weightWhy`; code refuses a case without them (one retry, as any problem). Shown: the PM's own weight (`tests answer …
-  --weight`), else serious for E3 and E4 by code ("It lets someone past an access rule."), else the writer's; a case worded
-  before version 4 says "weight not set". Each behaviour also gets a short `name` (at most 8 words, no code names, not its B
+  plain `weightWhy`; code refuses a case without them (one retry, as any problem). Shown until the PM decides: "looks serious" for
+  E3 and E4 by code ("It lets someone past an access rule."), else as the writer says, with the reason; the PM's call replaces it (D774). Each behaviour also gets a short `name` (at most 8 words, no code names, not its B
   line cut off); one that fails twice is left out and the page keeps the code's name.
 - **The PM's page:** per behaviour its line as the heading, who starts it, its call and spec sentence; **What the app does**: the
   usual way and each handled case marked ✅ tested / 🟡 partly tested / 🟡 read, not proven (D534) / ❌ not tested / ⚪ not measured, each rule
   with its tag set by code (D715: Access, Input check or Business rule), guards "handled in
-  code, not measured"; **What could go wrong**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
+  code, not measured"; **Edge cases**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
   kinds already handled and by what (a writer's `handled` marked "found by the writer, line checked by code"), then the kinds
   judged no real risk. The developer page lists every answer with its lines and reasons. Unworded behaviours show the code's labels, marked, and the command that words them.
 - **The writer's own cases (D634):** beside the six kinds, the writer may give `free`: up to 3 cases per flow that no kind
@@ -251,14 +250,15 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   next paid run so they get own cases) with a permanent number `n` (`X1`, `X2`, …) and the flow's `freeNext`: a number is
   never reused. When a flow is worded again, its own cases the PM answered are carried (each line re-checked, `stale` when one
   no longer holds its quote, shown ⚠) and listed in the writer's input as never to propose again; unanswered ones are
-  replaced and their numbers retired. The PM's page lists them under the six in **What could go wrong**, marked "the AI's own
+  replaced and their numbers retired. The PM's page lists them under the six in **Edge cases**, marked "the AI's own
   case: lines checked by code, not gated by a code fact"; the developer page lists each with its why and lines.
-- **Edge-case answers:** `stangent tests answer "3.7 E6" gap|fine|clear [--note "should be once"] [--weight serious|minor] --map <id>`, or `"3 E6"` for
-  the kind across the area (a flow's own answer wins); `answers.yaml` gains `cases:` (`'flow:<id> E6': gap 'note'`,
-  `'area:<name> E6': fine`). Refused where the page shows no such proposal. The writer's own: `"3.7 X1"` on its flow only
-  (`'flow:<id> X1': gap`); `"3 X1"` and an `area:… X1` line are refused, as each is its own kind. A confirmed gap is shown on
-  the page as "a gap, not handled"; nothing downstream turns it into a test or a fix yet (layer 7 fills tests only for what
-  the app already handles).
+- **One rule's priority (D773):** `rules:` in `answers.yaml`, `'flow:<id> rule <the code's words>': critical|important|not-needed` (the usual way is `rule the usual way`, a guard `rule guard: …`), given from the
+  dashboard (`tests answer "7.1 R3f2a91bc" critical`, the tag a hash of the key). `tests fill` takes critical, then important rules before its own order, gives "not needed" none, and takes a marked rule alone when nothing
+  ranks its behaviour. One whose words left the code is listed by `tests map` (`rulesGone`).
+- **Edge-case answers (D774):** `stangent tests answer "3.7 E6" critical|important|not-needed|clear [--note "should be once"] --map <id>`, or `"3 E6"` for the kind across the area (a flow's own answer wins).
+  Critical or important: a real problem the app doesn't handle, shown as "critical, not handled"; not-needed (or "fine"): fine as it is. Kept under `cases:` in `answers.yaml` (`'flow:<id> E6': critical 'note'`,
+  `'area:<name> E6': not-needed`). Answers from before are read: `gap serious` as critical, `gap` as important, `fine` as not-needed. Refused where the page shows no such proposal. The writer's own: `"3.7 X1"` on its
+  flow only; `"3 X1"` and an `area:… X1` line are refused, as each is its own kind. Nothing downstream turns one into a test or a fix yet (D636; layer 7 fills tests only for what the app already handles).
 
 ## `stangent tests read` and `read-check`: an AI reads what code can't switch off (D522, D523, D528)
 
@@ -323,7 +323,7 @@ takes, else its area (an area named with `--area` stays whole). A section's fold
 (`held`) while the others go on; `fill_exists` when it was named or nothing else is left. `--replace` starts again only what is
 named, or the one run there is (`replace_which` otherwise).
 
-**Order.** The 🔒 list, each flow's main path, its own exits, shared checks last; within a group ❌ before 🟡, and a grouped
+**Order.** Rules the PM marked critical, then important (D773); then the 🔒 list, each flow's main path, its own exits, shared checks last; within a group ❌ before 🟡, and a grouped
 "N ways" line's first way before any line's second; then the page's flow order. `--max` paths per area (default 8); the rest
 are counted as left for a later run.
 

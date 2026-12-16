@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent a
 import type { Behaviour, Changes, Feature, FeatureGroup, Finding, FeatureRank, LinkedTicket, ReadingBlock, Row, TestArea, TestsData, TicketsData, TruthMapData } from './types';
 import { getJson, postJson } from './api';
 import { FindingBox, Writes, type TicketActions } from './TruthMap';
-import { AreaBody, AreaDetail, byScreen, coverageWords, RankBox, sameAs, ScreenGroup, TestsSave, type TestAnswer } from './TestsPage';
+import { AreaBody, AreaDetail, BehaviourList, coverageWords, RankBox, sameAs, TestsSave, type TestAnswer } from './TestsPage';
 import type { PlaceSentence, RuleOn, SectionChoice } from './Place';
 import { FeatureQuestion, type Deciding } from './Features';
 import { GapList } from './Gaps';
@@ -199,8 +199,8 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
     await postJson(`/api/rule/${encodeURIComponent(doc)}`, { questions, answer: a, words, takeOut, section, mapId: map.mapId });
     await reload();
   };
-  const testAnswer: TestAnswer = async (number, call, note, weight) => {
-    await postJson('/api/tests/answer', { number, call, note: note ?? null, weight: weight ?? null, mapId: tests?.mapId });
+  const testAnswer: TestAnswer = async (number, call, note) => {
+    await postJson('/api/tests/answer', { number, call, note: note ?? null, mapId: tests?.mapId });
     await reload();
   };
   const place: PlaceSentence = async (flow, section, words) => {
@@ -676,10 +676,7 @@ function OpenRow({ id, title, why, waits, side, startOpen = false, children }: {
 function NoSentence({ behaviours, item, onAnswer }: { behaviours: Behaviour[]; item: Item; onAnswer: TestAnswer }) {
   return (
     <div className="screens">
-      {byScreen(behaviours).map((g) => (
-        <ScreenGroup key={`${g.screen}-${g.behaviours[0].number}`} screen={g.screen} behaviours={g.behaviours} folded={false}
-          same={(b) => sameAs(b, item.kind, item.rank?.priority ?? '')} onAnswer={onAnswer} />
-      ))}
+      <BehaviourList behaviours={behaviours} same={(b) => sameAs(b, item.kind, item.rank?.priority ?? '')} onAnswer={onAnswer} />
     </div>
   );
 }

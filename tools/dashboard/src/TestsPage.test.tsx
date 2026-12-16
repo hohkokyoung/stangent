@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AreaView, behaviourLine, caseSentence, priorityWho } from './TestsPage';
+import { AreaView, behaviourLine, caseSaid, leadOf, priorityWho, riskLine, rulesLine } from './TestsPage';
 import type { Behaviour, EdgeCase, TestArea, TestsData } from './types';
 
 afterEach(cleanup);
@@ -64,6 +64,11 @@ describe('an area of the app (D708, D714)', () => {
     expect(screen.getByText('Rate')).toBeTruthy();
   });
 
+  it('says a behaviour\'s own risk on its row, plainly (D770)', () => {
+    expect(riskLine("Worth testing: it saves data and checks who's allowed.")).toBe("Saves data and checks who's allowed.");
+    expect(riskLine('Changes saved data.')).toBe('Changes saved data.');
+  });
+
   it('says where its tests stand in one sentence under its name, and sets its priority by its number', async () => {
     const { onAnswer } = view();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Reading Lists');
@@ -92,12 +97,15 @@ describe('an area of the app (D708, D714)', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('numbered for map');
   });
 
-  it('lists its behaviours under their screen, each opening to its FSD sentence and its own priority', async () => {
+  it('lists its behaviours one row each, with the screen, the risk, the FSD sentence and its own priority in sight (D770)', async () => {
     const { onAnswer } = view();
-    expect(screen.getByText(/Named from the app’s buttons and code until an AI describes them/)).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Reading list detail' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
+    expect(screen.getByText('Names come from the app’s buttons and code until an AI writes plain ones.')).toBeTruthy();
+    expect([...document.querySelectorAll('.behaviour-name')].map((x) => x.textContent)).toEqual(['Edit On “Reading list detail”', 'Add a series to a reading list. On “Reading list detail”']);
+    // Nothing folds away a single sentence.
+    expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
     expect(screen.getByText(/The FSD: “The list’s owner sees an Edit button\.”/)).toBeTruthy();
+    expect([...document.querySelectorAll('.tests-head > span')].map((x) => x.textContent)).toEqual(['Behaviour', 'Tests', 'Priority']);
+    expect([...document.querySelectorAll('.tests-cell')].map((x) => x.textContent)).toEqual(['Tests: Very low', 'Tests: Low']);
     expect(screen.getByText('Changes saved data and decides who may do it.')).toBeTruthy();
     const own = screen.getByRole('combobox', { name: 'Priority for Edit' }) as HTMLSelectElement;
     expect(own.options[0].textContent).toBe('Same as the area (Critical)');
@@ -109,48 +117,83 @@ describe('an area of the app (D708, D714)', () => {
     const parts = { does: [{ text: 'The usual way, start to finish', code: false, mark: 'runs' as const }, { text: 'Refuses a list name already taken', code: false, mark: 'none' as const }],
       access: [{ text: 'Only the list\'s owner may edit it', code: false, mark: 'checks' as const }], handled: [{ kind: 'Empty input', by: 'The title is required' }], quiet: ['Too long text'], moreHandled: 0 };
     const b = behaviour({ number: '1.1', name: 'Edit', codeName: false, parts });
-    expect(behaviourLine(b)).toBe('3 rules: 1 tested, 2 not.');
+    expect(rulesLine(b)).toBe('1 of its 3 rules not tested.');
+    // D771: one code can't measure isn't called untested.
+    const marks = (...m: ('checks' | 'runs' | 'none' | 'handled')[]) => rulesLine(behaviour({ parts: { ...parts, does: m.map((mark) => ({ text: 'x', code: false, mark })), access: [] } }));
+    expect([marks('checks', 'checks'), marks('checks'), marks('runs', 'handled'), marks('none'), rulesLine(behaviour())])
+      .toEqual(['All 2 rules are tested.', 'Its 1 rule is tested.', '0 of its 2 rules tested.', 'Its 1 rule is not tested.', '']);
     view(data({ areas: [area({ name: 'Reading Lists', behaviours: [b] })] }));
     fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
-    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['What the app does', 'Who may do it', 'What could go wrong']);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Edge cases', 'What the app does', 'Who may do it']);
     const rules = [...document.querySelectorAll('.rule')].map((r) => r.textContent);
-    expect(rules).toEqual(['The usual way, start to finishPartly tested', 'Refuses a list name already takenNot tested', 'Only the list\'s owner may edit itTested']);
-    expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Already handled by the app: empty input (The title is required).')).toBeTruthy();
-    expect(screen.getByText('Judged no real risk here: too long text.')).toBeTruthy();
+    expect(rules).toEqual(['The usual way: EditPartly tested', 'Refuses a list name already takenNot tested', 'Only the list\'s owner may edit itTested']);
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Checked, no problem found: empty input (The title is required); too long text.')).toBeTruthy();
   });
 
-  it('says each rule\'s tag, set by code (D715)', () => {
+  it('says each rule\'s tag, set by code, but not "Access" under "Who may do it" (D715, D770)', () => {
     const parts = { does: [{ text: 'The usual way, start to finish', code: false, mark: 'runs' as const, tag: null },
       { text: 'An empty name is refused', code: false, mark: 'none' as const, tag: 'input' as const }],
       access: [{ text: 'Only the list\'s owner may edit it', code: false, mark: 'checks' as const, tag: 'access' as const }], handled: [], quiet: [], moreHandled: 0 };
     view(data({ areas: [area({ name: 'Reading Lists', behaviours: [behaviour({ number: '1.1', name: 'Edit', codeName: false, parts })] })] }));
     fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
     expect([...document.querySelectorAll('.rule')].map((r) => r.textContent)).toEqual(
-      ['The usual way, start to finishPartly tested', 'Input check: An empty name is refusedNot tested', 'Access: Only the list\'s owner may edit itTested']);
+      ['The usual way: EditPartly tested', 'Input check: An empty name is refusedNot tested', 'Only the list\'s owner may edit itTested']);
   });
 
-  it('names a behaviour\'s risks one by one with their weight, and the PM changes one in a click (D740, D742)', async () => {
-    const serious = edge({ number: '3.1 X1', name: 'A file posing as an image', own: true, answer: 'gap', text: 'It could carry harmful code.',
+  it('lists a behaviour\'s edge cases first, named as such, each with its state and the flag every rule has (D774)', async () => {
+    const serious = edge({ number: '3.1 X1', name: 'A file posing as an image', own: true, text: 'It could carry harmful code.',
       weight: 'serious', weightWhy: 'Harmful code could reach every reader', weightBy: 'ai' });
-    const minor = edge({ number: '3.1 X2', name: 'An image in another format', own: true, answer: 'fine', note: 'rare', text: 'A WebP image may not load.',
-      weight: 'minor', weightWhy: 'Few covers are WebP.', weightBy: 'pm' });
+    const fine = edge({ number: '3.1 X2', name: 'An image in another format', own: true, answer: 'not-needed', text: 'If the image is a WebP file, it may not load.',
+      weight: 'minor', weightWhy: 'Few covers are WebP.', weightBy: 'ai' });
     const b = behaviour({ number: '3.1', name: 'Choose a new cover image for the series from a file or a link.', shortName: 'Select an image',
-      codeName: false, risksSaid: 'Worth testing: it saves data.', cases: [serious, minor] });
-    expect(behaviourLine(b)).toBe('1 serious risk.');
+      codeName: false, risksSaid: 'Worth testing: it saves data.', cases: [serious, fine] });
+    expect(behaviourLine(b)).toBe('1 edge case to decide, looks serious.');
+    expect(behaviourLine({ ...b, cases: [{ ...serious, answer: 'critical' }, fine] })).toBe('1 critical edge case.');
     const { onAnswer } = view(data({ areas: [area({ number: '3', name: 'Series', behaviours: [b] })] }), 'Series');
-    // D717: the short name on the row, the full sentence once opened; the named risks stand in for the generic line.
+    // D717: the short name on the row, the full sentence once opened; the named cases stand in for the generic line.
     fireEvent.click(screen.getByRole('button', { name: /^Select an image/ }));
     expect(screen.getByText('Choose a new cover image for the series from a file or a link.')).toBeTruthy();
     expect(screen.queryByText('Worth testing: it saves data.')).toBeNull();
-    expect(screen.getByText('Serious')).toBeTruthy();
-    expect(screen.getByText(/Harmful code could reach every reader\. The AI's weight; you can change it\./)).toBeTruthy();
-    expect(screen.getByText(/Your weight\./)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as minor' }));
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 X1', 'gap', undefined, 'minor'));
-    // Changing the answer keeps the PM's own weight.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Change answer' })[1]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Fine as it is' })[0]);
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 X2', 'fine', undefined, 'minor'));
+    expect(screen.getByRole('heading', { level: 3, name: 'Edge cases' })).toBeTruthy();
+    expect(screen.getByText('Found by an AI. You decide if each matters.')).toBeTruthy();
+    const rows = [...screen.getByRole('list', { name: /Edge cases for/ }).children];
+    expect(rows.map((x) => x.querySelector('strong')!.textContent)).toEqual(['A file posing as an image.', 'If the image is a WebP file']);
+    expect(rows.map((x) => x.querySelector('.dot-word')!.textContent)).toEqual(['To decide', 'Fine as it is']);
+    expect(screen.getByText('Looks serious. Harmful code could reach every reader.')).toBeTruthy();
+    const flag = screen.getByRole('combobox', { name: 'Priority for the edge case: A file posing as an image' }) as HTMLSelectElement;
+    expect([...flag.options].map((o) => o.textContent)).toEqual(['Not decided', 'Critical', 'Important', 'Not needed: fine as it is']);
+    fireEvent.change(flag, { target: { value: 'critical' } });
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 X1', 'critical'));
+  });
+
+  it('gives each rule its own priority (D773)', async () => {
+    const parts = { does: [{ text: 'The usual way, start to finish', code: false, mark: 'none' as const, number: '1.1 Raaaaaaaa', priority: 'critical' as const, saved: false }],
+      access: [{ text: 'Only the owner may edit it', code: false, mark: 'none' as const, number: '1.1 Rbbbbbbbb', priority: '' as const, saved: true }], handled: [], quiet: [], moreHandled: 0 };
+    const { onAnswer } = view(data({ areas: [area({ name: 'Reading Lists', behaviours: [behaviour({ number: '1.1', name: 'Edit', codeName: false, parts })] })] }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
+    const rule = (text: string) => screen.getByRole('combobox', { name: `Priority for the rule: ${text}` }) as HTMLSelectElement;
+    expect([rule('The usual way').value, rule('Only the owner may edit it').value]).toEqual(['critical', '']);
+    expect(rule('Only the owner may edit it').options[0].textContent).toBe('Same as the behaviour');
+    // What each flag covers, on hover: the behaviour's all its rules, a rule's only itself.
+    const says = (name: string) => screen.getByRole('combobox', { name }).parentElement!.dataset.says;
+    expect([says('Priority for Edit'), says('Priority for the rule: Only the owner may edit it')]).toEqual(['Set the priority for all its rules', 'Give it its own priority']);
+    fireEvent.change(rule('Only the owner may edit it'), { target: { value: 'important' } });
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1.1 Rbbbbbbbb', 'important'));
+  });
+
+  it('finds the start of a sentence that says which case it is about, and leaves one it can\'t tell as it is (D774)', () => {
+    const lead = (t: string) => leadOf(t)?.[0] ?? null;
+    expect(lead("If saving the change fails, the user gets a message that the list couldn't be updated.")).toBe('If saving the change fails');
+    expect(lead("When adding, if any of the series is in a library the user can't see or is above their age limit, the app answers that it doesn't exist."))
+      .toBe("When adding, if any of the series is in a library the user can't see or is above their age limit");
+    expect(lead('If the name, the date or the place is empty, the form is refused.')).toBe('If the name, the date or the place is empty');
+    expect(lead('If signed out, the page asks for a sign-in.')).toBe('If signed out');
+    expect(lead("A series already on the list isn't added a second time.")).toBe('A series already on the list');
+    expect(lead('Clicking the star several times quickly sends add and remove requests that may finish in any order.')).toBeNull();
+    expect(lead("Only the list's owner, or a viewer of someone who shares their profile, may load it.")).toBeNull();
+    expect(lead('It may not load.')).toBeNull();
+    // Nothing is lost or added: the two parts are the sentence.
+    expect(leadOf('If signed out, the page asks for a sign-in.')!.join('')).toBe('If signed out, the page asks for a sign-in.');
   });
 
   it('folds a big area by screen, each screen opening to its behaviours (D710)', () => {
@@ -167,57 +210,45 @@ describe('an area of the app (D708, D714)', () => {
     expect(screen.getAllByRole('combobox', { name: /Priority for Behaviour/ })).toHaveLength(13);
   });
 
-  it('opens the behaviour with an edge case waiting and records "a real problem" with what should happen', async () => {
+  it('says on its row that an edge case waits, closed until opened (D770)', async () => {
     const { onAnswer } = view(data(), 'Want To Read');
     expect(screen.getByText(/An edge case waits for your answer\./)).toBeTruthy();
+    expect(screen.queryByRole('list', { name: /Edge cases for/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /1 edge case to decide/ }));
     const box = screen.getByRole('list', { name: /Edge cases for Take a series off/ });
     expect(within(box).getByText(/Clicking the star several times quickly/)).toBeTruthy();
-    // Equal weight (DESIGN.md rule 8): two secondary buttons, named by what they mean.
-    const real = within(box).getByRole('button', { name: 'A real problem' });
-    expect(real.className).toBe(within(box).getByRole('button', { name: 'Fine as it is' }).className);
-    fireEvent.click(real);
-    fireEvent.change(within(box).getByLabelText('What should happen instead? (optional)'), { target: { value: 'It should toggle once.' } });
-    fireEvent.click(within(box).getByRole('button', { name: 'Record answer' }));
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'gap', 'It should toggle once.'));
+    // Nothing to write before it is called a real problem.
+    expect(screen.queryByRole('button', { name: 'Say what should happen instead' })).toBeNull();
+    fireEvent.change(within(box).getByRole('combobox'), { target: { value: 'not-needed' } });
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'not-needed'));
   });
 
-  it('records "fine as it is" in one click', async () => {
-    const { onAnswer } = view(data(), 'Want To Read');
-    fireEvent.click(screen.getByRole('button', { name: 'Fine as it is' }));
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'fine', undefined));
-  });
-
-  it('says an answer in a sentence, offers a change and taking it back', async () => {
-    const answered = data({
-      casesWaiting: 0, unsaved: 1,
-      areas: [area({ name: 'Want To Read', behaviours: [behaviour({ number: '3.1', name: 'Toggle', cases: [edge({ answer: 'gap', note: 'once', saved: false })] })] })],
-    });
-    const { onAnswer } = view(answered, 'Want To Read');
-    fireEvent.click(screen.getByRole('button', { name: /^Toggle/ }));
-    expect(screen.getByText((_, el) => el?.className === 'finding-ruling' && el.textContent === 'Answered: a real problem: “once”. Not saved yet.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Take the answer back' }));
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'clear', undefined));
-  });
-
-  it('keeps the PM\'s note when they change an answer', async () => {
-    const answered = data({
-      casesWaiting: 0,
-      areas: [area({ name: 'Want To Read', behaviours: [behaviour({ number: '3.1', name: 'Toggle', cases: [edge({ answer: 'gap', note: 'once', by: 'Pat', on: '2026-12-01' })] })] })],
-    });
-    const { onAnswer } = view(answered, 'Want To Read');
-    fireEvent.click(screen.getByRole('button', { name: /^Toggle/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
-    fireEvent.click(screen.getByRole('button', { name: 'A real problem' }));
-    expect((screen.getByLabelText('What should happen instead? (optional)') as HTMLTextAreaElement).value).toBe('once');
-    fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
-    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'gap', 'once'));
+  it('takes what should happen instead on a real problem, and keeps it when the PM ranks it again (D774)', async () => {
+    const show = (c: EdgeCase) => data({ casesWaiting: 0, areas: [area({ name: 'Want To Read', behaviours: [behaviour({ number: '3.1', name: 'Toggle', cases: [c] })] })] });
+    const open = () => fireEvent.click(screen.getByRole('button', { name: /^Toggle/ }));
+    const first = view(show(edge({ answer: 'important', saved: false })), 'Want To Read');
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Say what should happen instead' }));
+    fireEvent.change(screen.getByLabelText('What should happen instead? (optional)'), { target: { value: 'It should toggle once.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(first.onAnswer).toHaveBeenCalledWith('3.1 E6', 'important', 'It should toggle once.'));
+    cleanup();
+    const { onAnswer } = view(show(edge({ answer: 'important', note: 'once', by: 'Pat', on: '2026-12-01' })), 'Want To Read');
+    open();
+    expect(screen.getByText('Not handled')).toBeTruthy();
+    expect(screen.getByText('Decided by Pat on 1 Dec 2026. What should happen instead: “once”')).toBeTruthy();
+    const flag = screen.getByRole('combobox', { name: /Priority for the edge case/ });
+    fireEvent.change(flag, { target: { value: 'critical' } });
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'critical', 'once'));
+    fireEvent.change(flag, { target: { value: '' } });
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'clear'));
   });
 
   it('words who answered, the whole area\'s answer and a priority not saved', () => {
-    expect(caseSentence(edge({ answer: 'fine', by: 'Pat', on: '2026-12-01' }))).toEqual({ lead: 'Pat said on 1 Dec 2026: ', decision: 'fine as it is', tail: '.' });
-    expect(caseSentence(edge({ answer: 'fine', ofArea: true, by: 'Pat', on: '2026-12-01' })).lead).toBe('Pat answered for the whole area on 1 Dec 2026: ');
-    expect(caseSentence(edge({ answer: 'gap', note: 'It should toggle once.', saved: false })).tail).toBe(': “It should toggle once.” Not saved yet.');
+    expect(caseSaid(edge({ answer: 'not-needed', by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat on 1 Dec 2026.');
+    expect(caseSaid(edge({ answer: 'not-needed', ofArea: true, by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat for the whole area on 1 Dec 2026.');
+    expect(caseSaid(edge({ answer: 'important', note: 'It should toggle once.', saved: false }))).toBe('What should happen instead: “It should toggle once.”');
+    expect(caseSaid(edge())).toBe('');
     expect(priorityWho({ priority: 'critical', saved: false })).toBe('Priority not saved yet.');
     expect(priorityWho({ priority: '', saved: false })).toBe('Priority taken off. Not saved yet.');
     expect(priorityWho({ priority: '', saved: true })).toBe('');

@@ -113,9 +113,9 @@ the filter box (the FSD says 25 items, the app uses 10); the PM clicks "The app 
 and save", then Save. An AI drafts the new sentence for that ruling, paid, only after the PM types a spending limit.
 Nothing is pushed. **FSD** shows the FSD to read and save as a PDF (D706). **Test coverage** (D708) lists each area of the
 app with one word for how well tests cover it (None, Very low, Low, Medium, High, Not measured) and the PM's priority
-for it; an area opens to one sentence with the counts, its behaviours, and the edge cases an AI proposed, each answered
-"A real problem" or "Fine as it is". Example on Kavita: the PM marks Reading Lists Critical and says clicking the Want to
-Read star twice fast is a real problem; a bar at the bottom says "3 answers are not saved yet" and Save makes one commit
+for it; an area opens to one sentence with the counts, its behaviours, and the edge cases an AI proposed, each marked
+Critical, Important or Not needed like everything else (D774). Example on Kavita: the PM marks Reading Lists Critical and "clicking the Want to
+Read star twice fast" Important; a bar at the bottom says "3 answers are not saved yet" and Save makes one commit
 under the PM's name. Questions, Words to write and the app map are dropped, their jobs on the truth map (D707). The
 **Since 2026-12-16 everything the app does has one place** (D761): one step decides which feature each behaviour belongs to, and the
 dashboard only shows it. Kavita's "Theme" settings, which its FSD never mentions, are a feature of their own, listed under "Settings" after the FSD's chapters, with their

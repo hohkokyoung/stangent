@@ -86,17 +86,19 @@ public static class TestFill
     /// <c>read</c>: a check only read is no proof, D534); each kept only where code can switch it off now (an exit by
     /// <see cref="SwitchOff.Switched"/>, a main path by skipping its first change step no class checks yet), and not where a
     /// switch was seen not to compile. Order: the 🔒 list, each flow's main path, its own exits, shared checks last; within a
-    /// group ❌ before 🟡, and a grouped "N ways" line's first way before any line's second. A place goes to the first area
+    /// group ❌ before 🟡, and a grouped "N ways" line's first way before any line's second. D773: before all that, the rules the PM
+    /// marked critical, then important; one marked not needed is listed with no test. <paramref name="markedOnly"/>: behaviours here only
+    /// for such a mark. A place goes to the first area
     /// that has it (<paramref name="taken"/>, so a shared check is written once for the app). The rest of a ❌ or 🟡 path (role
     /// rules included, D518) is listed with why. Ids P1… in order; <paramref name="max"/> picked, the others counted as left.
     /// </summary>
     public static (List<Gap> Picked, List<NoTest> NoTest, int Left) Pick(string root, TestPages.TestMap map, TestPages.AreaRow area, TestChecks? checks,
-        HashSet<string> taken, int max, Func<TestPages.FlowRow, TestPages.PathRow, string?>? words = null)
+        HashSet<string> taken, int max, Func<TestPages.FlowRow, TestPages.PathRow, string?>? words = null, IReadOnlySet<string>? markedOnly = null)
     {
         var byPlace = (checks?.Items ?? []).GroupBy(v => $"{v.File}:{v.Line}").ToDictionary(g => g.Key, g => g.ToList(), O);
         var texts = new Dictionary<string, string?>(O);
         string? Text(string f) => texts.TryGetValue(f, out var t) ? t : texts[f] = File.Exists(Path.Combine(root, f)) ? File.ReadAllText(Path.Combine(root, f)) : null;
-        var found = new List<(Gap Gap, int Group, int Tier, int Way, int FlowIndex)>();
+        var found = new List<(Gap Gap, int Call, int Group, int Tier, int Way, int FlowIndex)>();
         var none = new List<NoTest>();
         for (var fi = 0; fi < area.Flows.Count; fi++)
         {
@@ -104,8 +106,17 @@ public static class TestFill
             JsonObject? json = null;
             JsonObject Json() => json ??= Stangent.Flows.FlowFiles.Load(root, f.File)!;
             var ways = new Dictionary<(string, string), int>();
+            foreach (var (place, name, _) in TestPages.MarkedGuards(root, map, f)) none.Add(new NoTest(place, f.Name, name, "unmeasured", NoTestWords + " (a guard in the code, which no test run measures)"));
             foreach (var p in f.Paths)
             {
+                // D773: the PM's priority on this rule: not needed gets no test; in a behaviour here only for a marked rule, the others wait.
+                var call = TestPages.RuleCall(map, f, p);
+                if (markedOnly?.Contains(f.Id) == true && call is not (TestPages.Critical or TestPages.Important)) continue;
+                if (call == TestPages.NotNeeded)
+                {
+                    if (p.Mark is "none" or "runs" or "read") none.Add(new NoTest(p.Place ?? f.File, f.Name, p.Name, p.Mark, "no test written: you said this rule needs none"));
+                    continue;
+                }
                 if (p.Rule)
                 {
                     if (p.Place is { } rp && taken.Add(rp)) none.Add(new NoTest(rp, f.Name, p.Name, p.Mark, NoTestWords + " (" + TestPages.RuleWhy + ")"));
@@ -130,10 +141,10 @@ public static class TestFill
                 }
                 if (gap is null) { none.Add(new NoTest(p.Place ?? f.File, f.Name, p.Name, p.Mark, NoTestWords + (why is null ? "" : $" ({why})"))); continue; }
                 gap = gap with { Words = words?.Invoke(f, p) };
-                found.Add((gap, Array.IndexOf(Groups, group), Tier(p.Mark), way, fi));
+                found.Add((gap, Math.Min(Serious(call), 2), Array.IndexOf(Groups, group), Tier(p.Mark), way, fi));
             }
         }
-        var ordered = found.OrderBy(x => x.Group).ThenBy(x => x.Tier).ThenBy(x => x.Way).ThenBy(x => x.FlowIndex)
+        var ordered = found.OrderBy(x => x.Call).ThenBy(x => x.Group).ThenBy(x => x.Tier).ThenBy(x => x.Way).ThenBy(x => x.FlowIndex)
             .ThenBy(x => x.Gap.File, O).ThenBy(x => x.Gap.Line).Select(x => x.Gap).ToList();
         var picked = ordered.Take(Math.Max(0, max)).Select((g, i) => g with { Id = $"P{i + 1}" }).ToList();
         return (picked, none, ordered.Count - picked.Count);
@@ -228,17 +239,17 @@ public static class TestFill
         var units = all.Where(x => x.Section is not null).GroupBy(x => x.Section!.Key, O).Select(g =>
             {
                 var s = g.First().Section!;
-                return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), s.Label, SlugOf(s), [.. g.Select(x => x.Flow)]), s, Most(g.Select(x => map.CallOf(x.Area, x.Flow))));
+                return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), s.Label, SlugOf(s), [.. g.Select(x => x.Flow)]), s, Most(g.SelectMany(x => new[] { map.CallOf(x.Area, x.Flow), TestPages.MarkedRule(map, x.Flow) })));
             })
             .Concat(all.Where(x => x.Section is null && x.Feature is not null).GroupBy(x => x.Feature!.Id, O).Select(g =>
             {
                 var f = g.First().Feature!;
-                return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), f.Label, SlugOf(f), [.. g.Select(x => x.Flow)]), null, Most(g.Select(x => map.CallOf(x.Area, x.Flow))), f);
+                return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), f.Label, SlugOf(f), [.. g.Select(x => x.Flow)]), null, Most(g.SelectMany(x => new[] { map.CallOf(x.Area, x.Flow), TestPages.MarkedRule(map, x.Flow) })), f);
             }))
             .Concat(all.Where(x => x.Section is null && x.Feature is null).GroupBy(x => x.Area.N).Select(g =>
             {
                 var a = g.First().Area;
-                return new Unit(a with { Flows = [.. g.Select(x => x.Flow)] }, null, Most(g.Select(x => map.CallOf(a, x.Flow)).Append(map.CallOf(a))));
+                return new Unit(a with { Flows = [.. g.Select(x => x.Flow)] }, null, Most(g.SelectMany(x => new[] { map.CallOf(a, x.Flow), TestPages.MarkedRule(map, x.Flow) }).Append(map.CallOf(a))));
             }));
         return [.. units.OrderBy(u => Math.Min(Serious(u.Call), 2)).ThenBy(u => u.Row.N).ThenBy(u => u.Section is not null ? 0 : u.Feature is not null ? 1 : 2)
             .ThenBy(u => u.Section is null ? 0 : order[u.Section.Key]).ThenBy(u => u.Feature?.Id, O)];
@@ -270,6 +281,11 @@ public static class TestFill
         TestPages.CheckMapId(map, mapId);
         var named = TestWords.NamedSections(map, areas, sections);
         var chosen = TestWords.Chosen(map, areas, sections: named);
+        // D773: a rule marked critical or important gets its test though nothing ranks its behaviour; the rest of that behaviour waits.
+        var markedOnly = named.Count > 0 ? [] : map.Areas.SelectMany(a => a.Flows).Where(f => TestPages.MarkedRule(map, f).Length > 0).Select(f => f.Id)
+            .Except(chosen.SelectMany(a => a.Flows).Select(f => f.Id), O).ToHashSet(O);
+        if (markedOnly.Count > 0)
+            chosen = [.. map.Areas.Select(a => a with { Flows = [.. a.Flows.Where(f => markedOnly.Contains(f.Id) || chosen.Any(c => c.N == a.N && c.Flows.Contains(f)))] }).Where(a => a.Flows.Count > 0)];
         if (chosen.Count == 0)
             throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank features first (`/stangent:tests`), or name some with --section <id> or --area <n>.", ExitCodes.Usage);
         var checks = TestChecks.Load(root);
@@ -287,7 +303,7 @@ public static class TestFill
             return item is null ? null : w.Words.Lines.GetValueOrDefault(item);
         }
         var taken = new HashSet<string>(O);
-        var byArea = Units(map, chosen, areas, named).Select(u => (Unit: u, Pick: Pick(root, map, u.Row, checks, taken, perArea, Words))).ToList();
+        var byArea = Units(map, chosen, areas, named).Select(u => (Unit: u, Pick: Pick(root, map, u.Row, checks, taken, perArea, Words, markedOnly))).ToList();
         var open = byArea.Where(x => x.Pick.Picked.Count > 0).ToList();
         // D759: a run already there holds tests nobody has merged yet: it is never in the way of another one.
         bool Asked(Unit u) => u.IsArea ? areas.Contains(u.Row.N) : named.Count > 0;

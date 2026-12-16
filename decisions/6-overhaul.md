@@ -7502,3 +7502,75 @@ on keyboard focus and to a screen reader. The question on a whole feature keeps 
 **Cost:** the two answers are fainter than blue words; DESIGN.md's rule 8 ("name what happens") is met by the line above, not by the button. The bin still answers in one click, as the
 words did; it is a draft with "Undo this answer" until saved.
 **Tests changed** because what they check was changed here: one page test, on the rows' words and the lines above them.
+
+## D770 · Behaviours on Tests are one table, a row each; an arrow never hides a single sentence
+
+**Date:** 2026-12-16. **Who:** the owner, on "Edit collection tags / Save" opened to "Worth testing: it saves data and checks who's allowed.": "lets change up the design in here …
+the test is so messy, so hard to read imo and why is this a drop down for one sentence rofl". The parts marked * are my calls, shown on the review page and not yet confirmed.
+**The cause:** every row repeated what the page had already said ("Tests: None", a full "Same as the section" select, a screen's heading over one "Save"); of Kavita's 272 behaviours
+an AI has written up 3, so every other arrow opened onto a risk sentence, the FSD's sentence or both; and a row with an edge case waiting stood fully open.
+**What:** amends D710, D713, D714, D739, D742's looks; what is shown, counted and kept is the same.
+- One table*: Behaviour, Tests, Priority, the titles said once. A row holds the name, its screen beside it, its risk and the FSD's sentence, all in sight. Only what an AI wrote
+  (rules, edge cases, the full sentence) opens under a row.
+- A behaviour with no priority of its own shows a flag*, which is the select ("Give it its own priority"); one with its own shows the word.
+- A waiting edge case no longer opens its row*: the row says "2 edge cases waiting" in bold, so the page starts short (DESIGN.md rule 2).
+- An opened row's edge cases are lines split by hairlines, not a tinted box each*: name, weight, why, the two answers. The question, "an AI judged how serious each is" and what code can't
+  prove are said once over them. An access rule loses its "Access:" tag (it stands under "Who may do it"); "Already handled" names the kind only where its rule is listed just above.
+- The section's priority, its select and "Use Critical" on one line*.
+**Kept:** an area of more than ten behaviours with no feature folds by screen (D710 (3)).
+**Cost:** one more click to a waiting edge case. The flag alone doesn't say which priority counts; the box on top does. A risk still repeats when rows differ ("Saves data and checks who's allowed.").
+**Tests changed** because what they check was changed here: five page tests (the screen's heading, the "Access:" tag, the repeated AI sentence, the row opening by itself, twice); one added.
+
+## D771 · Fewer words in an opened behaviour
+
+**Date:** 2026-12-16. **Who:** the owner, on "Star or unstar a series for later" opened: "also feels wordy". The wordings marked * are my calls, not yet confirmed. Amends D713, D715, D740, D742, D770.
+**What:** "Business rule:" goes: a rule with no tag is one; "Input check:" stays, so the two can still be told apart (D713's question)*. "Handled in code, not measured" reads "Not measured"*. A rule's
+mark is in normal weight. The row says "4 of its 5 rules not tested." (was "5 rules: 0 tested, 5 not", which counted one code can't measure as untested), and only what waits is bold. Over the
+edge cases, one line: "Is each a real problem? An AI wrote this, so you decide."* for D770's two. "Already handled by the app" and "Judged no real risk" are one line, "Also looked at,
+nothing found: …", a handler named only when it isn't a rule listed above*.
+**Cost:** the page no longer tells a kind the code handles from one the AI judged harmless, nor a case from the fixed list from the AI's own; the written pages still do.
+**Tests changed** because the words they check were changed here: four page tests.
+
+## D772 · A rule inside a behaviour has no priority of its own (replaced the same day by D773)
+
+**Date:** 2026-12-16. **Who:** the owner ("we cant evaluate these whether its critical or not?", then "No, keep it simple"), to my recommendation. **What:** a priority covers a feature or a behaviour, as
+now; its rules take it. **Why:** ranking the behaviour already sends all its rules to the test writer, who-may-do-it ones first (`TestFill`), up to 8 a run. **Rejected:** a "Test this first" mark on one rule.
+**Cost:** where a run leaves some for later, the PM can't say which rule goes first.
+
+## D773 · Each rule has its own priority, each risk can be weighed before it is answered, and one risk is open at a time
+
+**Date:** 2026-12-16. **Who:** the owner, on the opened row after D771 and D772: "still feels very wordy because its hard for me to focus", "i mean the individual test, i cant say which one is critical or not".
+Replaces D772, given an hour before: my question there ("Test this first" or keep it simple) didn't say that "simple" left the single rules unrankable. The parts marked * are my calls, not yet confirmed.
+**What:**
+- Every rule of an opened behaviour has the behaviour's own flag: Critical, Important, Not needed, or "Same as the behaviour". Kept in `answers.yaml` under `rules:`, by the behaviour's id and the code's own words
+  for the rule ("rule answers NotFound"), never its place on the page. A rule whose words left the code is listed by `tests map` (`rulesGone`), not refused or dropped*.
+- **What follows it** (`TestFill`): rules marked critical, then important, get their tests before all else; "not needed" gets none and is listed so*. A marked rule gets its test even when nothing ranks its behaviour or
+  feature, alone: the rest of that behaviour waits*. A marked guard, which no test run measures, is listed with no test and why. The written page says "your call: critical".
+- A risk's Serious or Minor is picked on its line, before or after answering (`not-answered serious` in `cases:`); the question still waits.
+- **To focus:** rules and risks are rows of the same table, under the same Tests and Priority columns; headings are small and grey; a risk is one line ("To answer", "Fine as it is", "Real problem"), and only the next one
+  that waits is open; answered, the one after opens*.
+**Checked** on a copy of Kavita: "When adding, if any of the series is in a library the user can't see…" marked critical in Want to Read, which has no rank: the free list holds that one path and nothing else.
+**Cost:** two rules the code words the same way in one behaviour are one rule (they already were one line). `tests answer` takes a rule only by the tag the dashboard sends (`7.1 R3f2a91bc`): in Claude Code a rule can't be ranked by
+name yet. A risk's weight still doesn't change what any step does.
+**Contracts (D20):** `answers.yaml` gains `rules:` and `not-answered`; an older Stangent refuses a file that has them. `test-map` and `tests-fill` unchanged.
+**Tests changed** because what they check was changed here: four page tests (risks closed until opened, the weight as a picker, its wording). Added: one page test, two C# tests.
+
+## D774 · An opened behaviour reads by its bold starts, its edge cases are named as such, and one scale ranks them too
+
+**Date:** 2026-12-17. **Who:** the owner: "why this is serios/minor otehrs is critical important and not needed, not consistent, plus i need this design to be much readable"; "the problem is not the priority
+choosing, because the flag one is nice, its the display of the information here"; then, of three drawn layouts, "i love the 3rd one but what is this [the "Also looked at" line], and also why some is not tested,
+and some is to decide, we should also signify which is edge cases". The parts marked * are my calls, not yet confirmed. Amends D742, D770, D771, D773.
+**What:**
+- **The layout:** each group's name at the side, its lines beside it; a sentence's start in bold (the "If …" up to its comma, else what it is about), found by code; one it can't tell stays plain, an edge case
+  then starts with its name*. "The usual way" carries the behaviour's full sentence*.
+- **Edge cases** is the group's name ("What could go wrong" before) and comes first*, under "Found by an AI. You decide if each matters." They say "To decide" because they wait on the PM; "Not tested" is a fact about
+  a rule the app already has. "Also checked, no problem found: …" closes that group, where it belongs, not the whole row.
+- **One scale:** an edge case has the flag every rule has: Critical or Important (a real problem, "Not handled", with "Say what should happen instead"), or "Not needed: fine as it is". It replaces Serious/Minor and
+  the two answer buttons. Code's and the AI's serious stays as a hint, "Looks serious. …", until the PM decides*.
+- A behaviour's flag says on hover what it covers, "Set the priority for all its rules" (owner: "why we have this priority for the dropdown?"); never its edge cases, which each need an answer.
+**Rejected:** a behaviour on its own page and plain selects for the flag (the first round); two columns, "when" and "what happens" (the AI would write every rule in two parts, paid); groups by status.
+**Cost:** "a real problem, but not worth much" can't be said any more. The bold start is a rule of thumb: a few sentences have none. An edge case called critical still starts nothing: no test, no ticket (D636 is
+decided, not built).
+**Contracts (D20):** `answers.yaml`'s `cases:` take `critical|important|not-needed 'note'`. Older words are read (gap serious: critical; gap: important; fine: not-needed; a weight alone: still waiting) and written in
+the new ones at the next answer. An older Stangent refuses the new ones. `tests answer` loses `--weight`; "fine" still works, "gap" asks which of the two.
+**Tests changed** because what they check was changed here: the page's edge-case tests and two group-title tests; four C# tests on cases and weights. Added: one page test (the bold start), old answers read in C#.

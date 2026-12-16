@@ -167,13 +167,12 @@ public static partial class TestWords
     }
 
     /// <summary>
-    /// D742: a case's weight as shown: the PM's own (<paramref name="pm"/>) wins; else E3 and E4 (another user's data, a role
+    /// D742: a case's weight before the PM answers it (D774): E3 and E4 (another user's data, a role
     /// that shouldn't get in) are serious by code's rule, whatever the writer said; else the writer's. Null when none is known
-    /// (worded before version 4). <c>By</c> is <c>pm</c>, <c>code</c> or <c>ai</c>.
+    /// (worded before version 4). <c>By</c> is <c>code</c> or <c>ai</c>.
     /// </summary>
-    public static (string Weight, string? Why, string By)? WeightOf(int kind, string? aiWeight, string? aiWhy, string? pm)
+    public static (string Weight, string? Why, string By)? WeightOf(int kind, string? aiWeight, string? aiWhy)
     {
-        if (pm is Serious or Minor) return (pm, null, "pm");
         if (kind is 3 or 4) return (Serious, AccessWhy, "code");
         return aiWeight is Serious or Minor ? (aiWeight, aiWhy, "ai") : null;
     }

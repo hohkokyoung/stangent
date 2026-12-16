@@ -178,7 +178,7 @@ public static partial class TestPages
 
         JsonObject Answer(Given? now, Given? before)
         {
-            var saved = now?.Call == before?.Call && now?.Note == before?.Note && now?.Weight == before?.Weight;
+            var saved = now?.Call == before?.Call && now?.Note == before?.Note;
             var o = new JsonObject { ["saved"] = saved };
             if (saved && now is not null && who.TryGetValue(now.Line, out var b)) { o["by"] = b.Author; o["on"] = b.Date; }
             return o;
@@ -250,7 +250,7 @@ public static partial class TestPages
                     c["ofArea"] = pr.OfArea;
                     c["own"] = pr.Own;
                     c["stale"] = pr.Stale;
-                    // D742: the weight shown, who set it (pm, code or ai) and why; null when worded before weights.
+                    // D742: how much it matters as code or the AI judged it, and why; null when worded before weights. The PM's answer says it for good (D774).
                     c["weight"] = pr.Weight?.Weight;
                     c["weightWhy"] = pr.Weight?.Why;
                     c["weightBy"] = pr.Weight?.By;
@@ -288,7 +288,7 @@ public static partial class TestPages
                 flowAnswer["inherits"] = inherited.Call;
                 flowAnswer["inheritsFrom"] = inherited.From is null ? null : inherited.Section is not null ? "section" : inherited.Feature is not null ? "feature" : "area";
                 // D713: the three parts, where the writer has worded this behaviour (the same facts as the PM's page).
-                if (view.Of(f) is { } worded3) flowAnswer["parts"] = Parts(map, f, worded3.Picks, worded3.Words);
+                if (view.Of(f) is { } worded3) flowAnswer["parts"] = Parts(map, f, worded3.Picks, worded3.Words, number, head.Rules);
                 flowAnswer["coverage"] = Coverage(flowPaths);
                 var risks = Risks(map, f);
                 flowAnswer["risks"] = new JsonArray([.. risks.Select(r => (JsonNode)r)]);
@@ -312,7 +312,7 @@ public static partial class TestPages
             areas.Add((JsonNode)area);
         }
 
-        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.SectionCalls, head.Sections) + Differ(map.FeatureCalls, head.Features) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases);
+        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.SectionCalls, head.Sections) + Differ(map.FeatureCalls, head.Features) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases) + Differ(map.RuleCalls, head.Rules);
         return new JsonObject
         {
             ["mapId"] = map.MapId, ["areas"] = areas, ["sections"] = SectionRanks(),
@@ -343,22 +343,27 @@ public static partial class TestPages
     /// handles, and kinds judged no real risk). <c>code</c> marks a line still in the code's words. D715: each rule's tag,
     /// <c>access</c>, <c>input</c> or <c>business</c> (<see cref="TagOf(IReadOnlyCollection{PathRow})"/>); an access guard sits with who may do it.
     /// </summary>
-    static JsonObject Parts(TestMap map, FlowRow f, TestCases.Picks p, TestWords.Worded? w)
+    static JsonObject Parts(TestMap map, FlowRow f, TestCases.Picks p, TestWords.Worded? w, string number, IReadOnlyDictionary<string, Given> saved)
     {
         // D715: each rule with its tag (none on the usual way, which is no rule).
-        JsonObject Rule(string text, bool code, string mark, string? tag) => new() { ["text"] = text, ["code"] = code, ["mark"] = mark, ["tag"] = tag };
-        JsonObject Item(string id, string label, string mark, string tag) =>
-            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(said, false, mark, tag) : Rule(label, true, mark, tag);
-        var does = new JsonArray { (JsonNode)Rule("The usual way, start to finish", false, Weakest(p.Paths["B"]), null) };
+        // D773: and the PM's own priority on it, with the number an answer names it by.
+        JsonObject Rule(string key, string text, bool code, string mark, string? tag)
+        {
+            var call = map.RuleCalls.GetValueOrDefault(key)?.Call;
+            return new() { ["text"] = text, ["code"] = code, ["mark"] = mark, ["tag"] = tag, ["number"] = $"{number} {RuleTag(key)}", ["priority"] = call ?? "", ["saved"] = call == saved.GetValueOrDefault(key)?.Call };
+        }
+        JsonObject Item(string key, string id, string label, string mark, string tag) =>
+            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(key, said, false, mark, tag) : Rule(key, label, true, mark, tag);
+        var does = new JsonArray { (JsonNode)Rule(RuleKey(f.Id, UsualWay), "The usual way, start to finish", false, Weakest(p.Paths["B"]), null) };
         var access = new JsonArray();
         foreach (var item in p.Items.Where(x => x.Kind == "handled"))
         {
             var paths = p.Paths[item.Id];
             var tag = TagOf(paths);
-            (tag == TagAccess ? access : does).Add((JsonNode)Item(item.Id, HandledLabel(item), Weakest(paths), tag));
+            (tag == TagAccess ? access : does).Add((JsonNode)Item(RuleKey(f.Id, RuleName(paths[0])), item.Id, HandledLabel(item), Weakest(paths), tag));
         }
-        foreach (var item in p.Items.Where(x => x.Kind == "guard")) (TagOf(item) == TagAccess ? access : does).Add((JsonNode)Item(item.Id, item.Code, "handled", TagOf(item)));
-        foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x))) access.Add((JsonNode)Rule(r.Name, true, r.Mark, TagAccess));
+        foreach (var item in p.Items.Where(x => x.Kind == "guard")) (TagOf(item) == TagAccess ? access : does).Add((JsonNode)Item(GuardKey(f, item), item.Id, item.Code, "handled", TagOf(item)));
+        foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x))) access.Add((JsonNode)Rule(RuleKey(f.Id, RuleName(r)), r.Name, true, r.Mark, TagAccess));
         var handled = new JsonArray();
         foreach (var g in p.Gates.Where(g => g.State == TestCases.Handled))
             handled.Add((JsonNode)new JsonObject
@@ -379,7 +384,7 @@ public static partial class TestPages
 
     /// <summary>How many answers differ from the last commit's: changed, new, or taken back.</summary>
     static int Differ(IReadOnlyDictionary<string, Given> now, IReadOnlyDictionary<string, Given> before) =>
-        now.Keys.Union(before.Keys, O).Count(k => now.GetValueOrDefault(k) is var n && before.GetValueOrDefault(k) is var b && (n?.Call != b?.Call || n?.Note != b?.Note || n?.Weight != b?.Weight));
+        now.Keys.Union(before.Keys, O).Count(k => now.GetValueOrDefault(k) is var n && before.GetValueOrDefault(k) is var b && (n?.Call != b?.Call || n?.Note != b?.Note));
 
     /// <summary>D708: <c>answers.yaml</c> as last committed; empty when it isn't in a commit (or isn't readable there).</summary>
     static AnswerSet HeadAnswers(string root)
@@ -395,6 +400,6 @@ public static partial class TestPages
     {
         var now = ReadAnswers(root);
         var head = HeadAnswers(root);
-        return Differ(now.Areas, head.Areas) + Differ(now.Sections, head.Sections) + Differ(now.Features, head.Features) + Differ(now.Flows, head.Flows) + Differ(now.Cases, head.Cases);
+        return Differ(now.Areas, head.Areas) + Differ(now.Sections, head.Sections) + Differ(now.Features, head.Features) + Differ(now.Flows, head.Flows) + Differ(now.Cases, head.Cases) + Differ(now.Rules, head.Rules);
     }
 }

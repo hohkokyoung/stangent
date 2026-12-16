@@ -148,6 +148,26 @@ public sealed class TestFillTests : IDisposable
     }
 
     [Fact]
+    public void A_rule_the_pm_ranked_goes_first_one_not_needed_gets_no_test_and_a_marked_one_is_enough_to_be_here()
+    {
+        Setup();
+        // D773: the main path critical, the 🔒 check not needed.
+        Write("specs/tests/answers.yaml", "areas:\nflows:\nrules:\n  'flow:click-add rule the usual way': critical\n  'flow:click-add rule answers 404': not-needed\n");
+        var map = TestPages.Load(Root);
+        var (picked, none, _) = TestFill.Pick(Root, map, map.Areas[0], TestChecks.Load(Root), [], 8);
+        Assert.Equal(["P1 main src/WantController.cs:5", "P2 own src/RemoveService.cs:5", "P3 own src/RemoveService.cs:4"], picked.Select(g => $"{g.Id} {g.Group} {g.Place}"));
+        Assert.Contains("you said this rule needs none", none.Single(n => n.Place == $"{Want}:4").Why);
+
+        // Nothing ranks the behaviour, so only the marked rule is written; without the mark there would be nothing to do.
+        var (listed, _) = TestFill.Run(repo.Repo, new CodeGraph { Commit = "c0ffee1" }, map.MapId, [], null, null, false);
+        var unit = Assert.Single(listed["byArea"]!.AsArray())!;
+        Assert.Equal("critical", (string)unit["call"]!);
+        Assert.Equal($"P1 main ❌ {Want}:5 ", ((string)Assert.Single(unit["paths"]!.AsArray())!)[..$"P1 main ❌ {Want}:5 ".Length]);
+        Write("specs/tests/answers.yaml", "areas:\nflows:\n");
+        Assert.Equal("no_areas", Assert.Throws<StangentException>(() => TestFill.Run(repo.Repo, new CodeGraph { Commit = "c0ffee1" }, map.MapId, [], null, null, false)).Code);
+    }
+
+    [Fact]
     public void A_place_whose_switch_was_seen_not_to_compile_gets_no_test()
     {
         Setup();

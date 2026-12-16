@@ -20,12 +20,13 @@ you turn their words into `stangent tests answer` calls, and the command checks 
    run `stangent tests answer S-0025 critical --map <id>`. One not in the FSD goes by name: `stangent tests answer "feature:Email" critical
    --map <id>` (two of one name: as the index writes it, `"feature:Devices (Settings, under Account)"`). It covers everything the app does in
    that feature, before any area's call; a behaviour's own still wins. An area's call (`3 critical`) is for what has no feature. To word or test that section alone, the paid scripts take `--section S-0025` (D759). `9.1` alone is also a behaviour's number: ask which they mean.
-   **Edge cases** are numbered on an area's page like `3.7 E6` (behaviour 3.7, kind E6). "3.7 E6 gap: should be once" means a
-   real problem: `stangent tests answer "3.7 E6" gap --note "should be once" --map <id>` (the note is what should happen, in the
-   PM's words; leave it out if they gave none). "3.7 E6 fine" or "not a problem": `stangent tests answer "3.7 E6" fine --map <id>`.
-   A kind for the whole area, "3 E6 fine": `stangent tests answer "3 E6" fine --map <id>` (a behaviour's own answer still wins).
+   **Edge cases** are numbered on an area's page like `3.7 E6` (behaviour 3.7, kind E6) and take the same three calls (D774). Critical or
+   important: a real problem the app doesn't handle. "3.7 E6 critical: should be once": `stangent tests answer "3.7 E6" critical --note "should be once"
+   --map <id>` (the note is what should happen, in the PM's words; leave it out if they gave none). When they only say it is a real problem, or
+   "gap", ask: critical or important? "Fine" or "not a problem" is `not-needed`.
+   A kind for the whole area, "3 E6 fine": `stangent tests answer "3 E6" not-needed --map <id>` (a behaviour's own answer still wins).
    Cases numbered `X` (`3.7 X1`) are the AI's own, beyond the six kinds (D634): answered the same way on their behaviour,
-   `stangent tests answer "3.7 X1" gap --note "…" --map <id>`, never for a whole area (each is its own kind).
+   `stangent tests answer "3.7 X1" important --note "…" --map <id>`, never for a whole area (each is its own kind).
    `clear` takes one back. Answer only cases the page shows; the command refuses others.
 3. After each command, read back `result.summary` in plain words: it names the area or flow, so the PM can tell you if it
    was the wrong one (then `clear` it, or give the right call). If `ok` is false, say what `error.message` says in plain

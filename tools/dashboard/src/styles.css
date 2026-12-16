@@ -403,8 +403,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .behaviours-title { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .screens { border: 1px solid var(--rule-soft); border-radius: var(--radius-container); overflow: hidden; }
 .screen-group + .screen-group { border-top: 1px solid var(--rule-soft); }
-.screen-risk { padding: var(--space-1) var(--space-4) 0; }
-.screen-title { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.screen-risk { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule-soft); }
 .screen-head {
   width: 100%;
   display: flex;
@@ -419,27 +418,56 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 }
 .screen-head:hover { background: var(--subtle); }
 .screen-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-/* Inside a screen the behaviours are rows of the same list, set in under the screen's name. */
-.screens .behaviours { border: 0; border-radius: 0; padding-left: calc(14px + var(--space-3)); }
-.screen-head + .behaviours { border-top: 1px solid var(--rule-soft); }
+.screens .behaviours { border: 0; border-radius: 0; }
+.screen-head[aria-expanded="true"] { border-bottom: 1px solid var(--rule-soft); }
+/* D770: one table: what a behaviour is, its tests, its priority; what is under a row lines up with its name. */
+.tests-list { --cells: 6.5rem 7.5rem; --gutter: 0px; }
+.tests-list.some-open { --gutter: calc(14px + var(--space-3)); }
+.tests-head, .behaviour-head { display: grid; grid-template-columns: minmax(0, 1fr) var(--cells); column-gap: var(--space-4); align-items: start; }
+.tests-head { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule-soft); font-size: var(--text-meta); font-weight: 600; color: var(--ink-muted); }
+.tests-head > :first-child { padding-left: var(--gutter); }
+.tests-cell { font-weight: 500; line-height: calc(var(--text-small) * 1.5); }
+.tests-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.behaviour-at { font-weight: 400; }
+.row-why .waits { font-weight: 600; color: var(--ink); }
+.behaviour-head .priority { margin-block: -8px; }
+/* A flag that is the priority's select, until the behaviour has one of its own. */
+.flag-select { margin-left: -9px; }
+.flag-select select { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; max-width: none; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.flag-select:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.own-priority select { max-width: 7.5rem; }
+.behaviour-head .priority-pick { flex-wrap: wrap; }
 .screen-name { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .behaviours { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule-soft); border-radius: var(--radius-container); }
 .behaviour { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .behaviour + .behaviour { border-top: 1px solid var(--rule-soft); }
-.behaviour-head { display: flex; align-items: center; gap: var(--space-3); }
 .behaviour-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.behaviour-name { font-size: var(--text-small); font-weight: 500; line-height: 1.5; color: var(--ink); }
+.behaviour-name { font-size: var(--text-body); font-weight: 600; line-height: 1.5; color: var(--ink); }
 .behaviour .row-why { line-height: 1.5; }
-.edge-cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.edge-case-text { padding: var(--space-3) var(--space-4); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
-.edge-case .ruling-strip { flex-direction: column; align-items: flex-start; }
-.edge-case .answer { margin-top: 0; }
-
+/* D773: what is under a behaviour keeps its table's columns: the words, the tests, the priority. */
+.sub-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--cells); column-gap: var(--space-4); align-items: start; padding: var(--space-3) 0; }
+.sub-row .dot-word { line-height: calc(var(--text-small) * 1.5); }
+.sub-row .priority { margin-block: -8px; }
+.sub-row .priority-pick { flex-wrap: wrap; gap: 0 var(--space-2); }
+/* A quiet word until pointed at: a box on every row would touch its lines. */
+.sub-row .own-priority select { margin-left: calc(-1 * var(--space-2)); border-color: transparent; background: transparent; cursor: pointer; }
+.sub-row .own-priority select:hover { border-color: var(--control-border); }
+.sub-row .own-priority option { background: var(--surface); }
+.sub-row .tag-unsaved { margin-bottom: var(--space-2); }
+.set-aside .rule-text { color: var(--ink-muted); }
+.full-name { max-width: 72ch; color: var(--ink-body); }
 @media (max-width: 767px) {
-  .behaviour-head { flex-wrap: wrap; }
-  .screens .behaviours { padding-left: 0; }
+  .tests-head { display: none; }
+  .behaviour-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .behaviour-open { grid-column: 1 / -1; }
+  .tests-cell { padding-left: var(--gutter); align-self: center; }
+  .sub-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-1); }
+  .sub-row > :first-child { grid-column: 1 / -1; }
+  .sub-row .dot-word { align-self: center; }
+  .sub-row .priority { margin-block: 0; }
+  .tests-word { position: static; clip-path: none; }
+  .behaviour-head .priority { margin-block: 0; }
   .screen-head { padding: var(--space-2) var(--space-3); }
-  .behaviour-main { flex-basis: 100%; }
 }
 
 /* ---- the main page (D723–D729): the list on the left, the picked section or area on the right ------------------- */
@@ -657,7 +685,9 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .area-row-body.only { padding: 0; }
 
 /* An area (D714): its priority, then behaviours by screen, each opening to D713's three parts. */
-.area-priority { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.area-priority { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.area-priority .priority { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.area-priority > .note { flex-basis: 100%; }
 .behaviours-title { font-size: var(--text-h2); }
 .behaviour-open {
   flex: 1;
@@ -665,25 +695,36 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-1) 0;
+  padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
   text-align: left;
 }
 .behaviour-open .chevron { margin-top: 3px; }
-/* Nothing to open: no chevron, the name kept in line with the names that have one (14px chevron + gap). */
-.behaviour-open.still { cursor: default; padding-left: calc(14px + var(--space-3)); }
-.behaviour-open:hover .behaviour-name { color: var(--accent-strong); }
+/* Nothing to open: no chevron, the name in line with the names that have one, when any in the table has. */
+.behaviour-open.still { cursor: default; padding-left: var(--gutter); }
+button.behaviour-open:hover .behaviour-name { color: var(--accent-strong); }
 /* D717 not built yet: a long name is clamped to two lines; the whole name is in its title and in the opened card. */
 .behaviour-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.behaviour-parts { display: flex; flex-direction: column; gap: var(--space-4); padding-left: calc(14px + var(--space-3)); }
-.part { display: flex; flex-direction: column; gap: var(--space-2); }
-.part-title { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+/* D774: an opened behaviour: each group's name at the side, its lines beside it under the table's own columns, hairlines between. */
+.behaviour-parts { display: flex; flex-direction: column; gap: 0; padding: var(--space-2) 0 var(--space-2) var(--gutter); font-size: var(--text-small); line-height: 1.5; }
+.behaviour-parts .full-name { padding-bottom: var(--space-4); font-size: var(--text-body); }
+.part { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: var(--space-5); padding: var(--space-2) 0; border-top: 1px solid var(--rule); }
+.part-side { display: flex; flex-direction: column; gap: 2px; padding-top: var(--space-3); }
+.part-title { margin: 0; font-size: var(--text-small); font-weight: 600; line-height: 1.5; color: var(--ink); }
+.part-none { max-width: 72ch; padding: var(--space-3) 0; }
+.rules + .part-none { border-top: 1px solid var(--rule-soft); }
 .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.rule { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--rule-soft); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.rule { border-top: 1px solid var(--rule-soft); font-size: var(--text-body); line-height: 1.5; color: var(--ink-body); }
 .rule:first-child { border-top: 0; }
+/* A rule's mark is the quiet half of its line. */
+.sub-row .dot-word { font-weight: 400; color: var(--ink-body); }
 .rule-text { min-width: 0; overflow-wrap: anywhere; }
+.rule-text strong { font-weight: 600; color: var(--ink); }
+.set-aside .rule-text strong { color: inherit; }
+div.rule-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.rule-text .answer-words { width: 100%; }
 
 .nav-count { color: var(--accent); }
 .setting { margin: 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius-container); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-2); }
@@ -718,6 +759,8 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 }
 @media (max-width: 767px) {
   .behaviour-parts { padding-left: 0; }
+  .part { grid-template-columns: minmax(0, 1fr); }
+  .part-side { padding-top: var(--space-2); }
   .link-side { white-space: normal; flex-wrap: wrap; }
   .prev-next { flex-direction: column; }
   .prev-next .link-button:last-child { text-align: left; }
@@ -746,8 +789,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .feature-question { padding: var(--space-4); font-size: var(--text-read); line-height: 1.5; color: var(--ink-body); }
 .feature-question strong { font-weight: 600; color: var(--ink); }
 /* D762: what a ruling means for a behaviour's tests, under its row. */
-.test-mark { display: flex; flex-direction: column; gap: var(--space-1); padding-left: calc(14px + var(--space-3)); line-height: 1.5; }
-@media (max-width: 767px) { .test-mark { padding-left: 0; } }
+.test-mark { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--gutter); line-height: 1.5; }
 .feature-ruled { font-size: var(--text-small); line-height: 1.5; font-weight: 500; color: var(--ink); }
 /* D764: what the app does that the FSD doesn't mention: DESIGN.md's List, every row open: what it is on the left, its two answers
  * at the right, and a sentence field under them, full width. */
@@ -780,7 +822,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   padding: var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface);
   box-shadow: var(--shadow-popover); font-size: var(--text-meta); line-height: 1.4; color: var(--ink); white-space: nowrap;
 }
-.icon-button[data-says]:hover::after, .icon-button[data-says]:focus-visible::after { display: block; }
+.icon-button[data-says]:hover::after, .icon-button[data-says]:focus-visible::after, .icon-button[data-says]:focus-within::after { display: block; }
 .gap-row .strip-body > :not(.answer), .gap-row .answer > :not(.answer-buttons), .gap-row > .ticket-note { grid-column: 1 / -1; justify-self: start; }
 .gap-row .link-button.inline, .gap-row .undo { padding: 0; margin: 0; }
 .gap-row .answer > .answer-words { justify-self: stretch; padding-bottom: var(--space-3); }

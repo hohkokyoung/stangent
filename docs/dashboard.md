@@ -42,7 +42,7 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/rule-on/<doc>` | D762: `{on, answer, mapId}` (the test map's id): `remove` or `clear` on a whole feature, `feature:<id>`, or one behaviour, `flow:<id>` (`fsd rule-on`); then `rulings-check` |
 | `POST /api/place/<doc>` | D755: `{flow, section, words, mapId}` (the test map's id): the PM's sentence about a behaviour no sentence mentions, or a whole feature (D762, `flow` is then `feature:<id>`), at the end of the section, linked to it; then `rulings-check` |
 | `/api/tests` | D708, read only (D754–D757: `sections`, each section something belongs to and its rank; D768: a feature's `rank` in `groups`; each behaviour's `fits`, `fitWhy`, `inherits`; D761: `groups`, and each behaviour's `group`, `grouped`, `groupWhy`; each area's `left`) (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
-| `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 gap` with a note), refused when `mapId` isn't the map's |
+| `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 critical` with a note), refused when `mapId` isn't the map's |
 | `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and exactly the pages it writes or removes, by name (never a page written by hand beside them), under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
 | `/api/tickets/<doc>` | D721, read only: `TicketLinks.Build`, the tickets linked to the truth map: by a ruling's `jira:` line (committed, every machine) or a ticket pulled here whose latest bug proof stopped on an entry (matched by the entry's section and sentence or link); each with its title, status, a link to the original (none for a replay's `.invalid` site), when it was pulled, Stangent's posted question, the latest comment after it (Stangent's own left out), whether the question still waits, and the rulings posted back |
 | `POST /api/ticket-pull` | D721 (3), "Check for new comments": `{key}` → `ticket pull`'s code under this person's tracker sign-in, then its `Ruling:` replies read as the pull reads them (a reply drafted into `rulings.yaml`, uncommitted, the truth map rebuilt); free, no AI; refused while the AI drafts |
@@ -219,15 +219,15 @@ as Markdown, `<doc>.read.md`.
 
 An area of the list opens on the right: its name in plain words, one sentence with its coverage word and the counts ("Tests:
 Very low. This code can go 52 ways. Tests pass through 9 of them without checking the result, and never try 43.", D740), its priority (a select; Critical and
-Important are worked on first), who set it, and code's suggestion with "Use Critical". Then its behaviours by screen
-(D710), each one line (D717: the writer's short name, "Select an image", else its name clamped to two lines; its rules tested
-and not, what waits, and how many of its risks are serious: "1 serious risk."),
-its coverage as a dot and word, and its own priority. A behaviour opens to D713's three parts: **What the app does** (the
-usual way and each case it handles), **Who may do it** (cases on a 🔒 path, role rules), each rule with Tested, Partly
-tested, Read, not proven, Not tested, Not measured, or Handled in code, not measured, and its tag before it (D715: "Input check:
-…", "Access: …", "Business rule: …"; an access guard sits under Who may do it); **What could go wrong** (the edge
-cases to answer, those the app already handles, kinds judged no real risk). A behaviour the writer hasn't worded says so.
-One with an edge case waiting opens by itself. Coverage words: None (no test runs any of it), Very low (tests run it,
+Important are worked on first), who set it, and code's suggestion with "Use Critical". Then its behaviours in one table,
+Behaviour, Tests, Priority (D770): each one row (its screen beside its name, its risk and the FSD's sentence under it; D717: the writer's short name, "Select an image", else its name clamped to two lines; its rules tested
+and not, the edge cases to decide and how many look serious, and those the PM called critical),
+its coverage as a dot and word, and its own priority (a flag until it has one). A behaviour an AI wrote about opens to three parts, each named at the side, the start of every
+sentence in bold (D774): **Edge cases** first (then in one line the kinds checked with no problem found), **What the app does** (the
+usual way, with the behaviour's full sentence, and each case it handles), **Who may do it** (cases on a 🔒 path, role rules), each rule with Tested, Partly
+tested, Read, not proven, Not tested, or Not measured (a guard in code included), with "Input check: …" before one that is (D715, D771: the others are
+business rules, an access guard sits under Who may do it); each rule has a flag for its own priority (D773, `docs/tests.md`). A behaviour the writer hasn't worded says so.
+One with an edge case waiting says so in bold and stays closed. Coverage words: None (no test runs any of it), Very low (tests run it,
 check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not measured, counted as `tests map`
 counts them.
 
@@ -241,8 +241,8 @@ counts them.
   Important, 10 Not needed.
 - **An opened area:** one sentence with the counts (D740: "This code can go 53 ways. Tests prove 2 of them work, pass through 9
   without checking the result, and never try 38. The other 4 couldn't be measured."), who set the priority, what code
-  suggests with counts, then its behaviours **by screen** (D710): screens A–Z, "Opening a page" and "Background jobs" last;
-  an area with more than ten behaviours shows its screens folded ("Cbl manager, 6 behaviours"), one with an edge case
+  suggests with counts, then its behaviours in the order of their screens (D710): screens A–Z, "Opening a page" and "Background jobs" last;
+  what is left of a part of the app, with more than ten behaviours, shows its screens folded ("Cbl manager, 6 behaviours"), one with an edge case
   waiting or an answer not saved open. A behaviour's name is the AI's sentence when `tests words` gave one; else, by code,
   the button's text when it reads as a label and no other button on its screen has it, else the function it calls in
   words ("Update filter"; two "Add"s become "Add filter to stream" and "Add external source to stream"); a page opening
@@ -251,17 +251,11 @@ counts them.
   from. The screen is the folder its code starts in, in words, "modal" read as "dialog" ("Import cbl dialog"). Under each
   name, its risks in a sentence ("Worth testing: it saves data and checks who's allowed.", D740), left out where its edge cases
   name them one by one, the full sentence when the row shows a short name, and the FSD sentence a truth map links to
-  it (never a review's note on code the FSD leaves out); its coverage word; its own priority, "Same as the area" unless set.
-- **Edge cases** under their behaviour, as the PM's page lists them (`1.1 E6`, the AI's own `1.1 X1` marked so): its weight
-  as a dot and word, Serious or Minor, and why ("Harmful code could reach every reader. The AI's weight; you can change it.";
-  code's for E3 and E4, "Code makes access risks serious."; or "Your weight."), D741, D742; the case
-  in words, then "Is this a real problem in the app?" with "A real problem" (opens "What should happen instead?
-  (optional)", the `--note`, and "Record answer") and "Fine as it is", equal buttons (DESIGN.md rule 8). An answer reads
-  "Planter PM said on 13 Dec 2026: **a real problem**: “…”", or "Answered: … Not saved yet."; "Change answer" offers the
-  buttons again and "Take the answer back"; "Mark as minor" (or "as serious") changes the weight in one click, kept with
-  the answer (`--weight`), and an answer changed later keeps the PM's weight. A weight goes with an answer: a case waiting
-  shows the AI's or code's until answered. A kind answered for the whole area in Claude Code (`3 E6 fine`) shows as the
-  area's on each behaviour, with "Answer for this behaviour".
+  it (never a review's note on code the FSD leaves out); its coverage word; its own priority, a flag unless set.
+- **Edge cases** (D774), the first group of an opened behaviour, under "Found by an AI. You decide if each matters.": each a line like a rule's, its sentence, why it matters ("Looks serious. …" where the AI or,
+  for E3 and E4, code says so, D742), its state (To decide, Not handled, Fine as it is) and the same flag: Critical, Important, or "Not needed: fine as it is". A real problem offers "Say what should happen instead"
+  (the `--note`), kept when it is ranked again; below it, who decided and when, once saved. "Not decided" takes it back. A kind answered for the whole area in Claude Code (`3 E6 not-needed`) shows as the area's on
+  each behaviour; its flag gives that behaviour its own.
 - **Save:** a bar at the bottom while answers differ from the last commit ("3 answers are not saved yet. They count once
   saved, as a commit by Planter PM on `main`. Nothing is pushed.") with Save; then "Saved as Planter PM on branch `main`
   (commit abc1234). Nothing was pushed." With no git name, Save stays off and the bar says how to set one. Separate from
@@ -339,7 +333,7 @@ priority taken back counted as unsaved, an answer against an older map or with n
 git name, writes refused without the header or from another Origin, no test map answered 404; `TestCasesTests` for edge
 cases on the page (numbers, an area's answer, saved once committed). Page tests for the Tests page. Tried on a copy of
 Kavita's test map in a headless browser (2026-12-13): Reading Lists set Critical, a behaviour Important, the Want to Read
-edge case answered "A real problem" with a note, Save: one commit as the PM, the index naming the PM; desktop, 375px and
+edge case answered as a real problem with a note, Save: one commit as the PM, the index naming the PM; desktop, 375px and
 dark. A fresh reviewer read the commit (2026-12-13): five faults, each fixed with a test (a project in a subfolder of its
 repo never counted anything saved; "Change answer" dropped the note; a behaviour's answer taken back showed saved; a huge
 number gave a 500; Save could take a hand-written page in `specs/tests/`). A fresh reviewer (2026-12-13) read the commit: two real faults (a carried ruling read as a draft; Undo on new

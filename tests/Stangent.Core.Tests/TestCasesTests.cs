@@ -279,8 +279,8 @@ public sealed class TestCasesTests : IDisposable
         // D715: each rule line carries its tag (changed on purpose).
         Assert.Contains("- ✅ tested · Access · Someone who may not see the series is told it doesn't exist.", page, StringComparison.Ordinal);
         Assert.Contains("- ❌ not tested · Access · Someone not signed in is refused.", page, StringComparison.Ordinal);
-        // D742, changed on purpose: each case says its weight (here the AI's, with its reason).
-        Assert.Contains("- **1.1 E6** The same action twice, fast: Clicking the star twice quickly may add and remove it in the wrong order. · **minor**: It is a small annoyance for the user. (the AI's) — your answer: not yet", page, StringComparison.Ordinal);
+        // D774, changed on purpose: each case says why it matters (here the AI's reason), and its weight only when it looks serious.
+        Assert.Contains("- **1.1 E6** The same action twice, fast: Clicking the star twice quickly may add and remove it in the wrong order. · It is a small annoyance for the user. (the AI's) — your answer: not yet", page, StringComparison.Ordinal);
         Assert.Contains("- Already handled by the app:\n  - The same thing added twice: A series already on the list isn't added again.\n", page, StringComparison.Ordinal);
         Assert.Contains("- Judged no real risk here: a role that shouldn't get in (the reasons on the [developer page](dev/want-to-read.md))", page, StringComparison.Ordinal);
         Assert.DoesNotContain("WantController.cs", page, StringComparison.Ordinal);
@@ -295,18 +295,19 @@ public sealed class TestCasesTests : IDisposable
         Assert.Null(TestWords.Run(repo.Repo, mapId, [1], "1").Step);
 
         // Answers: one case, a kind for the area, a case never proposed refused, a gone flow refused by `tests map`.
-        Assert.Contains("a gap, to be handled", (string)TestPages.Answer(Root, "1.1 E6", "gap", mapId, "should toggle once")["summary"]!, StringComparison.Ordinal);
-        TestPages.Answer(Root, "1 E2", "fine", mapId);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E1", "gap", mapId)).Code);
+        // D774, changed on purpose: the scale everything is ranked on; "gap" alone doesn't say how much it matters, and "fine" is not needed.
+        Assert.Contains("important, not handled (\"should toggle once\")", (string)TestPages.Answer(Root, "1.1 E6", "important", mapId, "should toggle once")["summary"]!, StringComparison.Ordinal);
+        Assert.Contains("not needed, fine as it is", (string)TestPages.Answer(Root, "1 E2", "fine", mapId)["summary"]!, StringComparison.Ordinal);
+        Assert.Contains("critical or important", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E6", "gap", mapId)).Message, StringComparison.Ordinal);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E1", "critical", mapId)).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1", "critical", mapId, "a note")).Code);
         TestPages.Write(Root);
         page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("❌ **a gap, not handled**: you said “should toggle once” (not committed yet)", page, StringComparison.Ordinal);
-        // D742, changed on purpose: the weight before the answer.
-        Assert.Contains("Sending an empty list may still say it worked. · **minor**: It is a small annoyance for the user. (the AI's) — fine as it is (not committed yet) (your answer for the area)", page, StringComparison.Ordinal);
+        Assert.Contains("❌ **important, not handled**: you said “should toggle once” (not committed yet)", page, StringComparison.Ordinal);
+        Assert.Contains("Sending an empty list may still say it worked. · It is a small annoyance for the user. (the AI's) — not needed, fine as it is (not committed yet) (your answer for the area)", page, StringComparison.Ordinal);
         var map = TestPages.Load(Root);
-        Assert.Equal(("gap", "should toggle once"), (map.CaseCalls["flow:click-toggle E6"].Call, map.CaseCalls["flow:click-toggle E6"].Note));
-        File.AppendAllText(TestPages.AnswersPath(Root), "  'flow:click-gone E6': gap\n");
+        Assert.Equal(("important", "should toggle once"), (map.CaseCalls["flow:click-toggle E6"].Call, map.CaseCalls["flow:click-toggle E6"].Note));
+        File.AppendAllText(TestPages.AnswersPath(Root), "  'flow:click-gone E6': critical\n");
         var refused = Assert.Throws<StangentException>(() => TestPages.Write(Root));
         Assert.Contains(refused.Details, d => d.Contains("no flow 'click-gone'", StringComparison.Ordinal));
     }
@@ -337,12 +338,12 @@ public sealed class TestCasesTests : IDisposable
         Assert.Null((string?)b["cases"]![1]!["answer"]);
 
         // A behaviour's own answer, and a kind for the whole area given in Claude Code, shown on the behaviour as the area's.
-        TestPages.Answer(Root, "1.1 E6", "gap", mapId, "should toggle once");
-        TestPages.Answer(Root, "1 E2", "fine", mapId);
+        TestPages.Answer(Root, "1.1 E6", "critical", mapId, "should toggle once");
+        TestPages.Answer(Root, "1 E2", "not-needed", mapId);
         page = TestPages.Overview(Root);
         var cases = page["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray();
-        Assert.Equal(("fine", true, false), ((string)cases[0]!["answer"]!, (bool)cases[0]!["ofArea"]!, (bool)cases[0]!["saved"]!));
-        Assert.Equal(("gap", "should toggle once", false), ((string)cases[1]!["answer"]!, (string)cases[1]!["note"]!, (bool)cases[1]!["saved"]!));
+        Assert.Equal(("not-needed", true, false), ((string)cases[0]!["answer"]!, (bool)cases[0]!["ofArea"]!, (bool)cases[0]!["saved"]!));
+        Assert.Equal(("critical", "should toggle once", false), ((string)cases[1]!["answer"]!, (string)cases[1]!["note"]!, (bool)cases[1]!["saved"]!));
         Assert.Equal((0, 2), ((int)page["casesWaiting"]!, (int)page["unsaved"]!));
 
         Git("add", "-A");
@@ -351,14 +352,77 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal((true, "Pat"), ((bool)cases[1]!["saved"]!, (string?)cases[1]!["by"]));
 
         // Fresh check: the behaviour's own saved answer taken back leaves the area's showing; it is still a change, not saved.
-        TestPages.Answer(Root, "1 E6", "fine", mapId);
+        TestPages.Answer(Root, "1 E6", "not-needed", mapId);
         Git("add", "-A");
         Git("-c", "user.name=Pat", "-c", "user.email=p@x", "commit", "-q", "-m", "area answer");
         TestPages.Answer(Root, "1.1 E6", "clear", mapId);
         page = TestPages.Overview(Root);
         var e6 = page["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray()[1]!;
-        Assert.Equal(("fine", true, false), ((string)e6["answer"]!, (bool)e6["ofArea"]!, (bool)e6["saved"]!));
+        Assert.Equal(("not-needed", true, false), ((string)e6["answer"]!, (bool)e6["ofArea"]!, (bool)e6["saved"]!));
         Assert.Equal(1, (int)page["unsaved"]!);
+    }
+
+    [Fact]
+    public void The_pm_ranks_one_rule_and_one_edge_case_on_the_same_scale()
+    {
+        // D773: "i cant say which one is critical or not", said of the single rules and cases of one behaviour.
+        WantToRead();
+        Sources();
+        Git("init", "-q");
+        var mapId = TestPages.Load(Root).MapId;
+        TestWords.Run(repo.Repo, mapId, [1], "1");
+        Answer("{ \"flows\": [ { \"flow\": \"T1\", \"name\": \"Add to Want to Read\", " + Lines + $$"""
+            , "answers": [ { "kind": "E2", "answer": "case", "text": "Sending an empty list may still say it worked.", "why": "nothing checks the ids list is non-empty", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("src/WantController.cs:8", "dto.SeriesIds.Except(existing)")}} ] },
+                           { "kind": "E4", "answer": "none", "text": "The app has no role that may not keep a list.", "looked": [ {{Looked("src/Roles.cs:1", "public const string Admin")}} ] },
+                           { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add and remove it in the wrong order.", "why": "the button has no busy binding", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
+            """);
+        Assert.Equal("checked", TestWords.Check(repo.Repo, null).Item2.Status);
+        Git("add", "-A");
+        Git("-c", "user.name=Dev", "-c", "user.email=x@x", "commit", "-q", "-m", "setup");
+        JsonObject First() => TestPages.Overview(Root)["areas"]![0]!["behaviours"]![0]!.AsObject();
+        List<JsonObject> Rules() => [.. First()["parts"]!["does"]!.AsArray().Concat(First()["parts"]!["access"]!.AsArray()).OfType<JsonObject>()];
+
+        // Every rule of the opened row has a number of its own, and none is ranked yet.
+        var rules = Rules();
+        Assert.True(rules.Count > 2);
+        Assert.Equal(rules.Count, rules.Select(r => (string)r["number"]!).Distinct().Count());
+        Assert.All(rules, r => Assert.Equal(("", true), ((string)r["priority"]!, (bool)r["saved"]!)));
+
+        // Each can be ranked; the others stay as they are, and each counts as one answer to save.
+        foreach (var r in rules) TestPages.Answer(Root, (string)r["number"]!, "critical", mapId);
+        Assert.All(Rules(), r => Assert.Equal(("critical", false), ((string)r["priority"]!, (bool)r["saved"]!)));
+        Assert.Equal(rules.Count, TestPages.Unsaved(Root));
+        foreach (var r in rules.Skip(1)) TestPages.Answer(Root, (string)r["number"]!, "clear", mapId);
+        TestPages.Answer(Root, (string)rules[0]["number"]!, "not needed", mapId);
+        Assert.Equal(["not-needed", .. rules.Skip(1).Select(_ => "")], Rules().Select(r => (string)r["priority"]!));
+        Assert.Contains("rules:\n  'flow:", File.ReadAllText(TestPages.AnswersPath(Root)));
+        TestPages.Write(Root);
+        Assert.Contains("the usual way, start to finish · your call: not needed", File.ReadAllText(Path.Combine(Root, TestPages.Folder, "want-to-read.md")));
+        Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 Rdeadbeef", "critical", mapId));
+
+        // D774: an edge case takes the same three, and changing the call is one answer; taken back, it waits again.
+        JsonObject E6() => First()["cases"]!.AsArray().OfType<JsonObject>().Single(c => (string)c["number"]! == "1.1 E6");
+        Assert.Equal((null, "minor", "ai"), ((string?)E6()["answer"], (string)E6()["weight"]!, (string)E6()["weightBy"]!));
+        TestPages.Answer(Root, "1.1 E6", "critical", mapId, "should toggle once");
+        Assert.Equal(("critical", "should toggle once", false), ((string)E6()["answer"]!, (string)E6()["note"]!, (bool)E6()["saved"]!));
+        TestPages.Answer(Root, "1.1 E6", "clear", mapId);
+        Assert.Null((string?)E6()["answer"]);
+        Assert.Equal(2, (int)TestPages.Overview(Root)["casesWaiting"]!);
+
+        // Answers written before it are read on the scale, a weight alone still waiting; a weight on today's words is refused.
+        var before = File.ReadAllText(TestPages.AnswersPath(Root));
+        TestPages.Given? Given(string old) { File.WriteAllText(TestPages.AnswersPath(Root), before + $"cases:\n  'flow:click-toggle E6': {old}\n"); return TestPages.Load(Root).CaseCalls.GetValueOrDefault("flow:click-toggle E6"); }
+        Assert.Equal(["critical", "important", "important", "not-needed", null],
+            new[] { "gap serious 'should toggle once'", "gap minor", "gap", "fine serious", "not-answered serious" }.Select(old => Given(old)?.Call));
+        Assert.Equal("should toggle once", Given("gap serious 'should toggle once'")!.Note);
+        Assert.Equal("bad_answers", Assert.Throws<StangentException>(() => Given("critical minor")).Code);
+        File.WriteAllText(TestPages.AnswersPath(Root), before);
+
+        // A rule whose words left the code is listed, never refused or dropped.
+        var answers = TestPages.AnswersPath(Root);
+        File.WriteAllText(answers, File.ReadAllText(answers).Replace("rule the usual way", "rule answers 418", StringComparison.Ordinal));
+        Assert.EndsWith("rule answers 418", (string)Assert.Single(TestPages.Write(Root)["rulesGone"]!.AsArray())!);
+        Assert.Contains("answers 418", File.ReadAllText(answers));
     }
 
     [Fact]
@@ -382,7 +446,7 @@ public sealed class TestCasesTests : IDisposable
         Assert.Contains("  - A role that shouldn't get in: Accounts that may not change lists can't use the star. *(found by the writer, line checked by code)*", page, StringComparison.Ordinal);
         Assert.Contains("- Judged no real risk here: empty or too much input", page, StringComparison.Ordinal);
         Assert.DoesNotContain("1.1 E4", page, StringComparison.Ordinal);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E4", "gap", mapId)).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E4", "critical", mapId)).Code);
         var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/want-to-read.md"));
         Assert.Contains("- **E4** handled: Accounts that may not change lists can't use the star.\n  - `web/drawer.ts:3` `if (!this.account.canChangeLists())`", dev, StringComparison.Ordinal);
         Assert.Contains("1 case proposed, 1 found handled, 1 judged no risk, 0 dropped", dev, StringComparison.Ordinal);
@@ -576,38 +640,25 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal(4, (int)entry["freeNext"]!);
         Assert.Equal(1, (int)entry["dropped"]!);
         var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        // D742, changed on purpose: the own case says its weight.
-        Assert.Contains("- **1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · **serious**: The user could lose what they meant to keep. (the AI's) — your answer: not yet *(the AI's own case: lines checked by code, not gated by a code fact)*", page, StringComparison.Ordinal);
+        // D774, changed on purpose: the own case says it looks serious, and why.
+        Assert.Contains("- **1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · looks **serious** · The user could lose what they meant to keep. (the AI's) — your answer: not yet *(the AI's own case: lines checked by code, not gated by a code fact)*", page, StringComparison.Ordinal);
         Assert.Contains("Cases numbered X (\"1.1 X1\") are the AI's own", page, StringComparison.Ordinal);
-        Assert.Contains("Edge cases: 5 to answer", page, StringComparison.Ordinal);
+        Assert.Contains("Edge cases: 5 to decide", page, StringComparison.Ordinal);
         Assert.DoesNotContain("two devices", page, StringComparison.Ordinal);
         var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/want-to-read.md"));
         Assert.Contains("- **X2** A series hidden by the age rating: A series the user can't open because of its rating can still be put on the list. Why unhandled: nothing in the handler looks at it\n  - `src/WantController.cs:9`", dev, StringComparison.Ordinal);
         Assert.Contains("; 3 cases of its own.", dev, StringComparison.Ordinal);
 
         // Answered on its flow only; a number the page doesn't show is refused.
-        Assert.Contains("a gap, to be handled", (string)TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan")["summary"]!, StringComparison.Ordinal);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1 X1", "fine", mapId)).Code);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X9", "fine", mapId)).Code);
+        Assert.Contains("critical, not handled", (string)TestPages.Answer(Root, "1.1 X1", "critical", mapId, "should wait for the scan")["summary"]!, StringComparison.Ordinal);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1 X1", "not-needed", mapId)).Code);
+        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X9", "not-needed", mapId)).Code);
         TestPages.Write(Root);
-        // D742, changed on purpose: the weight before the answer.
-        Assert.Contains("1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · **serious**: The user could lose what they meant to keep. (the AI's) — ❌ **a gap, not handled**: you said “should wait for the scan”", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
-        // D742: the PM's own weight goes with the answer, is kept in answers.yaml and wins over the AI's; never on a priority.
-        TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan", "minor");
-        Assert.Contains("'flow:click-toggle X1': gap minor 'should wait for the scan'", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
-        TestPages.Write(Root);
-        Assert.Contains("before the save is done. · **minor** (your weight) — ❌", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1", "critical", mapId, null, "serious")).Code);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X1", "gap", mapId, null, "huge")).Code);
-        Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X1", "clear", mapId, null, "minor")).Code);
-        // An answer changed without --weight keeps the PM's weight (the fresh check of D750); clear takes both back.
-        TestPages.Answer(Root, "1.1 X1", "fine", mapId);
-        Assert.Contains("'flow:click-toggle X1': fine minor", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
-        TestPages.Answer(Root, "1.1 X1", "clear", mapId);
-        TestPages.Answer(Root, "1.1 X1", "gap", mapId, "should wait for the scan");
-        File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': fine\n");
+        Assert.Contains("1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · looks **serious** · The user could lose what they meant to keep. (the AI's) — ❌ **critical, not handled**: you said “should wait for the scan”", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        Assert.Contains("'flow:click-toggle X1': critical 'should wait for the scan'", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
+        File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': not-needed\n");
         Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Write(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));
-        File.WriteAllText(TestPages.AnswersPath(Root), File.ReadAllText(TestPages.AnswersPath(Root)).Replace("  'area:Want To Read X1': fine\n", "", StringComparison.Ordinal));
+        File.WriteAllText(TestPages.AnswersPath(Root), File.ReadAllText(TestPages.AnswersPath(Root)).Replace("  'area:Want To Read X1': not-needed\n", "", StringComparison.Ordinal));
 
         // Worded again (its line moved, so X1's quote no longer holds): the answered X1 is carried, marked stale, listed as never
         // to propose again; X2 and X3 were unanswered, so they go and their numbers are retired: the new case is X4.
@@ -659,14 +710,13 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal(kind, TestWords.SixKindOf(words));
 
     [Fact]
-    public void A_cases_weight_is_the_pms_else_serious_for_access_kinds_else_the_ais()
+    public void A_cases_weight_is_serious_for_access_kinds_else_the_ais()
     {
-        // D742: the PM's wins; E3 (another user's data) and E4 (a role) are serious by code whatever the AI said; else the AI's.
-        Assert.Equal(("minor", (string?)null, "pm"), TestWords.WeightOf(3, "serious", "x", "minor"));
-        Assert.Equal(("serious", TestWords.AccessWhy, "code"), TestWords.WeightOf(3, "minor", "rare", null));
-        Assert.Equal(("serious", TestWords.AccessWhy, "code"), TestWords.WeightOf(4, null, null, null));
-        Assert.Equal(("minor", "rare", "ai"), TestWords.WeightOf(6, "minor", "rare", null));
-        Assert.Null(TestWords.WeightOf(0, null, null, null));   // worded before weights: none shown
+        // D742: E3 (another user's data) and E4 (a role) are serious by code whatever the AI said; else the AI's. The PM's own call is the answer (D774).
+        Assert.Equal(("serious", TestWords.AccessWhy, "code"), TestWords.WeightOf(3, "minor", "rare"));
+        Assert.Equal(("serious", TestWords.AccessWhy, "code"), TestWords.WeightOf(4, null, null));
+        Assert.Equal(("minor", "rare", "ai"), TestWords.WeightOf(6, "minor", "rare"));
+        Assert.Null(TestWords.WeightOf(0, null, null));   // worded before weights: none shown
         // D741: the writer's weight is one of two, with a plain reason.
         Assert.Contains("serious or minor", TestWords.WeightProblem("E6", "high", "why", "context")!, StringComparison.Ordinal);
         Assert.Contains("`weightWhy`", TestWords.WeightProblem("E6", "minor", " ", "context")!, StringComparison.Ordinal);

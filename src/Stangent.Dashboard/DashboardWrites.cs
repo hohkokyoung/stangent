@@ -421,16 +421,16 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
 
     /// <summary>
     /// D708 (2): one answer as <c>stangent tests answer</c> gives it (an area's or a behaviour's priority, or an edge case's
-    /// gap or fine, with the PM's note and, D742, weight), against the map the page was built from, so an answer by an old number is refused.
+    /// on the same scale (D774) with the PM's note), against the map the page was built from, so an answer by an old number is refused.
     /// Written to <c>specs/tests/answers.yaml</c>; nothing is committed.
     /// </summary>
-    public JsonObject TestAnswer(string? number, string? call, string? note, string? mapId, string? weight = null)
+    public JsonObject TestAnswer(string? number, string? call, string? note, string? mapId)
     {
         if (string.IsNullOrWhiteSpace(number) || string.IsNullOrWhiteSpace(call))
             throw new StangentException("bad_answer", "Say which area, behaviour or edge case the answer is for, and the answer.", ExitCodes.Usage);
         if (string.IsNullOrWhiteSpace(mapId))
             throw new StangentException("map_needed", "The page didn't say which test map it showed: reload it, then answer again.", ExitCodes.Usage);
-        lock (gate) return TestPages.Answer(repoRoot, number, call, mapId, note, weight);
+        lock (gate) return TestPages.Answer(repoRoot, number, call, mapId, note);
     }
 
     /// <summary>

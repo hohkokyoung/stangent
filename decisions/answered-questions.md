@@ -150,3 +150,4 @@ Each was still listed in `questions.md`; its subject was since built, cut or ans
   wasn't checked (owner, 2026-12-12, "Repo's own start, else code").
 - **"Leave it out of the FSD" on a kept finding (D730 (1), asked 2026-12-14, D763):** no. What stays in the app gets a sentence in the FSD
   (owner, 2026-12-16, "remove this option", after seeing it built).
+- **Can the PM mark one rule inside a behaviour as more important (owner, 2026-12-16)?** Yes, Critical, Important or Not needed, as a behaviour (D773; a first "no", D772, was replaced the same day).

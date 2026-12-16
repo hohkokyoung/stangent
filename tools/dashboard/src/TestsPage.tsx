@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import type { Answered, Behaviour, FeatureRank, BehaviourRule, RuleTag, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
+import { useState, type ReactNode } from 'react';
+import type { Answered, Behaviour, FeatureRank, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, postJson } from './api';
-import { ChevronRight } from './icons';
+import { ChevronRight, Flag } from './icons';
 import { Dot, Inline } from './TruthMap';
 
 // D708 (1): the server decides the word; the page only says it (DESIGN.md's status words).
@@ -24,11 +24,8 @@ export function priorityWho(a: Answered & { priority: Priority }): string {
   return a.by ? `Priority set by ${a.by}${onDay(a.on)}.` : '';
 }
 
-/** Bumped by "Open": every screen holding a waiting edge case opens, even one the PM folded. */
-const Reveal = createContext(0);
-
 /** D708 (2): one answer as `tests answer` takes it: a number from the server, a call, and for an edge case the PM's note. */
-export type TestAnswer = (number: string, call: string, note?: string, weight?: 'serious' | 'minor') => Promise<void>;
+export type TestAnswer = (number: string, call: string, note?: string) => Promise<void>;
 
 /**
  * D714, D719: one area of the app on the main page: where its tests stand in one sentence, its priority (with code's
@@ -103,15 +100,20 @@ export function TestsSave({ data, onSaved, onSave = () => postJson<TestsSaved>('
 
 /** D724, D729: on the main page every status is a dot and its word, coverage too. */
 const coverageTone: Record<Coverage, string> = { none: 'neutral', 'very-low': 'warn', low: 'low', medium: 'info', high: 'ok', 'not-measured': 'neutral' };
-function CoverageTag({ coverage }: { coverage: Coverage }) {
-  return <Dot tone={coverageTone[coverage]} word={`Tests: ${coverageWords[coverage]}`} />;
+function CoverageCell({ coverage }: { coverage: Coverage }) {
+  // D770: the column's title says "Tests"; a screen reader and a phone, which has no columns, get it on the row.
+  return <span className="dot-word tests-cell"><span className={`dot dot-${coverageTone[coverage]}`} aria-hidden="true" /><span><span className="tests-word">Tests: </span>{coverageWords[coverage]}</span></span>;
 }
 
 /** A priority as a select: changing it back is the undo (D708). "Not saved" beside it until Save. */
-export function PriorityPicker({ label, value, saved, none, onPick, suggested }: {
+export function PriorityPicker({ label, value, saved, none, onPick, suggested, quiet = false, says = 'Give it its own priority', words = priorityWords }: {
   label: string; value: Priority; saved: boolean; none: string; onPick: (p: Priority) => Promise<void>;
   /** D709: offered as one click while nothing is set; never chosen for the PM. */
   suggested?: Exclude<Priority, ''>;
+  /** D770: one row of many: a flag until it has a priority of its own, then that word. */
+  quiet?: boolean;
+  /** What the flag is for, on hover and keyboard focus; and the three words, where "Not needed" needs saying in full (D774). */
+  says?: string; words?: typeof priorityWords;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -129,10 +131,13 @@ export function PriorityPicker({ label, value, saved, none, onPick, suggested }:
   return (
     <span className="priority">
       <span className="priority-pick">
+        <span className={!quiet ? undefined : value === '' ? 'icon-button flag-select' : 'own-priority'} data-says={quiet && value === '' ? says : undefined}>
+        {quiet && value === '' && <Flag />}
         <select aria-label={label} value={value} disabled={busy} onChange={(e) => pick(e.target.value as Priority)}>
           <option value="">{none}</option>
-          {(Object.keys(priorityWords) as Exclude<Priority, ''>[]).map((p) => <option key={p} value={p}>{priorityWords[p]}</option>)}
+          {(Object.keys(priorityWords) as Exclude<Priority, ''>[]).map((p) => <option key={p} value={p}>{p === value ? priorityWords[p] : words[p]}</option>)}
         </select>
+        </span>
         {!saved && <span className="tag tag-unsaved">Not saved</span>}
       </span>
       {suggested && !busy && (
@@ -172,120 +177,175 @@ export function sameAs(b: Behaviour, as: RankedAs, rank: Priority): string {
 export function AreaDetail({ area, onAnswer, as }: { area: TestArea; onAnswer: TestAnswer; as: RankedAs }) {
   const same = (b: Behaviour) => sameAs(b, as, area.priority);
   const folded = area.behaviours.length > foldAbove;
-  const screens = byScreen(area.behaviours);
   return (
     <div className="area-detail">
       {area.behaviours.length === 0 ? (
         <p className="note">No behaviours of its own: this is code other areas share.</p>
       ) : (
         <div className="behaviours-block">
-          <h2 className="behaviours-title">Behaviours, by screen</h2>
-          {area.behaviours.some((b) => b.codeName) && (
-            <p className="note">
-              Named from the app’s buttons and code until an AI describes them in plain words, which it does for what is marked Critical or Important.
-            </p>
-          )}
-          <div className="screens">
-            {screens.map((g) => (
-              <ScreenGroup key={g.screen} screen={g.screen} behaviours={g.behaviours} folded={folded} same={same} onAnswer={onAnswer} />
-            ))}
-          </div>
+          <h2 className="behaviours-title">Behaviours</h2>
+          {area.behaviours.some((b) => b.codeName) && <p className="note">Names come from the app’s buttons and code until an AI writes plain ones.</p>}
+          {folded ? (
+            <div className="screens">
+              {byScreen(area.behaviours).map((g) => <ScreenGroup key={g.screen} screen={g.screen} behaviours={g.behaviours} same={same} onAnswer={onAnswer} />)}
+            </div>
+          ) : <div className="screens"><BehaviourList behaviours={area.behaviours} same={same} onAnswer={onAnswer} /></div>}
         </div>
       )}
     </div>
   );
 }
 
-export function ScreenGroup({ screen, behaviours, folded, same, onAnswer }: {
-  screen: string; behaviours: Behaviour[]; folded: boolean; same: (b: Behaviour) => string; onAnswer: TestAnswer;
+/** A big area's screen, folded (D710 (3)). */
+function ScreenGroup({ screen, behaviours, same, onAnswer }: {
+  screen: string; behaviours: Behaviour[]; same: (b: Behaviour) => string; onAnswer: TestAnswer;
 }) {
   // Folded screens start closed, except one with an edge case waiting or an answer not saved.
-  const [open, setOpen] = useState(!folded || behaviours.some(needsLook));
-  const reveal = useContext(Reveal);
-  const waits = behaviours.some((b) => waitingIn(b) > 0);
-  useEffect(() => { if (reveal > 0 && waits) setOpen(true); }, [reveal, waits]);
+  const [open, setOpen] = useState(behaviours.some(needsLook));
   const id = `screen-${behaviours[0].number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
-  // D739: a risk sentence every behaviour of the screen shares is said once, under the screen; a behaviour says its own
-  // only where it differs.
-  // D740 (3): never over a behaviour whose risks are named one by one.
-  const shared = behaviours.every((b) => b.cases.length === 0 && b.risksSaid && b.risksSaid === behaviours[0].risksSaid) ? behaviours[0].risksSaid : null;
   return (
     <section className="screen-group" aria-labelledby={`${id}-name`}>
-      {folded ? (
-        <button type="button" className="screen-head" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-          <ChevronRight className={open ? 'chevron open' : 'chevron'} />
-          <span className="row-main">
-            <span className="screen-name" id={`${id}-name`}>{screen}</span>
-            <span className="row-why">{behaviours.length === 1 ? '1 behaviour' : `${behaviours.length} behaviours`}</span>
-          </span>
-        </button>
-      ) : (
-        <h5 className="screen-title" id={`${id}-name`}>{screen}</h5>
-      )}
-      {open && shared && <p className="note screen-risk">{shared}</p>}
-      {open && (
-        <ul className="behaviours" id={id}>
-          {behaviours.map((b) => <BehaviourItem key={b.number} b={b} same={same(b)} onAnswer={onAnswer} shared={shared} />)}
-        </ul>
-      )}
+      <button type="button" className="screen-head" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+        <ChevronRight className={open ? 'chevron open' : 'chevron'} />
+        <span className="row-main">
+          <span className="screen-name" id={`${id}-name`}>{screen}</span>
+          <span className="row-why">{behaviours.length === 1 ? '1 behaviour' : `${behaviours.length} behaviours`}</span>
+        </span>
+      </button>
+      {open && <div id={id}><BehaviourList behaviours={behaviours} at={false} same={same} onAnswer={onAnswer} /></div>}
     </section>
+  );
+}
+
+/** Where a behaviour is, as its row says it. A page opening names its page already. */
+function whereOf(b: Behaviour): string {
+  return b.screen === 'Opening a page' ? '' : b.screen === 'Background jobs' ? 'Background job' : `On “${b.screen}”`;
+}
+
+/** Whether a row has more to show than fits on it: what an AI wrote about it (its rules, its edge cases, its full sentence). */
+const opensUp = (b: Behaviour) => !!b.parts || b.cases.length > 0 || (!!b.shortName && b.shortName !== b.name);
+
+/** "Worth testing: it saves data." as a row's own line: "Saves data." */
+export const riskLine = (said: string) => { const m = /^Worth testing: it (.)(.*)$/.exec(said); return m ? m[1].toUpperCase() + m[2] : said; };
+
+/**
+ * D770 (the owner: "the test is so messy, so hard to read … why is this a drop down for one sentence"): behaviours as one table,
+ * a row each: what it is and where, how well tests cover it, its own priority. The column titles say once what every row repeated.
+ */
+export function BehaviourList({ behaviours, at = true, same, onAnswer }: {
+  behaviours: Behaviour[]; /** Each row says its screen; not under a screen's own name. */ at?: boolean; same: (b: Behaviour) => string; onAnswer: TestAnswer;
+}) {
+  // D739: why they are worth testing is said once when every row would say the same.
+  // D740 (3): never over a behaviour whose risks are named one by one.
+  const first = behaviours[0].risksSaid;
+  const shared = behaviours.length > 1 && first && behaviours.every((b) => b.cases.length === 0 && b.risksSaid === first) ? first : null;
+  return (
+    <div className={behaviours.some(opensUp) ? 'tests-list some-open' : 'tests-list'}>
+      <div className="tests-head" aria-hidden="true"><span>Behaviour</span><span>Tests</span><span>Priority</span></div>
+      {shared && <p className="note screen-risk">{shared}</p>}
+      <ul className="behaviours">
+        {behaviours.map((b) => <BehaviourItem key={b.number} b={b} where={at ? whereOf(b) : ''} same={same(b)} onAnswer={onAnswer} shared={shared} />)}
+      </ul>
+    </div>
   );
 }
 
 const ruleWords: Record<RuleMark, [string, string]> = {
   checks: ['Tested', 'ok'], runs: ['Partly tested', 'low'], read: ['Read, not proven', 'low'], none: ['Not tested', 'warn'],
-  unmeasured: ['Not measured', 'neutral'], handled: ['Handled in code, not measured', 'neutral'],
+  unmeasured: ['Not measured', 'neutral'], handled: ['Not measured', 'neutral'],
 };
 
-/** D715: the tag in the PM's words, as the written page says it. */
-const tagWords: Record<RuleTag, string> = { access: 'Access', input: 'Input check', business: 'Business rule' };
+/**
+ * D774: the start of a sentence that says which case it is about, bold on its line so the eye runs down the starts: the "If …" or "When …" up to
+ * its comma, else what the sentence is about, up to its verb. Null when code can't tell: the sentence then stands as it is.
+ */
+export function leadOf(text: string): [string, string] | null {
+  const cut = (at: number): [string, string] => [text.slice(0, at), text.slice(at)];
+  const wordsIn = (s: string) => s.trim().split(/\s+/).length;
+  if (/^(If|When|While|Once|After|Before|Unless|Until)\s/.test(text)) {
+    const commas = [...text.matchAll(/, /g)].map((m) => m.index);
+    // "When adding, if …" goes on to the comma that ends the case; so does a list ("If the name, the date or the place is empty, …").
+    const at = commas.find((i) => wordsIn(text.slice(0, i)) > 3 && !/^, (if|when|or|and) /.test(text.slice(i))) ?? commas[0];
+    return at === undefined ? null : cut(at);
+  }
+  const verb = /\s(?:is|are|isn['’]t|aren['’]t|can|can['’]t|cannot|may|must|has|have|doesn['’]t|don['’]t|won['’]t|will|gets?)\s/.exec(text);
+  if (!verb) return null;
+  const lead = text.slice(0, verb.index);
+  return wordsIn(lead) > 1 && !/,|\b(that|which|who|while|so|and|if|when)\b/.test(lead) ? cut(verb.index) : null;
+}
 
-function Rules({ title, rules, none }: { title: string; rules: BehaviourRule[]; none: string }) {
+function Sentence({ text, name }: { text: string; /** Stands at the start when the sentence has no start of its own to show. */ name?: string }) {
+  const lead = leadOf(text);
+  if (lead) return <><strong><Inline text={lead[0]} /></strong><Inline text={lead[1]} /></>;
+  return <>{name && <><strong>{name}</strong>{' '}</>}<Inline text={text} /></>;
+}
+
+/** D774: a group of an opened behaviour: its name at the side, its lines beside it. */
+function Part({ title, says, children }: { title: string; says?: string; children: ReactNode }) {
   return (
-    <div className="part">
-      <h4 className="part-title">{title}</h4>
-      {rules.length === 0 ? <p className="note">{none}</p> : (
+    <section className="part">
+      <div className="part-side"><h3 className="part-title">{title}</h3>{says && <p className="note">{says}</p>}</div>
+      <div className="part-lines">{children}</div>
+    </section>
+  );
+}
+
+const usualWay = (r: BehaviourRule) => /^The usual way, start to finish$/.test(r.text);
+
+/** D773, D774: rules are rows of the table they are in: what it says, its tests, its own priority. The usual way says what the behaviour does. */
+function Rules({ title, rules, none, usual, onAnswer }: {
+  title: string; rules: BehaviourRule[]; none: string; /** The behaviour in one sentence, once an AI has written it. */ usual?: string; onAnswer: TestAnswer;
+}) {
+  return (
+    <Part title={title}>
+      {rules.length === 0 ? <p className="note part-none">{none}</p> : (
         <ul className="rules">
           {rules.map((r, i) => (
-            <li key={i} className="rule">
+            <li key={r.number ?? i} className={r.priority === 'not-needed' ? 'rule sub-row set-aside' : 'rule sub-row'}>
               <span className={r.code ? 'rule-text code-words' : 'rule-text'}>
-                {r.tag && <span className="note">{tagWords[r.tag]}: </span>}
-                {r.code ? <code>{r.text}</code> : <Inline text={r.text} />}
+                {/* D715, D771: only the tag that says something: an access rule is under "Who may do it", and the rest are business rules. */}
+                {r.tag === 'input' && <span className="note">Input check: </span>}
+                {usualWay(r) ? <><strong>The usual way</strong>{usual && <>: <Inline text={usual} /></>}</> : r.code ? <code>{r.text}</code> : <Sentence text={r.text} />}
               </span>
               <Dot tone={ruleWords[r.mark][1]} word={ruleWords[r.mark][0]} />
+              {r.number && (
+                <PriorityPicker quiet label={`Priority for the rule: ${usualWay(r) ? 'The usual way' : r.text}`} value={r.priority ?? ''} saved={r.saved ?? true}
+                  none="Same as the behaviour" onPick={(p) => onAnswer(r.number!, p || 'clear')} />
+              )}
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </Part>
   );
 }
 
-/** D714 (2): one line per behaviour (its name clamped to two lines until D717's short names), opening to D713's three
- * parts: what the app does, who may do it, what could go wrong (the edge cases to answer first). */
-function BehaviourItem({ b, same, onAnswer, shared = null }: {
-  b: Behaviour; same: string; onAnswer: TestAnswer; shared?: string | null;
+/** D714 (2), D770: one row per behaviour, all of it in sight: only what an AI wrote about it (D713's three parts, its edge cases)
+ * opens under it, so an arrow never hides a single sentence. */
+function BehaviourItem({ b, where, same, onAnswer, shared = null }: {
+  b: Behaviour; where: string; same: string; onAnswer: TestAnswer; shared?: string | null;
 }) {
-  const reveal = useContext(Reveal);
-  const waits = waitingIn(b) > 0;
-  const [open, setOpen] = useState(waits);
-  useEffect(() => { if (reveal > 0 && waits) setOpen(true); }, [reveal, waits]);
+  const [open, setOpen] = useState(false);
   const id = `behaviour-${b.number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
   const p = b.parts;
-  // D739: a behaviour with nothing under it (no risk of its own, no FSD sentence, no parts, no edge cases) has no chevron:
-  // an arrow that opens nothing is noise.
   // D740 (3): where the writer named this behaviour's risks one by one (its edge cases, each weighed), they stand in for
   // the generic risk line.
   const risk = b.cases.length === 0 && b.risksSaid !== shared ? b.risksSaid : null;
   // D717: the short name on the row; the full sentence shows when opened.
   const longer = !!b.shortName && b.shortName !== b.name;
-  const opens = !!risk || longer || !!b.spec || !!p || b.cases.length > 0;
+  const opens = opensUp(b);
+  const sentence = !b.codeName && !!p?.does.some(usualWay);
+  const rules = rulesLine(b), line = behaviourLine(b);
   const main = (
     <span className="behaviour-main">
-      <span className="behaviour-name" title={b.name}><Inline text={b.shortName || b.name} /></span>
-      {behaviourLine(b) && <span className="row-why">{behaviourLine(b)}</span>}
+      <span className="behaviour-name" title={b.name}><Inline text={b.shortName || b.name} />{where && <span className="note behaviour-at"> {where}</span>}</span>
+      {(rules || line) && <span className="row-why">{rules}{rules && line && ' '}{line && <span className={waitingIn(b) > 0 ? 'waits' : undefined}>{line}</span>}</span>}
+      {risk && <span className="row-why">{riskLine(risk)}</span>}
+      {b.spec && <span className="row-why">The FSD: “<Inline text={b.spec} />”</span>}
     </span>
   );
+  // What handles a kind is named only when it isn't one of the rules listed just above.
+  const unlisted = (by: string) => ([...(p?.does ?? []), ...(p?.access ?? [])].reduce((left, x) => left.replace(x.text.replace(/\.$/, ''), ''), by).replace(/[.\s]/g, '') === '' ? '' : by);
   return (
     <li className="behaviour">
       <div className="behaviour-head">
@@ -297,8 +357,8 @@ function BehaviourItem({ b, same, onAnswer, shared = null }: {
         ) : (
           <span className="behaviour-open still">{main}</span>
         )}
-        <CoverageTag coverage={b.coverage} />
-        <PriorityPicker label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
+        <CoverageCell coverage={b.coverage} />
+        <PriorityPicker quiet says={p && p.does.length + p.access.length > 0 ? 'Set the priority for all its rules' : undefined} label={`Priority for ${b.name}`} value={b.priority} saved={b.saved}
           none={same} onPick={(pr) => onAnswer(b.number, pr || 'clear')} />
       </div>
       {b.testMark && (
@@ -315,157 +375,118 @@ function BehaviourItem({ b, same, onAnswer, shared = null }: {
       )}
       {open && opens && (
         <div className="behaviour-parts" id={id}>
-          {longer && <p><Inline text={b.name} /></p>}
-          {risk && <p className="note">{risk}</p>}
-          {b.spec && <p className="note">The FSD: “<Inline text={b.spec} />”</p>}
-          {/* Not described yet: "Behaviours, by screen" says so once for the area, not every behaviour. */}
+          {/* The usual way says the full sentence; without rules, or while it is still the code's name, it stands on its own. */}
+          {longer && !sentence && <p className="full-name"><Inline text={b.name} /></p>}
+          {/* What waits on the PM comes first (DESIGN.md rule 1). Nothing looked for yet: no heading over nothing. */}
+          {(b.cases.length > 0 || p) && (
+            <Part title="Edge cases" says={b.cases.length > 0 ? 'Found by an AI. You decide if each matters.' : undefined}>
+              {b.cases.length > 0 && (
+                <ul className="rules" aria-label={`Edge cases for ${b.name}`}>{b.cases.map((c) => <EdgeCaseRow key={c.number} c={c} onAnswer={onAnswer} />)}</ul>
+              )}
+              {p && p.handled.length + p.quiet.length > 0 && (
+                <p className="note part-none">{b.cases.length > 0 ? 'Also checked' : 'Checked'}, no problem found: {[...p.handled.map((h) => ({ kind: h.kind, by: unlisted(h.by) })), ...p.quiet.map((kind) => ({ kind, by: '' }))]
+                  .map((x, i) => <span key={i}>{i > 0 && '; '}{x.kind.toLowerCase()}{x.by && <> (<Inline text={x.by.replace(/\.$/, '')} />)</>}</span>)}.</p>
+              )}
+              {p && b.cases.length === 0 && p.handled.length === 0 && p.quiet.length === 0 && <p className="note part-none">None: this behaviour saves nothing and takes no id or text.</p>}
+            </Part>
+          )}
           {p && (
             <>
-              <Rules title="What the app does" rules={p.does} none="Nothing recorded." />
-              <Rules title="Who may do it" rules={p.access} none="No check of its own on who may do it." />
+              <Rules title="What the app does" rules={p.does} none="Nothing recorded." usual={sentence ? b.name : undefined} onAnswer={onAnswer} />
+              <Rules title="Who may do it" rules={p.access} none="No check of its own on who may do it." onAnswer={onAnswer} />
             </>
           )}
-          {/* Nothing looked for yet: no heading over nothing; the area's header says Critical and Important come first. */}
-          {(b.cases.length > 0 || p) && <div className="part">
-            <h4 className="part-title">What could go wrong</h4>
-            {b.cases.length > 0 && (
-              <ul className="edge-cases" aria-label={`Edge cases for ${b.name}`}>
-                {b.cases.map((c) => <EdgeCaseItem key={c.number} c={c} onAnswer={onAnswer} />)}
-              </ul>
-            )}
-            {p && p.handled.length > 0 && (
-              <p className="note">Already handled by the app: {p.handled.map((h, i) => <span key={i}>{i > 0 && '; '}{h.kind.toLowerCase()} (<Inline text={h.by} />)</span>)}.</p>
-            )}
-            {p && p.quiet.length > 0 && <p className="note">Judged no real risk here: {p.quiet.map((k) => k.toLowerCase()).join(', ')}.</p>}
-            {p && b.cases.length === 0 && p.handled.length === 0 && p.quiet.length === 0 && <p className="note">Nothing found: this behaviour saves nothing and takes no id or text.</p>}
-          </div>}
         </div>
       )}
     </li>
   );
 }
 
-/** D714 (2): a behaviour's one line: its rules tested and not, and what waits. */
-export function behaviourLine(b: Behaviour): string {
+/** D714 (2), D771: how many of a behaviour's rules no test runs; one code can't measure isn't counted as that. */
+export function rulesLine(b: Behaviour): string {
   const rules = b.parts ? [...b.parts.does, ...b.parts.access] : [];
-  const tested = rules.filter((r) => r.mark === 'checks').length;
+  const count = (mark: RuleMark) => rules.filter((r) => r.mark === mark).length;
+  const n = rules.length, none = count('none'), tested = count('checks');
+  if (n === 0) return '';
+  const of = `of its ${n} rules`;
+  return tested === n ? (n === 1 ? 'Its 1 rule is tested.' : `All ${n} rules are tested.`) : n === 1 ? (none ? 'Its 1 rule is not tested.' : '') : none > 0 ? `${none} ${of} not tested.` : `${tested} ${of} tested.`;
+}
+
+/** D714 (2), D774: what waits on a behaviour, how much of it looks serious, and what the PM called critical. */
+export function behaviourLine(b: Behaviour): string {
   const bits: string[] = [];
-  if (rules.length > 0) bits.push(`${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}: ${tested} tested, ${rules.length - tested} not`);
-  const w = waitingIn(b);
-  if (w > 0) bits.push(w === 1 ? '1 edge case waiting' : `${w} edge cases waiting`);
-  // D740 (3): how many named risks are serious, so the row says which behaviour to look at first.
-  // A case the PM answered "fine as it is" isn't a risk any more.
-  const serious = b.cases.filter((c) => c.weight === 'serious' && c.answer !== 'fine').length;
-  if (serious > 0) bits.push(serious === 1 ? '1 serious risk' : `${serious} serious risks`);
+  const w = waitingIn(b), serious = b.cases.filter((c) => c.answer === null && c.weight === 'serious').length;
+  if (w > 0) bits.push(`${w === 1 ? '1 edge case' : `${w} edge cases`} to decide${serious === 0 ? '' : w === 1 ? ', looks serious' : `, ${serious} ${serious === 1 ? 'looks' : 'look'} serious`}`);
+  const critical = b.cases.filter((c) => c.answer === 'critical').length;
+  if (critical > 0) bits.push(critical === 1 ? '1 critical edge case' : `${critical} critical edge cases`);
   return bits.length ? `${bits.join('. ')}.` : '';
 }
 
-/** D742: why a case has its weight, and whose it is. */
+/** D774: an edge case is ranked like everything else; "Not needed" says what it means for one. */
+const caseWords: typeof priorityWords = { ...priorityWords, 'not-needed': 'Not needed: fine as it is' };
+const caseState = (c: EdgeCase): [string, string] => (c.answer === null ? ['To decide', 'accent'] : c.answer === 'not-needed' ? ['Fine as it is', 'ok'] : ['Not handled', 'warn']);
+
+/** D742: why a case matters, and that it looks serious where code or the AI says so and the PM hasn't decided yet. */
 export function weightSaid(c: EdgeCase): string {
-  if (c.weightBy === 'pm') return 'Your weight.';
   const why = c.weightWhy ? c.weightWhy.replace(/[.!?]?$/, '.') : '';
-  return c.weightBy === 'code' ? `${why} Code makes access risks serious.`.trim() : `${why} The AI's weight; you can change it.`.trim();
+  return c.weight === 'serious' && c.answer === null ? `Looks serious. ${why}`.trim() : why;
 }
 
-/** The PM's answer on an edge case, in one sentence: who and when, the answer in bold, the note. */
-export function caseSentence(c: EdgeCase): { lead: string; decision: string; tail: string } {
-  const decision = c.answer === 'gap' ? 'a real problem' : 'fine as it is';
-  // The note ends the sentence when it ends in its own full stop: "“… is saved.”", never "“… is saved.”.".
-  const note = c.note ? `: “${c.note}”` : '';
-  const stop = /[.!?]$/.test(c.note ?? '') ? '' : '.';
-  const draft = c.saved ? '' : ' Not saved yet.';
-  if (c.ofArea) return { lead: c.by ? `${c.by} answered for the whole area${onDay(c.on)}: ` : 'Answered for the whole area: ', decision, tail: `${note}${stop}${draft}` };
-  if (c.by && c.saved) return { lead: `${c.by} said${onDay(c.on)}: `, decision, tail: `${note}${stop}` };
-  return { lead: 'Answered: ', decision, tail: `${note}${stop}${draft}` };
+/** Who decided an edge case, and what they said should happen. */
+export function caseSaid(c: EdgeCase): string {
+  if (c.answer === null) return '';
+  const who = c.ofArea ? `${c.by ? `Decided by ${c.by}` : 'Decided'} for the whole area${onDay(c.on)}.` : c.by && c.saved ? `Decided by ${c.by}${onDay(c.on)}.` : '';
+  const note = c.note ? `${c.answer === 'not-needed' ? 'Note' : 'What should happen instead'}: “${c.note}”` : '';
+  return [who, note].filter(Boolean).join(' ');
 }
 
-function EdgeCaseItem({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
-  const [editing, setEditing] = useState(false);
-  const [gap, setGap] = useState(false);
+/** D774: an edge case is a row like a rule's: what could happen, its state, its flag. A real problem can say what should happen instead. */
+function EdgeCaseRow({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
+  const [noting, setNoting] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const waiting = c.answer === null;
-  const asking = waiting || editing;
-
-  const send = async (call: string, words?: string, weight?: 'serious' | 'minor') => {
+  const problem = c.answer === 'critical' || c.answer === 'important';
+  const said = caseSaid(c), id = `note-${c.number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
+  // Ranked again, a real problem keeps what the PM said should happen.
+  const pick = (p: Priority) => (problem && !c.ofArea && c.note && (p === 'critical' || p === 'important') ? onAnswer(c.number, p, c.note) : onAnswer(c.number, p || 'clear'));
+  const record = async () => {
     setBusy(true);
     setError(null);
     try {
-      // D742: the PM's own weight is kept when they change their answer.
-      const kept = weight ?? (c.weightBy === 'pm' && call !== 'clear' ? c.weight ?? undefined : undefined);
-      await (kept ? onAnswer(c.number, call, words, kept) : onAnswer(c.number, call, words));
-      setEditing(false);
-      setGap(false);
-      setNote('');
+      await onAnswer(c.number, c.answer!, note.trim() || undefined);
+      setNoting(false);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
   };
-
-  const s = waiting ? null : caseSentence(c);
   return (
-    <li className={waiting ? 'edge-case finding waiting' : 'edge-case finding'}>
-      <div className="edge-case-text">
-        {c.weight && <><Dot tone={c.weight === 'serious' ? 'warn' : 'neutral'} word={c.weight === 'serious' ? 'Serious' : 'Minor'} />{' '}</>}
-        <span className="finding-label">{c.name}.</span> <Inline text={c.text} />
-        {c.weight && <span className="note"> {weightSaid(c)}</span>}
-        {c.own && <span className="note"> The AI’s own case: code checked the lines it read, not that the risk is real, so your answer decides.</span>}
-        {c.stale && <span className="note"> The code it cited has changed since; check it still holds.</span>}
-      </div>
-      <div className={asking ? 'ruling-strip waiting' : 'ruling-strip'}>
-        {s && (
-          <p className="finding-ruling">
-            {s.lead}<strong>{s.decision}</strong>{s.tail}
-          </p>
+    <li className={c.answer === 'not-needed' ? 'rule sub-row set-aside' : 'rule sub-row'}>
+      <div className="rule-text">
+        <p><Sentence text={c.text} name={`${c.name.replace(/[.!?]$/, '')}.`} /></p>
+        {weightSaid(c) && <p className="note">{weightSaid(c)}</p>}
+        {c.stale && <p className="note">The code it cited has changed since; check it still holds.</p>}
+        {said && <p className="note">{said}</p>}
+        {problem && !c.ofArea && !noting && (
+          <button type="button" className="link-button inline" onClick={() => { setNote(c.note ?? ''); setNoting(true); }}>{c.note ? 'Change what should happen' : 'Say what should happen instead'}</button>
         )}
-        {asking ? (
-          <div className="answer">
-            {waiting && <p className="how-to-rule">Is this a real problem in the app?{c.saved ? '' : ' Your answer was taken back. Not saved yet.'}</p>}
-            <div className="answer-buttons">
-              <button type="button" className="button button-secondary" aria-pressed={gap} disabled={busy}
-                onClick={() => { setGap(true); if (!gap && c.answer === 'gap' && !c.ofArea) setNote(c.note ?? ''); }}>
-                A real problem
-              </button>
-              <button type="button" className="button button-secondary" disabled={busy} onClick={() => send('fine')}>
-                Fine as it is
-              </button>
-              {editing && !c.ofArea && (
-                <button type="button" className="link-button" disabled={busy} onClick={() => send('clear')}>Take the answer back</button>
-              )}
-              {editing && <button type="button" className="link-button" disabled={busy} onClick={() => { setEditing(false); setGap(false); }}>Cancel</button>}
+        {noting && problem && (
+          <div className="answer-words">
+            <label htmlFor={id}>What should happen instead? (optional)</label>
+            <textarea id={id} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+            <div className="answer-actions">
+              <button type="button" className="button button-primary" disabled={busy} onClick={record}>Record</button>
+              <button type="button" className="link-button" disabled={busy} onClick={() => setNoting(false)}>Cancel</button>
             </div>
-            {gap && (
-              <div className="answer-words">
-                <label htmlFor={`note-${c.number}`}>What should happen instead? (optional)</label>
-                <textarea id={`note-${c.number}`} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
-                <div className="answer-actions">
-                  <button type="button" className="button button-primary" disabled={busy} onClick={() => send('gap', note.trim() || undefined)}>
-                    Record answer
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
-        ) : (
-          <>
-            <button type="button" className="link-button" onClick={() => setEditing(true)}>
-              {c.ofArea ? 'Answer for this behaviour' : 'Change answer'}
-            </button>
-            {/* D742: the PM changes a weight with one click, kept with their answer. */}
-            {!c.ofArea && c.answer && (
-              <button type="button" className="link-button" disabled={busy}
-                onClick={() => send(c.answer!, c.note ?? undefined, c.weight === 'serious' ? 'minor' : 'serious')}>
-                {c.weight === 'serious' ? 'Mark as minor' : 'Mark as serious'}
-              </button>
-            )}
-          </>
         )}
-        {busy && <p className="note" role="status">Recording your answer…</p>}
         {error && <p className="answer-error" role="alert">{error}</p>}
       </div>
+      <Dot tone={caseState(c)[1]} word={caseState(c)[0]} />
+      <PriorityPicker quiet says="Decide how much it matters" words={caseWords} label={`Priority for the edge case: ${c.name}`} value={c.answer ?? ''} saved={c.saved}
+        none="Not decided" onPick={pick} />
     </li>
   );
 }

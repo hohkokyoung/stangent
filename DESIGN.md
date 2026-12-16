@@ -93,10 +93,10 @@ The same word means the same thing on every page.
 
 | Word | Tokens | Meaning |
 |---|---|---|
-| Ruling needed, To confirm | `--accent` | waits on a person's decision |
+| Ruling needed, To confirm, To decide (an edge case, D774) | `--accent` | waits on a person's decision |
 | Words needed, FSD still to change (D760), Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
-| Differs, Deploy failed | `--warn-*` | the FSD and the app disagree; a step failed |
-| Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
+| Differs, Deploy failed, Not handled (an edge case) | `--warn-*` | the FSD and the app disagree; a step failed; a real problem the app doesn't handle |
+| Agreed, Settled, Done, Confirmed, Fine as it is | `--ok-*` | nothing left to do |
 | Not in the app, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
 | Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
 | Medium, High, Not measured (test coverage, D708) | `--info-*`, `--ok-*`, `--neutral-*` | half or more of an area checked; 90% or more; no coverage run reached it |
@@ -154,6 +154,10 @@ What the mockups settled; the dashboard's code reuses one of each.
   List container holding a `<table>` with column headers in `--ink-muted` at 13px, fixed columns so opening a row never
   moves them, rows split by `--rule-soft`. The name cell is the row's opening button (chevron, name, the why line); a
   status tag and a select sit in their own cells, never inside the button. The opened detail spans the row's width.
+  Behaviours on Tests (D770) follow it as grid rows (Behaviour · Tests · Priority): a row opens only onto more than fits on it, never onto one sentence;
+  a select that would say "same as the section" on every row is a flag icon until it has a value of its own. No boxes inside an opened row: hairlines.
+  What opens under a row keeps the table's columns (D773), with each group's name at the side in `--ink` (D774), the start of each
+  sentence bold so the eye runs down the starts, and what waits on the PM first. The flag is the one way to rank anything in it.
 - **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,
   Branch, Tickets.
 - **Steps (a release's pipeline).** Small round icons on a hairline: done (check on `--ok-bg`), failed (cross on

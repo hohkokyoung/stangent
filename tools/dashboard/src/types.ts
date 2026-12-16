@@ -251,7 +251,8 @@ export type EdgeCase = Answered & {
   number: string;
   name: string;
   text: string;
-  answer: 'gap' | 'fine' | null;
+  /** D774: critical or important is a real problem the app doesn't handle; not-needed is fine as it is. */
+  answer: Exclude<Priority, ''> | null;
   note: string | null;
   /** Answered for the kind across the whole area (in Claude Code); a behaviour's own answer wins. */
   ofArea: boolean;
@@ -259,10 +260,10 @@ export type EdgeCase = Answered & {
   own: boolean;
   /** The code it cited has changed since. */
   stale: boolean;
-  /** D742: how much it matters, null when worded before weights; `weightBy` says whose: the PM's, code's (E3, E4) or the AI's. */
+  /** D742: how much it matters before the PM decides, null when worded before weights; `weightBy` says whose: code's (E3, E4) or the AI's. */
   weight?: 'serious' | 'minor' | null;
   weightWhy?: string | null;
-  weightBy?: 'pm' | 'code' | 'ai' | null;
+  weightBy?: 'code' | 'ai' | null;
 };
 
 export type Behaviour = Answered & {
@@ -320,7 +321,11 @@ export type SectionRank = FeatureRank & { doc: string; section: string };
 export type RuleMark = 'checks' | 'runs' | 'read' | 'none' | 'unmeasured' | 'handled';
 /** D715: what kind of rule, set by code: who may do it, a check on what's typed or sent, or the rest. */
 export type RuleTag = 'access' | 'input' | 'business';
-export type BehaviourRule = { text: string; code: boolean; mark: RuleMark; tag?: RuleTag | null };
+export type BehaviourRule = {
+  text: string; code: boolean; mark: RuleMark; tag?: RuleTag | null;
+  /** D773: what an answer names it by ("7.1 R3f2a91bc"), the PM's own priority on it, and whether that is saved. */
+  number?: string; priority?: Priority; saved?: boolean;
+};
 export type BehaviourParts = {
   does: BehaviourRule[];
   access: BehaviourRule[];

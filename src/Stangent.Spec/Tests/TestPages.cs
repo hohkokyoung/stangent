@@ -84,8 +84,7 @@ public static partial class TestPages
     public sealed record AreaRow(int N, string Name, string Slug, IReadOnlyList<FlowRow> Flows);
 
     /// <summary>One answer in <c>answers.yaml</c>: the call, its line (for <c>git blame</c>) and, for an edge case, the PM's note.</summary>
-    /// <param name="Weight">D742: the PM's weight on an edge case, serious or minor, which wins over code's and the AI's.</param>
-    public sealed record Given(string Call, int Line, string? Note = null, string? Weight = null);
+    public sealed record Given(string Call, int Line, string? Note = null);
 
     /// <summary>A rank a behaviour takes, and whose: an FSD section's, a feature's the FSD has no section for (D768), else its area's.</summary>
     public sealed record Rank(string Call, SectionRow? Section, Given? From, Groups.BehaviourGroups.Group? Feature = null);
@@ -129,6 +128,8 @@ public static partial class TestPages
         public IReadOnlyList<TabRow> AllTabs { get; init; } = [];
         /// <summary>D508 (6): edge-case answers by <c>flow:&lt;id&gt; E6</c> or <c>area:&lt;name&gt; E6</c>.</summary>
         public required IReadOnlyDictionary<string, Given> CaseCalls { get; init; }
+        /// <summary>D773: the PM's priority on one rule of a behaviour, by its key (<see cref="RuleKey"/>).</summary>
+        public IReadOnlyDictionary<string, Given> RuleCalls { get; init; } = new Dictionary<string, Given>(StringComparer.Ordinal);
         /// <summary>D523 (4): each <c>read-checks</c> verdict's quote by <c>path:line class</c>, for the developer page.</summary>
         public IReadOnlyDictionary<string, ReadQuote> Quotes { get; init; } = new Dictionary<string, ReadQuote>(StringComparer.Ordinal);
 
@@ -226,7 +227,7 @@ public static partial class TestPages
         var map = new TestMap
         {
             Areas = areas, Shared = shared, MapId = TestCoverage.Hash(id.ToString())[..8],
-            AreaCalls = answers.Areas, SectionCalls = answers.Sections, FeatureCalls = answers.Features, FlowCalls = answers.Flows, CaseCalls = answers.Cases, Quotes = quotes,
+            AreaCalls = answers.Areas, SectionCalls = answers.Sections, FeatureCalls = answers.Features, FlowCalls = answers.Flows, CaseCalls = answers.Cases, RuleCalls = answers.Rules, Quotes = quotes,
             Sections = sections.Sections, SectionFolders = sections.Folders, SectionPages = sections.Pages,
             Rulings = sections.Rulings, FeatureSections = sections.Features,
             Tabs = tabs.Of, OnTabs = tabs.Several, AllTabs = tabs.All, LineTabs = tabs.Lines,
@@ -394,17 +395,32 @@ public static partial class TestPages
 
     // ---- answers.yaml -----------------------------------------------------------------------------------------------------
 
-    public const string Gap = "gap", Fine = "fine";
-    static readonly string[] CaseValues = [Gap, Fine];
+    /// <summary>D774: an edge case is answered on the scale everything else is ranked on. Critical or important: a real problem the app doesn't
+    /// handle. Not needed: fine as it is.</summary>
+    public static bool IsProblem(Given answer) => answer.Call is Critical or Important;
+
+    /// <summary>D774: an answer as written before it, gap or fine with a weight of its own, on today's scale; null for a weight alone (D773), which
+    /// left the question open.</summary>
+    static string? CaseCallOf(string word, string? weight, int line) => (word, weight) switch
+    {
+        ("gap", TestWords.Serious) => Critical,
+        ("gap", _) => Important,
+        ("fine", _) => NotNeeded,
+        ("not-answered", not null) => null,
+        (_, null) => word,
+        _ => throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {line}: '{word}' takes no weight: an edge case is critical, important or not-needed."),
+    };
+
     public static string CaseKey(FlowRow f, int kind) => $"flow:{f.Id} E{kind}";
     public static string CaseKey(AreaRow a, int kind) => $"area:{a.Name} E{kind}";
     /// <summary>D634 (4): the PM's answer on one of the writer's own cases, by its permanent number on the flow.</summary>
     public static string OwnKey(string flowId, int n) => $"flow:{flowId} X{n}";
 
     /// <summary><c>answers.yaml</c>'s lists: ranks by area, FSD section (D757), feature (D768) and flow, and edge-case answers.</summary>
-    sealed record AnswerSet(Dictionary<string, Given> Areas, Dictionary<string, Given> Sections, Dictionary<string, Given> Features, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases)
+    sealed record AnswerSet(Dictionary<string, Given> Areas, Dictionary<string, Given> Sections, Dictionary<string, Given> Features, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases,
+        Dictionary<string, Given> Rules)
     {
-        public AnswerSet() : this(new(O), new(O), new(O), new(O), new(O)) { }
+        public AnswerSet() : this(new(O), new(O), new(O), new(O), new(O), new(O)) { }
     }
 
     static AnswerSet ReadAnswers(string root)
@@ -429,19 +445,20 @@ public static partial class TestPages
             if (line == "sections:") { into = set.Sections; continue; }
             if (line == "features:") { into = set.Features; continue; }
             if (line == "flows:") { into = set.Flows; continue; }
+            if (line == "rules:") { into = set.Rules; continue; }
             if (line == "cases:") { into = cases; continue; }
             if (ReferenceEquals(into, cases))
             {
                 var c = CaseEntryRx().Match(line);
-                if (!c.Success) throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {n} isn't `  'flow:<id> E<n>': gap|fine [serious|minor] 'note'` (or `X<n>`): {line}");
-                cases[c.Groups["k"].Value.Replace("''", "'", StringComparison.Ordinal)] = new Given(c.Groups["v"].Value, n,
-                    c.Groups["n"].Success ? c.Groups["n"].Value.Replace("''", "'", StringComparison.Ordinal) : null,
-                    c.Groups["w"].Success ? c.Groups["w"].Value : null);
+                if (!c.Success) throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {n} isn't `  'flow:<id> E<n>': critical|important|not-needed 'note'` (or `X<n>`): {line}");
+                if (CaseCallOf(c.Groups["v"].Value, c.Groups["w"].Success ? c.Groups["w"].Value : null, n) is { } said)
+                    cases[c.Groups["k"].Value.Replace("''", "'", StringComparison.Ordinal)] = new Given(said, n,
+                        c.Groups["n"].Success ? c.Groups["n"].Value.Replace("''", "'", StringComparison.Ordinal) : null);
                 continue;
             }
             var m = EntryRx().Match(line);
             if (into is null || !m.Success)
-                throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {n} isn't `areas:`, `sections:`, `features:`, `flows:`, `cases:` or `  name: call`: {line}");
+                throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {n} isn't `areas:`, `sections:`, `features:`, `flows:`, `rules:`, `cases:` or `  name: call`: {line}");
             var key = m.Groups["q"].Success ? m.Groups["q"].Value.Replace("''", "'", StringComparison.Ordinal) : m.Groups["k"].Value;
             into[key] = new Given(m.Groups["v"].Value, n);
         }
@@ -451,7 +468,7 @@ public static partial class TestPages
     [GeneratedRegex(@"^  (?:'(?<q>(?:[^']|'')*)'|(?<k>[A-Za-z0-9_.\-]+)):\s*(?<v>[a-z\-]+)\s*(?:#.*)?$")]
     private static partial Regex EntryRx();
 
-    // D742: an optional weight between the answer and the note (`gap serious 'note'`).
+    // Before D774 a weight could stand between the answer and the note (`gap serious 'note'`): still read (CaseCallOf), never written.
     [GeneratedRegex(@"^  '(?<k>(?:[^']|'')*)':\s*(?<v>[a-z\-]+)(?:\s+(?<w>serious|minor))?(?:\s+'(?<n>(?:[^']|'')*)')?\s*$")]
     private static partial Regex CaseEntryRx();
 
@@ -459,14 +476,15 @@ public static partial class TestPages
 
     /// <summary>The map's answers with the lists given in place of its own, written whole.</summary>
     static void WriteAnswers(string root, TestMap map, IReadOnlyDictionary<string, Given>? areas = null, IReadOnlyDictionary<string, Given>? sections = null,
-        IReadOnlyDictionary<string, Given>? features = null, IReadOnlyDictionary<string, Given>? flows = null, IReadOnlyDictionary<string, Given>? cases = null)
+        IReadOnlyDictionary<string, Given>? features = null, IReadOnlyDictionary<string, Given>? flows = null, IReadOnlyDictionary<string, Given>? cases = null,
+        IReadOnlyDictionary<string, Given>? rules = null)
     {
         Directory.CreateDirectory(Path.Combine(root, Folder));
-        File.WriteAllText(AnswersPath(root), RenderAnswers(areas ?? map.AreaCalls, sections ?? map.SectionCalls, features ?? map.FeatureCalls, flows ?? map.FlowCalls, cases ?? map.CaseCalls));
+        File.WriteAllText(AnswersPath(root), RenderAnswers(areas ?? map.AreaCalls, sections ?? map.SectionCalls, features ?? map.FeatureCalls, flows ?? map.FlowCalls, cases ?? map.CaseCalls, rules ?? map.RuleCalls));
     }
 
     static string RenderAnswers(IReadOnlyDictionary<string, Given> areas, IReadOnlyDictionary<string, Given> sections, IReadOnlyDictionary<string, Given> features,
-        IReadOnlyDictionary<string, Given> flows, IReadOnlyDictionary<string, Given> cases)
+        IReadOnlyDictionary<string, Given> flows, IReadOnlyDictionary<string, Given> cases, IReadOnlyDictionary<string, Given> rules)
     {
         var sb = new StringBuilder("# The PM's calls on the test pages (D487, D506): written by `stangent tests answer`, read by `stangent tests map`.\n");
         sb.Append("# Who answered and when come from git once committed.\n");
@@ -486,11 +504,17 @@ public static partial class TestPages
         }
         sb.Append("flows:\n");
         foreach (var (k, v) in flows.OrderBy(kv => kv.Key, O)) sb.Append("  ").Append(k).Append(": ").Append(v.Call).Append('\n');
+        if (rules.Count > 0)
+        {
+            // D773: one rule of a behaviour, by the code's own words for it.
+            sb.Append("rules:\n");
+            foreach (var (k, v) in rules.OrderBy(kv => kv.Key, O)) sb.Append("  ").Append(Quote(k)).Append(": ").Append(v.Call).Append('\n');
+        }
         if (cases.Count > 0)
         {
             sb.Append("cases:\n");
             foreach (var (k, v) in cases.OrderBy(kv => kv.Key, O))
-                sb.Append("  ").Append(Quote(k)).Append(": ").Append(v.Call).Append(v.Weight is { } wt ? " " + wt : "").Append(v.Note is { Length: > 0 } note ? " " + Quote(note) : "").Append('\n');
+                sb.Append("  ").Append(Quote(k)).Append(": ").Append(v.Call).Append(v.Note is { Length: > 0 } note ? " " + Quote(note) : "").Append('\n');
         }
         return sb.ToString();
     }
@@ -526,6 +550,12 @@ public static partial class TestPages
             if (!flowIds.Contains(k)) problems.Add($"line {v.Line}: no flow '{k}' any more");
             if (!Calls.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't critical, important or not-needed");
         }
+        foreach (var (k, v) in map.RuleCalls)
+        {
+            // Its words gone from the code are only listed (`rulesGone`); its behaviour gone is refused, as a behaviour's own call is.
+            if (!RuleKeyRx().Match(k).Success || !flowIds.Contains(RuleKeyRx().Match(k).Groups["id"].Value)) problems.Add($"line {v.Line}: no flow for '{k}' any more");
+            if (!Calls.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't critical, important or not-needed");
+        }
         foreach (var (k, v) in map.CaseCalls)
         {
             var m = CaseKeyRx().Match(k);
@@ -534,28 +564,28 @@ public static partial class TestPages
             var name = m.Groups["name"].Value;
             if (m.Groups["t"].Value == "flow" ? !flowIds.Contains(name) : !areaNames.Contains(name))
                 problems.Add($"line {v.Line}: no {m.Groups["t"].Value} '{name}' any more");
-            if (!CaseValues.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't gap or fine");
+            if (!Calls.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't critical, important or not-needed");
         }
         return problems;
     }
 
     /// <summary><c>stangent tests answer &lt;n&gt; &lt;call&gt;</c> (D506 (6)): the PM's call on area <c>n</c> or flow <c>n.m</c>, written into
     /// <c>answers.yaml</c> keeping every other line. Nothing is committed.</summary>
-    public static JsonObject Answer(string root, string number, string call, string? mapId, string? note = null, string? weight = null)
+    public static JsonObject Answer(string root, string number, string call, string? mapId, string? note = null)
     {
         var map = Load(root);
         CheckMapId(map, mapId);
         if (SectionIdRx().Match(number.Trim()) is { Success: true } sid)
-            return AnswerSection(root, map, sid.Groups["doc"].Success ? sid.Groups["doc"].Value : null, sid.Groups["id"].Value, call, note, weight);
+            return AnswerSection(root, map, sid.Groups["doc"].Success ? sid.Groups["doc"].Value : null, sid.Groups["id"].Value, call, note);
         if (number.Trim().StartsWith(Groups.OwnRulings.Feature, StringComparison.Ordinal))
-            return AnswerFeature(root, map, number.Trim()[Groups.OwnRulings.Feature.Length..].Trim(), call, note, weight);
+            return AnswerFeature(root, map, number.Trim()[Groups.OwnRulings.Feature.Length..].Trim(), call, note);
         var m = NumberRx().Match(number.Trim());
         if (!m.Success) throw new StangentException("bad_answer", $"'{number}' isn't an area number (3), an FSD section's id (S-0025), a feature (feature:Email), a flow number (3.7), or an edge case (3.7 E6, or 3 E6 for the area, or the writer's own 3.7 X1).");
         var a = int.Parse(m.Groups["a"].Value, CultureInfo.InvariantCulture);
         var area = map.Areas.FirstOrDefault(x => x.N == a) ?? throw new StangentException("bad_answer", $"There's no area {a}: the index lists 1 to {map.Areas.Count}.");
-        if (m.Groups["e"].Success || m.Groups["x"].Success) return AnswerCase(root, map, area, m, call, note, weight);
-        if (!string.IsNullOrWhiteSpace(weight)) throw new StangentException("bad_answer", "--weight goes with an edge case's answer (3.7 X1 gap --weight serious), not an area's or a flow's call.", ExitCodes.Usage);
-        if (!string.IsNullOrWhiteSpace(note)) throw new StangentException("bad_answer", "--note goes with an edge case's answer (3.7 E6 gap --note \"…\"), not an area's or a flow's call.", ExitCodes.Usage);
+        if (m.Groups["r"].Success) return AnswerRule(root, map, area, m, call, note);
+        if (m.Groups["e"].Success || m.Groups["x"].Success) return AnswerCase(root, map, area, m, call, note);
+        if (!string.IsNullOrWhiteSpace(note)) throw new StangentException("bad_answer", "--note goes with an edge case's answer (3.7 E6 critical --note \"…\"), not an area's or a flow's call.", ExitCodes.Usage);
         var value = RankOf(call);
         var areas = new Dictionary<string, Given>(map.AreaCalls, O);
         var flows = new Dictionary<string, Given>(map.FlowCalls, O);
@@ -592,10 +622,10 @@ public static partial class TestPages
 
     /// <summary>D757: <c>S-0025 critical</c> (or <c>shop S-0025</c> when two FSDs have that id): an FSD section's rank, for the
     /// feature it is (D768): what its sentences link to, and what else belongs there. Refused when that is nothing.</summary>
-    static JsonObject AnswerSection(string root, TestMap map, string? doc, string id, string call, string? note, string? weight)
+    static JsonObject AnswerSection(string root, TestMap map, string? doc, string id, string call, string? note)
     {
-        if (!string.IsNullOrWhiteSpace(weight) || !string.IsNullOrWhiteSpace(note))
-            throw new StangentException("bad_answer", "--note and --weight go with an edge case's answer (3.7 E6 gap), not a section's rank.", ExitCodes.Usage);
+        if (!string.IsNullOrWhiteSpace(note))
+            throw new StangentException("bad_answer", "--note goes with an edge case's answer (3.7 E6 critical), not a section's rank.", ExitCodes.Usage);
         var value = RankOf(call);
         var section = SectionOf(map, doc, id, "bad_answer");
         var count = map.Areas.SelectMany(a => a.Flows).Count(f => map.Covers(section, f));
@@ -614,10 +644,10 @@ public static partial class TestPages
 
     /// <summary>D768: <c>feature:Email critical</c>: the rank of a feature the FSD has no section for, by its id, its name, or its name and
     /// place when two have the name ("Metadata Controls (Settings, under Server)", as the index lists it).</summary>
-    static JsonObject AnswerFeature(string root, TestMap map, string named, string call, string? note, string? weight)
+    static JsonObject AnswerFeature(string root, TestMap map, string named, string call, string? note)
     {
-        if (!string.IsNullOrWhiteSpace(weight) || !string.IsNullOrWhiteSpace(note))
-            throw new StangentException("bad_answer", "--note and --weight go with an edge case's answer (3.7 E6 gap), not a feature's rank.", ExitCodes.Usage);
+        if (!string.IsNullOrWhiteSpace(note))
+            throw new StangentException("bad_answer", "--note goes with an edge case's answer (3.7 E6 critical), not a feature's rank.", ExitCodes.Usage);
         var value = RankOf(call);
         var all = map.Features.Groups.Where(g => g.Section is null).ToList();
         var found = all.Where(g => g.Id == named).ToList();
@@ -670,24 +700,18 @@ public static partial class TestPages
     [GeneratedRegex(@"^(?:(?<doc>\S+)\s+)?(?<id>[Ss]-\d+)$")]
     private static partial Regex SectionIdRx();
 
-    /// <summary>D508 (6): <c>3.7 E6 gap|fine|clear</c> for one flow's proposed case, <c>3 E6 …</c> for the kind across the area;
+    /// <summary>D508 (6): <c>3.7 E6 critical|important|not-needed|clear</c> for one flow's proposed case, <c>3 E6 …</c> for the kind across the area;
     /// D634 (4): <c>3.7 X1 …</c> for one of the writer's own cases, on its flow only (each is its own kind).
     /// Refused where no current proposal of that kind exists, so an answer always lands on a case the PM read.</summary>
-    static JsonObject AnswerCase(string root, TestMap map, AreaRow area, Match m, string call, string? note, string? weight)
+    static JsonObject AnswerCase(string root, TestMap map, AreaRow area, Match m, string call, string? note)
     {
         var value = call.Trim().ToLowerInvariant();
-        if (value is "yes" or "confirm" or "confirmed") value = Gap;
-        if (value is "no" or "drop" or "ok") value = Fine;
-        if (value != "clear" && !CaseValues.Contains(value))
-            throw new StangentException("bad_answer", $"'{call}' isn't gap (it's a real problem), fine (it isn't) or clear.");
-        // D742: the PM's weight goes with an answer; it wins over code's rule and the AI's.
-        weight = string.IsNullOrWhiteSpace(weight) ? null : weight.Trim().ToLowerInvariant();
-        if (weight is not (null or TestWords.Serious or TestWords.Minor))
-            throw new StangentException("bad_answer", $"--weight is serious or minor, not '{weight}'.", ExitCodes.Usage);
-        if (weight is not null && value == "clear")
-            throw new StangentException("bad_answer", "--weight goes with an answer (gap or fine); clear takes the answer and its weight back.", ExitCodes.Usage);
+        // D774: "gap" said only that it is a real problem; the scale asks how much it matters.
+        if (value is "gap" or "yes" or "confirm" or "confirmed")
+            throw new StangentException("bad_answer", $"Say how much it matters: critical or important, in place of '{call}'.");
+        value = value is "fine" or "no" or "drop" or "ok" ? NotNeeded : RankOf(call);
         var words = TestWords.Load(root);
-        if (m.Groups["x"].Success) return AnswerOwn(root, map, area, m, value, note, words, weight);
+        if (m.Groups["x"].Success) return AnswerOwn(root, map, area, m, value, note, words);
         var kind = int.Parse(m.Groups["e"].Value, CultureInfo.InvariantCulture);
         bool Proposed(FlowRow f) => TestCases.For(root, f, map.IsShared) is { } p && TestWords.For(words, p) is { } w && w.Cases.Any(c => c.Kind == kind);
         var cases = new Dictionary<string, Given>(map.CaseCalls, O);
@@ -709,18 +733,17 @@ public static partial class TestPages
             key = CaseKey(area, kind);
             what = $"{area.N} E{kind}, {TestCases.KindNames[kind].ToLowerInvariant()} across {area.Name} (a flow's own answer wins)";
         }
-        // D742: an answer changed without --weight keeps the PM's weight; clear takes both back.
-        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight ?? map.CaseCalls.GetValueOrDefault(key)?.Weight);
+        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim());
         WriteAnswers(root, map, cases: cases);
         return new JsonObject
         {
             ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
-            ["summary"] = value == "clear" ? $"Cleared the answer on {what}." : $"{what}: {(value == Gap ? "a gap, to be handled" : "fine as it is")}{(string.IsNullOrWhiteSpace(note) ? "" : $" (\"{note.Trim()}\")")}.",
+            ["summary"] = value == "clear" ? $"Cleared the answer on {what}." : $"{what}: {(value == NotNeeded ? "not needed, fine as it is" : $"{value}, not handled")}{(string.IsNullOrWhiteSpace(note) ? "" : $" (\"{note.Trim()}\")")}.",
         };
     }
 
     /// <summary>D634 (4): <c>3.7 X1</c>: one of the writer's own cases, answered on its flow.</summary>
-    static JsonObject AnswerOwn(string root, TestMap map, AreaRow area, Match m, string value, string? note, JsonObject words, string? weight)
+    static JsonObject AnswerOwn(string root, TestMap map, AreaRow area, Match m, string value, string? note, JsonObject words)
     {
         var n = int.Parse(m.Groups["x"].Value, CultureInfo.InvariantCulture);
         if (!m.Groups["f"].Success)
@@ -734,21 +757,23 @@ public static partial class TestPages
         var cases = new Dictionary<string, Given>(map.CaseCalls, O);
         var key = OwnKey(flow.Id, n);
         var what = $"{area.N}.{f} X{n}{(own is null ? "" : $", {own.Name.TrimEnd('.')}")} on {flow.Name}";
-        // D742: an answer changed without --weight keeps the PM's weight; clear takes both back.
-        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight ?? map.CaseCalls.GetValueOrDefault(key)?.Weight);
+        if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim());
         WriteAnswers(root, map, cases: cases);
         return new JsonObject
         {
             ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
-            ["summary"] = value == "clear" ? $"Cleared the answer on {what}." : $"{what}: {(value == Gap ? "a gap, to be handled" : "fine as it is")}{(string.IsNullOrWhiteSpace(note) ? "" : $" (\"{note.Trim()}\")")}.",
+            ["summary"] = value == "clear" ? $"Cleared the answer on {what}." : $"{what}: {(value == NotNeeded ? "not needed, fine as it is" : $"{value}, not handled")}{(string.IsNullOrWhiteSpace(note) ? "" : $" (\"{note.Trim()}\")")}.",
         };
     }
 
-    [GeneratedRegex(@"^(?<a>\d+)(?:\.(?<f>\d+))?(?:[ .]?(?:[Ee](?<e>[1-6])|[Xx](?<x>[1-9]\d*)))?$")]
+    [GeneratedRegex(@"^(?<a>\d+)(?:\.(?<f>\d+))?(?:[ .]?(?:[Ee](?<e>[1-6])|[Xx](?<x>[1-9]\d*)|R(?<r>[0-9a-f]{8})))?$")]
     private static partial Regex NumberRx();
 
     [GeneratedRegex(@"^(?<t>flow|area):(?<name>.+) (?:E(?<e>[1-6])|X(?<x>[1-9]\d*))$")]
     private static partial Regex CaseKeyRx();
+
+    [GeneratedRegex(@"^flow:(?<id>\S+) rule .+$")]
+    private static partial Regex RuleKeyRx();
 
     /// <summary>D506 (6): an answer names the map the pages it was read on are numbered for.</summary>
     public static void CheckMapId(TestMap map, string? mapId)
@@ -825,6 +850,12 @@ public static partial class TestPages
             ["summary"] = $"{map.Areas.Count} area pages, their developer pages and the index in {Folder}/ ({written} changed); {all.Count(p => p.Mark == "checks")} of {all.Count} paths checked by a test{(all.Any(p => p.Mark == "read") ? $" ({all.Count(p => p.Mark == "read")} more read, not proven)" : "")}; {worded} of {cases.Count} behaviours in business words; {waiting} of {proposed} edge cases wait for an answer; {map.SectionCalls.Count + map.FeatureCalls.Count} of {features} features ranked{(map.AreaCalls.Count > 0 ? $", {map.AreaCalls.Count} areas" : "")}.",
         };
         if (TestCases.GraphNote(root) is { } note) result["graph"] = note;
+        // D773: a priority whose rule the code no longer has: listed, never dropped or refused.
+        if (RulesGone(map, f => cases.TryGetValue(f.Id, out var c) ? c.Item1 : null) is { Count: > 0 } gone)
+        {
+            result["rulesGone"] = new JsonArray([.. gone.Select(k => (JsonNode)k)]);
+            result["summary"] = (string)result["summary"]! + $" {(gone.Count == 1 ? "1 rule" : $"{gone.Count} rules")} you ranked changed or left the code (`rulesGone`): rank again what matters, then take the old lines out of {AnswersName}.";
+        }
         return result;
     }
 
@@ -908,26 +939,28 @@ public static partial class TestPages
     sealed record Proposal(string Tag, string Name, string Text, Given? Answer, bool OfArea, bool Own = false, bool Stale = false,
         int Kind = 0, string? AiWeight = null, string? AiWeightWhy = null)
     {
-        /// <summary>D742: the weight shown: the PM's, else code's for E3/E4, else the AI's; null when none is known.</summary>
-        public (string Weight, string? Why, string By)? Weight => TestWords.WeightOf(Kind, AiWeight, AiWeightWhy, Answer?.Weight);
+        /// <summary>D742: how much it matters before the PM says: code's for E3/E4, else the AI's; null when none is known.</summary>
+        public (string Weight, string? Why, string By)? Weight => TestWords.WeightOf(Kind, AiWeight, AiWeightWhy);
     }
 
     static List<Proposal> Proposals(View v, AreaRow a, FlowRow f)
     {
         if (v.Of(f) is not { Words: { } w }) return [];
-        var list = w.Cases.Select(c => v.Map.CaseOf(a, f, c.Kind) is { } ans
-            ? new Proposal($"E{c.Kind}", TestCases.KindNames[c.Kind], c.Text, ans.Answer, ans.OfArea, Kind: c.Kind, AiWeight: c.Weight, AiWeightWhy: c.WeightWhy)
-            : new Proposal($"E{c.Kind}", TestCases.KindNames[c.Kind], c.Text, null, false, Kind: c.Kind, AiWeight: c.Weight, AiWeightWhy: c.WeightWhy)).ToList();
+        var list = w.Cases.Select(c =>
+        {
+            var given = v.Map.CaseOf(a, f, c.Kind);
+            return new Proposal($"E{c.Kind}", TestCases.KindNames[c.Kind], c.Text, given?.Answer, given?.OfArea ?? false, Kind: c.Kind, AiWeight: c.Weight, AiWeightWhy: c.WeightWhy);
+        }).ToList();
         list.AddRange(w.Own.Select(c => new Proposal(c.Tag, c.Name.TrimEnd('.'), c.Text, v.Map.CaseCalls.GetValueOrDefault(OwnKey(f.Id, c.N)), false, Own: true, c.Stale,
             AiWeight: c.Weight, AiWeightWhy: c.WeightWhy)));
         return list;
     }
 
-    /// <summary>D742: a case's weight on the PM's page: " · **serious**: why (the AI's)", code's rule or the PM's own said so.</summary>
+    /// <summary>D742, D774: why a case matters on the PM's page, and "looks serious" where code or the AI says so; the PM's answer says the rest.</summary>
     static string WeightSaid(Proposal pr) => pr.Weight switch
     {
-        null => " · weight not set",
-        var (w, why, by) => $" · **{w}**" + (by switch { "pm" => " (your weight)", "code" => $": {why}", _ => why is null ? "" : $": {why} (the AI's)" }),
+        null => "",
+        var (w, why, by) => (w == TestWords.Serious ? " · looks **serious**" : "") + (why is null ? "" : $" · {why}{(by == "ai" ? " (the AI's)" : "")}"),
     };
 
     /// <summary>An item's line: the checked words, or the code's own label, marked (D111: never dropped).</summary>
@@ -1003,11 +1036,11 @@ public static partial class TestPages
         sb.Append($"{behaviours.Count} behaviour{(behaviours.Count == 1 ? "" : "s")}. What the app does and handles: ✅ tested {marks.Count(m => m == "checks")} · 🟡 partly {marks.Count(m => m == "runs")} · ❌ not tested {marks.Count(m => m == "none")}");
         if (marks.Any(m => m == "read")) sb.Append($" · 🟡 read, not proven {marks.Count(m => m == "read")}");
         if (marks.Any(m => m == "unmeasured")) sb.Append($" · ⚪ not measured {marks.Count(m => m == "unmeasured")}");
-        sb.Append($". Edge cases: {proposals.Count(p => p.Answer is null)} to answer, {proposals.Count(p => p.Answer?.Call == Gap)} gaps, {proposals.Count(p => p.Answer?.Call == Fine)} fine.\n\n");
+        sb.Append($". Edge cases: {proposals.Count(p => p.Answer is null)} to decide, {proposals.Count(p => p.Answer is { } x && IsProblem(x))} not handled, {proposals.Count(p => p.Answer is { } x && !IsProblem(x))} fine as they are.\n\n");
         if (behaviours.Any(f => v.Of(f) is { Words: null }))
             sb.Append($"> Some behaviours below are still in the code's words, with no edge cases proposed yet. An AI writes both (paid): `plugin/scripts/tests-words-run.sh --max-cost 1 --map {map.MapId} --area {a.N}`.\n\n");
         sb.Append("✅ tested: a test fails if the app stops doing it · 🟡 partly tested: a test goes through it but wouldn't notice it breaking · 🟡 read, not proven: an AI read a test as checking it, never seen failing · ❌ not tested · ⚪ not measured. ");
-        sb.Append($"**What could go wrong** lists edge cases the app doesn't handle, proposed by an AI from facts in the code; tell `/stangent:tests` \"{a.N}.1 E6 gap: should happen once\" (a real problem, with what should happen) or \"{a.N}.1 E6 fine\", or answer a kind for the whole area, \"{a.N} E6 fine\".");
+        sb.Append($"**Edge cases** are ones the app doesn't handle, proposed by an AI from facts in the code; tell `/stangent:tests` \"{a.N}.1 E6 critical: should happen once\" (or important: a real problem, with what should happen) or \"{a.N}.1 E6 not needed\" (fine as it is), or answer a kind for the whole area, \"{a.N} E6 not needed\".");
         if (proposals.Any(p => p.Own))
             sb.Append($" Cases numbered X (\"{a.N}.1 X1\") are the AI's own, beyond the six kinds code looks for: code checked the lines it read, not that the risk is real, so your answer decides; answer each on its flow.");
         sb.Append("\n\n");
@@ -1054,25 +1087,27 @@ public static partial class TestPages
                 sb.Append($"> Spec ({s.Doc}{(s.Section is { } sec ? " " + sec : "")}): {s.Sentence}{(s.Ruling is { } r ? $" — ruling: {r}" : "")}\n\n");
 
             if (v.Marks.TryGetValue(f.Id, out var mark)) sb.Append($"⚠ **{mark.Word}.** {mark.Said}\n\n");
+            // D773: the PM's priority on one rule.
+            string Ranked(string key) => map.RuleCalls.GetValueOrDefault(key) is { } g ? $" · your call: {CallText(g.Call)}" : "";
             sb.Append("**What the app does**\n\n");
-            sb.Append($"- {SaidFor(p.Paths["B"])} · the usual way, start to finish\n");
+            sb.Append($"- {SaidFor(p.Paths["B"])} · the usual way, start to finish{Ranked(RuleKey(f.Id, UsualWay))}\n");
             foreach (var item in p.Items.Where(x => x.Kind == "handled"))
-                sb.Append($"- {SaidFor(p.Paths[item.Id])} · {TagSaid(TagOf(p.Paths[item.Id]))} · {Line(w, item.Id, HandledLabel(item))}\n");
+                sb.Append($"- {SaidFor(p.Paths[item.Id])} · {TagSaid(TagOf(p.Paths[item.Id]))} · {Line(w, item.Id, HandledLabel(item))}{Ranked(RuleKey(f.Id, RuleName(p.Paths[item.Id][0])))}\n");
             foreach (var item in p.Items.Where(x => x.Kind == "guard"))
-                sb.Append($"- ⚪ handled in code, not measured · {TagSaid(TagOf(item))} · {Line(w, item.Id, item.Code)}\n");
+                sb.Append($"- ⚪ handled in code, not measured · {TagSaid(TagOf(item))} · {Line(w, item.Id, item.Code)}{Ranked(GuardKey(f, item))}\n");
             foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x)))
-                sb.Append($"- {Said(r.Mark)} · {TagSaid(TagAccess)} · {Code(r.Name)} *(the code's words)*\n");
+                sb.Append($"- {Said(r.Mark)} · {TagSaid(TagAccess)} · {Code(r.Name)} *(the code's words)*{Ranked(RuleKey(f.Id, RuleName(r)))}\n");
             if (p.MoreHandled > 0) sb.Append($"- and {p.MoreHandled} more handled case{(p.MoreHandled == 1 ? "" : "s")} on the [developer page]({dev})\n");
             var shared = f.Paths.Where(x => !x.Main && map.IsShared(x)).ToList();
             if (shared.Count > 0) sb.Append($"- and {shared.Count} check{(shared.Count == 1 ? "" : "s")} shared with other parts of the app (✅ {shared.Count(x => x.Mark == "checks")} of {shared.Count} tested; [developer page]({dev}))\n");
             sb.Append('\n');
 
-            sb.Append("**What could go wrong**\n\n");
+            sb.Append("**Edge cases**\n\n");
             foreach (var pr in Proposals(v, a, f))
             {
                 var state = pr.Answer is null ? "your answer: not yet"
-                    : pr.Answer.Call == Gap ? $"❌ **a gap, not handled**{(pr.Answer.Note is { } n ? $": you said “{n}”" : "")}{ByWhom(pr.Answer, v.Who)}{(pr.OfArea ? " (your answer for the area)" : "")}"
-                    : $"fine as it is{(pr.Answer.Note is { } n2 ? $": “{n2}”" : "")}{ByWhom(pr.Answer, v.Who)}{(pr.OfArea ? " (your answer for the area)" : "")}";
+                    : IsProblem(pr.Answer) ? $"❌ **{pr.Answer.Call}, not handled**{(pr.Answer.Note is { } n ? $": you said “{n}”" : "")}{ByWhom(pr.Answer, v.Who)}{(pr.OfArea ? " (your answer for the area)" : "")}"
+                    : $"not needed, fine as it is{(pr.Answer.Note is { } n2 ? $": “{n2}”" : "")}{ByWhom(pr.Answer, v.Who)}{(pr.OfArea ? " (your answer for the area)" : "")}";
                 sb.Append($"- **{a.N}.{i + 1} {pr.Tag}** {pr.Name}: {pr.Text}{WeightSaid(pr)} — {state}");
                 if (pr.Own) sb.Append(" *(the AI's own case: lines checked by code, not gated by a code fact)*");
                 if (pr.Stale) sb.Append(" ⚠ *the code it cited has changed since; check it still holds*");

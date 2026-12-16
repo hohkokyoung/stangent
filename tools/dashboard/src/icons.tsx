@@ -53,3 +53,12 @@ export function Bin({ className }: Props) {
     </svg>
   );
 }
+
+/** A flag: a behaviour's own priority (D770). */
+export function Flag({ className }: Props) {
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6" />
+    </svg>
+  );
+}
