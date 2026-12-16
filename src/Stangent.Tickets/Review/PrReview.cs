@@ -118,6 +118,7 @@ public static partial class PrReview
         var graphTests = graph.AllNodes.Where(n => n.IsTest && n.File is not null).Select(n => n.File!).ToHashSet(O);
         result["tests"]!["testFiles"] = new JsonArray([.. change.Hunks.Select(h => h.NewFile).OfType<string>().Distinct(O)
             .Where(f => TestFlags.IsTestFile(f, graphTests)).Order(O).Select(f => (JsonNode)f)]);
+        result["tests"]!["marked"] = Marked(root, map, touched, change.Hunks.SelectMany(h => new[] { h.NewFile, h.OldFile }).OfType<string>());
         var lineComments = new JsonArray();
         foreach (var w in result["tests"]!["warnings"]!.AsArray().OfType<JsonObject>())
             if ((string?)w["at"] is { } at && NewSide(change, at) is { } newAt)

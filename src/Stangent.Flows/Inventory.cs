@@ -12,6 +12,8 @@ public sealed record InventoryLine(
     public List<Fact> Merged { get; } = [];
     /// <summary>D676: the page of its screen it is on, when one address shows several (<c>/settings#account</c>); null otherwise.</summary>
     public PageTag? Page { get; set; }
+    /// <summary>D761: the pages it is on when it is on several and nowhere outside them, in the switch's order; else empty.</summary>
+    public IReadOnlyList<PageTag> Pages { get; set; } = [];
 }
 
 /// <summary>
@@ -541,13 +543,10 @@ public static partial class Inventory
                     if (own is not null) used.AddRange(own);
                     foreach (var c in children(p))
                     {
-                        var next = page;
-                        if (own is not null)
-                        {
-                            var values = own.Where(f => Draws(f).Contains(c, StringComparer.Ordinal)).Select(f => f["value"]).Distinct(StringComparer.Ordinal).ToList();
-                            next = values.Count == 1 ? values[0] : "";
-                        }
-                        if (seen.Add((c, next))) queue.Enqueue((c, next));
+                        // Drawn in two branches: on each of them (D761), so on no one page.
+                        List<string> next = own is null ? [page]
+                            : own.Where(f => Draws(f).Contains(c, StringComparer.Ordinal)).Select(f => f["value"]).Distinct(StringComparer.Ordinal).ToList() is { Count: > 0 } values ? values : [""];
+                        foreach (var n in next) if (seen.Add((c, n))) queue.Enqueue((c, n));
                     }
                 }
                 if (used.Count == 0) continue;
@@ -564,7 +563,11 @@ public static partial class Inventory
                     return pagesOf.TryGetValue(line.Part, out var set) && set.Count == 1 && set.Single() is { Length: > 0 } v && byValue.TryGetValue(v, out var tag) ? tag : null;
                 }
                 foreach (var line in screen.Lines.Concat(screen.Dialogs.SelectMany(d => d.Lines)).Concat(screen.Menus.SelectMany(m => m.Lines)))
+                {
                     line.Page = PageOf(line);
+                    if (line.Page is null && pagesOf.TryGetValue(line.Part, out var on) && on.Count > 1 && !on.Contains("") && !branches.ContainsKey(line.Part))
+                        line.Pages = [.. screen.Pages.Where(p => on.Contains(p.Value))];
+                }
             }
         }
 

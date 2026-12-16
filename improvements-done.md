@@ -566,6 +566,15 @@ From "Was off until its test said so", cut, so no test is owed:
 
 ## From `roadmap.md`'s "Decided, not built", moved 2026-12-16
 
+- **Rulings with their feature, and what a ruling means for tests (owner, built 2026-12-16; D762 steps 1–5):** each ruling on code no section covers sits with its
+  feature (Kavita: 278 of 280); one question per feature the FSD lacks, answered by a sentence or by taking it out (D763); nothing is decided on the Tests tab; the
+  left list folds as a tree; a ruling marks tests to be removed or updated, changed with the code. Rest on `roadmap.md`.
+- **What the FSD doesn't mention is one open list (owner, built 2026-12-16; D764):** one row and the same two answers each, however it was found; a thing found twice is listed
+  once; a section's words go into that section at the save.
+- **The left list is one list (owner, built 2026-12-16; D765):** the app's own features follow the FSD's chapters, one fold per screen ("Settings"), its menu as small labels inside.
+- **Every "Add it to the FSD" asks which section (owner, built 2026-12-16; D767):** kept with the answer and written at the save; no status tags in that list; new words on a ruling code moved are a draft until saved.
+- **One priority per feature (owner, built 2026-12-16; D768):** one box covering everything in it, in place of one per old part of the app; the paid steps, the gap-test runs, the index and the PR review follow it.
+- **Icons instead of the same two answers on every row (owner, built 2026-12-16; D769):** a page with a plus and a bin, what they mean said once above the list.
 - **Sections list only what their own sentences link to, and what belongs to a section isn't lost in the leftovers, step 1 (owner
   2026-12-16; D754, D755 (1), D757):** a section's Tests tab shows its linked behaviours alone; the leftovers by behaviour, split in
   "Looks like it belongs to a section" and "No section fits"; a sentence added from there links the behaviour; the PM ranks by

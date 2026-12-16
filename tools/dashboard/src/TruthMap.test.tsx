@@ -58,19 +58,19 @@ describe('a section\'s findings', () => {
   it('shows a section with nothing compared plainly', () => {
     open(data, 'S-0021', 'text');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('8.1 People');
-    expect(screen.getByText(/Not checked: no code was found to compare/)).toBeTruthy();
+    expect(screen.getByText(/The review said nothing about this section/)).toBeTruthy();
   });
 
   it('shows the FSD and the app side by side, saying so when a side has nothing (D681), its status a dot and a word (D729)', () => {
-    const undocumented = finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, app: ['Shows a star.'], ruling: 'Waiting for a ruling', waiting: true });
+    const bare = finding({ kind: 'not-in-app', standing: 'blank', fsd: 'Shows a star.', app: [], ruling: 'Waiting for a ruling', waiting: true });
     const agreed = finding({ kind: 'agreed', fsd: 'Shows a star.', app: [] });
-    open(only(row({ key: 'S-8', number: '8.4', title: 'Stars', sectionStatus: 'ruling-needed', needsRuling: true, need: 1, findings: [undocumented, agreed] })), 'S-8');
+    open(only(row({ key: 'S-8', number: '8.4', title: 'Stars', sectionStatus: 'ruling-needed', needsRuling: true, need: 1, findings: [bare, agreed] })), 'S-8');
     show('All');
     const findings = document.querySelectorAll('.finding');
-    expect([...findings[0].querySelectorAll('.side')].map((s) => s.textContent)).toEqual(['The FSD saysSays nothing about this.', 'The app doesShows a star.']);
+    expect([...findings[0].querySelectorAll('.side')].map((s) => s.textContent)).toEqual(['The FSD saysShows a star.', 'The app doesNo note from the review.']);
     expect(findings[0].querySelector('.ruling-strip')!.className).toBe('ruling-strip waiting');
     expect(findings[1].querySelector('.side-app')!.textContent).toBe('The app doesDoes what the FSD says.');
-    expect(findings[0].querySelector('.finding-head')!.textContent).toBe("Needs your rulingThe app does it; the FSD doesn't say it.");
+    expect(findings[0].querySelector('.finding-head')!.textContent).toBe("Needs your rulingThe FSD says it; the app doesn't do it.");
     expect(findings[0].querySelector('.finding-head .dot')!.className).toBe('dot dot-accent');
     expect(findings[1].querySelector('.finding-head')!.textContent).toBe('AgreedThe app does what the FSD says.');
   });
@@ -109,22 +109,22 @@ describe('controls the FSD doesn\'t mention', () => {
   const kept = (controls: ReturnType<typeof control>[]) =>
     finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, needsWords: true, ruling: 'Kept: words still to write', by: 'Pat', on: '2026-11-18', committed: true, controls });
 
-  it('names the screen once and each control in one short line', () => {
-    open(only(row({ key: 'S-9', number: '4.2', title: 'Book reader', sectionStatus: 'words-needed', need: 1, findings: [kept([control('Next', 'Goes to the next chapter.'), control(null, 'Closes the reader.')])] })), 'S-9');
-    const panel = screen.getByRole('tabpanel');
-    expect(panel.textContent).toContain('“Next” button: Goes to the next chapter.');
-    expect(panel.textContent).toContain('Button with no label (closeReader): Closes the reader.');
-    expect(panel.textContent!.match(/On \/book/g)).toHaveLength(1);
+  it('gives each control one short line, without the address of the page it is on (D764)', () => {
+    open(only(row({ key: 'S-9', number: '4.2', title: 'Book reader', sectionStatus: 'words-needed', need: 2, findings: [kept([control('Next', 'Goes to the next chapter.')]), kept([control(null, 'Closes the reader.')])] })), 'S-9');
+    expect([...document.querySelectorAll('.gap-line')].map((x) => x.textContent)).toEqual(['Next: Goes to the next chapter.', 'Closes the reader.']);
+    expect(screen.getByRole('tabpanel').textContent).not.toContain('/book');
   });
 
-  it('names a page inside one address once, by its title (D676)', () => {
+  it('says when one answer covers two things the app names alike', () => {
+    open(only(row({ key: 'S-9', number: '4.2', title: 'Book reader', sectionStatus: 'words-needed', need: 1, findings: [kept([control(null, 'Reads.'), control(null, 'Reads in incognito.')])] })), 'S-9');
+    expect(screen.getByText('One answer covers these 2: the app gives them the same name.')).toBeTruthy();
+  });
+
+  it('says which page each is on when the list spans several, by the page\'s title (D676)', () => {
     const onPage = (label: string, page: string, pageTitle: string) => ({ ...control(label, `${label}s.`, '/settings'), page, pageTitle });
-    open(only(row({ key: 'S-7', number: '9.1', title: 'Account', sectionStatus: 'words-needed', need: 1,
-      findings: [kept([onPage('Save', '#account', 'Account'), onPage('Reset', '#account', 'Account'), control('Help', 'Helps.', '/settings')])] })), 'S-7');
-    const panel = screen.getByRole('tabpanel');
-    expect(panel.textContent!.match(/On the page “Account” \(\/settings#account\)/g)).toHaveLength(1);
-    expect(panel.textContent).toContain('On /settings');
-    expect(panel.textContent).toContain('“Reset” button: Resets.');
+    open(only(row({ key: 'S-7', number: '9.1', title: 'Account', sectionStatus: 'words-needed', need: 2,
+      findings: [kept([onPage('Save', '#account', 'Account')]), kept([control('Help', 'Helps.', '/settings')])] })), 'S-7');
+    expect([...document.querySelectorAll('.gap-line')].map((x) => x.textContent)).toEqual(['Save: Saves. On “Account”', 'Help: Helps. On /settings']);
   });
 
   it('lists pages the FSD leaves out as one line, each page under the heading of the app\'s own menu (D679)', () => {
@@ -135,7 +135,9 @@ describe('controls the FSD doesn\'t mention', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pages the FSD leaves out');
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Import', 'Server']);
     expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['Metadata Controls', 'Media', 'OpenID Connect']);
-    expect(screen.getAllByText('Out of scope').length).toBe(3);
+    // The line under the title says nothing waits; each page's list doesn't repeat it.
+    expect(document.querySelectorAll('.gap-row')).toHaveLength(3);
+    expect(screen.queryByRole('group', { name: /Your answer/ })).toBeNull();
   });
 });
 
@@ -161,15 +163,6 @@ describe('helpers kept from the truth map page', () => {
     expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: true, waiting: false })).toBe(' (Pat, 18 Nov 2026)');
     expect(answeredWords({ by: 'Pat', on: '2026-11-18', committed: false, waiting: false })).toBe(' (Pat, 18 Nov 2026, not saved yet)');
     expect(answeredWords({ by: null, on: null, committed: null, waiting: true })).toBe('');
-  });
-
-  it('shows the status and ruling once for findings that stand the same way, keeping every control', async () => {
-    const { mergeFindings } = await import('./TruthMap');
-    const c = (label: string, at: string) => ({ kind: 'button', label, code: null, screen: at, does: null });
-    const k = (cs: ReturnType<typeof c>[]) => finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, needsWords: true, ruling: 'Kept', controls: cs });
-    const merged = mergeFindings([k([c('A', '/a')]), k([c('B', '/other')]), finding({})]);
-    expect(merged).toHaveLength(2);
-    expect(merged[0].controls.map((x) => x.label)).toEqual(['A', 'B']);
   });
 });
 
@@ -286,7 +279,9 @@ describe('ruling from the page (D705)', () => {
     expect(answerChoices({ ...base, kind: 'not-in-fsd', standing: 'blank', waiting: true, question: 4 })![0].ask).toBeTruthy();
     expect(say({ ...base, kind: 'agreed', standing: 'unconfirmed', waiting: true, question: 5 })).toEqual(['yes', 'no']);
     expect(say({ ...base, kind: 'differs', standing: 'not-found', waiting: true, question: 6 })).toEqual(['drop', 'fsd', 'code', null]);
-    expect(say({ kind: 'not-in-fsd', standing: 'blank', waiting: false, needsWords: true, controls: [], question: 8 })).toEqual(['keep']);
+    expect(say({ kind: 'not-in-fsd', standing: 'blank', waiting: false, needsWords: true, controls: [], question: 8 })).toEqual(['keep', 'remove']);
+    // D762: what goes with its feature's answer waits on nobody, and can still get one of its own.
+    expect(say({ ...base, kind: 'not-in-fsd', standing: 'blank', waiting: false, follows: true, question: 9 })).toEqual(['keep', 'remove']);
     expect(answerChoices({ ...base, kind: 'differs', standing: 'ruled', waiting: false, question: 7 })).toBeNull();
     expect(answerChoices({ ...base, kind: 'differs', standing: 'blank', waiting: true, question: null })).toBeNull();
   });
@@ -328,7 +323,7 @@ describe('ruling from the page (D705)', () => {
     await waitFor(() => expect(calls).toEqual([[[4], 'fsd', undefined]]));
   });
 
-  it('takes a control\'s description as its sentence in one click, or opens it to edit (D737)', async () => {
+  it('starts the sentence from what the review says a control does (D737)', async () => {
     const { draftOf } = await import('./TruthMap');
     const c = (label: string, does: string | null) => ({ kind: 'button', label, code: null, screen: '/read', does });
     expect(draftOf([c('Read', 'Read button for the chapter.'), c('Incognito', 'Read in incognito')])).toBe('Read button for the chapter. Read in incognito.');
@@ -337,33 +332,21 @@ describe('ruling from the page (D705)', () => {
       by: 'Pat', on: '2026-11-18', committed: true, controls: [c('Next', 'Goes to the next page.')], question: 3 });
     const calls: unknown[][] = [];
     open(only(row({ key: 'S-5', number: '1', title: 'Home', findings: [kept] })), 'S-5', 'rulings', async (...a) => { calls.push(a); });
-    expect(screen.queryByRole('button', { name: 'Add it to the FSD' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Add this description to the FSD as it is' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add it to the FSD' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
     await waitFor(() => expect(calls).toEqual([[[3], 'keep', 'Goes to the next page.']]));
   });
 
-  it('answers each control of a group shown as one on its own, with its own sentence', async () => {
-    const { mergeFindings } = await import('./TruthMap');
-    const c = (label: string) => ({ kind: 'button', label, code: null, screen: '/read', does: null });
+  it('answers each thing the FSD doesn\'t mention on its own, with its own sentence', async () => {
     const f = (n: number, label: string) => finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, needsWords: true, ruling: 'Kept: words still to write',
-      by: 'Pat', on: '2026-11-18', committed: true, controls: [c(label)], question: n });
-    const merged = mergeFindings([f(1, 'Next'), f(2, 'Back')]);
-    expect(merged.map((m) => m.parts?.map((p) => [p.question, p.controls[0].label]))).toEqual([[[1, 'Next'], [2, 'Back']]]);
-
+      by: 'Pat', on: '2026-11-18', committed: true, controls: [{ kind: 'button', label, code: null, screen: '/read', does: null }], question: n });
     const calls: unknown[][] = [];
-    const grouped = { ...data, chapters: [...data.chapters, { number: '', title: 'Not in any section', extra: true, rows: [row({
+    const extra = { ...data, chapters: [...data.chapters, { number: '', title: 'Not in any section', extra: true, rows: [row({
       key: 'undocumented', number: '', title: 'App behaviour the FSD doesn\'t cover', sectionStatus: 'words-needed', needsWords: true, need: 2, backlog: true,
       findings: [f(1, 'Next'), f(2, 'Back')] })] }] };
-    open(grouped, 'undocumented', 'rulings', async (...a) => { calls.push(a); });
-    // D736: the whole strip folds behind one toggle (several questions start hidden); D735: no note repeated per control.
-    expect(screen.queryByRole('group', { name: /Your answer/ })).toBeNull();
-    const toggle = screen.getByRole('button', { name: 'Show 2 answers' });
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    open(extra, 'undocumented', 'rulings', async (...a) => { calls.push(a); });
     expect(screen.getAllByRole('group', { name: /Your answer/ })).toHaveLength(2);
-    expect(screen.queryByText(/Your sentence goes into the FSD/)).toBeNull();
-    const second = screen.getByRole('group', { name: 'Your answer (question 2)' });
-    fireEvent.click(within(second).getByRole('button', { name: 'Add it to the FSD' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Your answer on Back' })).getByRole('button', { name: 'Add it to the FSD' }));
     fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: 'Goes back a page.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
     await waitFor(() => expect(calls).toEqual([[[2], 'keep', 'Goes back a page.']]));

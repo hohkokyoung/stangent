@@ -193,6 +193,28 @@ public class PrReviewTests : IDisposable
         Assert.Contains("⚠ **Critical behaviour changed with no real test:** Orders › Check out", md, StringComparison.Ordinal);
     }
 
+    /// <summary>D762: the PM ruled that checkout should work differently, so its test changes in the same pull request.</summary>
+    [Fact]
+    public void A_change_that_leaves_the_tests_of_something_ruled_different_as_they_were_is_said()
+    {
+        Base(ranked: false);
+        var path = Path.Combine(root, "specs/fsd/doc/truth-map.json");
+        var map = JsonNode.Parse(File.ReadAllText(path))!;
+        var entry = map["sections"]![0]!["entries"]![0]!;
+        (entry["state"], entry["ruling"], map["sections"]![0]!["sectionId"]) = ("conflict", "fsd-right", "S-0001");
+        Write("specs/fsd/doc/truth-map.json", map.ToJsonString());
+        baseSha = Commit("ruled");
+        var repo = StangentRepo.Discover(root);
+        Write("src/App/Orders.cs", Orders.Replace("1.1m", "1.2m", StringComparison.Ordinal));
+        var left = Review(repo);
+        Assert.Equal(("update", false), ((string)left["tests"]!["marked"]![0]!["kind"]!, (bool)left["tests"]!["marked"]![0]!["testsEdited"]!));
+        Assert.Contains("⚠ **Tests need updating, and this change edits none of them:** Check out. The PM ruled that the app should do this instead: “Checkout adds 10% tax.”", PrReview.Markdown(left), StringComparison.Ordinal);
+        Write("tests/App.Tests/OrdersFixture.cs", Fixture.Replace("[TestCase(100, 110)]", "[TestCase(100, 120)]", StringComparison.Ordinal));
+        var both = Review(repo);
+        Assert.True((bool)both["tests"]!["marked"]![0]!["testsEdited"]!);
+        Assert.DoesNotContain("edits none of them", PrReview.Markdown(both), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_review_reads_in_plain_words_what_changed_first_and_setup_notes_last()
     {

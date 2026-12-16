@@ -50,16 +50,20 @@ public sealed class RulingEntry
     /// <summary>D760: with <c>code-right</c> on a gap (the FSD says it, the app doesn't do it): the PM wants the sentence out of the
     /// FSD, not reworded. Not done yet; once it is, <see cref="TakenOut"/>.</summary>
     public bool TakeOut;
+    /// <summary>D767: the section the PM's sentence about code the FSD doesn't mention goes in at the next write; null: the one it was found under.</summary>
+    public string? GoesIn;
     public string? PmNote;
     /// <summary>The <c>ruling:</c> line's value as the PM typed it, written back unchanged so <c>git blame</c> keeps naming them.</summary>
     public string? RulingRaw;
     /// <summary>The <c>ruling:</c> key's line in the file read (1-based), 0 when not read from a file.</summary>
     public int RulingLine;
+    public int KeyLine;
     /// <summary>The <c>statement:</c> and <c>jira:</c> lines (1-based, 0 when absent): a ruling from Jira counts as committed only with them (D374).</summary>
     public int StatementLine;
     public int JiraLine;
     /// <summary>The <c>takeOut:</c> and <c>writtenFrom:</c> lines: a sentence taken out counts as committed only with them (D760).</summary>
     public int TakeOutLine;
+    public int GoesInLine;
     public int WrittenLine;
     /// <summary>A problem found reading the entry (no key, an unknown state).</summary>
     public string? Problem;
@@ -252,6 +256,7 @@ public static partial class Rulings
             Ruling = Str(e["ruling"]),
             Statement = Str(e["statement"]),
             TakeOut = e["takeOut"] is JsonValue to && to.TryGetValue<bool>(out var tov) && tov,
+            GoesIn = Str(e["goesIn"]),
             PmNote = Str(e["pmNote"]),
         };
         foreach (var r in (e["runs"] as JsonArray ?? []).OfType<JsonValue>()) if (r.TryGetValue<int>(out var run)) entry.Runs.Add(run);
@@ -267,9 +272,11 @@ public static partial class Rulings
         if (e["link"] is JsonObject link && Str(link["kind"]) is { } kind)
             entry.Link = new TruthLink(kind, Str(link["id"]) ?? "", Str(link["title"]) ?? "", Str(link["hash"]) ?? "", link["exact"] is JsonValue x && x.TryGetValue<bool>(out var xv) && xv);
         (entry.RulingLine, entry.RulingRaw) = Raw(node, "ruling", lines, entry.Ruling);
+        entry.KeyLine = Raw(node, "key", lines, null).Line;
         entry.StatementLine = Raw(node, "statement", lines, null).Line;
         entry.JiraLine = Raw(node, "jira", lines, null).Line;
         entry.TakeOutLine = Raw(node, "takeOut", lines, null).Line;
+        entry.GoesInLine = Raw(node, "goesIn", lines, null).Line;
         entry.WrittenLine = Raw(node, "writtenFrom", lines, null).Line;
         return entry;
     }
@@ -297,7 +304,7 @@ public static partial class Rulings
         node.Children.FirstOrDefault(c => c.Key is YamlScalarNode { Value: var v } && v == key).Value;
 
     static readonly HashSet<string> IntKeys = ["version", "runs"];
-    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "notInScope", "takeOut", "removed"];
+    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "notInScope", "takeOut", "removed", "reworded"];
 
     /// <summary>YAML → the JSON the schema checks: plain scalars typed by their key (numbers in <c>version</c> and <c>runs</c>,
     /// booleans in <c>exact</c>, <c>disagrees</c>, <c>new</c> and a v1 file's <c>inFsd</c>), blanks as null, everything else a string.</summary>
@@ -329,6 +336,7 @@ public static partial class Rulings
         sb.Append("#              a match: confirmed or not-a-match\n");
         sb.Append("#   statement: the rule in your words; required for restated and keep (say what the kept code should do, D417)\n");
         sb.Append("#   takeOut:   true, with code-right on something the app doesn't do: its sentence goes out of the FSD (D760)\n");
+        sb.Append("#   goesIn:    the section (S-0012) a sentence about undocumented code goes in, when not the one it is under (D767)\n");
         sb.Append("#   pmNote:    anything else\n");
         sb.Append("#   matches:   confirmed, once a section's matches look right (a match added later shows `new: true`)\n");
         sb.Append("# and delete a `flagged:` or `new:` line once you have looked. Put text holding a colon or a # in quotes. An entry marked\n");
@@ -390,6 +398,7 @@ public static partial class Rulings
         sb.Append(Pm(p, "ruling", e.Ruling, e.RulingRaw));
         sb.Append($"{p}statement:{(e.Statement is null ? "" : " " + S(e.Statement))}\n");
         if (e.TakeOut) sb.Append($"{p}takeOut: true\n");
+        if (e.GoesIn is not null) sb.Append($"{p}goesIn: {S(e.GoesIn)}\n");
         sb.Append($"{p}pmNote:{(e.PmNote is null ? "" : " " + S(e.PmNote))}\n");
     }
 
@@ -528,7 +537,7 @@ public static partial class Rulings
             }
             // An entry a ticket's Jira reply added (D374), or one written into the FSD (D386), was never a review finding, so
             // no run "not finding it again" says anything.
-            if (JiraRulings.FromTicket(e) || e.WrittenFrom is not null) { }
+            if (JiraRulings.FromTicket(e) || e.WrittenFrom is not null || Groups.OwnRulings.IsOwn(e)) { }
             else if (e.NotFound is null) { e.NotFound = file.ReviewCommit; counts["notFoundNow"]++; }
             else counts["stillNotFound"]++;
             if (e.KeySection is null || oldSection is null) { file.Undocumented.Add(e); continue; }
@@ -583,7 +592,7 @@ public static partial class Rulings
                 if (e.Ruling is { } r)
                 {
                     e.Flagged = $"{why} since ruled (was {r})";
-                    (e.Ruling, e.RulingRaw, e.TakeOut) = (null, null, false);
+                    (e.Ruling, e.RulingRaw, e.TakeOut, e.GoesIn) = (null, null, false, null);
                     counts["flaggedNow"]++;
                 }
                 else if (e.IsMatch && wasConfirmed && !e.New)
@@ -665,6 +674,7 @@ public static partial class Rulings
         to.RulingRaw = from.RulingRaw;
         to.Statement = from.Statement;
         to.TakeOut = from.TakeOut && to.State == "gap";
+        to.GoesIn = to.IsUndocumented ? from.GoesIn : null;
         to.PmNote = from.PmNote;
         to.Flagged = from.Flagged;
         to.New = from.New;

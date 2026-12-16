@@ -84,7 +84,7 @@ public sealed class DashboardServer : IAsyncDisposable
             if (!Known(repoRoot, doc)) return NoDoc(doc);
             var body = await Body(req);
             var questions = (body?["questions"] as JsonArray ?? []).Select(q => q is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1).Where(n => n >= 0).ToList();
-            return Do(() => writes.Rule(doc, questions, (string?)body?["answer"], (string?)body?["words"], (string?)body?["mapId"], (bool?)body?["takeOut"] == true));
+            return Do(() => writes.Rule(doc, questions, (string?)body?["answer"], (string?)body?["words"], (string?)body?["mapId"], (bool?)body?["takeOut"] == true, (string?)body?["section"]));
         });
         app.MapPost("/api/words/{doc}", async (string doc, HttpRequest req) =>
         {
@@ -98,6 +98,13 @@ public sealed class DashboardServer : IAsyncDisposable
             if (!Known(repoRoot, doc)) return NoDoc(doc);
             var body = await Body(req);
             return Do(() => writes.Place(doc, (string?)body?["flow"], (string?)body?["section"], (string?)body?["words"], (string?)body?["mapId"]));
+        });
+        // D762: the PM's answer on a whole feature the FSD leaves out, or on one behaviour the review never listed.
+        app.MapPost("/api/rule-on/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.RuleOn(doc, (string?)body?["on"], (string?)body?["answer"], (string?)body?["mapId"]));
         });
         app.MapPost("/api/draft/{doc}", async (string doc, HttpRequest req) =>
         {
@@ -243,7 +250,10 @@ public sealed class DashboardServer : IAsyncDisposable
         catch (System.Text.Json.JsonException e) { return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", e.Message); }
         if (map is null || (string?)map["contract"] != TruthMap.Contract)
             return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", $"specs/fsd/{doc}/truth-map.json isn't a truth map.");
-        var page = TruthMapPage.Build(map, ProjectName(repoRoot));
+        JsonObject page;
+        // D762: the rulings sit with their features; a person's wrong line in specs/groups.yaml is said, not hidden.
+        try { page = TruthMapPage.Build(map, ProjectName(repoRoot), TruthMapPage.Features.Read(StangentRepo.Discover(repoRoot))); }
+        catch (StangentException e) { return Error(StatusCodes.Status422UnprocessableEntity, e.Code, e.Message); }
         page["codeChanged"] = CodeChangedSince(repoRoot, (string?)map["review"]?["commit"]);
         // D705: the map the page shows, sent back with an answer so one given against an older map is refused.
         page["mapId"] = PmAnswers.MapId(map);

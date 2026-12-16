@@ -71,6 +71,8 @@ public static partial class TruthMap
                 problems.Add($"{where}: a restated ruling needs a statement, the rule in your words");
             if (e.TakeOut && (e.State != "gap" || e.Ruling != "code-right" || e.Statement is not null || e.WrittenFrom is not null))
                 problems.Add($"{where}: takeOut goes with code-right on something the app doesn't do, with no new sentence");
+            if (e.GoesIn is not null && (!e.IsUndocumented || e.Statement is null))
+                problems.Add($"{where}: goesIn goes with the PM's sentence about code the FSD doesn't mention");
         }
         return problems;
     }
@@ -271,8 +273,16 @@ public static partial class TruthMap
         if (e.Jira is not null && new[] { e.StatementLine, e.JiraLine }.Any(l => l > 0 && !blame.ContainsKey(l))) return new Person(false, null, null, null);
         // D676: a ruling code moved (re-sorted by page) is still the PM's, as git had it before the move.
         if (e.CarriedFrom is { } cf && e.Ruling is not null && (string?)cf["ruling"] == e.Ruling)
-            return new Person(true, (string?)cf["by"], (string?)cf["on"], (string?)cf["commit"]);
+            // D767: not the words given since, which are a draft until their lines are committed.
+            return new Person((bool?)cf["reworded"] != true || new[] { e.StatementLine, e.TakeOutLine, e.GoesInLine }.All(l => l == 0 || blame.ContainsKey(l)), (string?)cf["by"], (string?)cf["on"], (string?)cf["commit"]);
         if (!blame.TryGetValue(line, out var b)) return new Person(false, null, null, null);
+        // The PM's own answers (D762) are the same lines but for their key, so where one was taken back and another given, git finds the
+        // gone one's `ruling: remove` in the new one. The key's line can't be mistaken, and an entry is never older than its key.
+        if (e.KeyLine > 0 && Groups.OwnRulings.IsOwn(e))
+        {
+            if (!blame.TryGetValue(e.KeyLine, out var made)) return new Person(false, null, null, null);
+            if (string.CompareOrdinal(made.Date, b.Date) >= 0) b = made;
+        }
         // D705: new words given later to a committed ruling (a keep that owed its sentence, D417) are an answer too: not
         // committed, they are a draft. The ruling itself stays its author's, so the page can tell new words from a new ruling.
         if (e.Statement is not null && e.StatementLine > 0 && e.StatementLine != line && !blame.ContainsKey(e.StatementLine))
@@ -280,6 +290,8 @@ public static partial class TruthMap
         // D760: so is taking its sentence out, asked for or done: the ruling's own line doesn't change.
         if (e.TakeOut && e.TakeOutLine > 0 && !blame.ContainsKey(e.TakeOutLine) || e.TakenOut && e.WrittenLine > 0 && !blame.ContainsKey(e.WrittenLine))
             return new Person(false, b.Author, b.Date, b.Commit);
+        // D767: and the section its sentence goes in.
+        if (e.GoesIn is not null && e.GoesInLine > 0 && !blame.ContainsKey(e.GoesInLine)) return new Person(false, b.Author, b.Date, b.Commit);
         return new Person(true, b.Author, b.Date, b.Commit);
     }
 
@@ -399,6 +411,7 @@ public static partial class TruthMap
         if (e.OnDemand) o["onDemand"] = true;
         if (e.NeedsWords) o["needsWords"] = true;
         if (e.TakeOut) o["takeOut"] = true;
+        if (e.GoesIn is not null) o["goesIn"] = e.GoesIn;
         // D676: also only when there is one.
         if (e.PageAddress is not null) o["page"] = new JsonObject { ["address"] = e.PageAddress, ["title"] = e.PageTitle ?? e.PageAddress };
         if (e.NotInScope) o["notInScope"] = true;

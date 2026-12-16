@@ -443,7 +443,7 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   appear, undocumented code by link, then matches; the order is stable, so a refresh moves no line. Each match has a
   **confidence** set by code (D366 (4)): high when every run found it and it links to a flow or a screen, medium for one of
   those, low for neither. The PM edits only `ruling` (gap or conflict: `code-right`, `fsd-right`, `restated`; undocumented:
-  `keep`, `remove`, `restated`; match: `confirmed`, `not-a-match`), `statement` (required for `restated`), `takeOut: true` (D760, with `code-right` on a gap: its sentence goes out of the FSD), `pmNote` and a
+  `keep`, `remove`, `restated`; match: `confirmed`, `not-a-match`), `statement` (required for `restated`), `takeOut: true` (D760, with `code-right` on a gap: its sentence goes out of the FSD), `goesIn: "S-0012"` (D767, with a sentence about undocumented code: the section it goes in), `pmNote` and a
   section's `matches: confirmed` (all its matches at once), and deletes a `flagged:` or `new:` line once they've looked.
   On a refresh: the same key keeps its ruling; a new finding gets a blank entry, and a new match in a section whose
   matches are confirmed gets `new: true`; an old entry no run finds again stays, marked `notFound: <review commit>`, when
@@ -559,7 +559,7 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   and Claude runs **`stangent fsd rule <doc> <n> [answer] [--words "…"] [--note "…"]`**: `yes`/`no` for a match or a
   section's matches, `code`/`fsd` for a difference, `keep`/`remove` for undocumented code, `--words` for the rule in the
   PM's words (restated, or with any answer; with `code`, the sentence the FSD should have instead, D760), `code --take-out` for a
-  sentence about something the app doesn't do, `clear` to undo, `drop` for an item the review didn't find again. The number
+  sentence about something the app doesn't do, `keep --words … --section S-0012` for where its sentence goes (D767), `clear` to undo, `drop` for an item the review didn't find again. The number
   goes back to its key through `truth-map.json` (the map the PM read), and the key is looked up in today's
   `rulings.yaml`: an item a refresh removed or changed in kind is refused, never put on another. An answer that doesn't
   fit its item, or would leave the file one `rulings-check` refuses (a match `restated`), is refused, and nothing is
@@ -572,7 +572,9 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   (looked at). The map isn't rebuilt, so a number keeps its meaning until `fsd rulings-check` runs; nothing is committed,
   and the commit's author is who answered. Kavita: numbers 1–42, the answers wrote only their lines (and, once, the
   header's new wording).
-- **A sentence for a behaviour no sentence mentions** (D755; `stangent fsd write <doc> --section <id> --flow <flow id> --words "…"`,
+- **An answer on a whole feature** (D762): `stangent fsd rule-on <doc> feature:<id>|flow:<id> remove|clear` answers for a whole feature, or a behaviour the review never listed, with an
+  entry keyed by it and no review run (`runs: []`), which a later review keeps (`rulings` v2 and `truth-map` v3 grown in place; `docs/groups.md`).
+- **A sentence for a behaviour no sentence mentions** (D755; `--flow feature:<id>` for a whole feature, D762; `stangent fsd write <doc> --section <id> --flow <flow id> --words "…"`,
   the dashboard's "Add it to the FSD"): the PM's words go at the end of the section, uncommitted, as a confirmed match linked to
   that behaviour with `writtenFrom` (`ruling: keep`), whether the review listed it or not; its finding, when it had one, is the
   one that moves. A later review keeps it. Refused: shared code, a section or flow that isn't there, words that would change
@@ -583,7 +585,8 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   [--section <id> [--item <n> --map <id>]]`): every ruling that becomes words, not written yet, is turned into a chapter
   edit in the working tree, uncommitted; a person runs `fsd check`, reads the chapter diff and commits (D380). The PM's
   own words (`restated`) are placed by code: for a gap or conflict they replace the quoted sentence, found word for word
-  (spacing, curly quotes and `*`/`` ` `` marks aside) in the entry's section or one under it; for code no section covers
+  (spacing, curly quotes and `*`/`` ` `` marks aside) in the entry's section or one under it; for something the FSD doesn't mention that the
+  review found under a section they are added at that section's end (D764), or at the end of the one the PM picked with the answer (`goesIn`, D767); for code with neither
   they are added as a paragraph at the end of the section `--section` names (by id or number; `--item`, the truth-map
   number, when more than one waits), and without `--section` they are listed, never guessed. D760: the sentence a PM gave
   with `code-right` is placed the same way, with `ruling: code-right` and their `statement` in `writtenFrom` (no `cites`: those are a

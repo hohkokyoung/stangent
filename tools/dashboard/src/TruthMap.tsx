@@ -1,11 +1,13 @@
 import { createContext, useContext, useState } from 'react';
 import type React from 'react';
 import type { Control, Finding, LinkedTicket } from './types';
-import { Check, ChevronDown, Pencil } from './icons';
+import { GapAnswer, gapAnswers, SectionPick, type SectionChoice } from './Place';
 
 /** D705: records an answer (the questions it answers, the answer, the PM's words; D760: or that its sentence goes out of the
- * FSD) and shows the page again. */
-export type Answer = (questions: number[], answer: string | null, words?: string, takeOut?: boolean) => Promise<void>;
+ * FSD; D767: the section the words go in) and shows the page again. */
+export type Answer = (questions: number[], answer: string | null, words?: string, takeOut?: boolean, section?: string) => Promise<void>;
+/** D767: the sections a sentence can go in, and the one the page is about, picked already. */
+export type Places = { sections: SectionChoice[]; at?: string };
 export const Writes = createContext<Answer | null>(null);
 
 /** The review writes code names in backticks ("`openFilter` in the code") and screens as routes ("/lists/:id"): both shown
@@ -32,22 +34,6 @@ function Routes({ text }: { text: string }) {
   }
   out.push(text.slice(last));
   return <>{out}</>;
-}
-
-/** Findings that only list controls and stand the same way (same kind, ruling, who, when) read as one: the tag and the
- * ruling once, the controls under their screen (D677). Nothing is dropped: every control of every finding stays. */
-export function mergeFindings(findings: Finding[]): Finding[] {
-  const out: Finding[] = [];
-  const onlyControls = (f: Finding) => f.controls.length > 0 && !f.fsd && f.app.length === 0 && !f.words;
-  for (const f of findings) {
-    const last = out[out.length - 1];
-    if (last && onlyControls(last) && onlyControls(f) && last.kind === f.kind && last.ruling === f.ruling && last.waiting === f.waiting
-      && last.by === f.by && last.on === f.on && last.committed === f.committed)
-      // D705: each question in the group keeps its own controls, so each is answered on its own.
-      out[out.length - 1] = { ...last, controls: [...last.controls, ...f.controls], parts: [...partsOf(last), ...partsOf(f)] };
-    else out.push(f);
-  }
-  return out;
 }
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -79,56 +65,8 @@ export function rulingSentence(f: Pick<Finding, 'ruling' | 'by' | 'on' | 'commit
   return { lead: '', decision: f.ruling, tail: answeredWords(f) };
 }
 
-function controlName(c: Control) {
-  const kind = c.kind;
-  return c.label !== null ? (
-    <>“<Inline text={c.label} />” {kind}</>
-  ) : (
-    <>{kind[0].toUpperCase() + kind.slice(1)} with no label (<code>{c.code}</code>)</>
-  );
-}
-
-/** Where a control is: its screen, and its page when one address shows several (D676). */
-const placeOf = (c: Control) => `${c.screen}${c.page ?? ''}`;
-
-function ControlList({ controls }: { controls: Control[] }) {
-  const places = [...new Set(controls.map(placeOf))];
-  return (
-    <>
-      {places.map((place) => {
-        const first = controls.find((c) => placeOf(c) === place)!;
-        return (
-        <div key={place} className="controls">
-          <span className="finding-label">
-            {first.pageTitle ? <>On the page “<Inline text={first.pageTitle} />” (<code>{place}</code>)</> : <>On <code>{place}</code></>}
-          </span>
-          <ul>
-            {controls.filter((c) => placeOf(c) === place).map((c, i) => (
-              <li key={i}>
-                <span className="control-name">{controlName(c)}</span>
-                {c.does && <>: <Inline text={c.does} /></>}
-              </li>
-            ))}
-          </ul>
-        </div>
-        );
-      })}
-    </>
-  );
-}
-
-/** D735: in a box of several controls, the app side says where they are and how many; each is a row under the ruling. */
-function ControlsWhere({ controls }: { controls: Control[] }) {
-  const places = [...new Set(controls.map(placeOf))];
-  const first = controls[0];
-  const where = places.length > 1 ? <>On {places.length} screens</> : first.pageTitle
-    ? <>On the page “<Inline text={first.pageTitle} />” (<code>{places[0]}</code>)</> : <>On <code>{places[0]}</code></>;
-  return <>{where}: {controls.length} things the FSD doesn’t mention.</>;
-}
-
-/** The questions a finding (or a merged group of them) stands for, each with its controls. */
-export const partsOf = (f: Pick<Finding, 'question' | 'parts' | 'controls'>): { question: number; controls: Control[] }[] =>
-  f.parts ?? (f.question != null ? [{ question: f.question, controls: f.controls }] : []);
+/** The question a finding is answered by, when it has one. */
+export const questionsOf = (f: Pick<Finding, 'question'>): number[] => (f.question != null ? [f.question] : []);
 
 /** One answer the PM can give: what `fsd rule` is told, the button's words, and whether it needs the PM's sentence. */
 export interface Choice {
@@ -140,6 +78,8 @@ export interface Choice {
   change?: boolean;
   later?: boolean;
   takeOut?: boolean;
+  /** D769: a row of the list shows it as this icon. */
+  icon?: keyof typeof gapAnswers;
 }
 
 const ownWords: Choice = { answer: null, label: 'In my own words', ask: 'The rule, in your words. It becomes the FSD\'s sentence.' };
@@ -153,8 +93,8 @@ const keepWords = 'What should it do? One sentence. It goes into the FSD.';
  * what happens (DESIGN.md rule 8). The words go to `fsd rule` as `/stangent:rule` sends them (D371). Null when the
  * finding has nothing to answer or no question number.
  */
-export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'parts' | 'controls'> & Partial<Pick<Finding, 'by' | 'committed' | 'rulingCode' | 'oldWords' | 'takeOut' | 'takenOut'>>): Choice[] | null {
-  if (partsOf(f).length === 0 || f.takenOut) return null;
+export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'controls'> & Partial<Pick<Finding, 'by' | 'committed' | 'rulingCode' | 'oldWords' | 'takeOut' | 'takenOut' | 'follows'>>): Choice[] | null {
+  if (questionsOf(f).length === 0 || f.takenOut) return null;
   // D760: the new sentence a saved "the app is right" got since: changed again, or left for later, which keeps the ruling.
   if (!f.waiting && f.committed === false && f.by && f.rulingCode === 'code-right' && f.oldWords)
     return [{ ...changeWords, label: f.takeOut ? 'Write a new sentence instead' : 'Change the new sentence' }, { answer: 'code', label: 'Leave the old words for now' }];
@@ -164,9 +104,10 @@ export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' |
   // since undoing would clear the saved ruling with them.
   if (!f.waiting && f.committed === false && f.by)
     return [f.kind === 'not-in-fsd' ? { answer: 'keep', label: 'Write the words again', ask: keepWords } : { ...ownWords, label: 'Write the words again' }];
-  // A keep that still owes its sentence (D417): the sentence is the answer. D727 (4): "Add this to the FSD".
-  if (!f.waiting && f.needsWords) return [{ answer: 'keep', label: 'Add it to the FSD', ask: keepWords }];
-  if (!f.waiting) return null;
+  // A keep that still owes its sentence (D417): the sentence is the answer, or (D764) the PM changes their mind.
+  if (!f.waiting && f.needsWords) return kindChoices(f);
+  // D762: what goes with its feature's answer can still get one of its own.
+  if (!f.waiting && !f.follows) return null;
   const byKind = kindChoices(f);
   return f.standing === 'not-found' ? [{ answer: 'drop', label: 'Take it off the list' }, ...byKind] : byKind;
 }
@@ -176,7 +117,7 @@ export function kindChoices(f: Pick<Finding, 'kind' | 'standing'>): Choice[] {
   return f.standing === 'unconfirmed' || f.kind === 'agreed' || f.kind === 'not-a-match'
     ? [{ answer: 'yes', label: 'Yes, the app does this' }, { answer: 'no', label: "No, it doesn't" }]
     : f.kind === 'not-in-fsd'
-      ? [{ answer: 'keep', label: 'Add it to the FSD', ask: keepWords }, { answer: 'remove', label: 'Take it out of the app' }]
+      ? [{ answer: 'keep', label: gapAnswers.keep.label, ask: keepWords, icon: 'keep' }, { answer: 'remove', label: gapAnswers.remove.label, icon: 'remove' }]
       : [{ answer: 'fsd', label: 'The FSD is right: change the app' }, { ...changeWords, label: 'The app is right: change the FSD', later: true }, ownWords];
 }
 
@@ -199,44 +140,15 @@ export function draftOf(controls: Control[]): string | undefined {
   return controls.map((c) => { const d = c.does!.trim(); return /[.!?]$/.test(d) ? d : `${d}.`; }).join(' ');
 }
 
-/** D705: the answer buttons in a finding's strip. A group of controls shown as one (D677) is answered control by control:
- * each needs its own sentence. D735: each control is a row with what it does, its answer folded behind "Answer", and the
- * outcome line said once under the rows. */
-function AnswerBox({ f, choices, onDone }: { f: Finding; choices?: Choice[]; onDone?: () => void }) {
-  const parts = partsOf(f);
-  if (parts.length <= 1) return <AnswerFor f={f} questions={parts.map((p) => p.question)} override={choices} onDone={onDone} draft={draftOf(parts[0]?.controls ?? [])} />;
-  const say = choicesSay(choices ?? answerChoices(f) ?? []);
-  return (
-    <div className="answer-parts">
-      {parts.map((p) => <AnswerPart key={p.question} f={f} question={p.question} controls={p.controls} choices={choices} onDone={onDone} />)}
-      {say && <p className="answer-say">{say}</p>}
-    </div>
-  );
-}
-
-/** D735, D736: one control of a group: its name and what it does, its answer buttons at the row's right (a sentence field
- * opens under the row, full width). */
-function AnswerPart({ f, question, controls, choices, onDone }: { f: Finding; question: number; controls: Control[]; choices?: Choice[]; onDone?: () => void }) {
-  return (
-    <div className="answer-part">
-      <span className="answer-part-name">
-        {/* Two controls in one row read one per line (D737). */}
-        {controls.map((c, i) => (
-          <span key={i} className="answer-part-control"><span className="control-name">{controlName(c)}</span>{c.does && <>: <Inline text={c.does} /></>}</span>
-        ))}
-      </span>
-      <AnswerFor f={f} questions={[question]} override={choices} onDone={onDone} quiet draft={draftOf(controls)} />
-    </div>
-  );
-}
-
 const laterSays = 'Leave it for later and the FSD keeps the old words. On Review and save, an AI can draft new ones under a spending limit you type.';
 
-/** The answers for one question (or a finding's one question): buttons, and a sentence field in place when one is needed. */
-function AnswerFor({ f, questions, override, onDone, quiet = false, draft }: { f: Finding; questions: number[]; override?: Choice[]; onDone?: () => void; quiet?: boolean; draft?: string }) {
+/** The answers for a finding's question: buttons, and a sentence field in place when one is needed. */
+export function AnswerFor({ f, override, onDone, about, places }: { f: Finding; places?: Places; override?: Choice[]; onDone?: () => void; /** The row's name, when it is one of a list (D764): its buttons are quieter and say nothing under them. */ about?: string }) {
+  const questions = questionsOf(f);
   const answer = useContext(Writes);
   const [typing, setTyping] = useState<Choice | null>(null);
   const [text, setText] = useState('');
+  const [section, setSection] = useState(f.goesIn ?? places?.at ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // D760: something the app doesn't do: the sentence goes, or a new one is written. Asked first, so the field isn't in the way.
@@ -247,13 +159,15 @@ function AnswerFor({ f, questions, override, onDone, quiet = false, draft }: { f
     setError(null);
     setRewording(false);
     setTyping(typing === c || typing?.label === c.label ? null : c);
-    setText(c.change ? f.words ?? f.fsd ?? '' : '');
+    // D737: what the review says a control does is the sentence to start from.
+    setText(c.change ? f.words ?? f.fsd ?? '' : c.answer === 'keep' ? f.words ?? draftOf(f.controls) ?? '' : '');
   };
   const send = async (c: Choice, words?: string, takeOut?: boolean) => {
     setBusy(true);
     setError(null);
     try {
-      await (takeOut ? answer(questions, c.answer, undefined, true) : answer(questions, c.answer, words));
+      await (takeOut ? answer(questions, c.answer, undefined, true)
+        : words && c.answer === 'keep' && places ? answer(questions, c.answer, words, undefined, section) : answer(questions, c.answer, words));
       setTyping(null);
       setText('');
       onDone?.();
@@ -267,29 +181,20 @@ function AnswerFor({ f, questions, override, onDone, quiet = false, draft }: { f
   const asksFirst = !!typing?.change && !!typing.later && f.kind === 'not-in-app' && !rewording;
   // The old sentence unchanged isn't an answer.
   const same = !!typing?.change && text.trim() === (f.fsd ?? '').trim();
+  // D767: a sentence about what the FSD doesn't mention needs a place in it, as every such row asks.
+  const picks = typing?.answer === 'keep' ? places : undefined;
+  const ready = !!text.trim() && !same && (!picks || !!section);
   return (
     <div className="answer">
-      <div className="answer-buttons" role="group" aria-label={`Your answer${questions.length === 1 && partsOf(f).length > 1 ? ` (question ${questions[0]})` : ''}`}>
-        {choices.map((c) => (c.answer === 'keep' && c.ask && draft ? (
-          // D737: with the review's description at hand, a keep is one click (the description as the FSD's sentence) or an
-          // edit that starts from it. Each icon says what it does on hover and to a screen reader.
-          <span key={c.label} className="icon-pair">
-            <button type="button" className="icon-button" disabled={busy} title="Add this description to the FSD as it is"
-              aria-label="Add this description to the FSD as it is" onClick={() => send(c, draft)}>
-              <Check />
-            </button>
-            <button type="button" className="icon-button" disabled={busy} title="Edit the sentence first"
-              aria-label="Edit the sentence first" aria-expanded={typing === c}
-              onClick={() => { if (typing === c) setTyping(null); else { setTyping(c); setText(draft); } }}>
-              <Pencil />
-            </button>
-          </span>
+      <div className="answer-buttons" role="group" aria-label={about ? `Your answer on ${about}` : 'Your answer'}>
+        {choices.map((c) => about && c.icon ? (
+          <GapAnswer key={c.label} answer={c.icon} disabled={busy} open={c.ask ? typing?.label === c.label : undefined} onClick={() => (c.ask ? open(c) : send(c))} />
         ) : (
-          <button key={c.label} type="button" className={c.answer === null ? 'link-button' : 'button button-secondary'} disabled={busy}
+          <button key={c.label} type="button" className={about || c.answer === null ? 'link-button' : 'button button-secondary'} disabled={busy}
             aria-expanded={c.ask ? typing?.label === c.label : undefined} onClick={() => (c.ask ? open(c) : send(c, undefined, c.takeOut))}>
             {c.label}
           </button>
-        )))}
+        ))}
       </div>
       {typing && asksFirst ? (
         <div className="answer-words" role="group" aria-label="What happens to the FSD's sentence">
@@ -302,18 +207,19 @@ function AnswerFor({ f, questions, override, onDone, quiet = false, draft }: { f
           <p className="note">{laterSays}</p>
         </div>
       ) : typing && (
-        <form className="answer-words" onSubmit={(e) => { e.preventDefault(); if (text.trim() && !same) send(typing, text.trim()); }}>
+        <form className="answer-words" onSubmit={(e) => { e.preventDefault(); if (ready && !busy) send(typing, text.trim()); }}>
           <label htmlFor={fieldId}>{typing.ask}</label>
           <textarea id={fieldId} rows={typing.change ? 3 : 2} value={text} onChange={(e) => setText(e.target.value)} />
+          {picks && <SectionPick id={`${fieldId}-section`} value={section} onPick={setSection} sections={picks.sections} />}
           <div className="answer-actions">
-            <button type="submit" className="button button-primary" disabled={busy || !text.trim() || same}>Record answer</button>
+            <button type="submit" className="button button-primary" disabled={busy || !ready}>Record answer</button>
             {typing.later && <button type="button" className="link-button" disabled={busy} onClick={() => send(typing)}>Leave the old words for now</button>}
             <button type="button" className="link-button" onClick={() => setTyping(null)}>Cancel</button>
           </div>
           {typing.later && <p className="note">{laterSays}</p>}
         </form>
       )}
-      {!quiet && choicesSay(choices) && <p className="answer-say">{choicesSay(choices)}</p>}
+      {!about && choicesSay(choices) && <p className="answer-say">{choicesSay(choices)}</p>}
       {busy && <p className="note" role="status">Recording your answer…</p>}
       {error && <p className="answer-error" role="alert">{error}</p>}
     </div>
@@ -321,27 +227,27 @@ function AnswerFor({ f, questions, override, onDone, quiet = false, draft }: { f
 }
 
 /** D705: an answer not saved yet can be taken back before Save. */
-function UndoAnswer({ f }: { f: Finding }) {
+export function UndoAnswer({ f }: { f: Finding }) {
   const answer = useContext(Writes);
   const [error, setError] = useState<string | null>(null);
-  const questions = partsOf(f).map((p) => p.question);
+  const questions = questionsOf(f);
   // Only a ruling given since the last save: new words on a saved ruling are written again instead (answerChoices).
   // Nor words already in the FSD's chapter (an AI's draft): clearing the ruling wouldn't take them out again.
   if (!answer || f.committed !== false || f.by || questions.length === 0 || f.takenOut || f.ruling === 'Written into the FSD') return null;
   return (
     <>
       <button type="button" className="link-button undo" onClick={() => answer(questions, 'clear').catch((e: Error) => setError(e.message))}>
-        {questions.length === 1 ? 'Undo this answer' : 'Undo these answers'}
+        Undo this answer
       </button>
       {error && <p className="answer-error" role="alert">{error}</p>}
     </>
   );
 }
 
-
 /** The finding's status as a dot and its word (D724, D729): the colour only backs the word up (DESIGN.md rule 5). */
 export function findingMark(f: Finding): { word: string; tone: string } {
   if (f.waiting) return { word: 'Needs your ruling', tone: 'accent' };
+  if (f.follows) return { word: 'Goes with the feature', tone: 'neutral' };
   if (f.oldWords === 'owed') return { word: 'FSD still to change', tone: 'info' };
   if (f.needsWords) return { word: 'Words needed', tone: 'info' };
   if (f.takenOut) return { word: 'Taken out of the FSD', tone: 'ruled' };
@@ -377,7 +283,7 @@ const kindSays: Record<Finding['kind'], string> = {
 const fsdNone = 'Says nothing about this.';
 const appNone = (f: Finding) => (f.kind === 'agreed' ? 'Does what the FSD says.' : 'No note from the review.');
 
-function RulingLine({ f }: { f: Finding }) {
+export function RulingLine({ f }: { f: Finding }) {
   const s = rulingSentence(f);
   return (
     <span className={f.waiting ? 'finding-ruling waiting' : 'finding-ruling'}>
@@ -405,7 +311,7 @@ export interface TicketActions {
 
 /** D721 (3), D727 (1): a ticket whose posted question asks this finding's ruling is that ruling: one line in its box, with
  * the latest comment after the question, and "Check for new comments". */
-function TicketNote({ t, actions }: { t: LinkedTicket; actions?: TicketActions }) {
+export function TicketNote({ t, actions }: { t: LinkedTicket; actions?: TicketActions }) {
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const check = async () => {
@@ -473,38 +379,33 @@ export function PostRuling({ t, entry, actions }: { t: LinkedTicket; entry: stri
   );
 }
 
-/** D681, D729: one finding, one closed box: its status as a dot and word at the top with the kind in words, the FSD and the
- * app side by side, a ticket asking it, and the answer strip at the bottom (tinted while it waits). */
-export function FindingBox({ f, tickets = [], actions }: { f: Finding; tickets?: LinkedTicket[]; actions?: TicketActions }) {
-  const [changing, setChanging] = useState(false);
+/** What can still be done about a finding beside answering it: change a saved ruling, post it to the ticket that asked, and
+ * which ticket it came from. */
+export function useFollowUps(f: Finding, tickets: LinkedTicket[], actions?: TicketActions) {
   const answer = useContext(Writes);
-  const appEmpty = f.app.length === 0 && f.controls.length === 0;
-  const mark = findingMark(f);
   const asking = tickets.filter((t) => t.question && f.entry && t.entries.some((l) => l.entry === f.entry));
-  const canChange = !f.waiting && !f.needsWords && f.committed !== false && partsOf(f).length > 0 && !f.ruling.startsWith('Not in scope') && !f.takenOut && !!answer;
-  // D722: a saved ruling a ticket asked about, with a "Post to" button per ticket.
-  const toPost = !f.waiting && f.committed === true && f.entry && actions ? asking : [];
-  const fromTicket = f.ticket && !asking.some((t) => t.key === f.ticket) ? f.ticket : null;
-  // D736: a strip of several questions folds behind one toggle beside its ruling line, starting hidden; a strip with one
-  // question has no toggle (the owner: "if its just one no need this toggle").
-  const many = partsOf(f).length;
-  const hasMore = many > 1 && ((!!answer && !!answerChoices(f)) || canChange || !!f.words || toPost.length > 0 || (!!answer && f.committed === false && !f.by));
-  const [shown, setShown] = useState(false);
-  const open = !hasMore || shown;
-  const stripId = `strip-${f.entry ?? f.question ?? ''}`;
-  const group = many > 1 && f.controls.length > 0;
-  const body = <StripBody f={f} id={stripId} group={group} fromTicket={fromTicket} canChange={canChange} changing={changing}
-    setChanging={setChanging} toPost={toPost} actions={actions} />;
+  return {
+    asking,
+    canChange: !f.waiting && !f.needsWords && !f.follows && f.committed !== false && questionsOf(f).length > 0 && !f.ruling.startsWith('Not in scope') && !f.takenOut && !!answer,
+    // D722: a saved ruling a ticket asked about, with a "Post to" button per ticket.
+    toPost: !f.waiting && f.committed === true && f.entry && actions ? asking : [],
+    fromTicket: f.ticket && !asking.some((t) => t.key === f.ticket) ? f.ticket : null,
+  };
+}
+
+/** D681, D729: one finding on a sentence of the FSD, one closed box: its status as a dot and word at the top with the kind in
+ * words, the FSD and the app side by side, a ticket asking it, and the answer strip at the bottom (tinted while it waits).
+ * What the app does that the FSD doesn't mention is one list instead (`GapList`, D764). */
+export function FindingBox({ f, tickets = [], actions }: { f: Finding; tickets?: LinkedTicket[]; actions?: TicketActions }) {
+  const mark = findingMark(f);
+  const { asking, ...rest } = useFollowUps(f, tickets, actions);
   return (
     <div className="finding">
       <div className="finding-head">
         <Dot tone={mark.tone} word={mark.word} />
         <span className="finding-kind-says">{f.takenOut ? "The FSD said it; the app doesn't do it." : kindSays[f.kind]}</span>
       </div>
-      {group ? (
-        // D739: a group of controls has nothing on the FSD's side; one line says where and how many.
-        <p className="controls-where"><ControlsWhere controls={f.controls} /></p>
-      ) : <div className="compare">
+      <div className="compare">
         <div className="side side-fsd">
           <span className="side-label">{f.takenOut ? 'The FSD said' : 'The FSD says'}</span>
           {f.fsd ? <span className="side-text"><Inline text={f.fsd} /></span> : <span className="side-text none">{fsdNone}</span>}
@@ -514,29 +415,21 @@ export function FindingBox({ f, tickets = [], actions }: { f: Finding; tickets?:
           {f.app.map((a, i) => (
             <span key={i} className="side-text"><Inline text={a} /></span>
           ))}
-          {f.controls.length > 0 && <ControlList controls={f.controls} />}
-          {appEmpty && <span className="side-text none">{appNone(f)}</span>}
+          {f.app.length === 0 && <span className="side-text none">{appNone(f)}</span>}
         </div>
-      </div>}
+      </div>
       {asking.map((t) => <TicketNote key={t.key} t={t} actions={actions} />)}
       <div className={f.waiting || f.needsWords ? 'ruling-strip waiting' : 'ruling-strip'}>
-        <div className="strip-head">
-          {/* The box's top already says "Needs your ruling": the strip doesn't say it again (fresh review, D728). */}
-          {!(f.waiting && f.committed !== false && f.ruling === 'Waiting for a ruling') ? <RulingLine f={f} /> : <span />}
-          {hasMore && (
-            <button type="button" className="button button-secondary strip-toggle" aria-expanded={shown} aria-controls={stripId} onClick={() => setShown(!shown)}>
-              {shown ? 'Hide answers' : `Show ${many} answers`}
-              <ChevronDown className={shown ? 'chevron-down open' : 'chevron-down'} />
-            </button>
-          )}
-        </div>
-        {open && !group && body}
+        {/* The box's top already says "Needs your ruling": the strip doesn't say it again (fresh review, D728). */}
+        {saysMore(f) && <RulingLine f={f} />}
+        <StripBody f={f} {...rest} actions={actions} />
       </div>
-      {/* D739: a group's controls sit below the tinted line, on the box's own background. */}
-      {open && group && body}
     </div>
   );
 }
+
+/** Whether the ruling line adds anything to the status word. */
+export const saysMore = (f: Finding) => !(f.waiting && f.committed !== false && f.ruling === 'Waiting for a ruling');
 
 /** D760: a ruling that changes the FSD isn't finished while the FSD still has the old words: said, never left to look done. */
 export function oldWordsSay(f: Pick<Finding, 'oldWords' | 'takeOut'>): string {
@@ -544,29 +437,25 @@ export function oldWordsSay(f: Pick<Finding, 'oldWords' | 'takeOut'>): string {
   return f.takeOut ? 'The FSD still has this sentence. Saving takes it out.' : 'The FSD still has the old words. Saving puts the new ones in.';
 }
 
-function StripBody({ f, id, group, fromTicket, canChange, changing, setChanging, toPost, actions }: {
-  f: Finding; id: string; group: boolean; fromTicket: string | null; canChange: boolean; changing: boolean;
-  setChanging: (c: boolean) => void; toPost: LinkedTicket[]; actions?: TicketActions;
+/** The answers and what else can be done, under a finding or in its row of the list (`about`). */
+export function StripBody({ f, fromTicket, canChange, toPost, actions, about, places }: {
+  f: Finding; places?: Places; fromTicket: string | null; canChange: boolean; toPost: LinkedTicket[]; actions?: TicketActions; about?: string;
 }) {
+  const [changing, setChanging] = useState(false);
+  const goesTo = f.goesIn && places?.sections.find((s) => s.id === f.goesIn)?.label;
   return (
-        <div className={group ? 'strip-body control-list' : 'strip-body'} id={id}>
-        {fromTicket && <span className="note">From the reply on {fromTicket}.</span>}
-        {f.oldWords && <p className="old-words">{oldWordsSay(f)}</p>}
-        {f.words && <span className="ruling-words"><span className="finding-label">The new words: </span>“<Inline text={f.words} />”</span>}
-        <UndoAnswer f={f} />
-        {canChange && !changing && (
-          <button type="button" className="link-button inline" onClick={() => setChanging(true)}>Change</button>
-        )}
-        {changing ? (
-          <>
-            <AnswerBox f={f} choices={kindChoices(f)} onDone={() => setChanging(false)} />
-            <button type="button" className="link-button inline" onClick={() => setChanging(false)}>Keep the ruling as it is</button>
-          </>
-        ) : (
-          <AnswerBox f={f} />
-        )}
-        {toPost.map((t) => <PostRuling key={t.key} t={t} entry={f.entry!} actions={actions!} />)}
-        </div>
+    <div className="strip-body">
+      {fromTicket && <span className="note">From the reply on {fromTicket}.</span>}
+      {f.oldWords && <p className="old-words">{oldWordsSay(f)}</p>}
+      {f.words && <span className="ruling-words"><span className="finding-label">The new words: </span>“<Inline text={f.words} />”{goesTo && <> At the end of {goesTo}.</>}</span>}
+      <UndoAnswer f={f} />
+      {canChange && !changing && (
+        <button type="button" className="link-button inline" onClick={() => setChanging(true)}>Change</button>
+      )}
+      <AnswerFor f={f} override={changing ? kindChoices(f) : undefined} onDone={() => setChanging(false)} about={about} places={places} />
+      {changing && <button type="button" className="link-button inline" onClick={() => setChanging(false)}>Keep the ruling as it is</button>}
+      {toPost.map((t) => <PostRuling key={t.key} t={t} entry={f.entry!} actions={actions!} />)}
+    </div>
   );
 }
 

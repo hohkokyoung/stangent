@@ -23,6 +23,7 @@ edit `rulings.yaml`; you turn their words into `stangent fsd rule` calls, and th
      `… <n> code --take-out`. If they leave it for later, plain `code`, and say the FSD keeps the old words until then.
    - code the FSD doesn't mention: `… <n> keep --words '<what it should do, in their words>'` or `… <n> remove`. A keep
      needs one sentence (D417): if the PM says only "keep it", ask what the kept code should do, and use their answer.
+     If they say which section it belongs in, add `--section <its number or id>` (D767).
    - the rule in their own words: `… <n> --words '<their words, as they said them>'`
    - a note to keep: add `--note '<their words>'` (it replaces an earlier note on that item)
    - undo an answer: `… <n> clear`; remove an item the review didn't find again: `… <n> drop`

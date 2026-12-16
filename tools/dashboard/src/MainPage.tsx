@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import type { Behaviour, Changes, Finding, LinkedTicket, ReadingBlock, Row, SectionRank, TestArea, TestsData, TicketsData, TruthMapData } from './types';
+import type { Behaviour, Changes, Feature, FeatureGroup, Finding, FeatureRank, LinkedTicket, ReadingBlock, Row, TestArea, TestsData, TicketsData, TruthMapData } from './types';
 import { getJson, postJson } from './api';
-import { FindingBox, Writes, mergeFindings, partsOf, type TicketActions } from './TruthMap';
-import { AreaBody, byScreen, coverageWords, PriorityPicker, priorityWords, ScreenGroup, TestsSave, type TestAnswer, type UnderBehaviour } from './TestsPage';
-import { PlaceBehaviour, type PlaceSentence, type SectionChoice } from './Place';
+import { FindingBox, Writes, type TicketActions } from './TruthMap';
+import { AreaBody, AreaDetail, byScreen, coverageWords, RankBox, sameAs, ScreenGroup, TestsSave, type TestAnswer } from './TestsPage';
+import type { PlaceSentence, RuleOn, SectionChoice } from './Place';
+import { FeatureQuestion, type Deciding } from './Features';
+import { GapList } from './Gaps';
 import { Blocks } from './FsdPage';
 import { ChevronDown, ChevronRight } from './icons';
 
@@ -27,74 +29,69 @@ const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 export type ListFilter = 'all' | 'needs' | 'not-checked';
 
-/** D755: behaviours no sentence links to that look like they belong to one section (or to either of two, when both fit). */
-export type Suggestion = { key: string; label: string; sections: SectionChoice[]; behaviours: Behaviour[] };
-
-/** One line in the list: a section of the FSD, or what the app does that no section says. An area of the app is never a line
- * (D734) and has no page (D738). D754: a section's `behaviours` are the ones its own sentences link to, never the rest of their
- * part of the app; `looksLike` counts those code suggests it has no sentence for. On the backlog, `suggestions` are those, by
- * section, and `areas` the parts holding behaviours that fit no section. `cases`: the edge cases waiting in what the Tests tab
- * lists. */
+/** One line in the list: a section of the FSD, a feature of the app the FSD has no section for (D761), or what has no place yet.
+ * An area of the app is never a line (D734) and has no page (D738). What belongs where is the grouping step's answer, never this
+ * page's (D761). `behaviours` of a section are the ones its own sentences link to (D754); `noSentence` the feature's others, shown
+ * apart, and `parts` the parts of the app those sit in that are ranked nowhere else. On the backlog, `areas` are the parts
+ * holding what is undecided or belongs nowhere. `chapter` is the heading its line sits under, `menu` the label under that. `cases`: the edge cases waiting in what the Tests tab lists. */
 export type Item = {
-  kind: 'section'; key: string; label: string; chapter: string; need: number; notChecked: boolean; backlog: boolean; rows: Row[];
-  behaviours: Behaviour[]; rank: SectionRank | null; looksLike: number; suggestions: Suggestion[]; areas: TestArea[]; cases: number;
+  kind: 'section' | 'feature'; key: string; label: string; chapter: string; menu: string; need: number; notChecked: boolean; backlog: boolean; rows: Row[];
+  behaviours: Behaviour[]; rank: FeatureRank | null; noSentence: Behaviour[]; areas: TestArea[]; cases: number; where: string;
+  /** D762: the feature with its question and its rulings, on a line the FSD has no section for. */
+  feature: Feature | null;
 };
 
 const casesIn = (list: Behaviour[]) => list.reduce((n, b) => n + b.cases.filter((c) => c.answer === null).length, 0);
 const casesWaiting = (a: TestArea) => casesIn(a.behaviours);
-const nothingElse = { behaviours: [] as Behaviour[], rank: null, looksLike: 0, suggestions: [] as Suggestion[], areas: [] as TestArea[] };
+const nothingElse = { behaviours: [] as Behaviour[], rank: null, noSentence: [] as Behaviour[], areas: [] as TestArea[], menu: '', where: '', feature: null as Feature | null };
 
-/** The list's lines in order: the FSD's chapters and sections, then "Not in any section". Each behaviour of the app is in one
- * place (D754): with every section whose sentences link to it, else under the section it looks like, else under no section. */
+/** Where the app has a feature of its own, as its own menu says it: "Settings, under Account". */
+const whereOf = (g: Pick<FeatureGroup, 'screen' | 'menu'>) => (g.screen ? (g.menu ? `${g.screen}, under ${g.menu}` : g.screen) : '');
+
+/** The list's lines in order: the FSD's chapters and sections, the features the FSD has no section for, then the rest. */
 export function listItems(map: TruthMapData, tests: TestsData | null): Item[] {
   const out: Item[] = [];
   const all = (tests?.areas ?? []).flatMap((a) => a.behaviours);
   const linkedHere = (b: Behaviour) => (b.sections ?? []).filter((s) => s.doc === map.doc);
-  const fitsHere = (b: Behaviour) => (b.fits ?? []).filter((s) => s.doc === map.doc);
-  const unlinked = all.filter((b) => linkedHere(b).length === 0);
-  const labels = new Map(sectionChoices(map).map((s) => [s.id, s.label]));
+  const groups = tests?.groups ?? [];
+  const inGroup = (g: FeatureGroup | undefined) => (g ? all.filter((b) => b.group === g.id) : []);
   for (const c of map.chapters) {
     if (c.extra) continue;
     const chapter = c.rows.length > 1 ? [c.number, c.title].filter(Boolean).join(' ') : '';
     for (const r of c.rows) {
       const behaviours = all.filter((b) => linkedHere(b).some((s) => s.section === r.key));
+      const noSentence = inGroup(groups.find((g) => g.doc === map.doc && g.section === r.key)).filter((b) => linkedHere(b).length === 0);
       out.push({
         ...nothingElse, kind: 'section', key: r.key, label: [r.number, r.title].filter(Boolean).join(' '), chapter, need: r.need ?? 0,
         notChecked: r.sectionStatus === 'not-checked', backlog: false, rows: [r],
         behaviours, rank: tests?.sections?.find((s) => s.doc === map.doc && s.section === r.key) ?? null,
-        looksLike: unlinked.filter((b) => fitsHere(b).some((s) => s.section === r.key)).length, cases: casesIn(behaviours),
+        noSentence, cases: casesIn(behaviours) + casesIn(noSentence),
       });
     }
   }
-  const suggestions = new Map<string, Suggestion>();
-  const placed = new Set<Behaviour>();
-  for (const b of unlinked) {
-    const fits = fitsHere(b).filter((s) => labels.has(s.section));
-    if (fits.length === 0) continue;
-    const key = fits.map((s) => s.section).join('+');
-    const sections = fits.map((s) => ({ id: s.section, label: labels.get(s.section)! }));
-    const at = suggestions.get(key) ?? { key, label: sections.map((s) => s.label).join(' or '), sections, behaviours: [] };
-    at.behaviours.push(b);
-    suggestions.set(key, at);
-    placed.add(b);
+  // D762: the features with their rulings; from the tests' list alone when the truth map has none to give.
+  const listed = map.features ?? groups.filter((g) => !g.section);
+  for (const g of listed) {
+    const noSentence = all.filter((b) => b.group === g.id);
+    const feature = 'row' in g ? g : null;
+    out.push({ ...nothingElse, kind: 'feature', key: g.id, label: g.part ? plainArea(g.title) : g.title, chapter: g.screen || 'Other parts of the app', menu: (g.screen && g.menu) || '', where: whereOf(g), need: feature?.row.need ?? 0, notChecked: false,
+      backlog: false, rows: feature ? [feature.row] : [], feature, rank: groups.find((x) => x.id === g.id)?.rank ?? null, noSentence, cases: casesIn(noSentence) });
   }
-  const order = [...labels.keys()];
-  const sorted = [...suggestions.values()].sort((a, b) => order.indexOf(a.sections[0].id) - order.indexOf(b.sections[0].id) || a.sections.length - b.sections.length);
   // What is left of each part: a part whose every behaviour has a place isn't listed; shared code, which has none, is.
   const areas = (tests?.areas ?? []).map((a) => {
-    const rest = a.behaviours.filter((b) => linkedHere(b).length === 0 && !placed.has(b));
+    const rest = a.behaviours.filter((b) => !b.group && linkedHere(b).length === 0);
     return rest.length === a.behaviours.length ? a : { ...a, ...a.left, behaviours: rest };
   }).filter((a, i) => a.behaviours.length > 0 || tests!.areas[i].behaviours.length === 0);
-  const cases = casesIn([...placed]) + areas.reduce((n, a) => n + casesWaiting(a), 0);
+  const cases = areas.reduce((n, a) => n + casesWaiting(a), 0);
   const extra = map.chapters.filter((c) => c.extra);
   const none = extra.find((c) => c.rows.some((r) => r.backlog));
   const backlogRows = none?.rows ?? [];
-  if (backlogRows.length > 0 || areas.length > 0 || sorted.length > 0)
-    out.push({ ...nothingElse, kind: 'section', key: backlogRows[0]?.key ?? 'not-in-any-section', label: 'What the app does that no section says', chapter: 'Not in any section',
-      need: backlogRows.reduce((n, r) => n + (r.need ?? 0), 0), notChecked: false, backlog: true, rows: backlogRows, suggestions: sorted, areas, cases });
+  if (backlogRows.length > 0 || areas.length > 0)
+    out.push({ ...nothingElse, kind: 'section', key: backlogRows[0]?.key ?? 'not-in-any-section', label: map.features ? 'What belongs to no feature' : 'What the app does that no section says', chapter: '',
+      need: backlogRows.reduce((n, r) => n + (r.need ?? 0), 0), notChecked: false, backlog: true, rows: backlogRows, areas, cases });
   const scope = extra.find((c) => c !== none);
   if (scope && scope.rows.length > 0)
-    out.push({ ...nothingElse, kind: 'section', key: 'not-in-scope', label: 'Pages the FSD leaves out', chapter: 'Not in any section', need: 0, notChecked: false, backlog: false, rows: scope.rows, cases: 0 });
+    out.push({ ...nothingElse, kind: 'section', key: 'not-in-scope', label: 'Pages the FSD leaves out', chapter: '', need: 0, notChecked: false, backlog: false, rows: scope.rows, cases: 0 });
   return out;
 }
 
@@ -103,7 +100,7 @@ export function listItems(map: TruthMapData, tests: TestsData | null): Item[] {
 function holdingArea(items: Item[], tests: TestsData | null, number: string): Item | undefined {
   const its = new Set(tests?.areas.find((a) => a.number === number)?.behaviours ?? []);
   return items.find((i) => i.areas.some((a) => a.number === number)) ?? items.find((i) => i.behaviours.some((b) => its.has(b)))
-    ?? items.find((i) => i.suggestions.some((s) => s.behaviours.some((b) => its.has(b))));
+    ?? items.find((i) => i.noSentence.some((b) => its.has(b)));
 }
 
 /** The FSD's sections a sentence can go in, in order. */
@@ -133,7 +130,7 @@ export function searchItems(items: Item[], query: string, tickets: LinkedTicket[
   return items.filter((i) => {
     if (i.label.toLowerCase().includes(q)) return true;
     const says = (b: Behaviour) => b.screen.toLowerCase().includes(q) || b.name.toLowerCase().includes(q);
-    if (i.behaviours.some(says) || i.suggestions.some((s) => s.behaviours.some(says))) return true;
+    if (i.behaviours.some(says) || i.noSentence.some(says)) return true;
     if (i.areas.some((area) => plainArea(area.name).toLowerCase().includes(q) || area.name.toLowerCase().includes(q) || area.behaviours.some(says))) return true;
     return i.rows.some((r) => (r.sentences ?? []).some((s) => s.text.toLowerCase().includes(q)) || r.findings.some((f) => (f.entry && ticketEntries.has(f.entry)) || (f.fsd ?? '').toLowerCase().includes(q)));
   });
@@ -145,7 +142,7 @@ const num = (n: number) => (n < spell.length ? spell[n] : String(n));
 // ---- the page --------------------------------------------------------------------------------------------------------
 
 /** `area`: a part of the app to show opened on the Tests tab (D738: an old `?area=N` link, or an opened row). */
-type Selection = { item: string | null; tab: Tab; area?: string | null; /** D755: "See them": the section whose suggestions to show opened. */ fits?: string | null };
+type Selection = { item: string | null; tab: Tab; area?: string | null};
 export type Tab = 'text' | 'rulings' | 'tests' | 'tickets';
 const tabs: [Tab, string][] = [['text', 'The text'], ['rulings', 'Rulings'], ['tests', 'Tests'], ['tickets', 'Tickets']];
 
@@ -198,8 +195,8 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
   // padded column a section does, so reading and failing keep the page's margin.
   if (error) return <div className="detail"><Message title="Truth map" text={`The truth map couldn't be read: ${error}`} alert /></div>;
   if (!map) return <div className="detail"><Message title="Truth map" text="Reading the truth map…" /></div>;
-  const answer = async (questions: number[], a: string | null, words?: string, takeOut?: boolean) => {
-    await postJson(`/api/rule/${encodeURIComponent(doc)}`, { questions, answer: a, words, takeOut, mapId: map.mapId });
+  const answer = async (questions: number[], a: string | null, words?: string, takeOut?: boolean, section?: string) => {
+    await postJson(`/api/rule/${encodeURIComponent(doc)}`, { questions, answer: a, words, takeOut, section, mapId: map.mapId });
     await reload();
   };
   const testAnswer: TestAnswer = async (number, call, note, weight) => {
@@ -211,6 +208,10 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
     await reload();
     return done.written.some((w) => w.how === 'linked') ? done.summary : undefined;
   };
+  const ruleOn: RuleOn = async (on, answer) => {
+    await postJson(`/api/rule-on/${encodeURIComponent(doc)}`, { on, answer, mapId: tests?.mapId });
+    await reload();
+  };
   const actions: TicketActions = {
     pull: async (key) => { await postJson('/api/ticket-pull', { key }); await reload(); },
     post: async (key, entry) => { await postJson(`/api/ticket-post/${encodeURIComponent(doc)}`, { key, entry }); await reload(); },
@@ -218,12 +219,12 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
   return (
     <Writes.Provider value={answer}>
       <MainView map={map} changes={changes} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions} onTestAnswer={testAnswer}
-        onTestsSaved={reload} onPlace={place} />
+        onTestsSaved={reload} onPlace={place} onRuleOn={ruleOn} />
     </Writes.Provider>
   );
 }
 
-export function MainView({ map, changes, tests, testsNote = null, tickets, actions, onTestAnswer, onTestsSaved, onPlace }: {
+export function MainView({ map, changes, tests, testsNote = null, tickets, actions, onTestAnswer, onTestsSaved, onPlace, onRuleOn }: {
   map: TruthMapData;
   changes: Changes | null;
   tests: TestsData | null;
@@ -233,6 +234,7 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   onTestAnswer?: TestAnswer;
   onTestsSaved?: () => Promise<void>;
   onPlace?: PlaceSentence;
+  onRuleOn?: RuleOn;
 }) {
   const items = useMemo(() => listItems(map, tests), [map, tests]);
   const [sel, setSel] = useState<Selection>(readSelection);
@@ -255,17 +257,15 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   useEffect(() => {
     if (current && current.key !== sel.item) writeSelection({ item: current.key, tab: sel.tab }, false);
   }, [current, sel]);
-  const pick = (key: string, tab: Tab = sel.tab, fits: string | null = null) => {
+  const pick = (key: string, tab: Tab = sel.tab) => {
     setNotice(null);
-    const next = { item: key, tab, fits };
+    const next = { item: key, tab };
     setSel(next);
     writeSelection(next, true);
     detail.current?.scrollTo?.({ top: 0 });
     window.scrollTo?.({ top: 0 });
     requestAnimationFrame(() => {
-      const row = fits ? detail.current?.querySelector<HTMLElement>('.area-row-head[aria-expanded="true"]') : null;
-      (row ?? detail.current?.querySelector<HTMLElement>('h1'))?.focus({ preventScroll: true });
-      row?.scrollIntoView({ block: 'center' });
+      detail.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
     });
   };
 
@@ -283,16 +283,15 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   return (
     <div className="split">
       <Contents items={items} shown={shown} current={current?.key ?? null} filter={filter} setFilter={setFilter}
-        query={query} setQuery={setQuery} onPick={(k) => pick(k)} sections={map.sections} />
+        query={query} setQuery={setQuery} onPick={(k) => pick(k)} />
       <div className="detail" ref={detail}>
         {!current ? (
           <Message title="Truth map" text="This FSD has no sections yet." />
         ) : (
-          <SectionView key={`${current.key}|${sel.fits ?? ''}`} item={current} openFits={sel.fits ?? null} map={map} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions}
+          <SectionView key={current.key} item={current} map={map} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions}
             tab={sel.item === current.key || !sel.area ? sel.tab : 'tests'} openArea={sel.area ?? null}
-            onTab={(t) => { setSel({ item: current.key, tab: t, fits: sel.fits }); writeSelection({ item: current.key, tab: t }, false); }}
-            onTestAnswer={onTestAnswer} onTestsSaved={onTestsSaved} onPlace={place}
-            onLeftovers={() => { const left = items.find((i) => i.backlog); if (left) pick(left.key, 'tests', current.key); }} />
+            onTab={(t) => { setSel({ item: current.key, tab: t }); writeSelection({ item: current.key, tab: t }, false); }}
+            onTestAnswer={onTestAnswer} onTestsSaved={onTestsSaved} onPlace={place} onRuleOn={onRuleOn} />
         )}
         <nav className="prev-next" aria-label="Sections">
           {prev ? <button type="button" className="link-button" onClick={() => pick(prev.key)}>{filter === 'needs' ? 'Previous that needs you: ' : 'Previous: '}{prev.label}</button> : <span />}
@@ -304,7 +303,7 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
             {unsaved === 0 && !other && toWrite > 0 ? (
               <span>
                 <strong>{toWrite === 1 ? '1 ruling isn’t in the FSD yet.' : `${toWrite} rulings aren’t in the FSD yet.`}</strong>{' '}
-                Saving changes the FSD’s sentence.
+                Saving puts {toWrite === 1 ? 'it' : 'them'} in.
               </span>
             ) : <span>
               <strong>{unsaved === 0 ? "The FSD's changes are" : unsaved === 1 ? '1 answer is' : `${unsaved} answers are`} not saved yet.</strong>{' '}
@@ -318,19 +317,19 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   );
 }
 
-function Contents({ items, shown, current, filter, setFilter, query, setQuery, onPick, sections }: {
+function Contents({ items, shown, current, filter, setFilter, query, setQuery, onPick }: {
   items: Item[]; shown: Item[]; current: string | null; filter: ListFilter; setFilter: (f: ListFilter) => void;
-  query: string; setQuery: (q: string) => void; onPick: (key: string) => void; sections: number;
+  query: string; setQuery: (q: string) => void; onPick: (key: string) => void;
 }) {
   const counts: Record<ListFilter, number> = {
-    all: items.filter((i) => i.kind === 'section' && !i.backlog && i.key !== 'not-in-scope').length,
+    all: items.length,
     needs: items.filter(needsYou).length,
     'not-checked': items.filter((i) => i.kind === 'section' && i.notChecked).length,
   };
-  const fsd = shown;
   const [folded, setFolded] = useState(true);
   const here = items.find((i) => i.key === current);
-  let lastChapter = '';
+  const narrowed = query.trim() !== '' || filter !== 'all';
+  const goTo = (k: string) => { setFolded(true); onPick(k); };
   return (
     <nav className="pane" aria-label="Contents">
       {/* Below tablet width the list folds under one button, so the picked section comes first. */}
@@ -345,33 +344,71 @@ function Contents({ items, shown, current, filter, setFilter, query, setQuery, o
           <input type="search" placeholder="Section, screen or ticket" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <div className="quiet-tabs" role="group" aria-label="Show">
-          {([['all', 'All'], ['needs', 'Needs you'], ['not-checked', 'Not checked']] as [ListFilter, string][]).map(([f, label]) => (
+          {([['all', 'All'], ['needs', 'Needs you'], ['not-checked', 'Nothing found']] as [ListFilter, string][]).map(([f, label]) => (
             <button key={f} type="button" className="quiet-tab" aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {label} <span className="quiet-count">{counts[f]}</span>
             </button>
           ))}
         </div>
-        <p className="legend">A number is how many things wait on you there. “Not checked” means no code was found to compare.</p>
+        <p className="legend">A number is how many things wait on you there.</p>
       </div>
-      <div className="pane-group">
-        <h2 className="pane-heading">The FSD <span>{sections} sections</span></h2>
-        {fsd.length === 0 && <p className="pane-empty">{query ? 'No section matches.' : 'No section matches this filter.'}</p>}
-        <ul className="pane-list">
-          {fsd.map((i) => {
-            const head = i.kind === 'section' && i.chapter && i.chapter !== lastChapter ? i.chapter : null;
-            if (i.kind === 'section') lastChapter = i.chapter;
-            return (
-              <li key={i.key}>
-                {head && <span className="pane-chapter">{head}</span>}
-                <PaneLink item={i} current={current === i.key} onPick={(k) => { setFolded(true); onPick(k); }} />
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <PaneList items={shown} current={current} onPick={goTo} openAll={narrowed} />
       </div>
     </nav>
   );
+}
+
+/** The list as one tree (D762, D765): each chapter of the FSD, then each screen the app has features on that the FSD has no section
+ * for, a heading that folds, its lines set in under it along a guide line. A folded heading says how much waits under it; the one
+ * holding the picked line is never folded, nor any while the list is searched or filtered. The FSD's start open, the others folded. */
+function PaneList({ items, current, onPick, openAll }: { items: Item[]; current: string | null; onPick: (key: string) => void; openAll: boolean }) {
+  const [turned, setTurned] = useState<Record<string, boolean>>({});
+  if (items.length === 0) return <p className="pane-empty">Nothing matches.</p>;
+  // Runs of lines under one heading; a chapter that is one section is a line of its own.
+  const runs = runsOf(items, (a, b) => a.chapter !== '' && a.chapter === b.chapter && a.kind === b.kind);
+  return (
+    <ul className="pane-list">
+      {runs.map((run) => {
+        const { chapter, kind, key } = run[0];
+        if (!chapter) return <li key={key}><PaneLink item={run[0]} current={current === key} onPick={onPick} /></li>;
+        const name = `${kind} ${chapter}`;
+        const open = openAll || (turned[name] ?? (kind === 'section' || run.some((i) => i.key === current)));
+        const waits = run.reduce((sum, i) => sum + waitingOn(i), 0);
+        const id = `pane-${name}`.replace(/[^0-9a-zA-Z-]+/g, '-');
+        const links = (list: Item[]) => list.map((i) => <li key={i.key}><PaneLink item={i} current={current === i.key} onPick={onPick} /></li>);
+        return (
+          <li key={name}>
+            <button type="button" className="pane-chapter" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setTurned({ ...turned, [name]: !open })}>
+              <ChevronRight className={open ? 'chevron open' : 'chevron'} />
+              <span className="pane-label">{chapter}</span>
+              {!open && waits > 0 && <span className="pane-count" aria-label={`${waits} waiting on you under it`}>{waits}</span>}
+            </button>
+            {open && (
+              <ul className="pane-sub" id={id}>
+                {runsOf(run, (a, b) => a.menu === b.menu).map((part) => !part[0].menu ? links(part) : (
+                  <li key={part[0].menu}>
+                    <p className="pane-menu" id={`${id}-${part[0].key}`}>{part[0].menu}</p>
+                    <ul className="pane-part" aria-labelledby={`${id}-${part[0].key}`}>{links(part)}</ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Neighbours that belong together, in the list's order. */
+function runsOf(items: Item[], together: (a: Item, b: Item) => boolean): Item[][] {
+  const runs: Item[][] = [];
+  for (const i of items) {
+    const last = runs[runs.length - 1];
+    if (last && together(last[0], i)) last.push(i);
+    else runs.push([i]);
+  }
+  return runs;
 }
 
 function PaneLink({ item, current, onPick }: { item: Item; current: boolean; onPick: (k: string) => void }) {
@@ -379,9 +416,7 @@ function PaneLink({ item, current, onPick }: { item: Item; current: boolean; onP
   return (
     <button type="button" className="pane-item" aria-current={current ? 'true' : undefined} onClick={() => onPick(item.key)}>
       <span className="pane-label">{item.label}</span>
-      {item.kind === 'section' && item.notChecked ? (
-        <span className="pane-note">Not checked</span>
-      ) : waitingOn(item) > 0 ? (
+      {waitingOn(item) > 0 ? (
         <span className="pane-count" aria-label={`${waitingOn(item)} waiting on you`}>{waitingOn(item)}</span>
       ) : backlog && item.need > 0 ? (
         <span className="pane-count backlog" aria-label={`${item.need} to place in the FSD later`}>{item.need}</span>
@@ -403,21 +438,22 @@ export function backlogSays(rows: Row[]): string {
   return rest.length ? `${lead} ${capital(rest.join('; '))}.` : lead;
 }
 
-/** D754, D755: the findings above are what the review listed; its tests list every behaviour no sentence links to, so the two
- * counts differ: said, so a PM adding them up isn't left wondering. */
+/** D754, D761: the findings above are what the review listed; its tests list every behaviour with no place, so the two counts
+ * differ: said, so a PM adding them up isn't left wondering. */
 export function leftoverSays(i: Item): string {
-  const looks = i.suggestions.reduce((n, s) => n + s.behaviours.length, 0);
-  const all = looks + i.areas.reduce((n, a) => n + a.behaviours.length, 0);
-  if (all === 0) return '';
-  const lead = ` Tests lists everything without a sentence, found by the review or not: ${howMany(all)}`;
-  return looks === 0 ? `${lead}.` : `${lead}, ${looks === all ? 'all' : num(looks)} of which look like a section’s.`;
+  const all = i.areas.flatMap((a) => a.behaviours);
+  const nowhere = all.filter((b) => b.grouped).length;
+  if (all.length === 0) return '';
+  return ` Tests lists what has no feature: ${all.length - nowhere > 0 ? `${howMany(all.length - nowhere)} not placed yet` : ''}${nowhere > 0 && nowhere < all.length ? ' and ' : ''}${nowhere > 0 ? `${howMany(nowhere)} that belong${nowhere === 1 ? 's' : ''} nowhere` : ''}.`;
 }
 
+/** The group a list is in when nothing in it waits or was answered (D764). */
+const notInFsd = 'Not in the FSD';
 const needsYouFinding = (f: Finding) => f.waiting || f.needsWords || f.committed === false;
 const findingGroup = (f: Finding) => (needsYouFinding(f) ? 'Needs you' : f.kind === 'agreed' ? 'Agreed' : f.kind === 'not-a-match' ? 'Not a match' : f.ruling.startsWith('Not in scope') ? 'Out of scope' : 'Ruled');
 
 /** D724: the line under a section's title: what waits on the PM, in words, then where the rest stands. */
-export function sectionSays(rows: Row[], waitingTickets: number): string {
+export function sectionSays(rows: Row[], waitingTickets: number, cases = 0): string {
   const findings = rows.flatMap((r) => r.findings);
   const rulings = findings.filter((f) => f.waiting).length;
   const old = findings.filter((f) => f.oldWords === 'owed').length;
@@ -427,8 +463,8 @@ export function sectionSays(rows: Row[], waitingTickets: number): string {
   if (rulings) parts.push(rulings === 1 ? 'a ruling' : `${num(rulings)} rulings`);
   if (words) parts.push(words === 1 ? 'one thing the FSD doesn’t say yet' : `${num(words)} things the FSD doesn’t say yet`);
   if (old) parts.push(old === 1 ? 'a sentence to change in the FSD' : `${num(old)} sentences to change in the FSD`);
-  const lead = parts.length === 0 ? 'Nothing waits on you here.' : `${capital(parts.join(' and '))} ${rulings + words + old === 1 ? 'waits' : 'wait'} on you${waitingTickets ? `; a ticket asks ${waitingTickets === 1 ? 'one of them' : 'some of them'} too` : ''}.`;
-  if (rows.length === 1 && rows[0].sectionStatus === 'not-checked') return 'Not checked: no code was found to compare these sentences with.';
+  const lead = parts.length === 0 ? (cases > 0 ? 'No ruling waits on you here.' : 'Nothing waits on you here.') : `${capital(parts.join(' and '))} ${rulings + words + old === 1 ? 'waits' : 'wait'} on you${waitingTickets ? `; a ticket asks ${waitingTickets === 1 ? 'one of them' : 'some of them'} too` : ''}.`;
+  if (rows.length === 1 && rows[0].sectionStatus === 'not-checked') return 'The review said nothing about this section, so it may or may not match the app.';
   if (sentences.length === 0) return lead;
   const settled = sentences.filter((s) => s.mark !== 'none' && s.mark !== 'needs-you').length;
   if (sentences.length === 1) return `${lead} Its one sentence ${settled ? 'is settled' : sentences[0].mark === 'none' ? 'has no finding' : old ? 'still has the old words' : 'waits on your ruling'}.`;
@@ -437,22 +473,24 @@ export function sectionSays(rows: Row[], waitingTickets: number): string {
   return `${lead} Of the ${num(sentences.length)} sentences, ${rest.join(' and ') || 'none is settled yet'}.`;
 }
 
-/** `count`: how many things waiting it stands for, when not one (a box of merged questions, each answered on its own). */
+/** `count`: how many things waiting it stands for, when not one (a list whose rows are each answered on their own). */
 /** `half`: a heading its items sit under, said once above the first one shown (D755). */
 type Half = { title: string; says: string };
-type TabItem = { id: string; group: string; waiting: boolean; count?: number; node: ReactNode; bare?: boolean; half?: Half };
+/** `always`: shown whatever the "Show" filter says, in its own place (a feature's question on top, D762). `also`: other groups
+ * it shows under, for a list holding rows of several (D764). */
+type TabItem = { id: string; group: string; waiting: boolean; count?: number; node: ReactNode; bare?: boolean; half?: Half; always?: boolean; also?: string[] };
 
-function SectionView({ item, openFits, map, tests, testsNote, tickets, actions, tab, openArea, onTab, onTestAnswer, onTestsSaved, onPlace, onLeftovers }: {
-  item: Item; openFits: string | null; map: TruthMapData; tests: TestsData | null; testsNote: string | null; tickets: LinkedTicket[];
+function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openArea, onTab, onTestAnswer, onTestsSaved, onPlace, onRuleOn }: {
+  item: Item; map: TruthMapData; tests: TestsData | null; testsNote: string | null; tickets: LinkedTicket[];
   actions?: TicketActions; tab: Tab; openArea: string | null; onTab: (t: Tab) => void; onTestAnswer?: TestAnswer; onTestsSaved?: () => Promise<void>;
-  onPlace?: PlaceSentence; onLeftovers: () => void;
+  onPlace?: PlaceSentence; onRuleOn?: RuleOn;
 }) {
   const rows = item.rows;
   const findings = rows.flatMap((r) => r.findings);
   const entries = new Set(findings.map((f) => f.entry).filter(Boolean) as string[]);
   const linked = tickets.filter((t) => t.entries.some((e) => entries.has(e.entry)) || (item.backlog && t.notCovered));
   const waitingTickets = linked.filter((t) => t.waiting);
-  const title = item.backlog ? 'What the app does that no section says' : item.label;
+  const title = item.label;
 
   // D733: The text is the section clean, laid out as the FSD page lays it out: no dot, no word, no filter. Its standing is
   // in Rulings.
@@ -462,40 +500,53 @@ function SectionView({ item, openFits, map, tests, testsNote, tickets, actions, 
     id: 'text', group: 'The text', waiting: false,
     node: <div className="fsd section-text"><Blocks blocks={blocks} /></div>,
   }];
-  // Rulings: what waits first, then the rest in the FSD's order (D726); pages left out of scope under their page.
-  const rulingItems: TabItem[] = rows.flatMap((r) => {
-    const merged = mergeFindings(r.findings);
-    return merged.map((f, i) => ({
-      id: `${r.key}-${i}`, group: findingGroup(f), waiting: needsYouFinding(f), count: Math.max(1, partsOf(f).length),
-      node: (
-        <div className="ruling-item">
-          {rows.length > 1 && i === 0 && r.group && r.group !== rows[rows.indexOf(r) - 1]?.group && <h3 className="ruling-group">{r.group}</h3>}
-          {rows.length > 1 && i === 0 && <h4 className="ruling-page">{r.title}</h4>}
-          <FindingBox f={f} tickets={linked} actions={actions} />
-        </div>
-      ),
-    }));
-  });
   const answerTest = onTestAnswer ?? (async () => {});
   const choices = sectionChoices(map);
-  const placing = (suggested: SectionChoice[]): UnderBehaviour | undefined =>
-    onPlace && ((b) => <PlaceBehaviour b={b} suggested={suggested} sections={choices} onPlace={onPlace} />);
+  // D762: every decision is made here, never on the Tests tab: the feature's one question first, then what the FSD doesn't mention.
+  const deciding: Deciding | undefined = onPlace && onRuleOn && { sections: choices, onPlace, onRule: onRuleOn };
+  const ruledOn = new Set(findings.flatMap((f) => f.flows ?? []));
+  const notSaid = (item.backlog ? item.areas.flatMap((a) => a.behaviours) : item.noSentence).filter((b) => b.id && !ruledOn.has(b.id));
+  // Rulings: what waits first, then the rest in the FSD's order (D726); what the FSD doesn't mention is one list (D764); pages
+  // left out of scope under their page.
+  const gapsOf = (gaps: Finding[], others: Behaviour[], id: string): TabItem[] => gaps.length + others.length === 0 ? [] : [{
+    id, group: gaps.some(needsYouFinding) ? 'Needs you' : gaps.some((f) => !f.follows) ? findingGroup(gaps.find((f) => !f.follows)!) : notInFsd,
+    also: ['Needs you', ...gaps.filter((f) => !f.follows).map(findingGroup)], waiting: gaps.some(needsYouFinding), count: gaps.filter(needsYouFinding).length, always: !!item.feature,
+    node: <GapList findings={gaps} behaviours={others} named={(id) => { const b = tests?.areas.flatMap((a) => a.behaviours).find((x) => x.id === id); return b && (b.shortName || b.name); }} section={item.kind === 'section' && !item.backlog ? item.key : undefined} deciding={deciding} ofFeature={!!item.feature} tickets={linked} actions={actions}
+      suggested={(b) => choices.filter((c) => c.id === item.key || (b.fits ?? []).some((f) => f.doc === map.doc && f.section === c.id))} />,
+  }];
+  const others = deciding ? notSaid : [];
+  const rulingItems: TabItem[] = rows.flatMap((r, n) => {
+    const found: TabItem[] = r.findings.filter((f) => f.kind !== 'not-in-fsd').map((f, i) => ({
+      id: `${r.key}-${i}`, group: findingGroup(f), waiting: needsYouFinding(f), node: <FindingBox f={f} tickets={linked} actions={actions} />,
+    }));
+    const its = [...found, ...gapsOf(r.findings.filter((f) => f.kind === 'not-in-fsd'), n === rows.length - 1 ? others : [], `${r.key}-gaps`)];
+    if (rows.length === 1 || its.length === 0) return its;
+    const [first, ...rest] = its;
+    return [{ ...first, node: (
+      <div className="ruling-item">
+        {r.group && r.group !== rows[n - 1]?.group && <h3 className="ruling-group">{r.group}</h3>}
+        <h4 className="ruling-page">{r.title}</h4>
+        {first.node}
+      </div>
+    ) }, ...rest];
+  });
+  if (rows.length === 0) rulingItems.push(...gapsOf([], others, 'gaps'));
+  if (item.feature) {
+    const q = item.feature.question;
+    rulingItems.unshift({ id: 'feature', group: q.waiting || q.committed === false ? 'Needs you' : 'Ruled', waiting: q.waiting || q.committed === false, count: 1, always: true,
+      node: <FeatureQuestion feature={item.feature} name={item.label} where={item.where}
+        covers={findings.filter((f) => f.follows).length + notSaid.length} deciding={deciding} /> });
+  }
   // D754: the behaviours this section's own sentences link to, and nothing else of their part of the app. On the backlog
-  // (D755): what looks like a section's first, by section, then what fits none, by part.
+  // what has no feature, by part of the app.
   const testItems: TabItem[] = item.backlog
-    ? [
-        ...item.suggestions.map((s) => ({
-          id: s.key, half: looksLikeHalf, group: casesIn(s.behaviours) > 0 ? 'Needs you' : looksLikeHalf.title, waiting: casesIn(s.behaviours) > 0,
-          node: <SuggestionRow s={s} startOpen={s.sections.some((x) => x.id === openFits)} listed={item.areas} all={tests?.areas ?? []} onAnswer={answerTest} under={placing(s.sections)} />,
-        })),
-        ...item.areas.map((a) => ({
-          id: a.number, half: noFitHalf, group: casesWaiting(a) > 0 ? 'Needs you' : noFitHalf.title, waiting: casesWaiting(a) > 0,
-          node: <AreaRow area={a} startOpen={openArea === a.number} onAnswer={answerTest} under={placing([])} />,
-        })),
-      ]
-    : item.behaviours.length + item.looksLike === 0 ? [] : [{
+    ? item.areas.map((a) => ({
+        id: a.number, half: noPlaceHalf, group: casesWaiting(a) > 0 ? 'Needs you' : noPlaceHalf.title, waiting: casesWaiting(a) > 0,
+        node: <AreaRow area={a} startOpen={openArea === a.number} onAnswer={answerTest} />,
+      }))
+    : item.behaviours.length + item.noSentence.length === 0 ? [] : [{
         id: 'tests', group: item.cases > 0 ? 'Needs you' : 'Tests', waiting: item.cases > 0, count: item.cases, bare: true,
-        node: <SectionTests item={item} onAnswer={answerTest} onLeftovers={onLeftovers} />,
+        node: <SectionTests item={item} onAnswer={answerTest} />,
       }];
   const ticketItems: TabItem[] = linked.map((t) => ({
     id: t.key, group: t.waiting ? 'Waits on your ruling' : t.status ?? 'Pulled', waiting: t.waiting,
@@ -517,30 +568,31 @@ function SectionView({ item, openFits, map, tests, testsNote, tickets, actions, 
   const waitingIn = (t: Tab) => (t === 'rulings' ? rulingItems.filter((x) => x.waiting).reduce((n, x) => n + (x.count ?? 1), 0)
     : t === 'tickets' ? waitingTickets.length : t === 'tests' ? item.cases : 0);
   // A section with no sentences of its own (the code no section covers, pages out of scope) opens on its rulings.
-  const available = tabs.filter(([t]) => (t === 'text' ? blocks.length > 0 || !item.backlog && item.key !== 'not-in-scope' : true));
-  const shownTab = available.some(([t]) => t === tab) ? tab : 'rulings';
+  const available = tabs.filter(([t]) => item.kind === 'feature' ? t === 'tests' || t === 'rulings' && !!item.feature || t === 'tickets' && linked.length > 0 : t === 'text' ? blocks.length > 0 || !item.backlog && item.key !== 'not-in-scope' : true);
+  const shownTab = available.some(([t]) => t === tab) ? tab : available[0][0] === 'text' ? 'rulings' : available[0][0];
 
   return (
     <article className="section-view" aria-labelledby="section-title">
       <header className="page-header">
         <h1 id="section-title" tabIndex={-1}>{title}</h1>
         <p className="subtitle">
-          {item.backlog
+          {item.kind === 'feature' ? featureSays(item) : item.backlog
             ? `${backlogSays(rows)}${leftoverSays(item)}`
             : item.key === 'not-in-scope'
               ? 'Pages the FSD leaves out on purpose. Nothing here waits on you; earlier rulings are kept on record.'
-              : sectionSays(rows, waitingTickets.length)}
+              : sectionSays(rows, waitingTickets.length, item.cases)}
           {item.cases > 0 && ` ${item.cases === 1 ? 'An edge case' : `${capital(num(item.cases))} edge cases`} in its tests ${item.cases === 1 ? 'waits' : 'wait'} on you.`}
         </p>
         {map.codeChanged === true && (
           <p className="note">The app's code has changed since the FSD was compared with it, so some rulings may be out of date until <code>stangent fsd rulings-check</code> runs again.</p>
         )}
       </header>
-      <TabbedItems key={item.key} showAll={openFits !== null} tabs={available} tab={shownTab} onTab={onTab} all={all} waitingIn={waitingIn}
+      <TabbedItems key={item.key} tabs={available} tab={shownTab} onTab={onTab} all={all} waitingIn={waitingIn}
         empty={{
           text: 'This section has no sentences of its own.',
           rulings: 'Nothing was found to rule on in this section.',
-          tests: testsNote ? `No test map to read: ${testsNote}` : item.backlog ? 'Everything the app does is linked to a section; open it from that section.' : 'No sentence here links to anything the app does, so there are no tests to show.',
+          tests: testsNote ? `No test map to read: ${testsNote}` : item.backlog ? 'Everything the app does is with its feature; open it from there.'
+            : item.kind === 'feature' ? 'Stangent found no code here that does something a test could check.' : 'No sentence here links to anything the app does, so there are no tests to show.',
           tickets: 'No ticket pulled on this computer, and no ruling from a ticket, is linked to this section.',
         }} />
       {/* D738: the tests' own Save, once under the tab, not once per part. */}
@@ -549,12 +601,13 @@ function SectionView({ item, openFits, map, tests, testsNote, tickets, actions, 
   );
 }
 
-/** D755: the two halves of what no section says. */
-const looksLikeHalf: Half = {
-  title: 'Looks like it belongs to a section',
-  says: 'Matched by code, by screen or by name. None counts as covered until the FSD has a sentence about it.',
-};
-const noFitHalf: Half = { title: 'No section fits', says: 'No sentence of the FSD links to these, and no section matches their screen or name.' };
+const noPlaceHalf: Half = { title: 'No feature yet', says: 'Code can’t tell which feature these belong to, so they are listed by part of the app, never guessed into one.' };
+
+/** D761: the line under the title of a feature the FSD has no section for. */
+export function featureSays(i: Item): string {
+  const at = i.where && ` The app has it in ${i.where}.`;
+  return `Not in the FSD: no section is about this.${at}`;
+}
 
 function HalfHead({ title, says }: Half) {
   return (
@@ -568,24 +621,32 @@ function HalfHead({ title, says }: Half) {
 const waitSays = (n: number) => (n === 0 ? '' : n === 1 ? ' An edge case waits for your answer.' : ` ${n} edge cases wait for your answer.`);
 const howMany = (n: number) => (n === 1 ? '1 behaviour' : `${n} behaviours`);
 
-/** D754, D757: a section's tests: how well its own behaviours are tested, its rank, the behaviours by screen, then how many more
- * look like its own though no sentence says them. */
-function SectionTests({ item, onAnswer, onLeftovers }: { item: Item; onAnswer: TestAnswer; onLeftovers: () => void }) {
-  const { rank, behaviours, looksLike } = item;
+/** D754, D757, D768: a section's or a feature's tests: how well they cover it, its one rank, and its behaviours by screen. Under a section,
+ * apart (D761), what belongs to it though no sentence says it: shown where the PM looks for it, counted as covered by nothing. */
+function SectionTests({ item, onAnswer }: { item: Item; onAnswer: TestAnswer }) {
+  const { rank, behaviours, noSentence } = item;
+  const ruledAll = noSentence.find((b) => b.testMark?.feature)?.testMark;
   return (
     <div className="area-row-body only">
-      {behaviours.length === 0 && <p className="note">No sentence here links to anything the app does, so there are no tests to show yet.</p>}
-      {rank && behaviours.length > 0 && (
-        <>
-          <p className="note">Tests: {coverageWords[rank.coverage]}. {rank.said}{waitSays(item.cases)}</p>
-          <AreaBody as="section" title={item.label} onAnswer={onAnswer} area={{ ...rank, name: item.label, behaviours }} />
-        </>
+      {ruledAll && <p className="feature-ruled">{ruledAll.why} Its tests change when a developer takes it out, not before.</p>}
+      {behaviours.length === 0 && item.kind === 'section' && <p className="note">No sentence here links to anything the app does yet.</p>}
+      {rank && (item.kind === 'feature' || behaviours.length > 0) && (
+        <p className="note">Tests: {coverageWords[rank.coverage]}. {rank.said}{waitSays(casesIn(item.kind === 'feature' ? noSentence : behaviours))}</p>
       )}
-      {looksLike > 0 && (
-        <p className="looks-like">
-          {looksLike === 1 ? 'One more thing the app does looks like it belongs here, but no sentence says it.' : `${looksLike} more things the app does look like they belong here, but no sentence says them.`}{' '}
-          <button type="button" className="link-button" onClick={onLeftovers}>{looksLike === 1 ? 'See it' : 'See them'}</button>
-        </p>
+      {rank && <RankBox rank={rank} title={item.label} as={item.kind} behaviours={[...behaviours, ...noSentence]} onAnswer={onAnswer} />}
+      {rank && behaviours.length > 0 && <AreaDetail as="section" onAnswer={onAnswer} area={{ ...rank, name: item.label, behaviours }} />}
+      {noSentence.length > 0 && item.kind === 'feature' && <NoSentence behaviours={noSentence} item={item} onAnswer={onAnswer} />}
+      {noSentence.length > 0 && item.kind === 'section' && (
+        <section className="no-sentence" aria-labelledby="no-sentence-title">
+          <header className="no-sentence-head">
+            <h2 className="behaviours-title" id="no-sentence-title">No sentence yet</h2>
+            <p className="note">
+              {noSentence.length === 1 ? 'This belongs here, but no sentence says it.' : `These ${noSentence.length} things belong here, but no sentence says them.`}{' '}
+              Rulings is where you say what the FSD should do about {noSentence.length === 1 ? 'it' : 'them'}.{waitSays(casesIn(noSentence))}
+            </p>
+          </header>
+          <NoSentence behaviours={noSentence} item={item} onAnswer={onAnswer} />
+        </section>
       )}
     </div>
   );
@@ -611,42 +672,26 @@ function OpenRow({ id, title, why, waits, side, startOpen = false, children }: {
   );
 }
 
-/** D755: the behaviours that look like one section's, each with a way to add its sentence. A part of the app with nothing left
- * under "No section fits" is ranked here, so every rank stays in reach (D757). */
-function SuggestionRow({ s, startOpen, listed, all, onAnswer, under }: {
-  s: Suggestion; startOpen: boolean; listed: TestArea[]; all: TestArea[]; onAnswer: TestAnswer; under?: UnderBehaviour;
-}) {
-  const parts = all.filter((a) => !listed.some((l) => l.number === a.number) && a.behaviours.some((b) => s.behaviours.includes(b)));
-  const same = (b: Behaviour) => {
-    const taken = b.inherits ?? '';
-    return `Same as the area${taken === '' ? '' : ` (${priorityWords[taken]})`}`;
-  };
+/** Behaviours without a sentence, by screen; what to do about them is on Rulings (D762), and their rank is the feature's (D768). */
+function NoSentence({ behaviours, item, onAnswer }: { behaviours: Behaviour[]; item: Item; onAnswer: TestAnswer }) {
   return (
-    <OpenRow id={`fits-${s.key.replace(/[^0-9a-zA-Z]+/g, '-')}`} title={s.label} why={howMany(s.behaviours.length)} waits={casesIn(s.behaviours)} startOpen={startOpen}>
-      {parts.map((a) => (
-        <div className="area-priority" key={a.number}>
-          <span className="side-label">Priority until they have a sentence</span>
-          <PriorityPicker label={`Priority for ${plainArea(a.name)}`} value={a.priority} saved={a.saved} none="Not set" onPick={(p) => onAnswer(a.number, p || 'clear')} />
-          <p className="note">It covers everything in “{plainArea(a.name)}”, the part of the app these are in, that no section says.</p>
-        </div>
+    <div className="screens">
+      {byScreen(behaviours).map((g) => (
+        <ScreenGroup key={`${g.screen}-${g.behaviours[0].number}`} screen={g.screen} behaviours={g.behaviours} folded={false}
+          same={(b) => sameAs(b, item.kind, item.rank?.priority ?? '')} onAnswer={onAnswer} />
       ))}
-      <div className="screens">
-        {byScreen(s.behaviours).map((g) => (
-          <ScreenGroup key={`${g.screen}-${g.behaviours[0].number}`} screen={g.screen} behaviours={g.behaviours} folded={false} same={same} onAnswer={onAnswer} under={under} />
-        ))}
-      </div>
-    </OpenRow>
+    </div>
   );
 }
 
 /** D738, D755: what is left of a part of the app, opening in place to its priority and the behaviours that fit no section. */
-function AreaRow({ area, startOpen, onAnswer, under }: { area: TestArea; startOpen: boolean; onAnswer: TestAnswer; under?: UnderBehaviour }) {
+function AreaRow({ area, startOpen, onAnswer }: { area: TestArea; startOpen: boolean; onAnswer: TestAnswer }) {
   const title = plainArea(area.name);
   return (
     <OpenRow id={`area-body-${area.number}`} title={title} why={area.behaviours.length === 0 ? 'Code other parts share.' : howMany(area.behaviours.length)}
       waits={casesWaiting(area)} side={`Tests: ${coverageWords[area.coverage]}`} startOpen={startOpen}>
       <p className="note">{area.said}</p>
-      <AreaBody area={area} title={title} onAnswer={onAnswer} under={under} />
+      <AreaBody area={area} title={title} onAnswer={onAnswer} />
     </OpenRow>
   );
 }
@@ -662,17 +707,15 @@ function ticketSays(t: LinkedTicket, findings: Finding[]): string {
 
 /** D725, D726, D729: text tabs, a count only for what waits; a "Show" dropdown at the bar's right narrowing the tab, what
  * waits first; a line saying how many the filter hides. */
-function TabbedItems({ tabs: shownTabs, showAll = false, tab, onTab, all, waitingIn, empty }: {
-  /** The tab opens on All, not on what waits: "See them" asked for things that may wait on nothing (D755). */
-  showAll?: boolean;
+function TabbedItems({ tabs: shownTabs, tab, onTab, all, waitingIn, empty }: {
   tabs: [Tab, string][]; tab: Tab; onTab: (t: Tab) => void; all: Record<Tab, TabItem[]>; waitingIn: (t: Tab) => number; empty: Record<Tab, string>;
 }) {
   const items = all[tab];
-  const groups = [...new Set(items.map((i) => i.group))];
+  const groups = [...new Set(items.flatMap((i) => [i.group, ...(i.also ?? []).filter((g) => g !== 'Needs you')]))];
   const order = ['Needs you', 'Waits on your ruling', ...groups.filter((g) => g !== 'Needs you' && g !== 'Waits on your ruling')];
   const choices = [...order.filter((g) => groups.includes(g)), 'All'];
   const firstWaiting = items.some((i) => i.waiting) && tab !== 'text' ? (groups.includes('Needs you') ? 'Needs you' : 'Waits on your ruling') : 'All';
-  const [show, setShow] = useState<Record<string, string>>(showAll ? { [tab]: 'All' } : {});
+  const [show, setShow] = useState<Record<string, string>>({});
   const chosen = show[tab] && choices.includes(show[tab]) ? show[tab] : firstWaiting;
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -693,9 +736,9 @@ function TabbedItems({ tabs: shownTabs, showAll = false, tab, onTab, all, waitin
   const halves = [...new Set(items.map((i) => i.half))];
   const sorted = tab === 'text' && chosen === 'All' ? items
     : [...items].sort((a, b) => halves.indexOf(a.half) - halves.indexOf(b.half) || Number(b.waiting) - Number(a.waiting));
-  const visible = sorted.filter((i) => chosen === 'All' || i.group === chosen);
+  const visible = sorted.filter((i) => chosen === 'All' || i.group === chosen || i.also?.includes(chosen) || i.always);
   const hidden = items.length - visible.length;
-  const countOf = (g: string) => (g === 'All' ? items.length : items.filter((i) => i.group === g).length);
+  const countOf = (g: string) => (g === 'All' ? items.length : items.filter((i) => i.group === g || g !== 'Needs you' && i.also?.includes(g)).length);
   const pickTab = (t: Tab) => { onTab(t); setMenu(false); };
   const onKey = (e: ReactKeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -716,7 +759,7 @@ function TabbedItems({ tabs: shownTabs, showAll = false, tab, onTab, all, waitin
             </button>
           ))}
         </div>
-        {items.length > 0 && choices.length > 2 && (
+        {items.length > 1 && items.some((i) => !i.always) && choices.length > 2 && (
           <div className="show" ref={menuRef}>
             <button type="button" className="button button-secondary show-button" aria-expanded={menu} aria-controls="show-choices" ref={showButton}
               onClick={() => setMenu(!menu)}>

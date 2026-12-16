@@ -34,13 +34,14 @@ already taken is exit 2, `port_in_use`.
 | `/api/docs` | the project's name (its folder's, "kavita" → "Kavita") and each FSD with a `specs/fsd/<doc>/truth-map.json` |
 | `/api/truth-map/<doc>` | the truth map page's data (below), read from the file on every request; 404 for a doc the listing doesn't name |
 | `/api/changes/<doc>` | D705, read only: answers not saved yet (from the truth map's `committed`), the files under `specs/fsd/<doc>/` a save would commit, the rulings still waiting to become FSD words (`own`, `toPlace` with each question's number, `toDraft`: the app is right and no new sentence yet, D760), the branch, the git name a save would use, the AI draft's state |
-| `POST /api/rule/<doc>` | D705: `{questions, answer, words, mapId}` (D760: and `takeOut`) → `PmAnswers.Apply` per question (as `fsd rule`, refused when `mapId` isn't the map's), then `fsd rulings-check` |
+| `POST /api/rule/<doc>` | D705: `{questions, answer, words, mapId}` (D760: and `takeOut`; D767: and `section`) → `PmAnswers.Apply` per question (as `fsd rule`, refused when `mapId` isn't the map's), then `fsd rulings-check` |
 | `POST /api/words/<doc>` | D705: `fsd write` with no cost cap: the PM's own words; with `{section, item, mapId}`, words about code no section covers placed there; then `rulings-check` |
 | `POST /api/draft/<doc>` | D705, paid: `{maxCost}` (a dollar figure above 0, at most 100) → `plugin/scripts/fsd-write-run.sh --max-cost` in the background; its state in `/api/changes` |
 | `POST /api/review/<doc>` | D705: `fsd check` (gives a new heading its id, the only thing it writes), its list of section changes, and each changed line of the chapters against HEAD, before and after, with the heading above; D760: then each sentence Save itself will change or take out (`FsdWrite.Preview`, nothing written), and `notGoingIn`: the words that can't go in, with why |
 | `POST /api/save/<doc>` | D705: `{mapId}` (D760: refused when the answers changed since the page showed them) → `fsd check`, the PM's sentences written into the chapters (`fsd write`, free) and checked again, then one commit of `rulings.yaml`, `chapters/` and `ids.json` (and `specs/trace.yaml` when the check moved its entries) under `git config user.name`; never a push; then `rulings-check`. If anything fails after the chapters were written, the files go back as they were |
-| `POST /api/place/<doc>` | D755: `{flow, section, words, mapId}` (the test map's id): the PM's sentence about a behaviour no sentence mentions, at the end of the section, linked to it; then `rulings-check` |
-| `/api/tests` | D708, read only (D754–D757: `sections`, each section with a linked behaviour and its rank; each behaviour's `fits`, `fitWhy`, `inherits`; each area's `left`) (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
+| `POST /api/rule-on/<doc>` | D762: `{on, answer, mapId}` (the test map's id): `remove` or `clear` on a whole feature, `feature:<id>`, or one behaviour, `flow:<id>` (`fsd rule-on`); then `rulings-check` |
+| `POST /api/place/<doc>` | D755: `{flow, section, words, mapId}` (the test map's id): the PM's sentence about a behaviour no sentence mentions, or a whole feature (D762, `flow` is then `feature:<id>`), at the end of the section, linked to it; then `rulings-check` |
+| `/api/tests` | D708, read only (D754–D757: `sections`, each section something belongs to and its rank; D768: a feature's `rank` in `groups`; each behaviour's `fits`, `fitWhy`, `inherits`; D761: `groups`, and each behaviour's `group`, `grouped`, `groupWhy`; each area's `left`) (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
 | `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 gap` with a note), refused when `mapId` isn't the map's |
 | `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and exactly the pages it writes or removes, by name (never a page written by hand beside them), under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
 | `/api/tickets/<doc>` | D721, read only: `TicketLinks.Build`, the tickets linked to the truth map: by a ruling's `jira:` line (committed, every machine) or a ticket pulled here whose latest bug proof stopped on an entry (matched by the entry's section and sentence or link); each with its title, status, a link to the original (none for a replay's `.invalid` site), when it was pulled, Stangent's posted question, the latest comment after it (Stangent's own left out), whether the question still waits, and the rulings posted back |
@@ -133,13 +134,15 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
 
 - **The list on the left:** a search field ("Section, screen or ticket": a section by its number, title or words, or by
   a part of the app on its Tests tab (its name or a screen in it), a ticket by its key or title, landing on its section); a quiet filter, All, Needs
-  you, Not checked, each with its count; one line saying what a number means. Then "The FSD": sections by chapter (a
-  chapter with one section has no header of its own), each with a plain bold count of what waits on the PM there (rulings
-  waiting plus kept findings owing words; nothing when settled; the words "Not checked" when no code was compared), and
-  "Not in any section": the code no section covers with its count in grey (a backlog, never "Needs you") and "Pages the
-  FSD leaves out". The app's areas are not in the list (D734): each opens from a Tests tab. A section's count adds the
+  you, Nothing found (the review said nothing about the section), each with its count ("All" counts every line); one line saying what a number means. Then one list (D765): the FSD's sections by chapter (a
+  chapter with one section has no header of its own), each with a plain count, not bold (D767), of what waits on the PM there (rulings
+  waiting plus kept findings owing words; nothing when settled, or when the review said nothing, D766), and
+  on from them the app's features no section is about, by screen ("Settings"; "Other parts of the app" for those on none), each counting one while its
+  question waits; the app's own menu ("Account") is a small label inside a screen, never a fold. **A tree (D762):** a chapter or a screen is a heading that folds, its lines set in under it along a guide line; a folded one
+  shows how much waits under it. The FSD's chapters start open, the screens folded, the one holding the picked line always open; a search or
+  filter opens all. Last, "What belongs to no feature", its count in grey (never "Needs you"). The app's areas are not in the list (D734): each opens from a Tests tab. A section's count adds the
   edge cases waiting in the parts its Tests tab lists; the backlog's line shows those of the parts no sentence links to in
-  bold (it then counts in "Needs you"), else its grey backlog count. Below 1024px the list folds under a "Contents" button
+  the body colour (it then counts in "Needs you"), else its grey backlog count. Below 1024px the list folds under a "Contents" button
   naming the picked section.
 - **A section on the right:** its number and title, and one sentence saying what waits in words ("A ruling and two things the FSD doesn't say yet
   wait on you. Of the six sentences, three are settled and two have no finding."). Text tabs: The text, Rulings, Tests,
@@ -152,30 +155,38 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
 - **Rulings:** each finding in DESIGN.md's Finding box, what waits first: its status as a dot and word at the top with the
   kind in words, "The FSD says" beside "The app does", then the strip (tinted while it waits) with the answers named by
   their outcome and, for two answers, one line saying what each changes (D735: never "a draft until saved", which the
-  ruling line and save bar say); a kept finding owing words gets "Add it to the FSD". A box of several controls lists
-  each control as a row, its name and what it does, its buttons at the right (D735, D736); the app side then says where
-  they are and how many. The strip folds behind "Show answers" / "Hide answers" beside its ruling line (D736): a box of
-  several questions starts hidden ("Show 11 answers"); a box with one question has no toggle. A
-  control with a description is answered by a check (its description becomes the FSD's sentence in one click) or a pencil
-  (the field opens holding the description), D737; without one, "Add it to the FSD" and an empty field. A group has
-  no two sides, only "On <screen>: N things the FSD doesn't mention.", and its rows sit below the tinted ruling line as a
-  quiet list with borderless icons (D739); a ruled one says who and when, with "Change" (its answers again). A ticket whose posted question
+  ruling line and save bar say); a kept finding owing words gets "Add it to the FSD". What the FSD doesn't mention is one list instead
+  (D764, below); a ruled one says who and when, with "Change" (its answers again). A ticket whose posted question
   asks this finding shows inside the box: "Also asked in ticket KEY", the latest comment, "Check for new comments".
   Once its ruling is saved, "Post to KEY".
-- **Tests (D754, D755, D757):** the behaviours the section's own sentences link to, and nothing else of their part of the app:
-  how well they are tested, the section's priority (with code's suggestion; a behaviour's own wins), then the behaviours by
-  screen. A link the PM answered "no" to is none. Under them, "N more things the app does look like they belong here", leading
-  to those, opened. On "What the app does that no section says" the tab has two halves: **Looks like it belongs to a section**,
-  a row per section (or "7.1 … or 7.2 …" when two fit), and **No section fits**, a row per part of the app holding what is left
-  of it. Each behaviour of the app is in one place: linked (under each section that links it), suggested, or left; Kavita 13,
-  112 and 147 of 272. The heading says how the review's findings and the tab's behaviours differ. A part whose every behaviour
-  is suggested is ranked from those rows. The tab opens on "Needs you" when an edge case waits (D729). An old `?area=N` link
-  opens the line holding that area. A risk sentence all behaviours of a screen share is said once (D739).
-- **Add it to the FSD (D755):** under a behaviour no sentence mentions: its sentence, and the section it goes at the end of, code's
-  one suggestion picked already, every other in the same list. `POST /api/place/<doc>` writes it (`fsd write --flow`), the truth
-  map is rebuilt and the behaviour moves under that section, "not saved yet" until Save. To take one back before Save, undo the
-  chapter and `rulings.yaml` in git: the page has no undo for words already in the FSD. When the section has the sentence already
-  (D759) none is added: the behaviour is linked to it, and the save bar says so until the PM opens another section.
+- **Where a behaviour shows (D761):** where `stangent groups` put it (`docs/groups.md`); the page sorts nothing. The left list has
+  the FSD's chapters, then the features no section is about under their screen (D765), then
+  "What belongs to no feature". The rulings on code no section covers sit with their feature too (D762): `/api/truth-map`'s `features`, and on
+  an FSD section the ones that belong there. With no flows to read, they are one list as before, "What the app does that no section says".
+- **A feature the FSD has no section for (D762)** has Rulings and Tests. Rulings opens with one question, "The app has Email (Settings, under
+  Server). The FSD says nothing about it. Should it?", with two answers: add it to the FSD (the sentence, and the section it goes in),
+  or take it out of the app. The answer covers everything in it that has none of its own,
+  listed under it as "Goes with the feature": only the question counts in "Needs you". One the project's `fsd.scope` leaves out isn't asked: nothing on its line in the list (D766), and its page says why.
+- **Tests (D754, D757, D761):** on a section, the behaviours its own sentences link to, then apart, under **No
+  sentence yet**, the others that belong to it. On "What belongs to no feature", what has no feature yet or
+  belongs nowhere, by part of the app. **One priority per feature (D768):** on every section's and feature's
+  page one box, for everything on it; what had an older rank from its part of the app says "As set earlier" until the feature has its own.
+  A link the PM answered "no" to is none. A section's priority comes with code's suggestion; a behaviour's own wins. The tab opens on
+  "Needs you" when an edge case waits (D729). An old `?area=N` link opens the line holding that area. A risk sentence all
+  behaviours of a screen share is said once (D739).
+- **Nothing is decided on Tests (D762):** it shows tests only. What a ruling means for them is said under a behaviour ("Tests to be removed", "Tests
+  need updating", "Tests to check", `docs/groups.md`); a ruling on the whole feature is said once, on top.
+- **What the FSD doesn't mention (D764):** one open list in Rulings, "The app does these; the FSD doesn't mention them" (`Gaps.tsx`): one row each with
+  the same two answers as icons, said in words once above the list (D769), whether the FSD's review found it or only `stangent groups` did. What waits comes first ("The first one waits on you."), with no tag on any row (D767), then what can be answered, then what
+  was; no filter hides it. One thing found both ways is listed once: `TruthMapPage` gives a finding `flows`, the behaviour it links to and those that
+  start on a code line it cites. A page opening with no written name yet
+  reads "Opening this page". "Add it to the FSD" starts from what the review says
+  it does. Every row asks which section its sentence goes in, the
+  page's own picked already (D767): it goes in at once for a behaviour, at the save for a finding. Save asks where only for words that came without one (a ticket's reply).
+  Two controls the app names alike on one screen share one ruling, so one answer, and the row says so (Kavita: 6 rows).
+  A behaviour's sentence: `POST /api/place/<doc>` writes it (`fsd write --flow`), the truth map is rebuilt and the behaviour moves under that section, "not
+  saved yet" until Save. To take one back before Save, undo the chapter and `rulings.yaml` in git: the page has no undo for words already in the FSD. When the
+  section has the sentence already (D759) none is added: the behaviour is linked to it, and the save bar says so until the PM opens another section.
 - **Tickets:** the tickets linked to the section, waiting ones first, each with what it is about and "Open in the
   tracker".
 - **An area of the app:** inside a Tests tab (D738), no page of its own; what it shows is below.
@@ -377,7 +388,7 @@ screenshots: its faults fixed with tests, its design points fixed or kept with r
 
 ## Known gaps (D730)
 
-- "Leave it out of the FSD" isn't offered: no ruling records it (D730 (1), asked in `questions.md`).
+- "Leave it out of the FSD" isn't offered, by the owner's choice (D763): what stays in the app gets a sentence.
 - A ticket question about nothing in the FSD is listed under "Not in any section" and answered in the tracker; there is no
   finding to answer on the page.
 - A ticket pulled only on a developer's machine shows on that machine alone (D721's cost); "Check for new comments" needs

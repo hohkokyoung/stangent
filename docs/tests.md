@@ -166,20 +166,21 @@ committed, never read back; pages of areas gone are removed.
   then each flow numbered `<area>.<n>` with who starts it, its call, the spec sentence and ruling where a truth map links it,
   its paths and up to three classes.
 - **Counts** take a shared check once. A grouped line shows its weakest way's mark.
-- **Answers:** `stangent tests answer <n> critical|important|not-needed|clear --map <id>` (`--map` required) (an area `3`, a flow `3.7`) writes
-  `answers.yaml` (`areas:` by name, `flows:` by id), refusing an old map id, an unknown number or call. `tests map` refuses an
+- **Answers:** `stangent tests answer <n> critical|important|not-needed|clear --map <id>` (`--map` required) (a feature `S-0025` or `feature:Email`, an area `3`, a flow `3.7`) writes
+  `answers.yaml` (`sections:` and `features:` by id, `areas:` by name, `flows:` by id), refusing an old map id, an unknown number or call. `tests map` refuses an
   `answers.yaml` naming an area or flow that's gone (`answers_stale`, each listed). Who and when from `git blame` once committed.
-- **Which section a behaviour looks like (D755, `TestPages.Fits`), when no sentence links to it:** by code, the first that answers:
+- **Which section a behaviour looks like (D755, `TestPages.Fits`; one of the rules `stangent groups` goes by, `docs/groups.md`), when no sentence links to it:** by code, the first that answers (D761: after the code folder, a tab titled exactly as one section):
   the review placed it there; its screen's code folder is one that section's findings cite (or where a behaviour it links
   starts); it opens the page only that section is about; its screen, then its area, has the section's name (singular or plural,
   without "details", "page", "screen"); more than half its area is that one section's. At most three sections, all named; a
   heading with no text of its own is never one. A suggestion is never a link and counts as nothing until a sentence is written.
-- **An FSD section's rank (D757):** `stangent tests answer S-0025 critical --map <id>` (`"shop S-0025"` when two FSDs have that id) writes
-  `sections:` by document and permanent id; it covers the behaviours the section's own sentences link to (D754), and is refused
-  for a section that links to none. A behaviour's rank is its own, else its section's (the most serious of several), else its
-  area's. `tests words`, `read` and `fill` take the behaviours ranked critical or important, never the whole area a ranked
-  section touches; an area named with `--area` comes whole, and a section named with `--section` (D759)
-  comes alone: its linked behaviours and nothing else, whatever is ranked or suggested (not with `--area`). The index lists the sections under "By FSD section".
+- **A feature's rank (D757, D768):** `stangent tests answer S-0025 critical --map <id>` (`"shop S-0025"` when two FSDs have that id) for an FSD section,
+  `"feature:Email"` for a feature the FSD has no section for (its name, `"Devices (Settings, under Account)"` when two share it, or its id), written into `answers.yaml`'s
+  `sections:` and `features:`. It covers everything `stangent groups` puts in that feature (`docs/groups.md`); refused for one nothing belongs to. **Which rank counts:** a
+  behaviour's own, else the most serious of the sections whose sentences link to it, else its feature's (one the PM put into the FSD keeps its rank until the section has one),
+  else its area's, given before ranks went by feature or for what has none. The paid steps take the behaviours whose own rank counts, never the whole area a ranked one touches;
+  code's suggestions (D743) go by feature too. An area named with `--area` comes whole; a section named with `--section` (D759) comes alone, all of its feature, whatever is ranked
+  or suggested (not with `--area`). The index lists them under "By feature".
   `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist. The
   dashboard's Test coverage page (D708, `docs/dashboard.md`) gives the same answers from the browser and commits them.
 - **Two pages per area (D507, D508):** `specs/tests/<area>.md` is the PM's (next section); `specs/tests/dev/<area>.md` is the page
@@ -316,7 +317,7 @@ rethrow wrapped), a main path by skipping its first change step (a save, a messa
 "no test written: nothing code can switch off to prove it", with why (a role rule, D518; a condition past an `else`; a
 declaration; a flow that changes nothing). A place goes to the first area that has it, so a shared check is written once.
 
-**One run per section or area (D759).** A behaviour goes with the section named by `--section`, else the section whose rank it
+**One run per section or area (D759).** A behaviour goes with the section named by `--section`, else the section or feature (D768) whose rank it
 takes, else its area (an area named with `--area` stays whole). A section's folder and branch are its document and permanent id
 (`stangent/tests-kavita-fsd-s-0029`), so a new number or title changes nothing. A run already there is left alone and listed
 (`held`) while the others go on; `fill_exists` when it was named or nothing else is left. `--replace` starts again only what is

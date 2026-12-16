@@ -128,4 +128,11 @@ describe('Save answers (D705)', () => {
     fireEvent.click(add);
     await waitFor(() => expect(posts.find((p) => p.url === '/api/words/kavita-fsd')?.body).toEqual({ section: 'S-0019', item: 85, mapId: 'ab12cd34' }));
   });
+
+  it('says which rulings add a sentence and which change one (D764)', async () => {
+    const { ownSays } = await import('./Save');
+    expect(ownSays(1, 0)).toBe('1 ruling changes a sentence when you save.');
+    expect(ownSays(1, 1)).toBe('1 ruling adds a sentence when you save.');
+    expect(ownSays(3, 1)).toBe('2 rulings change a sentence each and 1 ruling adds a sentence when you save.');
+  });
 });

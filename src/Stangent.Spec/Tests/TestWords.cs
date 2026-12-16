@@ -117,23 +117,28 @@ public static partial class TestWords
     /// critical or important, when no area is named (D752); one the PM ranked not needed stays out. D757: each area comes back
     /// with only the behaviours whose own rank counts (their own, their FSD section's, then the area's), so ranking a section
     /// never pays for the whole part of the app it touches; an area named with <c>--area</c> comes whole. D759: sections named
-    /// with <c>--section</c> come alone: the behaviours their own sentences link to, whatever is ranked or suggested.</summary>
+    /// with <c>--section</c> come alone, whatever is ranked or suggested. D768: ranks and suggestions go by feature; only what has none
+    /// goes by its part of the app.</summary>
     public static List<TestPages.AreaRow> Chosen(TestPages.TestMap map, IReadOnlyCollection<int> named, bool suggested = false, IReadOnlyCollection<TestPages.SectionRow>? sections = null)
     {
         if (sections is { Count: > 0 })
-            return [.. map.Areas.Select(a => a with { Flows = [.. a.Flows.Where(f => sections.Any(s => TestPages.IsIn(f, s)))] }).Where(a => a.Flows.Count > 0)];
+            return [.. map.Areas.Select(a => a with { Flows = [.. a.Flows.Where(f => sections.Any(s => map.Covers(s, f)))] }).Where(a => a.Flows.Count > 0)];
         foreach (var n in named.Where(n => map.Areas.All(a => a.N != n)))
             throw new StangentException("bad_area", $"There's no area {n}: the index lists 1 to {map.Areas.Count}.", ExitCodes.Usage);
         // D752: code's suggestions fill in only when no area is named, so `--area 7` words area 7 (and the ranked ones) alone,
         // and a big app can be worded one area at a time.
         suggested = suggested && named.Count == 0;
         var chosen = new List<TestPages.AreaRow>();
+        // D768: code's suggestion for each feature as a whole, wherever its behaviours sit in the app.
+        string Suggested(TestPages.AreaRow of) => TestPages.Suggest(map, of, TestPages.Coverage(TestPages.Counted(map, of.Flows.SelectMany(f => f.Paths)))) is { } s ? (string)s["call"]! : "";
+        var byFeature = !suggested ? [] : map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared && map.FeatureOf(f) is not null).GroupBy(f => map.FeatureOf(f)!.Id, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => Suggested(new TestPages.AreaRow(0, g.Key, "", [.. g])), StringComparer.Ordinal);
         foreach (var a in map.Areas)
         {
             if (named.Contains(a.N)) { chosen.Add(a); continue; }
-            var fallback = suggested && map.CallOf(a).Length == 0
-                && TestPages.Suggest(map, a, TestPages.Coverage(TestPages.Counted(map, a.Flows.SelectMany(f => f.Paths)))) is { } s ? (string)s["call"]! : "";
-            var flows = a.Flows.Where(f => (map.CallOf(a, f) is { Length: > 0 } c ? c : fallback) is TestPages.Critical or TestPages.Important).ToList();
+            var fallback = suggested && map.CallOf(a).Length == 0 ? Suggested(a with { Flows = [.. a.Flows.Where(f => f.IsShared || map.FeatureOf(f) is null)] }) : "";
+            string Fallback(TestPages.FlowRow f) => suggested && !f.IsShared && map.FeatureOf(f) is { } g ? byFeature[g.Id] : fallback;
+            var flows = a.Flows.Where(f => (map.CallOf(a, f) is { Length: > 0 } c ? c : Fallback(f)) is TestPages.Critical or TestPages.Important).ToList();
             if (flows.Count > 0) chosen.Add(a with { Flows = flows });
         }
         return chosen;

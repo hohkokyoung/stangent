@@ -460,6 +460,13 @@ public static partial class PrReview
             md.Append($"- ⚠ **Critical behaviour changed with no real test:** {w["area"]} › {w["flow"]}: \"{w["path"]}\" ({w["at"]}), {MarkWords((string)w["mark"]!)}{((bool?)w["unsure"] == true ? " (unsure: the inputs are out of date, see the setup notes)" : "")}\n");
             listed = true;
         }
+        // D762: a ruling that this should go or work differently: its tests change in the same pull request.
+        foreach (var m in tests?["marked"]?.AsArray().OfType<JsonObject>() ?? [])
+        {
+            var any = m["tests"]!.AsArray().Count + m["shared"]!.AsArray().Count > 0;
+            md.Append(!any || (bool?)m["testsEdited"] == true ? $"- {m["word"]}: {m["flow"]}. {m["why"]} {m["todo"]}\n" : $"- ⚠ **{m["word"]}, and this change edits none of them:** {m["flow"]}. {m["why"]} {m["todo"]}\n");
+            listed = true;
+        }
         foreach (var n in tests?["notes"]?.AsArray().OfType<JsonObject>() ?? []) { md.Append($"- {n["area"]} › {n["flow"]}: \"{n["path"]}\": {n["why"]}\n"); listed = true; }
         foreach (var i in tests?["important"]?.AsArray().OfType<JsonObject>() ?? []) { md.Append($"- also changed, {MarkShort((string)i["mark"]!)}: {i["area"]} › {i["flow"]}: \"{i["path"]}\" (ranked important)\n"); listed = true; }
         if ((int?)tests?["counts"]?["criticalTested"] is > 0 and var tested) { md.Append($"- Changed critical behaviours a test checks ✅: {tested}\n"); listed = true; }

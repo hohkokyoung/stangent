@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Stangent.Flows;
 using Stangent.Graph;
 
@@ -341,6 +342,10 @@ public sealed class InventoryTests : IDisposable
         Assert.Equal(3, (int)json["version"]!);
         var line = json["screens"]![0]!["lines"]!.AsArray().First(l => (string?)l!["name"] == "Change email")!;
         Assert.Equal(("#account", "Account"), ((string?)line["page"]!["address"], (string?)line["page"]!["title"]));
+        // D761: on two pages and nowhere else, it says which two; a line also outside the switch doesn't.
+        JsonArray? On(string name) => json["screens"]![0]!["lines"]!.AsArray().First(l => (string?)l!["name"] == name)!["onPages"] as JsonArray;
+        Assert.Equal(["#account", "#admin-users"], On("On two pages")!.Select(x => (string?)x));
+        Assert.True(On("Go elsewhere") is null && On("Outside the switch") is null && On("Change email") is null);
     }
 
     /// <summary>D679: the app's own menu lists the pages under headings; each page takes the one heading naming it.</summary>

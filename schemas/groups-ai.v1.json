@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:groups-ai:v1",
+  "title": "specs/groups-ai.json: the features an AI decided (D761)",
+  "description": "One answer per behaviour code couldn't place: the feature's id, a new feature's name, or neither when it belongs nowhere. Used only while code still can't place the behaviour and it reads as it did (`hash`); a person's line in specs/groups.yaml wins.",
+  "type": "object",
+  "required": ["contract", "version", "behaviours"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "groups-ai" },
+    "version": { "const": 1 },
+    "behaviours": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["hash", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "hash": { "type": "string" },
+          "group": { "description": "An existing feature's id.", "type": "string" },
+          "name": { "description": "A new feature's name.", "type": "string" },
+          "why": { "type": "string" }
+        }
+      }
+    }
+  }
+}

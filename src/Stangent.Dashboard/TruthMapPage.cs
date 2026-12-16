@@ -1,5 +1,8 @@
 using System.Text.Json.Nodes;
+using Stangent.Core;
 using Stangent.Spec.Fsd;
+using Stangent.Spec.Groups;
+using Stangent.Spec.Tests;
 
 namespace Stangent.Dashboard;
 
@@ -16,8 +19,18 @@ public static class TruthMapPage
         OutOfScope = "out-of-scope";
 
     /// <summary>The page for <paramref name="map"/>; <paramref name="project"/> names the app in the subtitle.</summary>
-    public static JsonObject Build(JsonObject map, string project)
+    /// <param name="features">D762: which feature each ruling on code no section covers sits with, as <c>stangent groups</c> decided;
+    /// null when the app's behaviours can't be read, and they are then one list, as before.</param>
+    public static JsonObject Build(JsonObject map, string project, Features? features = null)
     {
+        var doc = (string?)map["doc"] ?? "";
+        var all = (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        BehaviourGroups.RulingPlace? PlaceOf(JsonObject e) => features?.Groups.Rulings.GetValueOrDefault(TestPages.RulingKey(doc, e["key"] as JsonObject));
+        // D762: what a feature of this FSD holds, and what no feature does.
+        var ofSection = all.Where(e => PlaceOf(e)?.Group?.Section?.Doc == doc).ToLookup(e => PlaceOf(e)!.Group!.Section!.Id);
+        var ofFeature = all.Where(e => PlaceOf(e)?.Group is { Section: null }).ToLookup(e => PlaceOf(e)!.Group!.Id);
+        var unplaced = all.Where(e => PlaceOf(e)?.Group is not { } g || g.Section is { } s && s.Doc != doc).ToList();
+        JsonObject Found(JsonObject e) => About(Finding(e), e, features);
         var sections = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var chapters = new JsonArray();
         JsonArray? rows = null;
@@ -41,9 +54,11 @@ public static class TruthMapPage
             }
             var entries = (s["entries"] as JsonArray ?? []).OfType<JsonObject>().ToList();
             // A heading whose sentences all sit in the sections under it has nothing of its own to show or count.
-            if (entries.Count == 0 && hasChildren) continue;
+            var moved = ofSection[(string?)s["sectionId"] ?? ""].ToList();
+            if (entries.Count == 0 && moved.Count == 0 && hasChildren) continue;
             var whole = level == 1;   // the chapter heading names it already (the mockup: "The chapter as a whole")
-            var row = Row((string?)s["sectionId"] ?? number, number, title, whole, entries);
+            // One whose whole feature the PM put into the FSD here goes with that sentence.
+            var row = Row((string?)s["sectionId"] ?? number, number, title, whole, [.. entries.Select(Found), .. moved.Select(e => PlaceOf(e)!.Feature is null ? Found(e) : Follows(Found(e), FollowsWords))]);
             // D723, D724: the section's own sentences as the FSD has them (the committed text, D380), each with its mark.
             row["sentences"] = SentenceMarks((string?)s["text"] ?? "", row["findings"]!.AsArray().OfType<JsonObject>().ToList());
             // D733: The text tab shows the section clean, laid out as the FSD page lays it out; marks stay in Rulings.
@@ -56,12 +71,11 @@ public static class TruthMapPage
 
         // The code no section covers: its own list after the chapters, not counted among the sections. D676: what sits on a page
         // fsd.scope leaves out is listed apart, one row per page, never waiting and never counted.
-        var all = (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var undocumented = all.Where(e => (bool?)e["notInScope"] != true).ToList();
-        var outOfScope = all.Where(e => (bool?)e["notInScope"] == true).ToList();
+        var undocumented = unplaced.Where(e => (bool?)e["notInScope"] != true).ToList();
+        var outOfScope = unplaced.Where(e => (bool?)e["notInScope"] == true).ToList();
         if (undocumented.Count > 0)
         {
-            var row = Row("undocumented", "", "App behaviour the FSD doesn't cover", false, undocumented);
+            var row = Row("undocumented", "", "App behaviour the FSD doesn't cover", false, [.. undocumented.Select(Found)]);
             // D727 (5): what no section says is a backlog, not waiting on the PM: its count is shown grey, never in "Needs you".
             row["backlog"] = true;
             chapters.Add((JsonNode)new JsonObject { ["number"] = "", ["title"] = "Not in any section", ["extra"] = true, ["rows"] = new JsonArray(row) });
@@ -85,7 +99,7 @@ public static class TruthMapPage
                 ["rows"] = new JsonArray([.. pages.Select(g =>
                 {
                     var row = Row("not-in-scope:" + g.Key.Address, "",
-                        alike.Contains((g.Key.Group, g.Key.Title)) ? $"{g.Key.Title} ({g.Key.Address})" : g.Key.Title, false, [.. g]);
+                        alike.Contains((g.Key.Group, g.Key.Title)) ? $"{g.Key.Title} ({g.Key.Address})" : g.Key.Title, false, [.. g.Select(Found)]);
                     row["sectionStatus"] = OutOfScope;
                     if (grouped) row["group"] = g.Key.Group ?? OtherPages;
                     return (JsonNode)row;
@@ -101,12 +115,66 @@ public static class TruthMapPage
             ["sections"] = counted, ["settled"] = settled,
             ["waiting"] = waiting,
             ["chapters"] = chapters,
+            ["features"] = features is null ? null : new JsonArray([.. features.Groups.Groups.Where(g => g.Section is null).Select(g => (JsonNode)Feature(g, [.. ofFeature[g.Id]], features))]),
         };
     }
 
-    static JsonObject Row(string key, string number, string title, bool whole, List<JsonObject> entries)
+    /// <summary>D762: where each ruling belongs, and which features the project's own <c>fsd.scope</c> leaves out.</summary>
+    /// <param name="StartsAt">D764: the behaviours that start on a code line ("a.html:52"): a finding citing it is about them.</param>
+    public sealed record Features(BehaviourGroups.Result Groups, IReadOnlySet<string> LeftOut, ILookup<string, string> StartsAt)
     {
-        var findings = entries.Select(Finding).ToList();
+        /// <summary>Read from the repo; null when there are no flows to read.</summary>
+        public static Features? Read(StangentRepo repo)
+        {
+            try
+            {
+                var map = TestPages.Load(repo.Root);
+                var groups = map.Features;
+                return new Features(groups, groups.Groups.Where(g => g.Section is null && BehaviourGroups.LeftOut(map, groups, g, repo.Config.Fsd.Scope)).Select(g => g.Id).ToHashSet(StringComparer.Ordinal),
+                    map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared).SelectMany(f => (f.Starts ?? []).Select(at => (at, f.Id))).ToLookup(x => x.at, x => x.Id, StringComparer.Ordinal));
+            }
+            catch (StangentException e) when (e.Code == "no_flows") { return null; }
+        }
+    }
+
+    /// <summary>D764: the review names a button by its words and its line, the flows by what it runs: the same button when it is the same
+    /// line, so the page lists it once. Only what the FSD doesn't mention: a finding on a sentence cites lines of many things.</summary>
+    static JsonObject About(JsonObject f, JsonObject e, Features? features)
+    {
+        if (features is null || (string)f["kind"]! != "not-in-fsd") return f;
+        var flows = f["flows"]!.AsArray();
+        var lines = (e["evidence"] as JsonArray ?? []).Select(v => (string?)v).OfType<string>();
+        foreach (var id in lines.SelectMany(l => features.StartsAt[l]).Distinct(StringComparer.Ordinal).Where(id => !flows.Any(x => (string?)x == id)).ToList()) flows.Add((JsonNode)id);
+        return f;
+    }
+
+    public const string FollowsWords = "Goes with the answer on the whole feature";
+
+    /// <summary>D762: a feature the FSD has no section for: the one question on it (its entry when the PM answered, else asked here),
+    /// and the rulings on what is in it. Those nobody answered on their own go with the feature's answer, so a feature asks once.</summary>
+    static JsonObject Feature(BehaviourGroups.Group g, List<JsonObject> entries, Features features)
+    {
+        var key = OwnRulings.Feature + g.Id;
+        var own = entries.FirstOrDefault(e => (string?)e["key"]?["link"] == key);
+        var leftOut = own is null && features.LeftOut.Contains(g.Id);
+        var question = Finding(own ?? new JsonObject { ["state"] = "undocumented", ["standing"] = "blank", ["key"] = new JsonObject { ["section"] = null, ["link"] = key }, ["notes"] = new JsonArray("The FSD says nothing about it.") });
+        if (leftOut) { question["waiting"] = false; question["ruling"] = "Left out of the FSD by this project's settings (fsd.scope)"; }
+        var row = Row(g.Id, "", g.Title, false, [.. entries.Where(e => e != own).Select(e => Follows(About(Finding(e), e, features), FollowsWords))]);
+        row["need"] = (int)row["need"]! + ((bool)question["waiting"]! || (bool)question["needsWords"]! ? 1 : 0);
+        return new JsonObject { ["id"] = g.Id, ["title"] = g.Title, ["screen"] = g.Screen, ["menu"] = g.Menu, ["part"] = g.Part, ["leftOut"] = leftOut, ["question"] = question, ["row"] = row };
+    }
+
+    /// <summary>D762: a finding with no answer of its own, under an answer that covers it: nothing to do here, said so.</summary>
+    static JsonObject Follows(JsonObject f, string words)
+    {
+        if ((string)f["standing"]! != "blank") return f;
+        (f["follows"], f["waiting"], f["needsWords"], f["ruling"]) = (true, false, false, words);
+        (f["by"], f["on"], f["committed"]) = (null, null, null);   // who once kept it without a word isn't who answers now
+        return f;
+    }
+
+    static JsonObject Row(string key, string number, string title, bool whole, List<JsonObject> findings)
+    {
         // The person's job first (DESIGN.md rule 1): what waits for a ruling, then what differs, then the rest.
         var ordered = findings.Select((f, i) => (f, i))
             .OrderBy(x => (bool)x.f["waiting"]! ? 0 : 1).ThenBy(x => KindOrder((string)x.f["kind"]!)).ThenBy(x => x.i)
@@ -264,7 +332,7 @@ public static class TruthMapPage
             ["controls"] = controls,
             ["ruling"] = outOfScope ? OutOfScopeWords(ruling) : RulingWords(standing, ruling, keepNeedsWords, listed, e),
             ["words"] = (string?)e["statement"],
-            ["oldWords"] = oldWords, ["takeOut"] = takeOut, ["takenOut"] = takenOut,
+            ["oldWords"] = oldWords, ["takeOut"] = takeOut, ["takenOut"] = takenOut, ["goesIn"] = (string?)e["goesIn"],
             // Who answered and when come from git blame on the ruling's line (TruthMap); not committed is a draft.
             ["by"] = (string?)e["by"], ["on"] = (string?)e["on"], ["committed"] = (bool?)e["committed"],
             // D693: the question's number in truth-map.json, the one the PM says to Claude ("28 the FSD is right", D371).
@@ -274,13 +342,16 @@ public static class TruthMapPage
             ["ticket"] = (string?)e["jira"]?["key"],
             ["entry"] = EntryKey(e["key"] as JsonObject),
             ["rulingCode"] = ruling,
+            // D762: the behaviour it is about, so the page never asks about one twice (D764 adds those its code lines start).
+            ["own"] = e["runs"] is JsonArray { Count: 0 } && ((string?)e["key"]?["link"])?.StartsWith(OwnRulings.Behaviour, StringComparison.Ordinal) == true,
+            ["flows"] = (string?)e["link"]?["kind"] == "flow" ? new JsonArray((string?)e["link"]?["id"]) : new JsonArray(),
         };
     }
 
     /// <summary>An entry's identity, as <c>truth-map.json</c>'s <c>key</c> and a bug proof's <c>verdict.entry.key</c> both
     /// write it: its section, then its FSD sentence or its link. Stable across reviews; the question number is not.</summary>
     public static string? EntryKey(JsonObject? key) =>
-        key is null ? null : $"{(string?)key["section"] ?? ""}|{(string?)key["quote"] ?? (string?)key["link"] ?? ""}";
+        key is null ? null : $"{(string?)key["section"] ?? ""}|{(string?)key["quote"] ?? (string?)key["link"] ?? ""}{(string?)key["page"]}";
 
     /// <summary>
     /// D724: each sentence of a section (a list item and a table row are one each) with its mark, from the findings whose FSD sentence it is: <c>needs-you</c> (a ruling

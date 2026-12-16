@@ -184,21 +184,28 @@ public static partial class TestPages
             return o;
         }
 
-        // D757: each FSD section whose sentences link to a behaviour, with its rank, as an area is sent.
+        // D757, D768: a feature's rank, as an area is sent. A section's standing is that of what its own sentences link to (D754: the rest
+        // is covered by nothing), but the rank, and so code's suggestion, is for all of it.
+        var flows = map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared).ToList();
+        JsonObject RankRow(string number, Given? call, Given? before, string name, List<FlowRow> its, List<FlowRow>? said = null)
+        {
+            var row = Answer(call, before);
+            row["number"] = number;
+            row["priority"] = call?.Call ?? "";
+            foreach (var (k, v) in Standing(map, new AreaRow(0, name, "", said is { Count: > 0 } ? said : its))) row[k] = v?.DeepClone();
+            row["suggested"] = Standing(map, new AreaRow(0, name, "", its))["suggested"]?.DeepClone();
+            return row;
+        }
         JsonArray SectionRanks()
         {
             var rows = new JsonArray();
-            var linked = map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared)
-                .SelectMany(f => Linked(f).Select(l => SectionKey(l.Doc, l.Section!)).Distinct(O).Select(k => (Key: k, Flow: f))).ToLookup(x => x.Key, x => x.Flow, O);
-            foreach (var s in map.Sections.Where(s => linked.Contains(s.Key)))
+            foreach (var s in map.Sections)
             {
-                var call = map.SectionCalls.GetValueOrDefault(s.Key);
-                var row = Answer(call, head.Sections.GetValueOrDefault(s.Key));
+                var its = flows.Where(f => map.Covers(s, f)).ToList();
+                if (its.Count == 0) continue;
+                var row = RankRow(s.Key, map.SectionCalls.GetValueOrDefault(s.Key), head.Sections.GetValueOrDefault(s.Key), s.Label, its, [.. its.Where(f => IsIn(f, s))]);
                 row["doc"] = s.Doc;
                 row["section"] = s.Id;
-                row["number"] = s.Key;
-                row["priority"] = call?.Call ?? "";
-                foreach (var (k, v) in Standing(map, new AreaRow(0, s.Label, "", [.. linked[s.Key]]))) row[k] = v?.DeepClone();
                 rows.Add((JsonNode)row);
             }
             return rows;
@@ -207,6 +214,8 @@ public static partial class TestPages
         var areas = new JsonArray();
         var waiting = 0;
         var fits = Fits(map);
+        var groups = map.Features;
+        var marks = Groups.TestMarks.Build(root, map, groups);
         foreach (var a in map.Areas)
         {
             var call = map.AreaCalls.GetValueOrDefault(a.Name);
@@ -267,10 +276,17 @@ public static partial class TestPages
                 var fit = fits.GetValueOrDefault(f.Id);
                 flowAnswer["fits"] = new JsonArray([.. (fit?.Sections ?? []).Select(s => (JsonNode)new JsonObject { ["doc"] = s.Doc, ["section"] = s.Id })]);
                 flowAnswer["fitWhy"] = fit?.Why;
-                // D757: the rank it takes without one of its own, and whose: its section's, else its area's.
+                // D761: the feature it belongs to and why, as the grouping step decided; null when undecided, or when it belongs nowhere.
+                var place = groups.Places[f.Id];
+                flowAnswer["group"] = place.Group?.Id;
+                flowAnswer["grouped"] = place.Decided;
+                flowAnswer["groupWhy"] = place.Why;
+                // D762: what a ruling means for its tests, until the app's code changes with them.
+                if (marks.TryGetValue(f.Id, out var mark)) flowAnswer["testMark"] = mark.ToJson();
+                // D757, D768: the rank it takes without one of its own, and whose: its section's or feature's, else its area's.
                 var inherited = map.Inherited(a, f);
                 flowAnswer["inherits"] = inherited.Call;
-                flowAnswer["inheritsFrom"] = inherited.From is null ? null : inherited.Section is null ? "area" : "section";
+                flowAnswer["inheritsFrom"] = inherited.From is null ? null : inherited.Section is not null ? "section" : inherited.Feature is not null ? "feature" : "area";
                 // D713: the three parts, where the writer has worded this behaviour (the same facts as the PM's page).
                 if (view.Of(f) is { } worded3) flowAnswer["parts"] = Parts(map, f, worded3.Picks, worded3.Words);
                 flowAnswer["coverage"] = Coverage(flowPaths);
@@ -288,18 +304,27 @@ public static partial class TestPages
             area["said"] = CoverageSaid(paths);
             area["priority"] = call?.Call ?? "";
             area["suggested"] = Suggest(map, a, Coverage(paths));
-            // D754, D755: what's left of the part once its behaviours sit with their sections, or look like a section's: worded alone.
-            area["left"] = Standing(map, a with { Flows = [.. a.Flows.Where(f => !Linked(f).Any() && !fits.ContainsKey(f.Id))] });
+            // D754, D761: what's left of the part once its behaviours sit with their features: worded alone.
+            area["left"] = Standing(map, a with { Flows = [.. a.Flows.Where(f => f.IsShared || groups.Places[f.Id].Group is null)] });
             // D710 (3): by screen, A–Z, pages that open and background jobs last; within a screen, in number order.
             area["behaviours"] = new JsonArray([.. behaviours.OrderBy(x => ScreenRank(x.Screen)).ThenBy(x => x.Screen, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Screen, O)
                 .Select(x => (JsonNode)x.Row)]);
             areas.Add((JsonNode)area);
         }
 
-        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.SectionCalls, head.Sections) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases);
+        var unsaved = Differ(map.AreaCalls, head.Areas) + Differ(map.SectionCalls, head.Sections) + Differ(map.FeatureCalls, head.Features) + Differ(map.FlowCalls, head.Flows) + Differ(map.CaseCalls, head.Cases);
         return new JsonObject
         {
-            ["mapId"] = map.MapId, ["areas"] = areas, ["sections"] = SectionRanks(), ["ranked"] = map.AreaCalls.Count, ["casesWaiting"] = waiting, ["unsaved"] = unsaved,
+            ["mapId"] = map.MapId, ["areas"] = areas, ["sections"] = SectionRanks(),
+            // D761: the features, in the order a page lists them; `section` is null for one the FSD has no section for.
+            ["groups"] = new JsonArray([.. groups.Groups.Select(g => (JsonNode)new JsonObject
+            {
+                ["id"] = g.Id, ["title"] = g.Title, ["doc"] = g.Section?.Doc, ["section"] = g.Section?.Id, ["screen"] = g.Screen, ["menu"] = g.Menu, ["part"] = g.Part,
+                // D768: the rank of one the FSD has no section for; a section's is in `sections`.
+                ["rank"] = g.Section is null && flows.Where(f => map.FeatureOf(f)?.Id == g.Id).ToList() is { Count: > 0 } its
+                    ? RankRow(Groups.OwnRulings.Feature + g.Id, map.FeatureCalls.GetValueOrDefault(g.Id), head.Features.GetValueOrDefault(g.Id), g.Title, its) : null,
+            })]),
+            ["ranked"] = map.AreaCalls.Count, ["casesWaiting"] = waiting, ["unsaved"] = unsaved,
         };
     }
 
@@ -370,6 +395,6 @@ public static partial class TestPages
     {
         var now = ReadAnswers(root);
         var head = HeadAnswers(root);
-        return Differ(now.Areas, head.Areas) + Differ(now.Sections, head.Sections) + Differ(now.Flows, head.Flows) + Differ(now.Cases, head.Cases);
+        return Differ(now.Areas, head.Areas) + Differ(now.Sections, head.Sections) + Differ(now.Features, head.Features) + Differ(now.Flows, head.Flows) + Differ(now.Cases, head.Cases);
     }
 }

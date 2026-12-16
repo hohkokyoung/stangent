@@ -343,6 +343,86 @@ public sealed class DashboardWritesTests : IDisposable
         return Stangent.Spec.Tests.TestPages.Load(Root).MapId;
     }
 
+    /// <summary>D764: words given on a section's page go into that section at the save; the PM isn't asked again where.</summary>
+    [Fact]
+    public void Words_about_something_the_review_found_under_a_section_go_into_it_at_the_save()
+    {
+        var path = Path.Combine(Root, "specs", "fsd", "shop", "review.json");
+        var review = JsonNode.Parse(File.ReadAllText(path))!;
+        (review["findings"]![2]!["section"], review["findings"]![2]!["sectionId"]) = ("2", "S-0003");
+        File.WriteAllText(path, review.ToJsonString());
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("found under Settings");
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("undocumented")], "keep", "The settings page has a filters screen.", PmAnswers.MapId(Map()));
+        var words = writes.Changes("shop")["words"]!;
+        Assert.Equal((0, 1, "2 Settings"), (words["toPlace"]!.AsArray().Count, (int)words["own"]!, (string?)Assert.Single(words["ownFrom"]!.AsArray())!["where"]));
+        // Shown before it is saved, as every sentence is.
+        Assert.Contains("The settings page has a filters screen.", writes.Review("shop").ToJsonString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("filters screen", Chapters(), StringComparison.Ordinal);
+        Assert.Equal(1, (int)writes.Save("shop")["words"]!);
+        Assert.Contains("The settings page has a filters screen.", Chapters(), StringComparison.Ordinal);
+        Assert.Equal("S-0003", Rulings.Load(Root, "shop").File!.All.Single(e => e.WrittenFrom is not null).KeySection);
+    }
+
+    /// <summary>D767: the section the PM picks goes with the answer: nothing is in the FSD until the save, and the answer can be undone.</summary>
+    [Fact]
+    public void Words_go_into_the_section_picked_with_them_at_the_save_and_not_before()
+    {
+        var writes = new DashboardWrites(Root);
+        const string Says = "The settings page has a filters screen.";
+        string Refused(string? section, string answer = "keep", string? words = Says, string state = "undocumented") =>
+            Assert.Throws<StangentException>(() => writes.Rule("shop", [Question(state)], answer, words, PmAnswers.MapId(Map()), section: section)).Code;
+        var before = File.ReadAllText(Rulings.PathFor(Root, "shop"));
+        Assert.Equal("bad_answer", Refused("S-0099"));
+        Assert.Equal("bad_answer", Refused("S-0003", "remove", null));
+        Assert.Equal("bad_answer", Refused("S-0003", "code", "No email is sent.", "conflict"));
+        Assert.Equal(before, File.ReadAllText(Rulings.PathFor(Root, "shop")));
+
+        JsonObject Found() => Map()["undocumented"]!.AsArray().OfType<JsonObject>().Single();
+        writes.Rule("shop", [Question("undocumented")], "keep", Says, PmAnswers.MapId(Map()), section: "S-0003");
+        Assert.Equal(("S-0003", false), ((string?)Found()["goesIn"], (bool?)Found()["committed"]));
+        var words = writes.Changes("shop")["words"]!;
+        Assert.Equal((0, "2 Settings"), (words["toPlace"]!.AsArray().Count, (string?)Assert.Single(words["ownFrom"]!.AsArray())!["where"]));
+        Assert.DoesNotContain(Says, Chapters(), StringComparison.Ordinal);
+        writes.Rule("shop", [Question("undocumented")], "clear", null, PmAnswers.MapId(Map()));
+        Assert.Equal((null, null), ((string?)Found()["goesIn"], (string?)Found()["ruling"]));
+
+        // A review in between keeps it; the save puts the sentence at the end of that section.
+        writes.Rule("shop", [Question("undocumented")], "keep", Says, PmAnswers.MapId(Map()), section: "S-0003");
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok);
+        Assert.Equal("S-0003", (string?)Found()["goesIn"]);
+        Assert.Contains(Says, writes.Review("shop").ToJsonString(), StringComparison.Ordinal);
+        Assert.Equal(1, (int)writes.Save("shop")["words"]!);
+        Assert.Contains(Says, Chapters(), StringComparison.Ordinal);
+        var written = Rulings.Load(Root, "shop").File!.All.Single(e => e.WrittenFrom is not null);
+        Assert.Equal(("S-0003", null), (written.KeySection, written.GoesIn));
+        Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+    }
+
+    /// <summary>D764: the same button, named by its words in the review and by what it runs in the flows, is one thing on the page.</summary>
+    [Fact]
+    public void A_finding_names_the_behaviours_that_start_on_the_lines_it_cites_and_the_pms_own_answer_is_marked()
+    {
+        var map = Flows();   // the review's finding was linked before there were flows, so only its line says which behaviour it is
+        List<JsonObject> Found()
+        {
+            var page = TruthMapPage.Build(Map(), "Shop", TruthMapPage.Features.Read(Repo));
+            return [.. page["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).Concat(page["features"]!.AsArray().Select(f => f!["row"])).SelectMany(r => r!["findings"]!.AsArray()).OfType<JsonObject>()];
+        }
+        Assert.NotEqual("flow", (string?)Map()["undocumented"]![0]!["link"]!["kind"]);
+        var filters = Found().Single(f => (string?)f["kind"] == "not-in-fsd");
+        Assert.Equal(("[\"click-filters\"]", false), (filters["flows"]!.ToJsonString(), (bool)filters["own"]!));
+        // A finding on a sentence cites lines of many things: never taken for them.
+        Assert.All(Found().Where(f => (string?)f["kind"] != "not-in-fsd"), f => Assert.Empty(f["flows"]!.AsArray()));
+
+        new DashboardWrites(Root).RuleOn("shop", "flow:click-export", "remove", map);
+        Assert.Equal("[\"click-export\"]", Found().Single(f => (bool)f["own"]!)["flows"]!.ToJsonString());
+    }
+
     string Chapters() => string.Concat(Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Select(File.ReadAllText));
 
     [Fact]
@@ -405,6 +485,102 @@ public sealed class DashboardWritesTests : IDisposable
         Assert.Contains("Linked by the PM to a sentence the FSD already had", string.Concat(Directory.GetFiles(Path.Combine(Root, "specs", "fsd", "shop"), "*.md", SearchOption.AllDirectories).Select(File.ReadAllText)), StringComparison.Ordinal);
     }
 
+    /// <summary>D762: one answer for a whole feature the FSD leaves out, here both behaviours under the name a person gave them.</summary>
+    [Fact]
+    public void An_answer_on_a_whole_feature_is_taken_back_saved_and_outlives_the_next_review()
+    {
+        var map = Flows();
+        Write("specs/groups.yaml", "behaviours:\n  click-export: 'Exporting'\n  click-filters: 'Exporting'\n");
+        Rulings.Refresh(Repo, "shop");   // the review's finding on the filters links to its behaviour, now that there is one
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("groups");
+        var writes = new DashboardWrites(Root);
+        const string On = "feature:named exporting";
+        RulingEntry? Own() => Rulings.Load(Root, "shop").File!.Undocumented.SingleOrDefault(e => e.KeyLink == On);
+        JsonObject Feature() => TruthMapPage.Build(Map(), "Shop", TruthMapPage.Features.Read(Repo))["features"]!.AsArray().OfType<JsonObject>().Single();
+
+        // Asked once, before anything is written; the review's own finding on what is in it goes with that answer.
+        Assert.Equal((true, 1, true), ((bool)Feature()["question"]!["waiting"]!, (int)Feature()["row"]!["need"]!, (bool)Feature()["row"]!["findings"]![0]!["follows"]!));
+        var before = File.ReadAllText(Rulings.PathFor(Root, "shop"));
+        writes.RuleOn("shop", On, "remove", map);
+        Assert.Equal(("remove", 0), (Own()!.Ruling, (int)Feature()["row"]!["need"]!));
+        writes.RuleOn("shop", On, "clear", map);
+        Assert.Null(Own());
+        Assert.Equal(before[before.IndexOf("contract:", StringComparison.Ordinal)..], File.ReadAllText(Rulings.PathFor(Root, "shop")) is var after ? after[after.IndexOf("contract:", StringComparison.Ordinal)..] : "");
+
+        writes.RuleOn("shop", On, "remove", map);
+        Assert.Equal(1, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        writes.Save("shop");
+        Rulings.Refresh(Repo, "shop");
+        TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok);
+        Assert.Equal(("remove", null), (Own()!.Ruling, Own()!.NotFound));
+        Assert.Equal("Ruled: take it out of the app", (string?)Feature()["question"]!["ruling"]);
+        Assert.Empty(FsdWrite.Preview(Repo, "shop")["listed"]!.AsArray());   // no sentence is owed for it
+
+        // Its sentence instead, which changes the saved ruling (D763): the feature is that section's from then on, with everything in it.
+        Assert.Single(writes.Place("shop", On, "S-0003", "Settings can be exported to a file.", map)["written"]!.AsArray());
+        Assert.Empty(TruthMapPage.Build(Map(), "Shop", TruthMapPage.Features.Read(Repo))["features"]!.AsArray());
+        var groups = Stangent.Spec.Groups.BehaviourGroups.Build(Root, Stangent.Spec.Tests.TestPages.Load(Root));
+        Assert.All(groups.Places.Values, p => Assert.Equal("shop S-0003", p.Group!.Id));
+    }
+
+    /// <summary>Once answered, a behaviour's row is undone by its number, as any ruling is: that too leaves nothing behind that asks.</summary>
+    [Fact]
+    public void An_answer_on_one_behaviour_taken_back_from_its_row_leaves_no_question_behind()
+    {
+        var map = Flows();
+        var writes = new DashboardWrites(Root);
+        const string On = "flow:click-export";
+        JsonObject? Row() => Map()["undocumented"]!.AsArray().OfType<JsonObject>().SingleOrDefault(e => (string?)e["key"]!["link"] == On);
+        writes.RuleOn("shop", On, "remove", map);
+        Assert.Equal("remove", (string?)Row()!["ruling"]);
+        writes.Rule("shop", [(int)Row()!["n"]!], "clear", null, PmAnswers.MapId(Map()));
+        Assert.Null(Row());
+        Assert.DoesNotContain(Rulings.Load(Root, "shop").File!.Undocumented, e => e.KeyLink == On);
+        Assert.Equal(0, (int)writes.Changes("shop")["unsavedAnswers"]!);
+    }
+
+    /// <summary>Two such answers are the same lines but for the name, so git's line matching gave the new one to whoever saved the one gone.</summary>
+    [Fact]
+    public void An_answer_where_a_saved_one_was_taken_back_is_not_saved_yet_and_can_be_undone()
+    {
+        var map = Flows();
+        var writes = new DashboardWrites(Root);
+        JsonObject? Row(string id) => Map()["undocumented"]!.AsArray().OfType<JsonObject>().SingleOrDefault(e => (string?)e["key"]!["link"] == "flow:" + id);
+        writes.RuleOn("shop", "flow:click-export", "remove", map);
+        Assert.True((bool)writes.Review("shop")["ok"]!);
+        writes.Save("shop");
+        Assert.Equal((true, "Pat PM"), ((bool?)Row("click-export")!["committed"], (string?)Row("click-export")!["by"]));
+
+        Git("config", "user.name", "Sam PM");
+        writes.RuleOn("shop", "flow:click-export", "clear", map);
+        writes.RuleOn("shop", "flow:click-filters", "remove", map);
+        Assert.Null(Row("click-export"));
+        Assert.Equal((false, null), ((bool?)Row("click-filters")!["committed"], (string?)Row("click-filters")!["by"]));
+        Assert.Equal(1, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        Assert.True((bool)writes.Review("shop")["ok"]!);
+        writes.Save("shop");
+        Assert.Equal((true, "Sam PM"), ((bool?)Row("click-filters")!["committed"], (string?)Row("click-filters")!["by"]));
+    }
+
+    [Fact]
+    public void An_answer_on_a_feature_that_isnt_there_or_isnt_an_answer_is_refused_and_nothing_is_written()
+    {
+        var map = Flows();
+        var writes = new DashboardWrites(Root);
+        var rulings = File.ReadAllText(Rulings.PathFor(Root, "shop"));
+        string Refused(string? on, string? answer, string? id) => Assert.Throws<StangentException>(() => writes.RuleOn("shop", on, answer, id)).Code;
+        Assert.Equal("no_feature", Refused("feature:gone", "remove", map));
+        Assert.Equal("no_behaviour", Refused("flow:click-gone", "remove", map));
+        Assert.Equal("usage", Refused("click-export", "remove", map));
+        Assert.Equal("bad_answer", Refused("flow:click-export", "keep", map));   // keep needs its sentence: that is Place's
+        Assert.Equal("bad_answer", Refused("flow:click-export", "keep-silent", map));   // D763: no answer keeps it and says nothing
+        Assert.Equal("bad_answer", Refused("flow:click-export", "clear", map));
+        Assert.Equal("stale_map", Refused("flow:click-export", "remove", "0ld"));
+        Assert.Equal(rulings, File.ReadAllText(Rulings.PathFor(Root, "shop")));
+    }
+
     [Fact]
     public void A_sentence_that_cant_go_in_is_refused_with_why_and_nothing_is_written()
     {
@@ -443,6 +619,30 @@ public sealed class DashboardWritesTests : IDisposable
         // The words are the draft; the keep stays its author's, so the page offers "write again", never an Undo that clears it.
         var entry = Map()["undocumented"]!.AsArray().Single()!;
         Assert.Equal((false, "Pat PM"), ((bool?)entry["committed"], (string?)entry["by"]));
+    }
+
+    /// <summary>D676 writes down who made a ruling before code moved it; that says nothing of words given since (D767).</summary>
+    [Fact]
+    public void New_words_on_a_ruling_code_moved_are_not_saved_until_they_are()
+    {
+        var path = Rulings.PathFor(Root, "shop");
+        var lines = File.ReadAllLines(path).ToList();
+        var ruling = lines.FindIndex(lines.FindIndex(l => l.Contains("state: \"undocumented\"", StringComparison.Ordinal)), l => l.TrimStart().StartsWith("ruling:", StringComparison.Ordinal));
+        var indent = lines[ruling][..lines[ruling].IndexOf("ruling", StringComparison.Ordinal)];
+        lines[ruling] = indent + "ruling: keep";
+        lines.Insert(ruling, indent + "carriedFrom: {\"ruling\":\"keep\",\"by\":\"Pat PM\",\"on\":\"2026-11-18\",\"commit\":\"abc1234\"}");
+        File.WriteAllLines(path, lines);
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("moved by code");
+        var writes = new DashboardWrites(Root);
+        (bool?, string?) Who() => Map()["undocumented"]!.AsArray().Single()! is var e ? ((bool?)e["committed"], (string?)e["by"]) : default;
+        Assert.Equal((true, "Pat PM"), Who());
+        writes.Rule("shop", [Question("undocumented")], "keep", "The settings page has a filters screen.", PmAnswers.MapId(Map()));
+        Assert.Equal((false, "Pat PM"), Who());
+        Assert.Equal(1, (int)writes.Changes("shop")["unsavedAnswers"]!);
+        Commit("saved");
+        TruthMap.Check(Repo, "shop", out _);
+        Assert.Equal((true, "Pat PM"), Who());
     }
 
     [Fact]

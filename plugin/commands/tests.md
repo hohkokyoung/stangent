@@ -4,21 +4,22 @@ allowed-tools: Bash(stangent tests answer:*), Bash(stangent tests map:*), Bash(g
 ---
 
 The PM reads the test pages: `specs/tests/index.md`, then an area's page beside it. Each area has a number on the index
-(`3`), each flow a number on its area's page (`3.7`), and each FSD section that links to a behaviour its id (`S-0025`, in the
-index's "By FSD section"). The PM ranks in plain words and never edits `specs/tests/answers.yaml`;
+(`3`), each flow a number on its area's page (`3.7`), and each feature its name or its FSD section's id (`Email`, `S-0025`, in the
+index's "By feature", D768). The PM ranks in plain words and never edits `specs/tests/answers.yaml`;
 you turn their words into `stangent tests answer` calls, and the command checks each one.
 
 1. Read the map id from the top of the index or any page ("numbered for map `…`") and pass it as `--map <id>` on every
    `tests answer` call, so an answer by an old number is refused. If the PM hasn't given answers yet, say: "Tell me the
-   numbers and your calls, for example: 3 critical, 5 not needed, 3.7 important. An area's call covers its flows unless you
-   give a flow its own."
+   numbers and your calls, for example: Email critical, S-0025 not needed, 3.7 important. A feature's call covers everything in it unless
+   you give one behaviour its own."
 2. For each answer run one command: `stangent tests answer <n> critical|important|not-needed --map <id>`; to take a call
    back, `stangent tests answer <n> clear --map <id>`. "Not important", "skip", "don't care" mean not-needed only when the PM
    says so plainly; when words could mean two calls, or a number isn't clear, ask before running anything. Never rank
    anything the PM didn't name.
-   **An FSD section:** "Account is critical" or "9.1 critical" said about the FSD: find its id in the index's "By FSD section" and
-   run `stangent tests answer S-0025 critical --map <id>`. It covers the behaviours that section's sentences link to, before
-   their area's call; a behaviour's own still wins. To word or test that section alone, the paid scripts take `--section S-0025` (D759). `9.1` alone is also a behaviour's number: ask which they mean.
+   **A feature:** "Account is critical" or "9.1 critical" said about the FSD: find its id in the index's "By feature" and
+   run `stangent tests answer S-0025 critical --map <id>`. One not in the FSD goes by name: `stangent tests answer "feature:Email" critical
+   --map <id>` (two of one name: as the index writes it, `"feature:Devices (Settings, under Account)"`). It covers everything the app does in
+   that feature, before any area's call; a behaviour's own still wins. An area's call (`3 critical`) is for what has no feature. To word or test that section alone, the paid scripts take `--section S-0025` (D759). `9.1` alone is also a behaviour's number: ask which they mean.
    **Edge cases** are numbered on an area's page like `3.7 E6` (behaviour 3.7, kind E6). "3.7 E6 gap: should be once" means a
    real problem: `stangent tests answer "3.7 E6" gap --note "should be once" --map <id>` (the note is what should happen, in the
    PM's words; leave it out if they gave none). "3.7 E6 fine" or "not a problem": `stangent tests answer "3.7 E6" fine --map <id>`.
@@ -29,8 +30,8 @@ you turn their words into `stangent tests answer` calls, and the command checks 
 3. After each command, read back `result.summary` in plain words: it names the area or flow, so the PM can tell you if it
    was the wrong one (then `clear` it, or give the right call). If `ok` is false, say what `error.message` says in plain
    words and ask what they meant.
-4. When the PM is done, run `stangent tests map` once: it rewrites the pages with their calls. Say how many areas are still
-   not ranked (`result.ranked` of `result.areas`). Remind them: a 🔒 path not checked by a test stays at the top of its area
+4. When the PM is done, run `stangent tests map` once: it rewrites the pages with their calls. Say how many features are still
+   not ranked (`result.featuresRanked` of `result.features`). Remind them: a 🔒 path not checked by a test stays at the top of its area
    page whatever the call, so "not needed" never hides a security gap.
 5. Offer to commit `specs/tests/answers.yaml` with the pages under `specs/tests/`. The calls count only once committed, and
    git records the commit's author as who ranked, so commit only when the PM says so.

@@ -3,7 +3,7 @@ phase: 5
 name: testing
 status: done
 consumes: { store: 1, cli-conventions: 4, code-graph: 7, flows: 9, rulings: 2, truth-map: 3, ticket-bundle: 3 }
-provides: { test-map: 4, test-words: 4, test-pick: 1 }
+provides: { test-map: 5, test-words: 4, test-pick: 1 }
 ---
 
 # Phase 5: the app as a whole, and the tests each change needs
@@ -207,6 +207,8 @@ and its judge (asked) → layer 7 with fakes → fresh check → bar 5's paid ru
 - `test-words` v3 (D634): the writer's own cases (`free`, `freeNext`); v4 (D717, D741, D742, 2026-12-14): an entry's short
   `name` and `weighed`, each case's and own case's `weight` (serious or minor) and `weightWhy`; a v2 or v3 file is still read and
   its entries worded again on the next paid run.
+- `test-map` v5 (D768, 2026-12-16): `answers.yaml` gains `features:` (`'<feature id>': critical`), the rank of a feature the FSD has no
+  section for; a section's rank covers all of its feature. A v4 file reads as before.
 - `test-map` v4 (D757, 2026-12-16): `answers.yaml` gains `sections:` (`'<doc> S-0025': critical`), an FSD section's rank, covering
   the behaviours its own sentences link to; read before an area's, after a behaviour's own.
 - `test-map` v3 (D742, 2026-12-14): a case line in `answers.yaml` may carry the PM's weight between the answer and the note

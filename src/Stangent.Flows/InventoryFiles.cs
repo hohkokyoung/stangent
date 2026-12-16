@@ -134,6 +134,7 @@ public static class InventoryFiles
         else if (l.Choices.Note != "") o["choices"] = l.Choices.Note;
         if (l.Merged.Count > 0) o["merged"] = new JsonArray([.. l.Merged.Select(f => (JsonNode)$"{f.File}:{f.Line}")]);
         if (l.Page is { } page) o["page"] = Page(page);
+        if (l.Pages.Count > 0) o["onPages"] = new JsonArray([.. l.Pages.Select(p => (JsonNode)p.Address)]);
         return o;
     }
 

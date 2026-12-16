@@ -35,7 +35,7 @@ Each rule comes from something the owner rejected. The quote is the reason.
 3. **Few numbers.** At most one figure in a page's header, and usually none: put it in the subtitle as words ("11 of 23
    sections are settled"). A row shows one status word; counts appear only inside an opened row, in a sentence. *"too much
    numbers, so hard to read??"* One exception (D725): the main page's list of sections shows each section's count of
-   things waiting on the PM, plain bold, nothing when settled, the words "Not checked" when no code was compared.
+   things waiting on the PM, plain and not bold (D767), nothing when settled or when the review said nothing (D766).
 4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Truth map"), never questions; no verdict words
    ("Mostly not."); no "Your job" boxes. Guidance is one plain line. *"feels like a quiz page, not professional or working
    env."*
@@ -97,7 +97,7 @@ The same word means the same thing on every page.
 | Words needed, FSD still to change (D760), Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
 | Differs, Deploy failed | `--warn-*` | the FSD and the app disagree; a step failed |
 | Agreed, Settled, Done, Confirmed | `--ok-*` | nothing left to do |
-| Not in the app, Not checked, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
+| Not in the app, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
 | Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
 | Medium, High, Not measured (test coverage, D708) | `--info-*`, `--ok-*`, `--neutral-*` | half or more of an area checked; 90% or more; no coverage run reached it |
 
@@ -109,7 +109,7 @@ What the mockups settled; the dashboard's code reuses one of each.
   document to read and print, never a mark), with Settings at the bottom (D719: one main page holding the FSD's sections,
   rulings, tests and tickets; no Home D718, Releases D719, Contents D712; no Tests page D734: a part of the app opens from a
   section's Tests tab). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
-  A count beside a page name is a plain number: bold `--accent` when it needs action, `--ink-muted` otherwise.
+  A count beside a page name is a plain number, never bold (D767: every count has one weight): `--accent` when it needs action, `--ink-muted` otherwise.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
   waits ("Ruling needed in 7.2 …"), with "Open". Never a big coloured banner.
@@ -141,20 +141,15 @@ What the mockups settled; the dashboard's code reuses one of each.
   `--ink-muted` ("Differs  The FSD and the app say different things."). At the bottom, with no gap, the ruling in a strip on
   `--subtle` (on `--accent-soft` under an `--accent-line` while it waits). On a phone the sides stack, the FSD first. An
   opened row's findings are a numbered list: 1, 2, 3 in `--ink-muted` in the margin under the row's chevron, level with
-  each box's top line. A box of several controls (D732, D735) lists each control once in the strip, as a row: its name in
-  `--ink` and what it does in `--ink-body`, its answer buttons at the row's right (D736); the "The app does" side then says
-  only where they are and how many. The strip's first line keeps the ruling with a "Show answers" / "Hide answers" toggle
-  (chevron) at its right, only when it holds several questions; the rest of the strip folds, starting hidden (D736). A strip
-  with one question has no toggle. A keep whose control has a description from the review (D737) is answered by a pair of
-  square secondary icon buttons of equal weight: a check ("Add this description to the FSD as it is") and a pencil ("Edit
-  the sentence first", the field opening with the description in it), each naming its outcome in its tooltip and accessible
-  name: the one place rule 8's words live in a tooltip, by the owner's choice. Two controls in a row read one per line.
-  D739: a group of controls has no two sides; one line under the top says where and how many. Its rows sit below the
-  tinted ruling line on the box's background, DESIGN's List inside the box: one line each (name in `--ink`, a code name in
-  `--ink-muted`, what it does), `--rule-soft` hairlines, no tint or panel on any row; several rows' fields may be open at once. A behaviour with nothing to open has
-  no chevron. The check and
-  pencil are borderless 36px icon buttons in `--ink-icon`, `--subtle` behind them on hover. A line under answers says only what it adds: what
-  each of two answers changes, once per box; never that an answer is a draft (the ruling line and the save bar say it).
+  each box's top line. A line under answers says only what it adds: what each of two answers changes, once per box; never that an
+  answer is a draft (the ruling line and the save bar say it). On Tests, a behaviour with nothing to open has no chevron.
+- **What the FSD doesn't mention (D764).** One List per page, always open, titled "The app does these; the FSD doesn't mention them":
+  one row per thing, its name in `--ink` and what it does in `--ink-body`, the same two answers at the row's right as two icon buttons of equal
+  weight in `--ink-icon` (D769: a page with a plus, a bin; what each means is said once in a line under the list's title, and on each on hover and
+  keyboard focus, since the same words on every row were noise), a sentence field opening under the row. However Stangent found it, it looks the same; nothing in it folds and no filter hides it
+  (the owner: "why not everything just show like the bare bone … same idea but different design is confusing"; this replaces D736's
+  "Show answers" toggle and D737's check and pencil icons). What waits on the PM has its status as a dot and word under the name and comes
+  first; a row that only can be answered has none. Its page's address is said only when the list spans several.
 - **Table (D708).** For a page whose rows compare the same few facts (the Tests page: Area · Coverage · Priority): one
   List container holding a `<table>` with column headers in `--ink-muted` at 13px, fixed columns so opening a row never
   moves them, rows split by `--rule-soft`. The name cell is the row's opening button (chevron, name, the why line); a

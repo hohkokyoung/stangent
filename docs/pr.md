@@ -97,6 +97,8 @@ own summary and posts one beside another's (`github-actions[bot]` in Actions, el
   the code map links to the change", the classes CI runs (the fork trial said "not known" while CI ran 263); classes
   coverage never ran are added to the count ("and N more test class(es) …"); and where CI runs the whole suite because no
   test could be tied to the change, the "not known" line says "CI runs all of them".
+- **`tests.marked` (D762):** each behaviour the change itself touches whose tests a PM's ruling marks to be removed or updated (`docs/groups.md`), and whether
+  the change edits any of them (`testsEdited`); none edited is a ⚠ line, so a test that checks the old behaviour isn't left behind.
 - **`testChanges` (D541, D447 (b)):** in a test file that existed at the base, `assert-changed`, `data-row-changed`
   (`[TestCase]`, `[InlineData]`, `[DataRow]`, `TestCaseData`, object-array rows, `parametrize`, `.each`),
   `expected-changed` (a value an unchanged assert of the same test reads), `assert-deleted`, `test-deleted`, `skipped`

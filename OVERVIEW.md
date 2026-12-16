@@ -117,9 +117,12 @@ for it; an area opens to one sentence with the counts, its behaviours, and the e
 "A real problem" or "Fine as it is". Example on Kavita: the PM marks Reading Lists Critical and says clicking the Want to
 Read star twice fast is a real problem; a bar at the bottom says "3 answers are not saved yet" and Save makes one commit
 under the PM's name. Questions, Words to write and the app map are dropped, their jobs on the truth map (D707). The
-**Since 2026-12-16 everything the app does has one place** (D754–D757): under the section whose sentence says it, else in a list
-"Looks like it belongs to 9.1 Account", where the PM writes its sentence and it moves there, else under "No section fits". On
-Kavita that is 13, 112 and 147 of 272. The PM ranks tests by FSD section. The
+**Since 2026-12-16 everything the app does has one place** (D761): one step decides which feature each behaviour belongs to, and the
+dashboard only shows it. Kavita's "Theme" settings, which its FSD never mentions, are a feature of their own, listed under "Settings" after the FSD's chapters, with their
+tests; "Want to Read" lists all four of its behaviours, three of them under "No sentence yet". Code places 224 of 272 and says why;
+an AI decided the other 48, once each, for $0.19, and its answers are kept. **Each feature has one priority** (D768): "Customize: critical" covers its 13 behaviours and no other settings page. **Every decision is made under Rulings** (D762): the PM is asked once about a
+whole feature the FSD never mentions ("The app has Email settings. Should the FSD say so?"), not once per button, and either writes a sentence for it or takes it out of
+the app. A feature ruled out has its tests marked "to be removed" at once; they go when a developer takes the feature out. The PM ranks tests by FSD section. The
 other pages (Releases, Settings; Contents dropped, D712) are being built next (D711); a real PM's try waits until after them. How it
 works: `docs/dashboard.md`.
 
@@ -153,8 +156,7 @@ works: `docs/dashboard.md`.
 - Not built, by choice: guardrail gaps G.4–G.13 are proposals in `improvements.md`; audit AU.4–AU.6 and AU.10 only if a
   client or regulator asks.
 - The dashboard reshaped as one main page and built, 2026-12-14 (D712–D730): tickets linked to the truth map, "Post to
-  KEY" after Save, areas with each behaviour's three parts. Waits on you: whether to add "Leave it out of the FSD" (a new
-  kind of ruling, D730 (1)). Then one real PM tries it on one real project.
+  KEY" after Save, areas with each behaviour's three parts. Then one real PM tries it on one real project.
 - Set aside by you, not dropped: 7b's real GitLab pipeline result and Jira's own status move.
 
 ## Words you'll see

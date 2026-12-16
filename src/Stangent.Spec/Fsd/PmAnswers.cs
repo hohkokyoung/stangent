@@ -24,7 +24,7 @@ public static class PmAnswers
 
     static StangentException Refuse(string message) => new("bad_answer", message, ExitCodes.Failed);
 
-    public static JsonObject Apply(StangentRepo repo, string doc, int n, string? answer, string? words, string? note, string? mapId = null, bool takeOut = false)
+    public static JsonObject Apply(StangentRepo repo, string doc, int n, string? answer, string? words, string? note, string? mapId = null, bool takeOut = false, string? goesIn = null)
     {
         var root = repo.Root;
         var mapPath = TruthMap.JsonPath(root, doc);
@@ -73,7 +73,7 @@ public static class PmAnswers
         }
 
         var key = entry["key"]!.AsObject();
-        var probe = new RulingEntry { KeySection = (string?)key["section"], KeyQuote = (string?)key["quote"], KeyLink = (string?)key["link"], State = (string)entry["state"]! };
+        var probe = new RulingEntry { KeySection = (string?)key["section"], KeyQuote = (string?)key["quote"], KeyLink = (string?)key["link"], KeyPage = (string?)key["page"], State = (string)entry["state"]! };
         var found = file.WithSections.FirstOrDefault(x => x.Entry.Problem is null && x.Entry.Key == probe.Key);
         var what = Describe(section, entry);
         if (found.Entry is not { } target)
@@ -116,16 +116,32 @@ public static class PmAnswers
             if (FsdReview.NormalizeQuote(words) == FsdReview.NormalizeQuote(target.KeyQuote)) throw Refuse("That is the sentence the FSD has now. Change it to say what the app does.");
             if (FsdWrite.WordsProblem(words) is { } bad) throw Refuse($"The sentence can't go into the FSD: {bad}.");
         }
+        // D767: which section the sentence goes in at the next write, when the PM picks one: kept with the answer, so it is undone with it.
+        if (string.IsNullOrWhiteSpace(goesIn)) goesIn = null;
+        else
+        {
+            if (!target.IsUndocumented || words is null) throw Refuse($"{n}: a section is picked for a sentence about code the FSD doesn't mention: `keep --words \"…\" --section S-0012`.");
+            goesIn = (string?)map["sections"]!.AsArray().OfType<JsonObject>().FirstOrDefault(s => (string?)s["sectionId"] == goesIn.Trim() || (string?)s["idKind"] == "number" && (string?)s["section"] == goesIn.Trim())?["sectionId"]
+                ?? throw Refuse($"The FSD has no section {goesIn.Trim()}: give its id (S-0012) or its number.");
+            if (goesIn == target.KeySection) goesIn = null;
+        }
         if (ruling is not null)
         {
+            var (oldStatement, oldGoesIn) = (target.Statement, target.GoesIn);
             target.TakeOut = takeOut;
-            var oldStatement = target.Statement;
-            if (ruling.Length == 0) (target.Ruling, target.RulingRaw, target.Statement) = (null, null, null);
+            target.GoesIn = goesIn;
+            if (ruling.Length == 0)
+            {
+                (target.Ruling, target.RulingRaw, target.Statement) = (null, null, null);
+                Groups.OwnRulings.TakenBack(file, found.Section, target);
+            }
             else
             {
                 (target.Ruling, target.RulingRaw) = (ruling, null);
                 target.Statement = words ?? (ruling is "restated" or "keep" ? oldStatement : null);
             }
+            // D767: who ruled is written down when code moves an entry (D676), words given since are newer than that.
+            if (target.CarriedFrom is { } cf && (string?)cf["ruling"] == target.Ruling && (target.Statement != oldStatement || target.GoesIn != oldGoesIn || takeOut)) cf["reworded"] = true;
             // Answered means looked at: a flag or "new" mark is done with (D369's "delete the line once you have looked").
             target.Flagged = null;
             // The answer is now this person's, not the Jira reply's: its jira line goes, so nobody reads it as the PM's (D374).
@@ -165,7 +181,7 @@ public static class PmAnswers
             case "undocumented":
                 if (Keep.Contains(answer)) return "keep";
                 if (Remove.Contains(answer)) return "remove";
-                throw Refuse($"{n} asks whether to keep code the FSD doesn't mention: `keep`, `remove`, or the rule in your words (`--words \"…\"`), not \"{answer}\".");
+                throw Refuse($"{n} asks whether to keep code the FSD doesn't mention: `keep` with its sentence, `remove`, or the rule in your words (`--words \"…\"`), not \"{answer}\".");
             default:
                 if (Code.Contains(answer)) return "code-right";
                 if (Fsd.Contains(answer)) return "fsd-right";

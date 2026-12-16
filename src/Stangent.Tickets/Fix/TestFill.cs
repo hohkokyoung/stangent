@@ -6,6 +6,7 @@ using Stangent.Core.State;
 using Stangent.Flows;
 using Stangent.Graph;
 using Stangent.Spec.Pages;
+using Stangent.Spec.Groups;
 using Stangent.Spec.Tests;
 using Stangent.Tickets.Feature;
 using Stangent.Tickets.Proof;
@@ -189,30 +190,39 @@ public static class TestFill
 
     // ---- tests fill: pick and prepare -------------------------------------------------------------------------------------
 
-    /// <summary>D759: one run's worth: an FSD section's behaviours, or what is left of a part of the app. Each has its own folder,
-    /// worktree and branch, so two sections of one part never stand in each other's way. <see cref="Row"/> carries its name,
-    /// its folder name and its behaviours; <see cref="Call"/> its most serious rank.</summary>
-    public sealed record Unit(TestPages.AreaRow Row, TestPages.SectionRow? Section, string Call)
+    /// <summary>D759, D768: one run's worth: a feature's behaviours (an FSD section, or one the FSD has no section for), or what is left of a
+    /// part of the app. Each has its own folder, worktree and branch, so two features of one part never stand in each other's way.
+    /// <see cref="Row"/> carries its name, its folder name and its behaviours; <see cref="Call"/> its most serious rank.</summary>
+    public sealed record Unit(TestPages.AreaRow Row, TestPages.SectionRow? Section, string Call, BehaviourGroups.Group? Feature = null)
     {
-        public string Title => Section is null ? $"Area {Row.N} · {Row.Name}" : $"FSD section {Row.Name}";
-        public string Short => Section is null ? $"Area {Row.N}" : Row.Name;
+        public bool IsArea => Section is null && Feature is null;
+        public string Title => Section is not null ? $"FSD section {Row.Name}" : Feature is not null ? $"Feature {Row.Name}" : $"Area {Row.N} · {Row.Name}";
+        public string Short => IsArea ? $"Area {Row.N}" : Row.Name;
     }
 
+    static string Slug(string s) =>
+        string.Join('-', s.ToLowerInvariant().Split([.. s.ToLowerInvariant().Where(c => !char.IsAsciiLetterOrDigit(c)).Distinct()], StringSplitOptions.RemoveEmptyEntries));
+
     /// <summary>A section's folder and branch name: its document and permanent id, which a new number or title never changes.</summary>
-    public static string SlugOf(TestPages.SectionRow s) =>
-        string.Join('-', $"{s.Doc} {s.Id}".ToLowerInvariant().Split([.. $"{s.Doc} {s.Id}".ToLowerInvariant().Where(c => !char.IsAsciiLetterOrDigit(c)).Distinct()], StringSplitOptions.RemoveEmptyEntries));
+    public static string SlugOf(TestPages.SectionRow s) => Slug($"{s.Doc} {s.Id}");
+
+    /// <summary>A feature's: the end of its id, readable, with a few letters of the whole id's hash, which keep two apart and never change.</summary>
+    public static string SlugOf(BehaviourGroups.Group g) => $"{Slug(g.Id[(g.Id.LastIndexOf('|') + 1)..])}-{TestCoverage.Hash(g.Id)[..4]}".TrimStart('-');
 
     static int Serious(string call) => call switch { TestPages.Critical => 0, TestPages.Important => 1, TestPages.NotNeeded => 2, _ => 3 };
 
     /// <summary>
-    /// D759: the chosen areas' behaviours as runs. A behaviour goes with the section named, else with the section whose rank it
-    /// takes (<see cref="TestPages.TestMap.Inherited"/>: one section, so never in two runs), else with its area; an area named with
+    /// D759: the chosen areas' behaviours as runs. A behaviour goes with the section named, else with the section or feature whose rank
+    /// it takes (<see cref="TestPages.TestMap.Inherited"/>: one, so never in two runs), else with its area; an area named with
     /// <c>--area</c> stays whole. Critical ones first (D525 (3)), a run counting as its most serious behaviour does (D757).
     /// </summary>
     public static List<Unit> Units(TestPages.TestMap map, IReadOnlyList<TestPages.AreaRow> chosen, IReadOnlyCollection<int> areas, IReadOnlyCollection<TestPages.SectionRow> named)
     {
-        var all = chosen.SelectMany(a => a.Flows.Select(f => (Area: a, Flow: f,
-            Section: named.Count > 0 ? named.First(s => TestPages.IsIn(f, s)) : areas.Contains(a.N) || f.IsShared ? null : map.Inherited(a, f).Section))).ToList();
+        var all = chosen.SelectMany(a => a.Flows.Select(f =>
+        {
+            var rank = named.Count > 0 || areas.Contains(a.N) || f.IsShared ? null : map.Inherited(a, f);
+            return (Area: a, Flow: f, Section: named.Count > 0 ? named.FirstOrDefault(s => TestPages.IsIn(f, s)) ?? named.First(s => map.Covers(s, f)) : rank?.Section, Feature: rank?.Feature);
+        })).ToList();
         var order = map.Sections.Select((s, i) => (s.Key, i)).ToDictionary(x => x.Key, x => x.i, O);
         string Most(IEnumerable<string> calls) => calls.OrderBy(Serious).First();
         var units = all.Where(x => x.Section is not null).GroupBy(x => x.Section!.Key, O).Select(g =>
@@ -220,12 +230,18 @@ public static class TestFill
                 var s = g.First().Section!;
                 return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), s.Label, SlugOf(s), [.. g.Select(x => x.Flow)]), s, Most(g.Select(x => map.CallOf(x.Area, x.Flow))));
             })
-            .Concat(all.Where(x => x.Section is null).GroupBy(x => x.Area.N).Select(g =>
+            .Concat(all.Where(x => x.Section is null && x.Feature is not null).GroupBy(x => x.Feature!.Id, O).Select(g =>
+            {
+                var f = g.First().Feature!;
+                return new Unit(new TestPages.AreaRow(g.Min(x => x.Area.N), f.Label, SlugOf(f), [.. g.Select(x => x.Flow)]), null, Most(g.Select(x => map.CallOf(x.Area, x.Flow))), f);
+            }))
+            .Concat(all.Where(x => x.Section is null && x.Feature is null).GroupBy(x => x.Area.N).Select(g =>
             {
                 var a = g.First().Area;
                 return new Unit(a with { Flows = [.. g.Select(x => x.Flow)] }, null, Most(g.Select(x => map.CallOf(a, x.Flow)).Append(map.CallOf(a))));
             }));
-        return [.. units.OrderBy(u => Math.Min(Serious(u.Call), 2)).ThenBy(u => u.Row.N).ThenBy(u => u.Section is null ? 1 : 0).ThenBy(u => u.Section is null ? 0 : order[u.Section.Key])];
+        return [.. units.OrderBy(u => Math.Min(Serious(u.Call), 2)).ThenBy(u => u.Row.N).ThenBy(u => u.Section is not null ? 0 : u.Feature is not null ? 1 : 2)
+            .ThenBy(u => u.Section is null ? 0 : order[u.Section.Key]).ThenBy(u => u.Feature?.Id, O)];
     }
 
     static bool HasRun(string root, string slug) =>
@@ -255,7 +271,7 @@ public static class TestFill
         var named = TestWords.NamedSections(map, areas, sections);
         var chosen = TestWords.Chosen(map, areas, sections: named);
         if (chosen.Count == 0)
-            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank FSD sections or areas first (`/stangent:tests`), or name some with --section <id> or --area <n>.", ExitCodes.Usage);
+            throw new StangentException("no_areas", "Nothing is ranked critical or important and no area was named: rank features first (`/stangent:tests`), or name some with --section <id> or --area <n>.", ExitCodes.Usage);
         var checks = TestChecks.Load(root);
         var wordsFile = TestWords.Load(root);
         var picksOf = new Dictionary<string, (TestCases.Picks? Picks, TestWords.Worded? Words)>(O);
@@ -274,7 +290,7 @@ public static class TestFill
         var byArea = Units(map, chosen, areas, named).Select(u => (Unit: u, Pick: Pick(root, map, u.Row, checks, taken, perArea, Words))).ToList();
         var open = byArea.Where(x => x.Pick.Picked.Count > 0).ToList();
         // D759: a run already there holds tests nobody has merged yet: it is never in the way of another one.
-        bool Asked(Unit u) => u.Section is null ? areas.Contains(u.Row.N) : named.Count > 0;
+        bool Asked(Unit u) => u.IsArea ? areas.Contains(u.Row.N) : named.Count > 0;
         var anyAsked = areas.Count > 0 || named.Count > 0;
         var there = open.Where(x => HasRun(root, x.Unit.Row.Slug)).Select(x => x.Unit).ToList();
         if (cap is not null && replace && !anyAsked && there.Count > 1)
@@ -290,7 +306,7 @@ public static class TestFill
             ["held"] = new JsonArray([.. held.Select(u => (JsonNode)new JsonObject { ["name"] = u.Short, ["branch"] = Branch(u.Row.Slug) })]),
             ["byArea"] = new JsonArray([.. byArea.Select(x => (JsonNode)new JsonObject
             {
-                ["area"] = x.Unit.Section is null ? x.Unit.Row.N : null, ["section"] = x.Unit.Section?.Key, ["name"] = x.Unit.Row.Name, ["call"] = x.Unit.Call,
+                ["area"] = x.Unit.IsArea ? x.Unit.Row.N : null, ["section"] = x.Unit.Section?.Key, ["feature"] = x.Unit.Feature?.Id, ["name"] = x.Unit.Row.Name, ["call"] = x.Unit.Call,
                 ["branch"] = Branch(x.Unit.Row.Slug), ["held"] = held.Contains(x.Unit),
                 ["paths"] = new JsonArray([.. x.Pick.Picked.Select(g => (JsonNode)$"{g.Id} {g.Group} {Mark(g.Mark)} {g.Place} {g.Name}")]),
                 ["left"] = x.Pick.Left,
@@ -303,8 +319,8 @@ public static class TestFill
             result["summary"] = held.Count > 0 ? "Nothing new to fill." + heldNote : "Nothing to fill: no ❌ or 🟡 path here is one code can switch off to prove a new test.";
             return (result, null);
         }
-        var (inAreas, inSections) = (waiting.Count(x => x.Unit.Section is null), waiting.Count(x => x.Unit.Section is not null));
-        var where = string.Join(" and ", new[] { inSections > 0 ? $"{inSections} FSD section{(inSections == 1 ? "" : "s")}" : "", inAreas > 0 ? $"{inAreas} area{(inAreas == 1 ? "" : "s")}" : "" }.Where(x => x.Length > 0));
+        var (inAreas, inSections, inFeatures) = (waiting.Count(x => x.Unit.IsArea), waiting.Count(x => x.Unit.Section is not null), waiting.Count(x => x.Unit.Feature is not null));
+        var where = string.Join(" and ", new[] { inSections > 0 ? $"{inSections} FSD section{(inSections == 1 ? "" : "s")}" : "", inFeatures > 0 ? $"{inFeatures} feature{(inFeatures == 1 ? "" : "s")} not in the FSD" : "", inAreas > 0 ? $"{inAreas} area{(inAreas == 1 ? "" : "s")}" : "" }.Where(x => x.Length > 0));
         if (cap is null)
         {
             result["summary"] = $"{result["paths"]} path{((int)result["paths"]! == 1 ? "" : "s")} in {where} wait for the test writer (paid, rule 9); {result["noTest"]} get no test (nothing code can switch off), {result["left"]} wait for a later run (--max {perArea}).{heldNote}";
@@ -372,7 +388,7 @@ public static class TestFill
             File.WriteAllText(Path.Combine(AreaDir(root, a.Slug), InputFile), Input(repo, u, gaps, targets, nearest));
             var area = new JsonObject
             {
-                ["n"] = u.Section is null ? a.N : null, ["section"] = u.Section?.Key, ["name"] = a.Name, ["slug"] = a.Slug, ["branch"] = Branch(a.Slug), ["worktree"] = Rel(root, wt), ["wtRoot"] = Rel(root, wtRoot),
+                ["n"] = u.IsArea ? a.N : null, ["section"] = u.Section?.Key, ["feature"] = u.Feature?.Id, ["name"] = a.Name, ["slug"] = a.Slug, ["branch"] = Branch(a.Slug), ["worktree"] = Rel(root, wt), ["wtRoot"] = Rel(root, wtRoot),
                 ["retryUsed"] = false, ["before"] = ExistingTests.Snapshot(wtRoot),
                 ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject { ["level"] = t.Level, ["spec"] = t.Target.ToJson() })]),
                 ["paths"] = new JsonArray([.. gaps.Select(g => (JsonNode)new JsonObject

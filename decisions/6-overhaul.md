@@ -7332,3 +7332,173 @@ fields in place, as D414 and D759 did. **Not included:** words about code no sec
 keeps on Kavita have no words to write. **Cost:** recording "the app is right" takes more than one click; Save takes older saved rulings' words along
 with today's, shown but not held back; a sentence in the FSD is undone in git only. **Built 2026-12-16:** on a copy of Kavita in a hidden browser,
 9.2 and 9.1's two-factor sentence saved in one commit, with the two older rulings that had words; 14 rulings there still wait. No AI step was run.
+
+## D761 · Grouping is settled by an earlier step, by code first and AI where code can't; the dashboard only displays it
+
+**Date:** 2026-12-16. **Who:** the owner, after seeing Kavita's leftovers grouped on the page: "i rather not have the dashboard phase fix
+the link, it should be the earlier phases that solve these issues, where features are grouped logically, including their tests, only some
+of the things that are genuinely not grouppable we can dont section it … we can have AI to make some authoritiave decision since code
+can't relaly decide if (but we should have it as deterministic as possible), the dashboard should only display". **What:** every behaviour
+gets one group, with its tests, before the dashboard reads anything; only what truly belongs nowhere stays without one. Code decides
+what it can; AI decides the rest, and its answer stands. **Changes:** D756, where Claude only suggested and the PM placed each one; D755,
+where a suggestion sat in the leftovers; and, for grouping alone, rule 1 (D18), by which a person approves what code can't check.
+**The cause found:** layer 3's areas (D178, D220) group by screen address, so Kavita's 36 settings tabs are one area, "Customize", with
+131 behaviours, flagged "over 40, nothing to split by" (D224): tabs weren't read from code until D676, and the areas never used them. And
+the FSD review records no link for most sentences the app gets right (D755's correction): 45 of 91 have no finding.
+**Agreed the same day** ("ok nice lets do the recommended"), the shape my proposal, the rest my calls: (1) One step, `stangent groups`
+(`BehaviourGroups`), after the flows and the FSD's truth map: a sentence's link, then one matching section, then the tab, then a part of the app
+with a screen of its own; two that fit are undecided. (2) What code decides isn't saved, since it makes it again the same (D7); only answers are, in
+`specs/groups.yaml`, a person's over an AI's. (3) A feature the FSD has no section for is shown as "Not in the FSD" and never written into
+it. (4) An AI then decides the undecided, once each, asked again only when the behaviour's code changes. **Built 2026-12-16, free part:**
+Kavita 13 by sentence, 209 by code, 50 undecided of 272; 45 features, 25 not in the FSD; every behaviour shown once. D755's suggestions
+and D754's two halves of the leftovers are gone from the page. **The AI part built the same day (my calls):** `stangent groups decide` and `decide-check`, `stangent-grouper` with no tools, one question for all that is left, `groups-run.sh`; its answers in `specs/groups-ai.json`, apart from a person's, each with a hash of what was asked, so a moved line asks nothing again; where code narrowed it to two sections the AI must pick one of them; a new feature's name is refused when a feature has it. **First runs on Kavita (cap $0.50 in all, the owner's yes; the first try was refused by the `claude` command's own login, whose week was used up): $0.19.** All 50 answered. Read by Claude, one was wrong: a dialog that two "Metadata Controls" tabs open, put on a third. Three causes fixed: an empty tab or section wasn't offered; two sections that fit beat the one tab code was sure of; and which tabs a part is on, when several, was dropped (`onPages`, inventory v3 grown in place). Then four asked again: 211 by code, 48 by the AI, 2 of them nowhere, none undecided; 53 features. **Not built:** ranks, the test pages and the PR
+review by feature; the long ruling on `/settings` split by feature. **Cost:** until the AI runs, what fits two sections sits with the undecided.
+
+## D762 · Every PM decision is made in Rulings; a feature's rulings sit with the feature; a ruling marks its tests, which change with the code
+
+**Date:** 2026-12-16. **Who:** the owner, talking it through on Kavita. On features the FSD lacks showing only under Tests: "why aren't they in
+ruling tho? asking for PM to rectify"; "we can just remove the option add it to fsd, because those are all decisions under ruling"; "lets say the
+feature is not needed, the tests can be remove, but if the feature is modified, the test should have its evaluation updated"; "yes, mark now
+change later"; on the left list: "no indentation ... its very hard to differentiate". The parts marked * are my calls. **Steps 1–5 built 2026-12-16** ("just implement it"); step 6 not.
+**The cause:** the FSD review makes the rulings and `stangent groups` (D761) makes the features, and nothing joins them. Kavita: 138 behaviours in the
+32 features the FSD lacks, 44 with a ruling of their own. "What the app does that no section says" still asks 55 things, and all 55 have a
+home: 44 in those features, 9 in FSD sections, 1 is the PDF reader, 1 is the `/settings` entry of 237 controls that splits by settings tab.
+**What, in build order:**
+1. **Rulings move to their feature.** `stangent groups` places each ruling as it places a behaviour*, so the page still decides nothing (D761). A feature
+   not in the FSD gets a Rulings tab. The `/settings` entry is split by tab (`fsd rulings` does it once the inventory is there). "What the app does that no
+   section says" keeps only what truly has no feature.
+2. **One question per feature the FSD lacks***, not one per button: "The app has Email settings, and the FSD says nothing about them. Should it?" Answers:
+   add it to the FSD (the PM writes the words), or it shouldn't be in the app. A third, keep it and leave it out of the FSD, waits on the owner
+   (`questions.md`, D730 (1)). The answer covers everything in the feature; one button can be ruled on its own and then its own answer counts. In a
+   section the FSD has, what no sentence mentions is one folded box in its Rulings*. Single controls stay listed, not asked (D414).
+3. **"Add it to the FSD" leaves the Tests tab** (changes D755 and D761's page). Tests shows tests only. Writing the sentence is part of answering the
+   ruling; `fsd write --flow` stays as what does it.
+4. **The left list reads as a tree:** features indented under their group with a guide line, groups fold, each with the count that waits; the FSD's chapters
+   the same.
+5. **A ruling marks tests at once; they change with the code, never before.** Remove: its tests are marked "to be removed". The FSD is right, or a new rule:
+   "needs updating", the new expected result from the FSD's sentence or the PM's words. The app is right: no mark. Marks are worked out from the rulings and the
+   test map each time, not saved* (D7), and shown in the Tests tab, the test pages and the PR review, which says when a change touches the feature and leaves a
+   marked test as it was*. The fix loop gets them too: it is D447's one exception, a behaviour changed on purpose. A test that also runs other
+   features is never marked "to be removed", only "check this one"*.
+6. Then D761's rest: priorities, test pages, the PR review and the paid steps' choice by feature.
+**Why later and not at the ruling:** until a developer takes the feature out it still runs, and deleting its tests that day leaves it unchecked.
+**Why one question per feature:** 32 questions on Kavita, against 138. **Free:** all code, no paid AI. **Contracts (D20), when built:** `rulings` and
+`truth-map` get a new version (a ruling on a feature, where each ruling belongs); `test-map` if a mark is stored in it; readers `needs review`.
+**To settle when step 2 is built:** where a feature's sentence goes in the FSD. `fsd write` only adds to the end of a section that exists, and "Email" has none.
+Recommended: a new section named after the feature, or an existing one the PM picks. **Cost:** a feature's ruling is tied to the feature's id, so a renamed tab needs its
+ruling carried over or flagged; a wrong grouping now also puts a ruling in the wrong place, which `specs/groups.yaml` corrects.
+**Built, what differs from the plan (my calls):** (1) a third answer, keep it and leave it out of the FSD, was built, and the owner had it removed the same day (D763). (2) No contract got a new version: `ruling` was free text in both schemas, so `rulings` v2 and `truth-map` v3 grew in
+place, as D414 and D760 did. (3) An answer is saved, a question never. (4) A feature `fsd.scope` leaves out isn't asked (Kavita: 4 of 38). (5) A feature's sentence goes at
+the end of a section the PM picks, a chapter's own included; a new section of its own isn't built. (6) The fix loop doesn't read the marks: its rule that no existing test
+changes stays. **Found on the way, fixed:** a ruling on a control told apart by its tab (D676) couldn't be answered by number at all, nor be kept from coming back once
+written into the FSD: its key was compared without the tab. **Kavita:** 278 of 280 rulings with their feature, "Needs you" 51 places, 34 of them one question on a feature. Tests changed
+because the behaviour they check was changed here: four page tests (the add button left Tests; the list folds) and two on which answers are offered.
+
+## D763 · No "Leave it out of the FSD" answer: what stays in the app gets a sentence
+
+**Date:** 2026-12-16. **Who:** the owner, after asking what the answer was for: "remove this option". They were told the catch (nothing in the FSD would say how the
+feature should work, so nothing could be checked against it) and that it was my addition, not theirs.
+**What:** on code the FSD never mentions, a whole feature or one control, the PM writes its sentence or takes it out of the app. `keep-silent` is gone from the page,
+`fsd rule`, `fsd rule-on`, the rulings' schema, the PM's view, ticket verdicts and the PR review. It was never committed, so no project's `rulings.yaml` can hold it.
+Settles D730 (1) as no, and takes back D762's first call. **Cost:** a feature nobody wants a sentence for keeps waiting under "Needs you" (Kavita: 34 asked) until it
+gets one or its screens are left out by the project's `fsd.scope`, a developer's setting, not an answer on the page.
+**Found on the way, fixed:** a saved "take it out" on a whole feature could not be changed to a sentence (`fsd write` refused it, and the page's "Change" had no
+other way); it can now. A single behaviour is still changed through its own ruling.
+**Tests changed** because what they check was changed here: three page tests and two C# tests on which answers are offered and kept.
+
+## D764 · What the FSD doesn't mention is one open list, whichever way it was found
+
+**Date:** 2026-12-16. **Who:** the owner, on two screenshots of Kavita: a box folded behind "Show 3 answers" (Chapter details) and another folded as "3 more things the
+app does here" (Want to Read): "why are they in a drop down, why not everything just show like the bare bone, instead of the dropdown, same idea but different desing is
+confusing right". Then "Yes, one list", on a sketch of three rows with two answers each. The parts marked * are my calls.
+**The cause:** the page showed how Stangent found a thing (the FSD review's findings, or behaviours only `stangent groups` knew), not what it is to the PM. The fold (D736)
+was for boxes of up to 237 controls; since D762 they sit with their feature, and the longest list of findings on Kavita is 22.
+**What:** one list per page, always open, never hidden by the filter: name, what it does, "Add it to the FSD", "Take it out of the app". What waits comes first with its status word.
+- One thing is listed once*: the review names a button by its words, the flows by what it runs; the same code line makes them one ("Edit Information" on Chapter details stood
+  in both boxes). Only for what the FSD doesn't mention: a finding on a sentence cites lines of many things.
+- "Add it to the FSD" opens the field holding the review's description*, where D737 had a check (taken as it is) and a pencil: one click more, and every row the same.
+- A kept thing that still owes its sentence can also be taken out*: with no "leave it out" (D763) the PM needs a way to change their mind.
+- Words given on a section's page go into that section at the save*, shown there before anything is committed. `fsd write` had listed them and asked where, though the review
+  found them under that section. Only what sits under no section is still asked about ("never guessed" stands).
+- A page opening is a row like any other (the owner, finding one missing on Want to Read: "yes, put them back"; I had left them out without saying). With no
+  written name yet it reads "Opening this page".
+**Not done:** the sketch promised "Read" and "Read in incognito" an answer each. The app gives both the same name (`read`), and a ruling is kept by that name, so they share one
+answer and the row says so (Kavita: 6 such rows). Splitting them needs a new key in `rulings`. **Seen, not fixed:** two screens in "8 Browse" (annotations, genres) are listed
+twice, because the review made two entries of each, one under the section and one under none; names only the code gives ("Handle related reload") read badly until the paid
+naming step runs. **Also fixed:** the empty gap above the title when the window is narrow.
+**Found by the owner, fixed** ("why one has a tag? feels unnecessary"): "Update filter" said "Needs your ruling" beside two rows that didn't. An answer of the PM's own (D762), undone from
+its row, left an empty entry in `rulings.yaml`, and that asks. Undo now takes the entry away, by its row as by its target. **Found checking it, fixed:** where a saved answer was
+taken back or turned into a sentence and another given, `git blame` matched the two entries' same lines, so the new one read as already saved, by the wrong person, with no Undo. Such
+an answer now goes by its key's line too.
+**Tests changed** because what they check was changed here: the page tests of the two folded boxes, the icons and the merged group (five replaced, two removed with the code
+they tested), and where a section's kept thing offers only a sentence.
+
+## D765 · The left list is one list: the app's own features follow the FSD's chapters, one heading per screen
+
+**Date:** 2026-12-16. **Who:** the owner, on a screenshot of Kavita's list ("Not in the FSD", then "Settings: Account", "Settings: Import" …): "we can just make them under
+settings no? … why put it under not in the fsd? why not just show like other ruling list?" Then "Yes, one list", on a sketch. The parts marked * are my calls.
+**The cause:** display only, as they asked to have checked. `stangent groups` gives a feature's screen and menu apart; the page glued them into one heading, and added the groups.
+**What:** no "The FSD", "Not in the FSD" or "No feature" heading. After the last chapter comes one fold per screen ("Settings", 28 lines on Kavita), then "Other parts of
+the app", then "What belongs to no feature". The app's menu ("Account", "Info") is a small label inside the fold*, not a fold: Kavita's Settings has three "Metadata
+Controls" and two "Devices". Screens start folded, as before. "All" counts every line of the list*, not the FSD's sections (Kavita 62, was 23): beside one list "Needs you 51" of
+"All 23" made no sense. A feature's own page still says the FSD has no section about it.
+**Cost:** settings the FSD covers stay in its chapters (9 User settings, 10 Server administration), so "Settings" holds only the others.
+**Tests changed** because what they check was changed here: two page tests, on the headings and the "All" count. Changes D762 (4)'s headings; its tree stays.
+
+## D766 · A section the review said nothing about shows nothing in the list, not "Not checked"
+
+**Date:** 2026-12-16. **Who:** the owner, asking what "Not checked" means, then: "just leave it empty lol". The parts marked * are my calls.
+**The cause:** the words claimed "no code was found to compare". The review reads the app's code; it only reported nothing there, which it also does for most sentences the app
+gets right. So the section may match or not, and nobody knows.
+**What:** no word on the line. The filter that finds them stays, as "Nothing found"* (Kavita: 2.2, 2.3, 6.1, 8.1), and the section's own page says "The review said nothing about
+this section, so it may or may not match the app."* The status keeps its name in the data (`not-checked`).
+**The same for "Left out"** (the owner, asking what it means, then "Yes, leave it empty"): a feature `fsd.scope` keeps out of the FSD (Kavita: 4) shows nothing on its line; its page says why.
+**Cost:** in the list such a section looks like a settled one; only the filter or its page tells them apart. Not closed: 45 of Kavita's 91 sentences have no finding.
+**Tests changed** because the words they check were changed here: four page tests.
+
+## D767 · Every "Add it to the FSD" asks which section; no tag on a row of that list; the left list's numbers aren't bold
+
+**Date:** 2026-12-16. **Who:** the owner, on three screenshots: "i dont like the bold part here, also this words needed tag here is another redundant part no? and i cant add it
+to a specfici section why?" The parts marked * are my calls.
+**The cause of the third:** the FSD review's findings had nowhere to keep a section, so D764 took the one the finding sat under and left the rest to Save; only rows read from the code
+asked. Same list, same button, two forms.
+**What:**
+- The same section choice on every row, the page's own section picked already. It is kept with the answer (`goesIn` in `rulings.yaml`)*, not written at once, so nothing is in the
+  FSD until the save. `fsd rule … keep --words … --section S-0012` does the same. Save still asks for words that came without one (a ticket's reply).
+- No "Words needed", "Needs your ruling" or "Ruled: …" tag in the list: the buttons or the ruling's own sentence already say it*. Since what waits comes first, the line above says
+  "The first one waits on you."*
+- The left list's counts in normal weight; then every count (the tabs', the filter's, the sidebar's), the owner seeing "Rulings 7" still bold: "dont like inconsistent number weight".
+**Found clicking it through, fixed:** new words on a ruling that code had moved (D676, D732; 277 entries on Kavita) read as saved the moment they were given, since `carriedFrom` says who ruled. The PM's
+later words are now marked there (`reworded`) and are a draft until committed.
+**Contracts (D20):** `rulings` v2 and `truth-map` v3 grew in place, optional fields only, as D760 did. **Cost:** on something kept in an earlier save, new words are written again, not
+undone, as before (an undo would clear the saved ruling).
+**Tests changed** because what they check was changed here: two page tests, on the tags, the line above and what the form sends.
+
+## D768 · One priority per feature, for everything in it
+
+**Date:** 2026-12-16. **Who:** the owner, on "All filters" and "Customize" showing two priority boxes each: "why we have two priority part", "i thought customize is in settings?",
+then "Yes, build it". The parts marked * are my calls. The first part of D762's step 6.
+**The cause:** ranks still went by layer 3's parts of the app (D757 kept that for whatever no sentence links to). "Customize" there is nearly the whole Settings screen, 131
+behaviours of 26 features, so a box on one feature's page ranked 25 others, and one of Customize's own 13 behaviours had no box at all.
+**What:** a feature has one rank (`features:` in `specs/tests/answers.yaml`, by its id); an FSD section's rank now covers all of its feature, what stands under "No sentence yet" too
+(D757: only what its sentences link to). **Which counts:** the behaviour's own, then the most serious of the sections whose sentences link to it, then its feature's, then
+the rank its part of the app was given before*, so no old answer is lost; the page says when an old one still counts. A feature the PM puts into the FSD keeps its rank until the section has one*.
+**What follows it:** the page's one box; `tests map`'s index ("By feature", ranked by name: "Email critical"); `tests answer "feature:Email"`; the paid steps' choice
+(`TestWords.Chosen`, code's suggestions by feature too; `--section` takes the whole feature); gap tests' runs, one per feature (`TestFill.Units`); the PR review, which names the feature, not the part.
+**Kavita:** ranking Customize critical moves exactly its 13 behaviours. Of 59 features 53 have a box; the other 6 hold only controls, so there is nothing to test.
+**Cost:** a section ranked critical now pays for more behaviours than before; the estimate comes first, as always. **Not built:** the written test pages are still one file per part of the
+app, and edge cases are numbered by it ("3.7 E6"); an area's rank is still taken, for what has no feature.
+**Contracts (D20):** `test-map` v4 → v5; Phase 6 reviewed here: it reads ranks through `CallOf`, and `Ranks.Any` counts features.
+**Tests changed** because the rule they check was changed here: four C# tests on what a section's rank covers and the index's words, one page test on the part's box.
+
+## D769 · The two answers on a row of "what the FSD doesn't mention" are icons, their words said once above the list
+
+**Date:** 2026-12-16. **Who:** the owner, on a screenshot of eight rows all saying "Add it to the FSD  Take it out of the app": "feels like we. can use icon instead of repeating
+like this rofl". The parts marked * are my calls.
+**What:** each row ends in two icon buttons: a page with a plus, and a bin. One line under the list's title shows both icons with their words*, and each icon says its words on hover,
+on keyboard focus and to a screen reader. The question on a whole feature keeps its two worded buttons*: it is asked once, so nothing repeats. So do the rare answers that aren't these two
+("Write the words again").
+**Why the line above:** a bin alone could be read as "take this off the list", and a phone has no hover. D737's icons had neither words nor a line.
+**Cost:** the two answers are fainter than blue words; DESIGN.md's rule 8 ("name what happens") is met by the line above, not by the button. The bin still answers in one click, as the
+words did; it is a draft with "Undo this answer" until saved.
+**Tests changed** because what they check was changed here: one page test, on the rows' words and the lines above them.

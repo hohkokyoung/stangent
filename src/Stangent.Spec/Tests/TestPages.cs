@@ -73,8 +73,9 @@ public static partial class TestPages
     /// <param name="CallsOutside">D709: a step calls a service outside the app (an outside HTTP call, mail).</param>
     /// <param name="Point">D710: the code point it starts at, whose function names it when its button's text can't.</param>
     /// <param name="Home">D710: the folder of the code it starts in: its screen.</param>
+    /// <param name="Starts">D761: the code lines it starts at, for the tab of its screen it is on.</param>
     public sealed record FlowRow(string Id, string Name, string FlowKind, string Who, string File, string Kind, IReadOnlyList<PathRow> Paths, IReadOnlyList<SpecLink> Spec,
-        bool SavesData = false, bool CallsOutside = false, string? Point = null, string? Home = null)
+        bool SavesData = false, bool CallsOutside = false, string? Point = null, string? Home = null, IReadOnlyList<string>? Starts = null)
     {
         /// <summary>Code several flows reach (D176), not something a user or the system starts.</summary>
         public bool IsShared => FlowKind == "shared";
@@ -85,6 +86,9 @@ public static partial class TestPages
     /// <summary>One answer in <c>answers.yaml</c>: the call, its line (for <c>git blame</c>) and, for an edge case, the PM's note.</summary>
     /// <param name="Weight">D742: the PM's weight on an edge case, serious or minor, which wins over code's and the AI's.</param>
     public sealed record Given(string Call, int Line, string? Note = null, string? Weight = null);
+
+    /// <summary>A rank a behaviour takes, and whose: an FSD section's, a feature's the FSD has no section for (D768), else its area's.</summary>
+    public sealed record Rank(string Call, SectionRow? Section, Given? From, Groups.BehaviourGroups.Group? Feature = null);
 
     /// <summary>Everything the pages show, numbered: areas in <c>areas.yaml</c>'s order then <c>shared</c> and <c>unplaced</c>, flows
     /// by name then id. <see cref="MapId"/> names the numbering, so an answer by an old number is refused.</summary>
@@ -98,28 +102,57 @@ public static partial class TestPages
         public required IReadOnlyDictionary<string, Given> FlowCalls { get; init; }
         /// <summary>D757: the PM's rank of an FSD section, by <see cref="SectionKey"/>: it covers the behaviours its sentences link to.</summary>
         public IReadOnlyDictionary<string, Given> SectionCalls { get; init; } = new Dictionary<string, Given>(StringComparer.Ordinal);
+        /// <summary>D768: the PM's rank of a feature the FSD has no section for, by its id (<see cref="Groups.BehaviourGroups.Group"/>).</summary>
+        public IReadOnlyDictionary<string, Given> FeatureCalls { get; init; } = new Dictionary<string, Given>(StringComparer.Ordinal);
+        /// <summary>D768: which feature each behaviour belongs to (D761), worked out when something first asks.</summary>
+        public Groups.BehaviourGroups.Result Features => features.Value;
+        internal Lazy<Groups.BehaviourGroups.Result> features = new(() => new(new Dictionary<string, Groups.BehaviourGroups.Place>(StringComparer.Ordinal), [], []));
+        /// <summary>The feature a behaviour belongs to; null when it has none, and for shared code.</summary>
+        public Groups.BehaviourGroups.Group? FeatureOf(FlowRow f) => Features.Places.GetValueOrDefault(f.Id)?.Group;
+        /// <summary>D768: what a section's rank and its name in a paid step cover: what its sentences link to (D754) and the rest of its feature.</summary>
+        public bool Covers(SectionRow section, FlowRow f) => IsIn(f, section) || !f.IsShared && FeatureOf(f)?.Section?.Key == section.Key;
         /// <summary>The truth maps' sections, in the FSD's order.</summary>
         public IReadOnlyList<SectionRow> Sections { get; init; } = [];
         /// <summary>D755: the code folders and whole pages each section's findings cite, for <see cref="Fits"/>.</summary>
         public IReadOnlyDictionary<string, SortedSet<string>> SectionFolders { get; init; } = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
         public IReadOnlyDictionary<string, SortedSet<string>> SectionPages { get; init; } = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        /// <summary>D762: every ruling entry of the truth maps, and the features the PM gave a sentence, with its section.</summary>
+        public IReadOnlyList<RulingRow> Rulings { get; init; } = [];
+        public IReadOnlyDictionary<string, string> FeatureSections { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>D761: the tab a behaviour is on, by its id, when its screen's one address shows several and it is on just one.</summary>
+        public IReadOnlyDictionary<string, TabRow> Tabs { get; init; } = new Dictionary<string, TabRow>(StringComparer.Ordinal);
+        /// <summary>D761: the tabs a behaviour is on when it is on several and nowhere else: it belongs to one of them, and code can't say which.</summary>
+        public IReadOnlyDictionary<string, IReadOnlyList<TabRow>> OnTabs { get; init; } = new Dictionary<string, IReadOnlyList<TabRow>>(StringComparer.Ordinal);
+        /// <summary>D762: the tabs a control is on when it is on several, by its code line, in the app's order.</summary>
+        public IReadOnlyDictionary<string, IReadOnlyList<TabRow>> LineTabs { get; init; } = new Dictionary<string, IReadOnlyList<TabRow>>(StringComparer.Ordinal);
+        /// <summary>D761: every tab the app has, one no behaviour is on included.</summary>
+        public IReadOnlyList<TabRow> AllTabs { get; init; } = [];
         /// <summary>D508 (6): edge-case answers by <c>flow:&lt;id&gt; E6</c> or <c>area:&lt;name&gt; E6</c>.</summary>
         public required IReadOnlyDictionary<string, Given> CaseCalls { get; init; }
         /// <summary>D523 (4): each <c>read-checks</c> verdict's quote by <c>path:line class</c>, for the developer page.</summary>
         public IReadOnlyDictionary<string, ReadQuote> Quotes { get; init; } = new Dictionary<string, ReadQuote>(StringComparer.Ordinal);
 
         public string CallOf(AreaRow a) => AreaCalls.TryGetValue(a.Name, out var c) ? c.Call : "";
-        /// <summary>D757: a behaviour's rank: its own, else its section's, else its area's.</summary>
+        /// <summary>D757, D768: a behaviour's rank: its own, else its feature's, else its area's.</summary>
         public string CallOf(AreaRow a, FlowRow f) => FlowCalls.TryGetValue(f.Id, out var c) ? c.Call : Inherited(a, f).Call;
 
-        /// <summary>D757: the rank a behaviour takes when it has none of its own, and whose it is: the most serious one given to a
-        /// section whose sentences link to it, else its area's. <c>From</c> is null when neither is ranked.</summary>
-        public (string Call, SectionRow? Section, Given? From) Inherited(AreaRow a, FlowRow f)
+        /// <summary>D757, D768: the rank a behaviour takes when it has none of its own, and whose it is: the most serious one given to a
+        /// section whose sentences link to it, else its feature's (a section, or one the FSD has no section for; one the PM put into the FSD
+        /// since keeps the rank it had), else its area's, given before ranks went by feature. <c>From</c> is null when none is ranked.</summary>
+        public Rank Inherited(AreaRow a, FlowRow f)
         {
+            Rank? Of(string key) => SectionCalls.TryGetValue(key, out var c) ? new Rank(c.Call, Sections.FirstOrDefault(s => s.Key == key), c) : null;
             var ranked = Linked(f).Select(l => SectionKey(l.Doc, l.Section!)).Distinct(StringComparer.Ordinal).Where(SectionCalls.ContainsKey)
                 .OrderBy(k => Array.IndexOf(Calls, SectionCalls[k].Call)).FirstOrDefault();
-            if (ranked is not null) return (SectionCalls[ranked].Call, Sections.FirstOrDefault(s => s.Key == ranked), SectionCalls[ranked]);
-            return (CallOf(a), null, AreaCalls.GetValueOrDefault(a.Name));
+            if (ranked is not null) return Of(ranked)!;
+            if (!f.IsShared && SectionCalls.Count + FeatureCalls.Count > 0)
+            {
+                var feature = FeatureOf(f);
+                if (feature?.Section is { } section && Of(section.Key) is { } its) return its;
+                foreach (var g in new[] { feature, Features.CameWith.GetValueOrDefault(f.Id) })
+                    if (g is not null && FeatureCalls.TryGetValue(g.Id, out var c)) return new Rank(c.Call, null, c, g);
+            }
+            return new Rank(CallOf(a), null, AreaCalls.GetValueOrDefault(a.Name));
         }
         public bool IsShared(PathRow p) => p.Place is { } at && Shared.ContainsKey(at);
 
@@ -189,12 +222,17 @@ public static partial class TestPages
         }
         var answers = ReadAnswers(root);
         var sections = ReadSections(root);
-        return new TestMap
+        var tabs = TabsOf(root, areas.SelectMany(a => a.Flows));
+        var map = new TestMap
         {
             Areas = areas, Shared = shared, MapId = TestCoverage.Hash(id.ToString())[..8],
-            AreaCalls = answers.Areas, SectionCalls = answers.Sections, FlowCalls = answers.Flows, CaseCalls = answers.Cases, Quotes = quotes,
+            AreaCalls = answers.Areas, SectionCalls = answers.Sections, FeatureCalls = answers.Features, FlowCalls = answers.Flows, CaseCalls = answers.Cases, Quotes = quotes,
             Sections = sections.Sections, SectionFolders = sections.Folders, SectionPages = sections.Pages,
+            Rulings = sections.Rulings, FeatureSections = sections.Features,
+            Tabs = tabs.Of, OnTabs = tabs.Several, AllTabs = tabs.All, LineTabs = tabs.Lines,
         };
+        map.features = new(() => Groups.BehaviourGroups.Build(root, map));
+        return map;
     }
 
     static FlowRow FlowOf(JsonObject flow, string file, HashSet<(string, int, string)> named, IReadOnlyDictionary<string, List<SpecLink>> spec, TestCases.GraphView? graph)
@@ -246,7 +284,7 @@ public static partial class TestPages
             SavesData: steps.Any(s => (string?)s!["kind"] is "file" || (string?)s["kind"] == "database" && (string?)s["what"] is { } w
                 && (!w.StartsWith("reads ", StringComparison.Ordinal) || w.StartsWith("reads or saves", StringComparison.Ordinal))),
             CallsOutside: steps.Any(s => (string?)s!["kind"] == "outside-call"),
-            Point: (string?)flow["start"]?["point"] ?? (string?)flow["point"], Home: (string?)flow["home"]);
+            Point: (string?)flow["start"]?["point"] ?? (string?)flow["point"], Home: (string?)flow["home"], Starts: StartsOf(flow["start"] as JsonObject));
     }
 
     /// <summary>D518: one 🔒 path per endpoint the flow starts at or runs whose <c>[Authorize]</c> names roles or a role policy
@@ -363,10 +401,10 @@ public static partial class TestPages
     /// <summary>D634 (4): the PM's answer on one of the writer's own cases, by its permanent number on the flow.</summary>
     public static string OwnKey(string flowId, int n) => $"flow:{flowId} X{n}";
 
-    /// <summary><c>answers.yaml</c>'s lists: ranks by area, FSD section (D757) and flow, and edge-case answers.</summary>
-    sealed record AnswerSet(Dictionary<string, Given> Areas, Dictionary<string, Given> Sections, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases)
+    /// <summary><c>answers.yaml</c>'s lists: ranks by area, FSD section (D757), feature (D768) and flow, and edge-case answers.</summary>
+    sealed record AnswerSet(Dictionary<string, Given> Areas, Dictionary<string, Given> Sections, Dictionary<string, Given> Features, Dictionary<string, Given> Flows, Dictionary<string, Given> Cases)
     {
-        public AnswerSet() : this(new(O), new(O), new(O), new(O)) { }
+        public AnswerSet() : this(new(O), new(O), new(O), new(O), new(O)) { }
     }
 
     static AnswerSet ReadAnswers(string root)
@@ -389,6 +427,7 @@ public static partial class TestPages
             if (line.Length == 0 || line.TrimStart().StartsWith('#')) continue;
             if (line == "areas:") { into = set.Areas; continue; }
             if (line == "sections:") { into = set.Sections; continue; }
+            if (line == "features:") { into = set.Features; continue; }
             if (line == "flows:") { into = set.Flows; continue; }
             if (line == "cases:") { into = cases; continue; }
             if (ReferenceEquals(into, cases))
@@ -402,7 +441,7 @@ public static partial class TestPages
             }
             var m = EntryRx().Match(line);
             if (into is null || !m.Success)
-                throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {n} isn't `areas:`, `sections:`, `flows:`, `cases:` or `  name: call`: {line}");
+                throw new StangentException("bad_answers", $"{Folder}/{AnswersName} line {n} isn't `areas:`, `sections:`, `features:`, `flows:`, `cases:` or `  name: call`: {line}");
             var key = m.Groups["q"].Success ? m.Groups["q"].Value.Replace("''", "'", StringComparison.Ordinal) : m.Groups["k"].Value;
             into[key] = new Given(m.Groups["v"].Value, n);
         }
@@ -418,7 +457,16 @@ public static partial class TestPages
 
     static string Quote(string s) => "'" + s.Replace("'", "''", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal) + "'";
 
-    static string RenderAnswers(IReadOnlyDictionary<string, Given> areas, IReadOnlyDictionary<string, Given> sections, IReadOnlyDictionary<string, Given> flows, IReadOnlyDictionary<string, Given> cases)
+    /// <summary>The map's answers with the lists given in place of its own, written whole.</summary>
+    static void WriteAnswers(string root, TestMap map, IReadOnlyDictionary<string, Given>? areas = null, IReadOnlyDictionary<string, Given>? sections = null,
+        IReadOnlyDictionary<string, Given>? features = null, IReadOnlyDictionary<string, Given>? flows = null, IReadOnlyDictionary<string, Given>? cases = null)
+    {
+        Directory.CreateDirectory(Path.Combine(root, Folder));
+        File.WriteAllText(AnswersPath(root), RenderAnswers(areas ?? map.AreaCalls, sections ?? map.SectionCalls, features ?? map.FeatureCalls, flows ?? map.FlowCalls, cases ?? map.CaseCalls));
+    }
+
+    static string RenderAnswers(IReadOnlyDictionary<string, Given> areas, IReadOnlyDictionary<string, Given> sections, IReadOnlyDictionary<string, Given> features,
+        IReadOnlyDictionary<string, Given> flows, IReadOnlyDictionary<string, Given> cases)
     {
         var sb = new StringBuilder("# The PM's calls on the test pages (D487, D506): written by `stangent tests answer`, read by `stangent tests map`.\n");
         sb.Append("# Who answered and when come from git once committed.\n");
@@ -429,6 +477,12 @@ public static partial class TestPages
             // D757: the document and the section's permanent id, so a renamed or renumbered section keeps its rank.
             sb.Append("sections:\n");
             foreach (var (k, v) in sections.OrderBy(kv => kv.Key, O)) sb.Append("  ").Append(Quote(k)).Append(": ").Append(v.Call).Append('\n');
+        }
+        if (features.Count > 0)
+        {
+            // D768: a feature the FSD has no section for, by the id `stangent groups` gives it.
+            sb.Append("features:\n");
+            foreach (var (k, v) in features.OrderBy(kv => kv.Key, O)) sb.Append("  ").Append(Quote(k)).Append(": ").Append(v.Call).Append('\n');
         }
         sb.Append("flows:\n");
         foreach (var (k, v) in flows.OrderBy(kv => kv.Key, O)) sb.Append("  ").Append(k).Append(": ").Append(v.Call).Append('\n');
@@ -458,6 +512,15 @@ public static partial class TestPages
             if (!sectionKeys.Contains(k)) problems.Add($"line {v.Line}: no FSD section '{k}' any more");
             if (!Calls.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't critical, important or not-needed");
         }
+        if (map.FeatureCalls.Count > 0)
+        {
+            var featureIds = map.Features.Others.Concat(map.Features.Groups).Select(g => g.Id).ToHashSet(O);
+            foreach (var (k, v) in map.FeatureCalls)
+            {
+                if (!featureIds.Contains(k)) problems.Add($"line {v.Line}: no feature '{k}' any more");
+                if (!Calls.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't critical, important or not-needed");
+            }
+        }
         foreach (var (k, v) in map.FlowCalls)
         {
             if (!flowIds.Contains(k)) problems.Add($"line {v.Line}: no flow '{k}' any more");
@@ -484,8 +547,10 @@ public static partial class TestPages
         CheckMapId(map, mapId);
         if (SectionIdRx().Match(number.Trim()) is { Success: true } sid)
             return AnswerSection(root, map, sid.Groups["doc"].Success ? sid.Groups["doc"].Value : null, sid.Groups["id"].Value, call, note, weight);
+        if (number.Trim().StartsWith(Groups.OwnRulings.Feature, StringComparison.Ordinal))
+            return AnswerFeature(root, map, number.Trim()[Groups.OwnRulings.Feature.Length..].Trim(), call, note, weight);
         var m = NumberRx().Match(number.Trim());
-        if (!m.Success) throw new StangentException("bad_answer", $"'{number}' isn't an area number (3), an FSD section's id (S-0025), a flow number (3.7), or an edge case (3.7 E6, or 3 E6 for the area, or the writer's own 3.7 X1).");
+        if (!m.Success) throw new StangentException("bad_answer", $"'{number}' isn't an area number (3), an FSD section's id (S-0025), a feature (feature:Email), a flow number (3.7), or an edge case (3.7 E6, or 3 E6 for the area, or the writer's own 3.7 X1).");
         var a = int.Parse(m.Groups["a"].Value, CultureInfo.InvariantCulture);
         var area = map.Areas.FirstOrDefault(x => x.N == a) ?? throw new StangentException("bad_answer", $"There's no area {a}: the index lists 1 to {map.Areas.Count}.");
         if (m.Groups["e"].Success || m.Groups["x"].Success) return AnswerCase(root, map, area, m, call, note, weight);
@@ -508,8 +573,7 @@ public static partial class TestPages
             if (value == "clear") areas.Remove(area.Name); else areas[area.Name] = new Given(value, 0);
             what = $"area {a}, {area.Name}";
         }
-        Directory.CreateDirectory(Path.Combine(root, Folder));
-        File.WriteAllText(AnswersPath(root), RenderAnswers(areas, map.SectionCalls, flows, map.CaseCalls));
+        WriteAnswers(root, map, areas: areas, flows: flows);
         return new JsonObject
         {
             ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
@@ -527,21 +591,48 @@ public static partial class TestPages
     }
 
     /// <summary>D757: <c>S-0025 critical</c> (or <c>shop S-0025</c> when two FSDs have that id): an FSD section's rank, for the
-    /// behaviours its sentences link to. Refused for a section that links to none: there's nothing there to rank.</summary>
+    /// feature it is (D768): what its sentences link to, and what else belongs there. Refused when that is nothing.</summary>
     static JsonObject AnswerSection(string root, TestMap map, string? doc, string id, string call, string? note, string? weight)
     {
         if (!string.IsNullOrWhiteSpace(weight) || !string.IsNullOrWhiteSpace(note))
             throw new StangentException("bad_answer", "--note and --weight go with an edge case's answer (3.7 E6 gap), not a section's rank.", ExitCodes.Usage);
         var value = RankOf(call);
         var section = SectionOf(map, doc, id, "bad_answer");
-        var count = map.Areas.SelectMany(a => a.Flows).Count(f => IsIn(f, section));
+        var count = map.Areas.SelectMany(a => a.Flows).Count(f => map.Covers(section, f));
         if (value != "clear" && count == 0)
-            throw new StangentException("bad_answer", $"No sentence of {section.Label} links to a behaviour, so there's nothing in it to rank.");
+            throw new StangentException("bad_answer", $"No behaviour of the app belongs to {section.Label}, so there's nothing in it to rank.");
         var sections = new Dictionary<string, Given>(map.SectionCalls, O);
         if (value == "clear") sections.Remove(section.Key); else sections[section.Key] = new Given(value, 0);
         var what = $"section {section.Label} ({count} behaviour{(count == 1 ? "" : "s")})";
-        Directory.CreateDirectory(Path.Combine(root, Folder));
-        File.WriteAllText(AnswersPath(root), RenderAnswers(map.AreaCalls, sections, map.FlowCalls, map.CaseCalls));
+        WriteAnswers(root, map, sections: sections);
+        return new JsonObject
+        {
+            ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
+            ["summary"] = value == "clear" ? $"Cleared the call on {what}." : $"{what}: {value.Replace('-', ' ')}.",
+        };
+    }
+
+    /// <summary>D768: <c>feature:Email critical</c>: the rank of a feature the FSD has no section for, by its id, its name, or its name and
+    /// place when two have the name ("Metadata Controls (Settings, under Server)", as the index lists it).</summary>
+    static JsonObject AnswerFeature(string root, TestMap map, string named, string call, string? note, string? weight)
+    {
+        if (!string.IsNullOrWhiteSpace(weight) || !string.IsNullOrWhiteSpace(note))
+            throw new StangentException("bad_answer", "--note and --weight go with an edge case's answer (3.7 E6 gap), not a feature's rank.", ExitCodes.Usage);
+        var value = RankOf(call);
+        var all = map.Features.Groups.Where(g => g.Section is null).ToList();
+        var found = all.Where(g => g.Id == named).ToList();
+        foreach (var by in new Func<Groups.BehaviourGroups.Group, string>[] { g => g.Label, g => g.Title })
+            if (found.Count == 0) found = [.. all.Where(g => string.Equals(by(g), named, StringComparison.OrdinalIgnoreCase))];
+        if (found.Count != 1)
+            throw new StangentException("bad_answer", found.Count == 0 ? $"There's no feature {named} that the FSD has no section for: the index lists them." : $"{found.Count} features are called {named}: say which, {string.Join(" or ", found.Select(g => $"\"feature:{g.Label}\""))}.");
+        var feature = found[0];
+        var count = map.Features.In(feature.Id).Count();
+        if (value != "clear" && count == 0)
+            throw new StangentException("bad_answer", $"No behaviour of the app belongs to {feature.Title}, so there's nothing in it to rank.");
+        var features = new Dictionary<string, Given>(map.FeatureCalls, O);
+        if (value == "clear") features.Remove(feature.Id); else features[feature.Id] = new Given(value, 0);
+        WriteAnswers(root, map, features: features);
+        var what = $"feature {feature.Label}, {count} behaviour{(count == 1 ? "" : "s")}";
         return new JsonObject
         {
             ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
@@ -557,15 +648,15 @@ public static partial class TestPages
     }
 
     /// <summary>D759: the section a paid step's <c>--section</c> names: <c>S-0025</c>, or <c>shop S-0025</c> when two FSDs have that
-    /// id. Refused when its sentences link to no behaviour: there is nothing in it to take.</summary>
+    /// id. Refused when no behaviour belongs to it: there is nothing in it to take.</summary>
     public static SectionRow NamedSection(TestMap map, string named)
     {
         var m = SectionIdRx().Match(named.Trim());
         if (!m.Success)
             throw new StangentException("bad_section", $"'{named}' isn't a section's id: give it as the index lists it (S-0012), or \"<fsd> S-0012\" when two FSDs have it.", ExitCodes.Usage);
         var section = SectionOf(map, m.Groups["doc"].Success ? m.Groups["doc"].Value : null, m.Groups["id"].Value, "bad_section");
-        return map.Areas.SelectMany(a => a.Flows).Any(f => IsIn(f, section)) ? section
-            : throw new StangentException("bad_section", $"No sentence of {section.Label} links to a behaviour, so there's nothing in it to take.", ExitCodes.Usage);
+        return map.Areas.SelectMany(a => a.Flows).Any(f => map.Covers(section, f)) ? section
+            : throw new StangentException("bad_section", $"No behaviour of the app belongs to {section.Label}, so there's nothing in it to take.", ExitCodes.Usage);
     }
 
     /// <summary>D754: a behaviour (never shared code) one of the section's own sentences links to.</summary>
@@ -620,8 +711,7 @@ public static partial class TestPages
         }
         // D742: an answer changed without --weight keeps the PM's weight; clear takes both back.
         if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight ?? map.CaseCalls.GetValueOrDefault(key)?.Weight);
-        Directory.CreateDirectory(Path.Combine(root, Folder));
-        File.WriteAllText(AnswersPath(root), RenderAnswers(map.AreaCalls, map.SectionCalls, map.FlowCalls, cases));
+        WriteAnswers(root, map, cases: cases);
         return new JsonObject
         {
             ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
@@ -646,8 +736,7 @@ public static partial class TestPages
         var what = $"{area.N}.{f} X{n}{(own is null ? "" : $", {own.Name.TrimEnd('.')}")} on {flow.Name}";
         // D742: an answer changed without --weight keeps the PM's weight; clear takes both back.
         if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim(), weight ?? map.CaseCalls.GetValueOrDefault(key)?.Weight);
-        Directory.CreateDirectory(Path.Combine(root, Folder));
-        File.WriteAllText(AnswersPath(root), RenderAnswers(map.AreaCalls, map.SectionCalls, map.FlowCalls, cases));
+        WriteAnswers(root, map, cases: cases);
         return new JsonObject
         {
             ["answered"] = what, ["call"] = value, ["map"] = map.MapId,
@@ -678,6 +767,8 @@ public static partial class TestPages
     /// <summary>What the pages are written from: the map, who answered, and each behaviour's picks with its checked words.</summary>
     sealed record View(TestMap Map, IReadOnlyDictionary<int, TruthMap.BlameLine> Who, IReadOnlyDictionary<string, (TestCases.Picks Picks, TestWords.Worded? Words)> Cases)
     {
+        /// <summary>D762: what the PM's rulings mean for each behaviour's tests.</summary>
+        public IReadOnlyDictionary<string, Groups.TestMarks.Mark> Marks { get; init; } = new Dictionary<string, Groups.TestMarks.Mark>(StringComparer.Ordinal);
         public (TestCases.Picks Picks, TestWords.Worded? Words)? Of(FlowRow f) => Cases.TryGetValue(f.Id, out var c) ? c : null;
     }
 
@@ -695,7 +786,7 @@ public static partial class TestPages
         var cases = new Dictionary<string, (TestCases.Picks, TestWords.Worded?)>(O);
         foreach (var f in map.Areas.SelectMany(a => a.Flows))
             if (TestCases.For(root, f, map.IsShared) is { } p) cases[f.Id] = (p, TestWords.For(words, p));
-        var view = new View(map, Who(root), cases);
+        var view = new View(map, Who(root), cases) { Marks = Groups.TestMarks.Build(root, map, map.Features) };
         var files = new SortedDictionary<string, string>(O) { [IndexName] = Index(view) };
         foreach (var a in map.Areas)
         {
@@ -721,16 +812,17 @@ public static partial class TestPages
         var worded = cases.Values.Count(c => c.Item2 is not null);
         var proposed = map.Areas.SelectMany(a => a.Flows.Select(f => (a, f))).Sum(x => Proposals(view, x.a, x.f).Count);
         var waiting = map.Areas.SelectMany(a => a.Flows.Select(f => (a, f))).Sum(x => Proposals(view, x.a, x.f).Count(c => c.Answer is null));
+        var features = map.Features.Groups.Count(g => map.Features.In(g.Id).Any());
         var result = new JsonObject
         {
             ["map"] = map.MapId, ["areas"] = map.Areas.Count, ["flows"] = map.Areas.Sum(a => a.Flows.Count), ["paths"] = all.Count,
             ["checks"] = all.Count(p => p.Mark == "checks"), ["read"] = all.Count(p => p.Mark == "read"), ["runs"] = all.Count(p => p.Mark == "runs"),
             ["none"] = all.Count(p => p.Mark == "none"), ["unmeasured"] = all.Count(p => p.Mark == "unmeasured"),
-            ["shared"] = map.Shared.Count, ["ranked"] = map.AreaCalls.Count, ["written"] = written, ["removed"] = removed.Count,
+            ["shared"] = map.Shared.Count, ["ranked"] = map.AreaCalls.Count, ["features"] = features, ["featuresRanked"] = map.SectionCalls.Count + map.FeatureCalls.Count, ["written"] = written, ["removed"] = removed.Count,
             // D708: the pages it owns and the ones it took away, by name under specs/tests/, so a save commits exactly those.
             ["pages"] = new JsonArray([.. files.Keys.Select(k => (JsonNode)k)]), ["removedPages"] = removed,
             ["behaviours"] = cases.Count, ["worded"] = worded, ["cases"] = proposed, ["casesWaiting"] = waiting,
-            ["summary"] = $"{map.Areas.Count} area pages, their developer pages and the index in {Folder}/ ({written} changed); {all.Count(p => p.Mark == "checks")} of {all.Count} paths checked by a test{(all.Any(p => p.Mark == "read") ? $" ({all.Count(p => p.Mark == "read")} more read, not proven)" : "")}; {worded} of {cases.Count} behaviours in business words; {waiting} of {proposed} edge cases wait for an answer; {map.AreaCalls.Count} areas ranked.",
+            ["summary"] = $"{map.Areas.Count} area pages, their developer pages and the index in {Folder}/ ({written} changed); {all.Count(p => p.Mark == "checks")} of {all.Count} paths checked by a test{(all.Any(p => p.Mark == "read") ? $" ({all.Count(p => p.Mark == "read")} more read, not proven)" : "")}; {worded} of {cases.Count} behaviours in business words; {waiting} of {proposed} edge cases wait for an answer; {map.SectionCalls.Count + map.FeatureCalls.Count} of {features} features ranked{(map.AreaCalls.Count > 0 ? $", {map.AreaCalls.Count} areas" : "")}.",
         };
         if (TestCases.GraphNote(root) is { } note) result["graph"] = note;
         return result;
@@ -745,11 +837,11 @@ public static partial class TestPages
         Critical => "**critical**", Important => "**important**", NotNeeded => "not needed", _ => "not ranked yet",
     };
 
-    /// <summary>The call a behaviour takes with none of its own, and whose it is (D757).</summary>
+    /// <summary>The call a behaviour takes with none of its own, and whose it is (D757, D768).</summary>
     static string InheritedText(TestMap map, AreaRow a, FlowRow f)
     {
-        var (c, section, from) = map.Inherited(a, f);
-        return CallText(c) + (from is null ? "" : section is null ? " (the area's)" : $" (from {section.Label})");
+        var r = map.Inherited(a, f);
+        return CallText(r.Call) + (r.From is null ? "" : (r.Section?.Label ?? r.Feature?.Label) is { } whose ? $" (from {whose})" : " (the area's)");
     }
 
     static string ByWhom(Given? a, IReadOnlyDictionary<int, TruthMap.BlameLine> who) =>
@@ -850,14 +942,14 @@ public static partial class TestPages
         var all = Counted(map, map.Areas.SelectMany(a => a.Flows).SelectMany(f => f.Paths));
         var sb = new StringBuilder(Marker).Append("\n\n# The app's tests: index\n\n");
         sb.Append($"Pages numbered for map `{map.MapId}`. **{map.Areas.Count} areas, {map.Areas.Sum(a => a.Flows.Count)} flows, {all.Count} paths** (a check many flows share counted once): {Counts(all)}. ");
-        var linked = map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared)
-            .SelectMany(f => Linked(f).Select(l => SectionKey(l.Doc, l.Section!)).Distinct(O)).GroupBy(k => k, O).ToDictionary(g => g.Key, g => g.Count(), O);
-        var sections = map.Sections.Where(s => linked.ContainsKey(s.Key)).ToList();
-        sb.Append($"{map.AreaCalls.Count} of {map.Areas.Count} areas ranked{(sections.Count > 0 ? $", {map.SectionCalls.Count} of {sections.Count} FSD sections" : "")}.\n\n");
+        var counts = map.Sections.Select(s => (s.Key, N: map.Areas.SelectMany(a => a.Flows).Count(f => map.Covers(s, f)))).ToDictionary(x => x.Key, x => x.N, O);
+        var sections = map.Sections.Where(s => counts[s.Key] > 0).ToList();
+        var others = map.Features.Groups.Where(g => g.Section is null).Select(g => (Feature: g, N: map.Features.In(g.Id).Count())).Where(x => x.N > 0).ToList();
+        sb.Append($"{map.SectionCalls.Count + map.FeatureCalls.Count} of {sections.Count + others.Count} features ranked.\n\n");
         sb.Append("✅ tested: a test fails if the app stops doing it · 🟡 partly tested: a test goes through it but wouldn't notice it breaking · 🟡 read, not proven: an AI read a test as checking it, never seen failing · ❌ not tested · ⚪ not measured. ");
         sb.Append("Kinds, suggested by code: 🔒 who may do it · 💼 saves, sends or changes something · 🖥 the rest. Each area has a page for you and one for developers (exits, places, test classes).\n\n");
-        sb.Append($"**To rank:** in Claude Code run `/stangent:tests` and say, for example, \"3 critical, 5 not needed, 3.7 important\" (an area by its number; one behaviour by its number on the area's page). A behaviour takes its area's call unless you give it its own{(sections.Count > 0 ? "; a call on an FSD section (\"S-0025 critical\") covers the behaviours its sentences link to, before their area's" : "")}. ");
-        sb.Append("Areas ranked critical or important get business words and edge cases (what could go wrong); answer those the same way, \"3.7 E6 gap: should be once\" or \"3 E6 fine\".\n\n");
+        sb.Append($"**To rank:** in Claude Code run `/stangent:tests` and say, for example, \"Email critical, S-0025 not needed, 3.7 important\" (a feature by its name or its FSD section's id, under \"By feature\"; one behaviour by its number on its area's page). A behaviour takes its feature's call unless you give it its own. ");
+        sb.Append("What has no feature takes its area's call (\"3 critical\"), and so does a feature with none yet. Features ranked critical or important get business words and edge cases (what could go wrong); answer those the same way, \"3.7 E6 gap: should be once\" or \"3 E6 fine\".\n\n");
         sb.Append("| # | Area | Your call | Flows | Paths | Tested | 🔒 not checked | Edge cases to answer | Developers |\n|---|---|---|---|---|---|---|---|---|\n");
         foreach (var a in map.Areas)
         {
@@ -867,15 +959,20 @@ public static partial class TestPages
             var waiting = a.Flows.Sum(f => Proposals(v, a, f).Count(c => c.Answer is null));
             sb.Append($"| {a.N} | [{Cell(a.Name)}]({PageName(a)}) | {CallText(call?.Call ?? "")}{ByWhom(call, v.Who)} | {a.Flows.Count} | {paths.Count} | {Counts(paths)} | {(locked > 0 ? locked.ToString(CultureInfo.InvariantCulture) : "–")} | {(waiting > 0 ? waiting.ToString(CultureInfo.InvariantCulture) : "–")} | [details]({DevFolder}/{PageName(a)}) |\n");
         }
-        if (sections.Count > 0)
+        if (sections.Count + others.Count > 0)
         {
-            // D757: the PM thinks in the FSD's sections: each with a linked behaviour, by its permanent id.
-            sb.Append("\n## By FSD section\n\nA call here covers the behaviours the section's own sentences link to; the rest of the app is ranked by area, above.\n\n");
-            sb.Append("| Id | Section | Your call | Behaviours |\n|---|---|---|---|\n");
+            // D768: one rank per feature: an FSD section by its permanent id, then the features the FSD has no section for, by name.
+            sb.Append("\n## By feature\n\nA call here covers everything the app does in that feature.\n\n");
+            sb.Append("| Feature | To rank it, say | Your call | Behaviours |\n|---|---|---|---|\n");
             foreach (var s in sections)
             {
                 var given = map.SectionCalls.GetValueOrDefault(s.Key);
-                sb.Append($"| {(sections.Any(o => o.Id == s.Id && o.Doc != s.Doc) ? s.Key : s.Id)} | {Cell(s.Label)} | {CallText(given?.Call ?? "")}{ByWhom(given, v.Who)} | {linked[s.Key]} |\n");
+                sb.Append($"| {Cell(s.Label)} | {(sections.Any(o => o.Id == s.Id && o.Doc != s.Doc) ? s.Key : s.Id)} | {CallText(given?.Call ?? "")}{ByWhom(given, v.Who)} | {counts[s.Key]} |\n");
+            }
+            foreach (var (g, count) in others)
+            {
+                var given = map.FeatureCalls.GetValueOrDefault(g.Id);
+                sb.Append($"| {Cell(g.Label)}, not in the FSD | {Cell(others.Count(o => string.Equals(o.Feature.Title, g.Title, StringComparison.OrdinalIgnoreCase)) > 1 ? g.Label : g.Title)} | {CallText(given?.Call ?? "")}{ByWhom(given, v.Who)} | {count} |\n");
             }
         }
         if (map.Shared.Count > 0)
@@ -956,6 +1053,7 @@ public static partial class TestPages
             foreach (var s in f.Spec.Take(2))
                 sb.Append($"> Spec ({s.Doc}{(s.Section is { } sec ? " " + sec : "")}): {s.Sentence}{(s.Ruling is { } r ? $" — ruling: {r}" : "")}\n\n");
 
+            if (v.Marks.TryGetValue(f.Id, out var mark)) sb.Append($"⚠ **{mark.Word}.** {mark.Said}\n\n");
             sb.Append("**What the app does**\n\n");
             sb.Append($"- {SaidFor(p.Paths["B"])} · the usual way, start to finish\n");
             foreach (var item in p.Items.Where(x => x.Kind == "handled"))

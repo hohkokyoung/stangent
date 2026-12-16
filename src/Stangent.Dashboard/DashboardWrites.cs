@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Stangent.Core;
 using Stangent.Spec.Fsd;
+using Stangent.Spec.Groups;
 using Stangent.Spec.Tests;
 using Stangent.Tickets;
 
@@ -51,7 +52,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     /// as <c>fsd rule</c> writes it, against the map the page was built from (<paramref name="mapId"/>), then the truth map
     /// is rebuilt so the page shows it, "Not saved yet". Nothing is committed.
     /// </summary>
-    public JsonObject Rule(string doc, IReadOnlyList<int> questions, string? answer, string? words, string? mapId, bool takeOut = false)
+    public JsonObject Rule(string doc, IReadOnlyList<int> questions, string? answer, string? words, string? mapId, bool takeOut = false, string? section = null)
     {
         if (questions.Count == 0) throw new StangentException("bad_answer", "Say which question the answer is for.", ExitCodes.Usage);
         if (string.IsNullOrWhiteSpace(mapId))
@@ -62,7 +63,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var repo = Repo();
             var said = new JsonArray();
             foreach (var n in questions.Distinct())
-                said.Add((JsonNode)(string)PmAnswers.Apply(repo, doc, n, answer, words, null, mapId, takeOut)["summary"]!);
+                said.Add((JsonNode)(string)PmAnswers.Apply(repo, doc, n, answer, words, null, mapId, takeOut, section)["summary"]!);
             return new JsonObject { ["said"] = said, ["rebuilt"] = Rebuild(repo, doc) };
         }
     }
@@ -108,9 +109,10 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
         var (file, _) = Rulings.Load(root, doc);
         foreach (var e in file?.All.Where(FsdWrite.WaitingToWrite) ?? [])
         {
-            if (e.IsUndocumented)
+            // D764: one found under a section goes into it at the save; only what sits under none is asked about.
+            if (e.IsUndocumented && (e.GoesIn ?? e.KeySection) is null)
             {
-                var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["link"] == e.KeyLink && (string?)x["key"]?["section"] == e.KeySection && (string?)x["state"] == "undocumented");
+                var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["link"] == e.KeyLink && (string?)x["key"]?["page"] == e.KeyPage && (string?)x["key"]?["section"] == e.KeySection && (string?)x["state"] == "undocumented");
                 toPlace.Add((JsonNode)new JsonObject
                 {
                     ["question"] = (int?)m?["n"], ["title"] = (string?)m?["link"]?["title"] ?? e.Link.Title, ["words"] = e.Statement,
@@ -122,12 +124,14 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             {
                 own++;
                 // Whose ruling each one is, so a PM sees an older saved ruling going in beside their own answer.
-                var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["section"] == e.KeySection && (string?)x["key"]?["quote"] == e.KeyQuote);
-                var where = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["sectionId"] == e.KeySection);
+                var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["section"] == e.KeySection && (string?)x["key"]?["quote"] == e.KeyQuote
+                    && (e.KeyQuote is not null || (string?)x["key"]?["link"] == e.KeyLink && (string?)x["key"]?["page"] == e.KeyPage));
+                var where = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["sectionId"] == (e.GoesIn ?? e.KeySection));
                 ownFrom.Add((JsonNode)new JsonObject
                 {
-                    ["where"] = where is null ? e.KeySection : $"{(string?)where["section"]} {(string?)where["title"]}".Trim(),
+                    ["where"] = where is null ? e.GoesIn ?? e.KeySection : $"{(string?)where["section"]} {(string?)where["title"]}".Trim(),
                     ["by"] = (bool?)m?["committed"] == true ? (string?)m?["by"] : null, ["on"] = (bool?)m?["committed"] == true ? (string?)m?["on"] : null,
+                    ["adds"] = e.IsUndocumented,
                 });
             }
         }
@@ -164,6 +168,24 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var repo = Repo();
             var (result, _) = FsdWrite.Run(repo, doc, null, string.IsNullOrWhiteSpace(section) ? null : section, item, mapId);
             if (result["written"]!.AsArray().Count > 0) result["rebuilt"] = Rebuild(repo, doc);
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// D762: the PM's answer on a whole feature the FSD leaves out (<c>feature:&lt;id&gt;</c>) or on one behaviour (<c>flow:&lt;id&gt;</c>):
+    /// it stays and the FSD leaves it out, or it goes (<see cref="OwnRulings"/>). The third answer, a sentence, is <see cref="Place"/>.
+    /// </summary>
+    public JsonObject RuleOn(string doc, string? on, string? answer, string? mapId)
+    {
+        if (string.IsNullOrWhiteSpace(on) || string.IsNullOrWhiteSpace(answer)) throw new StangentException("bad_answer", "Say which feature the answer is for, and the answer.", ExitCodes.Usage);
+        lock (gate)
+        {
+            EnsureIdle(doc);
+            TestPages.CheckMapId(TestPages.Load(repoRoot), mapId);
+            var repo = Repo();
+            var result = OwnRulings.Apply(repo, doc, on.Trim(), answer);
+            result["rebuilt"] = Rebuild(repo, doc);
             return result;
         }
     }

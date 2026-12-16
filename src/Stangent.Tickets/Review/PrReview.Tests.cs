@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Stangent.Graph;
+using Stangent.Spec.Groups;
 using Stangent.Spec.Tests;
 
 namespace Stangent.Tickets.Review;
@@ -9,6 +10,27 @@ public static partial class PrReview
     /// <summary>D540: the pick as <c>tests pick</c> made it (shown, never run: Phase 7 runs it), and each changed path of a ranked
     /// flow by how it's tested. ⚠ for a critical flow's path that is ❌ or runs only; a note for 🟡 read or not measured; ✅
     /// counted; important ones listed plain; not-needed and unranked counted.</summary>
+    /// <summary>D762: the behaviours the change itself touches whose tests a PM's ruling marks "to be removed" or "needs updating", and
+    /// whether the change edits none of those tests: that is when a test left as it was still checks the old behaviour.</summary>
+    static JsonArray Marked(string root, TestPages.TestMap? map, List<Touched> touched, IEnumerable<string> changedFiles)
+    {
+        var result = new JsonArray();
+        if (map is null || map.Rulings.Count == 0) return result;
+        var marks = TestMarks.Build(root, map, map.Features);
+        // A test class is in the file of its name (`Users.UserTests` in UserTests.cs), or is named by its own file (a spec's path).
+        var edited = changedFiles.Select(f => Path.GetFileName(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        bool Edited(string cls) => cls.Contains('/', StringComparison.Ordinal) ? edited.Contains(Path.GetFileName(cls))
+            : edited.Any(f => f.StartsWith(cls[(cls.LastIndexOf('.') + 1)..] + ".", StringComparison.OrdinalIgnoreCase));
+        foreach (var t in touched.Where(t => t.Through is null).DistinctBy(t => t.Flow.Id))
+            if (marks.TryGetValue(t.Flow.Id, out var mark))
+            {
+                var item = mark.ToJson();
+                (item["flow"], item["flowId"], item["testsEdited"]) = (t.Flow.Name, t.Flow.Id, mark.Tests.Concat(mark.Shared).Any(Edited));
+                result.Add((JsonNode)item);
+            }
+        return result;
+    }
+
     static JsonObject Tests(JsonObject pick, TestPages.TestMap? map, FlowIndex index, List<Touched> touched, bool unsure)
     {
         var ranks = new Ranks(map, index);
@@ -32,7 +54,7 @@ public static partial class PrReview
             {
                 var item = new JsonObject
                 {
-                    ["area"] = row.Value.Area.Name, ["flow"] = t.Flow.Name, ["flowId"] = t.Flow.Id, ["path"] = p.Name,
+                    ["area"] = ranks.Where(t.Flow.Id), ["flow"] = t.Flow.Name, ["flowId"] = t.Flow.Id, ["path"] = p.Name,
                     ["at"] = p.Main ? t.MainAt : p.Place, ["mark"] = p.Mark, ["rank"] = rank.Length > 0 ? rank : null,
                 };
                 switch (rank)

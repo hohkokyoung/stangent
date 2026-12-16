@@ -141,7 +141,7 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
           <div className="list">
             {words.own > 0 && (
               <div className="save-step">
-                <p>{words.own === 1 ? '1 ruling changes a sentence' : `${words.own} rulings change a sentence each`} when you save. Old and new are shown below.</p>
+                <p>{ownSays(words.own, words.ownFrom?.filter((o) => o.adds).length ?? 0)} Old and new are shown below.</p>
                 {words.ownFrom && words.ownFrom.length > 0 && (
                   <ul className="from-list">
                     {words.ownFrom.map((o, i) => <li key={i}><span className="finding-label">{o.where}</span>: {fromWords(o)}</li>)}
@@ -186,6 +186,12 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
       </div>
     </div>
   );
+}
+
+/** What the save writes: sentences changed, and (D764) new ones added to the section they were answered on. */
+export function ownSays(own: number, adds: number): string {
+  const said = (n: number, one: string, many: string) => (n === 0 ? '' : n === 1 ? `1 ruling ${one}` : `${n} rulings ${many}`);
+  return `${[said(own - adds, 'changes a sentence', 'change a sentence each'), said(adds, 'adds a sentence', 'add a sentence each')].filter(Boolean).join(' and ')} when you save.`;
 }
 
 function PlaceWords({ item, sections, disabled, place }: {

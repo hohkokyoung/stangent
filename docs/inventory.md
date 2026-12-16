@@ -33,7 +33,8 @@ entries), `part` (the part it is written in), `merged` (display-name labels it s
 stays one screen (its id unchanged, D117); it lists its `pages` (`address`, `value`, `via`, `param`, `title`, `titleFromCode`, `code`),
 from the graph's `address-page` facts, and each line on a page records `page`. A line inside a branch of the switching part takes
 that branch's page; a part reached from the screen only through one branch's components (drawn, dialogs opened, menus) takes it
-too; a part on two pages, or also outside the switch, gets none. The title is the words of `<transloco prefix>.<value>`, then
+too; a part on two pages, or also outside the switch, gets none (D761: one on several pages and nowhere else lists them in
+`onPages`, v3 grown in place). The title is the words of `<transloco prefix>.<value>`, then
 `<value>`, else the case's code name said readable (marked code). Only a screen with pages has `pages`, so other screens read as
 before. The `.md` names the pages under the screen and "· page Account `#account`" on each line.
 

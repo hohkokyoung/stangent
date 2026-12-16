@@ -170,9 +170,6 @@ h2 { font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.01em; color
 .ruling-words { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .old-words { flex-basis: 100%; font-size: var(--text-small); line-height: 1.5; font-weight: 500; color: var(--ink); }
 .finding-label { font-weight: 600; color: var(--ink); }
-/* A finding's controls: the screen once, then one short line each (D677). */
-.controls { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
-.controls ul { margin: 0; padding: 0 0 0 var(--space-4); display: flex; flex-direction: column; gap: 2px; }
 .control-name { color: var(--ink); font-weight: 500; }
 .finding-ruling { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
 .finding-ruling strong { font-weight: 600; color: var(--ink); }
@@ -330,45 +327,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   .home-row { flex-wrap: wrap; padding: var(--space-3) var(--space-4); }
   .save-step, .sentence { padding: var(--space-4); }
 }
-.answer-parts { flex-basis: 100%; display: flex; flex-direction: column; }
-.answer-part { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; }
-.answer-part + .answer-part { border-top: 1px solid var(--rule); }
-/* D739: a group of controls below the tinted ruling line, on the box's own background: one plain line each, hairlines
- * between, the row being written in tinted with its field under it (no panel). */
-.control-list { padding: 0 var(--space-4) var(--space-2); }
-.control-list .answer-parts { gap: 0; }
-.control-list .answer-part { padding: var(--space-3) 0; }
-.control-list .answer-part + .answer-part { border-top: 1px solid var(--rule-soft); }
-/* The row being written in keeps its place in the list (no panel, no tint): its field sits under its name, with room
- * before the next hairline. */
-.control-list .answer-part:has(.answer-words) { padding-bottom: var(--space-5); }
-.answer-part-name code { font-size: var(--text-meta); color: var(--ink-muted); }
-.controls-where { margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--rule-soft); font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
-.answer-part-name { font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); min-width: 0; overflow-wrap: anywhere; }
-.answer-part-name .control-name { color: var(--ink); }
-.answer-part-control { display: block; }
-/* D737: a keep with a description: a check (take it as it is) and a pencil (edit it first), square, the same weight. */
-.icon-pair { display: inline-flex; gap: var(--space-1); }
-.icon-button {
-  width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-  border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-icon); cursor: pointer;
-}
-.icon-button:hover:not(:disabled) { background: var(--subtle); color: var(--ink); }
-.icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.icon-button:disabled { opacity: 0.5; cursor: default; }
-/* D736: a control's row: its name and what it does, its answer buttons at the right; a sentence field opens under it. */
-.answer-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); row-gap: var(--space-2); align-items: start; }
-.answer-part .answer { display: contents; }
-.answer-part .answer-buttons { grid-column: 2; grid-row: 1; }
-.answer-part .answer > :not(.answer-buttons) { grid-column: 1 / -1; }
-/* D736: the strip's first line keeps the ruling, its toggle at the right; the rest folds. */
-.strip-head { flex-basis: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
-.strip-toggle { flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--space-2); }
 .strip-body { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-@media (max-width: 767px) {
-  .answer-part { grid-template-columns: minmax(0, 1fr); }
-  .answer-part .answer-buttons { grid-column: 1; grid-row: auto; }
-}
 .from-list { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
 .from { font-size: var(--text-small); color: var(--ink-muted); }
 
@@ -530,22 +489,28 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .quiet-tab:hover { color: var(--ink); box-shadow: inset 0 -2px 0 var(--control-border); }
 .quiet-tab[aria-pressed='true'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
 .quiet-tab:focus:not(:focus-visible) { outline: none; }
-.quiet-count { font-variant-numeric: tabular-nums; color: var(--ink-muted); font-weight: 500; }
+/* D767: every count, wherever it stands, in normal weight: a picked tab's bold word doesn't carry over to its number. */
+.quiet-count, .pane-count, .tab-count, .menu-count, .nav-count { font-weight: 400; font-variant-numeric: tabular-nums; }
+.quiet-count { color: var(--ink-muted); }
 .legend { font-size: var(--text-meta); line-height: 1.5; color: var(--ink-muted); }
-.pane-group { display: flex; flex-direction: column; gap: var(--space-1); }
-.pane-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-.pane-heading span { font-weight: 400; color: var(--ink-muted); font-size: var(--text-meta); }
 .pane-list { list-style: none; margin: 0; padding: 0 var(--space-2); }
-.pane-chapter { display: block; padding: var(--space-3) var(--space-2) var(--space-1); font-size: var(--text-meta); font-weight: 600; color: var(--ink-muted); }
+/* D762: the list is a tree: a heading with its chevron, its lines set in under it along a guide line. */
+.pane-chapter {
+  width: 100%; display: flex; align-items: baseline; gap: var(--space-2); min-height: 36px; padding: var(--space-2);
+  border: 0; border-radius: var(--radius-control); background: transparent; cursor: pointer; text-align: left;
+  font-size: var(--text-small); font-weight: 600; line-height: 1.4; color: var(--ink);
+}
+.pane-chapter:hover { background: var(--subtle); }
+.pane-chapter:focus-visible { outline-offset: -2px; }
+.pane-chapter .chevron { align-self: center; }
+.pane-chapter .pane-label { flex: 1; }
+.pane-sub { list-style: none; margin: 0 0 var(--space-2) calc(var(--space-2) + 7px); padding: 0 0 0 var(--space-2); border-left: 1px solid var(--rule); }
+/* D765: the app's own menu inside a screen's lines: a label, never a fold. */
+.pane-menu { padding: var(--space-3) var(--space-2) var(--space-1); font-size: var(--text-meta); font-weight: 400; color: var(--ink-muted); }
+.pane-sub > li:first-child > .pane-menu { padding-top: var(--space-1); }
+.pane-part { list-style: none; margin: 0; padding: 0; }
+/* A line with no heading over it starts where a heading's words do. */
+.pane-list > li > .pane-item { padding-left: calc(var(--space-2) + 14px + var(--space-2)); font-weight: 600; color: var(--ink); }
 .pane-item {
   width: 100%;
   display: flex;
@@ -567,10 +532,9 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .pane-item:focus-visible { outline-offset: -2px; }
 .pane-item[aria-current='true'] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .pane-label { min-width: 0; overflow-wrap: anywhere; }
-/* DESIGN.md rule 3's exception (D725): a plain bold count of what waits; grey for the backlog (D727 (5)). */
-.pane-count { flex-shrink: 0; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pane-count.backlog { font-weight: 500; color: var(--ink-muted); }
-.pane-note { flex-shrink: 0; font-size: var(--text-meta); font-weight: 400; color: var(--ink-muted); }
+/* DESIGN.md rule 3's exception (D725): a plain count of what waits; grey for the backlog (D727 (5)). */
+.pane-count { flex-shrink: 0; color: var(--ink-body); }
+.pane-count.backlog { color: var(--ink-muted); }
 .pane-empty { padding: var(--space-1) var(--space-4); font-size: var(--text-meta); color: var(--ink-muted); }
 .pane-more { align-self: flex-start; margin-left: var(--space-1); }
 
@@ -639,7 +603,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 }
 .menu-item:hover { background: var(--subtle); }
 .menu-item[aria-checked='true'] { font-weight: 600; color: var(--accent); }
-.menu-count { color: var(--ink-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.menu-count { color: var(--ink-muted); }
 .hint { font-size: var(--text-small); color: var(--ink-muted); }
 
 /* D724, D729: a status is a 6px dot and its word, one shape throughout. */
@@ -721,13 +685,13 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .rule:first-child { border-top: 0; }
 .rule-text { min-width: 0; overflow-wrap: anywhere; }
 
-.nav-count { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.nav-count { color: var(--accent); }
 .setting { margin: 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius-container); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-2); }
 .setting legend { padding: 0 var(--space-1); font-weight: 600; color: var(--ink); }
 .setting-choice { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: var(--text-small); color: var(--ink-body); }
 
 @media (max-width: 1023px) {
-  .split { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .pane { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); max-height: none; padding: var(--space-2) var(--space-4); }
   .pane-toggle {
     display: flex;
@@ -749,7 +713,6 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   .pane-body { display: none; padding: var(--space-4) 0 var(--space-2); }
   .pane-body.open { display: flex; }
   .pane-top { padding: 0; }
-  .pane-heading { padding: 0; }
   .pane-list { padding: 0; }
   .detail { padding: var(--space-5) var(--space-4) var(--space-10); }
 }
@@ -768,17 +731,59 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 
 /* The section's tab bar and panel (D725, D729). */
 .tab-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.tab-count { font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.tab-count { color: var(--ink-muted); }
 .tab-panel { display: flex; flex-direction: column; gap: var(--space-4); }
 .tab-panel > div:last-child .sentence-line { border-bottom: 0; padding-bottom: 0; }
 /* DESIGN.md's List: one container, lines split by hairlines, never a card per line. */
 .tab-panel.as-list { gap: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-container); overflow: hidden; }
 .tab-panel.as-list > div + div { border-top: 1px solid var(--rule-soft); }
 
-/* D755: a behaviour no sentence mentions: the way to add one, under its row, in line with its name. */
-.place-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding-left: calc(14px + var(--space-3)); }
-.place-line.open { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-3); padding-bottom: var(--space-3); }
-.place-line > .link-button { margin-left: calc(-1 * var(--space-3)); }
 .tests-group { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-4) var(--space-3); }
-.looks-like { font-size: var(--text-small); color: var(--ink); }
-@media (max-width: 640px) { .place-line { padding-left: 0; } }
+.no-sentence { display: flex; flex-direction: column; gap: var(--space-4); }
+.no-sentence-head { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* D762: the question on a whole feature, and the things in it no sentence says, each with its answers. */
+.feature-question { padding: var(--space-4); font-size: var(--text-read); line-height: 1.5; color: var(--ink-body); }
+.feature-question strong { font-weight: 600; color: var(--ink); }
+/* D762: what a ruling means for a behaviour's tests, under its row. */
+.test-mark { display: flex; flex-direction: column; gap: var(--space-1); padding-left: calc(14px + var(--space-3)); line-height: 1.5; }
+@media (max-width: 767px) { .test-mark { padding-left: 0; } }
+.feature-ruled { font-size: var(--text-small); line-height: 1.5; font-weight: 500; color: var(--ink); }
+/* D764: what the app does that the FSD doesn't mention: DESIGN.md's List, every row open: what it is on the left, its two answers
+ * at the right, and a sentence field under them, full width. */
+.gaps-head { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
+.gaps-title { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.gap-list { list-style: none; margin: 0; padding: 0; }
+.gap-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-5); row-gap: var(--space-2); align-items: baseline;
+  padding: var(--space-3) var(--space-4); border-top: 1px solid var(--rule-soft);
+}
+.gap-what { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: var(--text-small); line-height: 1.5; color: var(--ink-body); }
+.gap-what code { font-size: var(--text-meta); color: var(--ink-muted); }
+.gap-mark { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.gap-row .strip-body, .gap-row .answer { display: contents; }
+.gap-row .answer-buttons { grid-column: 2; grid-row: 1; align-self: start; flex-wrap: nowrap; gap: var(--space-1); margin-block: -8px; }
+.gap-row .answer-buttons .link-button { padding: 0 var(--space-2) 0 0; }
+/* D769: a row's two answers are icons; their words stand once above the list, and over each on hover and on keyboard focus. */
+.answer-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-small); color: var(--ink-muted); }
+.answer-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.answer-key svg { color: var(--ink-icon); }
+.icon-button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; padding: 0;
+  border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-icon); cursor: pointer;
+}
+.icon-button:hover:not(:disabled), .icon-button[aria-expanded="true"] { background: var(--subtle); color: var(--ink); }
+.icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.icon-button:disabled { opacity: 0.5; cursor: default; }
+.icon-button[data-says]::after {
+  content: attr(data-says) / ""; position: absolute; right: 0; bottom: calc(100% + 2px); z-index: 2; display: none; pointer-events: none;
+  padding: var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface);
+  box-shadow: var(--shadow-popover); font-size: var(--text-meta); line-height: 1.4; color: var(--ink); white-space: nowrap;
+}
+.icon-button[data-says]:hover::after, .icon-button[data-says]:focus-visible::after { display: block; }
+.gap-row .strip-body > :not(.answer), .gap-row .answer > :not(.answer-buttons), .gap-row > .ticket-note { grid-column: 1 / -1; justify-self: start; }
+.gap-row .link-button.inline, .gap-row .undo { padding: 0; margin: 0; }
+.gap-row .answer > .answer-words { justify-self: stretch; padding-bottom: var(--space-3); }
+@media (max-width: 767px) {
+  .gap-row { column-gap: var(--space-3); }
+}

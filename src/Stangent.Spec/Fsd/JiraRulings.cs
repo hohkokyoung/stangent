@@ -135,6 +135,7 @@ public static partial class JiraRulings
         (target.Ruling, target.RulingRaw) = (ruling, null);
         target.Statement = ruling == "restated" ? said.Words : null;
         target.TakeOut = false;
+        target.GoesIn = null;
         target.Flagged = null;
         target.New = false;
         target.Jira = new JsonObject { ["key"] = reply.Ticket, ["comment"] = reply.Comment, ["author"] = reply.Author, ["created"] = reply.Created };

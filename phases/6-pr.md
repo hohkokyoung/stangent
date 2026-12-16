@@ -2,7 +2,7 @@
 phase: 6
 name: pr
 status: done
-consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 9, areas: 1, test-map: 4, test-pick: 1, rulings: 2, truth-map: 3, agent-run: 2 }
+consumes: { store: 1, cli-conventions: 4, code-graph: 7, impact-report: 5, flows: 9, areas: 1, test-map: 5, test-pick: 1, rulings: 2, truth-map: 3, agent-run: 2 }
 provides: { pr-review: 1 }
 ---
 
@@ -68,7 +68,7 @@ attempt on a failed bar.
 
 ## Inputs from earlier phases
 
-- **Phase 5:** `test-pick` v1 (the levels, rules, blind spots), `test-map` v4 (✅, 🟡 read, runs only, ❌), the PM's
+- **Phase 5:** `test-pick` v1 (the levels, rules, blind spots), `test-map` v5 (✅, 🟡 read, runs only, ❌), the PM's
   rankings (`tests answer`). The ⚠ joins them: the pick holds no rankings.
 - **Phase 4:** `agent-run` v2 (the run report, the second look's answers), D447's rule, D443's `skills review`; the loop
   gains the `Stangent-Fix` commit trailer (additive).

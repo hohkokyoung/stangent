@@ -148,3 +148,5 @@ Each was still listed in `questions.md`; its subject was since built, cut or ans
 - **How CI shows the page for the design check (D695):** through the repo's own way to start the app, the one Stangent
   finds and a developer confirms once (D490); with none, the code scan alone, and the PR comment says the page itself
   wasn't checked (owner, 2026-12-12, "Repo's own start, else code").
+- **"Leave it out of the FSD" on a kept finding (D730 (1), asked 2026-12-14, D763):** no. What stays in the app gets a sentence in the FSD
+  (owner, 2026-12-16, "remove this option", after seeing it built).

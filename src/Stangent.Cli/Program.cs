@@ -309,6 +309,7 @@ FixCommands.Add(root);
 FeatureCommands.Add(root);
 FlowCommands.Add(root);
 TestsCommands.Add(root);
+GroupsCommands.Add(root);
 PrCommands.Add(root);
 CiCommands.Add(root);
 InventoryCommands.Add(root);

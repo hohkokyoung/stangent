@@ -93,18 +93,20 @@ public static partial class PrReview
 
     // ---- ranks ------------------------------------------------------------------------------------------------------------
 
-    /// <summary>The PM's rank of each flow (<c>tests answer</c>): its own, else its area's; a shared flow takes the highest rank
+    /// <summary>The PM's rank of each flow (<c>tests answer</c>): its own, else its feature's (D768), else its area's; a shared flow takes the highest rank
     /// of the start flows that continue into it, since it runs on their behalf.</summary>
     sealed class Ranks
     {
         readonly Dictionary<string, (TestPages.AreaRow Area, TestPages.FlowRow Row)> rows = new(StringComparer.Ordinal);
         readonly Dictionary<string, string> rank = new(StringComparer.Ordinal);
+        readonly TestPages.TestMap? tests;
         public bool Any { get; }
 
         public Ranks(TestPages.TestMap? map, FlowIndex index)
         {
             if (map is null) return;
-            Any = map.AreaCalls.Count > 0 || map.SectionCalls.Count > 0 || map.FlowCalls.Count > 0;
+            tests = map;
+            Any = map.AreaCalls.Count > 0 || map.SectionCalls.Count > 0 || map.FeatureCalls.Count > 0 || map.FlowCalls.Count > 0;
             foreach (var a in map.Areas)
                 foreach (var f in a.Flows) { rows[f.Id] = (a, f); rank[f.Id] = map.CallOf(a, f); }
             foreach (var f in index.Flows.Where(f => f.Kind != "shared" && rank.ContainsKey(f.Id)))
@@ -114,11 +116,13 @@ public static partial class PrReview
 
         public string Of(string flow) => rank.GetValueOrDefault(flow, "");
         public (TestPages.AreaRow Area, TestPages.FlowRow Row)? Row(string flow) => rows.TryGetValue(flow, out var r) ? r : null;
+        /// <summary>D768: where the change is, in the PM's words: the feature, else the part of the app of what has none.</summary>
+        public string? Where(string flow) => Row(flow) is { } r ? tests!.FeatureOf(r.Row)?.Label ?? r.Area.Name : null;
         public static int Order(string r) => r switch { TestPages.Critical => 0, TestPages.Important => 1, TestPages.NotNeeded => 2, _ => 3 };
         static string Best(string a, string b) => Order(a) <= Order(b) ? a : b;
     }
 
-    static string AreaName(Ranks ranks, FlowIndex.Flow f) => ranks.Row(f.Id)?.Area.Name ?? f.Slug;
+    static string AreaName(Ranks ranks, FlowIndex.Flow f) => ranks.Where(f.Id) ?? f.Slug;
 
     // ---- what it touches --------------------------------------------------------------------------------------------------
 

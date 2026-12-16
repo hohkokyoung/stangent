@@ -36,6 +36,8 @@ export interface Finding {
    * they have (the new sentence, or `takeOut`: the sentence goes), so the next Save changes it. */
   oldWords?: 'owed' | 'on-save' | null;
   takeOut?: boolean;
+  /** D767: the section its sentence goes in at the save, when the PM picked one. */
+  goesIn?: string | null;
   /** D760: its sentence is out of the FSD; the finding stays as the record of why. */
   takenOut?: boolean;
   /** Who answered and on what day (from git), and whether that answer is committed (final) or a draft. */
@@ -44,15 +46,18 @@ export interface Finding {
   committed: boolean | null;
   /** D693: the question's number in truth-map.json; null when it has none. */
   question?: number | null;
-  /** D705: every question a merged group stands for (listed controls shown as one), each with its own controls, so each
-   * control gets its own answer and sentence. */
-  parts?: { question: number; controls: Control[] }[];
   /** D721: the ticket the ruling came from (its `jira:` line in rulings.yaml). */
   ticket?: string | null;
   /** The entry's identity (section and sentence or link), as a pulled ticket's bug proof names it. */
   entry?: string | null;
   /** The ruling as rulings.yaml stores it (`code-right`, `fsd-right`, `restated`, `keep`, `remove`), or null. */
   rulingCode?: string | null;
+  /** D762: it has no answer of its own and goes with the answer on its whole feature: nothing waits here. */
+  follows?: boolean;
+  /** D762, D764: the behaviours it is about, by id: the one it links to, and those that start on a code line it cites. */
+  flows?: string[];
+  /** D762: the PM's own answer on a behaviour the review never listed: the behaviour's name says what it is, not a note. */
+  own?: boolean;
   /** D724: the index of the section's sentence this finding quotes, when it quotes one. */
   sentence?: number | null;
 }
@@ -102,6 +107,20 @@ export interface Waiting {
   what: string;
 }
 
+/** D762: a feature the FSD has no section for, with the one question on it and the rulings on what is in it. `leftOut`: the
+ * project's own settings (`fsd.scope`) leave it out of the FSD, so nothing is asked. */
+export interface Feature {
+  id: string;
+  title: string;
+  screen: string | null;
+  menu: string | null;
+  /** Its title is a part of the app's code name. */
+  part: boolean;
+  leftOut: boolean;
+  question: Finding;
+  row: Row;
+}
+
 export interface TruthMapData {
   doc: string;
   title: string;
@@ -113,6 +132,8 @@ export interface TruthMapData {
   settled: number;
   waiting: Waiting[];
   chapters: Chapter[];
+  /** D762: null or absent when the app's behaviours couldn't be read. */
+  features?: Feature[] | null;
   /** D705: the map this page was built from, sent back with an answer so one given against an older map is refused. */
   mapId?: string;
 }
@@ -158,7 +179,7 @@ export interface Changes {
     /** Rulings whose sentence Save changes or takes out (D760): the PM said to what (free). */
     own: number;
     /** Where each of those goes and whose ruling it is: who and when once saved, null for an answer not saved yet. */
-    ownFrom?: { where: string; by: string | null; on: string | null }[];
+    ownFrom?: { where: string; by: string | null; on: string | null; /** D764: a new sentence, not a changed one. */ adds?: boolean }[];
     /** Code no section covers, with the PM's words: each needs a section picked. */
     toPlace: { question: number | null; title: string; words: string | null; page: string | null }[];
     /** Rulings that the app is right with no new sentence: the PM writes one, or an AI drafts it (paid). */
@@ -270,21 +291,30 @@ export type Behaviour = Answered & {
   /** D755: no sentence links it: the sections it looks like it belongs to, by code, and why. A suggestion, never a link. */
   fits?: { doc: string; section: string }[];
   fitWhy?: string | null;
-  /** D757: the rank it takes with none of its own, and whose: its section's, else its area's; null when neither has one. */
+  /** D761: the feature it belongs to (`TestsData.groups`), as the grouping step decided, and why. Null and `grouped`: it belongs
+   * nowhere; null and not: undecided. */
+  group?: string | null;
+  grouped?: boolean;
+  groupWhy?: string;
+  /** D762: a ruling means its tests go or change, with the app's code: the mark's word, the ruling it comes from, what happens to its
+   * tests, and the test classes (`shared` ones also run other behaviours). `feature`: the ruling was on that whole feature. */
+  testMark?: { kind: 'remove' | 'update'; word: string; why: string; todo: string; expect: string | null; feature: string | null; codeChanged: boolean; tests: string[]; shared: string[] };
+  /** D757, D768: the rank it takes with none of its own, and whose: its section's or feature's, else the one its part of the app was
+   * given before ranks went by feature; null when none has one. */
   inherits?: Priority;
-  inheritsFrom?: 'section' | 'area' | null;
+  inheritsFrom?: 'section' | 'feature' | 'area' | null;
 };
 
-/** D757: an FSD section whose sentences link to a behaviour, with the rank that covers them. `number` is how an answer names it. */
-export type SectionRank = Answered & {
-  doc: string;
-  section: string;
+/** D768: a feature's rank, which covers everything in it. `number` is how an answer names it. */
+export type FeatureRank = Answered & {
   number: string;
   priority: Priority;
   coverage: Coverage;
   said: string;
   suggested: Suggested | null;
 };
+/** D757: an FSD section's. `coverage` and `said` are of what its own sentences link to (D754), when they link to anything. */
+export type SectionRank = FeatureRank & { doc: string; section: string };
 
 /** How well a test checks one rule (D713): tested, partly, read not proven, not tested, not measured, handled in code. */
 export type RuleMark = 'checks' | 'runs' | 'read' | 'none' | 'unmeasured' | 'handled';
@@ -312,16 +342,23 @@ export type TestArea = Answered & {
   priority: Priority;
   /** Null for an area with no behaviours of its own (shared code). */
   suggested: Suggested | null;
-  /** D754: the same three for what's left of the area once its behaviours sit with a section, or look like one's. */
+  /** D754: the same three for what's left of the area once its behaviours sit with a feature (D761). */
   left?: { coverage: Coverage; said: string; suggested: Suggested | null };
   behaviours: Behaviour[];
 };
 
+/** D761: one feature of the app: an FSD section (`doc`, `section`), or one the FSD has no section for, which the app has on a tab
+ * of `screen` under its menu's heading `menu`, or as a `part` of its own (`title` is then the part's code name). */
+export type FeatureGroup = { id: string; title: string; doc: string | null; section: string | null; screen: string | null; menu: string | null; part: boolean;
+  /** D768: null for an FSD section, whose rank is in `sections`. */ rank?: FeatureRank | null };
+
 export type TestsData = {
   mapId: string;
   areas: TestArea[];
-  /** D757: each FSD section with a linked behaviour. */
+  /** D757: each FSD section something the app does belongs to. */
   sections?: SectionRank[];
+  /** D761: every feature that holds a behaviour, in the order they are listed. */
+  groups?: FeatureGroup[];
   ranked: number;
   casesWaiting: number;
   /** Answers that differ from the last commit: Save commits them. */

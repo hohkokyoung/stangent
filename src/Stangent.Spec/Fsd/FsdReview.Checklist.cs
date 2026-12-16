@@ -87,6 +87,14 @@ public static partial class FsdReview
             .OrderBy(s => s.Route, StringComparer.Ordinal)];
     }
 
+    /// <summary>D762: whether <c>fsd.scope</c> keeps a screen, whole or some page of it; with no scope, every screen.</summary>
+    public static bool RouteInScope(IReadOnlyList<string> scope, string route)
+    {
+        var r = RouteKey(route);
+        var entries = scope.Select(ScopeEntry.Parse).ToList();
+        return entries.Count == 0 || entries.Any(e => r == e.Route || e.Page is null && (e.Route == "/" || r.StartsWith(e.Route + "/", StringComparison.Ordinal)));
+    }
+
     /// <summary>D676: whether <c>fsd.scope</c> keeps a page of a screen: yes when an entry names the whole route (or one above
     /// it), or names no page of it at all; else only the pages named.</summary>
     public static bool PageInScope(IReadOnlyList<string> scope, string route, string address)
