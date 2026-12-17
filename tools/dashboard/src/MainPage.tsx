@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Behaviour, Changes, Feature, FeatureGroup, Finding, FeatureRank, LinkedTicket, ReadingBlock, Row, TestArea, TestsData, TicketsData, TruthMapData } from './types';
 import { getJson, postJson } from './api';
-import { Dot, FindingBox, Writes, type TicketActions } from './TruthMap';
-import { AreaBody, AreaDetail, BehaviourList, CaseTickets, coverageTone, coverageWords, RankBox, sameAs, TestsSave, type TestAnswer } from './TestsPage';
+import { Status } from './Status';
+import { FindingBox, Writes, type TicketActions } from './TruthMap';
+import { AreaBody, AreaDetail, BehaviourList, CaseTickets, coverageWords, RankBox, sameAs, TestsSave, type TestAnswer } from './TestsPage';
 import type { PlaceSentence, RuleOn, SectionChoice } from './Place';
 import { FeatureQuestion, type Deciding } from './Features';
 import { GapList } from './Gaps';
@@ -770,7 +771,7 @@ function AreaRow({ area, startOpen, onAnswer }: { area: TestArea; startOpen: boo
   const title = plainArea(area.name);
   return (
     <OpenRow id={`area-body-${area.number}`} title={title} why={area.behaviours.length === 0 ? 'Code other parts share.' : howMany(area.behaviours.length)}
-      waits={casesWaiting(area)} side={<Dot tone={coverageTone[area.coverage]} word={`Tests: ${coverageWords[area.coverage]}`} />} startOpen={startOpen}>
+      waits={casesWaiting(area)} side={<Status word={coverageWords[area.coverage]} before="Tests: " />} startOpen={startOpen}>
       <p className="note">{area.said}</p>
       <AreaBody area={area} title={title} onAnswer={onAnswer} />
     </OpenRow>

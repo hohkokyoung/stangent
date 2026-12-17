@@ -3,7 +3,8 @@ import type { Answered, Behaviour, BehaviourParts, FeatureRank, BehaviourRule, C
 import { ApiError, postJson } from './api';
 import { ChevronRight, Flag } from './icons';
 import { Select } from './Select';
-import { CreateTicket, Dot, Inline, TicketKey } from './TruthMap';
+import { Status } from './Status';
+import { CreateTicket, Inline, TicketKey } from './TruthMap';
 import { dayOf, listed, noGitName } from './words';
 
 // D708 (1): the server decides the word; the page only says it (DESIGN.md's status words).
@@ -99,11 +100,9 @@ export function TestsSave({ data, onSaved, onSave = () => postJson<TestsSaved>('
   return <SaveBar data={data} saved={data.unsaved > 0 ? null : saved} onSave={save} />;
 }
 
-/** D724, D729: on the main page every status is a dot and its word, coverage too. */
-export const coverageTone: Record<Coverage, string> = { none: 'neutral', 'very-low': 'warn', low: 'low', medium: 'info', high: 'ok', 'not-measured': 'neutral' };
 function CoverageCell({ coverage }: { coverage: Coverage }) {
   // D770: the column's title says "Tests"; a screen reader and a phone, which has no columns, get it on the row.
-  return <span className="dot-word tests-cell"><span className={`dot dot-${coverageTone[coverage]}`} aria-hidden="true" /><span><span className="tests-word">Tests: </span>{coverageWords[coverage]}</span></span>;
+  return <span className="tests-cell"><Status word={coverageWords[coverage]} before={<span className="tests-word">Tests: </span>} /></span>;
 }
 
 /** A priority as a drop-down: changing it back is the undo (D708). "Not saved" beside it until Save. */
@@ -134,7 +133,7 @@ export function PriorityPicker({ label, value, saved, none, onPick, suggested, q
       <span className="priority-pick">
         <Select says={label} value={value} disabled={busy} onPick={pick} look={!quiet ? 'box' : value === '' ? 'flag' : 'row'} hint={says} icon={<Flag />}
           choices={[{ value: '' as Priority, label: none }, ...(Object.keys(priorityWords) as Exclude<Priority, ''>[]).map((p) => ({ value: p as Priority, label: words[p], short: priorityWords[p] }))]} />
-        {!saved && <Dot tone="neutral" word="Not saved" />}
+        {!saved && <Status word="Not saved" />}
       </span>
       {suggested && !busy && (
         <button type="button" className="link-button" onClick={() => pick(suggested)}>
@@ -251,9 +250,9 @@ export function BehaviourList({ behaviours, at = true, same, onAnswer }: {
   );
 }
 
-const ruleWords: Record<RuleMark, [string, string]> = {
-  checks: ['Tested', 'ok'], runs: ['Partly tested', 'low'], read: ['Read, not proven', 'low'], none: ['Not tested', 'warn'],
-  unmeasured: ['Not measured', 'neutral'], handled: ['Not measured', 'neutral'],
+const ruleWords: Record<RuleMark, string> = {
+  checks: 'Tested', runs: 'Partly tested', read: 'Read, not proven', none: 'Not tested',
+  unmeasured: 'Not measured', handled: 'Not measured',
 };
 
 /**
@@ -308,7 +307,7 @@ function Rules({ title, rules, none, usual, onAnswer }: {
                 {r.tag === 'input' && <span className="note">Input check: </span>}
                 {usualWay(r) ? <><strong>The usual way</strong>{usual && <>: <Inline text={usual} /></>}</> : r.code ? <code>{r.text}</code> : <Sentence text={r.text} />}
               </span>
-              <Dot tone={ruleWords[r.mark][1]} word={ruleWords[r.mark][0]} />
+              <Status word={ruleWords[r.mark]} />
               {r.number && (
                 <PriorityPicker quiet label={`Priority for the rule: ${usualWay(r) ? 'The usual way' : r.text}`} value={r.priority ?? ''} saved={r.saved ?? true}
                   none="Same as the behaviour" onPick={(p) => onAnswer(r.number!, p || 'clear')} />
@@ -365,7 +364,7 @@ function BehaviourItem({ b, where, same, onAnswer, shared = null }: {
       {b.testMark && (
         // D776: a group like the ones a row opens to, but always in sight; its text keeps to the table's first column.
         <div className="behaviour-parts test-mark">
-          <Part title={<Dot tone={b.testMark.word === 'No tests to remove' ? 'neutral' : 'warn'} word={b.testMark.word} />}>
+          <Part title={<Status word={b.testMark.word} />}>
             <div className="rule sub-row"><div className="rule-text">
               {/* A ruling on the whole feature is said once, over its tests. */}
               <p>{b.testMark.feature ? '' : `${b.testMark.why} `}{b.testMark.todo}</p>
@@ -440,7 +439,7 @@ export function behaviourLine(b: Behaviour): string {
 
 /** D774: an edge case is ranked like everything else; "Not needed" says what it means for one. */
 const caseWords: typeof priorityWords = { ...priorityWords, 'not-needed': 'Not needed: fine as it is' };
-const caseState = (c: EdgeCase): [string, string] => (c.answer === null ? ['To decide', 'accent'] : c.answer === 'not-needed' ? ['Fine as it is', 'ok'] : ['Not handled', 'warn']);
+const caseState = (c: EdgeCase): string => (c.answer === null ? 'To decide' : c.answer === 'not-needed' ? 'Fine as it is' : 'Not handled');
 
 /** D742: why a case matters, and that it looks serious where code or the AI says so and the PM hasn't decided yet. */
 export function weightSaid(c: EdgeCase): string {
@@ -521,7 +520,7 @@ function EdgeCaseRow({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
         )}
         {error && <p className="answer-error" role="alert">{error}</p>}
       </div>
-      <Dot tone={caseState(c)[1]} word={caseState(c)[0]} />
+      <Status word={caseState(c)} />
       <PriorityPicker quiet says="Decide how much it matters" words={caseWords} label={`Priority for the edge case: ${c.name}`} value={c.answer ?? ''} saved={c.saved}
         none="Not decided" onPick={pick} />
     </li>

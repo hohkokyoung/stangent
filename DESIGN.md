@@ -39,7 +39,7 @@ Each rule comes from something the owner rejected. The quote is the reason.
 4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Truth map"), never questions; no verdict words
    ("Mostly not."); no "Your job" boxes. Guidance is one plain line. *"feels like a quiz page, not professional or working
    env."*
-5. **Status is a word.** Colour backs the word up, never replaces it: a tinted tag, or a dot and a word. Shape alone, a
+5. **Status is a word.** Colour backs the word up, never replaces it: a tinted tag. Shape alone, a
    coloured bar alone, or struck-through text never carry meaning. *"reading list hard to read"*: the first mockup's tiny
    marks and struck text.
 6. **One loud thing per page, or none.** Only what needs a person gets the accent: the current page, a primary button,
@@ -94,15 +94,16 @@ light, so a printed page or PDF looks the same whatever the screen's theme (D746
 
 The same word means the same thing on every page.
 
+The look follows what the word means, never a colour picked beside it (D808): `Status.tsx` holds the list, and a word not in it is neutral.
+
 | Word | Tokens | Meaning |
 |---|---|---|
-| Needs your ruling, To confirm, To decide (an edge case, D774) | `--accent` | waits on a person's decision |
-| Words needed, FSD still to change (D760), Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
-| Differs, Deploy failed, Not handled (an edge case) | `--warn-*` | the FSD and the app disagree; a step failed; a real problem the app doesn't handle |
-| Agreed, Settled, Done, Confirmed, Fine as it is | `--ok-*` | nothing left to do |
-| Not in the app, Out of scope, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
-| Low, Very low, None (test coverage) | `--low-*`, `--warn-*`, `--neutral-*` | how likely a test catches a break |
-| Medium, High, Not measured (test coverage, D708) | `--info-*`, `--ok-*`, `--neutral-*` | half or more of an area checked; 90% or more; no coverage run reached it |
+| Needs your ruling, To confirm, To decide (an edge case, D774) | `--accent` on `--accent-soft` | waits on a person's decision |
+| Words needed, FSD still to change (D760) | `--info-*` | decided, but the FSD doesn't say it yet |
+| Differs, Not tested, None and Very low (test coverage), Needs a test, Tests to check, Tests need updating, Tests to be removed, Not handled (an edge case), Deploy failed | `--warn-*` | a real problem, or a gap someone has to close |
+| Low, Partly tested, Read, not proven | `--low-*` | covered in part |
+| Agreed, Tested, High, Passing, Settled, Done, Confirmed, Fine as it is | `--ok-*` | nothing left to do |
+| Medium, Not measured, Not in the app, Taken out of the FSD, Ruled: …, Out of scope, Not a match, In progress, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
 
 ## Components
 
@@ -147,12 +148,11 @@ What the mockups settled; the dashboard's code reuses one of each.
   `--ink`; the name a row starts with is bold.
 - **Save bar (D705).** When answers aren't saved, one bar floats at the bottom of the truth map (`--surface`, `--rule`
   border, `--shadow-popover`, since it floats): how many in bold, then "Review and save" as the primary button. When the tests' answers wait too, their bar stands at the end of the Tests tab, never under it (D785).
-- **Status.** A 6px dot and the word, 13px, on every page of the dashboard (D785; the tinted tag is gone from it).
-  On the truth map every status and every finding's kind is a 6px dot and the word, one shape throughout (D724, D729:
-  the owner asked to try it on the section view and kept it; this replaces D681's and D683's tinted tag there).
+- **Status (D808).** The word on a light tint of its own colour, 13px, medium, `--radius-tag` corners, no dot and no icon, one shape on every
+  page. In a list the tags start at one place down the column, never pushed to the right edge. Replaces the dot and word of D724, D729 and D785 (the owner, 2026-12-17: "looks very ugly").
 - **Finding (D681).** One closed box (`--surface`, `--rule` border, `--radius-container`, as every box is, D785): two sides, "The FSD says" and "The app
   does", each a label in `--ink-muted` over the words, split by a `--rule-soft` line; a side with nothing says so in
-  `--ink-muted` ("Says nothing about this."). Its top line is its kind: the tinted tag and the kind in plain words in
+  `--ink-muted` ("Says nothing about this."). Its top line is its status: the tag and the kind in plain words in
   `--ink-muted` ("Differs  The FSD and the app say different things."). At the bottom, with no gap, the ruling in a strip on
   `--subtle` (on `--accent-soft` under an `--accent-line` while it waits). On a phone the sides stack, the FSD first. An
   opened row's findings are a numbered list: 1, 2, 3 in `--ink-muted` in the margin under the row's chevron, level with
@@ -163,7 +163,7 @@ What the mockups settled; the dashboard's code reuses one of each.
   weight in `--ink-icon` (D769: a page with a plus, a bin; what each means is said on it on hover and
   keyboard focus, since the same words on every row were noise; no key or column titles above, D777), a sentence field opening under the row. However Stangent found it, it looks the same; nothing in it folds, and the "Show" filter narrows its rows as it does everything else (D790)
   (the owner: "why not everything just show like the bare bone … same idea but different design is confusing"; this replaces D736's
-  "Show answers" toggle and D737's check and pencil icons). What waits on the PM has its status as a dot and word under the name and comes
+  "Show answers" toggle and D737's check and pencil icons). What waits on the PM has its status under the name and comes
   first; a row that only can be answered has none. Its page's address is said only when the list spans several.
 - **Table (D708).** For a page whose rows compare the same few facts (the Tests page: Area · Coverage · Priority): one
   List container holding a `<table>` with column headers in `--ink-muted` at 13px, fixed columns so opening a row never

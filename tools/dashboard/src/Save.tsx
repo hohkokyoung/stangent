@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Changes, Finding, LinkedTicket, Review, Saved, TruthMapData } from './types';
 import { ApiError, postJson } from './api';
 import { listItems } from './MainPage';
-import { Dot, Inline, PostRuling, rulingSentence, rulingsToPost, type TicketActions } from './TruthMap';
+import { Status } from './Status';
+import { Inline, PostRuling, rulingSentence, rulingsToPost, type TicketActions } from './TruthMap';
 import { dayOf, noGitName } from './words';
 
 /** The answers not saved yet, with the section each is in. */
@@ -287,7 +288,7 @@ function ReviewList({ review }: { review: Review }) {
             <span className="home-text">{c.heading ?? c.now ?? c.was ?? c.id}</span>
             {k === 'renamed' && <span className="row-why">Was “{c.was}”.</span>}
           </span>
-          <Dot tone="neutral" word={changeWords[k]} />
+          <Status word={changeWords[k]} />
         </div>
       ))}
       {review.sentences.map((s, i) => (

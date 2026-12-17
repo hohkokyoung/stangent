@@ -7923,3 +7923,12 @@ For the first, one more line in the instructions* (an exception outside what the
 **Money and honesty:** (6) answers accepted before a retry are recorded at once, so a run stopped there keeps them. (7) A slip in one answer's form costs only that answer. (10) A call with sentences left unanswered says `partial` and the run ends with exit 1. Also `--again` now asks checked lines again.
 **Left as it is:** another sentence of the section changing can change what "It" means without changing the line; a confirmed match is flagged when its section changes (D363), an unconfirmed one isn't.
 **Not checked:** the fixes by a fresh agent; the driver with parallel calls or stopped by Ctrl+C; a section over 8,000 characters in a real call.
+
+## D808 · A status is a tinted tag on every page, its look picked by what the word means
+
+**Date:** 2026-12-17. **Who:** the owner, on the dot and word: "lets redesign the tag part, looks very ugly ngl … lets redesign this one for pages also"; then, of three looks drawn on real pages, "looks good with 2nd". The parts marked * are my calls. Replaces the dot and word of D724, D729 and D785; brings back D681's tag in a new form.
+**The three:** an icon in colour; a tinted tag; a tag only for what waits on a person. I and a fresh reviewer recommended the third, since with a tag on every row the one that waits stands out less; the owner chose the second.
+**What:** the word on a light tint, small corners, no dot. `Status.tsx` picks the colour from the word*, as a colour given beside each word had "None", the worst coverage, calm and grey, and "Medium" and "Taken out of the FSD" the colour of words still owed. On the pages at once: Rulings, Tests, edge cases, features, coverage, Save.
+**Cost:** a new status word must be put in the list, or it is neutral.
+**The sentence page (D803), drawn, not built:** "i want filter so not everything always show": its edge cases, tickets and tests get Rulings' "Show" menu, opening on Still open*, with All and each kind, and a line saying how many it hides. Deploys are said under each ticket*.
+**Checked:** the page tests (two added; two lines that checked the dot changed with it), the detector, the real pages light, dark and at phone width. **Not checked:** a fresh reviewer on the filter.

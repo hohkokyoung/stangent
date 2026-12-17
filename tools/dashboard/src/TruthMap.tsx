@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import type React from 'react';
 import type { Control, Finding, LinkedTicket } from './types';
+import { Status } from './Status';
 import { dayOf } from './words';
 import { GapAnswer, gapAnswers, SectionPick, type SectionChoice } from './Place';
 
@@ -247,30 +248,21 @@ export function UndoAnswer({ f }: { f: Finding }) {
   );
 }
 
-/** The finding's status as a dot and its word (D724, D729): the colour only backs the word up (DESIGN.md rule 5). */
-export function findingMark(f: Finding): { word: string; tone: string } {
-  if (f.waiting) return { word: 'Needs your ruling', tone: 'accent' };
-  if (f.follows) return { word: 'Goes with the feature', tone: 'neutral' };
-  if (f.oldWords === 'owed') return { word: 'FSD still to change', tone: 'info' };
-  if (f.needsWords) return { word: 'Words needed', tone: 'info' };
-  if (f.takenOut) return { word: 'Taken out of the FSD', tone: 'ruled' };
-  if (f.ruling.startsWith('Not in scope')) return { word: 'Out of scope', tone: 'neutral' };
-  if (f.kind === 'not-a-match') return { word: 'Not a match', tone: 'neutral' };
-  if (f.kind === 'agreed') return { word: 'Agreed', tone: 'ok' };
+/** The finding's status word; `Status` gives it its look. */
+export function findingMark(f: Finding): string {
+  if (f.waiting) return 'Needs your ruling';
+  if (f.follows) return 'Goes with the feature';
+  if (f.oldWords === 'owed') return 'FSD still to change';
+  if (f.needsWords) return 'Words needed';
+  if (f.takenOut) return 'Taken out of the FSD';
+  if (f.ruling.startsWith('Not in scope')) return 'Out of scope';
+  if (f.kind === 'not-a-match') return 'Not a match';
+  if (f.kind === 'agreed') return 'Agreed';
   const ruled: Record<string, string> = {
     'code-right': 'Ruled: the app is right', 'fsd-right': 'Ruled: the FSD is right', restated: 'Ruled: new words',
     keep: 'Ruled: keep it', remove: 'Ruled: take it out of the app',
   };
-  return { word: ruled[f.rulingCode ?? ''] ?? 'Ruled', tone: 'ruled' };
-}
-
-export function Dot({ tone, word, hollow = false }: { tone: string; word: string; hollow?: boolean }) {
-  return (
-    <span className="dot-word">
-      <span className={`dot dot-${tone}${hollow ? ' dot-hollow' : ''}`} aria-hidden="true" />
-      {word}
-    </span>
-  );
+  return ruled[f.rulingCode ?? ''] ?? 'Ruled';
 }
 
 /** D681: the kind in plain words, beside the status at the box's top. */
@@ -436,16 +428,15 @@ export function useFollowUps(f: Finding, tickets: LinkedTicket[], actions?: Tick
   };
 }
 
-/** D681, D729: one finding on a sentence of the FSD, one closed box: its status as a dot and word at the top with the kind in
+/** D681, D729: one finding on a sentence of the FSD, one closed box: its status at the top with the kind in
  * words, the FSD and the app side by side, a ticket asking it, and the answer strip at the bottom (tinted while it waits).
  * What the app does that the FSD doesn't mention is one list instead (`GapList`, D764). */
 export function FindingBox({ f, tickets = [], actions }: { f: Finding; tickets?: LinkedTicket[]; actions?: TicketActions }) {
-  const mark = findingMark(f);
   const { asking, ...rest } = useFollowUps(f, tickets, actions);
   return (
     <div className="finding">
       <div className="finding-head">
-        <Dot tone={mark.tone} word={mark.word} />
+        <Status word={findingMark(f)} />
         <span className="finding-kind-says">{f.takenOut ? "The FSD said it; the app doesn't do it." : kindSays[f.kind]}</span>
       </div>
       <div className="compare">

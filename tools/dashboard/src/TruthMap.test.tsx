@@ -62,7 +62,7 @@ describe('a section\'s findings', () => {
     expect(screen.getByText(/The review said nothing about this section/)).toBeTruthy();
   });
 
-  it('shows the FSD and the app side by side, saying so when a side has nothing (D681), its status a dot and a word (D729)', () => {
+  it('shows the FSD and the app side by side, saying so when a side has nothing (D681), its status a tag (D808)', () => {
     const bare = finding({ kind: 'not-in-app', standing: 'blank', fsd: 'Shows a star.', app: [], ruling: 'Waiting for a ruling', waiting: true });
     const agreed = finding({ kind: 'agreed', fsd: 'Shows a star.', app: [] });
     open(only(row({ key: 'S-8', number: '8.4', title: 'Stars', sectionStatus: 'ruling-needed', needsRuling: true, need: 1, findings: [bare, agreed] })), 'S-8');
@@ -72,7 +72,7 @@ describe('a section\'s findings', () => {
     expect(findings[0].querySelector('.ruling-strip')!.className).toBe('ruling-strip waiting');
     expect(findings[1].querySelector('.side-app')!.textContent).toBe('The app doesDoes what the FSD says.');
     expect(findings[0].querySelector('.finding-head')!.textContent).toBe("Needs your rulingThe FSD says it; the app doesn't do it.");
-    expect(findings[0].querySelector('.finding-head .dot')!.className).toBe('dot dot-accent');
+    expect(findings[0].querySelector('.finding-head .status')!.className).toBe('status status-waits');
     expect(findings[1].querySelector('.finding-head')!.textContent).toBe('AgreedThe app does what the FSD says.');
   });
 

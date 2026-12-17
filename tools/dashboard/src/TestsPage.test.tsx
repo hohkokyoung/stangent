@@ -181,7 +181,7 @@ describe('an area of the app (D708, D714)', () => {
     expect(screen.getByText('Found by an AI. You decide if each matters.')).toBeTruthy();
     const rows = [...screen.getByRole('list', { name: /Edge cases for/ }).children];
     expect(rows.map((x) => x.querySelector('strong')!.textContent)).toEqual(['A file posing as an image.', 'If the image is a WebP file']);
-    expect(rows.map((x) => x.querySelector('.dot-word')!.textContent)).toEqual(['To decide', 'Fine as it is']);
+    expect(rows.map((x) => x.querySelector('.status')!.textContent)).toEqual(['To decide', 'Fine as it is']);
     expect(screen.getByText('Looks serious. Harmful code could reach every reader.')).toBeTruthy();
     const flag = screen.getByRole('combobox', { name: 'Priority for the edge case: A file posing as an image' });
     expect(choicesOf(flag)).toEqual(['Not decided', 'Critical', 'Important', 'Not needed: fine as it is']);

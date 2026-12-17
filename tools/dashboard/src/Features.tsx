@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Feature, LinkedTicket } from './types';
 import { NotInFsdAnswers, type PlaceSentence, type RuleOn, type SectionChoice } from './Place';
-import { Dot, findingMark, rulingSentence, RulingTicket, type TicketActions } from './TruthMap';
+import { Status } from './Status';
+import { findingMark, rulingSentence, RulingTicket, type TicketActions } from './TruthMap';
 
 export type Deciding = { sections: SectionChoice[]; onPlace: PlaceSentence; onRule: RuleOn };
 
@@ -14,14 +15,14 @@ export function FeatureQuestion({ feature, name, where, covers, deciding, ticket
   const q = feature.question;
   const on = `feature:${feature.id}`;
   const open = q.waiting || feature.leftOut || changing;
-  const mark = feature.leftOut ? { word: 'Left out of the FSD', tone: 'neutral' } : q.waiting ? { word: 'Needs your ruling', tone: 'accent' } : findingMark(q);
+  const mark = feature.leftOut ? 'Left out of the FSD' : q.waiting ? 'Needs your ruling' : findingMark(q);
   const s = rulingSentence(q);
   const answers = deciding && <NotInFsdAnswers on={on} name={name} sections={deciding.sections} onPlace={deciding.onPlace} big
     onRule={async (o, a) => { await deciding.onRule(o, a); setChanging(false); }} />;
   return (
     <div className="finding">
       <div className="finding-head">
-        <Dot tone={mark.tone} word={mark.word} />
+        <Status word={mark} />
         <span className="finding-kind-says">The app has it; the FSD doesn't mention it.</span>
       </div>
       <p className="feature-question">

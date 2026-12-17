@@ -156,7 +156,7 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
 - **The text (D733):** the section's own text (the committed text, D380), clean, laid out as the FSD page lays it out:
   its sentences as bullets, its lists and tables as they are (`FsdReading.SectionBlocks`, the row's `blocks`). No dot, no
   word, no "Show" dropdown: a sentence's standing is in Rulings only.
-- **Rulings:** each finding in DESIGN.md's Finding box, what waits first: its status as a dot and word at the top with the
+- **Rulings:** each finding in DESIGN.md's Finding box, what waits first: its status at the top with the
   kind in words, "The FSD says" beside "The app does", then the strip (tinted while it waits) with the answers named by
   their outcome and, for two answers, one line saying what each changes (D735: never "a draft until saved", which the
   ruling line and save bar say); a kept finding owing words gets "Add it to the FSD". What the FSD doesn't mention is one list instead
@@ -226,7 +226,7 @@ Very low. This code can go 52 ways. Tests pass through 9 of them without checkin
 Important are worked on first), who set it, and code's suggestion with "Use Critical". Then its behaviours in one table,
 Behaviour, Tests, Priority (D770): each one row (its screen beside its name, its risk and the FSD's sentence under it; D717: the writer's short name, "Select an image", else its name clamped to two lines; its rules tested
 and not, the edge cases to decide and how many look serious, and those the PM called critical),
-its coverage as a dot and word, and its own priority (a flag until it has one). A behaviour an AI wrote about opens to three parts, each named at the side, the start of every
+its coverage, and its own priority (a flag until it has one). A behaviour an AI wrote about opens to three parts, each named at the side, the start of every
 sentence in bold (D774): **Edge cases** first (then in one line the kinds checked with no problem found), **What the app does** (the
 usual way, with the behaviour's full sentence, and each case it handles), **Who may do it** (cases on a 🔒 path, role rules), each rule with Tested, Partly
 tested, Read, not proven, Not tested, or Not measured (a guard in code included), with "Input check: …" before one that is (D715, D771: the others are
@@ -391,7 +391,7 @@ screenshots: its faults fixed with tests, its design points fixed or kept with r
 ## One look, one wording (D785)
 
 DESIGN.md's Components say how each control looks and its rule 9 which phrase each thing has. Every drop-down is `Select.tsx`, the page's own menu (D786; a page test
-fails on any `<select>`), dates and the "Git doesn't know your name" words through `words.ts`. A status is a dot and a word on every page.
+fails on any `<select>`), dates and the "Git doesn't know your name" words through `words.ts`. A status is its word on a tint on every page, its look picked by `Status.tsx` from what the word means (D808).
 
 ## Not built yet
 

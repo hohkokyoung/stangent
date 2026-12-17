@@ -366,7 +366,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .screen-head[aria-expanded="true"] { border-bottom: 1px solid var(--rule-soft); }
 /* D770: one table: what a behaviour is, its tests, its priority; what is under a row lines up with its name.
  * D776: the arrow's room is always kept, so names start at one place in every table, arrows or not. */
-.tests-list { --cells: 6.5rem 7.5rem; --gutter: calc(14px + var(--space-3)); }
+.tests-list { --cells: 7.5rem 7.5rem; --gutter: calc(14px + var(--space-3)); }
 .tests-head, .behaviour-head { display: grid; grid-template-columns: minmax(0, 1fr) var(--cells); column-gap: var(--space-4); align-items: start; }
 .tests-head { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule-soft); font-size: var(--text-meta); font-weight: 600; color: var(--ink-muted); }
 .tests-head > :first-child { padding-left: var(--gutter); }
@@ -386,10 +386,9 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .behaviour-name { font-size: var(--text-body); font-weight: 600; line-height: 1.5; color: var(--ink); }
 /* D773: what is under a behaviour keeps its table's columns: the words, the tests, the priority. */
 .sub-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--cells); column-gap: var(--space-4); align-items: start; padding: var(--space-3) 0; }
-.sub-row .dot-word { line-height: calc(var(--text-small) * 1.5); }
 .sub-row .priority { margin-block: -8px; }
 .sub-row .priority-pick { flex-wrap: wrap; gap: 0 var(--space-2); }
-.behaviour-head .priority:has(.dot-word), .sub-row .priority:has(.dot-word) { margin-bottom: 0; }
+.behaviour-head .priority:has(.status), .sub-row .priority:has(.status) { margin-bottom: 0; }
 /* In a table's row: smaller; without a frame, as every drop-down (D798); under a behaviour its word is lighter too. */
 .row-select {
   display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control);
@@ -409,7 +408,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   .tests-cell { padding-left: var(--gutter); align-self: center; }
   .sub-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-1); }
   .sub-row > :first-child { grid-column: 1 / -1; }
-  .sub-row .dot-word { align-self: center; }
+  .sub-row .status { align-self: center; }
   .sub-row .priority { margin-block: 0; }
   .tests-word { position: static; clip-path: none; }
   .behaviour-head .priority { margin-block: 0; }
@@ -572,16 +571,13 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .menu-item[aria-selected='true'] { font-weight: 600; color: var(--accent); }
 .menu-count { color: var(--ink-muted); }
 
-/* D724, D729: a status is a 6px dot and its word, one shape throughout. */
-.dot-word { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-meta); font-weight: 600; color: var(--ink); white-space: nowrap; }
-.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--neutral-fg); }
-.dot-accent { background: var(--accent); }
-.dot-ok { background: var(--ok-fg); }
-.dot-ruled, .dot-info { background: var(--info-fg); }
-.dot-warn { background: var(--warn-fg); }
-.dot-low { background: var(--low-fg); }
-.dot-neutral { background: var(--ink-muted); }
-.dot-none, .dot-hollow { background: transparent; box-shadow: inset 0 0 0 1px var(--ink-icon); width: 8px; height: 8px; }
+/* D808: a status is its word on a tint, one shape on every page. `Status.tsx` picks the kind from what the word means. */
+.status { display: inline-block; align-self: flex-start; justify-self: start; padding: 0 var(--space-2); border-radius: var(--radius-tag); font-size: var(--text-meta); font-weight: 500; line-height: calc(var(--text-small) * 1.5); white-space: nowrap; background: var(--neutral-bg); color: var(--neutral-fg); }
+.status-waits { background: var(--accent-soft); color: var(--accent); }
+.status-write { background: var(--info-bg); color: var(--info-fg); }
+.status-problem { background: var(--warn-bg); color: var(--warn-fg); }
+.status-weak { background: var(--low-bg); color: var(--low-fg); }
+.status-done { background: var(--ok-bg); color: var(--ok-fg); }
 
 .read { font-size: var(--text-read); line-height: var(--line-read); color: var(--ink-body); }
 
@@ -654,8 +650,6 @@ button.behaviour-open:hover .behaviour-name { color: var(--accent-strong); }
 .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .rule { border-top: 1px solid var(--rule-soft); font-size: var(--text-body); line-height: 1.5; color: var(--ink-body); }
 .rule:first-child { border-top: 0; }
-/* A rule's mark is the quiet half of its line. */
-.sub-row .dot-word { font-weight: 400; color: var(--ink-body); }
 .rule-text { min-width: 0; overflow-wrap: anywhere; }
 .rule-text strong { font-weight: 600; color: var(--ink); }
 .set-aside .rule-text strong { color: inherit; }
