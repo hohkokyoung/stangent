@@ -38,7 +38,8 @@
   /* Type */
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace; /* code only: paths, branches, commits, routes */
-  --text-meta: 13px;   /* the floor: notes, tags, labels */
+  --text-count: 12px;  /* a count beside a word, nothing else (D783) */
+  --text-meta: 13px;   /* the floor for words: notes, tags, labels */
   --text-small: 14px;  /* rows, buttons, links */
   --text-body: 15px;   /* subtitles, row titles */
   --text-read: 16px;   /* a sentence the PM reads: FSD text, rulings */

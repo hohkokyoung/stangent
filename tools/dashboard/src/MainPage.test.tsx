@@ -5,6 +5,7 @@ import { inAppPath, routeFor } from './App';
 import { Sidebar } from './Sidebar';
 import { rulingsToPost, Writes } from './TruthMap';
 import type { Behaviour, Finding, LinkedTicket, Row, TestArea, TestsData, TruthMapData } from './types';
+import { pick, choicesOf } from './testSelect';
 
 afterEach(cleanup);
 beforeEach(() => history.replaceState(null, '', '/truth-map'));
@@ -33,8 +34,8 @@ const map: TruthMapData = {
       row({ key: 'S-0018', number: '7.1', title: 'Reading lists screen', need: 1, sectionStatus: 'words-needed',
         findings: [finding({ kind: 'not-in-fsd', standing: 'blank', needsWords: true, fsd: null, ruling: 'Kept: words still to write', rulingCode: 'keep' })] }),
       row({ key: 'S-0019', number: '7.2', title: 'Reading list details', need: 1, sectionStatus: 'ruling-needed', findings: [filterBox, publicLink],
-        sentences: [{ text: 'A reading list’s screen shows its summary.', mark: 'none' }, { text: filterBox.fsd!, mark: 'needs-you' }, { text: publicLink.fsd!, mark: 'ruled-app' }],
-        blocks: [{ kind: 'sentences', sentences: ['A reading list’s screen shows its summary.', filterBox.fsd!, publicLink.fsd!] }] }),
+        sentences: [{ text: 'A reading list\'s screen shows its summary.', mark: 'none' }, { text: filterBox.fsd!, mark: 'needs-you' }, { text: publicLink.fsd!, mark: 'ruled-app' }],
+        blocks: [{ kind: 'sentences', sentences: ['A reading list\'s screen shows its summary.', filterBox.fsd!, publicLink.fsd!] }] }),
     ] },
     { number: '8', title: 'Browse', extra: false, rows: [row({ key: 'S-0020', number: '8.1', title: 'People', sectionStatus: 'not-checked' }), row({ key: 'S-0021', number: '8.2', title: 'Person page', findings: [finding({})] })] },
     { number: '', title: 'Not in any section', extra: true, rows: [row({ key: 'undocumented', number: '', title: 'App behaviour the FSD doesn\'t cover', need: 55, backlog: true,
@@ -72,6 +73,11 @@ function page(at = '/truth-map', over: { tickets?: LinkedTicket[]; m?: TruthMapD
   );
 }
 const pane = () => screen.getByRole('navigation', { name: 'Contents' });
+/** The list's filter (D778): opened, its choices with their counts; closed again unless one is picked. */
+const filterButton = () => within(pane()).getByRole('combobox', { name: 'Show in the list' });
+const choices = () => within(within(pane()).getByRole('listbox', { name: 'Show in the list' })).getAllByRole('option');
+const filterSays = () => { fireEvent.click(filterButton()); const says = choices().map((c) => c.textContent); fireEvent.click(filterButton()); return says; };
+const narrow = (label: string) => { fireEvent.click(filterButton()); fireEvent.click(choices().find((c) => c.textContent!.startsWith(label))!); };
 const lines = () => [...pane().querySelectorAll('.pane-item')].map((b) => b.textContent);
 
 describe('the list on the left (D725, D727)', () => {
@@ -84,9 +90,8 @@ describe('the list on the left (D725, D727)', () => {
     expect([...pane().querySelectorAll('.pane-chapter')].map((c) => c.textContent)).toEqual(['7 Reading lists', '8 Browse']);
     // D765: one list, no heading over any part of it, so "All" counts every line.
     expect(within(pane()).queryAllByRole('heading')).toEqual([]);
-    expect(within(pane()).getByRole('button', { name: /^All/ }).textContent).toBe('All 6');
+    expect(filterSays()[0]).toBe('All6');
     expect(pane().querySelector('.pane-count.backlog')!.textContent).toBe('55');
-    expect(screen.getByText('A number is how many things wait on you there.')).toBeTruthy();
     expect(within(pane()).queryByText(/The app/)).toBeNull();
     expect(within(pane()).queryByRole('button', { name: /Show the app/ })).toBeNull();
     cleanup();
@@ -100,7 +105,7 @@ describe('the list on the left (D725, D727)', () => {
     const items = listItems(map, tests);
     expect(items.filter(needsYou).map((i) => i.label)).toEqual(['7.1 Reading lists screen', '7.2 Reading list details', 'What the app does that no section says']);
     page();
-    expect(within(pane()).getByRole('button', { name: /Needs you/ }).textContent).toBe('Needs you 3');
+    expect(filterSays()[1]).toBe('Needs you3');
     render(<Sidebar project="Kavita" current="Truth map" need={3} />);
     expect(screen.getByRole('link', { name: /Truth map/ }).textContent).toBe('Truth map3');
     expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Truth map3', 'FSD', 'Settings']);
@@ -109,13 +114,49 @@ describe('the list on the left (D725, D727)', () => {
 
   it('"Needs you" shows only what waits, and Next follows the filter (D727 (7))', () => {
     page('/truth-map?section=S-0018&tab=rulings');
-    fireEvent.click(within(pane()).getByRole('button', { name: /Needs you/ }));
+    narrow('Needs you');
     expect(lines()).toEqual(['7.1 Reading lists screen1', '7.2 Reading list details1', 'What the app does that no section says1']);
     fireEvent.click(screen.getByRole('button', { name: 'Next that needs you: 7.2 Reading list details' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('7.2 Reading list details');
     expect(location.search).toContain('section=S-0019');
-    fireEvent.click(within(pane()).getByRole('button', { name: /Nothing found/ }));
+    narrow('Nothing found');
     expect(lines()).toEqual(['8.1 People']);
+  });
+
+  it('narrows the list to one kind of work, counts only that, and opens it where it is done (D778)', () => {
+    const words = (n: number) => finding({ kind: 'not-in-fsd', standing: 'blank', needsWords: true, question: n, ruling: 'Kept: words still to write', rulingCode: 'keep', by: 'Pat', on: '2026-11-18' });
+    const asked = finding({ waiting: true, ruling: 'Waiting for a ruling' });
+    const m: TruthMapData = { ...map, chapters: [{ number: '3', title: 'Series', extra: false, rows: [
+      row({ key: 'S-1', number: '3.1', title: 'Details', need: 3, findings: [asked, words(1), words(2)] }),
+      row({ key: 'S-2', number: '3.2', title: 'Volumes', need: 1, findings: [words(3)] }),
+      row({ key: 'S-3', number: '3.3', title: 'Settled', need: 0, findings: [] })] }] };
+    const t: TestsData = { ...tests, areas: [area({ number: '9', name: 'Series', behaviours: [behaviour({ id: 'x', number: '9.1', cases: tests.areas.flatMap((a) => a.behaviours).flatMap((b) => b.cases).filter((c) => c.answer === null).slice(0, 1), sections: [{ doc: 'kavita-fsd', section: 'S-3' }] as Behaviour['sections'] })] })] };
+    page('/truth-map?section=S-1&tab=rulings', { m, t });
+    expect(filterSays()).toEqual(['All3', 'Needs you3', 'Rulings to give1', 'Sentences to write2', 'Edge cases to decide1', 'Nothing found0']);
+    expect(lines()).toEqual(['3.1 Details3', '3.2 Volumes1', '3.3 Settled1']);
+    narrow('Sentences to write');
+    expect(lines()).toEqual(['3.1 Details2', '3.2 Volumes1']);
+    expect(filterButton().textContent).toBe('Show Sentences');
+    expect(screen.getByRole('button', { name: 'Next with a sentence to write: 3.2 Volumes' })).toBeTruthy();
+    // The place open has none of it: the first that has, on the tab where it is answered.
+    narrow('Edge cases to decide');
+    expect(lines()).toEqual(['3.3 Settled1']);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('3.3 Settled');
+    expect(location.search).toContain('section=S-3&tab=tests');
+  });
+
+  it('goes on from where the PM is when the place open has just left the filtered list (D778)', () => {
+    const at = (need: number): TruthMapData => ({ ...map, chapters: [{ number: '3', title: 'Series', extra: false, rows: ['1', '2', '3'].map((n) => {
+      const left = n === '2' ? need : 1;
+      return row({ key: `S-${n}`, number: `3.${n}`, title: `Part ${n}`, need: left, findings: left ? [finding({ waiting: true, ruling: 'Waiting for a ruling' })] : [] });
+    }) }] });
+    history.replaceState(null, '', '/truth-map?section=S-2&tab=rulings');
+    const view = (m: TruthMapData) => <MainView map={m} changes={null} tests={{ ...tests, areas: [] }} tickets={[]} />;
+    const { rerender } = render(view(at(1)));
+    narrow('Rulings to give');
+    rerender(view(at(0)));
+    expect(lines()).toEqual(['3.1 Part 11', '3.3 Part 31']);
+    expect(screen.getByRole('button', { name: 'Next with a ruling to give: 3.3 Part 3' })).toBeTruthy();
   });
 
   it('finds a section by its words, a part of the app by its name (on the section whose Tests tab lists it), and a ticket by its key', () => {
@@ -199,12 +240,23 @@ describe('a picked section (D724–D726)', () => {
     history.replaceState(null, '', '/truth-map?section=S-0007&tab=rulings');
     render(<Writes.Provider value={async (...a) => { answers.push(a); }}><MainView map={m} changes={null} tests={t} tickets={[]} onPlace={async () => {}} onRuleOn={onRuleOn} /></Writes.Provider>);
     expect(screen.getByRole('tab', { name: /Rulings/ }).textContent).toBe('Rulings2 waiting');
-    // Only the settled sentence is behind the filter: nothing in the list ever is.
-    expect(screen.getByText(/hidden by the filter/).textContent).toContain('1 more is');
-    const panel = screen.getByRole('tabpanel');
+    // D790: opens on what needs the PM, the list's rows narrowed as the boxes are.
+    expect(screen.getByText(/hidden by the filter/).textContent).toContain('3 more are');
+    // D785: the menu counts things, as the tab's number does, not boxes; All comes first, as in the list's own menu.
+    fireEvent.click(screen.getByRole('combobox', { name: 'Show in this tab' }));
+    const menu = screen.getByRole('listbox', { name: 'Show in this tab' });
+    const choices = within(menu).getAllByRole('option').map((x) => [x.firstChild!.textContent, x.querySelector('.menu-count')!.textContent]);
+    expect(choices.slice(0, 2)).toEqual([['All', '5'], ['Needs you', '2']]);
+    const panel = screen.getByRole('tabpanel'), filter = screen.getByRole('combobox', { name: 'Show in this tab' });
+    // D790: each choice shows as many things as its number says, and those but All add up to All.
+    for (const [label, n] of choices) {
+      pick(filter, label!);
+      expect([label, panel.querySelectorAll('.compare, .gap-row').length]).toEqual([label, Number(n)]);
+    }
+    expect(choices.slice(1).reduce((sum, [, n]) => sum + Number(n), 0)).toBe(5);
+    pick(filter, 'All');
     expect([...panel.querySelectorAll('.gap-what')].map((x) => x.textContent)).toEqual(['Scrobbling: Scrobbling does it.', 'All: All does it.', 'Do a', 'Opening this page']);   // D767: no tag on an open one
-    expect([...panel.querySelectorAll('.gaps-head > p')].map((x) => x.textContent!.trim())).toEqual(['The app does these; the FSD doesn’t mention them', 'The first 2 wait on you. Answer the others if you want to.',
-      'Add it to the FSD Take it out of the app']);   // D769: what the two icons mean, once
+    expect([...panel.querySelectorAll('.gaps-head > p')].map((x) => x.textContent!.trim())).toEqual(['The app does these; the FSD doesn\'t mention them', 'The first 2 wait on you. Answer the others if you want to.']);
     expect(within(panel).queryByRole('button', { name: /Show|Hide|more thing/ })).toBeNull();
     const rows = within(panel).getAllByRole('group', { name: /^Your answer on/ });
     expect(rows.map((g) => [g.getAttribute('aria-label'), ...within(g).getAllByRole('button').map((x) => x.getAttribute('aria-label'))])).toEqual(
@@ -222,6 +274,46 @@ describe('a picked section (D724–D726)', () => {
     await waitFor(() => expect(onRuleOn).toHaveBeenCalledWith('flow:a', 'remove'));
   });
 
+  it('asks for the section of a sentence that has none, where the thing is listed, with the words and the page\'s section filled in (D781)', async () => {
+    const homeless = (question: number, over: Partial<Finding>) => finding({ kind: 'not-in-fsd', standing: 'ruled', needsWords: true, needsPlace: true, fsd: null, question, app: [`Thing ${question}.`], by: 'Test PM', on: '2026-12-15', committed: true, ...over });
+    const m: TruthMapData = { ...map, chapters: [{ number: '8', title: 'Browse', extra: false, rows: [row({ key: 'S-0020', number: '8', title: 'Browse', need: 2, findings: [
+      homeless(167, { rulingCode: 'keep', ruling: 'Ruled: kept, words written', words: 'It lists each genre.' }), homeless(67, { rulingCode: 'restated', ruling: 'Ruled: new words', words: 'The feed has every page.' })] })] }] };
+    const answers: unknown[][] = [];
+    history.replaceState(null, '', '/truth-map?section=S-0020&tab=rulings');
+    render(<Writes.Provider value={async (...a) => { answers.push(a); }}><MainView map={m} changes={null} tests={{ ...tests, areas: [] }} tickets={[]} onPlace={async () => {}} onRuleOn={async () => {}} /></Writes.Provider>);
+    const panel = screen.getByRole('tabpanel');
+    expect(panel.textContent).toContain('Test PM ruled on 15 Dec 2026: kept, words written.Not in the FSD yet: pick its section.');
+    expect(panel.textContent!.match(/It lists each genre\./g)).toHaveLength(1);
+    const record = async (name: string) => {
+      fireEvent.click(within(screen.getByRole('group', { name: `Your answer on ${name}` })).getByRole('button', { name: 'Add it to the FSD' }));
+      expect((screen.getByLabelText('At the end of') as HTMLButtonElement).value).toBe('S-0020');
+      const n = answers.length;
+      fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
+      await waitFor(() => expect(answers.length).toBe(n + 1));
+      await waitFor(() => expect(screen.queryByLabelText('At the end of')).toBeNull());
+    };
+    await record('Thing 167');
+    await record('Thing 67');
+    // The rule in the PM's own words stays that: "keep" would say the app already does it.
+    expect(answers).toEqual([[[167], 'keep', 'It lists each genre.', undefined, 'S-0020'], [[67], 'restated', 'The feed has every page.', undefined, 'S-0020']]);
+  });
+
+  it('says only its title over the rows, each with its two icons, and no line the page has said already (D777)', async () => {
+    const m: TruthMapData = { ...map, chapters: [{ number: '1', title: 'Home', extra: false, rows: [row({ key: 'S-0001', number: '1', title: 'Home', need: 0, findings: [], sentences: [{ text: 'A sentence.', mark: 'none' }] })] }] };
+    const t: TestsData = { ...tests, areas: [area({ number: '9', name: 'Home', behaviours: [behaviour({ id: 'deck', number: '9.1', name: 'On Deck', group: 'home', grouped: true })] })],
+      groups: [{ id: 'home', title: '1 Home', doc: 'kavita-fsd', section: 'S-0001', screen: null, menu: null, part: false }] };
+    const onRuleOn = vi.fn(async () => {});
+    history.replaceState(null, '', '/truth-map?section=S-0001&tab=rulings');
+    render(<Writes.Provider value={async () => {}}><MainView map={m} changes={null} tests={t} tickets={[]} onPlace={async () => {}} onRuleOn={onRuleOn} /></Writes.Provider>);
+    const panel = screen.getByRole('tabpanel');
+    expect([...panel.querySelector('.gaps-head')!.children].map((x) => x.textContent)).toEqual(['The app does this; the FSD doesn\'t mention it']);
+    expect(screen.getByRole('article').textContent!.match(/Nothing waits on you here/g)).toHaveLength(1);
+    const buttons = within(within(panel).getByRole('group', { name: 'Your answer on On Deck' })).getAllByRole('button');
+    expect(buttons.map((x) => [x.textContent, x.getAttribute('aria-label')])).toEqual([['', 'Add it to the FSD'], ['', 'Take it out of the app']]);
+    fireEvent.click(buttons[1]);
+    await waitFor(() => expect(onRuleOn).toHaveBeenCalledWith('flow:deck', 'remove'));
+  });
+
   it('asks which section a sentence goes in where the page is about none, and says where it will go (D767)', async () => {
     const answers: unknown[][] = [];
     const gap = (over: Partial<Finding>) => finding({ kind: 'not-in-fsd', standing: 'blank', fsd: null, app: ['Include unknown age ratings.'], question: 7, ...over });
@@ -233,7 +325,7 @@ describe('a picked section (D724–D726)', () => {
     fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: 'The filter has Include Unknowns.' } });
     const record = screen.getByRole('button', { name: 'Record answer' }) as HTMLButtonElement;
     expect(record.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('At the end of'), { target: { value: 'S-0018' } });
+    pick(screen.getByLabelText('At the end of'), 'S-0018');
     fireEvent.click(record);
     await waitFor(() => expect(answers).toEqual([[[7], 'keep', 'The filter has Include Unknowns.', undefined, 'S-0018']]));
     cleanup();
@@ -248,20 +340,20 @@ describe('a picked section (D724–D726)', () => {
     page('/truth-map?section=S-0007&tab=rulings', { m, t });
     expect(document.querySelector('.gap-what')!.textContent).toBe('Run taskAnswered: take it out of the app. Not saved yet.');
     expect(screen.getByRole('button', { name: 'Undo this answer' })).toBeTruthy();
-    expect(document.querySelector('.gaps-head')!.textContent).toBe('The app does this; the FSD doesn’t mention it');
+    expect(document.querySelector('.gaps-head')!.textContent).toBe('The app does this; the FSD doesn\'t mention it');
   });
 
   it('reads the section\'s own text clean, in the FSD\'s order, as the FSD page lays it out: no dot, no word, no filter (D733)', () => {
     page('/truth-map?section=S-0019&tab=text');
     const panel = screen.getByRole('tabpanel');
     expect([...panel.querySelectorAll('li')].map((s) => s.textContent)).toEqual([
-      'A reading list’s screen shows its summary.',
+      'A reading list\'s screen shows its summary.',
       'A filter box for finding items appears once a list has more than 25 items.',
       'The owner can share a reading list through a public link.',
     ]);
     expect(panel.querySelector('.dot')).toBeNull();
     expect(panel.textContent).not.toMatch(/Needs your ruling|Ruled|No finding/);
-    expect(screen.queryByRole('button', { name: /Show/ })).toBeNull();
+    expect(within(document.querySelector<HTMLElement>('.tab-bar')!).queryByRole('combobox')).toBeNull();
     cleanup();
     // A server older than D733 sends no layout: the sentences still show, one bullet each, never an empty tab.
     const old = { ...map, chapters: map.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, blocks: undefined })) })) };
@@ -277,7 +369,7 @@ describe('a picked section (D724–D726)', () => {
 
   it('words the line under the title', () => {
     expect(sectionSays([row({ sectionStatus: 'not-checked' })], 0)).toBe('The review said nothing about this section, so it may or may not match the app.');
-    expect(sectionSays([map.chapters[1].rows[0]], 0)).toBe('One thing the FSD doesn’t say yet waits on you.');
+    expect(sectionSays([map.chapters[1].rows[0]], 0)).toBe('One thing the FSD doesn\'t say yet waits on you.');
     expect(sectionSays([map.chapters[0].rows[0]], 0)).toBe('Nothing waits on you here. Its one sentence is settled.');
     // Edge cases do wait: the next sentence says so.
     expect(sectionSays([map.chapters[0].rows[0]], 0, 3)).toBe('No ruling waits on you here. Its one sentence is settled.');
@@ -309,8 +401,8 @@ describe('a picked section (D724–D726)', () => {
     expect([...panel.querySelectorAll('.link-name')].map((n) => n.textContent)).toEqual(['Want to read']);
     expect(screen.getByText('1 more is hidden by the filter. Choose All to see them.')).toBeTruthy();
     // D755: said once over the half, not on every row.
-    expect(panel.textContent).toContain('No feature yetCode can’t tell which feature these belong to');
-    expect(panel.textContent).toContain('An edge case waits for your answer.');
+    expect(panel.textContent).toContain('No feature yetCode can\'t tell which feature these belong to');
+    expect(panel.textContent).toContain('An edge case waits on you.');
     expect(screen.getByRole('tab', { name: /Tests/ }).textContent).toBe('Tests1 waiting');
     // D738: several parts start folded; one opens in place.
     expect(within(panel).queryByRole('combobox')).toBeNull();
@@ -371,13 +463,14 @@ describe('where each behaviour of the app shows (D754, D755, D757)', () => {
     expect(within(screen.getByRole('tabpanel')).getByText('Do f')).toBeTruthy();
     // D762: nothing is decided on the Tests tab.
     expect(screen.queryByRole('button', { name: /to the FSD/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^All/ }).textContent).toBe('All 10');
+    expect(filterSays()[0]).toBe('All10');
   });
 
   it('says in the section that no sentence has them, why they are there, and counts their edge cases there', () => {
     page('/truth-map?section=S-0019&tab=tests', { t, place: true });
     const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getByRole('heading', { name: 'No sentence yet' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: 'Not in the FSD yet' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: 'In the FSD' })).toBeTruthy();   // D775: the pair says the difference
     expect(panel.textContent).toContain('This belongs here, but no sentence says it.');
     expect(panel.textContent).toContain('Rulings is where you say what the FSD should do about it.');
     // The section's own count and rank stay those of what its sentences link to.
@@ -392,7 +485,7 @@ describe('where each behaviour of the app shows (D754, D755, D757)', () => {
 
   it('names whose rank a behaviour takes: its section\'s, else its part\'s', () => {
     page('/truth-map?section=S-0018&tab=tests', { t });
-    const first = (name: string) => (screen.getByRole('combobox', { name }) as HTMLSelectElement).options[0].textContent;
+    const first = (name: string) => choicesOf(screen.getByRole('combobox', { name }))[0];
     expect(first('Priority for Do a')).toBe('Same as the section (Critical)');
   });
 
@@ -400,28 +493,32 @@ describe('where each behaviour of the app shows (D754, D755, D757)', () => {
     const onPlace = vi.fn(async () => {});
     history.replaceState(null, '', '/truth-map?section=S-0019&tab=rulings');
     render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={onPlace} onRuleOn={async () => {}} /></Writes.Provider>);
+    pick(screen.getByRole('combobox', { name: 'Show in this tab' }), 'All');
     fireEvent.click(within(screen.getByRole('group', { name: 'Your answer on Do c' })).getByRole('button', { name: 'Add it to the FSD' }));
-    expect((screen.getByLabelText('At the end of') as HTMLSelectElement).value).toBe('S-0019');
+    expect((screen.getByLabelText('At the end of') as HTMLButtonElement).value).toBe('S-0019');
     const add = screen.getByRole('button', { name: 'Record answer' }) as HTMLButtonElement;
     fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: '  ' } });
     expect(add.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: 'Users can do c. ' } });
     // "Belongs elsewhere" is the same list.
-    fireEvent.change(screen.getByLabelText('At the end of'), { target: { value: 'S-0020' } });
+    pick(screen.getByLabelText('At the end of'), 'S-0020');
     fireEvent.click(add);
     await waitFor(() => expect(onPlace).toHaveBeenCalledWith('c', 'S-0020', 'Users can do c.'));
     expect(document.querySelector('.save-said')).toBeNull();
     cleanup();
     history.replaceState(null, '', '/truth-map?section=undocumented&tab=rulings');
     render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={onPlace} onRuleOn={async () => {}} /></Writes.Provider>);
+    // D790: one list alone has the filter too, or its hidden rows could never be shown.
+    pick(screen.getByRole('combobox', { name: 'Show in this tab' }), 'All');
     fireEvent.click(within(screen.getByRole('group', { name: 'Your answer on Do d' })).getByRole('button', { name: 'Add it to the FSD' }));
-    expect((screen.getByLabelText('At the end of') as HTMLSelectElement).value).toBe('');
+    expect((screen.getByLabelText('At the end of') as HTMLButtonElement).value).toBe('');
   });
 
   it('says so when the section had the sentence already, so none was added (D759)', async () => {
     history.replaceState(null, '', '/truth-map?section=S-0019&tab=rulings');
     const said = '7.2 Reading list details already says this, so no words were added: the behaviour is linked to that sentence.';
     render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={t} tickets={[]} onPlace={async () => said} onRuleOn={async () => {}} /></Writes.Provider>);
+    pick(screen.getByRole('combobox', { name: 'Show in this tab' }), 'All');
     fireEvent.click(within(screen.getByRole('group', { name: 'Your answer on Do c' })).getByRole('button', { name: 'Add it to the FSD' }));
     fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: 'Users can do c.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
@@ -446,12 +543,12 @@ describe('a feature the FSD has no section for (D762)', () => {
     const show = (x: TestsData) => { history.replaceState(null, '', '/truth-map?section=email&tab=tests');
       render(<Writes.Provider value={async () => {}}><MainView map={withFeature()} changes={null} tests={x} tickets={[]} onTestAnswer={async (...a) => { picked.push(a as string[]); }} /></Writes.Provider>); };
     show(two({}));
-    const boxes = () => screen.getAllByRole('combobox').map((x) => x.getAttribute('aria-label'));
+    const boxes = () => screen.getAllByRole('combobox', { name: /^Priority/ }).map((x) => x.getAttribute('aria-label'));
     expect(boxes()).toEqual(['Priority for Email', 'Priority for Do test-it', 'Priority for Do resend', 'Priority for Do badge']);
-    const first = (name: string) => (screen.getByRole('combobox', { name }) as HTMLSelectElement).options[0].textContent;
+    const first = (name: string) => choicesOf(screen.getByRole('combobox', { name }))[0];
     expect(first('Priority for Do badge')).toBe('Same as the feature');
     expect(screen.getByRole('tabpanel').textContent).not.toMatch(/Customize|App frame|given earlier/);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Email' }), { target: { value: 'critical' } });
+    pick(screen.getByRole('combobox', { name: 'Priority for Email' }), 'critical');
     await waitFor(() => expect(picked).toEqual([['feature:email', 'critical']]));
     cleanup();
     // A priority given to a part of the app before features had their own is kept, and says so.
@@ -483,7 +580,7 @@ describe('a feature the FSD has no section for (D762)', () => {
     render(<Writes.Provider value={async () => {}}><MainView map={withFeature()} changes={null} tests={t} tickets={[]} onPlace={onPlace} onRuleOn={async () => {}} /></Writes.Provider>);
     fireEvent.click(within(screen.getByRole('group', { name: 'Your answer on Email' })).getByRole('button', { name: 'Add it to the FSD' }));
     fireEvent.change(screen.getByLabelText(/What should it do/), { target: { value: 'An admin sets up mail.' } });
-    fireEvent.change(screen.getByLabelText('At the end of'), { target: { value: 'S-0020' } });
+    pick(screen.getByLabelText('At the end of'), 'S-0020');
     fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
     await waitFor(() => expect(onPlace).toHaveBeenCalledWith('feature:email', 'S-0020', 'An admin sets up mail.'));
   });
@@ -537,7 +634,7 @@ describe('tickets (D721, D722)', () => {
     page('/truth-map?section=S-0019&tab=tickets', { tickets: [ticket({}), ticket({ key: 'KAVR-2', title: 'Fully read', waiting: false, question: null, comment: null, entries: [{ entry: publicLink.entry!, how: 'ruling' }] })] });
     const panel = screen.getByRole('tabpanel');
     expect([...panel.querySelectorAll('.link-name')].map((n) => n.textContent)).toEqual(['KAVR-10: Reading list filter box shows up at 10 items']);
-    expect(panel.textContent).toContain('Waits on your ruling.');
+    expect(panel.textContent).toContain('Needs your ruling.');
     expect(screen.getByText('1 more is hidden by the filter. Choose All to see them.')).toBeTruthy();
     expect(within(panel).getByRole('link', { name: 'Open in the tracker' }).getAttribute('href')).toBe('https://acme.atlassian.net/browse/KAVR-10');
   });

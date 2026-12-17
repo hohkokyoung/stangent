@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AreaView, behaviourLine, caseSaid, leadOf, priorityWho, riskLine, rulesLine } from './TestsPage';
 import type { Behaviour, EdgeCase, TestArea, TestsData } from './types';
+import { pick, choicesOf } from './testSelect';
 
 afterEach(cleanup);
 Element.prototype.scrollIntoView ??= function () {};
@@ -27,7 +28,7 @@ const data = (over: Partial<TestsData> = {}): TestsData => ({
       suggested: { call: 'important', why: '6 behaviours decide who may do it.', brief: 'Decides who may do it.' },
       said: 'A test checks 2 of the 49 measured ways through this code. Tests run 9 of them without checking what they do, and 38 have no test.',
       behaviours: [
-        behaviour({ number: '1.1', name: 'Edit', spec: 'The list’s owner sees an Edit button.', risks: ['access', 'data'],
+        behaviour({ number: '1.1', name: 'Edit', spec: 'The list\'s owner sees an Edit button.', risks: ['access', 'data'],
           risksSaid: 'Changes saved data and decides who may do it.' }),
         behaviour({ number: '1.2', name: 'Add a series to a reading list.', codeName: false, coverage: 'low', priority: 'important', by: 'Pat', on: '2026-12-01' }),
       ] }),
@@ -74,7 +75,7 @@ describe('an area of the app (D708, D714)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Reading Lists');
     expect(screen.getByText(/Tests: Low\. A test checks 2 of the 49 measured ways/)).toBeTruthy();
     expect(screen.getByText('Priority set by Planter PM on 18 Nov 2026.')).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Reading Lists' }), { target: { value: '' } });
+    pick(screen.getByRole('combobox', { name: 'Priority for Reading Lists' }), '');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1', 'clear'));
   });
 
@@ -82,7 +83,7 @@ describe('an area of the app (D708, D714)', () => {
     const { onAnswer } = view(data(), 'Collections');
     expect(screen.getByText('Code suggests Critical: 2 behaviours change saved data and decide who may do it.')).toBeTruthy();
     // Never chosen for the PM: the select stays "Not set" until they act.
-    expect((screen.getByRole('combobox', { name: 'Priority for Collections' }) as HTMLSelectElement).value).toBe('');
+    expect((screen.getByRole('combobox', { name: 'Priority for Collections' }) as HTMLButtonElement).value).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Use Critical' }));
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('2', 'critical'));
     cleanup();
@@ -93,23 +94,23 @@ describe('an area of the app (D708, D714)', () => {
 
   it('says what refused an answer beside the control', async () => {
     view(data(), 'Collections', vi.fn(async () => { throw new Error('The pages you read are numbered for map 9eb6022b; today\'s is 1234abcd.'); }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Priority for Collections' }), { target: { value: 'critical' } });
+    pick(screen.getByRole('combobox', { name: 'Priority for Collections' }), 'critical');
     expect((await screen.findByRole('alert')).textContent).toContain('numbered for map');
   });
 
   it('lists its behaviours one row each, with the screen, the risk, the FSD sentence and its own priority in sight (D770)', async () => {
     const { onAnswer } = view();
-    expect(screen.getByText('Names come from the app’s buttons and code until an AI writes plain ones.')).toBeTruthy();
+    expect(screen.getByText('Names come from the app\'s buttons and code until an AI writes plain ones.')).toBeTruthy();
     expect([...document.querySelectorAll('.behaviour-name')].map((x) => x.textContent)).toEqual(['Edit On “Reading list detail”', 'Add a series to a reading list. On “Reading list detail”']);
     // Nothing folds away a single sentence.
     expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
-    expect(screen.getByText(/The FSD: “The list’s owner sees an Edit button\.”/)).toBeTruthy();
+    expect(screen.getByText(/The FSD: “The list's owner sees an Edit button\.”/)).toBeTruthy();
     expect([...document.querySelectorAll('.tests-head > span')].map((x) => x.textContent)).toEqual(['Behaviour', 'Tests', 'Priority']);
     expect([...document.querySelectorAll('.tests-cell')].map((x) => x.textContent)).toEqual(['Tests: Very low', 'Tests: Low']);
     expect(screen.getByText('Changes saved data and decides who may do it.')).toBeTruthy();
-    const own = screen.getByRole('combobox', { name: 'Priority for Edit' }) as HTMLSelectElement;
-    expect(own.options[0].textContent).toBe('Same as the area (Critical)');
-    fireEvent.change(own, { target: { value: 'not-needed' } });
+    const own = screen.getByRole('combobox', { name: 'Priority for Edit' });
+    expect(choicesOf(own)[0]).toBe('Same as this part of the app (Critical)');
+    pick(own, 'not-needed');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1.1', 'not-needed'));
   });
 
@@ -160,9 +161,9 @@ describe('an area of the app (D708, D714)', () => {
     expect(rows.map((x) => x.querySelector('strong')!.textContent)).toEqual(['A file posing as an image.', 'If the image is a WebP file']);
     expect(rows.map((x) => x.querySelector('.dot-word')!.textContent)).toEqual(['To decide', 'Fine as it is']);
     expect(screen.getByText('Looks serious. Harmful code could reach every reader.')).toBeTruthy();
-    const flag = screen.getByRole('combobox', { name: 'Priority for the edge case: A file posing as an image' }) as HTMLSelectElement;
-    expect([...flag.options].map((o) => o.textContent)).toEqual(['Not decided', 'Critical', 'Important', 'Not needed: fine as it is']);
-    fireEvent.change(flag, { target: { value: 'critical' } });
+    const flag = screen.getByRole('combobox', { name: 'Priority for the edge case: A file posing as an image' });
+    expect(choicesOf(flag)).toEqual(['Not decided', 'Critical', 'Important', 'Not needed: fine as it is']);
+    pick(flag, 'critical');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 X1', 'critical'));
   });
 
@@ -171,13 +172,13 @@ describe('an area of the app (D708, D714)', () => {
       access: [{ text: 'Only the owner may edit it', code: false, mark: 'none' as const, number: '1.1 Rbbbbbbbb', priority: '' as const, saved: true }], handled: [], quiet: [], moreHandled: 0 };
     const { onAnswer } = view(data({ areas: [area({ name: 'Reading Lists', behaviours: [behaviour({ number: '1.1', name: 'Edit', codeName: false, parts })] })] }));
     fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
-    const rule = (text: string) => screen.getByRole('combobox', { name: `Priority for the rule: ${text}` }) as HTMLSelectElement;
+    const rule = (text: string) => screen.getByRole('combobox', { name: `Priority for the rule: ${text}` }) as HTMLButtonElement;
     expect([rule('The usual way').value, rule('Only the owner may edit it').value]).toEqual(['critical', '']);
-    expect(rule('Only the owner may edit it').options[0].textContent).toBe('Same as the behaviour');
+    expect(choicesOf(rule('Only the owner may edit it'))[0]).toBe('Same as the behaviour');
     // What each flag covers, on hover: the behaviour's all its rules, a rule's only itself.
-    const says = (name: string) => screen.getByRole('combobox', { name }).parentElement!.dataset.says;
+    const says = (name: string) => screen.getByRole('combobox', { name }).dataset.says;
     expect([says('Priority for Edit'), says('Priority for the rule: Only the owner may edit it')]).toEqual(['Set the priority for all its rules', 'Give it its own priority']);
-    fireEvent.change(rule('Only the owner may edit it'), { target: { value: 'important' } });
+    pick(rule('Only the owner may edit it'), 'important');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('1.1 Rbbbbbbbb', 'important'));
   });
 
@@ -212,14 +213,14 @@ describe('an area of the app (D708, D714)', () => {
 
   it('says on its row that an edge case waits, closed until opened (D770)', async () => {
     const { onAnswer } = view(data(), 'Want To Read');
-    expect(screen.getByText(/An edge case waits for your answer\./)).toBeTruthy();
+    expect(screen.getByText(/An edge case waits on you\./)).toBeTruthy();
     expect(screen.queryByRole('list', { name: /Edge cases for/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /1 edge case to decide/ }));
     const box = screen.getByRole('list', { name: /Edge cases for Take a series off/ });
     expect(within(box).getByText(/Clicking the star several times quickly/)).toBeTruthy();
     // Nothing to write before it is called a real problem.
     expect(screen.queryByRole('button', { name: 'Say what should happen instead' })).toBeNull();
-    fireEvent.change(within(box).getByRole('combobox'), { target: { value: 'not-needed' } });
+    pick(within(box).getByRole('combobox'), 'not-needed');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'not-needed'));
   });
 
@@ -230,7 +231,7 @@ describe('an area of the app (D708, D714)', () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Say what should happen instead' }));
     fireEvent.change(screen.getByLabelText('What should happen instead? (optional)'), { target: { value: 'It should toggle once.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
     await waitFor(() => expect(first.onAnswer).toHaveBeenCalledWith('3.1 E6', 'important', 'It should toggle once.'));
     cleanup();
     const { onAnswer } = view(show(edge({ answer: 'important', note: 'once', by: 'Pat', on: '2026-12-01' })), 'Want To Read');
@@ -238,15 +239,15 @@ describe('an area of the app (D708, D714)', () => {
     expect(screen.getByText('Not handled')).toBeTruthy();
     expect(screen.getByText('Decided by Pat on 1 Dec 2026. What should happen instead: “once”')).toBeTruthy();
     const flag = screen.getByRole('combobox', { name: /Priority for the edge case/ });
-    fireEvent.change(flag, { target: { value: 'critical' } });
+    pick(flag, 'critical');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'critical', 'once'));
-    fireEvent.change(flag, { target: { value: '' } });
+    pick(flag, '');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'clear'));
   });
 
   it('words who answered, the whole area\'s answer and a priority not saved', () => {
     expect(caseSaid(edge({ answer: 'not-needed', by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat on 1 Dec 2026.');
-    expect(caseSaid(edge({ answer: 'not-needed', ofArea: true, by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat for the whole area on 1 Dec 2026.');
+    expect(caseSaid(edge({ answer: 'not-needed', ofArea: true, by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat for this whole part of the app on 1 Dec 2026.');
     expect(caseSaid(edge({ answer: 'important', note: 'It should toggle once.', saved: false }))).toBe('What should happen instead: “It should toggle once.”');
     expect(caseSaid(edge())).toBe('');
     expect(priorityWho({ priority: 'critical', saved: false })).toBe('Priority not saved yet.');

@@ -50,8 +50,9 @@ function open(map: TruthMapData, section: string, tab = 'rulings', answer: Answe
 }
 const only = (r: Row): TruthMapData => ({ ...data, chapters: [{ number: r.number.split('.')[0], title: 'Chapter', extra: false, rows: [r] }] });
 const show = (choice: string) => {
-  fireEvent.click(screen.getByRole('button', { name: /^Show/ }));
-  fireEvent.click(within(screen.getByRole('group', { name: 'Show in this tab' })).getByRole('button', { name: new RegExp(`^${choice}`) }));
+  // The tab's own, not the list's (D778).
+  fireEvent.click(within(document.querySelector<HTMLElement>('.tab-bar')!).getByRole('combobox'));
+  fireEvent.click(within(screen.getByRole('listbox', { name: 'Show in this tab' })).getByRole('option', { name: new RegExp(`^${choice}`) }));
 };
 
 describe('a section\'s findings', () => {
@@ -212,7 +213,7 @@ describe('ruling from the page (D705)', () => {
     expect(document.querySelector('.finding-head')!.textContent).toContain('FSD still to change');
     expect(document.querySelector('.old-words')!.textContent).toBe('The FSD still has the old words.');
     expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Write the new sentence' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write a new sentence' }));
     fireEvent.change(screen.getByLabelText(/Change the FSD's sentence/), { target: { value: 'Larger than 100 MB.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Record answer' }));
     await waitFor(() => expect(calls[1]).toEqual([[58], 'code', 'Larger than 100 MB.']));
@@ -236,7 +237,7 @@ describe('ruling from the page (D705)', () => {
     // Ruled before, the old words still there: one click.
     const ruled = { ...gap, waiting: false, standing: 'ruled', ruling: 'Ruled: the app is right', rulingCode: 'code-right', by: 'Test PM', on: '2026-12-15', committed: true };
     open(account({ ...ruled, needsWords: true, oldWords: 'owed' }), 'S-0025', 'rulings', async (...a) => { calls.push(a); });
-    fireEvent.click(screen.getByRole('button', { name: 'Take the sentence out of the FSD' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Take it out of the FSD' }));
     await waitFor(() => expect(calls[1]).toEqual([[53], 'code', undefined, true]));
     cleanup();
 
@@ -307,11 +308,11 @@ describe('ruling from the page (D705)', () => {
   it('offers to write new words again, never Undo, when the ruling under them was saved before', async () => {
     const { answerChoices } = await import('./TruthMap');
     const words = { kind: 'not-in-fsd' as const, standing: 'ruled', waiting: false, needsWords: false, controls: [], question: 9, by: 'Planter PM', committed: false };
-    expect(answerChoices(words)?.map((c) => [c.answer, c.label])).toEqual([['keep', 'Write the words again']]);
+    expect(answerChoices(words)?.map((c) => [c.answer, c.label])).toEqual([['keep', 'Write the sentence again']]);
     open(only(row({ key: 'S-0018', number: '7.1', title: 'Reading lists screen',
       findings: [finding({ ...words, fsd: null, app: ['Selects a card.'], ruling: 'Ruled: kept, words written', on: '2026-11-18', words: 'Selects a card.' })] })), 'S-0018');
     expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Write the words again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Write the sentence again' })).toBeTruthy();
   });
 
   it('offers "Change" on a saved ruling, giving its answers again (D727 (4))', async () => {

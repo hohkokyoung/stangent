@@ -58,7 +58,7 @@ public static class TruthMapPage
             if (entries.Count == 0 && moved.Count == 0 && hasChildren) continue;
             var whole = level == 1;   // the chapter heading names it already (the mockup: "The chapter as a whole")
             // One whose whole feature the PM put into the FSD here goes with that sentence.
-            var row = Row((string?)s["sectionId"] ?? number, number, title, whole, [.. entries.Select(Found), .. moved.Select(e => PlaceOf(e)!.Feature is null ? Found(e) : Follows(Found(e), FollowsWords))]);
+            var row = Row((string?)s["sectionId"] ?? number, number, title, whole, [.. entries.Select(Found), .. moved.Select(e => PlaceOf(e)!.Feature is null ? Housed(Found(e)) : Follows(Found(e), FollowsWords))]);
             // D723, D724: the section's own sentences as the FSD has them (the committed text, D380), each with its mark.
             row["sentences"] = SentenceMarks((string?)s["text"] ?? "", row["findings"]!.AsArray().OfType<JsonObject>().ToList());
             // D733: The text tab shows the section clean, laid out as the FSD page lays it out; marks stay in Rulings.
@@ -164,6 +164,13 @@ public static class TruthMapPage
         return new JsonObject { ["id"] = g.Id, ["title"] = g.Title, ["screen"] = g.Screen, ["menu"] = g.Menu, ["part"] = g.Part, ["leftOut"] = leftOut, ["question"] = question, ["row"] = row };
     }
 
+    /// <summary>D782: listed under a section of the FSD, so its sentence goes in there at the save (<see cref="FsdWrite.Homes"/>): no section to ask for.</summary>
+    static JsonObject Housed(JsonObject f)
+    {
+        if ((bool)f["needsPlace"]!) (f["needsPlace"], f["needsWords"]) = (false, false);
+        return f;
+    }
+
     /// <summary>D762: a finding with no answer of its own, under an answer that covers it: nothing to do here, said so.</summary>
     static JsonObject Follows(JsonObject f, string words)
     {
@@ -207,9 +214,11 @@ public static class TruthMapPage
         if (waiting > 0) return n == 1 ? "Its one finding waits for a ruling." : $"{waiting} of {n} findings wait for a ruling.";
         // D760: a ruling that the app is right isn't finished while the FSD still says the old thing.
         var old = findings.Count(f => (string?)f["oldWords"] == "owed");
-        var words = findings.Count(f => (bool)f["needsWords"]!) - old;
+        var homeless = findings.Count(f => (bool?)f["needsPlace"] == true);
+        var words = findings.Count(f => (bool)f["needsWords"]!) - old - homeless;
         var owed = new List<string>();
         if (words > 0) owed.Add($"{(words == 1 ? "1 kept finding still needs" : $"{words} kept findings still need")} the PM's words of what the code should do.");
+        if (homeless > 0) owed.Add($"{(homeless == 1 ? "1 sentence has" : $"{homeless} sentences have")} no section of the FSD to go in yet.");
         if (old > 0) owed.Add($"The FSD still has the old words in {(old == 1 ? "1 place" : $"{old} places")} where the app was ruled right.");
         if (owed.Count > 0) return string.Join(' ', owed);
         var answered = findings.Where(f => (string?)f["by"] is not null).ToList();
@@ -293,7 +302,11 @@ public static class TruthMapPage
         // D760: ruled so that the FSD changes, and it hasn't: "owed" while nobody has said to what, "on-save" once they have.
         var oldWords = state is "gap" or "conflict" && standing == "ruled" && e["writtenFrom"] is not JsonObject && (bool?)e["notInScope"] != true && ruling is "code-right" or "restated"
             ? (string?)e["statement"] is null && !takeOut ? "owed" : "on-save" : null;
-        var needsWords = keepNeedsWords || oldWords == "owed";
+        // D781: the PM's sentence about code the FSD doesn't mention, with no section to go in (what Changes calls `toPlace`): it
+        // isn't in the FSD until they pick one, so it still waits on them.
+        var needsPlace = state == "undocumented" && standing == "ruled" && ruling is "keep" or "restated" && (string?)e["statement"] is not null
+            && (string?)e["goesIn"] is null && (string?)e["key"]?["section"] is null && e["writtenFrom"] is not JsonObject && (bool?)e["notInScope"] != true;
+        var needsWords = keepNeedsWords || oldWords == "owed" || needsPlace;
         var listed = (bool?)e["onDemand"] == true;
         var outOfScope = (bool?)e["notInScope"] == true;
         var notes = (e["notes"] as JsonArray ?? []).Select(n => (string?)n).OfType<string>().ToList();
@@ -326,7 +339,7 @@ public static class TruthMapPage
         }
         return new JsonObject
         {
-            ["kind"] = kind, ["standing"] = standing, ["waiting"] = waiting, ["needsWords"] = needsWords,
+            ["kind"] = kind, ["standing"] = standing, ["waiting"] = waiting, ["needsWords"] = needsWords, ["needsPlace"] = needsPlace,
             ["fsd"] = fsd,
             ["app"] = new JsonArray([.. app.Select(a => (JsonNode)a)]),
             ["controls"] = controls,

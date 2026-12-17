@@ -2,7 +2,9 @@ import { useState, type ReactNode } from 'react';
 import type { Answered, Behaviour, FeatureRank, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, postJson } from './api';
 import { ChevronRight, Flag } from './icons';
+import { Select } from './Select';
 import { Dot, Inline } from './TruthMap';
+import { dayOf, noGitName } from './words';
 
 // D708 (1): the server decides the word; the page only says it (DESIGN.md's status words).
 export const coverageWords: Record<Coverage, string> = {
@@ -14,8 +16,7 @@ export const priorityWords: Record<Exclude<Priority, ''>, string> = { critical: 
 const waitingIn = (b: Behaviour) => b.cases.filter((c) => c.answer === null).length;
 const waitingInArea = (a: TestArea) => a.behaviours.reduce((n, b) => n + waitingIn(b), 0);
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const onDay = (on?: string) => (on ? ` on ${day.format(new Date(`${on}T00:00:00Z`))}` : '');
+const onDay = (on?: string) => (on ? ` on ${dayOf(on)}` : '');
 
 /** Who set a priority, in words: "Set by Pat on 18 Nov 2026.", "Not saved yet.", or nothing when none was ever set. */
 export function priorityWho(a: Answered & { priority: Priority }): string {
@@ -44,7 +45,7 @@ export function AreaView({ area, data, title, onAnswer, onSaved, onSave = () => 
         <h1 id="area-title" tabIndex={-1}>{title}</h1>
         <p className="subtitle">
           Tests: {coverageWords[area.coverage]}. {area.said}
-          {waits > 0 && (waits === 1 ? ' An edge case waits for your answer.' : ` ${waits} edge cases wait for your answer.`)}
+          {waits > 0 && (waits === 1 ? ' An edge case waits on you.' : ` ${waits} edge cases wait on you.`)}
         </p>
       </header>
       <AreaBody area={area} title={title} onAnswer={onAnswer} />
@@ -74,7 +75,7 @@ export function RankBox({ rank, title, as, behaviours, onAnswer }: { rank: Featu
   const older = as !== 'area' && rank.priority === '' && behaviours.some((b) => b.priority === '' && b.inheritsFrom === 'area');
   return (
     <div className="area-priority">
-      <span className="side-label">Priority</span>
+      <span className="field-label">Priority</span>
       <PriorityPicker label={`Priority for ${title}`} value={rank.priority} saved={rank.saved} none="Not set"
         onPick={(p) => onAnswer(rank.number, p || 'clear')} suggested={rank.priority === '' ? rank.suggested?.call : undefined} />
       {who && <p className="note">{who}</p>}
@@ -99,13 +100,13 @@ export function TestsSave({ data, onSaved, onSave = () => postJson<TestsSaved>('
 }
 
 /** D724, D729: on the main page every status is a dot and its word, coverage too. */
-const coverageTone: Record<Coverage, string> = { none: 'neutral', 'very-low': 'warn', low: 'low', medium: 'info', high: 'ok', 'not-measured': 'neutral' };
+export const coverageTone: Record<Coverage, string> = { none: 'neutral', 'very-low': 'warn', low: 'low', medium: 'info', high: 'ok', 'not-measured': 'neutral' };
 function CoverageCell({ coverage }: { coverage: Coverage }) {
   // D770: the column's title says "Tests"; a screen reader and a phone, which has no columns, get it on the row.
   return <span className="dot-word tests-cell"><span className={`dot dot-${coverageTone[coverage]}`} aria-hidden="true" /><span><span className="tests-word">Tests: </span>{coverageWords[coverage]}</span></span>;
 }
 
-/** A priority as a select: changing it back is the undo (D708). "Not saved" beside it until Save. */
+/** A priority as a drop-down: changing it back is the undo (D708). "Not saved" beside it until Save. */
 export function PriorityPicker({ label, value, saved, none, onPick, suggested, quiet = false, says = 'Give it its own priority', words = priorityWords }: {
   label: string; value: Priority; saved: boolean; none: string; onPick: (p: Priority) => Promise<void>;
   /** D709: offered as one click while nothing is set; never chosen for the PM. */
@@ -131,17 +132,12 @@ export function PriorityPicker({ label, value, saved, none, onPick, suggested, q
   return (
     <span className="priority">
       <span className="priority-pick">
-        <span className={!quiet ? undefined : value === '' ? 'icon-button flag-select' : 'own-priority'} data-says={quiet && value === '' ? says : undefined}>
-        {quiet && value === '' && <Flag />}
-        <select aria-label={label} value={value} disabled={busy} onChange={(e) => pick(e.target.value as Priority)}>
-          <option value="">{none}</option>
-          {(Object.keys(priorityWords) as Exclude<Priority, ''>[]).map((p) => <option key={p} value={p}>{p === value ? priorityWords[p] : words[p]}</option>)}
-        </select>
-        </span>
-        {!saved && <span className="tag tag-unsaved">Not saved</span>}
+        <Select says={label} value={value} disabled={busy} onPick={pick} look={!quiet ? 'box' : value === '' ? 'flag' : 'row'} hint={says} icon={<Flag />}
+          choices={[{ value: '' as Priority, label: none }, ...(Object.keys(priorityWords) as Exclude<Priority, ''>[]).map((p) => ({ value: p as Priority, label: words[p], short: priorityWords[p] }))]} />
+        {!saved && <Dot tone="neutral" word="Not saved" />}
       </span>
       {suggested && !busy && (
-        <button type="button" className="link-button use-suggested" onClick={() => pick(suggested)}>
+        <button type="button" className="link-button" onClick={() => pick(suggested)}>
           Use {priorityWords[suggested]}
         </button>
       )}
@@ -171,7 +167,7 @@ export function sameAs(b: Behaviour, as: RankedAs, rank: Priority): string {
   const from = b.inheritsFrom ?? as;
   const taken = b.inheritsFrom ? b.inherits ?? '' : rank;
   if (from === 'area' && as !== 'area' && taken !== '') return `As set earlier (${priorityWords[taken]})`;
-  return `Same as the ${from}${taken === '' ? '' : ` (${priorityWords[taken]})`}`;
+  return `Same as ${from === 'area' ? 'this part of the app' : `the ${from}`}${taken === '' ? '' : ` (${priorityWords[taken]})`}`;
 }
 
 export function AreaDetail({ area, onAnswer, as }: { area: TestArea; onAnswer: TestAnswer; as: RankedAs }) {
@@ -180,11 +176,14 @@ export function AreaDetail({ area, onAnswer, as }: { area: TestArea; onAnswer: T
   return (
     <div className="area-detail">
       {area.behaviours.length === 0 ? (
-        <p className="note">No behaviours of its own: this is code other areas share.</p>
+        <p className="note">No behaviours of its own: this is code other parts share.</p>
       ) : (
         <div className="behaviours-block">
-          <h2 className="behaviours-title">Behaviours</h2>
-          {area.behaviours.some((b) => b.codeName) && <p className="note">Names come from the app’s buttons and code until an AI writes plain ones.</p>}
+          {/* D775: in a section they are what its sentences describe, beside "Not in the FSD yet". */}
+          <header className="behaviours-head">
+            <h2 className="behaviours-title">{as === 'section' ? 'In the FSD' : 'Behaviours'}</h2>
+            {area.behaviours.some((b) => b.codeName) && <p className="note">Names come from the app's buttons and code until an AI writes plain ones.</p>}
+          </header>
           {folded ? (
             <div className="screens">
               {byScreen(area.behaviours).map((g) => <ScreenGroup key={g.screen} screen={g.screen} behaviours={g.behaviours} same={same} onAnswer={onAnswer} />)}
@@ -218,7 +217,7 @@ function ScreenGroup({ screen, behaviours, same, onAnswer }: {
 }
 
 /** Where a behaviour is, as its row says it. A page opening names its page already. */
-function whereOf(b: Behaviour): string {
+export function whereOf(b: Behaviour): string {
   return b.screen === 'Opening a page' ? '' : b.screen === 'Background jobs' ? 'Background job' : `On “${b.screen}”`;
 }
 
@@ -240,7 +239,7 @@ export function BehaviourList({ behaviours, at = true, same, onAnswer }: {
   const first = behaviours[0].risksSaid;
   const shared = behaviours.length > 1 && first && behaviours.every((b) => b.cases.length === 0 && b.risksSaid === first) ? first : null;
   return (
-    <div className={behaviours.some(opensUp) ? 'tests-list some-open' : 'tests-list'}>
+    <div className="tests-list">
       <div className="tests-head" aria-hidden="true"><span>Behaviour</span><span>Tests</span><span>Priority</span></div>
       {shared && <p className="note screen-risk">{shared}</p>}
       <ul className="behaviours">
@@ -280,8 +279,8 @@ function Sentence({ text, name }: { text: string; /** Stands at the start when t
   return <>{name && <><strong>{name}</strong>{' '}</>}<Inline text={text} /></>;
 }
 
-/** D774: a group of an opened behaviour: its name at the side, its lines beside it. */
-function Part({ title, says, children }: { title: string; says?: string; children: ReactNode }) {
+/** D774: a group under a behaviour's row: its name at the side, its lines beside it. */
+function Part({ title, says, children }: { title: ReactNode; says?: string; children: ReactNode }) {
   return (
     <section className="part">
       <div className="part-side"><h3 className="part-title">{title}</h3>{says && <p className="note">{says}</p>}</div>
@@ -302,7 +301,7 @@ function Rules({ title, rules, none, usual, onAnswer }: {
         <ul className="rules">
           {rules.map((r, i) => (
             <li key={r.number ?? i} className={r.priority === 'not-needed' ? 'rule sub-row set-aside' : 'rule sub-row'}>
-              <span className={r.code ? 'rule-text code-words' : 'rule-text'}>
+              <span className="rule-text">
                 {/* D715, D771: only the tag that says something: an access rule is under "Who may do it", and the rest are business rules. */}
                 {r.tag === 'input' && <span className="note">Input check: </span>}
                 {usualWay(r) ? <><strong>The usual way</strong>{usual && <>: <Inline text={usual} /></>}</> : r.code ? <code>{r.text}</code> : <Sentence text={r.text} />}
@@ -362,15 +361,19 @@ function BehaviourItem({ b, where, same, onAnswer, shared = null }: {
           none={same} onPick={(pr) => onAnswer(b.number, pr || 'clear')} />
       </div>
       {b.testMark && (
-        <div className="test-mark">
-          <Dot tone={b.testMark.word === 'No tests to remove' ? 'neutral' : 'warn'} word={b.testMark.word} />
-          {/* A ruling on the whole feature is said once, over its tests. */}
-          <p className="note">{b.testMark.feature ? '' : `${b.testMark.why} `}{b.testMark.todo}</p>
-          {b.testMark.tests.length + b.testMark.shared.length > 0 && (
-            <p className="note">{[...b.testMark.tests.map((t) => ({ t, shared: false })), ...b.testMark.shared.map((t) => ({ t, shared: true }))].slice(0, 6).map(({ t, shared }, i) => (
-              <span key={t}>{i > 0 && ', '}<code title={t}>{t.slice(t.lastIndexOf('.') + 1)}</code>{shared && b.testMark!.tests.length > 0 && ' (check this one)'}</span>
-            ))}{b.testMark.tests.length + b.testMark.shared.length > 6 && ` and ${b.testMark.tests.length + b.testMark.shared.length - 6} more`}</p>
-          )}
+        // D776: a group like the ones a row opens to, but always in sight; its text keeps to the table's first column.
+        <div className="behaviour-parts test-mark">
+          <Part title={<Dot tone={b.testMark.word === 'No tests to remove' ? 'neutral' : 'warn'} word={b.testMark.word} />}>
+            <div className="rule sub-row"><div className="rule-text">
+              {/* A ruling on the whole feature is said once, over its tests. */}
+              <p>{b.testMark.feature ? '' : `${b.testMark.why} `}{b.testMark.todo}</p>
+              {b.testMark.tests.length + b.testMark.shared.length > 0 && (
+                <p className="note">{[...b.testMark.tests.map((t) => ({ t, shared: false })), ...b.testMark.shared.map((t) => ({ t, shared: true }))].slice(0, 6).map(({ t, shared }, i) => (
+                  <span key={t}>{i > 0 && ', '}<code title={t}>{t.slice(t.lastIndexOf('.') + 1)}</code>{shared && b.testMark!.tests.length > 0 && ' (check this one)'}</span>
+                ))}{b.testMark.tests.length + b.testMark.shared.length > 6 && ` and ${b.testMark.tests.length + b.testMark.shared.length - 6} more`}</p>
+              )}
+            </div></div>
+          </Part>
         </div>
       )}
       {open && opens && (
@@ -435,7 +438,7 @@ export function weightSaid(c: EdgeCase): string {
 /** Who decided an edge case, and what they said should happen. */
 export function caseSaid(c: EdgeCase): string {
   if (c.answer === null) return '';
-  const who = c.ofArea ? `${c.by ? `Decided by ${c.by}` : 'Decided'} for the whole area${onDay(c.on)}.` : c.by && c.saved ? `Decided by ${c.by}${onDay(c.on)}.` : '';
+  const who = c.ofArea ? `${c.by ? `Decided by ${c.by}` : 'Decided'} for this whole part of the app${onDay(c.on)}.` : c.by && c.saved ? `Decided by ${c.by}${onDay(c.on)}.` : '';
   const note = c.note ? `${c.answer === 'not-needed' ? 'Note' : 'What should happen instead'}: “${c.note}”` : '';
   return [who, note].filter(Boolean).join(' ');
 }
@@ -477,9 +480,10 @@ function EdgeCaseRow({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
             <label htmlFor={id}>What should happen instead? (optional)</label>
             <textarea id={id} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="answer-actions">
-              <button type="button" className="button button-primary" disabled={busy} onClick={record}>Record</button>
+              <button type="button" className="button button-primary" disabled={busy} onClick={record}>Record answer</button>
               <button type="button" className="link-button" disabled={busy} onClick={() => setNoting(false)}>Cancel</button>
             </div>
+            {busy && <p className="note" role="status">Recording…</p>}
           </div>
         )}
         {error && <p className="answer-error" role="alert">{error}</p>}
@@ -522,15 +526,14 @@ function SaveBar({ data, saved, onSave }: { data: TestsData; saved: TestsSaved |
         <strong>{count} not saved yet.</strong>{' '}
         {data.user
           ? <>They count once saved, as a commit by {data.user}{data.branch ? <> on <code>{data.branch}</code></> : null}. Nothing is pushed.</>
-          : <>Git doesn’t know your name on this computer, so a save couldn’t say who answered. Run <code>git config --global user.name "Your Name"</code>, then reload.</>}
-        {busy && <span role="status"> Saving…</span>}
+          : <>{noGitName.says} Run <code>{noGitName.command}</code>, then reload.</>}
         {error && (
           <span className="answer-error" role="alert">
             {' '}{error.message}{error.details.length > 0 ? ` ${error.details.join('; ')}` : ''}
           </span>
         )}
       </span>
-      <button type="button" className="button button-primary" disabled={!data.user || busy} onClick={save}>Save</button>
+      <button type="button" className="button button-primary" disabled={!data.user || busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
     </div>
   );
 }

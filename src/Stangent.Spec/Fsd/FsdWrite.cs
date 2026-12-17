@@ -91,6 +91,24 @@ public static partial class FsdWrite
     /// <summary>A ruling <c>fsd write</c> would turn into the FSD's words now (the dashboard counts them, D705).</summary>
     public static bool WaitingToWrite(RulingEntry e) => Waiting(e);
 
+    /// <summary>
+    /// The section a sentence about code the FSD doesn't mention goes in: the one the PM picked (D767), the one the review found it under (D764), else
+    /// (D782) the one <c>stangent groups</c> lists its feature under, where the PM already sees it. Null when it has none: only then is the PM asked.
+    /// The features are read once, and only when an entry needs them.
+    /// </summary>
+    public static Func<RulingEntry, string?> Homes(StangentRepo repo, string doc)
+    {
+        IReadOnlyDictionary<string, Groups.BehaviourGroups.RulingPlace>? places = null;
+        IReadOnlyDictionary<string, Groups.BehaviourGroups.RulingPlace> Places()
+        {
+            if (places is not null) return places;
+            try { return places = Tests.TestPages.Load(repo.Root).Features.Rulings; }
+            catch (StangentException e) when (e.Code == "no_flows") { return places = new Dictionary<string, Groups.BehaviourGroups.RulingPlace>(StringComparer.Ordinal); }
+        }
+        return e => e.GoesIn ?? e.KeySection ?? (!e.IsUndocumented ? null
+            : Places().GetValueOrDefault(Tests.TestPages.RulingKey(doc, new JsonObject { ["section"] = e.KeySection, ["quote"] = e.KeyQuote, ["link"] = e.KeyLink, ["page"] = e.KeyPage }))?.Group?.Section is { } s && s.Doc == doc ? s.Id : null);
+    }
+
     /// <summary>A ruling that becomes FSD words, not written yet.</summary>
     static bool Writable(RulingEntry e) => e.Problem is null && e.WrittenFrom is null
         && ((e.IsDifference && e.Ruling is "restated" or "code-right") || (e.IsUndocumented && (e.Ruling == "restated" || e.Ruling == "keep" && e.Statement is not null)));
@@ -503,6 +521,7 @@ public static partial class FsdWrite
             target = matches[0];
         }
 
+        var homeOf = Homes(repo, doc);
         // The PM's own words: a restated ruling, a keep with its sentence (D417) or "the code is right" with one (D760), placed as
         // restated words are; and a sentence the PM wants out.
         foreach (var p in ready.Where(p => !NeedsSentence(p.Entry)))
@@ -514,8 +533,8 @@ public static partial class FsdWrite
             {
                 // D764: the review found it under a section, whose page the PM answered it on: its sentence goes there, shown before any
                 // commit. D767: or to the
-                // section they picked with the answer. Only what has neither is asked about.
-                var into = ReferenceEquals(e, placing) ? target!.PermanentId : e.GoesIn ?? e.KeySection;
+                // section they picked with the answer, D782: or where its feature is listed. Only what has none is asked about.
+                var into = ReferenceEquals(e, placing) ? target!.PermanentId : homeOf(e);
                 if (into is null || ch.Section(into) is not { } home) { List(e, $"the PM's words about code no section covers go where they say: run `stangent fsd write {doc} --section <id>` (with `--item <n>` when more than one waits); never guessed"); continue; }
                 // `home` is found by its id each time: an edit earlier in this run may have moved its lines.
                 if (Append(ch, home, e.Statement!) is { } why) { List(e, why); continue; }
@@ -759,6 +778,27 @@ public static partial class FsdWrite
 
     static void MoveStage(string root, JsonObject state, string to, string reason) =>
         StateChanges.Apply(root, state, StateKinds.FsdWriteRun, $"{(string)state["doc"]!}/write", to, StateActor.Code("stangent fsd write"), reason);
+
+    /// <summary>What one sentence is taken to cost before this document has a drafting run of its own: what the nearest step that was measured cost
+    /// (`fsd disprove check`, an AI reading code to check one claim: $0.12 on average over 381 calls, 2026-12-17).</summary>
+    public const double SimilarUsd = 0.12;
+
+    /// <summary>D781: the spending limit to suggest for drafting <paramref name="sentences"/> of them: by what this document's last drafting run
+    /// cost a sentence, half as much again, else by <see cref="SimilarUsd"/>; up to the next half dollar. The PM still picks it (rule 9).</summary>
+    public static JsonObject DraftGuide(string root, string doc, int sentences)
+    {
+        var state = PageRun.LoadJson(Path.Combine(RunDir(root, doc), "state.json")) as JsonObject;
+        var cost = state is null ? 0 : Usage.FromJson(state["usage"]).CostUsd;
+        var count = (state?["entries"] as JsonArray)?.Count ?? 0;
+        var ran = cost > 0 && count > 0;
+        var each = ran ? cost / count : SimilarUsd;
+        return new JsonObject
+        {
+            ["suggestedUsd"] = Math.Max(0.5, Math.Ceiling(Math.Round(each * sentences * (ran ? 1.5 : 1) * 2, 6)) / 2),
+            ["eachUsd"] = Math.Round(each, 2),
+            ["lastRun"] = ran ? new JsonObject { ["sentences"] = count, ["costUsd"] = Math.Round(cost, 2) } : null,
+        };
+    }
 
     static void Save(string dir, JsonObject state) => Quotes.WriteAtomic(Path.Combine(dir, "state.json"), CanonicalJson.Serialize(state));
 

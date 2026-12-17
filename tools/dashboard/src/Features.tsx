@@ -21,13 +21,13 @@ export function FeatureQuestion({ feature, name, where, covers, deciding }: {
     <div className="finding">
       <div className="finding-head">
         <Dot tone={mark.tone} word={mark.word} />
-        <span className="finding-kind-says">The app has it; the FSD doesn't say so.</span>
+        <span className="finding-kind-says">The app has it; the FSD doesn't mention it.</span>
       </div>
       <p className="feature-question">
         The app has {name}{where ? ` (${where})` : ''}. The FSD says nothing about it. <strong>Should it?</strong>
       </p>
       <div className={q.waiting ? 'ruling-strip waiting' : 'ruling-strip'}>
-        {feature.leftOut && <p className="answer-say">This project’s settings already leave this screen out of the FSD, so nothing waits on you. You can still answer.</p>}
+        {feature.leftOut && <p className="answer-say">This project's settings already leave this screen out of the FSD, so nothing waits on you. You can still answer.</p>}
         {!q.waiting && !feature.leftOut && <span className="finding-ruling">{s.lead}<strong>{s.decision}</strong>{s.tail}</span>}
         {open && answers}
         {open && covers > 0 && <p className="answer-say">Your answer covers the {covers === 1 ? 'one thing' : `${covers} things`} in it listed below. You can answer any of them on its own.</p>}

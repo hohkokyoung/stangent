@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import type { Reading, ReadingBlock } from './types';
 import { getJson } from './api';
 import { Inline } from './TruthMap';
+import { dayOf } from './words';
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const dayOf = (iso: string | null) => (iso ? day.format(new Date(`${iso}T00:00:00Z`)) : '');
 
 /** The version line under the title: which commit, when and by whom the words were approved (D380), and when this copy was made. */
 export function versionLine(r: Pick<Reading, 'commit' | 'date' | 'by' | 'made'>): string {
-  const last = r.commit ? `Last changed on ${dayOf(r.date)} by ${r.by} (commit ${r.commit}).` : 'Not committed yet.';
-  return `${last} Made on ${dayOf(r.made)}.`;
+  const last = r.commit ? `Last changed on ${r.date ? dayOf(r.date) : ''} by ${r.by} (commit ${r.commit}).` : 'Not committed yet.';
+  return `${last} Made on ${r.made ? dayOf(r.made) : ''}.`;
 }
 
 /** The last reading of each FSD this tab has shown (D748). */

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import type React from 'react';
 import type { Control, Finding, LinkedTicket } from './types';
+import { dayOf } from './words';
 import { GapAnswer, gapAnswers, SectionPick, type SectionChoice } from './Place';
 
 /** D705: records an answer (the questions it answers, the answer, the PM's words; D760: or that its sentence goes out of the
@@ -36,12 +37,11 @@ function Routes({ text }: { text: string }) {
   return <>{out}</>;
 }
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /** Who answered and when, and whether the answer is final (committed) or still a draft: "(Planter PM, 18 Nov 2026)". */
 export function answeredWords(f: Pick<Finding, 'by' | 'on' | 'committed' | 'waiting'>): string {
   if (f.waiting && f.committed !== false) return '';
-  const parts = [f.by, f.on ? day.format(new Date(`${f.on}T00:00:00Z`)) : null].filter(Boolean) as string[];
+  const parts = [f.by, f.on ? dayOf(f.on) : null].filter(Boolean) as string[];
   if (f.committed === false) parts.push('not saved yet');
   return parts.length ? ` (${parts.join(', ')})` : '';
 }
@@ -52,7 +52,7 @@ export function answeredWords(f: Pick<Finding, 'by' | 'on' | 'committed' | 'wait
  * ("Waiting for a ruling"); one with no person behind it keeps the old form.
  */
 export function rulingSentence(f: Pick<Finding, 'ruling' | 'by' | 'on' | 'committed' | 'waiting'>): { lead: string; decision: string; tail: string } {
-  const when = f.on ? ` on ${day.format(new Date(`${f.on}T00:00:00Z`))}` : '';
+  const when = f.on ? ` on ${dayOf(f.on)}` : '';
   const draft = f.committed === false ? ' Not saved yet.' : '';
   if (f.by && !f.waiting) {
     if (f.ruling.startsWith('Ruled: ')) return { lead: `${f.by} ruled${when}: `, decision: f.ruling.slice('Ruled: '.length), tail: '.' + draft };
@@ -84,8 +84,10 @@ export interface Choice {
 
 const ownWords: Choice = { answer: null, label: 'In my own words', ask: 'The rule, in your words. It becomes the FSD\'s sentence.' };
 /** D760: the FSD's sentence, to change so it says what the app does. */
-const changeWords: Choice = { answer: 'code', label: 'Write the new sentence', ask: 'Change the FSD\'s sentence to say what the app does.', change: true };
-const takeItOut: Choice = { answer: 'code', label: 'Take the sentence out of the FSD', takeOut: true };
+const changeWords: Choice = { answer: 'code', label: 'Write a new sentence', ask: 'Change the FSD\'s sentence to say what the app does.', change: true };
+const takeItOut: Choice = { answer: 'code', label: 'Take it out of the FSD', takeOut: true };
+/** An answer whose sentence goes at the end of a section: about something the FSD doesn't mention. */
+const goesIn = (c: Choice) => c.answer === 'keep' || c.answer === 'restated';
 const keepWords = 'What should it do? One sentence. It goes into the FSD.';
 
 /**
@@ -93,19 +95,20 @@ const keepWords = 'What should it do? One sentence. It goes into the FSD.';
  * what happens (DESIGN.md rule 8). The words go to `fsd rule` as `/stangent:rule` sends them (D371). Null when the
  * finding has nothing to answer or no question number.
  */
-export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'controls'> & Partial<Pick<Finding, 'by' | 'committed' | 'rulingCode' | 'oldWords' | 'takeOut' | 'takenOut' | 'follows'>>): Choice[] | null {
+export function answerChoices(f: Pick<Finding, 'kind' | 'standing' | 'waiting' | 'needsWords' | 'question' | 'controls'> & Partial<Pick<Finding, 'by' | 'committed' | 'rulingCode' | 'oldWords' | 'takeOut' | 'takenOut' | 'follows' | 'needsPlace'>>): Choice[] | null {
   if (questionsOf(f).length === 0 || f.takenOut) return null;
   // D760: the new sentence a saved "the app is right" got since: changed again, or left for later, which keeps the ruling.
   if (!f.waiting && f.committed === false && f.by && f.rulingCode === 'code-right' && f.oldWords)
     return [{ ...changeWords, label: f.takeOut ? 'Write a new sentence instead' : 'Change the new sentence' }, { answer: 'code', label: 'Leave the old words for now' }];
   // Ruled, and the FSD still has the old words.
-  if (!f.waiting && f.oldWords === 'owed') return f.kind === 'not-in-app' ? [takeItOut, { ...changeWords, label: 'Write a new sentence' }] : [changeWords];
+  if (!f.waiting && f.oldWords === 'owed') return f.kind === 'not-in-app' ? [takeItOut, changeWords] : [changeWords];
   // New words not saved yet on a ruling someone saved before (git still names its author): written again, never undone,
   // since undoing would clear the saved ruling with them.
   if (!f.waiting && f.committed === false && f.by)
-    return [f.kind === 'not-in-fsd' ? { answer: 'keep', label: 'Write the words again', ask: keepWords } : { ...ownWords, label: 'Write the words again' }];
+    return [f.kind === 'not-in-fsd' ? { answer: 'keep', label: 'Write the sentence again', ask: keepWords } : { ...ownWords, label: 'Write the sentence again' }];
   // A keep that still owes its sentence (D417): the sentence is the answer, or (D764) the PM changes their mind.
-  if (!f.waiting && f.needsWords) return kindChoices(f);
+  // D781: so is one whose sentence has no section yet; "in my own words" stays that, so the app still has to follow it.
+  if (!f.waiting && f.needsWords) return f.needsPlace && f.rulingCode === 'restated' ? kindChoices(f).map((c) => (c.answer === 'keep' ? { ...c, answer: 'restated' } : c)) : kindChoices(f);
   // D762: what goes with its feature's answer can still get one of its own.
   if (!f.waiting && !f.follows) return null;
   const byKind = kindChoices(f);
@@ -127,7 +130,7 @@ export function kindChoices(f: Pick<Finding, 'kind' | 'standing'>): Choice[] {
 export function choicesSay(choices: Choice[]): string {
   const has = (a: string) => choices.some((c) => c.answer === a);
   return has('fsd')
-    ? '“The FSD is right” asks for the app to change; “The app is right” changes the FSD’s words to match the app.'
+    ? '“The FSD is right” asks for the app to change; “The app is right” changes the FSD\'s words to match the app.'
     : has('remove')
       ? '“Add it to the FSD” puts your sentence into the FSD; “Take it out of the app” asks for the app to change.'
       : '';
@@ -160,14 +163,14 @@ export function AnswerFor({ f, override, onDone, about, places }: { f: Finding; 
     setRewording(false);
     setTyping(typing === c || typing?.label === c.label ? null : c);
     // D737: what the review says a control does is the sentence to start from.
-    setText(c.change ? f.words ?? f.fsd ?? '' : c.answer === 'keep' ? f.words ?? draftOf(f.controls) ?? '' : '');
+    setText(c.change ? f.words ?? f.fsd ?? '' : goesIn(c) ? f.words ?? draftOf(f.controls) ?? '' : '');
   };
   const send = async (c: Choice, words?: string, takeOut?: boolean) => {
     setBusy(true);
     setError(null);
     try {
       await (takeOut ? answer(questions, c.answer, undefined, true)
-        : words && c.answer === 'keep' && places ? answer(questions, c.answer, words, undefined, section) : answer(questions, c.answer, words));
+        : words && goesIn(c) && places ? answer(questions, c.answer, words, undefined, section) : answer(questions, c.answer, words));
       setTyping(null);
       setText('');
       onDone?.();
@@ -182,7 +185,7 @@ export function AnswerFor({ f, override, onDone, about, places }: { f: Finding; 
   // The old sentence unchanged isn't an answer.
   const same = !!typing?.change && text.trim() === (f.fsd ?? '').trim();
   // D767: a sentence about what the FSD doesn't mention needs a place in it, as every such row asks.
-  const picks = typing?.answer === 'keep' ? places : undefined;
+  const picks = typing && goesIn(typing) ? places : undefined;
   const ready = !!text.trim() && !same && (!picks || !!section);
   return (
     <div className="answer">
@@ -198,7 +201,7 @@ export function AnswerFor({ f, override, onDone, about, places }: { f: Finding; 
       </div>
       {typing && asksFirst ? (
         <div className="answer-words" role="group" aria-label="What happens to the FSD's sentence">
-          <p>The app doesn’t do this. What should happen to the FSD’s sentence?</p>
+          <p>The app doesn't do this. What should happen to the FSD's sentence?</p>
           <div className="answer-actions">
             <button type="button" className="button button-primary" disabled={busy} onClick={() => send(typing, undefined, true)}>Take it out of the FSD</button>
             <button type="button" className="button button-secondary" disabled={busy} onClick={() => setRewording(true)}>Write a new sentence</button>
@@ -214,13 +217,13 @@ export function AnswerFor({ f, override, onDone, about, places }: { f: Finding; 
           <div className="answer-actions">
             <button type="submit" className="button button-primary" disabled={busy || !ready}>Record answer</button>
             {typing.later && <button type="button" className="link-button" disabled={busy} onClick={() => send(typing)}>Leave the old words for now</button>}
-            <button type="button" className="link-button" onClick={() => setTyping(null)}>Cancel</button>
+            <button type="button" className="link-button" disabled={busy} onClick={() => setTyping(null)}>Cancel</button>
           </div>
           {typing.later && <p className="note">{laterSays}</p>}
         </form>
       )}
       {!about && choicesSay(choices) && <p className="answer-say">{choicesSay(choices)}</p>}
-      {busy && <p className="note" role="status">Recording your answer…</p>}
+      {busy && <p className="note" role="status">Recording…</p>}
       {error && <p className="answer-error" role="alert">{error}</p>}
     </div>
   );
@@ -236,7 +239,7 @@ export function UndoAnswer({ f }: { f: Finding }) {
   if (!answer || f.committed !== false || f.by || questions.length === 0 || f.takenOut || f.ruling === 'Written into the FSD') return null;
   return (
     <>
-      <button type="button" className="link-button undo" onClick={() => answer(questions, 'clear').catch((e: Error) => setError(e.message))}>
+      <button type="button" className="link-button inline" onClick={() => answer(questions, 'clear').catch((e: Error) => setError(e.message))}>
         Undo this answer
       </button>
       {error && <p className="answer-error" role="alert">{error}</p>}
@@ -274,7 +277,7 @@ export function Dot({ tone, word, hollow = false }: { tone: string; word: string
 const kindSays: Record<Finding['kind'], string> = {
   differs: 'The FSD and the app say different things.',
   'not-in-app': "The FSD says it; the app doesn't do it.",
-  'not-in-fsd': "The app does it; the FSD doesn't say it.",
+  'not-in-fsd': "The app does it; the FSD doesn't mention it.",
   'not-a-match': 'Ruled not a real match.',
   agreed: 'The app does what the FSD says.',
 };
@@ -298,7 +301,7 @@ const ago = (iso: string | null | undefined, now = Date.now()) => {
   if (!iso) return '';
   const days = Math.floor((now - Date.parse(iso)) / 86_400_000);
   if (Number.isNaN(days)) return '';
-  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 30 ? `${days} days ago` : `on ${day.format(new Date(iso))}`;
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 30 ? `${days} days ago` : `on ${dayOf(iso)}`;
 };
 
 /** What a finding needs from the page beyond the finding itself: the tickets linked to it and their actions. */

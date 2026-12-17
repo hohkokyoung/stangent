@@ -45,13 +45,15 @@ describe('Save answers (D705)', () => {
     expect(fromWords({ by: 'Pat', on: '2026-12-01', drafted: true })).toBe("Drafted by AI from Pat's ruling on 1 Dec 2026");
   });
 
-  it('names the older saved rulings that go in beside the new answer, before writing them', () => {
-    server({ '/api/review/': review });
+  it('names the older saved rulings that go in beside the new answer, once, over the sentences they change (D781)', async () => {
+    server({ '/api/review/': { ...review, sentences: [{ file: 'x.md', under: '5 Want to Read', before: ['Old.'], after: ['New.'], from: [{ by: 'Planter PM', on: '2026-11-18', drafted: false }] }] } });
     const words = { own: 2, toPlace: [], toDraft: 0, sections: [], ownFrom: [
       { where: '5 Want to Read', by: 'Planter PM', on: '2026-11-18' }, { where: '7.2 Reading list details', by: null, on: null }] };
     render(<SavePage doc="kavita-fsd" map={map} changes={changes({ words })} reload={async () => {}} />);
-    expect(screen.getByText("From Planter PM's ruling on 18 Nov 2026", { exact: false })).toBeTruthy();
-    expect(screen.getAllByText(/From your answer, not saved yet/).length).toBeGreaterThan(0);
+    expect(await screen.findAllByText("From Planter PM's ruling on 18 Nov 2026")).toHaveLength(1);
+    expect(screen.getByText('2 rulings change a sentence each when you save.')).toBeTruthy();
+    // Nothing is left for later, so nothing says so.
+    expect(screen.queryByRole('heading', { name: 'Not needed to save' })).toBeNull();
   });
 
   it('reads a spending limit only as a dollar figure above 0', () => {
@@ -116,17 +118,35 @@ describe('Save answers (D705)', () => {
     await waitFor(() => expect(posts.find((p) => p.url === '/api/draft/kavita-fsd')?.body).toEqual({ maxCost: 1.5 }));
   });
 
-  it('places words about code no section covers only in the section the PM picks', async () => {
-    const posts = server({ '/api/review/': review, '/api/words/': { written: [] } });
-    const words = { own: 0, toDraft: 0, toPlace: [{ question: 85, title: 'Export', words: 'Exports annotations as a file.', page: null }],
-      sections: [{ id: 'S-0019', number: '7.2', title: 'Reading list details' }] };
-    render(<SavePage doc="kavita-fsd" map={map} changes={changes({ words })} reload={async () => {}} />);
-    await screen.findByText('A list holds more than 10 items.');   // the first check has finished
-    const add = screen.getByRole('button', { name: 'Add to this section' }) as HTMLButtonElement;
-    expect(add.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Add them at the end of'), { target: { value: 'S-0019' } });
-    fireEvent.click(add);
-    await waitFor(() => expect(posts.find((p) => p.url === '/api/words/kavita-fsd')?.body).toEqual({ section: 'S-0019', item: 85, mapId: 'ab12cd34' }));
+  it('says which sentences have no section yet and links to where one is picked; nothing is picked here (D781)', async () => {
+    server({ '/api/review/': review });
+    const homeless = { ...map.chapters[0].rows[0].findings[0], question: 85, committed: true };
+    const at = { ...map, chapters: [{ ...map.chapters[0], rows: [{ ...map.chapters[0].rows[0], findings: [homeless] }] }] };
+    const words = { own: 0, toDraft: 0, toPlace: [{ question: 85, title: 'Export', words: 'Exports annotations as a file.', page: null }], sections: [] };
+    render(<SavePage doc="kavita-fsd" map={at} changes={changes({ words })} reload={async () => {}} />);
+    const later = (await screen.findByRole('heading', { name: 'Not needed to save' })).closest('section')!;
+    expect(later.textContent).toContain('1 sentence you wrote has no section yet, so Save leaves it out:“Exports annotations as a file.” Pick its section, under “');
+    expect(later.querySelector('a')!.getAttribute('href')).toBe(`/truth-map?doc=kavita-fsd&section=${at.chapters[0].rows[0].key}&tab=rulings`);
+    expect(later.querySelector('select')).toBeNull();
+    // Saving comes first.
+    expect(screen.getByRole('button', { name: 'Save' }).compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('suggests a spending limit, says what it goes by, and leaves the choice to the PM (D781)', async () => {
+    const posts = server({ '/api/review/': review, '/api/draft/': { state: 'running' } });
+    const guide = { suggestedUsd: 2, eachUsd: 0.12, lastRun: null };
+    render(<SavePage doc="kavita-fsd" map={map} changes={changes({ words: { own: 0, toPlace: [], toDraft: 16, draftGuide: guide, sections: [] } })} reload={async () => {}} />);
+    await screen.findByText('A list holds more than 10 items.');
+    expect(screen.getByText(/^\$2 should be enough for all 16, at about \$0\.12 a sentence\. That is what similar AI steps cost/)).toBeTruthy();
+    const limit = screen.getByLabelText('Spending limit in dollars') as HTMLInputElement;
+    expect(limit.value).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Use $2' }));
+    expect(limit.value).toBe('2');
+    expect(posts.some((p) => p.url.startsWith('/api/draft/'))).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Draft the sentences' }));
+    await waitFor(() => expect(posts.find((p) => p.url === '/api/draft/kavita-fsd')?.body).toEqual({ maxCost: 2 }));
+    const { guideSays } = await import('./Save');
+    expect(guideSays({ suggestedUsd: 1.5, eachUsd: 0.06, lastRun: { sentences: 10, costUsd: 0.6 } }, 16)).toContain('$1.50 should be enough for all 16: last time, 10 sentences cost $0.60.');
   });
 
   it('says which rulings add a sentence and which change one (D764)', async () => {

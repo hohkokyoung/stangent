@@ -317,11 +317,30 @@ public sealed class DashboardWritesTests : IDisposable
         writes.Rule("shop", [n], "keep", "The settings page has a filters screen.", PmAnswers.MapId(Map()));
         var place = Assert.Single(writes.Changes("shop")["words"]!["toPlace"]!.AsArray());
         Assert.Equal((n, "The settings page has a filters screen."), ((int?)place!["question"], (string?)place["words"]));
+        // D781: the truth map says so too, and counts it: it isn't in the FSD yet.
+        JsonObject Asked() => TruthMapPage.Build(Map(), "shop")["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).Single(r => r!["findings"]!.AsArray().Any(f => (int?)f!["question"] == Question("undocumented")))!.AsObject();
+        Assert.Equal((1, true), ((int)Asked()["need"]!, (bool)Asked()["findings"]![0]!["needsPlace"]!));
 
         // Without a section nothing is placed: it is listed, never guessed.
         Assert.Empty(writes.Words("shop", null, null, null)["written"]!.AsArray());
         Assert.Single(writes.Words("shop", "S-0003", n, PmAnswers.MapId(Map()))["written"]!.AsArray());
         Assert.Contains("The settings page has a filters screen.", string.Concat(Directory.GetFiles(FsdChapters.Dir(FsdImport.DocDir(Root, "shop")), "*.md").Select(File.ReadAllText)), StringComparison.Ordinal);
+    }
+
+    /// <summary>D781: the limit to suggest: by similar steps until this document has a drafting run of its own, then by what that cost.</summary>
+    [Fact]
+    public void The_suggested_spending_limit_goes_by_the_last_drafting_run_when_there_is_one()
+    {
+        (double, double, int?) Guide(int n)
+        {
+            var g = FsdWrite.DraftGuide(Root, "shop", n);
+            return ((double)g["suggestedUsd"]!, (double)g["eachUsd"]!, (int?)g["lastRun"]?["sentences"]);
+        }
+        Assert.Equal((2.0, 0.12, null), Guide(16));
+        Assert.Equal((0.5, 0.12, null), Guide(1));   // never so low that one call runs out
+        var state = Path.Combine(".stangent", "fsd", "shop", "write", "state.json");
+        Write(state, new JsonObject { ["entries"] = new JsonArray(1, 2, 3, 4), ["usage"] = (Stangent.Spec.Pages.Usage.None with { Calls = 1, CostUsd = 0.8 }).ToJson() }.ToJsonString());
+        Assert.Equal((5.0, 0.2, 4), Guide(16));   // 16 at $0.20, half as much again, to the next half dollar
     }
 
     /// <summary>Two behaviours: one the review's undocumented finding is about, one it never listed; and shared code.</summary>
@@ -401,6 +420,34 @@ public sealed class DashboardWritesTests : IDisposable
         var written = Rulings.Load(Root, "shop").File!.All.Single(e => e.WrittenFrom is not null);
         Assert.Equal(("S-0003", null), (written.KeySection, written.GoesIn));
         Assert.Empty(writes.Changes("shop")["files"]!.AsArray());
+    }
+
+    /// <summary>D782: a sentence about something its feature lists under a section goes in there at the save; nobody is asked for the section.</summary>
+    [Fact]
+    public void Words_go_into_the_section_their_feature_is_listed_under_without_asking()
+    {
+        const string says = "The settings page has a filters screen.";
+        Flows();
+        Write("specs/groups.yaml", "behaviours:\n  click-filters: 'S-0003'\n");
+        Rulings.Refresh(Repo, "shop");   // the review's finding on the filters links to its behaviour, now that there is one
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("groups");
+        var writes = new DashboardWrites(Root);
+        writes.Rule("shop", [Question("undocumented")], "keep", says, PmAnswers.MapId(Map()));
+        Assert.Null((string?)Map()["undocumented"]![0]!["key"]!["section"]);   // the review found it under none
+        var words = writes.Changes("shop")["words"]!;
+        Assert.Equal((0, 1, "2 Settings"), (words["toPlace"]!.AsArray().Count, (int)words["own"]!, (string?)Assert.Single(words["ownFrom"]!.AsArray())!["where"]));
+        var row = TruthMapPage.Build(Map(), "Shop", TruthMapPage.Features.Read(Repo))["chapters"]!.AsArray().SelectMany(c => c!["rows"]!.AsArray()).Single(r => (string?)r!["key"] == "S-0003")!;
+        var f = Assert.Single(row["findings"]!.AsArray(), x => (string?)x!["words"] == says)!;
+        Assert.Equal((false, false), ((bool)f["needsPlace"]!, (bool)f["needsWords"]!));
+
+        // Shown before it is saved, as a new sentence; then it is at the end of that section.
+        var shown = Assert.Single(writes.Review("shop")["sentences"]!.AsArray())!;
+        Assert.Equal(("2 Settings", says), ((string?)shown["under"], (string?)shown["after"]![0]));
+        Assert.Empty(shown["before"]!.AsArray());   // the page then says "Nothing: new words."
+        Assert.DoesNotContain(says, Chapters(), StringComparison.Ordinal);
+        Assert.Equal(1, (int)writes.Save("shop")["words"]!);
+        Assert.Contains(says, Chapters()[Chapters().IndexOf("Settings hold", StringComparison.Ordinal)..], StringComparison.Ordinal);
     }
 
     /// <summary>D764: the same button, named by its words in the review and by what it runs in the flows, is one thing on the page.</summary>

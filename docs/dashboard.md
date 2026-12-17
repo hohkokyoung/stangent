@@ -33,7 +33,7 @@ already taken is exit 2, `port_in_use`.
 |---|---|
 | `/api/docs` | the project's name (its folder's, "kavita" → "Kavita") and each FSD with a `specs/fsd/<doc>/truth-map.json` |
 | `/api/truth-map/<doc>` | the truth map page's data (below), read from the file on every request; 404 for a doc the listing doesn't name |
-| `/api/changes/<doc>` | D705, read only: answers not saved yet (from the truth map's `committed`), the files under `specs/fsd/<doc>/` a save would commit, the rulings still waiting to become FSD words (`own`, `toPlace` with each question's number, `toDraft`: the app is right and no new sentence yet, D760), the branch, the git name a save would use, the AI draft's state |
+| `/api/changes/<doc>` | D705, read only: answers not saved yet (from the truth map's `committed`), the files under `specs/fsd/<doc>/` a save would commit, the rulings still waiting to become FSD words (`own`, `toPlace` with each question's number, `toDraft`: the app is right and no new sentence yet, D760; `draftGuide`: the spending limit to suggest for those, D781), the branch, the git name a save would use, the AI draft's state |
 | `POST /api/rule/<doc>` | D705: `{questions, answer, words, mapId}` (D760: and `takeOut`; D767: and `section`) → `PmAnswers.Apply` per question (as `fsd rule`, refused when `mapId` isn't the map's), then `fsd rulings-check` |
 | `POST /api/words/<doc>` | D705: `fsd write` with no cost cap: the PM's own words; with `{section, item, mapId}`, words about code no section covers placed there; then `rulings-check` |
 | `POST /api/draft/<doc>` | D705, paid: `{maxCost}` (a dollar figure above 0, at most 100) → `plugin/scripts/fsd-write-run.sh --max-cost` in the background; its state in `/api/changes` |
@@ -133,12 +133,13 @@ of places that need the PM, and Settings. The page opens on the first place that
 picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link work.
 
 - **The list on the left:** a search field ("Section, screen or ticket": a section by its number, title or words, or by
-  a part of the app on its Tests tab (its name or a screen in it), a ticket by its key or title, landing on its section); a quiet filter, All, Needs
-  you, Nothing found (the review said nothing about the section), each with its count ("All" counts every line); one line saying what a number means. Then one list (D765): the FSD's sections by chapter (a
-  chapter with one section has no header of its own), each with a plain count, not bold (D767), of what waits on the PM there (rulings
+  a part of the app on its Tests tab (its name or a screen in it), a ticket by its key or title, landing on its section); one "Show" dropdown (D778): All, Needs
+  you, Rulings to give, Sentences to write, Edge cases to decide, Nothing found (the review said nothing about the section), each with how many lines it leaves; under a kind of work each line's number counts only that, the first place
+  that has some opens on the tab where it is done, and Previous and Next keep to it. The dropdown is the right end of the search box. Then one list (D765): the FSD's sections by chapter (a
+  chapter with one section has no header of its own), each with a plain count, small and bold (D783), of what waits on the PM there (rulings
   waiting plus kept findings owing words; nothing when settled, or when the review said nothing, D766), and
   on from them the app's features no section is about, by screen ("Settings"; "Other parts of the app" for those on none), each counting one while its
-  question waits; the app's own menu ("Account") is a small label inside a screen, never a fold. **A tree (D762):** a chapter or a screen is a heading that folds, its lines set in under it along a guide line; a folded one
+  question waits; the app's own menu ("Account") is a small label inside a screen, never a fold. **A tree (D762):** a chapter or a screen is a heading that folds, its lines set in under it, no line beside them (D779); a folded one
   shows how much waits under it. The FSD's chapters start open, the screens folded, the one holding the picked line always open; a search or
   filter opens all. Last, "What belongs to no feature", its count in grey (never "Needs you"). The app's areas are not in the list (D734): each opens from a Tests tab. A section's count adds the
   edge cases waiting in the parts its Tests tab lists; the backlog's line shows those of the parts no sentence links to in
@@ -178,7 +179,7 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
   need updating", "Tests to check", `docs/groups.md`); a ruling on the whole feature is said once, on top.
 - **What the FSD doesn't mention (D764):** one open list in Rulings, "The app does these; the FSD doesn't mention them" (`Gaps.tsx`): one row each with
   the same two answers as icons, said in words once above the list (D769), whether the FSD's review found it or only `stangent groups` did. What waits comes first ("The first one waits on you."), with no tag on any row (D767), then what can be answered, then what
-  was; no filter hides it. One thing found both ways is listed once: `TruthMapPage` gives a finding `flows`, the behaviour it links to and those that
+  was; the "Show" filter narrows its rows (D790). One thing found both ways is listed once: `TruthMapPage` gives a finding `flows`, the behaviour it links to and those that
   start on a code line it cites. A page opening with no written name yet
   reads "Opening this page". "Add it to the FSD" starts from what the review says
   it does. Every row asks which section its sentence goes in, the
@@ -267,17 +268,15 @@ The address `/save`. The subtitle names the branch and the git name the commit i
 pushed; with no git name it says how to set one, and Save stays off. Then, in order:
 
 1. **Your answers:** each answer not saved yet, by section; changed or undone on the truth map.
-2. **The FSD's new words:** how many rulings change a sentence when the PM saves (D760: no click of their own any more), each
-   with whose ruling it is ("5 Want to Read: From Planter PM's ruling on 18 Nov 2026", or "From your answer, not saved
-   yet"), since Save writes every ruling waiting with its words, older saved ones too; each item of code
-   no section covers with a section list and "Add to this section" (never guessed); and the rulings that the app is
-   right with no new sentence yet: "Draft the sentences" stays off until the PM types a spending limit in dollars, then runs the AI writer in the
-   background (the page looks again every 3 seconds and says when it ends and how).
-3. **What saving approves:** `fsd check`'s list (new section, removed, renamed, moved, words changed) and each changed
+2. **What saving approves:** how many rulings change a sentence (D760: no click of their own any more; Save writes every ruling waiting with its words, older saved ones too), then `fsd check`'s list (new section, removed, renamed, moved, words changed) and each changed
    sentence before and after, under its heading, with the ruling it came from (who and when, or "your answer, not
    saved yet"; "Drafted by AI from …" for a ruling that the app is right); what the check refused, with Save off; D760: the sentences Save will change or take out ("Removed."), not
    written yet, so an answer can still be undone, and any that can't go in, with why. Read again after each step.
-4. **Save:** one commit, then "Saved as Pat on branch main (commit abc1234). Nothing was pushed."
+3. **Save:** one commit, then "Saved as Pat on branch main (commit abc1234). Nothing was pushed."
+4. **Not needed to save (D781),** only when there is some: each sentence with no section to go in (not picked, not found by the review, its feature under none: D782), in full, with a link to the place on the truth map where one is
+   picked; and the rulings that the app is right with no new sentence yet: "Draft the sentences" stays off until there is a spending limit in dollars, typed or the one
+   suggested ("Use $2"), with what that goes by: this FSD's last drafting run, else similar AI steps. The AI writer then runs in the background (the page looks again every
+   3 seconds and says when it ends and how).
 
 ## The pages
 
@@ -391,6 +390,11 @@ screenshots: its faults fixed with tests, its design points fixed or kept with r
 - Rule tags Input check and Business rule wait for D715; short behaviour names for D717.
 - `impeccable detect` reports the list's 1px edge and the Finding box's middle line as side stripes (D730 (7)).
 
+## One look, one wording (D785)
+
+DESIGN.md's Components say how each control looks and its rule 9 which phrase each thing has. Every drop-down is `Select.tsx`, the page's own menu (D786; a page test
+fails on any `<select>`), dates and the "Git doesn't know your name" words through `words.ts`. A status is a dot and a word on every page.
+
 ## Not built yet
 
-A project switcher, hosting beyond this machine (D665).
+A project switcher (D784, on the roadmap), hosting beyond this machine (D665).

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AddToPage, Bin } from './icons';
+import { Select } from './Select';
 
 /** A section of the FSD as the form lists it. */
 export type SectionChoice = { id: string; label: string };
@@ -10,8 +11,8 @@ export type PlaceSentence = (on: string, section: string, words: string) => Prom
 /** D762: the PM's other answer, or taking one back, on a whole feature (`feature:<id>`) or one behaviour (`flow:<id>`) the review never listed. */
 export type RuleOn = (on: string, answer: 'remove' | 'clear') => Promise<void>;
 
-/** D769: the two answers on what the FSD doesn't mention, as a row of the list shows them: an icon each. What each icon means is
- * said once, at the list's top (`AnswerKey`), and on the button itself to a pointer, the keyboard and a screen reader. */
+/** D769: the two answers on what the FSD doesn't mention, as a row of the list shows them: an icon each, and nothing above them
+ * (D777). What an icon means shows on it to a pointer and the keyboard, and is its name for a screen reader. */
 export const gapAnswers = { keep: { label: 'Add it to the FSD', Icon: AddToPage }, remove: { label: 'Take it out of the app', Icon: Bin } };
 
 export function GapAnswer({ answer, disabled, open, onClick }: { answer: keyof typeof gapAnswers; disabled: boolean; /** Its sentence field is open; none when it has no field. */ open?: boolean; onClick: () => void }) {
@@ -19,31 +20,15 @@ export function GapAnswer({ answer, disabled, open, onClick }: { answer: keyof t
   return <button type="button" className="icon-button" aria-label={label} data-says={label} aria-expanded={open} disabled={disabled} onClick={onClick}><Icon /></button>;
 }
 
-/** What the rows' icons mean, in words, once. Each button has its own name for a screen reader, so this is only seen. */
-export function AnswerKey() {
-  return (
-    <p className="answer-key" aria-hidden="true">
-      {Object.values(gapAnswers).map(({ label, Icon }) => <span key={label}><Icon /> {label}</span>)}
-    </p>
-  );
-}
-
 /** Where a sentence goes: the same choice on every row (D767). */
 export function SectionPick({ id, value, onPick, suggested = [], sections }: { id: string; value: string; onPick: (section: string) => void; suggested?: SectionChoice[]; sections: SectionChoice[] }) {
-  const options = (list: SectionChoice[]) => list.map((s) => <option key={s.id} value={s.id}>{s.label}</option>);
+  const choices = (list: SectionChoice[], group?: string) => list.map((s) => ({ value: s.id, label: s.label, group }));
   const others = sections.filter((s) => !suggested.some((x) => x.id === s.id));
   return (
     <div className="place">
       <label htmlFor={id}>At the end of</label>
-      <select id={id} value={value} onChange={(e) => onPick(e.target.value)}>
-        <option value="">Pick a section</option>
-        {suggested.length > 0 ? (
-          <>
-            <optgroup label="Looks like">{options(suggested)}</optgroup>
-            <optgroup label="Every other section">{options(others)}</optgroup>
-          </>
-        ) : options(others)}
-      </select>
+      <Select id={id} value={value} onPick={onPick} choices={[{ value: '', label: 'Pick a section' },
+        ...(suggested.length > 0 ? [...choices(suggested, 'Looks like'), ...choices(others, 'Every other section')] : choices(others))]} />
     </div>
   );
 }
@@ -101,7 +86,7 @@ export function NotInFsdAnswers({ on, name, start = '', section: at = '', sugges
           </div>
         </form>
       )}
-      {busy && <p className="note" role="status">Recording your answer…</p>}
+      {busy && <p className="note" role="status">Recording…</p>}
       {error && <p className="answer-error" role="alert">{error}</p>}
     </div>
   );

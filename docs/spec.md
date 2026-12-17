@@ -586,7 +586,8 @@ The PM's rulings on the review's findings judge tickets. Built so far:
   edit in the working tree, uncommitted; a person runs `fsd check`, reads the chapter diff and commits (D380). The PM's
   own words (`restated`) are placed by code: for a gap or conflict they replace the quoted sentence, found word for word
   (spacing, curly quotes and `*`/`` ` `` marks aside) in the entry's section or one under it; for something the FSD doesn't mention that the
-  review found under a section they are added at that section's end (D764), or at the end of the one the PM picked with the answer (`goesIn`, D767); for code with neither
+  review found under a section they are added at that section's end (D764), or at the end of the one the PM picked with the answer (`goesIn`, D767), else of the one its
+  feature is listed under (`stangent groups`, D782); for code with none of these
   they are added as a paragraph at the end of the section `--section` names (by id or number; `--item`, the truth-map
   number, when more than one waits), and without `--section` they are listed, never guessed. D760: the sentence a PM gave
   with `code-right` is placed the same way, with `ruling: code-right` and their `statement` in `writtenFrom` (no `cites`: those are a

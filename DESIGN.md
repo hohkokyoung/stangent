@@ -35,7 +35,7 @@ Each rule comes from something the owner rejected. The quote is the reason.
 3. **Few numbers.** At most one figure in a page's header, and usually none: put it in the subtitle as words ("11 of 23
    sections are settled"). A row shows one status word; counts appear only inside an opened row, in a sentence. *"too much
    numbers, so hard to read??"* One exception (D725): the main page's list of sections shows each section's count of
-   things waiting on the PM, plain and not bold (D767), nothing when settled or when the review said nothing (D766).
+   things waiting on the PM, a plain number, small and bold (D783), nothing when settled or when the review said nothing (D766).
 4. **A work tool, not a quiz.** Titles are nouns ("Test coverage", "Truth map"), never questions; no verdict words
    ("Mostly not."); no "Your job" boxes. Guidance is one plain line. *"feels like a quiz page, not professional or working
    env."*
@@ -58,7 +58,10 @@ Each rule comes from something the owner rejected. The quote is the reason.
    the cards above them, and name what happens: "The FSD is right: change the app to 25", "The app is right: change the
    FSD to 10". Neither side is tinted as wrong.
 9. **Plain words, the PM's words.** Sentence case. No decision numbers (D669), benchmark names or internal codes in the
-   UI. One verb per action across pages: "Open" to go somewhere.
+   UI. One verb per action across pages: "Open" to go somewhere. One phrase per thing (D785): what waits "waits on you" and its
+   status is "Needs your ruling"; an answer is recorded with "Record answer"; the FSD "doesn't mention" what it leaves out; code
+   is "a part of the app", never "an area"; a date is "18 Nov 2026"; apostrophes are straight, as the FSD's own words come, and
+   quotation marks curly.
 
 ## Tokens
 
@@ -73,7 +76,7 @@ All in [`design/tokens.css`](design/tokens.css): light in `:root`, dark in `[dat
 | Lines | `--rule`, `--rule-soft`, `--control-border` | outer borders; lines between rows; outlines of controls (3:1) |
 | Accent | `--accent`, `--accent-strong`, `--accent-soft`, `--accent-line`, `--on-accent` | primary action, links, current page, focus; link hover; current page and notices; a notice's border; text on an accent fill |
 | Status | `--ok-*`, `--warn-*`, `--info-*`, `--low-*`, `--neutral-*` | see Status words |
-| Type | `--font-sans` (IBM Plex Sans), `--font-mono` (IBM Plex Mono), `--text-*` | 13 / 14 / 15 / 16 / 18 / 28 px; 13px is the floor |
+| Type | `--font-sans` (IBM Plex Sans), `--font-mono` (IBM Plex Mono), `--text-*` | 13 / 14 / 15 / 16 / 18 / 28 px; 13px is the floor, but for a count beside a word: 12px, `--text-count` (D783) |
 | Space | `--space-1` … `--space-10` | 4px steps; tight inside a group, generous between groups |
 | Shape | `--radius-tag` 4, `--radius-control` 6, `--radius-container` 8 | radius follows the thing's role, not one value everywhere |
 | Shadow | `--shadow-popover` | the only shadow: things that float over the page |
@@ -93,7 +96,7 @@ The same word means the same thing on every page.
 
 | Word | Tokens | Meaning |
 |---|---|---|
-| Ruling needed, To confirm, To decide (an edge case, D774) | `--accent` | waits on a person's decision |
+| Needs your ruling, To confirm, To decide (an edge case, D774) | `--accent` | waits on a person's decision |
 | Words needed, FSD still to change (D760), Not in the FSD | `--info-*` | decided, but the FSD doesn't say it yet |
 | Differs, Deploy failed, Not handled (an edge case) | `--warn-*` | the FSD and the app disagree; a step failed; a real problem the app doesn't handle |
 | Agreed, Settled, Done, Confirmed, Fine as it is | `--ok-*` | nothing left to do |
@@ -109,7 +112,8 @@ What the mockups settled; the dashboard's code reuses one of each.
   document to read and print, never a mark), with Settings at the bottom (D719: one main page holding the FSD's sections,
   rulings, tests and tickets; no Home D718, Releases D719, Contents D712; no Tests page D734: a part of the app opens from a
   section's Tests tab). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
-  A count beside a page name is a plain number, never bold (D767: every count has one weight): `--accent` when it needs action, `--ink-muted` otherwise.
+  A count beside a page name is a plain number, 12px and bold, wherever it stands (D783; one weight for every count, D767): `--accent` when it needs action, `--ink-muted` otherwise.
+- **Page margin (D789).** One for every page, set once on `.shell`: 40px at the sides on a desktop, 24px below 1024px, 16px on a phone. A page never sets its own.
 - **Page header.** `h1` at 28px, then one subtitle line in `--ink-muted`: where things stand, in words.
 - **Notice.** One line on `--accent-soft` with a 1px `--accent-line` border and an icon, for the one thing that
   waits ("Ruling needed in 7.2 …"), with "Open". Never a big coloured banner.
@@ -120,22 +124,33 @@ What the mockups settled; the dashboard's code reuses one of each.
   row and rejected it (D680).
 - **Row that opens.** A chevron (`--ink-icon`) that turns 90° when open; `aria-expanded`; the detail indented under the
   name.
+- **No loose lines (D787).** A grey line only splits things inside a box. Nothing on the page itself has one: space and a heading do it (the
+  owner, on the line over Previous and Next: "lets remove these lines across"; D675 said so for tabs).
+- **The list on a narrow screen (D788).** Below 1024px the Contents list is one slim bar, no box in it: an icon, "Contents", an arrow. It stays at
+  the top of the screen and takes the section's name once its title has scrolled away. It opens the list over the page, the search in sight,
+  at the section picked; lines are 44px for a finger. "Pages" on a phone has the same plain shape.
 - **Tabs.** Text tabs; the current one has a 2px `--accent` underline. No baseline under the tabs (D675, owner: "the
   lines here feels redundant"; 2026-12-14: "and the grey horizontal lines"). Counts on tabs are fine ("Waiting 1"), in `--ink-muted`. Not pills in a grey track. A hovered tab takes a `--control-border`
   underline (no background, no box edges; owner: "i dont like these verical lines"), so it reads as clickable; the
   focus ring shows only for the keyboard. To narrow a tab, one "Show" dropdown at the tab bar's right
-  (a secondary button opening a menu, `--shadow-popover`), and a line under the bar saying how many it hides (D729);
+  (a secondary button opening a menu, `--shadow-popover`), and a line under the bar saying how many it hides (D729); the list on the left has the same dropdown inside its search box, after a `--rule` line, its button saying only what is shown (D778);
   never a second row of chips under the tabs.
 - **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
-  link (`--accent` text). `--radius-control`, at least 44px for a primary action, 36–40px in dense rows. D705: a finding's
+  link (`--accent` text, no padding of its own). `--radius-control`, at least 44px for a primary action that stands alone, 40px for everything in one row (buttons, fields, drop-downs; D785), 36px in a table. D705: a finding's
   answers are secondary buttons of equal weight in the ruling strip (rule 8), "In my own words" a link after them; a
   sentence the answer needs opens in place under them, with "Record answer" as its primary. Save is the page's one primary.
+- **Drop-down (D785).** One look: the "Show" button's frame, bold value and arrow, which turns when it is open, and its menu
+  (`--shadow-popover`, 36px lines, the chosen one in `--accent`). Every one is `Select.tsx`, drawn by the page, never the browser's
+  own list, which looks different in each browser (D786); arrows, Home, End, a letter, Enter and Escape work in it. "All" is the first
+  choice, and a count in a menu counts things, as the tab's number does.
+- **Quiet text (D785).** Every line that explains or adds is `.note`: 14px, 1.5, `--ink-muted`. A field's label is 14px, medium,
+  `--ink`; the name a row starts with is bold.
 - **Save bar (D705).** When answers aren't saved, one bar floats at the bottom of the truth map (`--surface`, `--rule`
-  border, `--shadow-popover`, since it floats): how many in bold, then "Review and save" as the primary button.
-- **Status tag.** Tinted background, coloured text, `--radius-tag`, 13px. Or, in dense lists, a 6px dot and the word.
+  border, `--shadow-popover`, since it floats): how many in bold, then "Review and save" as the primary button. When the tests' answers wait too, their bar stands at the end of the Tests tab, never under it (D785).
+- **Status.** A 6px dot and the word, 13px, on every page of the dashboard (D785; the tinted tag is gone from it).
   On the truth map every status and every finding's kind is a 6px dot and the word, one shape throughout (D724, D729:
   the owner asked to try it on the section view and kept it; this replaces D681's and D683's tinted tag there).
-- **Finding (D681).** One closed box (`--rule-soft` border, `--radius-container`): two sides, "The FSD says" and "The app
+- **Finding (D681).** One closed box (`--surface`, `--rule` border, `--radius-container`, as every box is, D785): two sides, "The FSD says" and "The app
   does", each a label in `--ink-muted` over the words, split by a `--rule-soft` line; a side with nothing says so in
   `--ink-muted` ("Says nothing about this."). Its top line is its kind: the tinted tag and the kind in plain words in
   `--ink-muted` ("Differs  The FSD and the app say different things."). At the bottom, with no gap, the ruling in a strip on
@@ -145,8 +160,8 @@ What the mockups settled; the dashboard's code reuses one of each.
   answer is a draft (the ruling line and the save bar say it). On Tests, a behaviour with nothing to open has no chevron.
 - **What the FSD doesn't mention (D764).** One List per page, always open, titled "The app does these; the FSD doesn't mention them":
   one row per thing, its name in `--ink` and what it does in `--ink-body`, the same two answers at the row's right as two icon buttons of equal
-  weight in `--ink-icon` (D769: a page with a plus, a bin; what each means is said once in a line under the list's title, and on each on hover and
-  keyboard focus, since the same words on every row were noise), a sentence field opening under the row. However Stangent found it, it looks the same; nothing in it folds and no filter hides it
+  weight in `--ink-icon` (D769: a page with a plus, a bin; what each means is said on it on hover and
+  keyboard focus, since the same words on every row were noise; no key or column titles above, D777), a sentence field opening under the row. However Stangent found it, it looks the same; nothing in it folds, and the "Show" filter narrows its rows as it does everything else (D790)
   (the owner: "why not everything just show like the bare bone … same idea but different design is confusing"; this replaces D736's
   "Show answers" toggle and D737's check and pencil icons). What waits on the PM has its status as a dot and word under the name and comes
   first; a row that only can be answered has none. Its page's address is said only when the list spans several.
@@ -157,7 +172,8 @@ What the mockups settled; the dashboard's code reuses one of each.
   Behaviours on Tests (D770) follow it as grid rows (Behaviour · Tests · Priority): a row opens only onto more than fits on it, never onto one sentence;
   a select that would say "same as the section" on every row is a flag icon until it has a value of its own. No boxes inside an opened row: hairlines.
   What opens under a row keeps the table's columns (D773), with each group's name at the side in `--ink` (D774), the start of each
-  sentence bold so the eye runs down the starts, and what waits on the PM first. The flag is the one way to rank anything in it.
+  sentence bold so the eye runs down the starts, and what waits on the PM first. The arrow's room is kept in every such table, arrows or not, and
+  what a ruling means for a row's tests is a group of the same shape, always in sight (D776). The flag is the one way to rank anything in it.
 - **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,
   Branch, Tickets.
 - **Steps (a release's pipeline).** Small round icons on a hairline: done (check on `--ok-bg`), failed (cross on

@@ -22,6 +22,8 @@ export interface Finding {
   standing: string;
   waiting: boolean;
   needsWords: boolean;
+  /** D781: the PM's sentence has no section of the FSD to go in yet; counted in `needsWords`. */
+  needsPlace?: boolean;
   /** The FSD's sentence, when the finding has one. */
   fsd: string | null;
   /** What the app does, in the review's words. */
@@ -180,10 +182,12 @@ export interface Changes {
     own: number;
     /** Where each of those goes and whose ruling it is: who and when once saved, null for an answer not saved yet. */
     ownFrom?: { where: string; by: string | null; on: string | null; /** D764: a new sentence, not a changed one. */ adds?: boolean }[];
-    /** Code no section covers, with the PM's words: each needs a section picked. */
+    /** Code no section covers, with the PM's words: each needs a section picked, on the truth map (D781). */
     toPlace: { question: number | null; title: string; words: string | null; page: string | null }[];
     /** Rulings that the app is right with no new sentence: the PM writes one, or an AI drafts it (paid). */
     toDraft: number;
+    /** D781: the spending limit to suggest for them, and what it goes by: this FSD's last drafting run, else similar AI steps. */
+    draftGuide?: { suggestedUsd: number; eachUsd: number; lastRun: { sentences: number; costUsd: number } | null } | null;
     sections: { id: string; number: string; title: string }[];
   };
   branch: string | null;

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Changes, Finding, LinkedTicket, Review, Saved, TruthMapData } from './types';
 import { ApiError, postJson } from './api';
-import { Inline, PostRuling, rulingSentence, rulingsToPost, type TicketActions } from './TruthMap';
+import { listItems } from './MainPage';
+import { Dot, Inline, PostRuling, rulingSentence, rulingsToPost, type TicketActions } from './TruthMap';
+import { dayOf, noGitName } from './words';
 
 /** The answers not saved yet, with the section each is in. */
 export function unsavedAnswers(map: TruthMapData): { f: Finding; where: string }[] {
@@ -12,11 +14,9 @@ export function unsavedAnswers(map: TruthMapData): { f: Finding; where: string }
     }))));
 }
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
 /** Whose ruling a sentence comes from, in words: "From Planter PM's ruling on 18 Nov 2026" or "From your answer, not saved yet". */
 export function fromWords(f: { by: string | null; on: string | null; drafted?: boolean }): string {
-  const ruling = f.by ? `${f.by}'s ruling${f.on ? ` on ${day.format(new Date(`${f.on}T00:00:00Z`))}` : ''}` : 'your answer, not saved yet';
+  const ruling = f.by ? `${f.by}'s ruling${f.on ? ` on ${dayOf(f.on)}` : ''}` : 'your answer, not saved yet';
   return f.drafted ? `Drafted by AI from ${ruling}` : `From ${ruling}`;
 }
 
@@ -33,9 +33,9 @@ export function limitOf(text: string): number | null {
 }
 
 /**
- * Save answers (D705): the answers not saved yet, then the FSD's new words (the PM's own go in with Save, D760; code no section
- * covers is placed where the PM picks, "the app is right" drafted by AI under a limit the PM types), then exactly what the
- * commit approves (D380), then Save: one commit under the PM's git name, never pushed.
+ * Save answers (D705, D781): the answers not saved yet, exactly what the commit approves (D380; the PM's own words go in with Save,
+ * D760), then Save: one commit under the PM's git name, never pushed. Under it, what isn't needed to save: sentences with no section
+ * yet, picked on the truth map, and "the app is right" drafted by AI under a limit the PM types.
  */
 export function SavePage({ doc, map, changes, reload, tickets = [] }: {
   doc: string; map: TruthMapData; changes: Changes | null; reload: () => Promise<void>; tickets?: LinkedTicket[];
@@ -84,7 +84,7 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
           </p>
         </header>
         <PostAfterSave doc={doc} map={map} tickets={tickets} reload={reload} />
-        <p><a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>Open the truth map</a></p>
+        <p><a className="inline-link" href={`/truth-map?doc=${encodeURIComponent(doc)}`}>Open the truth map</a></p>
       </div>
     );
 
@@ -99,7 +99,7 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
         <p className="subtitle">
           {changes?.user
             ? <>Saving makes one commit as {changes.user} on branch <code>{changes.branch}</code>, on this computer. Nothing is pushed.</>
-            : <>Git has no name for you on this computer, so saving can't say who answered. Set it with <code>git config --global user.name "Your Name"</code>, then reload.</>}
+            : <>{noGitName.says} Run <code>{noGitName.command}</code>, then reload.</>}
         </p>
       </header>
 
@@ -130,39 +130,12 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
             })}
           </div>
         )}
-        <p className="note">To change one, open it on the <a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>truth map</a> and change or undo it there.</p>
-      </section>
-
-      <section className="sections" aria-labelledby="words-heading">
-        <h2 id="words-heading">The FSD's new words</h2>
-        {!words || (words.own === 0 && words.toPlace.length === 0 && words.toDraft === 0 && !draft) ? (
-          <p className="empty">No ruling waits to be written into the FSD.</p>
-        ) : (
-          <div className="list">
-            {words.own > 0 && (
-              <div className="save-step">
-                <p>{ownSays(words.own, words.ownFrom?.filter((o) => o.adds).length ?? 0)} Old and new are shown below.</p>
-                {words.ownFrom && words.ownFrom.length > 0 && (
-                  <ul className="from-list">
-                    {words.ownFrom.map((o, i) => <li key={i}><span className="finding-label">{o.where}</span>: {fromWords(o)}</li>)}
-                  </ul>
-                )}
-              </div>
-            )}
-            {words.toPlace.map((p) => (
-              <PlaceWords key={`${p.question}-${p.title}`} item={p} sections={words.sections} disabled={!!busy || drafting}
-                place={(section) => run('place', async () => { await postJson(url('words'), { section, item: p.question, mapId: map.mapId }); await reload(); })} />
-            ))}
-            {(words.toDraft > 0 || draft) && (
-              <DraftStep count={words.toDraft} draft={draft} aiScripts={changes!.aiScripts} disabled={!!busy || drafting}
-                start={(limit) => run('draft', async () => { await postJson(url('draft'), { maxCost: limit }); await reload(); })} />
-            )}
-          </div>
-        )}
+        {answers.length > 0 && <p className="note">To change one, open it on the <a href={`/truth-map?doc=${encodeURIComponent(doc)}`}>truth map</a> and change or undo it there.</p>}
       </section>
 
       <section className="sections" aria-labelledby="approve-heading">
         <h2 id="approve-heading">What saving approves</h2>
+        {!!words?.own && <p className="note">{ownSays(words.own, words.ownFrom?.filter((o) => o.adds).length ?? 0)}</p>}
         {drafting ? (
           <p className="empty">Shown once the AI has finished drafting.</p>
         ) : !review ? (
@@ -184,6 +157,19 @@ export function SavePage({ doc, map, changes, reload, tickets = [] }: {
           {nothingToSave ? 'Nothing to save.' : review && !review.ok ? 'Put right what the check found first.' : 'Saving approves the answers and the words above.'}
         </span>
       </div>
+
+      {words && (words.toPlace.length > 0 || words.toDraft > 0 || draft) && (
+        <section className="sections" aria-labelledby="later-heading">
+          <h2 id="later-heading">Not needed to save</h2>
+          <div className="list">
+            {words.toPlace.length > 0 && <NoSectionYet doc={doc} map={map} words={words} />}
+            {(words.toDraft > 0 || draft) && (
+              <DraftStep count={words.toDraft} draft={draft} guide={words.draftGuide ?? null} aiScripts={changes!.aiScripts} disabled={!!busy || drafting}
+                start={(limit) => run('draft', async () => { await postJson(url('draft'), { maxCost: limit }); await reload(); })} />
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -194,38 +180,42 @@ export function ownSays(own: number, adds: number): string {
   return `${[said(own - adds, 'changes a sentence', 'change a sentence each'), said(adds, 'adds a sentence', 'add a sentence each')].filter(Boolean).join(' and ')} when you save.`;
 }
 
-function PlaceWords({ item, sections, disabled, place }: {
-  item: Changes['words']['toPlace'][number];
-  sections: Changes['words']['sections'];
-  disabled: boolean;
-  place: (section: string) => void;
-}) {
-  const [section, setSection] = useState('');
-  const id = `place-${item.question ?? item.title}`;
+/** D781: sentences with no section yet are on the truth map, where the section is picked; here only that Save leaves them out. */
+function NoSectionYet({ doc, map, words }: { doc: string; map: TruthMapData; words: Changes['words'] }) {
+  const items = listItems(map, null);
+  const one = words.toPlace.length === 1;
   return (
     <div className="save-step">
-      <p>
-        {/^[\w.-]+(\/[\w.-]+)+$/.test(item.title) ? <code>{item.title}</code> : <span className="finding-label">{item.title}</span>}
-        {item.page ? <> on <code>{item.page}</code></> : null}: the FSD says nothing about this
-        yet. The new words: “<Inline text={item.words ?? ''} />”
-      </p>
-      <div className="place">
-        <label htmlFor={id}>Add them at the end of</label>
-        <select id={id} value={section} onChange={(e) => setSection(e.target.value)}>
-          <option value="">Pick a section</option>
-          {sections.map((s) => <option key={s.id} value={s.id}>{s.number} {s.title}</option>)}
-        </select>
-        <button type="button" className="button button-secondary" disabled={disabled || !section || item.question == null} onClick={() => place(section)}>
-          Add to this section
-        </button>
-      </div>
+      <p>{one ? '1 sentence you wrote has' : `${words.toPlace.length} sentences you wrote have`} no section yet, so Save leaves {one ? 'it' : 'them'} out:</p>
+      <ul className="from-list">
+        {words.toPlace.map((p, n) => {
+          const at = p.question == null ? undefined : items.find((i) => i.rows.some((r) => r.findings.some((f) => f.question === p.question)));
+          return (
+            <li key={p.question ?? n}>
+              “<Inline text={p.words ?? p.title} />”{' '}
+              {at && <a href={`/truth-map?doc=${encodeURIComponent(doc)}&section=${encodeURIComponent(at.key)}&tab=rulings`}>Pick its section, under “{at.label}”</a>}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
 
-function DraftStep({ count, draft, aiScripts, disabled, start }: {
+const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+
+/** D781: what limit to set, what that goes by, and what a limit does; the PM still picks it (rule 9). */
+export function guideSays(guide: NonNullable<Changes['words']['draftGuide']>, count: number): string {
+  const { lastRun: last } = guide;
+  return `${dollars(guide.suggestedUsd)} should be enough for ${count === 1 ? 'it' : `all ${count}`}${last
+    ? `: last time, ${last.sentences === 1 ? '1 sentence' : `${last.sentences} sentences`} cost ${dollars(last.costUsd)}.`
+    : `, at about ${dollars(guide.eachUsd)} a sentence. That is what similar AI steps cost: none has drafted for this FSD yet.`} You pay only for what it uses. Don't go much lower: it stops at the limit, maybe before anything is written, and you still pay for what it used.`;
+}
+
+function DraftStep({ count, draft, guide, aiScripts, disabled, start }: {
   count: number;
   draft: Changes['draft'];
+  guide: Changes['words']['draftGuide'] | null;
   aiScripts: boolean;
   disabled: boolean;
   start: (limit: number) => void;
@@ -249,13 +239,17 @@ function DraftStep({ count, draft, aiScripts, disabled, start }: {
         </p>
       )}
       {count > 0 && draft?.state !== 'running' && (aiScripts ? (
+        <>
         <div className="place">
           <label htmlFor="draft-limit">Spending limit in dollars</label>
           <input id="draft-limit" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="for example 1" />
           <button type="button" className="button button-secondary" disabled={disabled || limit === null} onClick={() => limit !== null && start(limit)}>
             Draft the sentences
           </button>
+          {guide && limit !== guide.suggestedUsd && <button type="button" className="link-button" onClick={() => setText(String(guide.suggestedUsd))}>Use {dollars(guide.suggestedUsd)}</button>}
         </div>
+        {guide && <p className="note">{guideSays(guide, count)}</p>}
+        </>
       ) : (
         <p className="note">This copy of Stangent can't find its AI scripts, so the page can't draft them. A developer can run the drafting step from a terminal.</p>
       ))}
@@ -268,7 +262,7 @@ function NotGoingIn({ list }: { list: NonNullable<Review['notGoingIn']> }) {
   if (list.length === 0) return null;
   return (
     <div className="save-step">
-      <p>{list.length === 1 ? 'One ruling’s words stay out of the FSD for now:' : `The words of ${list.length} rulings stay out of the FSD for now:`}</p>
+      <p>{list.length === 1 ? 'One ruling\'s words stay out of the FSD for now:' : `The words of ${list.length} rulings stay out of the FSD for now:`}</p>
       <ul className="from-list">{list.map((n, i) => <li key={i}>“{n.quote}”: <Inline text={n.why} />.</li>)}</ul>
     </div>
   );
@@ -293,13 +287,15 @@ function ReviewList({ review }: { review: Review }) {
             <span className="home-text">{c.heading ?? c.now ?? c.was ?? c.id}</span>
             {k === 'renamed' && <span className="row-why">Was “{c.was}”.</span>}
           </span>
-          <span className="tag tag-neutral">{changeWords[k]}</span>
+          <Dot tone="neutral" word={changeWords[k]} />
         </div>
       ))}
       {review.sentences.map((s, i) => (
         <div key={`s${i}`} className="sentence">
-          {s.under && <span className="side-label">In {s.under}</span>}
-          {s.from?.map((f, j) => <span key={j} className="from">{fromWords(f)}</span>)}
+          <div className="sentence-head">
+            {s.under && <span className="sentence-under">{s.under}</span>}
+            {s.from?.map((f, j) => <span key={j} className="from">{fromWords(f)}</span>)}
+          </div>
           <div className="compare">
             <div className="side">
               <span className="side-label">Before</span>

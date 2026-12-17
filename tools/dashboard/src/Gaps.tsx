@@ -1,8 +1,8 @@
-import { useContext } from 'react';
 import type { Behaviour, Control, Finding, LinkedTicket } from './types';
-import { AnswerKey, NotInFsdAnswers, type SectionChoice } from './Place';
+import { NotInFsdAnswers, type SectionChoice } from './Place';
 import type { Deciding } from './Features';
-import { answerChoices, Inline, RulingLine, StripBody, TicketNote, useFollowUps, Writes, type Places, type TicketActions } from './TruthMap';
+import { whereOf } from './TestsPage';
+import { Inline, RulingLine, StripBody, TicketNote, useFollowUps, type Places, type TicketActions } from './TruthMap';
 
 /** Where a control is: its screen, and its page when one address shows several (D676). */
 const placeOf = (c: Control) => `${c.screen}${c.page ?? ''}`;
@@ -35,14 +35,14 @@ function FindingRow({ f, at, own, places, tickets, actions }: { f: Finding; at: 
   // D767: no tag. One still open has its answers beside it; one answered says so in one sentence. Why a ruled one waits again
   // ("the code changed since") is said too.
   const unanswered = f.waiting ? f.ruling === 'Waiting for a ruling' : f.needsWords || !!f.follows;
-  const said = !unanswered && f.ruling !== 'Not in scope: nothing to answer';
+  const said = (!unanswered || f.needsPlace) && f.ruling !== 'Not in scope: nothing to answer';
   return (
     <li className="gap-row">
       <div className="gap-what">
         {f.controls.map((c, i) => <ControlLine key={i} c={c} at={at} />)}
         {own ? <span className="gap-line"><span className="control-name"><Inline text={own} /></span></span> : f.app.map((a, i) => <span key={i} className="gap-line"><Inline text={a} /></span>)}
         {f.controls.length > 1 && open(f) && <span className="note">One answer covers these {f.controls.length}: the app gives them the same name.</span>}
-        {said && <span className="gap-mark"><RulingLine f={f} /></span>}
+        {said && <span className="gap-mark"><RulingLine f={f} />{f.needsPlace && <strong>Not in the FSD yet: pick its section.</strong>}</span>}
       </div>
       {asking.map((t) => <TicketNote key={t.key} t={t} actions={actions} />)}
       <StripBody f={f} {...rest} actions={actions} about={gapName(f, own)} places={places} />
@@ -57,7 +57,7 @@ const unnamedPage = (b: Behaviour) => b.screen === opensAPage && !b.shortName &&
 
 function BehaviourRow({ b, at, pages, section, suggested, deciding }: { b: Behaviour; at: boolean; /** The list has several page openings: each says its address. */ pages: boolean; section?: string; suggested: SectionChoice[]; deciding: Deciding }) {
   const name = unnamedPage(b) ? 'Opening this page' : b.shortName || b.name;
-  const where = b.screen !== opensAPage ? at && <> On “{b.screen}”</> : pages && unnamedPage(b) && <> On <code>{b.name.replace(/^Opens /, '')}</code></>;
+  const where = b.screen !== opensAPage ? at && <> {whereOf(b)}</> : pages && unnamedPage(b) && <> On <code>{b.name.replace(/^Opens /, '')}</code></>;
   return (
     <li className="gap-row">
       <div className="gap-what">
@@ -69,12 +69,11 @@ function BehaviourRow({ b, at, pages, section, suggested, deciding }: { b: Behav
   );
 }
 
-/** The line under the list's title: how many wait, when only some do: they come first (D767). With none, a feature's question above says it. */
-export function gapsSay(findings: Finding[], others: number, ofFeature: boolean): string {
+/** The line under the list's title: how many wait, when only some do: they come first (D767). With none, nothing: the line under the page's title says what waits (D777). */
+export function gapsSay(findings: Finding[], others: number): string {
   // An answer not saved yet waits on Save, not on an answer.
   const waiting = findings.filter(needsPm).length, rest = findings.filter((f) => f.follows).length + others;
-  if (rest === 0 || ofFeature && waiting === 0) return '';
-  return waiting === 0 ? 'Nothing waits on you here. Answer any if you want to.'
+  return rest === 0 || waiting === 0 ? ''
     : `The first ${waiting === 1 ? 'one waits' : `${waiting} wait`} on you. Answer the other${rest === 1 ? '' : `s`} if you want to.`;
 }
 
@@ -83,24 +82,20 @@ export function gapsSay(findings: Finding[], others: number, ofFeature: boolean)
  * the app does here that the FSD doesn't mention, one open list, one row and the same two answers each, whether the FSD's review
  * or Stangent's own reading of the code found it. What waits comes first, then what can be answered, then what was.
  */
-export function GapList({ findings, behaviours = [], named = () => undefined, section, suggested = () => [], deciding, ofFeature = false, tickets = [], actions }: {
+export function GapList({ findings, behaviours = [], named = () => undefined, section, suggested = () => [], deciding, tickets = [], actions }: {
   findings: Finding[]; behaviours?: Behaviour[]; /** A behaviour's name by its id. */ named?: (id: string) => string | undefined; /** The section the page is about: where a sentence goes unless the PM picks another. */ section?: string;
-  suggested?: (b: Behaviour) => SectionChoice[]; deciding?: Deciding; ofFeature?: boolean; tickets?: LinkedTicket[]; actions?: TicketActions;
+  suggested?: (b: Behaviour) => SectionChoice[]; deciding?: Deciding; tickets?: LinkedTicket[]; actions?: TicketActions;
 }) {
   const places = new Set(findings.flatMap((f) => f.controls.map(placeOf))).size > 1;
   const screens = new Set(behaviours.map((b) => b.screen).filter((s) => s !== opensAPage)).size > 1;
   const pages = behaviours.filter((b) => b.screen === opensAPage).length > 1;
-  // D769: nothing to explain when no row has an icon.
-  const answers = useContext(Writes);
-  const icons = !!deciding && behaviours.length > 0 || !!answers && findings.some((f) => answerChoices(f)?.some((c) => c.icon));
-  const say = gapsSay(findings, behaviours.length, ofFeature);
+  const say = gapsSay(findings, behaviours.length);
   const row = (f: Finding, i: number) => <FindingRow key={`${f.entry ?? ''}${f.question ?? i}`} f={f} at={places} own={f.own ? named(f.flows?.[0] ?? '') : undefined} places={deciding && { sections: deciding.sections, at: section }} tickets={tickets} actions={actions} />;
   return (
     <div className="finding">
       <div className="gaps-head">
-        <p className="gaps-title">The app does {findings.length + behaviours.length === 1 ? 'this; the FSD doesn’t mention it' : 'these; the FSD doesn’t mention them'}</p>
+        <p className="gaps-title">The app does {findings.length + behaviours.length === 1 ? 'this; the FSD doesn\'t mention it' : 'these; the FSD doesn\'t mention them'}</p>
         {say && <p className="note">{say}</p>}
-        {icons && <AnswerKey />}
       </div>
       <ul className="gap-list">
         {findings.filter(needsPm).map(row)}

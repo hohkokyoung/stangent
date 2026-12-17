@@ -1,18 +1,10 @@
-import type { Kind, Status } from './types';
+const short = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-// DESIGN.md's status words: the same word means the same thing on every page.
-export const statusWords: Record<Status, string> = {
-  'ruling-needed': 'Ruling needed',
-  'words-needed': 'Words needed',
-  settled: 'Settled',
-  'not-checked': 'Not checked',
-  'out-of-scope': 'Out of scope',
-};
+/** A date as every page writes it (D785): "18 Nov 2026". Takes a day (`2026-11-18`) or a moment. */
+export const dayOf = (on: string) => short.format(new Date(on.length === 10 ? `${on}T00:00:00Z` : on));
 
-export const kindWords: Record<Kind, string> = {
-  differs: 'Differs',
-  'not-in-app': 'Not in the app',
-  'not-in-fsd': 'Not in the FSD',
-  'not-a-match': 'Not a match',
-  agreed: 'Agreed',
-};
+/** Things in one sentence: "a, b and c". */
+export const listed = (parts: string[]) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
+
+/** Git can't name who answers on this computer: the same words wherever Save can't go on, and the server's. */
+export const noGitName = { says: "Git doesn't know your name on this computer, so a save couldn't say who answered.", command: 'git config --global user.name "Your Name"' };

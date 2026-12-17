@@ -119,7 +119,7 @@ Read star twice fast" Important; a bar at the bottom says "3 answers are not sav
 under the PM's name. Questions, Words to write and the app map are dropped, their jobs on the truth map (D707). The
 **Since 2026-12-16 everything the app does has one place** (D761): one step decides which feature each behaviour belongs to, and the
 dashboard only shows it. Kavita's "Theme" settings, which its FSD never mentions, are a feature of their own, listed under "Settings" after the FSD's chapters, with their
-tests; "Want to Read" lists all four of its behaviours, three of them under "No sentence yet". Code places 224 of 272 and says why;
+tests; "Want to Read" lists all four of its behaviours, three of them under "Not in the FSD yet". Code places 224 of 272 and says why;
 an AI decided the other 48, once each, for $0.19, and its answers are kept. **Each feature has one priority** (D768): "Customize: critical" covers its 13 behaviours and no other settings page. **Every decision is made under Rulings** (D762): the PM is asked once about a
 whole feature the FSD never mentions ("The app has Email settings. Should the FSD say so?"), not once per button, and either writes a sentence for it or takes it out of
 the app. A feature ruled out has its tests marked "to be removed" at once; they go when a developer takes the feature out. The PM ranks tests by FSD section. The

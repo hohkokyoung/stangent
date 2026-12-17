@@ -107,10 +107,11 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
         var toPlace = new JsonArray();
         var ownFrom = new JsonArray();
         var (file, _) = Rulings.Load(root, doc);
+        var homeOf = FsdWrite.Homes(Repo(), doc);
         foreach (var e in file?.All.Where(FsdWrite.WaitingToWrite) ?? [])
         {
-            // D764: one found under a section goes into it at the save; only what sits under none is asked about.
-            if (e.IsUndocumented && (e.GoesIn ?? e.KeySection) is null)
+            // D764, D782: one listed under a section goes into it at the save; only what sits under none is asked about.
+            if (e.IsUndocumented && homeOf(e) is null)
             {
                 var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["link"] == e.KeyLink && (string?)x["key"]?["page"] == e.KeyPage && (string?)x["key"]?["section"] == e.KeySection && (string?)x["state"] == "undocumented");
                 toPlace.Add((JsonNode)new JsonObject
@@ -126,10 +127,10 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
                 // Whose ruling each one is, so a PM sees an older saved ruling going in beside their own answer.
                 var m = mapEntries.FirstOrDefault(x => (string?)x["key"]?["section"] == e.KeySection && (string?)x["key"]?["quote"] == e.KeyQuote
                     && (e.KeyQuote is not null || (string?)x["key"]?["link"] == e.KeyLink && (string?)x["key"]?["page"] == e.KeyPage));
-                var where = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["sectionId"] == (e.GoesIn ?? e.KeySection));
+                var where = (map["sections"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(s => (string?)s["sectionId"] == homeOf(e));
                 ownFrom.Add((JsonNode)new JsonObject
                 {
-                    ["where"] = where is null ? e.GoesIn ?? e.KeySection : $"{(string?)where["section"]} {(string?)where["title"]}".Trim(),
+                    ["where"] = where is null ? homeOf(e) : $"{(string?)where["section"]} {(string?)where["title"]}".Trim(),
                     ["by"] = (bool?)m?["committed"] == true ? (string?)m?["by"] : null, ["on"] = (bool?)m?["committed"] == true ? (string?)m?["on"] : null,
                     ["adds"] = e.IsUndocumented,
                 });
@@ -145,7 +146,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
         {
             ["doc"] = doc, ["mapId"] = PmAnswers.MapId(map),
             ["unsavedAnswers"] = unsaved, ["files"] = files,
-            ["words"] = new JsonObject { ["own"] = own, ["ownFrom"] = ownFrom, ["toPlace"] = toPlace, ["toDraft"] = toDraft, ["sections"] = sections },
+            ["words"] = new JsonObject { ["own"] = own, ["ownFrom"] = ownFrom, ["toPlace"] = toPlace, ["toDraft"] = toDraft, ["draftGuide"] = toDraft == 0 ? null : FsdWrite.DraftGuide(root, doc, toDraft), ["sections"] = sections },
             ["branch"] = Git(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim(),
             ["user"] = string.IsNullOrEmpty(user) ? null : user,
             ["draft"] = draft,
@@ -310,7 +311,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
                     sentences.Add((JsonNode)new JsonObject
                     {
                         ["file"] = $"specs/fsd/{doc}/chapters/{(string?)w["file"]}", ["under"] = (string?)w["under"],
-                        ["before"] = new JsonArray((JsonNode)(string)w["was"]!), ["after"] = (string?)w["words"] is { } now ? new JsonArray((JsonNode)now) : new JsonArray(),
+                        ["before"] = (string?)w["was"] is { Length: > 0 } was ? new JsonArray((JsonNode)was) : new JsonArray(), ["after"] = (string?)w["words"] is { } now ? new JsonArray((JsonNode)now) : new JsonArray(),
                         ["from"] = new JsonArray((JsonNode)new JsonObject { ["by"] = (string?)w["by"], ["on"] = (string?)w["on"], ["drafted"] = false }),
                     });
                 // Words about code no section covers have their own step (a section to pick).

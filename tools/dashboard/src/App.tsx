@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Docs } from './types';
 import { getJson } from './api';
+import { Select } from './Select';
 import { Sidebar, type Page } from './Sidebar';
 import { listItems, MainPage, Message, needsYou, useMainData } from './MainPage';
 import { SavePage } from './Save';
@@ -106,16 +107,14 @@ function DocShell({ docs, doc, route, visit }: { docs: Docs; doc: string; route:
   const data = useMainData(doc);
   const need = data.map ? listItems(data.map, data.tests).filter(needsYou).length : 0;
   return (
-    <div className={route === 'main' ? 'shell shell-split' : 'shell'}>
+    <div className="shell">
       <Sidebar project={docs.project} current={pageOf(route)} need={need} />
       <main className={route === 'main' ? 'main main-split' : 'main'}>
         {docs.docs.length > 1 && route !== 'settings' && (
-          <label className="doc-picker">
-            <span>FSD</span>
-            <select value={doc} onChange={(e) => (location.search = `?doc=${encodeURIComponent(e.target.value)}`)}>
-              {docs.docs.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
-            </select>
-          </label>
+          <div className="doc-picker">
+            <label className="field-label" htmlFor="doc-picker">FSD</label>
+            <Select id="doc-picker" value={doc} onPick={(d) => (location.search = `?doc=${encodeURIComponent(d)}`)} choices={docs.docs.map((d) => ({ value: d.id, label: d.title }))} />
+          </div>
         )}
         {route === 'settings' ? (
           <SettingsPage />

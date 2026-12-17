@@ -28,8 +28,8 @@ describe('the FSD to read (D706)', () => {
   });
 
   it('says which saved version it shows, and when it was made', () => {
-    expect(versionLine(reading)).toBe('Last changed on 13 December 2026 by Trial PM (commit 8e5b116). Made on 13 December 2026.');
-    expect(versionLine({ ...reading, commit: null })).toBe('Not committed yet. Made on 13 December 2026.');
+    expect(versionLine(reading)).toBe('Last changed on 13 Dec 2026 by Trial PM (commit 8e5b116). Made on 13 Dec 2026.');
+    expect(versionLine({ ...reading, commit: null })).toBe('Not committed yet. Made on 13 Dec 2026.');
   });
 
   it('shows the title, a contents list that links to each section, and each requirement as its own bullet', () => {

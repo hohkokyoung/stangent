@@ -7574,3 +7574,147 @@ decided, not built).
 **Contracts (D20):** `answers.yaml`'s `cases:` take `critical|important|not-needed 'note'`. Older words are read (gap serious: critical; gap: important; fine: not-needed; a weight alone: still waiting) and written in
 the new ones at the next answer. An older Stangent refuses the new ones. `tests answer` loses `--weight`; "fine" still works, "gap" asks which of the two.
 **Tests changed** because what they check was changed here: the page's edge-case tests and two group-title tests; four C# tests on cases and weights. Added: one page test (the bold start), old answers read in C#.
+
+## D775 · A section's Tests tab says which behaviours the FSD has: "In the FSD" and "Not in the FSD yet"
+
+**Date:** 2026-12-17. **Who:** the owner ("what's the difference between behaviourrs and no sentence yet", then "Rename them"), to my recommendation. **What:** the two headings, "Behaviours" and "No sentence yet"
+before. Only in an FSD section: a part of the app, which no section is about, keeps "Behaviours". **Cost:** none known. **Tests changed** because the words they check were changed here: one page test.
+
+## D776 · "In the FSD" looks like "Not in the FSD yet": one shape for both tables
+
+**Date:** 2026-12-17. **Who:** the owner, on Want to Read's Tests tab ("the top part of the design is slightly diff than the bottom ones, maybe follow the bottom one?"). The parts marked * are my calls, not yet confirmed.
+**The cause:** a table kept room for the arrow only when one of its rows opens, so the top one, with nothing to open, started its names further left; and what a ruling means for a row's tests ("Needs a test") ran under
+all three columns in a look of its own. Amends D762's and D770's looks.
+**What:** every table keeps the arrow's room; both titles stand the same distance from their tables; "Needs a test" is a group like "Edge cases" (its name at the side, its text in the first column), but always in sight, with no arrow*.
+**Cost:** a section where no row opens has an empty strip where arrows would be, and a ruling's text is narrower, so longer. **Tests changed:** none.
+
+## D777 · What the FSD doesn't mention: each row has its two icons and nothing above explains them
+
+**Date:** 2026-12-17. **Who:** the owner: "redundant stuff here", on the line of both icons with their words; then, on column titles, "no need these two column man, just the icons will do on each row". The part marked * is
+my call, not yet confirmed. Amends D767, D769.
+**What:** the line explaining the icons goes, on every such list. An icon's words show on it on hover and on keyboard focus, and are its name for a screen reader. "Nothing waits on you here. Answer any if you want to." goes
+too*: the line under the page's title says what waits, and on Home the two contradicted each other (two sentences waited above). "The first 2 wait on you. …" stays.
+**Rejected:** words on the buttons of a list with one row only (two looks for one list); the words as titles of two columns.
+**Cost:** D769 kept that line because a bin alone could be read as "take this off the list", and a phone has no hover: on a phone nothing says what the icons mean now. The bin answers in one click, as a draft with "Undo this
+answer" until saved.
+**Tests changed** because what it checks was changed here: one page test (the line of icons). One added.
+
+## D778 · The list's filter splits what waits by the kind of work
+
+**Date:** 2026-12-17. **Who:** the owner, on "All 62  Needs you 51  Nothing found 4": "the filter feels very useless", then "dont take it out, improve it". The parts marked * are my calls, not yet confirmed. Amends D727 (1) and (7), D729.
+**The cause:** 51 of 62 places need the PM, so "Needs you" narrowed nothing; it held three different jobs.
+**What:**
+- Three choices more*: "Rulings to give" (a whole feature's question too), "Sentences to write" (a kept thing with no sentence, old words still to change), "Edge cases to decide". On the copy of Kavita: 35, 16 and 1 places; a place with two
+  kinds is in both. "All", "Needs you" and "Nothing found" stay.
+- The filter is the tabs' "Show" dropdown*, one component now: six choices in full words don't fit the list's width as text tabs.
+- Search and filter are one box (the owner, seeing the two stacked: "make the filter looks nicer, sits nicely with the search"): the search, a line, then what is shown in a short word* ("Sentences"); the menu opens as wide as the box.
+- "A number is how many things wait on you there." goes (the owner: "no need this text").
+- Under a kind of work a line's number counts only that. Picking one opens the first place that has some, unless the one open does, on the tab where it is done*. Previous and Next keep to it ("Next with a sentence to write: …") and go on from
+  where the PM is when the place open has just left the list, not back to the top*.
+**Cost:** the choices are one click away, no longer in sight. Nothing on the page says what a line's number is any more; a screen reader still hears "waiting on you". The right side still shows everything that needs the PM in a place, not only the kind picked. The picked filter isn't in the address, so a reload is back on "All" (as before).
+**Tests changed** because how the filter is reached was changed here: seven page tests; what they check is the same. Two added.
+
+## D779 · The list on the left has no lines beside its sections
+
+**Date:** 2026-12-17. **Who:** the owner ("dont like the lines here"). Amends D762 (4)'s guide line. **What:** the vertical lines go. The sections stood 2px further in than their chapter's name and the line did the rest, so they are now
+set in by 12px*, and a picked or pointed-at section is marked as wide as a chapter is*. The parts marked * are my calls, not yet confirmed. **Cost:** a long name wraps a little sooner. **Tests changed:** none.
+
+## D780 · The Save page's headings stand clear of their boxes, and a class a page uses must have a style
+
+**Date:** 2026-12-17. **Who:** the owner ("no spacing here? between the text and the box?? check against other pages and components"). **The cause:** `.sections` was deleted with the Home page (`6f3454a`) while the Save page still used
+it: its headings stood 0px from their boxes; no other page has one closer than 4px to a line or 12px to a box. **What:** the style is back (16px to a box, 4px to a line); `classes.test.ts` fails on a class written in a page with no
+style, names kept only to find an element by listed in it*. "To change one, open it on the truth map …" shows only when there is an answer to change*. The parts marked * are my calls, not yet confirmed.
+**Cost:** a new class with no style has to be styled, dropped or listed. A class put together from pieces at run time isn't seen. **Tests changed:** none; `classes.test.ts` added.
+
+## D781 · A sentence with no section is placed on the truth map, the Save page starts with what Save does, and the paid draft suggests a limit
+
+**Date:** 2026-12-17. **Who:** the owner, on the Save page: "what is this section in overall? i dont get it", then "we already have them in truth map, why we show it here, and the spending part, i suggest we give the pM a guideline
+what to set". The parts marked * are my calls, not yet confirmed. Amends D705, D760, D764.
+**The cause:** a sentence kept before D767 asked for its section had none. The truth map called it "kept, words written" and counted nothing, so it looked finished; only the Save page asked where it goes.
+**What:**
+- **On the truth map** such a thing reads "kept, words written. Not in the FSD yet: pick its section.", counts as waiting (`needsPlace`, inside `needsWords`), and its "Add it to the FSD" opens with the sentence and the page's own section
+  filled in*. A rule in the PM's own words (`restated`) stays one: "keep" would say the app already does it*.
+- **The Save page:** the answers, what saving approves (before and after), Save; then "Not needed to save"*: the sentences with no section, each in full with its link (the owner, on a line that only counted them: "which sentence they meant?"), and the AI drafts. The list of rulings above their own sentences goes: it was
+  there twice*.
+- **The limit:** "Use $2" and why: $0.12 a sentence, what `fsd disprove check` cost on average over 381 calls*, since no drafting run is on record anywhere; after one, what that cost a sentence and half as much again*. Up to the next half
+  dollar, never under $0.50*. The field stays empty until the PM types or presses it (rule 9). It says a low limit can be lost money: every sentence is drafted in one call.
+**Cost:** the first suggestion is an estimate from a different step, and the page says so. The backlog's numbers stay grey, so a sentence with no section there is counted on its line, not in the sidebar. `POST /api/words` is used by no page now; the
+CLI's `fsd write --section --item` does the same and stays.
+**Checked** on the copy of Kavita: both sentences are reached from the Save page; one given its section through `fsd rule` on a separate copy kept its ruling. No paid run was made.
+**Contracts (D20):** none; the dashboard's own answers gain `needsPlace` and `draftGuide`. **Tests changed** because what they check was moved or removed here: two page tests. Added: two page tests for Save, one for the truth map, one C# test; one C# test
+longer.
+
+## D782 · Only a sentence with no place at all is asked for its section; the before and after list has no box in a box
+
+**Date:** 2026-12-17. **Who:** the owner, on the Save page: "we shouldn't tell them this, other than the ones not in a section, browse already in section already, also make this clean looking because i dont like box in a box". The parts marked *
+are my calls, not yet confirmed. Amends D764, D767, D781.
+**What:**
+- A sentence about code the review found under no section goes, at the save, into the section `stangent groups` (D761) lists its feature under, where the PM already sees it: Kavita's Browse Genres goes into 8 Browse. One lookup
+  (`FsdWrite.Homes`) for the truth map, the Save page, Save and `fsd write`. First the section the PM picked, then the review's, then the feature's. Only what has none of these is asked about (`needsPlace`).
+- It is shown under "What saving approves" before it is saved, as every new sentence is, "Before" reading "Nothing: new words."
+- **The list:** each change is the section's name with whose ruling it is at the right, then old beside new with no border round them, the old in grey*.
+**Cost:** where an AI decided the feature (D761), the sentence goes where the AI put it unless the PM changes it; they see it first. `stangent fsd write` with no `--section` now places such sentences too; it listed them before.
+**Checked** on the copy of Kavita: 3 sentences go in at the save (2 changed, 1 added), 1 is still asked about (OPDS, which belongs to no feature). **Contracts (D20):** none. **Tests changed:** none; one C# test added.
+
+## D783 · Every count is smaller than the word beside it, and bold
+
+**Date:** 2026-12-17. **Who:** the owner, on the sidebar's and the list's numbers: "make these number smaller"; shown at 13px: "smaller"; shown at 12px: "bold it". The parts marked * are my calls, not yet confirmed. Amends D767: counts were in normal weight; one weight for all of them stays.
+**What:** counts are 12px beside 14px words (`--text-count`). DESIGN.md's floor stays 13px for words; a count is its one exception. Bold is the weight headings here use (600)*. One style for all of them: the sidebar, the list, the tabs and the filter's menu*. Colours unchanged.
+**Why:** digits stand as tall as capitals, so at the word's own size they looked bigger than it; at 12px, bold keeps them easy to see.
+**Checked** on the copy of Kavita. **Contracts (D20):** none. **Tests changed:** none.
+
+## D784 · The dashboard's project switcher is built after the try with one real PM
+
+**Date:** 2026-12-17. **Who:** the owner ("did we plan to build the ability to switch project", then "okok" to putting it on the roadmap after the PM try).
+**What:** the sidebar's project name opens a list of the projects opened before on this machine; picking one shows the same pages for it; unsaved answers stay with their own project.
+**Why it was missed:** DESIGN.md describes it and `docs/dashboard.md` lists it as not built, but no roadmap row held it (D134).
+**Not in it:** a project that isn't on this machine, which needs the hosted version (D665). **Cost:** none yet; nothing built. **Contracts (D20):** none.
+
+## D785 · The dashboard says and draws one thing one way
+
+**Date:** 2026-12-17. **Who:** the owner: "review the designs, check across i wanna make sure consistency is there, like the buttons, text wise, drop downs, all consistent looking, wording". Every detail below is my call*, not yet confirmed.
+**How it was checked:** the page code read whole; 18 page states opened headless on the copy of Kavita and every control measured; dark, light and 375px looked at.
+**Drop-downs:** the priority, the section and the FSD picker were the browser's own box and arrow beside the page's "Show" button. All have that button's frame, bold value and arrow now (`Select.tsx`), and its menu where the browser can style one (`appearance: base-select`); elsewhere the browser's own list. A test fails on a `<select>` written anywhere else.
+**Buttons and fields:** one row held 36, 38, 39, 40 and 44px controls: 40 now; links have no padding of their own, so one that wraps starts at the edge.
+**Text:** seven quiet-text styles (13 or 14px, two line heights) are one; names in lists have one weight; boxes one background and border; "Not saved", "Words changed" and a part's coverage are a dot and a word. Styles no page used are gone.
+**Words:** "waits on you" (was also "waits for your answer"); "Needs your ruling" (was also "Waits on your ruling", "Ruling needed"); "Record answer" (was also "Record"); "Write a new sentence", "Take it out of the FSD"; "doesn't mention"; "part of the app" (was also "area"); short dates; straight apostrophes; three things are "a, b and c".
+**Numbers:** the "Show" menu counted boxes while the tab counted things (7.2: "Rulings 6", "Needs you 3"); both count things, and All comes first in both menus.
+**Found on the way, fixed:** with FSD and test answers both unsaved, the tests' save bar stood under the other and its Save couldn't be pressed until the page's end.
+**Amends** D680, D681, D708, D724 (the tag), D729, D778. **Contracts (D20):** none. **Tests changed** because they quoted words changed here: ten page tests; two checks added.
+
+## D786 · Every drop-down opens the page's own menu, never the browser's
+
+**Date:** 2026-12-17. **Who:** the owner, on the Priority list drawn by macOS: "what about these". The parts marked * are my calls. Replaces D785's way of doing it.
+**Why D785 wasn't enough:** it styled the browser's list where the browser allows that (`appearance: base-select`); the owner's view still showed the system's.
+**What:** `Select.tsx` draws every drop-down: the priority (box, table row and flag), the section, the FSD, and both "Show" menus, whose own code is gone. It is placed on the screen itself*, so no box cuts it off, and opens upward when there is no room below. Arrows, Home, End, a letter, Enter, Escape and Tab work*, and a screen reader hears a list with its chosen line. A test fails on any `<select>`.
+**Cost:** a phone shows this menu too, not its own wheel*. **Contracts (D20):** none.
+**Tests changed** because the control was replaced on purpose: the page tests that set a `<select>`'s value now open the menu and pick; what they expect is the same. Two keyboard and mouse tests added.
+
+## D787 · No loose grey lines on a page
+
+**Date:** 2026-12-17. **Who:** the owner, on the line over Previous and Next: "lets remove these lines across".
+**What:** that line and the one over each chapter and section heading on the FSD page are gone; space does the work. Lines inside a box (between rows, under a table's titles) stay*: they are the only thing splitting its rows. *My reading of "across". Printed pages never had them.
+**Contracts (D20):** none. **Tests changed:** none.
+
+## D788 · On a narrow screen the Contents list is one slim bar that stays on top and opens over the page
+
+**Date:** 2026-12-17. **Who:** the owner, on the Contents box: "make this better for when in mobile view". The shape is my call*, not yet confirmed.
+**What was wrong:** a bordered box inside a bar under another bar; it repeated the title right below it; it scrolled away, so changing section meant going back to the top; opened, it pushed the page down.
+**What:** below 1024px, a 52px bar with no box*: a list icon, "Contents", an arrow. It stays at the top, and reads the section's name once the title is out of sight*. Opened, the list covers the page under it with its own scroll, the search always in sight, at the section picked; a pick or Escape closes it. Its lines are 44px high*. "Pages" on a phone lost its box too*, so the two bars match.
+**Contracts (D20):** none. **Tests changed:** none. **Checked** at 375 and 820px wide, light and dark.
+
+## D789 · Every page has the same margin, set in one place
+
+**Date:** 2026-12-17. **Who:** the owner, on the truth map beside the FSD page: "the margin si difffernet".
+**The cause:** the truth map's section and the other pages each had their own padding, and changed it at different widths: between 768 and 1023px one had 16px at the sides, the other 40px.
+**What:** one set of sizes on `.shell`, used by both and by the Contents bar: 40px at the sides on a desktop and 16px on a phone, as before, and 24px* between. The parts marked * are my call.
+**Checked** by measuring the title's place on the truth map, FSD, Save and Settings at 1600, 1280, 900 and 375px. **Contracts (D20):** none. **Tests changed:** none.
+
+## D790 · The "Show" filter narrows everything on the Rulings tab
+
+**Date:** 2026-12-17. **Who:** the owner, on 1 Home: "the filter all and needs you didnt work??". Amends D764.
+**The cause:** D764 kept the list of what the FSD doesn't mention whole under every choice, so on 1 Home "Needs you 2" and "All 3" showed the same three things; on 4.2 "Needs you 18" showed 29.
+**What:** the filter narrows that list row by row, as it does the boxes; every group in it is a choice ("Not in the FSD 14" was missing on 3.1); a section holding only that list has the filter too. The choices other than All add up to All. A feature's own page has no filter, as before: its one question covers all its rows.
+**Cost:** a tab with something waiting opens on "Needs you", so the rows that can be answered but don't wait are behind All; the line above says how many.
+**Checked** by picking every choice on every section of Kavita: 73 choices on 20 sections, each showing as many things as its number. **Contracts (D20):** none.
+**Tests changed** because D764's rule was reversed on purpose: three page tests pick All before they look at those rows; one of them now checks every choice against its number.
