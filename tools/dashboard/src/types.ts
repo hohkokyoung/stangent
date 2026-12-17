@@ -336,6 +336,12 @@ export type BehaviourParts = {
   handled: { kind: string; by: string }[];
   quiet: string[];
   moreHandled: number;
+  /** D791: how many checks shared with other parts of the app are not among the rules. */
+  moreShared?: number;
+  /** D791: an AI has worded it and looked for its edge cases; false: the rules are the code's, and nothing is known of edge cases. */
+  worded?: boolean;
+  /** Answers on edge cases the code check refused, or that never came. */
+  dropped?: number;
 };
 
 /** D709: code's suggested priority with its reason; never an answer until the PM uses it. */

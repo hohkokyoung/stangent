@@ -43,7 +43,7 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/place/<doc>` | D755: `{flow, section, words, mapId}` (the test map's id): the PM's sentence about a behaviour no sentence mentions, or a whole feature (D762, `flow` is then `feature:<id>`), at the end of the section, linked to it; then `rulings-check` |
 | `/api/tests` | D708, read only (D754–D757: `sections`, each section something belongs to and its rank; D768: a feature's `rank` in `groups`; each behaviour's `fits`, `fitWhy`, `inherits`; D761: `groups`, and each behaviour's `group`, `grouped`, `groupWhy`; each area's `left`) (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
 | `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 critical` with a note), refused when `mapId` isn't the map's |
-| `POST /api/tests/save` | D708: `tests map`, then one commit of `specs/tests/answers.yaml` and exactly the pages it writes or removes, by name (never a page written by hand beside them), under `git config user.name`; the pages written again after the commit and put in it, so they name who answered; never a push |
+| `POST /api/tests/save` | D708, D791: one commit of `specs/tests/answers.yaml` under `git config user.name`, with any test page written before D791 taken away, never one written by hand; refused when an answer names what the app no longer has; never a push |
 | `/api/tickets/<doc>` | D721, read only: `TicketLinks.Build`, the tickets linked to the truth map: by a ruling's `jira:` line (committed, every machine) or a ticket pulled here whose latest bug proof stopped on an entry (matched by the entry's section and sentence or link); each with its title, status, a link to the original (none for a replay's `.invalid` site), when it was pulled, Stangent's posted question, the latest comment after it (Stangent's own left out), whether the question still waits, and the rulings posted back |
 | `POST /api/ticket-pull` | D721 (3), "Check for new comments": `{key}` → `ticket pull`'s code under this person's tracker sign-in, then its `Ruling:` replies read as the pull reads them (a reply drafted into `rulings.yaml`, uncommitted, the truth map rebuilt); free, no AI; refused while the AI drafts |
 | `POST /api/ticket-post/<doc>` | D722, "Post to KEY": `{key, entry}` → one comment on the ticket (`RulingPosts`): "Ruling: the app is right", who ruled and when, the section and sentence; refused unless the ticket is linked to that finding and its ruling is committed, and a second time (who posted it and when); kept in `.stangent/tickets/<KEY>/ruling-posted.json` and `.stangent/posted.jsonl`, and a later pull reads it as `already` |
@@ -227,7 +227,8 @@ its coverage as a dot and word, and its own priority (a flag until it has one). 
 sentence in bold (D774): **Edge cases** first (then in one line the kinds checked with no problem found), **What the app does** (the
 usual way, with the behaviour's full sentence, and each case it handles), **Who may do it** (cases on a 🔒 path, role rules), each rule with Tested, Partly
 tested, Read, not proven, Not tested, or Not measured (a guard in code included), with "Input check: …" before one that is (D715, D771: the others are
-business rules, an access guard sits under Who may do it); each rule has a flag for its own priority (D773, `docs/tests.md`). A behaviour the writer hasn't worded says so.
+business rules, an access guard sits under Who may do it); each rule has a flag for its own priority (D773, `docs/tests.md`). A behaviour the writer hasn't worded opens to the code's rules, said from a fixed table
+(`TestPages.Plain`), with no word on edge cases (D791). What isn't listed is counted under them.
 One with an edge case waiting says so in bold and stays closed. Coverage words: None (no test runs any of it), Very low (tests run it,
 check nothing), Low (under half checked), Medium (half or more), High (90% or more), Not measured, counted as `tests map`
 counts them.
@@ -368,10 +369,6 @@ screenshots: its faults fixed with tests, its design points fixed or kept with r
 
 ## Known gaps (D708)
 
-- Save commits every page `tests map` rewrites: pages stale for other reasons (the app's code or coverage changed since
-  they were last written) go into the same commit, as they would from `/stangent:tests`.
-- `/stangent:tests` commits the pages it wrote before the commit, so those say "not committed yet" about the answers in it;
-  the dashboard's Save writes them again after the commit and puts them in it. The skill isn't changed.
 - A kind answered for a whole area (`3 E6`) can't be given or taken back on the page; Claude Code still does it.
 - Home doesn't list the edge cases waiting yet; the Tests page's notice does.
 - D709's risks can't tell a delete from a save, and see no money risk (the flow files hold no such fact). An app with access

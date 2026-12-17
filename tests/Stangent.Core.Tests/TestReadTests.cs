@@ -361,23 +361,19 @@ public sealed class TestReadTests : IDisposable
         Assert.Empty(get.Scenarios[0].CheckedBy);
         Assert.Empty(add.Scenarios[0].CheckedBy);
 
-        // The pages, from flow files as `flows build` writes them.
+        // The Tests tab, from flow files as `flows build` writes them.
         checks.Save(Root);
         var getFile = JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "specs/areas/series/endpoint-get-series.json")))!.AsObject();
         var tb = getFile["scenarios"]![0]!["testedBy"]!.AsObject();
         tb["checks"] = new JsonArray(ControllerFixture);
         tb["read"] = new JsonArray(new JsonObject { ["class"] = ControllerFixture, ["at"] = $"{Controller}:2" });
         Write("specs/areas/series/endpoint-get-series.json", getFile.ToJsonString());
-        TestPages.Write(Root);
-        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/series.md"));
-        // D534: a check made only by reading the test is 🟡 "read, not proven", never ✅ (bar 6b missed twice, D531, D533).
-        Assert.Contains("- 🟡 read, not proven · the usual way, start to finish", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("✅ tested ·", page, StringComparison.Ordinal);
-        var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/series.md"));
-        Assert.Contains("main path read as checked by `SeriesControllerFixture` · read, not proven: `SeriesControllerFixture.should_get` (`tests/SeriesControllerFixture.cs:6`) `s.Title.Should().Be(\"x\");`", dev, StringComparison.Ordinal);
-        Assert.StartsWith("- 🟡 ", dev.Split('\n').Single(l => l.Contains("main path read as checked by", StringComparison.Ordinal)), StringComparison.Ordinal);
-        var index = File.ReadAllText(Path.Combine(Root, "specs/tests/index.md"));
-        Assert.Contains("· 🟡 read 1", index, StringComparison.Ordinal);
+        // D534: a check made only by reading the test is "read, not proven", never tested (bar 6b missed twice, D531, D533).
+        var page = TestPages.Overview(Root);
+        var usual = page["areas"]!.AsArray().SelectMany(a => a!["behaviours"]!.AsArray()).Single(b => (string?)b!["id"] == "endpoint-get-series")!["parts"]!["does"]![0]!;
+        Assert.Equal(("The usual way, start to finish", "read"), ((string)usual["text"]!, (string)usual["mark"]!));
+        Assert.DoesNotContain("\"checks\"", page.ToJsonString(), StringComparison.Ordinal);
+        Assert.Equal((0, 1), ((int)TestPages.Map(Root)["checks"]!, (int)TestPages.Map(Root)["read"]!));
 
         // D528: the test changes after it was read (its assert deleted): the fingerprint no longer holds, so it is ✅ no more.
         File.WriteAllText(Path.Combine(Root, ControllerTests), File.ReadAllText(Path.Combine(Root, ControllerTests)).Replace("    s.Title.Should().Be(\"x\");\n", "", StringComparison.Ordinal));

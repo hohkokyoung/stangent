@@ -51,6 +51,28 @@ const view = (d: TestsData = data(), name = 'Reading Lists', onAnswer = vi.fn(as
 
 // The Tests page's table of areas, its priority filter and its notice were dropped on purpose (D714, D719: the areas are
 // lines in the main page's list, each opening its own view). What an area shows and how the PM answers there is kept.
+describe('what the code knows before an AI has worded a behaviour (D791)', () => {
+  const rule = (text: string, mark: 'none' | 'checks' = 'none') => ({ text, code: false, mark });
+  const bare = { access: [], handled: [], quiet: [], moreHandled: 0, moreShared: 0, worded: false };
+
+  it('opens to the rules it has, says what it leaves out, and claims nothing about edge cases', () => {
+    const b = behaviour({ number: '7.1', name: 'Delete', parts: { ...bare, does: [rule('The usual way, start to finish'), rule('Refuses the request.')], moreShared: 3, dropped: 1 } });
+    view(data({ areas: [area({ name: 'Users', behaviours: [b] })] }), 'Users');
+    expect(screen.getByText('2 of its 2 rules not tested.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
+    expect(screen.getByText('Refuses the request.')).toBeTruthy();
+    expect(screen.getByText('Not listed: 3 shared with other parts of the app; 1 edge-case answer from the AI that didn\'t hold up.')).toBeTruthy();
+    expect(screen.queryByText('Edge cases')).toBeNull();
+  });
+
+  it('has no arrow when the usual way is all there is: the row says that already', () => {
+    view(data({ areas: [area({ name: 'Users', behaviours: [behaviour({ name: 'Delete', parts: { ...bare, does: [rule('The usual way, start to finish')] } })] })] }), 'Users');
+    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
+    expect(screen.queryByText(/Its 1 rule/)).toBeNull();
+  });
+
+});
+
 describe('an area of the app (D708, D714)', () => {
   it('says a risk sentence every behaviour of a screen shares once, under the screen, and a different one where it differs (D739)', () => {
     const risk = 'Changes saved data and decides who may do it.';

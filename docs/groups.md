@@ -81,10 +81,10 @@ Marked from the moment of the ruling, changed with the app's code, never before 
 
 A behaviour's own ruling wins over its feature's. The mark goes when the behaviour does, or when the next FSD review finds the app does what the sentence says; for a
 new rule written into the FSD, when the app's code behind it changes. If the code changed and the mark still stands, it says to see that the tests did too. Shown on
-the dashboard's Tests tab, the PM's test pages and the PR review (`docs/pr.md`).
+the dashboard's Tests tab and the PR review (`docs/pr.md`).
 
 **Kavita (2026-12-16):** 280 rulings on code no section covers: 278 have their feature, 2 none. 38 features the FSD lacks: 34 asked, 4 left out by `fsd.scope`.
 
-**Ranks go by it (D768):** one per feature, and with them the paid steps, the gap-test runs and the PR review (`docs/tests.md`). **Not on it yet (D762, step 6):** the PM's
-test pages, still one file per part of the app. The fix loop doesn't read the marks: it still
+**Ranks go by it (D768):** one per feature, and with them the paid steps, the gap-test runs and the PR review (`docs/tests.md`). **Not on it yet (D762, step 6):** the numbers of behaviours and edge cases
+("3.7 E6"), still by part of the app. The fix loop doesn't read the marks: it still
 changes no existing test.

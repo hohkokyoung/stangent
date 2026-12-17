@@ -87,7 +87,7 @@ the exit when it then fails, and only **runs** it when it still passes. Free, no
   which replaces it (D18, D528 (3)); a place code never looks at (a handler) keeps it.
 - **Read by:** `flows build`: each scenario's `testedBy.checks`, only from verdicts made on the exit's file as it is now;
   the Markdown adds ", N check it". A main path's `checks` are filled only when every measured change step of the flow has a
-  `checks` verdict; `testedBy.changes` (`of`, `checked`) says how far it got, and the pages show "checks 1 of 2 changes".
+  `checks` verdict; `testedBy.changes` (`of`, `checked`) says how far it got, and the flow file shows "checks 1 of 2 changes".
   A reader's `read-checks` counts like `checks` (D523 (4)), listed in `testedBy.read` (class and place).
 
 ## `stangent tests pick`: the tests one change needs (D486, D519)
@@ -140,12 +140,14 @@ The graph and `.stangent/coverage.json` should describe the base: the diff's old
   cleanly), both picked, both the full suite for good reasons (a seed every database test runs; an access-attribute test
   only the access rule reaches).
 
-## `stangent tests map` and `tests answer`: the PM's test pages (D487, D488, D491, D506)
+## `stangent tests map` and `tests answer`: the app's tests, numbered, and the PM's answers (D487, D506, D791)
 
-Free, no AI, no graph: reads the committed flow files (with `testedBy`, so run `flows build` after `tests coverage` and
-`tests check`), `specs/areas.yaml`, `specs/tests/checked.json`, each `specs/fsd/<doc>/truth-map.json` and
-`specs/tests/answers.yaml`, and writes `specs/tests/index.md` plus `specs/tests/<area>.md` (the area's folder slug). Generated,
-committed, never read back; pages of areas gone are removed.
+The PM reads and answers on the dashboard's Tests tab (`docs/dashboard.md`); `/stangent:tests` takes the same answers in plain words. Both read one map, from the committed flow files (with
+`testedBy`, so run `flows build` after `tests coverage` and `tests check`), `specs/areas.yaml`, `specs/tests/checked.json`, each `specs/fsd/<doc>/truth-map.json` and `specs/tests/answers.yaml`.
+Free, no AI. The written pages (`specs/tests/index.md`, one per area, `dev/`) went with D791: `tests map` takes away those it wrote, each in `removedPages`, never one written by hand.
+
+`tests map` returns the map id, the counts, `list` (each feature: `say` is what `tests answer` takes) and `parts` (the areas with their numbers); `--of S-0025`, `--of Email` or `--of 3` adds that one's
+behaviours and edge cases with theirs. Each behaviour's exits, their code lines and their tests are in its flow file.
 
 - **Per path** (a flow's main path and each exit): ✅ **checks** (a class's switch-off verdict is `checks`), 🟡 **runs** (a class
   runs it, none checks it), ❌ none, ⚪ not measured with why. A main path is ✅ when each of its change steps is checked (D522), else 🟡 with "checks k of n changes". An
@@ -157,14 +159,9 @@ committed, never read back; pages of areas gone are removed.
   `[Authorize]` names roles, or a policy whose name speaks of roles, admins or permissions, adds a 🔒 path: "only users meeting
   policy RequireAdminRole may run ChapterController.UpdateChapterMetadata", at the endpoint's line. ASP.NET refuses before the
   app's code runs, so the flow file has no exit for it and coverage can't show a test for it: always ⚪ not measured. Listed
-  under "Who may do it" on both pages; not one of the writer's items, so it changes no picks or kept words. A sign-in-only
+  under "Who may do it"; not one of the writer's items, so it changes no picks or kept words. A sign-in-only
   policy (Sonarr's `UI`) adds nothing. Kavita: 123 such paths across 9 areas; Sonarr none.
-- **Shared checks:** an exit place in 10 or more flows is listed once on the index ("Checks many flows share"); each flow says
-  "+ N shared checks". Exits of one flow with the same outcome are one line ("throws SkyHookException (3 ways: …)"); every exit
-  is in the flow's "For developers" list. Shared code (`kind: shared`) shows only when it has exits, below the area's flows.
-- **The page:** the area's call and counts; "Who may do it, not checked by a test" on top (🔒 paths not ✅, shared ones named);
-  then each flow numbered `<area>.<n>` with who starts it, its call, the spec sentence and ruling where a truth map links it,
-  its paths and up to three classes.
+- **Shared checks:** an exit place in 10 or more flows is counted once. A behaviour no AI has worded lists the 🔒 ones it goes through; the rest are counted under it ("Not listed: 3 shared with other parts of the app").
 - **Counts** take a shared check once. A grouped line shows its weakest way's mark.
 - **Answers:** `stangent tests answer <n> critical|important|not-needed|clear --map <id>` (`--map` required) (a feature `S-0025` or `feature:Email`, an area `3`, a flow `3.7`) writes
   `answers.yaml` (`sections:` and `features:` by id, `areas:` by name, `flows:` by id), refusing an old map id, an unknown number or call. `tests map` refuses an
@@ -180,11 +177,9 @@ committed, never read back; pages of areas gone are removed.
   behaviour's own, else the most serious of the sections whose sentences link to it, else its feature's (one the PM put into the FSD keeps its rank until the section has one),
   else its area's, given before ranks went by feature or for what has none. The paid steps take the behaviours whose own rank counts, never the whole area a ranked one touches;
   code's suggestions (D743) go by feature too. An area named with `--area` comes whole; a section named with `--section` (D759) comes alone, all of its feature, whatever is ranked
-  or suggested (not with `--area`). The index lists them under "By feature".
-  `/stangent:tests` turns the PM's words into these calls. The spec view's index links here once the pages exist. The
+  or suggested (not with `--area`). `tests map` lists them.
+  `/stangent:tests` turns the PM's words into these calls. The
   dashboard's Test coverage page (D708, `docs/dashboard.md`) gives the same answers from the browser and commits them.
-- **Two pages per area (D507, D508):** `specs/tests/<area>.md` is the PM's (next section); `specs/tests/dev/<area>.md` is the page
-  described above, for developers, plus each flow's six edge-case kinds with the facts and lines behind them.
 
 ## `stangent tests words` and `words-check`: business words and edge cases (D507, D508, D512, D513)
 
@@ -196,7 +191,7 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   `tests fill` and `tests read` still take ranked areas only. An entry worded before version 4 is worded again, so its cases
   get weights.
 - **Code picks per behaviour** (`TestCases`): **B** its start, the start's own branches with their conditions, and what it changes (with conditions, unless made in several branches); **A** who may start it; **H1…** its own exits
-  grouped by outcome, 🔒 first, at most 8 (the rest counted on the developer page); **G1…** guards that handle a kind without an
+  grouped by outcome, 🔒 first, at most 8 (the rest counted); **G1…** guards that handle a kind without an
   exit, one per kind of guard (a check before saving, input rules, an exists check, a filter skipping what's there, a button
   turned off while it works, a role or privacy rule).
 - **Six kinds, fixed numbers:** E1 the same thing added twice, E2 empty or too much input, E3 another user's data, E4 a role that
@@ -237,7 +232,7 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   with its tag set by code (D715: Access, Input check or Business rule), guards "handled in
   code, not measured"; **Edge cases**: each `case` numbered `<area>.<flow> E<kind>` with the PM's answer, then the
   kinds already handled and by what (a writer's `handled` marked "found by the writer, line checked by code"), then the kinds
-  judged no real risk. The developer page lists every answer with its lines and reasons. Unworded behaviours show the code's labels, marked, and the command that words them.
+  judged no real risk. Every answer's lines and reasons are in `words.json`. Unworded behaviours show the code's rules, said from a fixed table (D791).
 - **The writer's own cases (D634):** beside the six kinds, the writer may give `free`: up to 3 cases per flow that no kind
   covers (a step in the wrong state, money, dates, an outside service failing, two people editing, a limit), each a `name`
   (≤ 80 characters), `text`, `why` and 1–6 `looked` lines. Code checks them in order and keeps the first 3 that pass (3 new
@@ -250,14 +245,13 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
   next paid run so they get own cases) with a permanent number `n` (`X1`, `X2`, …) and the flow's `freeNext`: a number is
   never reused. When a flow is worded again, its own cases the PM answered are carried (each line re-checked, `stale` when one
   no longer holds its quote, shown ⚠) and listed in the writer's input as never to propose again; unanswered ones are
-  replaced and their numbers retired. The PM's page lists them under the six in **Edge cases**, marked "the AI's own
-  case: lines checked by code, not gated by a code fact"; the developer page lists each with its why and lines.
+  replaced and their numbers retired. The Tests tab lists them with the six; each one's why and lines are in `words.json`.
 - **One rule's priority (D773):** `rules:` in `answers.yaml`, `'flow:<id> rule <the code's words>': critical|important|not-needed` (the usual way is `rule the usual way`, a guard `rule guard: …`), given from the
   dashboard (`tests answer "7.1 R3f2a91bc" critical`, the tag a hash of the key). `tests fill` takes critical, then important rules before its own order, gives "not needed" none, and takes a marked rule alone when nothing
   ranks its behaviour. One whose words left the code is listed by `tests map` (`rulesGone`).
 - **Edge-case answers (D774):** `stangent tests answer "3.7 E6" critical|important|not-needed|clear [--note "should be once"] --map <id>`, or `"3 E6"` for the kind across the area (a flow's own answer wins).
   Critical or important: a real problem the app doesn't handle, shown as "critical, not handled"; not-needed (or "fine"): fine as it is. Kept under `cases:` in `answers.yaml` (`'flow:<id> E6': critical 'note'`,
-  `'area:<name> E6': not-needed`). Answers from before are read: `gap serious` as critical, `gap` as important, `fine` as not-needed. Refused where the page shows no such proposal. The writer's own: `"3.7 X1"` on its
+  `'area:<name> E6': not-needed`). Answers from before are read: `gap serious` as critical, `gap` as important, `fine` as not-needed. Refused where no such case is proposed. The writer's own: `"3.7 X1"` on its
   flow only; `"3 X1"` and an `area:… X1` line are refused, as each is its own kind. Nothing downstream turns one into a test or a fix yet (D636; layer 7 fills tests only for what the app already handles).
 
 ## `stangent tests read` and `read-check`: an AI reads what code can't switch off (D522, D523, D528)
@@ -292,12 +286,11 @@ Layer 6b. Paid, D60's three parts, run by `plugin/scripts/tests-read-run.sh --ma
   stays 🟡 and is counted (`failed`), and goes again next run. Then the next area.
 - **Stored:** `read-checks` / `read-doesnt` in `specs/tests/checked.json` (`test-map` v2), replacing the pair's earlier verdict,
   with the place's file hash, the fingerprint, and a `quote` (`test`, `at`, `line`) or the reason in `why`. AI output, kept (D18).
-- **Shown** after `flows build` and `tests map`: a scenario's `checks` include the read ones only while the verdict's fingerprint
+- **Shown** after `flows build`: a scenario's `checks` include the read ones only while the verdict's fingerprint
   still holds (with a built graph; a changed test is ✅ no more and is read again), `testedBy.read` names the places resting only
   on reading; the
-  flow's Markdown says "N check it (M by reading the test, not seen failing)"; the pages mark such a path 🟡 "read, not proven",
-  never ✅ (D534: bar 6b missed twice, D531, D533); the index counts them as "🟡 read N", `tests pages`' result as `read`; the
-  developer page says "read as checked by" and quotes the test and its assert line.
+  flow's Markdown says "N check it (M by reading the test, not seen failing)"; the Tests tab says "Read, not proven",
+  never "Tested" (D534: bar 6b missed twice, D531, D533); `tests map` counts them as `read`; the quote is in `checked.json`.
 
 ## `stangent tests fill` and `fill-check`: gap tests (D525, D535)
 
@@ -354,5 +347,5 @@ tests stay; the others go back to the writer once (`feedback.md`, `previous-outp
 branch's `specs/tests/checked.json` (the path's place, the new class, a fingerprint of the place's file and the test file), so
 the verdicts arrive with the tests when the branch is merged. `.stangent/tests-fill/<slug>/report.md` lists each kept test
 ("passes today, fails when line 78's check is switched off"), each dropped or given-up path with why. The developer reads it
-in `/stangent:tests` and merges the branch in their own pull request; then `tests coverage`, `flows build` and `tests map`
+in `/stangent:tests` and merges the branch in their own pull request; then `tests coverage` and `flows build`
 show the new tests. State: `.stangent/tests-fill/state.json`, each area's stage in `history.jsonl` (`tests-fill-run`).

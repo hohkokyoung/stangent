@@ -398,6 +398,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .row-select:disabled { opacity: 0.55; cursor: default; }
 .sub-row .row-select { margin-left: calc(-1 * var(--space-2) - 1px); border-color: transparent; background: transparent; font-weight: 400; }
 .sub-row .row-select:hover, .sub-row .row-select[aria-expanded='true'] { border-color: var(--control-border); }
+.part-more { padding: var(--space-3) 0; border-top: 1px solid var(--rule); }
 .set-aside .rule-text { color: var(--ink-muted); }
 .full-name { max-width: 72ch; color: var(--ink-body); }
 @media (max-width: 767px) {
@@ -657,6 +658,11 @@ button.behaviour-open:hover .behaviour-name { color: var(--accent-strong); }
 .set-aside .rule-text strong { color: inherit; }
 div.rule-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
 .rule-text .answer-words { width: 100%; }
+/* With the list and the table's columns beside it, a narrower window leaves a rule a few words a line: its group's name goes above. */
+@media (max-width: 1439px) {
+  .part { grid-template-columns: minmax(0, 1fr); }
+  .part-side { padding-top: var(--space-2); }
+}
 
 .nav-count { color: var(--accent); }
 .setting { margin: 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius-container); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-2); }
@@ -697,8 +703,6 @@ div.rule-text { display: flex; flex-direction: column; align-items: flex-start; 
 }
 @media (max-width: 767px) {
   .behaviour-parts { padding-left: 0; }
-  .part { grid-template-columns: minmax(0, 1fr); }
-  .part-side { padding-top: var(--space-2); }
   .link-side { white-space: normal; flex-wrap: wrap; }
   .prev-next { flex-direction: column; }
   .prev-next .link-button:last-child { text-align: left; }

@@ -13,8 +13,8 @@ namespace Stangent.Dashboard;
 /// What the dashboard writes (D705): a PM's answer from the truth map page, the FSD's new words, and Save, one commit.
 /// Each goes through the code the CLI already runs (<c>fsd rule</c>, <c>fsd write</c>, <c>fsd-write-run.sh</c>,
 /// <c>fsd check</c>, <c>fsd rulings-check</c>), so the page decides nothing (D18). D708: the Tests page's priorities and
-/// edge-case answers through <c>tests answer</c>'s code, saved with <c>tests map</c>'s pages. One write at a time; nothing
-/// outside <c>specs/fsd/&lt;doc&gt;/</c> (or, for the Tests page, <c>specs/tests/</c>'s answers and pages) is committed, and
+/// edge-case answers through <c>tests answer</c>'s code, saved on their own. One write at a time; nothing
+/// outside <c>specs/fsd/&lt;doc&gt;/</c> (or, for the Tests page, <c>specs/tests/answers.yaml</c>) is committed, and
 /// nothing is pushed.
 /// </summary>
 public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTracker>? openTracker = null) : IDisposable
@@ -435,8 +435,8 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     }
 
     /// <summary>
-    /// D708 (3): <c>tests map</c> rewrites the pages from the answers, then one commit under the git name set on this machine
-    /// of <c>specs/tests/answers.yaml</c> and those pages, as <c>/stangent:tests</c> offers. Never a push; nothing else.
+    /// D708 (3), D791: one commit of <c>specs/tests/answers.yaml</c> under the git name set on this machine, as <c>/stangent:tests</c>
+    /// offers. Never a push; nothing else.
     /// </summary>
     public JsonObject SaveTests()
     {
@@ -449,18 +449,13 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var answers = TestPages.Unsaved(root);
             if (answers == 0)
                 return new JsonObject { ["saved"] = false, ["summary"] = "Nothing to save: the priorities and answers are as last saved.", ["answers"] = 0 };
-            var paths = TestPagePaths(root, TestPages.Write(root));
-            // -A: a page `tests map` removed (its area gone) goes out in the same commit.
+            // Refuses an answer naming what the app no longer has. Pages written before D791 go, out in the same commit (-A) when git knows them.
+            List<string> paths = [$"{TestPages.Folder}/{TestPages.AnswersName}",
+                .. TestPages.Map(root)["removedPages"]!.AsArray().Select(p => (string)p!).Where(p => !string.IsNullOrEmpty(Git(root, ["ls-files", "--", p])))];
             GitOrThrow(root, ["add", "-A", "--", .. paths]);
             var what = answers == 1 ? "1 answer" : $"{answers} answers";
-            var message = $"Test priorities, saved from the Stangent dashboard\n\n{what} on the test pages, with the pages rewritten by `stangent tests map`, approved by {user} (D487, D708).";
+            var message = $"Test priorities, saved from the Stangent dashboard\n\n{what} on the app's tests, approved by {user} (D487, D708).";
             GitOrThrow(root, ["commit", "-q", "-m", message, "--", .. paths]);
-            // The pages name who gave each answer from git, so written before the commit they'd say "not committed yet" about
-            // the answers in it: written again now, and put into that same commit (just made here, never pushed).
-            paths = [.. paths.Union(TestPagePaths(root, TestPages.Write(root)))];
-            GitOrThrow(root, ["add", "-A", "--", .. paths]);
-            if (Git(root, ["diff", "--cached", "--quiet", "--", .. paths]) is null)
-                GitOrThrow(root, ["commit", "--amend", "-q", "--no-edit", "--", .. paths]);
             var sha = Git(root, ["rev-parse", "HEAD"])?.Trim();
             return new JsonObject
             {
@@ -469,18 +464,6 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
                 ["summary"] = $"Saved as {user}. Nothing was pushed.",
             };
         }
-    }
-
-    /// <summary>What a test save commits: <c>answers.yaml</c> and exactly the pages <c>tests map</c> wrote, by name, never a page
-    /// someone wrote by hand beside them; a page it took away only when git knows it, so the removal can be committed.</summary>
-    static List<string> TestPagePaths(string root, JsonObject written)
-    {
-        var dir = TestPages.Folder;
-        var paths = new List<string> { $"{dir}/{TestPages.AnswersName}" };
-        paths.AddRange(written["pages"]!.AsArray().Select(p => $"{dir}/{(string)p!}"));
-        foreach (var gone in written["removedPages"]!.AsArray().Select(p => $"{dir}/{(string)p!}"))
-            if (!string.IsNullOrEmpty(Git(root, ["ls-files", "--", gone]))) paths.Add(gone);
-        return paths;
     }
 
     /// <summary>Stopping the dashboard stops a paid draft still running (its whole process tree), so nothing spends unseen.</summary>

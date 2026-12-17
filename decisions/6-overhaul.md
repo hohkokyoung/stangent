@@ -7718,3 +7718,25 @@ are my calls, not yet confirmed. Amends D764, D767, D781.
 **Cost:** a tab with something waiting opens on "Needs you", so the rows that can be answered but don't wait are behind All; the line above says how many.
 **Checked** by picking every choice on every section of Kavita: 73 choices on 20 sections, each showing as many things as its number. **Contracts (D20):** none.
 **Tests changed** because D764's rule was reversed on purpose: three page tests pick All before they look at those rows; one of them now checks every choice against its number.
+
+## D791 · The written test pages are gone; the Tests tab shows every behaviour's rules instead
+
+**Date:** 2026-12-17. **Who:** the owner: "actually is this written page useful", "because the pm one already show the tests already right", "Yes, do it", and after seeing it, "yes, remove the list and
+the written pages". The parts marked * are my calls.
+**What:** `specs/tests/index.md`, its pages and `dev/` are no longer written. Replaces the pages part of D762's step 6 (regrouping them by feature) and changes D488, D507 and D708 (Save committed them).
+Kept: `answers.yaml`, `checked.json`, `words.json`.
+**Why:** the PM reads and answers on the dashboard, every change to the Tests tab had to be made twice, and nothing read the pages back. Each behaviour's flow file already holds its exits, their
+lines and their tests.
+**Added to the Tests tab first, free:** the rules of a behaviour no AI has worded (269 of Kavita's 272 showed none). The code's words are said as sentences by a fixed table* (`TestPages.Plain`): "answers
+Unauthorized (2 ways)" is "Refuses someone not signed in, or not allowed (in 2 places)."; what the table doesn't know stays as code. No heading on edge cases, which nobody looked for yet*. No arrow when the
+usual way is its only rule*. What isn't listed is counted, answers the code check refused included (only the pages said that).
+Below 1440px a group's name stands above its rules, not beside them (changes D774)*: the rules were a few words a line.
+**Built and taken out the same day:** one list per feature of untested checks on who may do it, copied from the pages. The owner: "why we need this". It repeated each behaviour's own rules, named no
+behaviour and asked for nothing.
+**What changed with it:** `tests map` checks the answers, gives the map id and every number (`--of` one feature or part)*, and takes away the pages it wrote, each named, never one written by hand;
+`/stangent:tests` reads that; `ci main` runs it when there are answers; the dashboard's Save commits `answers.yaml` alone; the PM view no longer links the pages; D636's Known gaps list goes to the dashboard.
+**Cost:** nothing about tests in plain words for who has only GitHub; the table of totals for the whole app, the list of shared checks and the note on who starts a behaviour go. An admin-only rule shows
+"Not measured" for good: coverage can't see it (D518). The Tests data takes about 0.5s on Kavita, 0.3s before. Edge-case numbers ("3.7 E6") still go by part of the app.
+**Checked** on a copy of Kavita: one save from the page was one commit, `answers.yaml` in and 57 pages out. **Contracts (D20):** none; `tests map`'s result lost `written`, `removed` and `pages`, which only Save read.
+**Tests changed** because the pages they read are gone, on the owner's decision: 15 C# tests now check the same facts in the Tests tab's data or `tests map`; what checked only a page's own layout, links
+or the developer page's quoted lines is dropped. Two C# and two page tests added on the rules, two C# on `tests map`.

@@ -828,3 +828,4 @@ Every decision still in force, one line each. Short entries are in `decisions/`:
 - D788 · **On a narrow screen the Contents list is one slim bar that stays on top and opens over the page (2026-12-17, owner; shape my call):** it names the section only once its title has scrolled away.
 - D789 · **Every page has the same margin, set in one place (2026-12-17, owner; sizes my call):** 40px, 24px below 1024px, 16px on a phone.
 - D790 · **The "Show" filter narrows everything on the Rulings tab (2026-12-17, owner):** amends D764, whose list no filter touched; each choice shows as many things as its number says.
+- D791 · **The written test pages are gone; the Tests tab shows every behaviour's rules instead (2026-12-17, owner; details my calls):** `specs/tests/*.md` no longer written, `tests map` takes the old ones away and gives the numbers (`--of`); rules no AI has worded are said from a fixed table. Changes D488, D507, D708 and D762's step 6.

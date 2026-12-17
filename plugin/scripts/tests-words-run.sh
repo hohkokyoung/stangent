@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# D507, D508: the PM's test pages in business words, with edge cases, through headless Claude Code.
+# D507, D508: the dashboard's Tests tab in business words, with edge cases, through headless Claude Code.
 #   stangent tests words --map <id> [--area N]… [--section ID]… --max-cost <cap> → code picks each behaviour's start, changes and handled
 #   cases, and the edge-case kinds the code leaves open; stangent-case-writer (D512: Read, Grep and Glob inside the repo,
 #   never .stangent/ or .git/, under the read-only hook, capped) words each pick and answers each open kind as a case,
 #   handled or none, citing the lines it read → stangent tests words-check (cited lines exist, quotes match, lines on the
 #   flow's way; one retry for the flows with problems; then a failing line keeps the code's label and a failing answer is
 #   dropped and counted).
-#   The words land in specs/tests/words.json and the pages are rewritten; commit both. The logic lives in
+#   The words land in specs/tests/words.json, shown on the dashboard's Tests tab; commit it. The logic lives in
 #   `stangent tests words*`; this only runs the agent.
 #
 # usage: tests-words-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] --map ID [--area N]... [--section ID]...
@@ -91,7 +91,7 @@ guard_estimate "tests words-check" 1
 [ -z "$ESTIMATE" ] || exit 0
 [ ! -f "$STANGENT_COST_DIR/stopped" ] || guard_finish 0
 if [ -z "$COST_CAP" ]; then
-  guard_stop no_cap "an AI puts the behaviours into business words and proposes edge cases for the PM's test pages, which costs money, and no cap was chosen. Pass --max-cost <dollars> (or STANGENT_MAX_COST), or --max-cost none."
+  guard_stop no_cap "an AI puts the behaviours into business words and proposes edge cases for the dashboard's Tests tab, which costs money, and no cap was chosen. Pass --max-cost <dollars> (or STANGENT_MAX_COST), or --max-cost none."
   guard_finish 0
 fi
 if ! ai_settings "$AGENT"; then

@@ -575,7 +575,7 @@ public static partial class TestRead
             ["problems"] = new JsonArray([.. problems.Select(p => (JsonNode)p)]),
             ["summary"] = $"{done} of {all} area{(all == 1 ? "" : "s")} read: {c} pairs a test was read to check, {d} it doesn't" + (f > 0 ? $", {f} failed the code check twice (they stay partly tested)" : "")
                 + (stage == "retry" ? "; the rest back to the reader once" : stage == "next" ? "; the next area next" : ""),
-            ["next"] = $"Run `stangent flows build` and `stangent tests map` to show them on the pages, then commit {TestChecks.RelativePath} with the flow files and pages: the verdicts are AI output, kept (D18).",
+            ["next"] = $"Run `stangent flows build` to show them on the dashboard's Tests tab, then commit {TestChecks.RelativePath} with the flow files: the verdicts are AI output, kept (D18).",
         };
     }
 }

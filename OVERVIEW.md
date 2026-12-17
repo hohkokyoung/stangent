@@ -84,7 +84,7 @@ On 2026-11-07 the spec-to-code links failed their targets: they found 24 of 30 k
 ### Phase 5 — The app's tests, for a PM (D485–D538), done
 **What it does so far:** `stangent tests coverage` records which test classes run each line (layer 1, "runs"); `stangent tests check` switches each exit off in a scratch copy and reruns those classes: a class that then fails **checks** the exit, one that still passes only **runs** it (layer 2).
 **Example (Sonarr):** `RssParser.cs:200` rejects a feed item with no publish date; switched off, `TorrentRssIndexerFixture`'s `should_record_indexer_failure_if_unsupported_feed` fails ("1 Error(s) were expected but 2 were logged"), so that class checks it.
-**Caveat:** an app that turns every error into the type the test expects hides the switch (2 of 63 on Sonarr); most exits on both apps are run by no test at all, which the PM pages are for.
+**Caveat:** an app that turns every error into the type the test expects hides the switch (2 of 63 on Sonarr); most exits on both apps are run by no test at all, which the dashboard's Tests tab is for.
 **Gap tests (layer 7, D535; bar 5 met, D537):** `stangent tests fill` has an AI write one new test per untested path that code can switch off, on a branch of its own per area; code keeps a test only if it passes today and fails with the path switched off. Example (Kavita): `WantToReadController.cs:78` refuses a user who can't see the series; the new test calls the controller as such a user and fails when line 78's check is switched off. Nothing is pushed; a developer merges the branch. Paths code can't switch off get no test, and say so.
 
 ### Phase 6 — The PR review for seniors (D539–D575), done

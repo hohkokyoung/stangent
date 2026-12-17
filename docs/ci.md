@@ -137,7 +137,7 @@ stangent ci main                       # on a laptop: rebuilds, lists what would
 
 - **Saved files rebuilt (D588, D591, D592):** each by its own command, so they're exactly what a person running it gets,
   only those the project has: `graph build`; `flows build` (if `specs/flows/index.json`); `areas check` (if
-  `specs/areas.yaml`); `fsd rulings-check <doc>` (each doc with a `rulings.yaml`); `tests map` (if `specs/tests/index.md`);
+  `specs/areas.yaml`); `fsd rulings-check <doc>` (each doc with a `rulings.yaml`); `tests map` (if `specs/tests/answers.yaml`: whether the answers still name what the app has, D791);
   `inventory` (if `specs/inventory.json`).
 - **"Tested by" survives (D592 (2)):** without coverage, `flows build` keeps each scenario's saved `testedBy` while none of
   the files its lines sit on changed since the commit the saved flows were built at, and writes it as it was ("as last

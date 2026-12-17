@@ -124,7 +124,7 @@ public static partial class TestWords
         if (sections is { Count: > 0 })
             return [.. map.Areas.Select(a => a with { Flows = [.. a.Flows.Where(f => sections.Any(s => map.Covers(s, f)))] }).Where(a => a.Flows.Count > 0)];
         foreach (var n in named.Where(n => map.Areas.All(a => a.N != n)))
-            throw new StangentException("bad_area", $"There's no area {n}: the index lists 1 to {map.Areas.Count}.", ExitCodes.Usage);
+            throw new StangentException("bad_area", $"There's no area {n}: `tests map` lists 1 to {map.Areas.Count}.", ExitCodes.Usage);
         // D752: code's suggestions fill in only when no area is named, so `--area 7` words area 7 (and the ranked ones) alone,
         // and a big app can be worded one area at a time.
         suggested = suggested && named.Count == 0;
@@ -414,7 +414,6 @@ public static partial class TestWords
 
         var retrying = problems.Count > 0 && (bool?)state["retryUsed"] != true;
         var kept = Store(root, asked.Select(x => (x.Id, x.Pick, x.Hash)).ToList(), results, final: !retrying, map.CaseCalls, ReadLines);
-        if (kept.Count > 0) Refresh(root);
         if (retrying)
         {
             state["retryUsed"] = true;
@@ -434,13 +433,6 @@ public static partial class TestWords
         MoveStage(root, state, "checked", problems.Count > 0 ? $"checked, {problems.Count} problems left" : "checked");
         Save(dir, state);
         return (Report(root, kept, problems, "checked"), new RunStep("checked", "none", Errors: problems.Count > 0 ? problems : null));
-    }
-
-    /// <summary>The pages follow the words kept; an <c>answers.yaml</c> naming what's gone stops only the pages, never the words.</summary>
-    static void Refresh(string root)
-    {
-        try { TestPages.Write(root); }
-        catch (StangentException) { /* `tests map` says why when run */ }
     }
 
     /// <summary>One flow's answer against its picks and kinds (D508 (1), (3)) and its answers' cited lines (D512 (3), D513 (2)).</summary>
@@ -641,6 +633,6 @@ public static partial class TestWords
         ["run"] = stage, ["worded"] = kept, ["words"] = Rel(root, WordsPath(root)),
         ["problems"] = new JsonArray([.. problems.Select(p => (JsonNode)p)]),
         ["summary"] = $"{kept.Count} behaviour{(kept.Count == 1 ? "" : "s")} in business words" + (stage == "retry" ? ", the rest back to the writer once" : problems.Count > 0 ? $", {problems.Count} problems left (those lines keep the code's labels, those cases dropped)" : ""),
-        ["next"] = $"Read the area pages under {TestPages.Folder}/, then commit {Rel(root, WordsPath(root))} with them: the words are AI output, kept (D18).",
+        ["next"] = $"Read them on the dashboard's Tests tab (`stangent dashboard`), then commit {Rel(root, WordsPath(root))}: the words are AI output, kept (D18).",
     };
 }

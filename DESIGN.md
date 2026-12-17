@@ -171,7 +171,7 @@ What the mockups settled; the dashboard's code reuses one of each.
   status tag and a select sit in their own cells, never inside the button. The opened detail spans the row's width.
   Behaviours on Tests (D770) follow it as grid rows (Behaviour · Tests · Priority): a row opens only onto more than fits on it, never onto one sentence;
   a select that would say "same as the section" on every row is a flag icon until it has a value of its own. No boxes inside an opened row: hairlines.
-  What opens under a row keeps the table's columns (D773), with each group's name at the side in `--ink` (D774), the start of each
+  What opens under a row keeps the table's columns (D773), with each group's name at the side in `--ink` (D774), above its lines below 1440px (D791), the start of each
   sentence bold so the eye runs down the starts, and what waits on the PM first. The arrow's room is kept in every such table, arrows or not, and
   what a ruling means for a row's tests is a group of the same shape, always in sight (D776). The flag is the one way to rank anything in it.
 - **Definition list.** Label in `--ink-muted` and value in `--ink-body`, two columns, for facts like Ruling, Changed, Code,

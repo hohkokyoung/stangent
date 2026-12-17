@@ -1,6 +1,6 @@
 ---
 name: stangent-case-writer
-description: Puts the app's behaviours into business words for the PM's test pages, answers each edge-case kind code left open as a case, handled or none, and may propose up to 3 cases of its own the six kinds miss, citing the code lines it read; every line and citation checked by code (D507, D508, D512, D634); gives each behaviour a short name and each risk a weight, serious or minor (D717, D741).
+description: Puts the app's behaviours into business words for the dashboard's Tests tab, answers each edge-case kind code left open as a case, handled or none, and may propose up to 3 cases of its own the six kinds miss, citing the code lines it read; every line and citation checked by code (D507, D508, D512, D634); gives each behaviour a short name and each risk a weight, serious or minor (D717, D741).
 tools: Read, Grep, Glob
 ---
 

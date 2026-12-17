@@ -208,17 +208,18 @@ public sealed class TestSectionsTests : IDisposable
     }
 
     [Fact]
-    public void The_written_pages_list_the_sections_and_say_whose_rank_a_behaviour_has_and_a_section_gone_is_refused()
+    public void The_map_lists_the_sections_with_their_rank_and_a_section_gone_is_refused()
     {
         Shop();
         Answer("S-0003", "critical");
-        TestPages.Write(root);
-        var index = File.ReadAllText(Path.Combine(root, TestPages.Folder, "index.md"));
-        Assert.Contains("1 of 2 features ranked.", index, StringComparison.Ordinal);
-        Assert.Contains("| 2.1 Users | S-0003 | **critical** (not committed yet) | 2 |", index, StringComparison.Ordinal);
-        Assert.Contains("call: **critical** (from 2.1 Users)", File.ReadAllText(Path.Combine(root, TestPages.Folder, "admin.md")), StringComparison.Ordinal);
+        var page = TestPages.Map(root, "S-0003");
+        Assert.Contains("1 of 2 features ranked", (string)page["summary"]!, StringComparison.Ordinal);
+        var users = page["list"]!.AsArray().Single(x => (string?)x!["say"] == "S-0003")!;
+        Assert.Equal(("2.1 Users", "critical", 2), ((string)users["name"]!, (string)users["call"]!, (int)users["behaviours"]!));
+        Assert.Equal(2, page["of"]!["behaviours"]!.AsArray().Count);
+        Assert.All(page["of"]!["behaviours"]!.AsArray(), b => Assert.Equal(("critical", false), ((string)b!["call"]!, (bool)b["ownCall"]!)));
         Spec("shop", ("S-0001", "1", "Orders", 1, "a", []));
-        Assert.Contains("no FSD section 'shop S-0003' any more", string.Join('\n', Assert.Throws<StangentException>(() => TestPages.Write(root)).Details), StringComparison.Ordinal);
+        Assert.Contains("no FSD section 'shop S-0003' any more", string.Join('\n', Assert.Throws<StangentException>(() => TestPages.Map(root)).Details), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -278,12 +279,12 @@ public sealed class TestSectionsTests : IDisposable
         JsonNode B(string id) => page["areas"]!.AsArray().SelectMany(a => a!["behaviours"]!.AsArray()).Single(b => (string?)b!["id"] == id)!;
         Assert.Equal(("feature", "section", "area"), ((string?)B("click-save-order")["inheritsFrom"], (string?)B("click-delete-user")["inheritsFrom"], (string?)B("click-other-5")["inheritsFrom"]));
 
-        // The written pages say the same.
-        TestPages.Write(root);
-        var index = File.ReadAllText(Path.Combine(root, TestPages.Folder, "index.md"));
-        Assert.Contains("3 of 3 features ranked.", index, StringComparison.Ordinal);
-        Assert.Contains("| Theme (Settings, under Server), not in the FSD | Theme | **critical** (not committed yet) | 2 |", index, StringComparison.Ordinal);
-        Assert.Contains("call: **critical** (from Theme (Settings, under Server))", File.ReadAllText(Path.Combine(root, TestPages.Folder, "orders.md")), StringComparison.Ordinal);
+        // The command says the same.
+        var listed = TestPages.Map(root, "Theme");
+        Assert.Contains("3 of 3 features ranked", (string)listed["summary"]!, StringComparison.Ordinal);
+        var row = listed["list"]!.AsArray().Single(x => (string?)x!["say"] == "feature:Theme")!;
+        Assert.Equal(("Theme (Settings, under Server)", false, "critical", 2), ((string)row["name"]!, (bool)row["inFsd"]!, (string)row["call"]!, (int)row["behaviours"]!));
+        Assert.All(listed["of"]!["behaviours"]!.AsArray(), b => Assert.Equal("critical", (string?)b!["call"]));
     }
 
     [Fact]
@@ -295,7 +296,7 @@ public sealed class TestSectionsTests : IDisposable
         Assert.Contains("isn't critical", Assert.Throws<StangentException>(() => Answer("feature:Theme", "high")).Message, StringComparison.Ordinal);
         Answer("feature:Backups", "critical");
         Person("  click-other-2: nowhere\n");
-        Assert.Contains("no feature 'named backups' any more", string.Join('\n', Assert.Throws<StangentException>(() => TestPages.Write(root)).Details), StringComparison.Ordinal);
+        Assert.Contains("no feature 'named backups' any more", string.Join('\n', Assert.Throws<StangentException>(() => TestPages.Map(root)).Details), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -317,7 +318,7 @@ public sealed class TestSectionsTests : IDisposable
         Assert.Equal("critical", Call("click-other-0"));
         Answer("S-0001", "not needed");
         Assert.Equal("not-needed", Call("click-other-0"));
-        TestPages.Write(root);   // and the old rank is no stale answer
+        TestPages.Map(root);   // and the old rank is no stale answer
     }
 
     /// <summary>Where a click starts, as <c>flows build</c> records it.</summary>

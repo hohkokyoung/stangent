@@ -272,24 +272,19 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal(["click-toggle"], done["worded"]!.AsArray().Select(x => (string)x!));
         Assert.Empty(SchemaRegistry.Embedded.Validate(TestWords.Schema, File.ReadAllText(TestWords.WordsPath(Root))));
 
-        // The PM's page leads with the behaviour; the developer page keeps the exits.
-        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("## 1.1 Add a series to your Want to Read list.", page, StringComparison.Ordinal);
-        Assert.Contains("Started by: Any signed-in user. · call: not ranked yet", page, StringComparison.Ordinal);
-        // D715: each rule line carries its tag (changed on purpose).
-        Assert.Contains("- ✅ tested · Access · Someone who may not see the series is told it doesn't exist.", page, StringComparison.Ordinal);
-        Assert.Contains("- ❌ not tested · Access · Someone not signed in is refused.", page, StringComparison.Ordinal);
-        // D774, changed on purpose: each case says why it matters (here the AI's reason), and its weight only when it looks serious.
-        Assert.Contains("- **1.1 E6** The same action twice, fast: Clicking the star twice quickly may add and remove it in the wrong order. · It is a small annoyance for the user. (the AI's) — your answer: not yet", page, StringComparison.Ordinal);
-        Assert.Contains("- Already handled by the app:\n  - The same thing added twice: A series already on the list isn't added again.\n", page, StringComparison.Ordinal);
-        Assert.Contains("- Judged no real risk here: a role that shouldn't get in (the reasons on the [developer page](dev/want-to-read.md))", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("WantController.cs", page, StringComparison.Ordinal);
-        var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/want-to-read.md"));
-        Assert.Contains("`src/WantController.cs:6`", dev, StringComparison.Ordinal);
-        Assert.Contains("**E1** The same thing added twice: handled", dev, StringComparison.Ordinal);
-        Assert.Contains("[flow file](../../areas/want-to-read/click-toggle.md)", dev, StringComparison.Ordinal);
-        Assert.Contains("- **E4** none: The app has no role that may not keep a list.\n  - `src/Roles.cs:1` `public const string Admin`", dev, StringComparison.Ordinal);
-        Assert.Contains("- **E6** case: Clicking the star twice quickly may add and remove it in the wrong order. Why unhandled: the button has no busy binding", dev, StringComparison.Ordinal);
+        // The Tests tab leads with the behaviour, then its rules, each with its tag and mark, and its cases with why they matter.
+        var shown = Shown();
+        Assert.Equal("Add a series to your Want to Read list.", (string?)shown["name"]);
+        Assert.Contains(("Someone who may not see the series is told it doesn't exist.", "access", "checks"), RulesShown(shown));
+        Assert.Contains(("Someone not signed in is refused.", "access", "none"), RulesShown(shown));
+        var twice = Case("1.1 E6")!;
+        Assert.Equal(("The same action twice, fast", "Clicking the star twice quickly may add and remove it in the wrong order.", "It is a small annoyance for the user.", "ai", null),
+            ((string)twice["name"]!, (string)twice["text"]!, (string)twice["weightWhy"]!, (string)twice["weightBy"]!, (string?)twice["answer"]));
+        Assert.Contains(shown["parts"]!["handled"]!.AsArray(), h => (string?)h!["kind"] == "The same thing added twice" && (string?)h["by"] == "A series already on the list isn't added again.");
+        Assert.Equal(["A role that shouldn't get in"], shown["parts"]!["quiet"]!.AsArray().Select(q => (string)q!));
+        Assert.True((bool)shown["parts"]!["worded"]!);
+        // The lines the writer read are kept with its words.
+        Assert.Contains("\"src/Roles.cs:1\"", File.ReadAllText(TestWords.WordsPath(Root)), StringComparison.Ordinal);
 
         // Reused while nothing changed: nothing to word, nothing paid.
         Assert.Null(TestWords.Run(repo.Repo, mapId, [1], "1").Step);
@@ -301,14 +296,15 @@ public sealed class TestCasesTests : IDisposable
         Assert.Contains("critical or important", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E6", "gap", mapId)).Message, StringComparison.Ordinal);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E1", "critical", mapId)).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1", "critical", mapId, "a note")).Code);
-        TestPages.Write(Root);
-        page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("❌ **important, not handled**: you said “should toggle once” (not committed yet)", page, StringComparison.Ordinal);
-        Assert.Contains("Sending an empty list may still say it worked. · It is a small annoyance for the user. (the AI's) — not needed, fine as it is (not committed yet) (your answer for the area)", page, StringComparison.Ordinal);
+        Assert.Equal(("important", "should toggle once", false), ((string)Case("1.1 E6")!["answer"]!, (string)Case("1.1 E6")!["note"]!, (bool)Case("1.1 E6")!["ofArea"]!));
+        Assert.Equal(("not-needed", true), ((string)Case("1.1 E2")!["answer"]!, (bool)Case("1.1 E2")!["ofArea"]!));
+        // `tests map --of` gives the same numbers and answers.
+        var listed = TestPages.Map(Root, "1")["of"]!["behaviours"]![0]!["cases"]!.AsArray().Single(c => (string?)c!["number"] == "1.1 E6")!;
+        Assert.Equal(("important", "should toggle once"), ((string)listed["call"]!, (string)listed["note"]!));
         var map = TestPages.Load(Root);
         Assert.Equal(("important", "should toggle once"), (map.CaseCalls["flow:click-toggle E6"].Call, map.CaseCalls["flow:click-toggle E6"].Note));
         File.AppendAllText(TestPages.AnswersPath(Root), "  'flow:click-gone E6': critical\n");
-        var refused = Assert.Throws<StangentException>(() => TestPages.Write(Root));
+        var refused = Assert.Throws<StangentException>(() => TestPages.Map(Root));
         Assert.Contains(refused.Details, d => d.Contains("no flow 'click-gone'", StringComparison.Ordinal));
     }
 
@@ -396,8 +392,6 @@ public sealed class TestCasesTests : IDisposable
         TestPages.Answer(Root, (string)rules[0]["number"]!, "not needed", mapId);
         Assert.Equal(["not-needed", .. rules.Skip(1).Select(_ => "")], Rules().Select(r => (string)r["priority"]!));
         Assert.Contains("rules:\n  'flow:", File.ReadAllText(TestPages.AnswersPath(Root)));
-        TestPages.Write(Root);
-        Assert.Contains("the usual way, start to finish · your call: not needed", File.ReadAllText(Path.Combine(Root, TestPages.Folder, "want-to-read.md")));
         Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 Rdeadbeef", "critical", mapId));
 
         // D774: an edge case takes the same three, and changing the call is one answer; taken back, it waits again.
@@ -421,12 +415,12 @@ public sealed class TestCasesTests : IDisposable
         // A rule whose words left the code is listed, never refused or dropped.
         var answers = TestPages.AnswersPath(Root);
         File.WriteAllText(answers, File.ReadAllText(answers).Replace("rule the usual way", "rule answers 418", StringComparison.Ordinal));
-        Assert.EndsWith("rule answers 418", (string)Assert.Single(TestPages.Write(Root)["rulesGone"]!.AsArray())!);
+        Assert.EndsWith("rule answers 418", (string)Assert.Single(TestPages.Map(Root)["rulesGone"]!.AsArray())!);
         Assert.Contains("answers 418", File.ReadAllText(answers));
     }
 
     [Fact]
-    public void A_kind_the_writer_finds_handled_closes_it_on_both_pages_with_its_line()
+    public void A_kind_the_writer_finds_handled_closes_it_on_the_Tests_tab()
     {
         // D512 (3): a handled answer whose line is on the flow's way (the page's script) closes the kind, marked as the writer's.
         WantToRead();
@@ -442,14 +436,12 @@ public sealed class TestCasesTests : IDisposable
                            { "kind": "E6", "answer": "case", "text": "Clicking the star twice quickly may add it and take it off again.", "why": "no busy binding on the button", "weight": "minor", "weightWhy": "It is a small annoyance for the user.", "looked": [ {{Looked("web/drawer.html:3", "(click)=\"toggle()\"")}} ] } ] } ] }
             """);
         Assert.Equal("checked", TestWords.Check(repo.Repo, null).Step.Status);
-        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("  - A role that shouldn't get in: Accounts that may not change lists can't use the star. *(found by the writer, line checked by code)*", page, StringComparison.Ordinal);
-        Assert.Contains("- Judged no real risk here: empty or too much input", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("1.1 E4", page, StringComparison.Ordinal);
+        var parts = Shown()["parts"]!;
+        Assert.Contains(parts["handled"]!.AsArray(), h => (string?)h!["kind"] == "A role that shouldn't get in" && (string?)h["by"] == "Accounts that may not change lists can't use the star.");
+        Assert.Equal(["Empty or too much input"], parts["quiet"]!.AsArray().Select(q => (string)q!));
+        Assert.Equal(0, (int)parts["dropped"]!);
+        Assert.Null(Case("1.1 E4"));
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E4", "critical", mapId)).Code);
-        var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/want-to-read.md"));
-        Assert.Contains("- **E4** handled: Accounts that may not change lists can't use the star.\n  - `web/drawer.ts:3` `if (!this.account.canChangeLists())`", dev, StringComparison.Ordinal);
-        Assert.Contains("1 case proposed, 1 found handled, 1 judged no risk, 0 dropped", dev, StringComparison.Ordinal);
     }
 
     /// <summary>D512 (6): a graph with a handler's declaration, a queue whose implementation drops an equal command, and
@@ -569,25 +561,25 @@ public sealed class TestCasesTests : IDisposable
         Assert.DoesNotContain(picks.Items, i => i.Kind == "handled");
         Assert.DoesNotContain(picks.Paths.Values.SelectMany(x => x), p => p.Rule);
 
-        TestPages.Write(Root);
-        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/lists.md"));
-        var who = page[page.IndexOf("## Who may do it, not tested", StringComparison.Ordinal)..];
-        Assert.Contains("- ⚪ not measured · **1.1** `only users meeting policy RequireAdminRole may run ListController.Get` *(the code's words)*", who, StringComparison.Ordinal);
-        var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/lists.md"));
-        Assert.Contains("- ⚪ **1.1** Lists (/lists): only users meeting policy RequireAdminRole may run ListController.Get (`src/ListController.cs:2`)", dev, StringComparison.Ordinal);
+        Assert.Contains(("Only users with `RequireAdminRole` may do this.", "access", "unmeasured"), RulesShown(Shown()));
     }
 
     [Fact]
-    public void Without_words_the_page_shows_the_codes_labels_marked_and_how_to_write_them()
+    public void Without_words_the_Tests_tab_shows_the_codes_name_and_rules_and_claims_nothing_about_edge_cases()
     {
         WantToRead();
-        TestPages.Write(Root);
-        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("## 1.1 Remove from Want to Read *(the code's name)*", page, StringComparison.Ordinal);
-        Assert.Contains("`answers NotFound` *(the code's words)*", page, StringComparison.Ordinal);
-        Assert.Contains("plugin/scripts/tests-words-run.sh --max-cost 1 --map ", page, StringComparison.Ordinal);
-        Assert.Contains("Possible here, not proposed yet: empty or too much input, a role that shouldn't get in, the same action twice, fast", page, StringComparison.Ordinal);
+        var shown = Shown();
+        Assert.True((bool)shown["codeName"]!);
+        Assert.Contains(RulesShown(shown), r => r.Text == "Answers that it doesn't exist.");
+        Assert.False((bool)shown["parts"]!["worded"]!);
+        Assert.Empty(shown["cases"]!.AsArray());
     }
+
+    /// <summary>The first behaviour as the dashboard's Tests tab gets it.</summary>
+    JsonObject Shown() => TestPages.Overview(Root)["areas"]![0]!["behaviours"]![0]!.AsObject();
+    JsonObject? Case(string number) => Shown()["cases"]!.AsArray().OfType<JsonObject>().SingleOrDefault(c => (string?)c["number"] == number);
+    static List<(string Text, string? Tag, string Mark)> RulesShown(JsonObject b) =>
+        [.. new[] { "does", "access" }.SelectMany(k => b["parts"]![k]!.AsArray()).Select(r => ((string)r!["text"]!, (string?)r["tag"], (string)r["mark"]!))];
 
     /// <summary>The kinds' answers that pass the check, for tests about the writer's own cases (D634).</summary>
     static string PassingAnswers => $$"""
@@ -639,25 +631,22 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal([1, 2, 3], entry["free"]!.AsArray().Select(c => (int)c!["n"]!));
         Assert.Equal(4, (int)entry["freeNext"]!);
         Assert.Equal(1, (int)entry["dropped"]!);
-        var page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
         // D774, changed on purpose: the own case says it looks serious, and why.
-        Assert.Contains("- **1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · looks **serious** · The user could lose what they meant to keep. (the AI's) — your answer: not yet *(the AI's own case: lines checked by code, not gated by a code fact)*", page, StringComparison.Ordinal);
-        Assert.Contains("Cases numbered X (\"1.1 X1\") are the AI's own", page, StringComparison.Ordinal);
-        Assert.Contains("Edge cases: 5 to decide", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("two devices", page, StringComparison.Ordinal);
-        var dev = File.ReadAllText(Path.Combine(Root, "specs/tests/dev/want-to-read.md"));
-        Assert.Contains("- **X2** A series hidden by the age rating: A series the user can't open because of its rating can still be put on the list. Why unhandled: nothing in the handler looks at it\n  - `src/WantController.cs:9`", dev, StringComparison.Ordinal);
-        Assert.Contains("; 3 cases of its own.", dev, StringComparison.Ordinal);
+        var own = Case("1.1 X1")!;
+        Assert.Equal(("Adding a series while the library is being scanned", "The star may say the series was added before the save is done.", "serious", "The user could lose what they meant to keep.", true, null),
+            ((string)own["name"]!, (string)own["text"]!, (string)own["weight"]!, (string)own["weightWhy"]!, (bool)own["own"]!, (string?)own["answer"]));
+        Assert.Equal(5, Shown()["cases"]!.AsArray().Count);
+        Assert.Equal(1, (int)Shown()["parts"]!["dropped"]!);   // the fourth: not shown, counted (rule 10)
+        Assert.DoesNotContain("two devices", Shown().ToJsonString(), StringComparison.Ordinal);
 
         // Answered on its flow only; a number the page doesn't show is refused.
         Assert.Contains("critical, not handled", (string)TestPages.Answer(Root, "1.1 X1", "critical", mapId, "should wait for the scan")["summary"]!, StringComparison.Ordinal);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1 X1", "not-needed", mapId)).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 X9", "not-needed", mapId)).Code);
-        TestPages.Write(Root);
-        Assert.Contains("1.1 X1** Adding a series while the library is being scanned: The star may say the series was added before the save is done. · looks **serious** · The user could lose what they meant to keep. (the AI's) — ❌ **critical, not handled**: you said “should wait for the scan”", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        Assert.Equal(("critical", "should wait for the scan"), ((string)Case("1.1 X1")!["answer"]!, (string)Case("1.1 X1")!["note"]!));
         Assert.Contains("'flow:click-toggle X1': critical 'should wait for the scan'", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
         File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': not-needed\n");
-        Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Write(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));
+        Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Map(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));
         File.WriteAllText(TestPages.AnswersPath(Root), File.ReadAllText(TestPages.AnswersPath(Root)).Replace("  'area:Want To Read X1': not-needed\n", "", StringComparison.Ordinal));
 
         // Worded again (its line moved, so X1's quote no longer holds): the answered X1 is carried, marked stale, listed as never
@@ -674,11 +663,10 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal([1, 4], entry["free"]!.AsArray().Select(c => (int)c!["n"]!));
         Assert.True((bool)entry["free"]![0]!["stale"]!);
         Assert.Equal(5, (int)entry["freeNext"]!);
-        page = File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md"));
-        Assert.Contains("the code it cited has changed since; check it still holds", page, StringComparison.Ordinal);
-        Assert.Contains("- **1.1 X4** A series hidden by the age rating", page, StringComparison.Ordinal);
+        Assert.True((bool)Case("1.1 X1")!["stale"]!);
+        Assert.Equal("A series hidden by the age rating", (string?)Case("1.1 X4")!["name"]);
 
-        // A version 2 file is still read for the pages, and its flows are worded again so they get cases of their own.
+        // A version 2 file is still read for the Tests tab, and its flows are worded again so they get cases of their own.
         file = JsonNode.Parse(File.ReadAllText(TestWords.WordsPath(Root)))!;
         file["version"] = 2;
         var flow = file["flows"]!["click-toggle"]!.AsObject();
@@ -686,8 +674,7 @@ public sealed class TestCasesTests : IDisposable
         flow.Remove("freeNext");
         File.WriteAllText(TestWords.WordsPath(Root), file.ToJsonString());
         Assert.Equal(1, (int)TestWords.Run(repo.Repo, mapId, [1], null).Result["waiting"]!);
-        TestPages.Write(Root);
-        Assert.Contains("## 1.1 Add a series to your Want to Read list.", File.ReadAllText(Path.Combine(Root, "specs/tests/want-to-read.md")), StringComparison.Ordinal);
+        Assert.Equal("Add a series to your Want to Read list.", (string?)Shown()["name"]);
     }
 
     [Theory]

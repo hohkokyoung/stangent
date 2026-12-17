@@ -58,7 +58,7 @@ public static partial class TestCases
         if (flow["actor"] is JsonObject actor && (string?)actor["who"] is { Length: > 0 } who)
             items.Add(new Item("A", "actor", (string?)actor["why"] is { Length: > 0 } why ? $"{who} ({why})" : who, (string?)actor["at"] ?? "", []));
 
-        // H: the flow's own exits (a shared check is listed once on the index), grouped by outcome, 🔒 first, then most ways.
+        // H: the flow's own exits (a shared check is counted once), grouped by outcome, 🔒 first, then most ways.
         var exits = flow["exits"] as JsonArray ?? [];
         // D518: a role rule on an endpoint is not one of the flow's exits; kept out so the picks (and the kept words) don't change.
         var groups = row.Paths.Where(p => !p.Main && !p.Rule && p.Place is not null && !isShared(p))
@@ -247,7 +247,7 @@ public static partial class TestCases
         var idFacts = ids.Take(3).Select(t => (Text: $"it takes {Words(t)} ({t})", At: (string?)null)).ToList();
         if (idAddress is not null) idFacts.Add(($"its address takes an id: {idAddress}", null));
         var e3 = handled.Where(h => h.Locked && h.Exits.Any(e => TestPages.DecidesAccess(InnerIf(e)) || TestPages.FiltersAccess((string?)e["what"] ?? ""))).Select(h => h.Item.Id).ToList();
-        // Or a shared check on its way refuses by privacy or access (Kavita 7.2's `ProfilePrivacy` filter, listed once on the index).
+        // Or a shared check on its way refuses by privacy or access (Kavita 7.2's `ProfilePrivacy` filter, counted once).
         foreach (var sp in row.Paths.Where(p => !p.Main && !p.Rule && p.Kind == "🔒" && p.Place is not null && (PrivacyRx().IsMatch(p.What ?? "") || TestPages.FiltersAccess(p.What ?? ""))).Take(1))
             e3.Add(AddGuard("a shared access check on its way", sp.What ?? "", sp.Place!));
         // Or the rule on who may start it is a privacy or access filter on the action (Kavita's `ProfilePrivacy(queryKey = "userId")`).

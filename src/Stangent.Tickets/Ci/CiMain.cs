@@ -11,7 +11,7 @@ namespace Stangent.Tickets.Ci;
 /// Phase 7 layer 1 (D588, D591–D593, D565 (4), D581 (2)): <c>stangent ci main</c>, the Stangent job after a merge to the base.
 /// The saved files code makes are rebuilt from `main` as it is now, each by its own command (so they are exactly what a person
 /// running them gets): the graph, flows (keeping "tested by" where its code didn't change, D592 (2)), areas, each FSD's truth
-/// map and view, the PM's test pages, the inventory; a project that has none of a file skips its step. What changed goes on
+/// map and view, the check of the PM's answers on tests, the inventory; a project that has none of a file skips its step. What changed goes on
 /// one standing branch, <c>stangent/saved</c>, and one PR, opened or updated, never two; a person merges it. Its description
 /// lists what needs a person and what went stale that CI doesn't pay to refresh (D593). Every open PR into the base is
 /// reviewed again, free, its AI sections kept (D581 (2)). The full suite is <c>ci tests --full</c>, the other job.
@@ -44,7 +44,8 @@ public static partial class CiMain
         if (Directory.Exists(fsd))
             foreach (var doc in Directory.GetDirectories(fsd).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal))
                 if (File.Exists(Path.Combine(fsd, doc, "rulings.yaml"))) steps.Add(new($"truth map {doc}", $"fsd rulings-check {CiTests.Quote(doc)}", $"specs/fsd/{doc}/rulings.yaml"));
-        if (Has("specs/tests/index.md")) steps.Add(new("test pages", "tests map", "specs/tests/index.md"));
+        // D791: whether the PM's answers still name what the app has; it also takes away the test pages written before.
+        if (new[] { "specs/tests/answers.yaml", "specs/tests/index.md" }.FirstOrDefault(Has) is { } answers) steps.Add(new("test answers", "tests map", answers));
         if (Has("specs/inventory.json")) steps.Add(new("inventory", "inventory", "specs/inventory.json"));
         return steps;
     }
@@ -79,7 +80,7 @@ public static partial class CiMain
         {
             var w = Envelope(o.Runner.RunAsync($"{o.Stangent} tests words", root, StepTimeout).GetAwaiter().GetResult().Output);
             if ((int?)w?["result"]?["waiting"] is > 0 and var n)
-                stale.Add($"{n} behaviour(s) on the test pages lost their plain words: `plugin/scripts/tests-words-run.sh --max-cost 0.5` (paid; `stangent tests words` counts them free)");
+                stale.Add($"{n} behaviour(s) lost their plain words and edge cases on the Tests tab: `plugin/scripts/tests-words-run.sh --max-cost 0.5` (paid; `stangent tests words` counts them free)");
         }
         var docs = Directory.Exists(Path.Combine(root, "specs", "fsd"))
             ? Directory.GetDirectories(Path.Combine(root, "specs", "fsd")).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal).ToList() : [];
@@ -294,7 +295,7 @@ public static partial class CiMain
         _ when path.StartsWith("specs/areas", StringComparison.Ordinal) && path.EndsWith("page.md", StringComparison.Ordinal) => "area pages",
         _ when path.StartsWith("specs/areas", StringComparison.Ordinal) => "flows",
         _ when path.StartsWith("specs/fsd/", StringComparison.Ordinal) => "truth map and PM view",
-        _ when path.StartsWith("specs/tests/", StringComparison.Ordinal) => "test pages",
+        _ when path.StartsWith("specs/tests/", StringComparison.Ordinal) => "tests",
         _ when path.StartsWith("specs/inventory", StringComparison.Ordinal) => "inventory",
         _ => "other",
     };

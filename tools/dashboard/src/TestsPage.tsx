@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { Answered, Behaviour, FeatureRank, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
+import type { Answered, Behaviour, BehaviourParts, FeatureRank, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, postJson } from './api';
 import { ChevronRight, Flag } from './icons';
 import { Select } from './Select';
@@ -222,7 +222,9 @@ export function whereOf(b: Behaviour): string {
 }
 
 /** Whether a row has more to show than fits on it: what an AI wrote about it (its rules, its edge cases, its full sentence). */
-const opensUp = (b: Behaviour) => !!b.parts || b.cases.length > 0 || (!!b.shortName && b.shortName !== b.name);
+const rulesOf = (b: Behaviour) => (b.parts ? [...b.parts.does, ...b.parts.access] : []);
+/** D791: a behaviour no AI has worded opens to the code's rules, when it has more than the usual way, which its row says already. */
+const opensUp = (b: Behaviour) => (!!b.parts && (b.parts.worded !== false || rulesOf(b).length > 1)) || b.cases.length > 0 || (!!b.shortName && b.shortName !== b.name);
 
 /** "Worth testing: it saves data." as a row's own line: "Saves data." */
 export const riskLine = (said: string) => { const m = /^Worth testing: it (.)(.*)$/.exec(said); return m ? m[1].toUpperCase() + m[2] : said; };
@@ -381,7 +383,7 @@ function BehaviourItem({ b, where, same, onAnswer, shared = null }: {
           {/* The usual way says the full sentence; without rules, or while it is still the code's name, it stands on its own. */}
           {longer && !sentence && <p className="full-name"><Inline text={b.name} /></p>}
           {/* What waits on the PM comes first (DESIGN.md rule 1). Nothing looked for yet: no heading over nothing. */}
-          {(b.cases.length > 0 || p) && (
+          {(b.cases.length > 0 || (p && p.worded !== false)) && (
             <Part title="Edge cases" says={b.cases.length > 0 ? 'Found by an AI. You decide if each matters.' : undefined}>
               {b.cases.length > 0 && (
                 <ul className="rules" aria-label={`Edge cases for ${b.name}`}>{b.cases.map((c) => <EdgeCaseRow key={c.number} c={c} onAnswer={onAnswer} />)}</ul>
@@ -396,7 +398,8 @@ function BehaviourItem({ b, where, same, onAnswer, shared = null }: {
           {p && (
             <>
               <Rules title="What the app does" rules={p.does} none="Nothing recorded." usual={sentence ? b.name : undefined} onAnswer={onAnswer} />
-              <Rules title="Who may do it" rules={p.access} none="No check of its own on who may do it." onAnswer={onAnswer} />
+              <Rules title="Who may do it" rules={p.access} none={p.worded === false ? 'No check on who may do it found.' : 'No check of its own on who may do it.'} onAnswer={onAnswer} />
+              {moreSaid(p) && <p className="note part-more">{moreSaid(p)}</p>}
             </>
           )}
         </div>
@@ -405,9 +408,19 @@ function BehaviourItem({ b, where, same, onAnswer, shared = null }: {
   );
 }
 
+/** D791: what an opened behaviour doesn't list, counted. */
+export function moreSaid(p: BehaviourParts): string {
+  const own = p.moreHandled, shared = p.moreShared ?? 0;
+  const bits = [own > 0 && `${own} more of its own`, shared > 0 && `${shared} shared with other parts of the app`,
+    p.dropped && `${p.dropped === 1 ? '1 edge-case answer' : `${p.dropped} edge-case answers`} from the AI that didn't hold up`].filter(Boolean);
+  return bits.length ? `Not listed: ${bits.join('; ')}.` : '';
+}
+
 /** D714 (2), D771: how many of a behaviour's rules no test runs; one code can't measure isn't counted as that. */
 export function rulesLine(b: Behaviour): string {
-  const rules = b.parts ? [...b.parts.does, ...b.parts.access] : [];
+  // D791: the usual way alone is what the row's Tests word is about.
+  if (b.parts?.worded === false && rulesOf(b).length < 2) return '';
+  const rules = rulesOf(b);
   const count = (mark: RuleMark) => rules.filter((r) => r.mark === mark).length;
   const n = rules.length, none = count('none'), tested = count('checks');
   if (n === 0) return '';

@@ -7,7 +7,7 @@ using Stangent.Spec.Fsd;
 namespace Stangent.Spec.Tests;
 
 /// <summary>
-/// D708: what the dashboard's Tests page shows, from the same map <c>tests map</c> writes its pages from, so the page decides
+/// D708: what the dashboard's Tests page shows, from the same map <c>tests map</c> reads, so the page decides
 /// nothing (D18): each area and behaviour with one coverage word, the PM's priorities and edge-case answers with their numbers
 /// (as <c>tests answer</c> takes them), and which answers differ from the last commit ("Not saved").
 /// </summary>
@@ -159,7 +159,7 @@ public static partial class TestPages
     static string Plural(int n, string word) => n == 1 ? $"1 {word}" : $"{n} {word}s";
 
     /// <summary>
-    /// D708: the Tests page's data. Areas in the index's order with their number, coverage, priority and who set it; each
+    /// D708: the Tests page's data. Areas in the map's order with their number, coverage, priority and who set it; each
     /// behaviour (a start flow, never shared code) with its number, words, coverage, own priority and edge cases proposed for
     /// it. An answer is <c>saved</c> when the last commit's <c>answers.yaml</c> holds the same; who and when come from
     /// <c>git blame</c>. Read only.
@@ -170,9 +170,9 @@ public static partial class TestPages
         var head = HeadAnswers(root);
         var who = Who(root);
         var words = TestWords.Load(root);
-        // Picks only for flows the writer worded: they alone can hold proposals, and picking every flow is slow on a big app.
+        // D791: every behaviour's, worded by the writer or not, so its rules show without a paid step.
         var cases = new Dictionary<string, (TestCases.Picks, TestWords.Worded?)>(O);
-        foreach (var f in map.Areas.SelectMany(a => a.Flows).Where(f => words.ContainsKey(f.Id)))
+        foreach (var f in map.Areas.SelectMany(a => a.Flows).Where(f => !f.IsShared))
             if (TestCases.For(root, f, map.IsShared) is { } p) cases[f.Id] = (p, TestWords.For(words, p));
         var view = new View(map, who, cases);
 
@@ -287,8 +287,8 @@ public static partial class TestPages
                 var inherited = map.Inherited(a, f);
                 flowAnswer["inherits"] = inherited.Call;
                 flowAnswer["inheritsFrom"] = inherited.From is null ? null : inherited.Section is not null ? "section" : inherited.Feature is not null ? "feature" : "area";
-                // D713: the three parts, where the writer has worded this behaviour (the same facts as the PM's page).
-                if (view.Of(f) is { } worded3) flowAnswer["parts"] = Parts(map, f, worded3.Picks, worded3.Words, number, head.Rules);
+                // D713, D791: the three parts, in the writer's words where it has worded this behaviour, else in the code's.
+                if (view.Of(f) is { } picked) flowAnswer["parts"] = Parts(map, f, picked.Picks, picked.Words, number, head.Rules);
                 flowAnswer["coverage"] = Coverage(flowPaths);
                 var risks = Risks(map, f);
                 flowAnswer["risks"] = new JsonArray([.. risks.Select(r => (JsonNode)r)]);
@@ -352,8 +352,10 @@ public static partial class TestPages
             var call = map.RuleCalls.GetValueOrDefault(key)?.Call;
             return new() { ["text"] = text, ["code"] = code, ["mark"] = mark, ["tag"] = tag, ["number"] = $"{number} {RuleTag(key)}", ["priority"] = call ?? "", ["saved"] = call == saved.GetValueOrDefault(key)?.Call };
         }
+        // D791: what the writer hasn't worded is said from a fixed table, or stays in the code's words.
+        JsonObject Own(string key, string label, string mark, string tag) { var (text, code) = Plain(label); return Rule(key, text, code, mark, tag); }
         JsonObject Item(string key, string id, string label, string mark, string tag) =>
-            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(key, said, false, mark, tag) : Rule(key, label, true, mark, tag);
+            w is not null && w.Lines.TryGetValue(id, out var said) ? Rule(key, said, false, mark, tag) : Own(key, label, mark, tag);
         var does = new JsonArray { (JsonNode)Rule(RuleKey(f.Id, UsualWay), "The usual way, start to finish", false, Weakest(p.Paths["B"]), null) };
         var access = new JsonArray();
         foreach (var item in p.Items.Where(x => x.Kind == "handled"))
@@ -362,8 +364,15 @@ public static partial class TestPages
             var tag = TagOf(paths);
             (tag == TagAccess ? access : does).Add((JsonNode)Item(RuleKey(f.Id, RuleName(paths[0])), item.Id, HandledLabel(item), Weakest(paths), tag));
         }
-        foreach (var item in p.Items.Where(x => x.Kind == "guard")) (TagOf(item) == TagAccess ? access : does).Add((JsonNode)Item(GuardKey(f, item), item.Id, item.Code, "handled", TagOf(item)));
-        foreach (var r in f.Paths.Where(x => x.Rule && !map.IsShared(x))) access.Add((JsonNode)Rule(RuleKey(f.Id, RuleName(r)), r.Name, true, r.Mark, TagAccess));
+        // D791: unworded, a check on who may do it that other flows share is listed as itself, with its own mark, in place of the guard code made of it.
+        var shared = f.Paths.Where(x => !x.Main && map.IsShared(x)).ToList();
+        foreach (var item in p.Items.Where(x => x.Kind == "guard" && (w is not null || TagOf(x) != TagAccess))) (TagOf(item) == TagAccess ? access : does).Add((JsonNode)Item(GuardKey(f, item), item.Id, item.Code, "handled", TagOf(item)));
+        // The endpoint is named only to tell two of the same rule apart.
+        foreach (var g in f.Paths.Where(x => x.Rule && !map.IsShared(x)).GroupBy(x => WhoMay(x.Name), O))
+            foreach (var r in g) access.Add((JsonNode)Own(RuleKey(f.Id, RuleName(r)), g.Count() == 1 ? g.Key : r.Name, r.Mark, TagAccess));
+        var asItself = w is null ? shared.Where(x => x.Kind == "🔒").GroupBy(x => Plain(RuleName(x)).Text, O).ToList() : [];
+        foreach (var g in asItself)
+            access.Add((JsonNode)new JsonObject { ["text"] = g.Key, ["code"] = Plain(RuleName(g.First())).Code, ["mark"] = Weakest([.. g]), ["tag"] = TagAccess });
         var handled = new JsonArray();
         foreach (var g in p.Gates.Where(g => g.State == TestCases.Handled))
             handled.Add((JsonNode)new JsonObject
@@ -379,8 +388,17 @@ public static partial class TestPages
             ["does"] = does, ["access"] = access, ["handled"] = handled,
             ["quiet"] = new JsonArray([.. quiet.Select(k => (JsonNode)k)]),
             ["moreHandled"] = p.MoreHandled,
+            // What is not listed, counted (rule 10): checks other parts of the app share.
+            ["moreShared"] = shared.Count - asItself.Sum(g => g.Count()),
+            // D791: an AI has worded it, so its edge cases were looked for; false says nothing about them.
+            ["worded"] = w is not null,
+            // Rule 10: the writer's answers the code check refused twice, or that never came.
+            ["dropped"] = w?.Dropped ?? 0,
         };
     }
+
+    /// <summary>A role rule without the endpoint it stands on.</summary>
+    static string WhoMay(string rule) => rule.Split(" may run ")[0];
 
     /// <summary>How many answers differ from the last commit's: changed, new, or taken back.</summary>
     static int Differ(IReadOnlyDictionary<string, Given> now, IReadOnlyDictionary<string, Given> before) =>

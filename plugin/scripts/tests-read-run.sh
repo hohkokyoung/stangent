@@ -7,7 +7,7 @@
 #   or .git/, under the read-only hook, 30 turns, capped) answers each pair checks (the assert line quoted) or doesnt, one
 #   call per area → stangent tests read-check (the quote is an assert line in a test method of that class, and the class runs
 #   the path; one retry per area; then a failing pair stays partly tested and is counted), then the next area.
-#   The verdicts land in specs/tests/checked.json; then `stangent flows build` and `stangent tests map` show them, and you
+#   The verdicts land in specs/tests/checked.json; then `stangent flows build` shows them on the dashboard, and you
 #   commit them. The logic lives in `stangent tests read*`; this only runs the agent.
 #
 # usage: tests-read-run.sh [--max-cost USD|none] [--stop-at-usage PCT] [--estimate] [--model M] [--effort E] --map ID [--area N]... [--section ID]...

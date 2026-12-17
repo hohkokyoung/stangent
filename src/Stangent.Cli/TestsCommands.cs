@@ -38,23 +38,24 @@ static class TestsCommands
             Stangent.Graph.TestPick.Run(ctx.Repo.Root, Cli.LoadGraph(ctx), Stangent.Graph.TestCoverage.Load(ctx.Repo.Root), pr.GetValue(pickBase)!, pr.GetValue(pickHead))));
         tests.Subcommands.Add(pick);
 
-        var map = new Command("map","Write the PM's test pages, specs/tests/index.md and one page per area, from the committed flow files, checked.json, the truth maps and answers.yaml (D487, D488, D506): each path ✅ checks, 🟡 runs, 🟡 read (a test read as checking it, not proven, D534), ❌ none or ⚪ not measured, the security list on top. Free, no AI.");
-        map.SetAction(pr => Cli.Run(pr, "tests map", ctx => TestPages.Write(ctx.Repo.Root)));
+        var mapOf = new Option<string?>("--of") { Description = "Also list the behaviours and edge cases, with their numbers, of one feature: an FSD section's id (S-0025), a feature's name (Email), or a part of the app by its number (3)." };
+        var map = new Command("map", "Check the PM's answers still name what the app has, and give the map id and the numbers `tests answer` takes: every feature and part of the app, and with --of one's behaviours and edge cases (D506, D791). The dashboard's Tests tab shows the same. Takes away the test pages earlier versions wrote. Free, no AI.") { mapOf };
+        map.SetAction(pr => Cli.Run(pr, "tests map", ctx => TestPages.Map(ctx.Repo.Root, pr.GetValue(mapOf))));
         tests.Subcommands.Add(map);
 
-        var answerNumber = new Argument<string>("number") { Description = "A feature as the index lists it (S-0025, or \"feature:Email\", D768), an area's number on the index (3), a flow's on its area page (3.7), or an edge case (\"3.7 E6\", or \"3 E6\" for the area, or the AI's own \"3.7 X1\")." };
+        var answerNumber = new Argument<string>("number") { Description = "A feature as `tests map` lists it (S-0025, or \"feature:Email\", D768), an area's number (3), a flow's (3.7), or an edge case (\"3.7 E6\", or \"3 E6\" for the area, or the AI's own \"3.7 X1\")." };
         var answerCall = new Argument<string>("call") { Description = "critical, important, not-needed or clear. For an edge case, critical or important: a real problem the app doesn't handle; not-needed: fine as it is (D774)." };
-        var answerMap = new Option<string?>("--map") { Description = "The map id the pages the PM read are numbered for: an answer by an old number is refused." };
+        var answerMap = new Option<string?>("--map") { Description = "The map id the numbers are from (`tests map`): an answer by an old number is refused." };
         var answerNote = new Option<string?>("--note") { Description = "For an edge case: what should happen instead, in the PM's words (\"should be once\")." };
-        var answer = new Command("answer", "Record the PM's call on a feature, an area or one flow or an edge case (3.7 E6, or 3 E6 for the area, or the AI's own 3.7 X1): critical, important, not-needed or clear, in specs/tests/answers.yaml (D487, D506, D508, D634, D774), so nobody edits it; nothing is committed. Then run `tests map`.") { answerNumber, answerCall, answerMap, answerNote };
+        var answer = new Command("answer", "Record the PM's call on a feature, an area or one flow or an edge case (3.7 E6, or 3 E6 for the area, or the AI's own 3.7 X1): critical, important, not-needed or clear, in specs/tests/answers.yaml (D487, D506, D508, D634, D774), so nobody edits it; nothing is committed.") { answerNumber, answerCall, answerMap, answerNote };
         answer.SetAction(pr => Cli.Run(pr, "tests answer", ctx => TestPages.Answer(ctx.Repo.Root, pr.GetValue(answerNumber)!, pr.GetValue(answerCall)!, pr.GetValue(answerMap), pr.GetValue(answerNote))));
         tests.Subcommands.Add(answer);
 
-        var wordsMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
-        var wordsArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
-        var wordsSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id on the index (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
+        var wordsMap = new Option<string?>("--map") { Description = "The map id the numbers are from (`tests map`)." };
+        var wordsArea = new Option<int[]>("--area") { Description = "An area by its number in `tests map`, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var wordsSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id in `tests map` (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
         var wordsCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the behaviours waiting are counted." };
-        var words = new Command("words", "Business words and edge cases for the PM's test pages (D507, D508): code picks each behaviour's start, changes and handled cases and the edge-case kinds the code leaves open; with --max-cost, `stangent-case-writer` words them and proposes at most one case per open kind, checked by `tests words-check`. Areas ranked critical or important, plus those named.") { wordsMap, wordsArea, wordsSection, wordsCost };
+        var words = new Command("words", "Business words and edge cases for the dashboard's Tests tab (D507, D508): code picks each behaviour's start, changes and handled cases and the edge-case kinds the code leaves open; with --max-cost, `stangent-case-writer` words them and proposes at most one case per open kind, checked by `tests words-check`. Areas ranked critical or important, plus those named.") { wordsMap, wordsArea, wordsSection, wordsCost };
         words.SetAction(pr => Cli.Run(pr, "tests words", ctx =>
         {
             var (result, step) = TestWords.Run(ctx.Repo, pr.GetValue(wordsMap), pr.GetValue(wordsArea) ?? [], pr.GetValue(wordsCost), pr.GetValue(wordsSection) ?? []);
@@ -85,9 +86,9 @@ static class TestsCommands
         }));
         tests.Subcommands.Add(wordsCheck);
 
-        var readMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
-        var readArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
-        var readSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id on the index (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
+        var readMap = new Option<string?>("--map") { Description = "The map id the numbers are from (`tests map`)." };
+        var readArea = new Option<int[]>("--area") { Description = "An area by its number in `tests map`, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var readSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id in `tests map` (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
         var readCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the pairs waiting are counted per area." };
         var read = new Command("read", "Phase 5 layer 6b (D522, D523): for the partly tested paths code can't switch off (an exit or change step `cant-switch-off` or `doesnt-compile`, a read-only flow's main path), pick up to 5 test classes each that coverage saw run it; with --max-cost, `stangent-check-reader` reads whether each checks the path, one call per area, checked by `tests read-check`. Areas ranked critical or important, plus those named.") { readMap, readArea, readSection, readCost };
         read.SetAction(pr => Cli.Run(pr, "tests read", ctx =>
@@ -121,9 +122,9 @@ static class TestsCommands
         }));
         tests.Subcommands.Add(readCheck);
 
-        var fillMap = new Option<string?>("--map") { Description = "The map id the pages are numbered for (top of the index)." };
-        var fillArea = new Option<int[]>("--area") { Description = "An area by its number on the index, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
-        var fillSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id on the index (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
+        var fillMap = new Option<string?>("--map") { Description = "The map id the numbers are from (`tests map`)." };
+        var fillArea = new Option<int[]>("--area") { Description = "An area by its number in `tests map`, besides those ranked critical or important (repeatable).", AllowMultipleArgumentsPerToken = false };
+        var fillSection = new Option<string[]>("--section") { Description = "Only this FSD section's behaviours, by its id in `tests map` (S-0025; \"<fsd> S-0025\" when two FSDs have it), whatever is ranked (D759; repeatable, not with --area).", AllowMultipleArgumentsPerToken = false };
         var fillMax = new Option<int?>("--max") { Description = $"Paths per area this run at most (default {TestFill.DefaultMax}), most important first." };
         var fillCost = new Option<string?>("--max-cost") { Description = "The cost cap in dollars for the AI step, or `none` for its own default (rule 9). Without it, nothing is paid: the paths are listed per area." };
         var fillReplace = new Option<bool>("--replace") { Description = "Start again the area or section named (or the only one with a run): removes its earlier fill branch and worktree." };

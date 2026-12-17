@@ -7,7 +7,7 @@ using Stangent.Spec.Tests;
 namespace Stangent.Core.Tests;
 
 /// <summary>D708: the dashboard's Tests page. One coverage word per area and behaviour, decided by code; the PM's answers
-/// through <c>tests answer</c>'s code with the map id; Save, one commit of <c>specs/tests/</c>'s answers and pages under the
+/// through <c>tests answer</c>'s code with the map id; Save, one commit of <c>specs/tests/answers.yaml</c> under the
 /// PM's git name, never pushed; writes refused from anywhere but the dashboard's own pages.</summary>
 public sealed class DashboardTestsPageTests : IDisposable
 {
@@ -140,7 +140,38 @@ public sealed class DashboardTestsPageTests : IDisposable
         Assert.Equal(TestPages.TagInput, TestPages.TagOf(Guard("an input rule")));
         Assert.Equal(TestPages.TagAccess, TestPages.TagOf(Guard("who may start it")));
         Assert.Equal(TestPages.TagBusiness, TestPages.TagOf(Guard("a check before saving")));
-        Assert.Equal(["Access", "Input check", "Business rule"], new[] { TestPages.TagAccess, TestPages.TagInput, TestPages.TagBusiness }.Select(TestPages.TagSaid));
+    }
+
+    [Fact]
+    public void A_behaviour_no_AI_has_worded_still_shows_its_rules()
+    {
+        // D791: the code's rules, said from a fixed table, each with its mark; nothing claimed about edge cases.
+        var areas = new DashboardWrites(root).Tests()["areas"]!.AsArray();
+        var save = areas[0]!["behaviours"]!.AsArray().Single()!;
+        var parts = save["parts"]!;
+        Assert.False((bool)parts["worded"]!);
+        static (string, string)[] Said(JsonNode list) => [.. list.AsArray().Select(r => ((string)r!["text"]!, (string)r["mark"]!))];
+        Assert.Equal([("The usual way, start to finish", "runs"), ("Answers that it doesn't exist.", "runs")], Said(parts["does"]!));
+        Assert.Equal([("Refuses someone not allowed.", "checks")], Said(parts["access"]!));
+        // The error ten flows share is counted, not listed (rule 10).
+        Assert.Equal(1, (int)parts["moreShared"]!);
+        var delete = areas[1]!["behaviours"]!.AsArray().Single(b => (string?)b!["id"] == "click-delete-user")!;
+        Assert.Equal([("Refuses the request: the `DisallowRole` check (Read Only).", "none")], Said(delete["parts"]!["access"]!));
+    }
+
+    [Fact]
+    public void The_codes_words_for_a_rule_are_said_as_a_sentence_and_what_isnt_known_stays_as_it_is()
+    {
+        Assert.Equal(("Refuses someone not signed in, or not allowed (in 2 places).", false), TestPages.Plain("answers Unauthorized (2 ways)"));
+        Assert.Equal(("Answers that it doesn't exist: the `SeriesAccess` check.", false), TestPages.Plain("answers NotFound for SeriesAccess(failOnMissing = true, seriesIdKey = \"seriesId\")"));
+        Assert.Equal(("Stops with an error (in 3 places): `KavitaException`.", false), TestPages.Plain("throws KavitaException (3 ways)"));
+        Assert.Equal(("Stops with an error.", false), TestPages.Plain("throws an exception"));
+        Assert.Equal(("Sends the user to `/login`.", false), TestPages.Plain("sends the user elsewhere (['/login'])"));
+        Assert.Equal(("Sends the user to another page: `'lists/' + id`.", false), TestPages.Plain("sends the user elsewhere ('lists/' + id)"));
+        Assert.Equal(("Only users with `RequireAdminRole` may do this.", false), TestPages.Plain("only users meeting policy RequireAdminRole"));
+        Assert.Equal(("Only users with `Admin` may run `Users.Delete`.", false), TestPages.Plain("only users in role Admin may run Users.Delete"));
+        Assert.Equal(("A check before saving: `if (x != null)`", false), TestPages.Plain("a check before saving: if (x != null)"));
+        Assert.Equal(("answers Teapot", true), TestPages.Plain("answers Teapot"));
     }
 
     static TestPages.FlowRow Flow(string kind, string name, string? point, string? home) =>
@@ -206,7 +237,7 @@ public sealed class DashboardTestsPageTests : IDisposable
     }
 
     [Fact]
-    public void An_answer_is_written_as_tests_answer_writes_it_and_save_commits_only_the_test_answers_and_pages()
+    public void An_answer_is_written_as_tests_answer_writes_it_and_save_commits_only_the_test_answers()
     {
         var writes = new DashboardWrites(root);
         var mapId = (string)writes.Tests()["mapId"]!;
@@ -227,13 +258,9 @@ public sealed class DashboardTestsPageTests : IDisposable
         Assert.Equal(2, (int)saved["answers"]!);
         Assert.Equal("Pat PM", Git("log", "-1", "--format=%an").Trim());
         var files = Git("show", "--name-only", "--format=", "HEAD").Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        Assert.Contains("specs/tests/answers.yaml", files);
-        Assert.Contains("specs/tests/index.md", files);
-        Assert.Contains("specs/tests/dev/orders.md", files);
-        Assert.All(files, f => Assert.StartsWith("specs/tests/", f, StringComparison.Ordinal));
+        Assert.Equal(["specs/tests/answers.yaml"], files);   // D791: no pages with it
         Assert.Contains("A  notes.txt", Git("status", "--porcelain"), StringComparison.Ordinal);   // still staged, not committed
         Assert.Contains("Test priorities, saved from the Stangent dashboard", Git("log", "-1", "--format=%B"), StringComparison.Ordinal);
-        Assert.Contains("**critical** (Pat PM, ", File.ReadAllText(Path.Combine(root, "specs/tests/index.md")), StringComparison.Ordinal);
 
         page = writes.Tests();
         orders = page["areas"]![0]!;
@@ -251,17 +278,18 @@ public sealed class DashboardTestsPageTests : IDisposable
     }
 
     [Fact]
-    public void Save_commits_only_the_pages_tests_map_writes_never_one_written_by_hand_beside_them()
+    public void Save_takes_away_the_pages_written_before_never_one_written_by_hand_beside_them()
     {
         Directory.CreateDirectory(Path.Combine(root, "specs/tests"));
         File.WriteAllText(Path.Combine(root, "specs/tests/README.md"), "How we test.\n");
-        Git("add", "specs/tests/README.md");
+        File.WriteAllText(Path.Combine(root, "specs/tests/index.md"), "<!-- Generated by `stangent tests map` (D506): never read back. The PM answers by number (`/stangent:tests`). -->\n");
+        Git("add", "specs/tests");
         Git("commit", "-q", "-m", "readme");
         File.AppendAllText(Path.Combine(root, "specs/tests/README.md"), "More.\n");
         var writes = new DashboardWrites(root);
         writes.TestAnswer("1", "critical", null, TestPages.Load(root).MapId);
         Assert.True((bool)writes.SaveTests()["saved"]!);
-        Assert.DoesNotContain("specs/tests/README.md", Git("show", "--name-only", "--format=", "HEAD"), StringComparison.Ordinal);
+        Assert.Equal("A\tspecs/tests/answers.yaml\nD\tspecs/tests/index.md", Git("show", "--name-status", "--format=", "HEAD").Trim());
         Assert.Contains(" M specs/tests/README.md", Git("status", "--porcelain"), StringComparison.Ordinal);
     }
 
