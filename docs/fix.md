@@ -53,6 +53,18 @@ marked "(online pack)"; the input says the repo's own files win, then its own sk
 edit any of them. The feature test writer gets the same. Not through Claude
 Code's skill loader: that needs `--disable-slash-commands` dropped, which also hands the step Claude Code's own skills.
 
+## A known edge case (D636, D794, D796)
+
+An edge case the PM called critical or important becomes a ticket in the project's own tracker, by **Create ticket** on its row in the dashboard's Tests tab or
+`stangent ticket create EDGECASE-48213077`, in the first project of `tickets.projects`, under that person's login, once only. Its words are the bug, the PM's note what should
+happen, with the code lines it cites (left out with `tickets.tone: client`). `specs/tests/tickets.json` says which ticket each became; the page commits it, the command leaves that to you.
+
+`fix-run.sh --max-cost 3 PROJ-12` then fixes it, as does its `EDGECASE-…` key: the methods holding its cited lines are the starting points, so no file finder is paid; its bug proof
+runs first under the same cap; then the loop as for any bug, and with no failing test it stops there. Refused until the PM's answer is committed, and while the tracker has no ticket
+for it. A project with no tracker (`tickets.site` empty) fixes it by its `EDGECASE-…` key, as a ticket on this machine only.
+
+Once the fix is merged, the case leaves the list when its behaviour is worded again; until then it says its code changed.
+
 ## The plan (D344)
 
 Each change names **where**, **why** and **reach**:

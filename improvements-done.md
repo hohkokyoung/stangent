@@ -578,6 +578,11 @@ From "Was off until its test said so", cut, so no test is owed:
 - **Behaviours on Tests as one table (owner, built 2026-12-16; D770):** one row each with its screen, risk and FSD sentence in sight; only an AI's write-up opens under a row, in fewer words (D771).
 - **Each rule of a behaviour has its own priority (owner, built 2026-12-16; D773):** the test writer follows it; a risk can be weighed before it is answered, and one is open at a time.
 - **An opened behaviour on Tests made readable (owner, built 2026-12-17; D774):** bold starts, group names at the side, edge cases named as such and ranked with the same flag as everything else.
+- **No edge-case answer for a whole part of the app (owner, built 2026-12-17; D792):** each is answered on its own behaviour; the numbers stay by part of the app.
+- **One thing the review found twice is listed once (owner, built 2026-12-17; D793):** by its link in the code; the same answer twice is one, two that differ are asked again.
+- **Known edge cases, picked for the fix loop (owner 2026-12-09, built 2026-12-17; D636, D794):** on the Tests tab and under the list's "Edge cases" (their own page went the same day, D797), a key each, `fix-run.sh <key>`, and a pulled ticket lists those in its code.
+- **A known edge case becomes a ticket in Jira or YouTrack (owner, built 2026-12-17; D796):** by a click on its row, once; the fix runs on that ticket.
+- **Switching projects in the dashboard (owner, built 2026-12-17, before the PM try; D784, D795):** the projects opened on this machine, each on its own address.
 - **Sections list only what their own sentences link to, and what belongs to a section isn't lost in the leftovers, step 1 (owner
   2026-12-16; D754, D755 (1), D757):** a section's Tests tab shows its linked behaviours alone; the leftovers by behaviour, split in
   "Looks like it belongs to a section" and "No section fits"; a sentence added from there links the behaviour; the PM ranks by

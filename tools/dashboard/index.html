@@ -11,7 +11,10 @@
       // first paint so the page never flashes the other theme; src/theme.ts keeps it in step afterwards.
       (function () {
         var chosen = null;
-        try { chosen = localStorage.getItem('stangent.theme'); } catch (e) {}
+        try {
+          var kept = /(?:^|; )stangent\.theme=(light|dark|system)/.exec(document.cookie);
+          chosen = kept ? kept[1] : localStorage.getItem('stangent.theme');
+        } catch (e) {}
         var dark = chosen === 'dark' || (chosen !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       })();

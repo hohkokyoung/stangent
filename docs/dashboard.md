@@ -43,6 +43,8 @@ already taken is exit 2, `port_in_use`.
 | `POST /api/place/<doc>` | D755: `{flow, section, words, mapId}` (the test map's id): the PM's sentence about a behaviour no sentence mentions, or a whole feature (D762, `flow` is then `feature:<id>`), at the end of the section, linked to it; then `rulings-check` |
 | `/api/tests` | D708, read only (D754–D757: `sections`, each section something belongs to and its rank; D768: a feature's `rank` in `groups`; each behaviour's `fits`, `fitWhy`, `inherits`; D761: `groups`, and each behaviour's `group`, `grouped`, `groupWhy`; each area's `left`) (D713, D714: each behaviour also gives the FSD sections its sentences link, and its three parts once worded): `TestPages.Overview`, the test map as `tests map` builds it: each area and behaviour with its number, coverage word, priority, and edge cases proposed; which answers differ from the last commit (`saved`, `unsaved`); who and when from `git blame`; the map id; the git name and branch a save would use. 404 with how to make one when there are no flow files |
 | `POST /api/tests/answer` | D708: `{number, call, note, mapId}` → `TestPages.Answer`, as `tests answer` (`5 critical`, `5.1 clear`, `7.1 E6 critical` with a note), refused when `mapId` isn't the map's |
+| `POST /api/edge-cases/ticket` | D796: `{key}` → a ticket in the project's tracker under this person's sign-in, then one commit of `specs/tests/tickets.json`; refused when it has one, or its answer isn't saved |
+| `/api/projects`, `POST /api/projects/open` | D795: the projects whose dashboard was opened on this machine (`~/.stangent/projects.json`, folders only; `STANGENT_PROJECTS` names another file), and `{path}` → `{url}`, one of them served on its own free port by this same process, so no answer can land in another project. A folder not in the list is refused. The sidebar shows the drop-down once there are two. The theme is kept in a cookie, which ports share |
 | `POST /api/tests/save` | D708, D791: one commit of `specs/tests/answers.yaml` under `git config user.name`, with any test page written before D791 taken away, never one written by hand; refused when an answer names what the app no longer has; never a push |
 | `/api/tickets/<doc>` | D721, read only: `TicketLinks.Build`, the tickets linked to the truth map: by a ruling's `jira:` line (committed, every machine) or a ticket pulled here whose latest bug proof stopped on an entry (matched by the entry's section and sentence or link); each with its title, status, a link to the original (none for a replay's `.invalid` site), when it was pulled, Stangent's posted question, the latest comment after it (Stangent's own left out), whether the question still waits, and the rulings posted back |
 | `POST /api/ticket-pull` | D721 (3), "Check for new comments": `{key}` → `ticket pull`'s code under this person's tracker sign-in, then its `Ruling:` replies read as the pull reads them (a reply drafted into `rulings.yaml`, uncommitted, the truth map rebuilt); free, no AI; refused while the AI drafts |
@@ -134,7 +136,7 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
 
 - **The list on the left:** a search field ("Section, screen or ticket": a section by its number, title or words, or by
   a part of the app on its Tests tab (its name or a screen in it), a ticket by its key or title, landing on its section); one "Show" dropdown (D778): All, Needs
-  you, Rulings to give, Sentences to write, Edge cases to decide, Nothing found (the review said nothing about the section), each with how many lines it leaves; under a kind of work each line's number counts only that, the first place
+  you, Rulings to give, Sentences to write, Edge cases (to decide, or called a real problem and not handled yet), Nothing found (the review said nothing about the section). A number counts things, not sections, as the sidebar's and the lines' do (D797); All and Nothing found, which count nothing waiting, have none; under a kind of work each line's number counts only that, the first place
   that has some opens on the tab where it is done, and Previous and Next keep to it. The dropdown is the right end of the search box. Then one list (D765): the FSD's sections by chapter (a
   chapter with one section has no header of its own), each with a plain count, small and bold (D783), of what waits on the PM there (rulings
   waiting plus kept findings owing words; nothing when settled, or when the review said nothing, D766), and
@@ -256,8 +258,7 @@ counts them.
   it (never a review's note on code the FSD leaves out); its coverage word; its own priority, a flag unless set.
 - **Edge cases** (D774), the first group of an opened behaviour, under "Found by an AI. You decide if each matters.": each a line like a rule's, its sentence, why it matters ("Looks serious. …" where the AI or,
   for E3 and E4, code says so, D742), its state (To decide, Not handled, Fine as it is) and the same flag: Critical, Important, or "Not needed: fine as it is". A real problem offers "Say what should happen instead"
-  (the `--note`), kept when it is ranked again; below it, who decided and when, once saved. "Not decided" takes it back. A kind answered for the whole area in Claude Code (`3 E6 not-needed`) shows as the area's on
-  each behaviour; its flag gives that behaviour its own.
+  (the `--note`), kept when it is ranked again; below it, who decided and when, once saved. "Not decided" takes it back. One called critical or important, once saved, shows its ticket or "Create YouTrack ticket" (D796, D797), the fix tried on this machine and the pulled tickets that touch its code; one whose code changed stays, marked so.
 - **Save:** a bar at the bottom while answers differ from the last commit ("3 answers are not saved yet. They count once
   saved, as a commit by Planter PM on `main`. Nothing is pushed.") with Save; then "Saved as Planter PM on branch `main`
   (commit abc1234). Nothing was pushed." With no git name, Save stays off and the bar says how to set one. Separate from
@@ -369,7 +370,6 @@ screenshots: its faults fixed with tests, its design points fixed or kept with r
 
 ## Known gaps (D708)
 
-- A kind answered for a whole area (`3 E6`) can't be given or taken back on the page; Claude Code still does it.
 - Home doesn't list the edge cases waiting yet; the Tests page's notice does.
 - D709's risks can't tell a delete from a save, and see no money risk (the flow files hold no such fact). An app with access
   checks everywhere gets many Critical suggestions (Kavita 15 of 28).
@@ -394,4 +394,4 @@ fails on any `<select>`), dates and the "Git doesn't know your name" words throu
 
 ## Not built yet
 
-A project switcher (D784, on the roadmap), hosting beyond this machine (D665).
+Hosting beyond this machine (D665).

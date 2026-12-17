@@ -89,6 +89,10 @@ public static partial class TestWords
         return new Worded(lines, failed, answers, (int?)w["dropped"] ?? 0, OwnOf(w), w["freeNext"] is not null, (string?)w["name"], (bool?)w["weighed"] == true);
     }
 
+    /// <summary>What an entry holds whatever the app's code is now: its answers, the writer's own cases, the hash it was checked against, its short name.</summary>
+    public static (IReadOnlyList<Answer> Answers, IReadOnlyList<Free> Own, string? Hash, string? Name) Written(JsonObject w) =>
+        ([.. (w["answers"] as JsonArray ?? []).OfType<JsonObject>().Select(ReadAnswer)], OwnOf(w), (string?)w["itemsHash"], (string?)w["name"]);
+
     /// <summary>The writer's own cases an entry holds, whatever its hash.</summary>
     static List<Free> OwnOf(JsonObject w) => [.. (w["free"] as JsonArray ?? []).OfType<JsonObject>().Select(c => new Free(
         (int)c["n"]!, (string)c["name"]!, (string)c["text"]!, (string)c["why"]!,

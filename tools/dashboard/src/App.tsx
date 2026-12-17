@@ -3,7 +3,7 @@ import type { Docs } from './types';
 import { getJson } from './api';
 import { Select } from './Select';
 import { Sidebar, type Page } from './Sidebar';
-import { listItems, MainPage, Message, needsYou, useMainData } from './MainPage';
+import { listItems, MainPage, Message, totalOf, useMainData } from './MainPage';
 import { SavePage } from './Save';
 import { SettingsPage } from './Settings';
 import { FsdPage } from './FsdPage';
@@ -102,10 +102,10 @@ export function App() {
 
 const pageOf = (route: Route): Page => (route === 'settings' ? 'Settings' : route === 'fsd' ? 'FSD' : 'Truth map');
 
-/** One FSD's pages: the sidebar's count (D727 (1): the places that need the PM) is read once here, for every page. */
+/** One FSD's pages: the sidebar's count (D727 (1): how many things need the PM, D797) is read once here, for every page. */
 function DocShell({ docs, doc, route, visit }: { docs: Docs; doc: string; route: Route; visit: number }) {
   const data = useMainData(doc);
-  const need = data.map ? listItems(data.map, data.tests).filter(needsYou).length : 0;
+  const need = data.map ? totalOf(listItems(data.map, data.tests), 'needs') : 0;
   return (
     <div className="shell">
       <Sidebar project={docs.project} current={pageOf(route)} need={need} />

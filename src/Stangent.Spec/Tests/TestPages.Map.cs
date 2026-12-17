@@ -26,7 +26,7 @@ public static partial class TestPages
             if (TestCases.For(root, f, map.IsShared) is { } p) cases[f.Id] = (p, TestWords.For(words, p));
         var view = new View(map, Who(root), cases);
         var all = Counted(map, map.Areas.SelectMany(a => a.Flows).SelectMany(f => f.Paths));
-        var proposals = map.Areas.SelectMany(a => a.Flows.SelectMany(f => Proposals(view, a, f))).ToList();
+        var proposals = map.Areas.SelectMany(a => a.Flows.SelectMany(f => Proposals(view, f))).ToList();
         int Count(string mark) => all.Count(p => p.Mark == mark);
 
         // D768: one rank per feature: an FSD section by its permanent id, then the features the FSD has no section for, by name.
@@ -102,7 +102,7 @@ public static partial class TestPages
                 {
                     ["number"] = number, ["name"] = view.Of(f)?.Words is { } w && w.Lines.TryGetValue("B", out var said) ? said : f.Name,
                     ["tests"] = Coverage(Counted(map, f.Paths)), ["call"] = call.Length > 0 ? call : null, ["ownCall"] = map.FlowCalls.ContainsKey(f.Id),
-                    ["cases"] = new JsonArray([.. Proposals(view, a, f).Select(c => (JsonNode)new JsonObject
+                    ["cases"] = new JsonArray([.. Proposals(view, f).Select(c => (JsonNode)new JsonObject
                     {
                         ["number"] = $"{number} {c.Tag}", ["text"] = $"{c.Name}: {c.Text}", ["call"] = c.Answer?.Call, ["note"] = c.Answer?.Note,
                     })]),

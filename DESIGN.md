@@ -108,7 +108,7 @@ The same word means the same thing on every page.
 
 What the mockups settled; the dashboard's code reuses one of each.
 
-- **Sidebar.** Wordmark, a project switcher (button with a chevron), then the pages: Truth map, FSD (D733: the whole
+- **Sidebar.** Wordmark, a project switcher (the name with a small chevron and no frame, a ground only under the pointer; the plain name while there is one project), then the pages: Truth map, FSD (D733: the whole
   document to read and print, never a mark), with Settings at the bottom (D719: one main page holding the FSD's sections,
   rulings, tests and tickets; no Home D718, Releases D719, Contents D712; no Tests page D734: a part of the app opens from a
   section's Tests tab). The same on every page, same hrefs. The current page: `--accent` on `--accent-soft`.
@@ -133,13 +133,13 @@ What the mockups settled; the dashboard's code reuses one of each.
   lines here feels redundant"; 2026-12-14: "and the grey horizontal lines"). Counts on tabs are fine ("Waiting 1"), in `--ink-muted`. Not pills in a grey track. A hovered tab takes a `--control-border`
   underline (no background, no box edges; owner: "i dont like these verical lines"), so it reads as clickable; the
   focus ring shows only for the keyboard. To narrow a tab, one "Show" dropdown at the tab bar's right
-  (a secondary button opening a menu, `--shadow-popover`), and a line under the bar saying how many it hides (D729); the list on the left has the same dropdown inside its search box, after a `--rule` line, its button saying only what is shown (D778);
+  (D785's drop-down, its menu on `--shadow-popover`), and a line under the bar saying how many it hides (D729); the list on the left has the same dropdown inside its search box, after a `--rule` line, its button saying only what is shown (D778);
   never a second row of chips under the tabs.
 - **Buttons.** Three kinds only: primary (`--accent` fill, `--on-accent` text), secondary (`--surface` with `--control-border`),
   link (`--accent` text, no padding of its own). `--radius-control`, at least 44px for a primary action that stands alone, 40px for everything in one row (buttons, fields, drop-downs; D785), 36px in a table. D705: a finding's
   answers are secondary buttons of equal weight in the ruling strip (rule 8), "In my own words" a link after them; a
   sentence the answer needs opens in place under them, with "Record answer" as its primary. Save is the page's one primary.
-- **Drop-down (D785).** One look: the "Show" button's frame, bold value and arrow, which turns when it is open, and its menu
+- **Drop-down (D785).** One look: bold words and a small arrow, no frame (D798); a `--subtle` ground under the pointer and while open, when the arrow turns; its menu
   (`--shadow-popover`, 36px lines, the chosen one in `--accent`). Every one is `Select.tsx`, drawn by the page, never the browser's
   own list, which looks different in each browser (D786); arrows, Home, End, a letter, Enter and Escape work in it. "All" is the first
   choice, and a count in a menu counts things, as the tab's number does.

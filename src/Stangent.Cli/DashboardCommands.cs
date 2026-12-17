@@ -24,9 +24,11 @@ static class DashboardCommands
             // D721, D722: the tracker stangent.yaml names, opened per pull or post under this person's own sign-in.
             static Stangent.Tickets.IIssueTracker Open(StangentRepo repo) =>
                 Stangent.Tickets.Trackers.Open(repo, Stangent.Tickets.Secrets.SecretStores.Os(), Console.Error, new Stangent.Tickets.FolderRawSink(Stangent.Tickets.TicketPaths.TicketsDir(repo.Root)));
-            try { server = await DashboardServer.StartAsync(root, wanted, pages, DashboardServer.TokensFile(), openTracker: Open); }
+            // D795: another project picked on the page gets its own server, on a free port, until this command stops.
+            await using var projects = new DashboardProjects((other, all) => DashboardServer.StartAsync(other, 0, pages, DashboardServer.TokensFile(), openTracker: Open, projects: all));
+            try { server = await DashboardServer.StartAsync(root, wanted, pages, DashboardServer.TokensFile(), openTracker: Open, projects: projects); }
             catch (IOException e) { throw new StangentException("port_in_use", $"Port {wanted} on 127.0.0.1 is taken: {e.Message} Leave --port out to take a free one.", ExitCodes.Usage); }
-            await using (server)
+            projects.Started(root, server);
             {
                 var docs = DashboardServer.Docs(root)["docs"]!.AsArray();
                 // Printed now, not at the end: the server runs until stopped, and whoever started it needs the address.

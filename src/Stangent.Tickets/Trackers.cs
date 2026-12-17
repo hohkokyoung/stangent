@@ -70,6 +70,17 @@ public sealed class JiraTracker(StangentConfig.TicketsConfig settings, Func<Canc
         return new PostedComment(key, id);
     }
 
+    /// <summary>D796: called as the benchmark's copy of Sonarr's issues was made (D77). A write, so never tried twice.</summary>
+    public async Task<string> CreateAsync(NewTicket ticket, CancellationToken ct = default)
+    {
+        var r = await (await Connect(ct)).CallAsync("createJiraIssue", new Dictionary<string, object?>
+        {
+            ["cloudId"] = Site, ["projectKey"] = ticket.Project, ["issueType"] = ticket.Type, ["summary"] = ticket.Summary, ["description"] = ticket.Description,
+        }, ct);
+        return (string?)JiraParser.Payload(RawResult.From("createJiraIssue", r.Raw))["data"]?["key"]
+            ?? throw new StangentException("jira_unexpected_output", $"createJiraIssue returned no data.key; look in {ticket.Project} before creating it again.");
+    }
+
     public const string TransitionsOperation = "getTransitionsForJiraIssue";
     public const string TransitionOperation = "transitionJiraIssue";
 
@@ -166,6 +177,29 @@ public sealed class YouTrackTracker(StangentConfig.TicketsConfig settings, Func<
         var id = (string?)r?["id"]
             ?? throw new StangentException("youtrack_unexpected_output", $"Posting to {key} returned no comment id; check the ticket before posting again.");
         return new PostedComment(key, id);
+    }
+
+    /// <summary>D796: a new issue names its project by YouTrack's own id, read first from the project's short name; its type goes in the field
+    /// <c>tickets.youtrack.typeField</c> names.</summary>
+    public async Task<string> CreateAsync(NewTicket ticket, CancellationToken ct = default)
+    {
+        string? project = null;
+        for (var skip = 0; project is null; skip += 100)
+        {
+            var list = await Api.GetAsync($"admin/projects?fields=id,shortName&$skip={skip}&$top=100", ct) as System.Text.Json.Nodes.JsonArray ?? throw YouTrackParser.Unexpected("projects", "the projects aren't a JSON list");
+            project = (string?)list.OfType<System.Text.Json.Nodes.JsonObject>().FirstOrDefault(p => (string?)p["shortName"] == ticket.Project)?["id"];
+            if (project is null && list.Count < 100) throw new StangentException("not_found", $"YouTrack shows you no project {ticket.Project} (the first of tickets.projects).", ExitCodes.NotFound);
+        }
+        var r = await Api.PostAsync("issues?fields=idReadable", new()
+        {
+            ["project"] = new System.Text.Json.Nodes.JsonObject { ["id"] = project }, ["summary"] = ticket.Summary, ["description"] = ticket.Description, ["usesMarkdown"] = true,
+            ["customFields"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
+            {
+                ["name"] = Names.TypeField, ["$type"] = "SingleEnumIssueCustomField", ["value"] = new System.Text.Json.Nodes.JsonObject { ["name"] = ticket.Type },
+            }),
+        }, ct);
+        return (string?)r?["idReadable"]
+            ?? throw new StangentException("youtrack_unexpected_output", $"Creating the issue returned no id; look in {ticket.Project} before creating it again.");
     }
 
     /// <summary>D642 (6): YouTrack has no list of named moves. The moves offered are the State field's values, archived
@@ -281,6 +315,15 @@ public static class Trackers
 {
     /// <summary>D654: the tracker's name in messages, from <see cref="IIssueTracker.Source"/>.</summary>
     public static string Name(string source) => source switch { "youtrack" => "YouTrack", "jira" => "Jira", _ => "the ticket tracker" };
+
+    /// <summary>The ticket in its own tracker, for "Open in Jira": Jira's <c>/browse/KEY</c>, YouTrack's <c>/issue/KEY</c>.
+    /// None when the pull recorded no site, or the site is a replay's made-up address.</summary>
+    public static string? Url(string? source, string? site, string key)
+    {
+        if (string.IsNullOrWhiteSpace(site) || site.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase)) return null;
+        var host = site.Contains("://", StringComparison.Ordinal) ? site.TrimEnd('/') : "https://" + site.TrimEnd('/');
+        return source == "youtrack" ? $"{host}/issue/{Uri.EscapeDataString(key)}" : $"{host}/browse/{Uri.EscapeDataString(key)}";
+    }
 
     /// <summary>The tracker <c>stangent.yaml</c> asks for: the replay folder when <c>tickets.replay</c> is set (or
     /// <c>adapters.tickets: file</c>), YouTrack with <c>adapters.tickets: youtrack</c> (D642), otherwise Jira.</summary>

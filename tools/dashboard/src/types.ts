@@ -258,8 +258,6 @@ export type EdgeCase = Answered & {
   /** D774: critical or important is a real problem the app doesn't handle; not-needed is fine as it is. */
   answer: Exclude<Priority, ''> | null;
   note: string | null;
-  /** Answered for the kind across the whole area (in Claude Code); a behaviour's own answer wins. */
-  ofArea: boolean;
   /** One of the AI's own cases, beyond the six kinds code looks for (D634). */
   own: boolean;
   /** The code it cited has changed since. */
@@ -268,7 +266,16 @@ export type EdgeCase = Answered & {
   weight?: 'serious' | 'minor' | null;
   weightWhy?: string | null;
   weightBy?: 'code' | 'ai' | null;
+  /** D797, on one called critical or important: the key that never changes, the ticket it became (D796) and its address there. */
+  key?: string; ticket?: string | null; url?: string | null;
+  /** Tickets pulled on this machine whose own code it is in. */
+  tickets?: string[];
+  /** A fix tried on this machine: `stop` is why it ended, null while it runs. */
+  fix?: { branch: string | null; stop: string | null } | null;
 };
+
+/** D795: a project whose dashboard was opened on this machine. */
+export type Project = { path: string; name: string; current: boolean };
 
 export type Behaviour = Answered & {
   number: string;
@@ -370,6 +377,8 @@ export type FeatureGroup = { id: string; title: string; doc: string | null; sect
 export type TestsData = {
   mapId: string;
   areas: TestArea[];
+  /** D796: the project's tracker, "Jira" or "YouTrack"; none, and an edge case is fixed by its own key. */
+  tracker?: string | null;
   /** D757: each FSD section something the app does belongs to. */
   sections?: SectionRank[];
   /** D761: every feature that holds a behaviour, in the order they are listed. */

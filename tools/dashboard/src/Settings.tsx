@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { applyTheme, chosenTheme, themeKey } from './theme';
+import { applyTheme, chosenTheme, keepTheme } from './theme';
 
 type Choice = 'system' | 'light' | 'dark';
 
@@ -7,10 +7,7 @@ type Choice = 'system' | 'light' | 'dark';
 export function SettingsPage() {
   const [theme, setTheme] = useState<Choice>(chosenTheme() ?? 'system');
   const pick = (t: Choice) => {
-    try {
-      if (t === 'system') localStorage.removeItem(themeKey);
-      else localStorage.setItem(themeKey, t);
-    } catch { /* a browser that keeps nothing still shows the choice until the page closes */ }
+    keepTheme(t);
     setTheme(t);
     applyTheme();
   };

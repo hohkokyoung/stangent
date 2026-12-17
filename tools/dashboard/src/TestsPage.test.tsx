@@ -8,7 +8,7 @@ afterEach(cleanup);
 Element.prototype.scrollIntoView ??= function () {};
 
 const edge = (over: Partial<EdgeCase> = {}): EdgeCase => ({
-  number: '3.1 E6', name: 'The same action twice, fast', saved: true, ofArea: false, own: false, stale: false, answer: null, note: null,
+  number: '3.1 E6', name: 'The same action twice, fast', saved: true, own: false, stale: false, answer: null, note: null,
   text: 'Clicking the star several times quickly may leave the list wrong.', ...over,
 });
 const behaviour = (over: Partial<Behaviour> = {}): Behaviour => ({
@@ -267,9 +267,8 @@ describe('an area of the app (D708, D714)', () => {
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('3.1 E6', 'clear'));
   });
 
-  it('words who answered, the whole area\'s answer and a priority not saved', () => {
+  it('words who answered and a priority not saved', () => {
     expect(caseSaid(edge({ answer: 'not-needed', by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat on 1 Dec 2026.');
-    expect(caseSaid(edge({ answer: 'not-needed', ofArea: true, by: 'Pat', on: '2026-12-01' }))).toBe('Decided by Pat for this whole part of the app on 1 Dec 2026.');
     expect(caseSaid(edge({ answer: 'important', note: 'It should toggle once.', saved: false }))).toBe('What should happen instead: “It should toggle once.”');
     expect(caseSaid(edge())).toBe('');
     expect(priorityWho({ priority: 'critical', saved: false })).toBe('Priority not saved yet.');

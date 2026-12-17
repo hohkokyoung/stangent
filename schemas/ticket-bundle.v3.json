@@ -324,10 +324,31 @@
       "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
     },
     "source": {
-      "description": "The tracker the ticket lives in.",
+      "description": "The tracker the ticket lives in; stangent for a known edge case (D794), which lives in none.",
       "enum": [
-        "jira"
+        "jira",
+        "youtrack",
+        "stangent"
       ]
+    },
+    "knownCases": {
+      "description": "D636 (5), D794: the edge cases the PM called critical or important on the flows the ticket's own code is on. Missing in a bundle built before D794, read as none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "call", "behaviour", "name", "text", "note", "stale", "lines"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "description": "What `fix-run.sh` takes: EDGECASE-48213077.", "type": "string" },
+          "call": { "enum": ["critical", "important"] },
+          "behaviour": { "type": "string" },
+          "name": { "type": "string" },
+          "text": { "type": "string" },
+          "note": { "description": "What should happen instead, in the PM's words.", "type": ["string", "null"] },
+          "stale": { "description": "Its behaviour's code changed since the case was written.", "type": "boolean" },
+          "lines": { "type": "array", "items": { "type": "string" } }
+        }
+      }
     },
     "raw": {
       "description": "The raw tool results the ticket was read from, with their hashes (D73).",

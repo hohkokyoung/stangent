@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { Answered, Behaviour, BehaviourParts, FeatureRank, BehaviourRule, Coverage, EdgeCase, Priority, RuleMark, TestArea, TestsData, TestsSaved } from './types';
 import { ApiError, postJson } from './api';
 import { ChevronRight, Flag } from './icons';
 import { Select } from './Select';
 import { Dot, Inline } from './TruthMap';
-import { dayOf, noGitName } from './words';
+import { dayOf, listed, noGitName } from './words';
 
 // D708 (1): the server decides the word; the page only says it (DESIGN.md's status words).
 export const coverageWords: Record<Coverage, string> = {
@@ -451,9 +451,43 @@ export function weightSaid(c: EdgeCase): string {
 /** Who decided an edge case, and what they said should happen. */
 export function caseSaid(c: EdgeCase): string {
   if (c.answer === null) return '';
-  const who = c.ofArea ? `${c.by ? `Decided by ${c.by}` : 'Decided'} for this whole part of the app${onDay(c.on)}.` : c.by && c.saved ? `Decided by ${c.by}${onDay(c.on)}.` : '';
+  const who = c.by && c.saved ? `Decided by ${c.by}${onDay(c.on)}.` : '';
   const note = c.note ? `${c.answer === 'not-needed' ? 'Note' : 'What should happen instead'}: “${c.note}”` : '';
   return [who, note].filter(Boolean).join(' ');
+}
+
+/** D797: the project's tracker and what makes a ticket of an edge case, for every row below. */
+export const CaseTickets = createContext<{ tracker: string | null; create: (key: string) => Promise<void> }>({ tracker: null, create: async () => undefined });
+
+/** What was done about a known edge case on this machine; nothing said when nothing was. */
+export function fixSaid(c: EdgeCase): string {
+  if (!c.fix) return '';
+  if (c.fix.stop === null) return 'A fix was started.';
+  return c.fix.stop === 'fixed' ? `Fixed on the branch ${c.fix.branch}, to review and merge.` : 'A fix was tried and stopped; its report says why.';
+}
+
+/** D796, D797: the ticket a real problem became, or the click that makes it one in the project's own tracker, under this person's sign-in. */
+function CaseTicket({ c }: { c: EdgeCase }) {
+  const { tracker, create } = useContext(CaseTickets);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!c.key) return null;
+  const make = async () => {
+    setBusy(true);
+    setError(null);
+    try { await create(c.key!); } catch (e) { setError((e as Error).message); }
+    setBusy(false);
+  };
+  const also = c.tickets?.length ? `${listed(c.tickets)} ${c.tickets.length === 1 ? 'touches' : 'touch'} this code too.` : '';
+  return (
+    <>
+      {c.ticket ? <p className="note">Ticket {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.ticket}</a> : c.ticket}</p>
+        : !tracker ? <p className="note"><code>{c.key}</code></p>
+        : c.saved && <button type="button" className="link-button inline" disabled={busy} onClick={make}>{busy ? `Creating a ${tracker} ticket…` : `Create ${tracker} ticket`}</button>}
+      {(fixSaid(c) || also) && <p className="note">{[fixSaid(c), also].filter(Boolean).join(' ')}</p>}
+      {error && <p className="answer-error" role="alert">{error}</p>}
+    </>
+  );
 }
 
 /** D774: an edge case is a row like a rule's: what could happen, its state, its flag. A real problem can say what should happen instead. */
@@ -465,7 +499,7 @@ function EdgeCaseRow({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
   const problem = c.answer === 'critical' || c.answer === 'important';
   const said = caseSaid(c), id = `note-${c.number.replace(/[^0-9a-zA-Z]+/g, '-')}`;
   // Ranked again, a real problem keeps what the PM said should happen.
-  const pick = (p: Priority) => (problem && !c.ofArea && c.note && (p === 'critical' || p === 'important') ? onAnswer(c.number, p, c.note) : onAnswer(c.number, p || 'clear'));
+  const pick = (p: Priority) => (problem && c.note && (p === 'critical' || p === 'important') ? onAnswer(c.number, p, c.note) : onAnswer(c.number, p || 'clear'));
   const record = async () => {
     setBusy(true);
     setError(null);
@@ -485,9 +519,10 @@ function EdgeCaseRow({ c, onAnswer }: { c: EdgeCase; onAnswer: TestAnswer }) {
         {weightSaid(c) && <p className="note">{weightSaid(c)}</p>}
         {c.stale && <p className="note">The code it cited has changed since; check it still holds.</p>}
         {said && <p className="note">{said}</p>}
-        {problem && !c.ofArea && !noting && (
+        {problem && !noting && (
           <button type="button" className="link-button inline" onClick={() => { setNote(c.note ?? ''); setNoting(true); }}>{c.note ? 'Change what should happen' : 'Say what should happen instead'}</button>
         )}
+        {problem && !noting && <CaseTicket c={c} />}
         {noting && problem && (
           <div className="answer-words">
             <label htmlFor={id}>What should happen instead? (optional)</label>

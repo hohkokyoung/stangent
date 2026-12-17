@@ -43,11 +43,11 @@ static class TestsCommands
         map.SetAction(pr => Cli.Run(pr, "tests map", ctx => TestPages.Map(ctx.Repo.Root, pr.GetValue(mapOf))));
         tests.Subcommands.Add(map);
 
-        var answerNumber = new Argument<string>("number") { Description = "A feature as `tests map` lists it (S-0025, or \"feature:Email\", D768), an area's number (3), a flow's (3.7), or an edge case (\"3.7 E6\", or \"3 E6\" for the area, or the AI's own \"3.7 X1\")." };
+        var answerNumber = new Argument<string>("number") { Description = "A feature as `tests map` lists it (S-0025, or \"feature:Email\", D768), an area's number (3), a flow's (3.7), or an edge case (\"3.7 E6\", or the AI's own \"3.7 X1\")." };
         var answerCall = new Argument<string>("call") { Description = "critical, important, not-needed or clear. For an edge case, critical or important: a real problem the app doesn't handle; not-needed: fine as it is (D774)." };
         var answerMap = new Option<string?>("--map") { Description = "The map id the numbers are from (`tests map`): an answer by an old number is refused." };
         var answerNote = new Option<string?>("--note") { Description = "For an edge case: what should happen instead, in the PM's words (\"should be once\")." };
-        var answer = new Command("answer", "Record the PM's call on a feature, an area or one flow or an edge case (3.7 E6, or 3 E6 for the area, or the AI's own 3.7 X1): critical, important, not-needed or clear, in specs/tests/answers.yaml (D487, D506, D508, D634, D774), so nobody edits it; nothing is committed.") { answerNumber, answerCall, answerMap, answerNote };
+        var answer = new Command("answer", "Record the PM's call on a feature, an area or one flow or an edge case (3.7 E6, or the AI's own 3.7 X1): critical, important, not-needed or clear, in specs/tests/answers.yaml (D487, D506, D508, D634, D774), so nobody edits it; nothing is committed.") { answerNumber, answerCall, answerMap, answerNote };
         answer.SetAction(pr => Cli.Run(pr, "tests answer", ctx => TestPages.Answer(ctx.Repo.Root, pr.GetValue(answerNumber)!, pr.GetValue(answerCall)!, pr.GetValue(answerMap), pr.GetValue(answerNote))));
         tests.Subcommands.Add(answer);
 

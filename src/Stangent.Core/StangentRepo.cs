@@ -249,6 +249,7 @@ public sealed class StangentConfig
         public string Auth { get; set; } = "oauth";
         /// <summary>The account's email, for <c>apiToken</c>.</summary>
         public string? Email { get; set; }
+        /// <summary>The tracker's project keys Stangent may read and post in; a new ticket (D796) goes in the first.</summary>
         public List<string> Projects { get; set; } = [];
         /// <summary>Issue types that are bugs (D75).</summary>
         public List<string> BugTypes { get; set; } = ["Bug"];

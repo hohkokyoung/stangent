@@ -51,7 +51,7 @@ public sealed class DashboardServer : IAsyncDisposable
     /// <param name="openTracker">D721, D722: opens the ticket tracker <c>stangent.yaml</c> names, for "Check for new comments"
     /// and "Post to KEY"; none, and those say the dashboard has no tracker.</param>
     public static async Task<DashboardServer> StartAsync(string repoRoot, int port, string pagesDir, string tokensFile, CancellationToken ct = default,
-        Func<StangentRepo, Stangent.Tickets.IIssueTracker>? openTracker = null)
+        Func<StangentRepo, Stangent.Tickets.IIssueTracker>? openTracker = null, DashboardProjects? projects = null)
     {
         // The content root is Stangent's own folder, so nothing in the user's repo (an appsettings.json) configures this server.
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory, Args = [] });
@@ -76,6 +76,19 @@ public sealed class DashboardServer : IAsyncDisposable
 
         var writes = new DashboardWrites(repoRoot, openTracker);
         app.MapGet("/api/docs", () => Json(Docs(repoRoot)));
+        // D795: the projects opened before on this machine, and the address one of them answers at.
+        app.MapGet("/api/projects", () => Do(() => projects?.List(repoRoot) ?? new JsonObject { ["projects"] = new JsonArray() }));
+        app.MapPost("/api/projects/open", async (HttpRequest req) =>
+        {
+            var body = await Body(req);
+            return Do(() => (projects ?? throw new StangentException("not_found", "This dashboard shows one project only.", ExitCodes.NotFound)).OpenAsync((string?)body?["path"]).GetAwaiter().GetResult());
+        });
+        // D796: one of them as a ticket in the project's tracker, by a person's click.
+        app.MapPost("/api/edge-cases/ticket", async (HttpRequest req) =>
+        {
+            var body = await Body(req);
+            return Do(() => writes.CreateEdgeCaseTicket((string?)body?["key"]));
+        });
         // D706: the FSD as last committed, laid out for reading (and printing to PDF).
         app.MapGet("/api/fsd/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => FsdReading.Build(repoRoot, doc)) : NoDoc(doc));
         app.MapGet("/api/changes/{doc}", (string doc) => Known(repoRoot, doc) ? Do(() => writes.Changes(doc)) : NoDoc(doc));

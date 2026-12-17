@@ -61,10 +61,11 @@ h2:focus-visible { outline-offset: 4px; }
   margin-top: var(--space-4);
   min-height: calc(100% - var(--space-10));
 }
-/* Not a switcher yet (one project): plain text, no control's frame. */
-.project { display: flex; flex-direction: column; padding: 0 var(--space-3); }
-.project-label { font-size: var(--text-meta); color: var(--ink-muted); }
-.project-name { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+/* The name alone (D797): plain text with one project on this machine; with several a small arrow beside it, and a ground only under the pointer. */
+.project { display: flex; flex-direction: column; }
+.project-name { padding: var(--space-2) var(--space-3); font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.project .select { display: flex; max-width: 100%; margin: 0; }
+.project .show-button { flex: 1; min-height: 36px; justify-content: flex-start; padding: var(--space-2) var(--space-3); }
 .nav { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-small); font-weight: 500; }
 .nav-bottom { margin-top: auto; }
 .nav-item {
@@ -389,15 +390,15 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .sub-row .priority { margin-block: -8px; }
 .sub-row .priority-pick { flex-wrap: wrap; gap: 0 var(--space-2); }
 .behaviour-head .priority:has(.dot-word), .sub-row .priority:has(.dot-word) { margin-bottom: 0; }
-/* In a table's row: smaller; under a behaviour a quiet word until pointed at, since a box on every row would touch its lines. */
+/* In a table's row: smaller; without a frame, as every drop-down (D798); under a behaviour its word is lighter too. */
 .row-select {
-  display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; padding: 0 var(--space-2); border: 1px solid var(--control-border); border-radius: var(--radius-control);
-  background: var(--surface); font-size: var(--text-small); font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control);
+  background: transparent; font-size: var(--text-small); font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer;
 }
 .row-select:hover:not(:disabled) { background: var(--subtle); }
 .row-select:disabled { opacity: 0.55; cursor: default; }
-.sub-row .row-select { margin-left: calc(-1 * var(--space-2) - 1px); border-color: transparent; background: transparent; font-weight: 400; }
-.sub-row .row-select:hover, .sub-row .row-select[aria-expanded='true'] { border-color: var(--control-border); }
+.sub-row .row-select { font-weight: 400; }
+.row-select[aria-expanded='true'] { background: var(--subtle); }
 .part-more { padding: var(--space-3) 0; border-top: 1px solid var(--rule); }
 .set-aside .rule-text { color: var(--ink-muted); }
 .full-name { max-width: 72ch; color: var(--ink-body); }
@@ -446,7 +447,7 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
   appearance: none; width: 14px; height: 14px; margin: 0 var(--space-2); cursor: pointer; background: var(--ink-icon);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.find .select { display: flex; flex-shrink: 0; margin: var(--space-2) 0; border-left: 1px solid var(--rule); }
+.find .select { display: flex; flex-shrink: 0; max-width: 100%; margin: var(--space-2) 0; border-left: 1px solid var(--rule); }
 .find .show-button { min-height: 0; margin: calc(-1 * var(--space-2)) 0; padding: 0 var(--space-3); border: 0; border-radius: 0 var(--radius-control) var(--radius-control) 0; background: transparent; }
 .find .show-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* The button says only what is shown; "Show" is for a screen reader. */
@@ -534,7 +535,11 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 /* D786: the one drop-down (Select.tsx): its button, and the menu it places on the screen itself. */
 .select { display: inline-flex; min-width: 0; max-width: 100%; }
 .select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.show-button { max-width: 100%; gap: var(--space-2); font-weight: 600; }
+/* D798: the words and a small arrow, no frame; a ground under the pointer and while it is open. Set out by its padding, so its words stand
+   in line with what is above and under them. */
+.select:where(:has(> .show-button)) { max-width: calc(100% + 2 * var(--space-2)); margin-inline: calc(-1 * var(--space-2)); }
+.show-button { max-width: 100%; gap: var(--space-2); padding-inline: var(--space-2); border-color: transparent; background: transparent; font-weight: 600; }
+.show-button[aria-expanded='true'] { background: var(--subtle); }
 .show-label { font-weight: 400; color: var(--ink-muted); }
 .menu {
   position: fixed;

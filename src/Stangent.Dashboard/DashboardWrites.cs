@@ -6,6 +6,7 @@ using Stangent.Spec.Fsd;
 using Stangent.Spec.Groups;
 using Stangent.Spec.Tests;
 using Stangent.Tickets;
+using Stangent.Tickets.EdgeCases;
 
 namespace Stangent.Dashboard;
 
@@ -413,7 +414,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     /// <summary>The Tests page's data (<see cref="TestPages.Overview"/>), with the branch and the git name a save would use.</summary>
     public JsonObject Tests()
     {
-        var page = TestPages.Overview(repoRoot);
+        var page = EdgeCaseTickets.Annotate(Repo(), TestPages.Overview(repoRoot));
         var user = Git(repoRoot, ["config", "user.name"])?.Trim();
         page["user"] = string.IsNullOrEmpty(user) ? null : user;
         page["branch"] = Git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim();
@@ -478,6 +479,35 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
 
     IIssueTracker Tracker(StangentRepo repo) => openTracker?.Invoke(repo)
         ?? throw new StangentException("no_tracker", "This dashboard wasn't started with a ticket tracker.", ExitCodes.Usage);
+
+    /// <summary>D796: an edge case as a ticket in the project's tracker, under this person's sign-in, then one commit of the file that says which
+    /// ticket it is. The ticket exists whatever git says, so a commit that fails is said, not thrown.</summary>
+    public JsonObject CreateEdgeCaseTicket(string? key)
+    {
+        if (!EdgeCaseTickets.Is(key)) throw new StangentException("bad_ticket", "Say which edge case to create a ticket for.", ExitCodes.Usage);
+        lock (gate)
+        {
+            var repo = Repo();
+            var who = Git(repoRoot, ["config", "user.name"])?.Trim() is { Length: > 0 } u ? u : "someone";
+            IIssueTracker? tracker = null;
+            JsonObject created;
+            try
+            {
+                tracker = Tracker(repo);
+                created = EdgeCaseTickets.CreateAsync(repo, tracker, key!, who).GetAwaiter().GetResult();
+            }
+            catch (StangentException) { throw; }
+            catch (Exception e) when (e is not OperationCanceledException) { throw TrackerFailed(tracker, e); }
+            finally { tracker?.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            try
+            {
+                GitOrThrow(repoRoot, ["add", "--", EdgeCaseTickets.TicketsFile]);
+                GitOrThrow(repoRoot, ["commit", "-q", "-m", $"{(string)created["ticket"]!} created for an edge case, from the Stangent dashboard\n\n{key} (D796).", "--", EdgeCaseTickets.TicketsFile]);
+            }
+            catch (StangentException e) { created["notCommitted"] = $"{(string)created["ticket"]!} was created, but {EdgeCaseTickets.TicketsFile} wasn't committed: {e.Message}"; }
+            return created;
+        }
+    }
 
     /// <summary>A tracker call that failed for a reason of its own (no sign-in, no network), said in words.</summary>
     static StangentException TrackerFailed(IIssueTracker? tracker, Exception e) =>

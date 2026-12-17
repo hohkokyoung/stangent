@@ -77,6 +77,8 @@ public static class TicketBundle
                 .OfType<Node>().Where(n => n.File is not null && n.Line > 0 && n.EndLine >= n.Line).Select(n => new TruthList.Span(n.File!, n.Line, n.EndLine)))
             .Distinct().ToList();
         var truth = TruthList.Build(repo, truthFiles, truthSpans);
+        // D636 (5), D794: the edge cases the PM called real problems on the flows this ticket's own code is on.
+        var knownCases = EdgeCases.EdgeCaseTickets.On(repo.Root, key, TruthList.FlowsOn(repo.Root, truthSpans, truth));
         // D458 (1): where the data the starting points hold goes, by the graph's lines. Small and never cut.
         var valuePath = ValuePathOf(repo, ctx, list);
 
@@ -134,6 +136,7 @@ public static class TicketBundle
                 ["pages"] = pages,
                 ["sections"] = Sections(repo, ctx, included.Select(d => d.Id).ToHashSet(StringComparer.Ordinal)),
                 ["truth"] = truth.DeepClone(),
+                ["knownCases"] = knownCases.DeepClone(),
                 ["impact"] = shownImpact.DeepClone(),
                 ["valuePath"] = valuePath.DeepClone(),
                 // A cut page point keeps its citations (it is a starting point); a cut page that only explains a file
@@ -502,6 +505,14 @@ public static class TicketBundle
         }
 
         TruthList.Markdown(md, b["truth"] as JsonObject);
+
+        if (b["knownCases"] is JsonArray { Count: > 0 } known)
+        {
+            md.Append("## Known edge cases here\n\nReal problems, the PM says, on the behaviours this ticket's code is on. Not part of this ticket unless it asks for them; a change here shouldn't make them worse.\n\n");
+            foreach (var c in known.OfType<JsonObject>())
+                md.Append($"- **{c["key"]}** ({c["call"]}), {Inline((string)c["behaviour"]!).TrimEnd('.')}: {Inline((string)c["text"]!)}{((string?)c["note"] is { } note ? $" Should be: {Inline(note)}" : "")}{((bool)c["stale"]! ? " ⚠️ The code changed since this was written." : "")} ({string.Join(", ", c["lines"]!.AsArray().Select(l => $"`{l}`"))})\n");
+            md.Append('\n');
+        }
 
         md.Append("## Impact\n\n");
         md.Append(b["impact"]!["groups"]!.AsArray().Count == 0 ? "No symbols to start from.\n\n" : ImpactAnalyzer.Markdown(b["impact"]!.AsObject()) + "\n");

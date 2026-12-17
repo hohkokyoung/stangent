@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Text.Json.Nodes;
 using Stangent.Core;
 using Stangent.Tickets;
+using Stangent.Tickets.EdgeCases;
 using Stangent.Tickets.Secrets;
 
 /// <summary><c>stangent ticket …</c>: a Jira ticket becomes a checked context bundle (Phase 3, D69–D82).</summary>
@@ -17,8 +18,17 @@ static class TicketCommands
         var pull = new Command("pull", "Read a ticket, its comments and attachments into .stangent/tickets/<KEY>/ (code only, D72).") { KeyArg };
         pull.SetAction(pr => Cli.Run(pr, "ticket pull", ctx => Async(async () =>
         {
+            // D794: a known edge case is a ticket Stangent makes itself: no tracker is asked, and no reply to a question can be on it.
+            if (EdgeCaseTickets.Is(pr.GetValue(KeyArg)))
+            {
+                var own = Summary(ctx, await EdgeCaseTickets.PullAsync(ctx.Repo, pr.GetValue(KeyArg)!, Who(ctx)));
+                own["read"] = "dashboard";
+                return own;
+            }
             await using var tracker = Tracker(ctx);
             var t = await TicketPull.RunAsync(ctx.Repo, tracker, pr.GetValue(KeyArg)!);
+            // D796: a ticket made from an edge case starts where the case's code is, so no AI searches for it.
+            if (EdgeCaseTickets.CaseOf(ctx.Repo.Root, (string)t["key"]!) is { } edgeCase) EdgeCaseTickets.AddStarts(ctx.Repo, (string)t["key"]!, edgeCase, Who(ctx));
             var summary = Summary(ctx, t);
             summary["read"] = tracker.Replaying ? "replay" : "live";
             // Truth map layer 5 (D364, D374): a `Ruling:` reply to the PM's question, drafted into rulings.yaml uncommitted.
@@ -45,6 +55,18 @@ static class TicketCommands
             return (JsonNode)summary;
         })));
         ticket.Subcommands.Add(pull);
+
+        // D796: a known edge case as a ticket in the project's tracker; and what a fix of one runs on, for fix-run.sh.
+        var create = new Command("create", "Create a ticket in the project's tracker (the first of tickets.projects) for a known edge case, EDGECASE-…, under your own login; once only (D796). Writes specs/tests/tickets.json, uncommitted.") { KeyArg };
+        create.SetAction(pr => Cli.Run(pr, "ticket create", ctx => Async(async () =>
+        {
+            await using var tracker = Tracker(ctx);
+            return (JsonNode)await EdgeCaseTickets.CreateAsync(ctx.Repo, tracker, pr.GetValue(KeyArg)!, Who(ctx));
+        })));
+        ticket.Subcommands.Add(create);
+        var edge = new Command("edge-case", "Whether a key is a known edge case or the ticket made from one, and the key its fix runs on (D796). Reads only.") { KeyArg };
+        edge.SetAction(pr => Cli.Run(pr, "ticket edge-case", ctx => (JsonNode)new JsonObject { ["fixKey"] = EdgeCaseTickets.FixKey(ctx.Repo, pr.GetValue(KeyArg)!) }));
+        ticket.Subcommands.Add(edge);
 
         // AU.1 (D699): every pull of the ticket and what changed between them, from the versions kept under pulls/.
         var historyFormat = new Option<string>("--format") { Description = "json (default) or md." };
@@ -131,7 +153,7 @@ static class TicketCommands
 
     }
 
-    public static IIssueTracker Tracker(CliContext ctx) =>
+    public static IIssueTracker Tracker(CliContext ctx, string? key = null) => EdgeCaseTickets.Is(key) ? new EdgeCaseTracker(ctx.Repo) :
         Trackers.Open(ctx.Repo, SecretStores.Os(), Console.Error, new FolderRawSink(TicketPaths.TicketsDir(ctx.Repo.Root)));
 
     /// <summary>Who made a change, for the record (D70): git's user.name in the repo, else "developer".</summary>

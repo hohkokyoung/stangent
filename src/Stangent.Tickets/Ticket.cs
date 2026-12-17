@@ -79,6 +79,9 @@ public sealed record RawResult(string Name, string Hash, string Json)
 /// <summary>A file a ticket attachment was saved to, with its content hash (D72).</summary>
 public sealed record SavedFile(string Path, long Bytes, string Hash);
 
+/// <summary>A ticket to create (D796): the tracker's project key, the issue type, and its words as Markdown.</summary>
+public sealed record NewTicket(string Project, string Type, string Summary, string Description);
+
 public sealed record PostedComment(string Key, string CommentId);
 
 /// <summary>
@@ -96,6 +99,10 @@ public interface IIssueTracker : IAsyncDisposable
     Task<SavedFile> DownloadAsync(Ticket ticket, TicketAttachment attachment, string destination, CancellationToken ct = default);
     /// <summary>Posts a comment under the signed-in person's own login (D74).</summary>
     Task<PostedComment> PostCommentAsync(string key, string markdown, CancellationToken ct = default);
+
+    /// <summary>D796: a new ticket, under the signed-in person's own login; its key. Only a known edge case becomes one, on a person's click or command.</summary>
+    Task<string> CreateAsync(NewTicket ticket, CancellationToken ct = default) =>
+        throw new StangentException("no_create", $"{Source} can't be given a new ticket from here.", ExitCodes.Usage);
 
     /// <summary>D642 (6): true when <see cref="TransitionsAsync"/> lists exactly the moves the workflow allows (Jira); false
     /// when it lists every status and the tracker's own rules may still refuse one at the move (YouTrack).</summary>

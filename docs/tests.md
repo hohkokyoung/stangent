@@ -249,10 +249,10 @@ Layer 5 with D507's wording. Paid, D60's three parts, run by `plugin/scripts/tes
 - **One rule's priority (D773):** `rules:` in `answers.yaml`, `'flow:<id> rule <the code's words>': critical|important|not-needed` (the usual way is `rule the usual way`, a guard `rule guard: …`), given from the
   dashboard (`tests answer "7.1 R3f2a91bc" critical`, the tag a hash of the key). `tests fill` takes critical, then important rules before its own order, gives "not needed" none, and takes a marked rule alone when nothing
   ranks its behaviour. One whose words left the code is listed by `tests map` (`rulesGone`).
-- **Edge-case answers (D774):** `stangent tests answer "3.7 E6" critical|important|not-needed|clear [--note "should be once"] --map <id>`, or `"3 E6"` for the kind across the area (a flow's own answer wins).
-  Critical or important: a real problem the app doesn't handle, shown as "critical, not handled"; not-needed (or "fine"): fine as it is. Kept under `cases:` in `answers.yaml` (`'flow:<id> E6': critical 'note'`,
-  `'area:<name> E6': not-needed`). Answers from before are read: `gap serious` as critical, `gap` as important, `fine` as not-needed. Refused where no such case is proposed. The writer's own: `"3.7 X1"` on its
-  flow only; `"3 X1"` and an `area:… X1` line are refused, as each is its own kind. Nothing downstream turns one into a test or a fix yet (D636; layer 7 fills tests only for what the app already handles).
+- **Edge-case answers (D774):** `stangent tests answer "3.7 E6" critical|important|not-needed|clear [--note "should be once"] --map <id>`, each on its own behaviour. `"3 E6"`, for a whole part of the app, is refused (D792).
+  Critical or important: a real problem the app doesn't handle, shown as "critical, not handled"; not-needed (or "fine"): fine as it is. Kept under `cases:` in `answers.yaml` (`'flow:<id> E6': critical 'note'`);
+  an `area:` line from before D792 answers nothing, and `tests map` fails naming it until it is taken out. Answers from before are read: `gap serious` as critical, `gap` as important, `fine` as not-needed. Refused where no such case is proposed. The writer's own: `"3.7 X1"` on its
+  flow. One called critical or important gets its ticket from its row on the Tests tab, and `fix-run.sh <ticket>` proves and fixes it (D794, `docs/fix.md`).
 
 ## `stangent tests read` and `read-check`: an AI reads what code can't switch off (D522, D523, D528)
 

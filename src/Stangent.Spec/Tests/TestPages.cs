@@ -122,7 +122,7 @@ public static partial class TestPages
         public IReadOnlyDictionary<string, IReadOnlyList<TabRow>> LineTabs { get; init; } = new Dictionary<string, IReadOnlyList<TabRow>>(StringComparer.Ordinal);
         /// <summary>D761: every tab the app has, one no behaviour is on included.</summary>
         public IReadOnlyList<TabRow> AllTabs { get; init; } = [];
-        /// <summary>D508 (6): edge-case answers by <c>flow:&lt;id&gt; E6</c> or <c>area:&lt;name&gt; E6</c>.</summary>
+        /// <summary>D508 (6): edge-case answers by <c>flow:&lt;id&gt; E6</c> or <c>flow:&lt;id&gt; X1</c>.</summary>
         public required IReadOnlyDictionary<string, Given> CaseCalls { get; init; }
         /// <summary>D773: the PM's priority on one rule of a behaviour, by its key (<see cref="RuleKey"/>).</summary>
         public IReadOnlyDictionary<string, Given> RuleCalls { get; init; } = new Dictionary<string, Given>(StringComparer.Ordinal);
@@ -151,9 +151,8 @@ public static partial class TestPages
         }
         public bool IsShared(PathRow p) => p.Place is { } at && Shared.ContainsKey(at);
 
-        /// <summary>The PM's answer on a flow's edge case of one kind: the flow's own, else the area's for that kind.</summary>
-        public (Given Answer, bool OfArea)? CaseOf(AreaRow a, FlowRow f, int kind) =>
-            CaseCalls.TryGetValue(CaseKey(f, kind), out var own) ? (own, false) : CaseCalls.TryGetValue(CaseKey(a, kind), out var all) ? (all, true) : null;
+        /// <summary>The PM's answer on a flow's edge case of one kind: its own only, never one for a whole part of the app (D792).</summary>
+        public Given? CaseOf(FlowRow f, int kind) => CaseCalls.GetValueOrDefault(CaseKey(f, kind));
     }
 
     /// <summary>Reads the committed files into the numbered map. Refuses (D111) when there are no flow files.</summary>
@@ -404,7 +403,6 @@ public static partial class TestPages
     };
 
     public static string CaseKey(FlowRow f, int kind) => $"flow:{f.Id} E{kind}";
-    public static string CaseKey(AreaRow a, int kind) => $"area:{a.Name} E{kind}";
     /// <summary>D634 (4): the PM's answer on one of the writer's own cases, by its permanent number on the flow.</summary>
     public static string OwnKey(string flowId, int n) => $"flow:{flowId} X{n}";
 
@@ -551,11 +549,11 @@ public static partial class TestPages
         foreach (var (k, v) in map.CaseCalls)
         {
             var m = CaseKeyRx().Match(k);
-            if (!m.Success) { problems.Add($"line {v.Line}: '{k}' isn't `flow:<id> E<1-6>`, `area:<name> E<1-6>` or `flow:<id> X<n>`"); continue; }
-            if (m.Groups["x"].Success && m.Groups["t"].Value == "area") { problems.Add($"line {v.Line}: '{k}': a case of the writer's own is answered on its flow, never for an area"); continue; }
+            if (!m.Success) { problems.Add($"line {v.Line}: '{k}' isn't `flow:<id> E<1-6>` or `flow:<id> X<n>`"); continue; }
+            // D792: an answer for a whole part of the app counts for nothing any more, and is named here rather than dropped.
+            if (m.Groups["t"].Value == "area") { problems.Add($"line {v.Line}: '{k}' answers a whole part of the app, which no longer counts: an edge case is answered on its own behaviour. Take this line out, then answer the ones that wait again"); continue; }
             var name = m.Groups["name"].Value;
-            if (m.Groups["t"].Value == "flow" ? !flowIds.Contains(name) : !areaNames.Contains(name))
-                problems.Add($"line {v.Line}: no {m.Groups["t"].Value} '{name}' any more");
+            if (!flowIds.Contains(name)) problems.Add($"line {v.Line}: no flow '{name}' any more");
             if (!Calls.Contains(v.Call)) problems.Add($"line {v.Line}: '{v.Call}' isn't critical, important or not-needed");
         }
         return problems;
@@ -572,7 +570,7 @@ public static partial class TestPages
         if (number.Trim().StartsWith(Groups.OwnRulings.Feature, StringComparison.Ordinal))
             return AnswerFeature(root, map, number.Trim()[Groups.OwnRulings.Feature.Length..].Trim(), call, note);
         var m = NumberRx().Match(number.Trim());
-        if (!m.Success) throw new StangentException("bad_answer", $"'{number}' isn't an area number (3), an FSD section's id (S-0025), a feature (feature:Email), a flow number (3.7), or an edge case (3.7 E6, or 3 E6 for the area, or the writer's own 3.7 X1).");
+        if (!m.Success) throw new StangentException("bad_answer", $"'{number}' isn't an area number (3), an FSD section's id (S-0025), a feature (feature:Email), a flow number (3.7), or an edge case (3.7 E6, or the writer's own 3.7 X1).");
         var a = int.Parse(m.Groups["a"].Value, CultureInfo.InvariantCulture);
         var area = map.Areas.FirstOrDefault(x => x.N == a) ?? throw new StangentException("bad_answer", $"There's no area {a}: `tests map` lists 1 to {map.Areas.Count}.");
         if (m.Groups["r"].Success) return AnswerRule(root, map, area, m, call, note);
@@ -698,8 +696,8 @@ public static partial class TestPages
     [GeneratedRegex(@"^(?:(?<doc>\S+)\s+)?(?<id>[Ss]-\d+)$")]
     private static partial Regex SectionIdRx();
 
-    /// <summary>D508 (6): <c>3.7 E6 critical|important|not-needed|clear</c> for one flow's proposed case, <c>3 E6 …</c> for the kind across the area;
-    /// D634 (4): <c>3.7 X1 …</c> for one of the writer's own cases, on its flow only (each is its own kind).
+    /// <summary>D508 (6): <c>3.7 E6 critical|important|not-needed|clear</c> for one flow's proposed case;
+    /// D634 (4): <c>3.7 X1 …</c> for one of the writer's own cases. Never for a whole part of the app (D792): it would answer cases nobody read.
     /// Refused where no current proposal of that kind exists, so an answer always lands on a case the PM read.</summary>
     static JsonObject AnswerCase(string root, TestMap map, AreaRow area, Match m, string call, string? note)
     {
@@ -708,29 +706,20 @@ public static partial class TestPages
         if (value is "gap" or "yes" or "confirm" or "confirmed")
             throw new StangentException("bad_answer", $"Say how much it matters: critical or important, in place of '{call}'.");
         value = value is "fine" or "no" or "drop" or "ok" ? NotNeeded : RankOf(call);
+        if (!m.Groups["f"].Success)
+            throw new StangentException("bad_answer", $"An edge case is answered on its own behaviour ({area.N}.1 {(m.Groups["x"].Success ? "X" + m.Groups["x"].Value : "E" + m.Groups["e"].Value)}), never for a whole part of the app: `tests map --of {area.N}` lists them.");
         var words = TestWords.Load(root);
         if (m.Groups["x"].Success) return AnswerOwn(root, map, area, m, value, note, words);
         var kind = int.Parse(m.Groups["e"].Value, CultureInfo.InvariantCulture);
         bool Proposed(FlowRow f) => TestCases.For(root, f, map.IsShared) is { } p && TestWords.For(words, p) is { } w && w.Cases.Any(c => c.Kind == kind);
         var cases = new Dictionary<string, Given>(map.CaseCalls, O);
-        string key, what;
-        if (m.Groups["f"].Success)
-        {
-            var f = int.Parse(m.Groups["f"].Value, CultureInfo.InvariantCulture);
-            if (f < 1 || f > area.Flows.Count) throw new StangentException("bad_answer", $"Area {area.N} ({area.Name}) has flows {area.N}.1 to {area.N}.{area.Flows.Count}.");
-            var flow = area.Flows[f - 1];
-            if (value != "clear" && !Proposed(flow))
-                throw new StangentException("bad_answer", $"{area.N}.{f} ({flow.Name}) has no proposed case of kind E{kind} ({TestCases.KindNames[kind]}): answer only a case its page shows.");
-            key = CaseKey(flow, kind);
-            what = $"{area.N}.{f} E{kind}, {TestCases.KindNames[kind].ToLowerInvariant()} on {flow.Name}";
-        }
-        else
-        {
-            if (value != "clear" && !area.Flows.Any(Proposed))
-                throw new StangentException("bad_answer", $"Area {area.N} ({area.Name}) has no proposed case of kind E{kind} ({TestCases.KindNames[kind]}).");
-            key = CaseKey(area, kind);
-            what = $"{area.N} E{kind}, {TestCases.KindNames[kind].ToLowerInvariant()} across {area.Name} (a flow's own answer wins)";
-        }
+        var f = int.Parse(m.Groups["f"].Value, CultureInfo.InvariantCulture);
+        if (f < 1 || f > area.Flows.Count) throw new StangentException("bad_answer", $"Area {area.N} ({area.Name}) has flows {area.N}.1 to {area.N}.{area.Flows.Count}.");
+        var flow = area.Flows[f - 1];
+        if (value != "clear" && !Proposed(flow))
+            throw new StangentException("bad_answer", $"{area.N}.{f} ({flow.Name}) has no proposed case of kind E{kind} ({TestCases.KindNames[kind]}): answer only a case its page shows.");
+        var key = CaseKey(flow, kind);
+        var what = $"{area.N}.{f} E{kind}, {TestCases.KindNames[kind].ToLowerInvariant()} on {flow.Name}";
         if (value == "clear") cases.Remove(key); else cases[key] = new Given(value, 0, string.IsNullOrWhiteSpace(note) ? null : note.Trim());
         WriteAnswers(root, map, cases: cases);
         return new JsonObject
@@ -744,8 +733,6 @@ public static partial class TestPages
     static JsonObject AnswerOwn(string root, TestMap map, AreaRow area, Match m, string value, string? note, JsonObject words)
     {
         var n = int.Parse(m.Groups["x"].Value, CultureInfo.InvariantCulture);
-        if (!m.Groups["f"].Success)
-            throw new StangentException("bad_answer", $"X{n} is one of the writer's own cases, its own kind on one flow: answer it on its flow ({area.N}.1 X{n}), never for the whole area.");
         var f = int.Parse(m.Groups["f"].Value, CultureInfo.InvariantCulture);
         if (f < 1 || f > area.Flows.Count) throw new StangentException("bad_answer", $"Area {area.N} ({area.Name}) has flows {area.N}.1 to {area.N}.{area.Flows.Count}.");
         var flow = area.Flows[f - 1];
@@ -808,24 +795,20 @@ public static partial class TestPages
         : list.Any(p => p.Mark == "runs") ? "runs" : list.Any(p => p.Mark == "read") ? "read" : "checks";
 
     /// <summary>One proposed edge case on a flow, numbered by its kind (<c>E6</c>) or, for the writer's own, its number (<c>X1</c>,
-    /// D634), with its name, the PM's answer (the flow's own or, for E1–E6, the area's) and whether its lines went stale.</summary>
+    /// D634), with its name, the PM's answer and whether its lines went stale.</summary>
     /// <param name="Kind">1–6 for E1–E6, 0 for the writer's own (X).</param>
-    sealed record Proposal(string Tag, string Name, string Text, Given? Answer, bool OfArea, bool Own = false, bool Stale = false,
+    sealed record Proposal(string Tag, string Name, string Text, Given? Answer, bool Own = false, bool Stale = false,
         int Kind = 0, string? AiWeight = null, string? AiWeightWhy = null)
     {
         /// <summary>D742: how much it matters before the PM says: code's for E3/E4, else the AI's; null when none is known.</summary>
         public (string Weight, string? Why, string By)? Weight => TestWords.WeightOf(Kind, AiWeight, AiWeightWhy);
     }
 
-    static List<Proposal> Proposals(View v, AreaRow a, FlowRow f)
+    static List<Proposal> Proposals(View v, FlowRow f)
     {
         if (v.Of(f) is not { Words: { } w }) return [];
-        var list = w.Cases.Select(c =>
-        {
-            var given = v.Map.CaseOf(a, f, c.Kind);
-            return new Proposal($"E{c.Kind}", TestCases.KindNames[c.Kind], c.Text, given?.Answer, given?.OfArea ?? false, Kind: c.Kind, AiWeight: c.Weight, AiWeightWhy: c.WeightWhy);
-        }).ToList();
-        list.AddRange(w.Own.Select(c => new Proposal(c.Tag, c.Name.TrimEnd('.'), c.Text, v.Map.CaseCalls.GetValueOrDefault(OwnKey(f.Id, c.N)), false, Own: true, c.Stale,
+        var list = w.Cases.Select(c => new Proposal($"E{c.Kind}", TestCases.KindNames[c.Kind], c.Text, v.Map.CaseOf(f, c.Kind), Kind: c.Kind, AiWeight: c.Weight, AiWeightWhy: c.WeightWhy)).ToList();
+        list.AddRange(w.Own.Select(c => new Proposal(c.Tag, c.Name.TrimEnd('.'), c.Text, v.Map.CaseCalls.GetValueOrDefault(OwnKey(f.Id, c.N)), Own: true, c.Stale,
             AiWeight: c.Weight, AiWeightWhy: c.WeightWhy)));
         return list;
     }

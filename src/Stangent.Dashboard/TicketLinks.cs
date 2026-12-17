@@ -52,6 +52,7 @@ public static class TicketLinks
             foreach (var folder in Directory.GetDirectories(dir).Order(StringComparer.Ordinal))
             {
                 var key = Path.GetFileName(folder);
+                if (Stangent.Tickets.EdgeCases.EdgeCaseTickets.Is(key)) continue;   // D794: no ticket of a tracker's; its own page lists it
                 var file = Path.Combine(folder, "ticket.json");
                 if (!File.Exists(file) || PageRun.LoadJson(file) is not JsonObject pulled) continue;
                 var paths = new TicketPaths(root, key);
@@ -115,14 +116,8 @@ public static class TicketLinks
         });
     }
 
-    /// <summary>The ticket in its own tracker, for "Open in Jira": Jira's <c>/browse/KEY</c>, YouTrack's <c>/issue/KEY</c>.
-    /// None when the pull recorded no site, or the site is a replay's made-up address.</summary>
-    public static string? Url(string? source, string? site, string key)
-    {
-        if (string.IsNullOrWhiteSpace(site) || site.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase)) return null;
-        var host = site.Contains("://", StringComparison.Ordinal) ? site.TrimEnd('/') : "https://" + site.TrimEnd('/');
-        return source == "youtrack" ? $"{host}/issue/{Uri.EscapeDataString(key)}" : $"{host}/browse/{Uri.EscapeDataString(key)}";
-    }
+    /// <summary>The ticket in its own tracker (<see cref="Trackers.Url"/>).</summary>
+    public static string? Url(string? source, string? site, string key) => Trackers.Url(source, site, key);
 
     /// <summary>KAVR-2 before KAVR-10: the project, then the number.</summary>
     static int CompareKeys(string a, string b)

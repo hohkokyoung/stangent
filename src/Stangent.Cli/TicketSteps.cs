@@ -65,7 +65,7 @@ static class TicketSteps
         var post = new Command("post", "Post a checked draft under your own Jira login, and record it (D74). Nothing else is written to the ticket.") { TicketCommands.KeyArg, draftArg, againOption, staleOption };
         post.SetAction(pr => Cli.Run(pr, "ticket post", ctx => TicketCommands.Async(async () =>
         {
-            await using var tracker = TicketCommands.Tracker(ctx);
+            await using var tracker = TicketCommands.Tracker(ctx, pr.GetValue(TicketCommands.KeyArg));
             return (JsonNode)await TicketDrafts.PostAsync(ctx.Repo, tracker, pr.GetValue(TicketCommands.KeyArg)!, pr.GetValue(draftArg)!, TicketCommands.Who(ctx), pr.GetValue(againOption), TimeProvider.System, stale: pr.GetValue(staleOption));
         })));
         ticket.Subcommands.Add(post);

@@ -109,6 +109,12 @@ public static class TruthList
         return new Reach(all.ToHashSet(StringComparer.Ordinal), screens, all, false, own);
     }
 
+    /// <summary>The flows the ticket's own code is on (D410), for what else is known about them (D794); none when too many.</summary>
+    public static IReadOnlySet<string> FlowsOn(string root, IReadOnlyCollection<Span> spans, JsonObject truth) =>
+        truth["reach"] is JsonObject reach && (string?)truth["state"] == "built"
+            ? (bool?)reach["tooMany"] == true ? new HashSet<string>() : (reach["flows"] as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal)
+            : FlowsOf(root, spans).Flows;
+
     /// <summary>A JSON string's value, or null for anything else.</summary>
     static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 

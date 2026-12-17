@@ -289,15 +289,16 @@ public sealed class TestCasesTests : IDisposable
         // Reused while nothing changed: nothing to word, nothing paid.
         Assert.Null(TestWords.Run(repo.Repo, mapId, [1], "1").Step);
 
-        // Answers: one case, a kind for the area, a case never proposed refused, a gone flow refused by `tests map`.
+        // Answers: one case, never a kind for a whole part of the app (D792), a case never proposed refused, a gone flow refused by `tests map`.
         // D774, changed on purpose: the scale everything is ranked on; "gap" alone doesn't say how much it matters, and "fine" is not needed.
         Assert.Contains("important, not handled (\"should toggle once\")", (string)TestPages.Answer(Root, "1.1 E6", "important", mapId, "should toggle once")["summary"]!, StringComparison.Ordinal);
-        Assert.Contains("not needed, fine as it is", (string)TestPages.Answer(Root, "1 E2", "fine", mapId)["summary"]!, StringComparison.Ordinal);
+        Assert.Contains("not needed, fine as it is", (string)TestPages.Answer(Root, "1.1 E2", "fine", mapId)["summary"]!, StringComparison.Ordinal);
+        Assert.Contains("never for a whole part of the app", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1 E2", "fine", mapId)).Message, StringComparison.Ordinal);
         Assert.Contains("critical or important", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E6", "gap", mapId)).Message, StringComparison.Ordinal);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1.1 E1", "critical", mapId)).Code);
         Assert.Equal("bad_answer", Assert.Throws<StangentException>(() => TestPages.Answer(Root, "1", "critical", mapId, "a note")).Code);
-        Assert.Equal(("important", "should toggle once", false), ((string)Case("1.1 E6")!["answer"]!, (string)Case("1.1 E6")!["note"]!, (bool)Case("1.1 E6")!["ofArea"]!));
-        Assert.Equal(("not-needed", true), ((string)Case("1.1 E2")!["answer"]!, (bool)Case("1.1 E2")!["ofArea"]!));
+        Assert.Equal(("important", "should toggle once"), ((string)Case("1.1 E6")!["answer"]!, (string)Case("1.1 E6")!["note"]!));
+        Assert.Equal("not-needed", (string)Case("1.1 E2")!["answer"]!);
         // `tests map --of` gives the same numbers and answers.
         var listed = TestPages.Map(Root, "1")["of"]!["behaviours"]![0]!["cases"]!.AsArray().Single(c => (string?)c!["number"] == "1.1 E6")!;
         Assert.Equal(("important", "should toggle once"), ((string)listed["call"]!, (string)listed["note"]!));
@@ -333,12 +334,12 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal(["1.1 E2", "1.1 E6"], b["cases"]!.AsArray().Select(c => (string)c!["number"]!));
         Assert.Null((string?)b["cases"]![1]!["answer"]);
 
-        // A behaviour's own answer, and a kind for the whole area given in Claude Code, shown on the behaviour as the area's.
+        // Each answered on its behaviour, shown not saved until committed.
         TestPages.Answer(Root, "1.1 E6", "critical", mapId, "should toggle once");
-        TestPages.Answer(Root, "1 E2", "not-needed", mapId);
+        TestPages.Answer(Root, "1.1 E2", "not-needed", mapId);
         page = TestPages.Overview(Root);
         var cases = page["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray();
-        Assert.Equal(("not-needed", true, false), ((string)cases[0]!["answer"]!, (bool)cases[0]!["ofArea"]!, (bool)cases[0]!["saved"]!));
+        Assert.Equal(("not-needed", false), ((string)cases[0]!["answer"]!, (bool)cases[0]!["saved"]!));
         Assert.Equal(("critical", "should toggle once", false), ((string)cases[1]!["answer"]!, (string)cases[1]!["note"]!, (bool)cases[1]!["saved"]!));
         Assert.Equal((0, 2), ((int)page["casesWaiting"]!, (int)page["unsaved"]!));
 
@@ -347,15 +348,19 @@ public sealed class TestCasesTests : IDisposable
         cases = TestPages.Overview(Root)["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray();
         Assert.Equal((true, "Pat"), ((bool)cases[1]!["saved"]!, (string?)cases[1]!["by"]));
 
-        // Fresh check: the behaviour's own saved answer taken back leaves the area's showing; it is still a change, not saved.
-        TestPages.Answer(Root, "1 E6", "not-needed", mapId);
-        Git("add", "-A");
-        Git("-c", "user.name=Pat", "-c", "user.email=p@x", "commit", "-q", "-m", "area answer");
+        // A saved answer taken back waits again, and is a change not saved.
         TestPages.Answer(Root, "1.1 E6", "clear", mapId);
         page = TestPages.Overview(Root);
         var e6 = page["areas"]![0]!["behaviours"]![0]!["cases"]!.AsArray()[1]!;
-        Assert.Equal(("not-needed", true, false), ((string)e6["answer"]!, (bool)e6["ofArea"]!, (bool)e6["saved"]!));
-        Assert.Equal(1, (int)page["unsaved"]!);
+        Assert.Equal((null, false), ((string?)e6["answer"], (bool)e6["saved"]!));
+        Assert.Equal((1, 1), ((int)page["casesWaiting"]!, (int)page["unsaved"]!));
+
+        // D792: an answer for a whole part of the app, from before, answers nothing, is kept in the file and is named by `tests map`.
+        File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read E6': not-needed\n");
+        Assert.Equal(1, (int)TestPages.Overview(Root)["casesWaiting"]!);
+        TestPages.Answer(Root, "1.1 E2", "important", mapId);
+        Assert.Contains("'area:Want To Read E6': not-needed", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
+        Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Map(Root)).Details, d => d.Contains("'area:Want To Read E6' answers a whole part of the app", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -646,7 +651,7 @@ public sealed class TestCasesTests : IDisposable
         Assert.Equal(("critical", "should wait for the scan"), ((string)Case("1.1 X1")!["answer"]!, (string)Case("1.1 X1")!["note"]!));
         Assert.Contains("'flow:click-toggle X1': critical 'should wait for the scan'", File.ReadAllText(TestPages.AnswersPath(Root)), StringComparison.Ordinal);
         File.AppendAllText(TestPages.AnswersPath(Root), "  'area:Want To Read X1': not-needed\n");
-        Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Map(Root)).Details, d => d.Contains("answered on its flow, never for an area", StringComparison.Ordinal));
+        Assert.Contains(Assert.Throws<StangentException>(() => TestPages.Map(Root)).Details, d => d.Contains("'area:Want To Read X1' answers a whole part of the app", StringComparison.Ordinal));
         File.WriteAllText(TestPages.AnswersPath(Root), File.ReadAllText(TestPages.AnswersPath(Root)).Replace("  'area:Want To Read X1': not-needed\n", "", StringComparison.Ordinal));
 
         // Worded again (its line moved, so X1's quote no longer holds): the answered X1 is carried, marked stale, listed as never

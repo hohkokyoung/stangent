@@ -1,5 +1,5 @@
 ---
-description: Record a PM's calls on the app's tests (critical, important, not needed) and answers on edge cases (gap, fine), from plain words, by number (D487, D506, D508); walk a developer through the gap tests `tests fill` wrote (D525).
+description: Record a PM's calls on the app's tests (critical, important, not needed) and answers on edge cases, from plain words, by number (D487, D506, D508); walk a developer through the gap tests `tests fill` wrote (D525).
 allowed-tools: Bash(stangent tests answer:*), Bash(stangent tests map:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read
 ---
 
@@ -24,9 +24,9 @@ you turn their words into `stangent tests answer` calls, and the command checks 
    important: a real problem the app doesn't handle. "3.7 E6 critical: should be once": `stangent tests answer "3.7 E6" critical --note "should be once"
    --map <id>` (the note is what should happen, in the PM's words; leave it out if they gave none). When they only say it is a real problem, or
    "gap", ask: critical or important? "Fine" or "not a problem" is `not-needed`.
-   A kind for the whole area, "3 E6 fine": `stangent tests answer "3 E6" not-needed --map <id>` (a behaviour's own answer still wins).
+   Never for a whole part of the app ("3 E6 fine" is refused, D792): list the cases it means with `--of 3`, read them to the PM, and record each one they answer.
    Cases numbered `X` (`3.7 X1`) are the AI's own, beyond the six kinds (D634): answered the same way on their behaviour,
-   `stangent tests answer "3.7 X1" important --note "…" --map <id>`, never for a whole area (each is its own kind).
+   `stangent tests answer "3.7 X1" important --note "…" --map <id>`.
    `clear` takes one back. Answer only cases `--of` lists; the command refuses others.
 3. After each command, read back `result.summary` in plain words: it names the area or flow, so the PM can tell you if it
    was the wrong one (then `clear` it, or give the right call). If `ok` is false, say what `error.message` says in plain

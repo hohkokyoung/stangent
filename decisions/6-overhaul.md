@@ -7740,3 +7740,77 @@ behaviour and asked for nothing.
 **Checked** on a copy of Kavita: one save from the page was one commit, `answers.yaml` in and 57 pages out. **Contracts (D20):** none; `tests map`'s result lost `written`, `removed` and `pages`, which only Save read.
 **Tests changed** because the pages they read are gone, on the owner's decision: 15 C# tests now check the same facts in the Tests tab's data or `tests map`; what checked only a page's own layout, links
 or the developer page's quoted lines is dropped. Two C# and two page tests added on the rules, two C# on `tests map`.
+
+## D792 · An edge case is answered on its own behaviour, never for a whole part of the app; its number stays
+
+**Date:** 2026-12-17. **Who:** the owner, "Yes, remove it", on the recommendation. The parts marked * are my calls. Amends D508 (6) and D774; ends D762's step 6.
+**What:** `tests answer "3 E6" …`, which answered one kind of edge case for a whole part of the app, is gone: refused, with the command that lists the part's cases. Each is answered
+on its behaviour ("3.7 E6"), as on the dashboard, which never offered the other.
+**Why:** a part of the app can hold many features. Kavita's part 2, "Customize", is 131 of 272 behaviours, nearly the whole Settings screen, so "2 E4 fine", meant for one tab, also said
+who may get into Email and Users is fine. It also answered cases found later, so the PM was never asked about them. D768 ended the same fault for priorities.
+**Not chosen:** the same answer for one feature ("Email E4 fine"): shorter reach, but still answers cases nobody has read.
+**An answer from before** (`'area:<name> E6'` in `answers.yaml`)*: counts for nothing, so its cases wait again; kept in the file; `tests map` fails naming the line until a person takes it out, as for
+any answer that names what is gone. No test project on this machine has one.
+**The numbers stay by part of the app***, not by feature: the dashboard uses them but never shows them, answers are saved by the behaviour's id, and `tests map --of Email` already lists one feature's.
+They move when the app changes, so D636's `--gap "7.1 E6"` must take the map id too, as `tests answer` does.
+**Cost:** many cases of one kind are answered one by one. **Contracts (D20):** none; the Tests tab's data lost `ofArea`, which only the page read.
+**Tests changed** because the behaviour they check was removed here: three C# tests and one page test on an answer for a whole part; they now check that it is refused, and that an old one is named.
+
+## D793 · What the review found twice, under a section and under none, is one entry: the section's
+
+**Date:** 2026-12-17. **Who:** the owner: "is this a fix specific to kavita or how stangent works in general, because thats how fixes shuld be", then "fix double listing". The parts marked * are my calls.
+**The cause:** an undocumented entry's key holds its section, so one finding naming a section and another naming none made two entries of one screen, both asked (seen in D764).
+**What:** `fsd rulings` joins them into the section's entry. The same means the same link in the code, to one behaviour or one control, never a name*. Left apart*: a link to a whole screen, which holds many
+things (Sonarr's `/settings/profiles` is two sections' business); code two sections name, as code can't say whose it is; a page `fsd.scope` leaves out; one with a question open in a ticket.
+**Answers:** the same twice is one; one given alone stands, with who gave it; two that differ are never chosen between: the entry waits again and says both.
+**Checked** on copies of Kavita: 382 entries became 380, the two doubles alone; with one answer changed to "remove", it asks again. **Also fixed:** entries with one link on several pages had no fixed order, so a refresh could move
+lines and change whom git names. **Takes effect** at a project's next `stangent fsd rulings <doc>` (free). **Contracts (D20):** none.
+
+## D794 · Known edge cases: a page, a key each, and the fix loop takes one as a ticket of its own
+
+**Date:** 2026-12-17. **Who:** the owner, "known edge case", on the recommendation to build D636. The parts marked * are my calls.
+**What:** (1) **A page, Known edge cases**: each one the PM called critical or important, critical first, then by how much its behaviour matters. One whose code changed stays and says so; one the app now handles leaves.
+(2) **A key that stays***: `EDGECASE-48213077`, from the behaviour's id, in place of D636's `--gap "7.1 E6"`, whose number moves when the app changes (D792). (3) **`fix-run.sh <key>`** makes it a bug ticket with no tracker behind it
+(`EdgeCaseTracker`), so pull, bundle, bug proof and the fix loop are the ones every bug goes through; the proof and the fix share one `--max-cost`. (4) **A pulled ticket's bundle** lists the saved ones on its flows (`knownCases`), and the page names those tickets.
+**Refused** until the PM's answer is committed*.
+**Contracts (D20):** `ticket-bundle` v3 widened in place, as D458 did, not v4 as D636 said*: the field is optional and no reader breaks. **Found on the way, fixed:** its `source` allowed only `jira`, so `ticket bundle` refused every YouTrack ticket.
+**Checked** on a copy of Kavita with a stand-in for the AI: pull, starting points, bundle, the cap, the stop with no failing test. **Not checked:** a real paid run, from proof to fix. No tests written, on the owner's word.
+
+## D795 · The project switcher, built before the PM try
+
+**Date:** 2026-12-17. **Who:** the owner, "project siwtcher", in place of D784's "after the try". The parts marked * are my calls.
+**What:** the sidebar's project name becomes a drop-down once a second project's dashboard has been opened on this machine (`stangent dashboard` in its folder, once).
+**Each project has its own server and address, in one process***: with one server switching folders, a tab left open on the first project would save its answers into the second. What isn't saved stays in its own project's files.
+**The list** is `~/.stangent/projects.json`, folders only; a page can open only what is in it. **The theme** is kept in a cookie too*, as ports don't share the browser's other storage.
+**Cost:** an address from the switcher is new each time, so it can't be bookmarked. **Contracts (D20):** none. **Checked** in the browser with two copies of Kavita. No tests written, on the owner's word.
+
+## D796 · A known edge case goes in the project's main tracker, and the fix runs on that ticket
+
+**Date:** 2026-12-17. **Who:** the owner, on how an edge case is fixed: "we should put it in jira or youtrack wheever that is the main". The parts marked * are my calls.
+**What:** the Known edge cases page has "Create Jira ticket" or "Create YouTrack ticket" on each saved case; `stangent ticket create <key>` is the same. It goes in the first of `tickets.projects`*, as a bug, under that person's login.
+The row then links to it, and `fix-run.sh` runs on it. Changes D636 ("copying a gap into Jira stays by hand") and D794 (3) (a ticket on this machine only), which stays for a project with no tracker. D74 (nothing but comments is written) gives way for this alone.
+**By a click, never at Save***: the owner's own D636, "sometimes edge case is not worth the time"; a click also puts a name on what is written outside.
+**One ticket each***: `specs/tests/tickets.json`, committed by the page, says which case is which ticket, so a colleague's dashboard shows it and nobody makes a second. A fix is refused until the ticket exists.
+**A client's tracker***: with `tickets.tone: client` the ticket has no word about the code.
+**Cost:** someone who creates a ticket and doesn't push leaves a colleague able to create it again; a ticket deleted in the tracker must be taken out of the file by hand.
+**Contracts (D20):** none. **Checked** with stand-ins for both trackers, and the page on a copy of Kavita. Then live on the owner's yes, the same day: DEMO-24 created in their YouTrack from a Kavita edge case, a second create refused, and the ticket pulled back with its type, words and starting points, bundled and ready for its proof. **Not checked:** a ticket really created in Jira, and the dashboard's button against a live tracker (the command runs the same code). No tests written, on the owner's word.
+
+## D797 · No page for known edge cases; the list's filter counts things, not sections; the project's name has no frame
+
+**Date:** 2026-12-17. **Who:** the owner, seeing D794's page: "what is this known edge case tab", "lets remove em, check why filter only show 1 instead of the the full number", and on the project's drop-down, "i kinda what its default display
+to be much clearner". The parts marked * are my calls. Changes D778, D794 (1), D795's look and where D796's button is.
+**The page is gone.** Each edge case is where it was decided, on its behaviour's row in Tests: one called critical or important now shows its ticket, or the button that creates it, the fix tried here and the pulled tickets touching its code.
+One whose code changed stays on the row, marked so; before, only the page still had it.
+**The filter:** its numbers counted sections, so Kavita's three edge cases, all in 5 Want to Read, were "1", while the line under it said how many. A number now counts things*: "Needs you 51" is 114 (35 rulings, 78 sentences, 1 edge case), and the sidebar the
+same; something two sections link to counts once. All and Nothing found have none*: theirs would count sections, two units in one menu.
+**"Edge cases"*,** "Edge cases to decide" before, also holds those called real problems and not handled yet, so the filter is the removed page's list. They don't count as needing the PM.
+**The project's name** is the name and a small arrow, no label and no frame; a ground under the pointer.
+**Cost:** 114 looks like more work than 51 did, though nothing was added. **Contracts (D20):** none.
+**Tests changed** because the count they check was changed here, on the owner's word: three page tests on the filter's numbers.
+
+## D798 · Every drop-down is words and a small arrow, with no frame
+
+**Date:** 2026-12-17. **Who:** the owner, after the project's name lost its box (D797): "lets make other filters also look like the project one". The parts marked * are my calls. Amends D785.
+**What:** the "Show" filter on a section's tabs, the priority on a page and in a table's row, and the section and FSD pickers* lose their frame. A ground shows under the pointer, and while the menu is open. One rule in `styles.css`, as they are one component.
+The list's filter keeps its place inside the search box, whose frame is the search field's*.
+**Cost:** a drop-down is told from plain bold text by its arrow alone until pointed at, and on a phone nothing points. **Contracts (D20):** none. **Tests:** none changed.

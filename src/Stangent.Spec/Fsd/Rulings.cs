@@ -448,7 +448,7 @@ public static partial class Rulings
 
         var built = Build(repo, doc, review, reviewText!, document);
         var file = built.File;
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal) { ["new"] = 0, ["carried"] = 0, ["foundAgain"] = 0, ["notFoundNow"] = 0, ["stillNotFound"] = 0, ["flaggedNow"] = 0, ["writtenByHand"] = 0, ["placedByPage"] = 0, ["splitByPage"] = 0, ["splitByControl"] = 0, ["descriptionRebuilt"] = 0 };
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal) { ["new"] = 0, ["carried"] = 0, ["foundAgain"] = 0, ["notFoundNow"] = 0, ["stillNotFound"] = 0, ["flaggedNow"] = 0, ["writtenByHand"] = 0, ["placedByPage"] = 0, ["splitByPage"] = 0, ["splitByControl"] = 0, ["listedOnce"] = 0, ["descriptionRebuilt"] = 0 };
         var dropped = new JsonArray();
         var changedSections = new JsonArray();
         var oldByKey = (old?.WithSections ?? []).ToDictionary(x => x.Entry.Key, x => x);
@@ -472,6 +472,8 @@ public static partial class Rulings
         // old sentence back as a blank entry. Its key is the written entry's writtenFrom.
         var written = (old?.All ?? []).Where(e => e.WrittenFrom is not null).Select(e => FsdWrite.FromKey(e)).ToHashSet(StringComparer.Ordinal);
         var superseded = new JsonArray();
+        // D793: written into the FSD under either key, a finding listed once is the written one's.
+        foreach (var (kept, alone) in built.Twins) if (written.Contains(alone)) written.Add(kept);
         foreach (var block in file.Sections)
             // Only while its old sentence is gone: one the FSD says again (a newer file) is a finding again.
             foreach (var e in block.Entries.Where(e => written.Contains(e.Key) && !(e.KeyQuote is { } q && FsdReview.Quoted(q, built.Texts.GetValueOrDefault(block.SectionId) ?? ""))).ToList())
@@ -489,6 +491,19 @@ public static partial class Rulings
                 if (e.IsUndocumented) remainders.Add((e, was.Entry));
                 oldHash[e] = (was.Entry.Link.Hash, Ruled(was.Entry, was.Section));
                 oldOf[e] = was;
+                // D793: its twin's answer too. One asked in Jira stays listed beside it, as its reply is matched by its own key.
+                if (built.Twins.TryGetValue(e.Key, out var alone) && oldByKey.TryGetValue(alone, out var twin) && twin.Entry.Jira is null)
+                {
+                    oldByKey.Remove(alone);
+                    counts["listedOnce"]++;
+                    if (TakeTwin(twin.Entry, e))
+                    {
+                        if (e.CarriedFrom is null && Blame().TryGetValue(twin.Entry.RulingLine, out var tb))
+                            e.CarriedFrom = new JsonObject { ["ruling"] = e.Ruling, ["by"] = tb.Author, ["on"] = tb.Date, ["commit"] = tb.Commit };
+                        oldHash[e] = (twin.Entry.Link.Hash, Ruled(twin.Entry, twin.Section));
+                        oldOf[e] = twin;
+                    }
+                }
                 counts["carried"]++;
                 if (was.Entry.NotFound is not null) counts["foundAgain"]++;
             }
@@ -523,6 +538,13 @@ public static partial class Rulings
             }
         }
         foreach (var key in resorted) oldByKey.Remove(key);
+        // D793: the kept one was already written into the FSD: its twin asks nothing more, unless the PM said to take the code out.
+        foreach (var (kept, alone) in built.Twins)
+            if (written.Contains(kept) && oldByKey.TryGetValue(alone, out var left) && left.Entry is { Jira: null, WrittenFrom: null, Ruling: not "remove" })
+            {
+                oldByKey.Remove(alone);
+                superseded.Add((JsonNode)left.Entry.Describe());
+            }
         // What stayed of an entry split by page keeps its key, but its lines move with the split: it records who ruled too.
         foreach (var (now, before) in remainders)
             if (resorted.Contains(before.Key) && now.CarriedFrom is null && now.Ruling is { } r && Blame().TryGetValue(before.RulingLine, out var b))
@@ -634,7 +656,7 @@ public static partial class Rulings
         }
         file.Sections.Sort((a, b) => built.Order.GetValueOrDefault(a.SectionId, int.MaxValue).CompareTo(built.Order.GetValueOrDefault(b.SectionId, int.MaxValue)) is var c and not 0
             ? c : string.CompareOrdinal(a.SectionId, b.SectionId));
-        file.Undocumented.Sort((a, b) => string.CompareOrdinal(a.KeyLink, b.KeyLink));
+        file.Undocumented.Sort((a, b) => string.CompareOrdinal(a.KeyLink, b.KeyLink) is var c and not 0 ? c : string.CompareOrdinal(a.KeyPage, b.KeyPage));
 
         var path = PathFor(root, doc);
         // Line endings as the file had them: a refresh that rewrote CRLF as LF would change every line, and git blame would
@@ -663,6 +685,7 @@ public static partial class Rulings
                 + (counts["descriptionRebuilt"] > 0 ? $" ({counts["descriptionRebuilt"]} not: only Stangent's description of their code changed, the app's code didn't)" : "")
                 + (counts["placedByPage"] + counts["splitByPage"] > 0 ? $"; {counts["placedByPage"]} placed in a section by their page, {counts["splitByPage"]} split by page, rulings carried" : "")
                 + (counts["splitByControl"] > 0 ? $"; {counts["splitByControl"]} {(counts["splitByControl"] == 1 ? "control split out of its screen's entry, ruling" : "controls split out of their screen's entry, rulings")} carried" : "")
+                + (counts["listedOnce"] > 0 ? $"; {counts["listedOnce"]} listed twice, now once" : "")
                 + (all.Any(e => e.NotInScope) ? $"; {all.Count(e => e.NotInScope)} on pages not in scope" : ""),
             ["warnings"] = warnings,
         };
@@ -706,7 +729,55 @@ public static partial class Rulings
         });
     }
 
-    sealed record Built(RulingsFile File, Dictionary<string, string> Texts, Dictionary<string, string> TextHashes, Dictionary<string, int> Order, List<string> Warnings);
+    /// <summary>D793: one behaviour or control the review found twice, under a section by one finding and under none by another, is one
+    /// entry: the section's. The same by its link in the code, never by its name. Left apart: a link to a whole screen, which holds many
+    /// different things; code two sections name, as code can't say whose it is; a page <c>fsd.scope</c> leaves out.</summary>
+    /// <returns>The entry kept, and the key its twin with no section had.</returns>
+    static Dictionary<string, string> ListedOnce(Dictionary<string, List<(JsonObject Finding, TruthLink Link, string? Section, (string Address, string Title)? Page, bool Out)>> groups, List<string> keys)
+    {
+        var twins = new Dictionary<string, string>(StringComparer.Ordinal);
+        const string none = "-\u0001link\u0001";
+        foreach (var alone in keys.Where(k => k.StartsWith(none, StringComparison.Ordinal)).ToList())
+        {
+            var its = groups[alone];
+            var what = alone[none.Length..];
+            if (its.Any(x => x.Out) || !(what.StartsWith("flow:", StringComparison.Ordinal) || what.Contains(RulingEntry.ControlMark, StringComparison.Ordinal))) continue;
+            var housed = keys.Where(k => k != alone && k.EndsWith("\u0001link\u0001" + what, StringComparison.Ordinal)).ToList();
+            if (housed.Count != 1) continue;
+            var section = groups[housed[0]][0].Section;
+            groups[housed[0]].AddRange(its.Select(x => x with { Section = section }));
+            groups.Remove(alone);
+            keys.Remove(alone);
+            twins[housed[0]] = alone;
+        }
+        return twins;
+    }
+
+    /// <summary>D793: what the PM answered on the twin, brought to the one entry kept. The same answer twice is one; one answered alone
+    /// stands; two that differ are never chosen between: the entry is asked again, saying both.</summary>
+    /// <returns>Whether the twin's answer is now the entry's.</returns>
+    static bool TakeTwin(RulingEntry twin, RulingEntry e)
+    {
+        var note = e.PmNote is null || e.PmNote == twin.PmNote ? twin.PmNote ?? e.PmNote : twin.PmNote is null ? e.PmNote : $"{e.PmNote} {twin.PmNote}";
+        var taken = false;
+        if (twin.Ruling is not null && (e.Ruling is null && e.Flagged is null || e.Ruling == twin.Ruling && e.Statement is null && twin.Statement is not null))
+        {
+            var isNew = e.New;
+            Carry(twin, e);
+            e.New = isNew;
+            taken = true;
+        }
+        else if (twin.Ruling is { } other && e.Ruling is { } own && (own != other || twin.Statement is not null && twin.Statement != e.Statement))
+        {
+            static string Said(string ruling, string? words) => TruthMap.RulingWords(ruling) + (words is null ? "" : $" (“{words}”)");
+            e.Flagged = $"it was listed twice and answered differently: {Said(own, e.Statement)}, and {Said(other, twin.Statement)}. Give one answer";
+            (e.Ruling, e.RulingRaw, e.Statement, e.GoesIn, e.CarriedFrom) = (null, null, null, null, null);
+        }
+        e.PmNote = note;
+        return taken;
+    }
+
+    sealed record Built(RulingsFile File, Dictionary<string, string> Texts, Dictionary<string, string> TextHashes, Dictionary<string, int> Order, List<string> Warnings, Dictionary<string, string> Twins);
 
     /// <summary>The entries <c>review.json</c> gives today, linked, grouped by key, in their section blocks.</summary>
     static Built Build(StangentRepo repo, string doc, JsonObject review, string reviewText, JsonObject document)
@@ -762,6 +833,7 @@ public static partial class Rulings
             if (!groups.TryGetValue(key, out var list)) { groups[key] = list = []; keys.Add(key); }
             list.Add((f, link, section, page, outOfScope));
         }
+        var twins = ListedOnce(groups, keys);
 
         var file = new RulingsFile { Doc = doc, ReviewCommit = (string?)review["commit"] ?? "", FsdVersion = (string?)review["fsdVersion"] ?? "", ReviewHash = CanonicalJson.Hash(reviewText), Runs = reviewRuns };
         var blocks = new Dictionary<string, RulingSection>(StringComparer.Ordinal);
@@ -817,7 +889,7 @@ public static partial class Rulings
             }
             block.Entries.Add(e);
         }
-        return new Built(file, texts, hashes, order, warnings);
+        return new Built(file, texts, hashes, order, warnings, twins);
     }
 
     /// <summary>D366 (4): high when every run found the match and its line is on a flow or a screen, medium for one, low for neither.</summary>

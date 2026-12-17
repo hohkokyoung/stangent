@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { Behaviour, Changes, Feature, FeatureGroup, Finding, FeatureRank, LinkedTicket, ReadingBlock, Row, TestArea, TestsData, TicketsData, TruthMapData } from './types';
 import { getJson, postJson } from './api';
 import { Dot, FindingBox, Writes, type TicketActions } from './TruthMap';
-import { AreaBody, AreaDetail, BehaviourList, coverageTone, coverageWords, RankBox, sameAs, TestsSave, type TestAnswer } from './TestsPage';
+import { AreaBody, AreaDetail, BehaviourList, CaseTickets, coverageTone, coverageWords, RankBox, sameAs, TestsSave, type TestAnswer } from './TestsPage';
 import type { PlaceSentence, RuleOn, SectionChoice } from './Place';
 import { FeatureQuestion, type Deciding } from './Features';
 import { GapList } from './Gaps';
@@ -46,6 +46,9 @@ export type Item = {
 };
 
 const casesIn = (list: Behaviour[]) => list.reduce((n, b) => n + b.cases.filter((c) => c.answer === null).length, 0);
+/** D797: those still open: to decide, or called a real problem and not handled yet. */
+const openCasesIn = (list: Behaviour[]) => list.reduce((n, b) => n + b.cases.filter((c) => c.answer !== 'not-needed').length, 0);
+const behavioursOf = (i: Item) => [...i.behaviours, ...i.noSentence, ...i.areas.flatMap((a) => a.behaviours)];
 const casesWaiting = (a: TestArea) => casesIn(a.behaviours);
 const nothingElse = { behaviours: [] as Behaviour[], rank: null, noSentence: [] as Behaviour[], areas: [] as TestArea[], menu: '', where: '', feature: null as Feature | null };
 
@@ -117,9 +120,9 @@ export function sectionChoices(map: TruthMapData): SectionChoice[] {
 export const waitingOn = (i: Item) => (i.backlog ? 0 : i.need) + i.cases;
 
 /** D778: the same number by the kind of work it is: a ruling to give (a whole feature's question too), a sentence the FSD still
- * needs, an edge case to decide. The three always add up to `waitingOn`. */
+ * needs, an edge case. The edge cases already called real problems count here and not in `waitingOn`: they wait on a fix (D797). */
 export function workOn(i: Item, work: Work): number {
-  if (work === 'cases') return i.cases;
+  if (work === 'cases') return openCasesIn(behavioursOf(i));
   if (i.backlog) return 0;
   const words = Math.min(i.need, i.rows.flatMap((r) => r.findings).filter((f) => !f.waiting && f.needsWords).length);
   return work === 'words' ? words : i.need - words;
@@ -128,13 +131,23 @@ const isWork = (f: ListFilter): f is Work => f === 'rulings' || f === 'words' ||
 /** What a line's number counts under a filter. */
 const countUnder = (i: Item, filter: ListFilter) => (isWork(filter) ? workOn(i, filter) : waitingOn(i));
 
+/** D797: how many things a choice leaves, over the whole list; a behaviour two sections link to counts once. The choices that aren't about
+ * things waiting have no number: theirs would count sections. */
+export function totalOf(items: Item[], filter: ListFilter): number | undefined {
+  const once = [...new Set(items.flatMap(behavioursOf))];
+  if (filter === 'cases') return openCasesIn(once);
+  const work = (w: Work) => items.reduce((n, i) => n + workOn(i, w), 0);
+  if (filter === 'needs') return work('rulings') + work('words') + casesIn(once);
+  return isWork(filter) ? work(filter) : undefined;
+}
+
 /** The filter's choices in the PM's words, a short one for its button, and what Previous and Next go to. */
 const filters: Record<ListFilter, { label: string; short?: string; step: string }> = {
   all: { label: 'All', step: '' },
   needs: { label: 'Needs you', step: ' that needs you' },
   rulings: { label: 'Rulings to give', short: 'Rulings', step: ' with a ruling to give' },
   words: { label: 'Sentences to write', short: 'Sentences', step: ' with a sentence to write' },
-  cases: { label: 'Edge cases to decide', short: 'Edge cases', step: ' with an edge case to decide' },
+  cases: { label: 'Edge cases', step: ' with an edge case' },
   'not-checked': { label: 'Nothing found', step: '' },
 };
 
@@ -230,6 +243,11 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
     await postJson('/api/tests/answer', { number, call, note: note ?? null, mapId: tests?.mapId });
     await reload();
   };
+  const createTicket = async (key: string) => {
+    const made = await postJson<{ notCommitted?: string }>('/api/edge-cases/ticket', { key });
+    await reload();
+    if (made.notCommitted) throw new Error(made.notCommitted);
+  };
   const place: PlaceSentence = async (flow, section, words) => {
     const done = await postJson<{ summary: string; written: { how: string }[] }>(`/api/place/${encodeURIComponent(doc)}`, { flow, section, words, mapId: tests?.mapId });
     await reload();
@@ -244,10 +262,10 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
     post: async (key, entry) => { await postJson(`/api/ticket-post/${encodeURIComponent(doc)}`, { key, entry }); await reload(); },
   };
   return (
-    <Writes.Provider value={answer}>
+    <Writes.Provider value={answer}><CaseTickets.Provider value={{ tracker: tests?.tracker ?? null, create: createTicket }}>
       <MainView map={map} changes={changes} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions} onTestAnswer={testAnswer}
         onTestsSaved={reload} onPlace={place} onRuleOn={ruleOn} />
-    </Writes.Provider>
+    </CaseTickets.Provider></Writes.Provider>
   );
 }
 
@@ -404,7 +422,7 @@ function Contents({ items, shown, current, filter, setFilter, query, setQuery, o
             <input type="search" placeholder="Section, screen or ticket" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           <Select id="show-places" prefix="Show" says="Show in the list" value={filter} onPick={setFilter}
-            choices={(Object.keys(filters) as ListFilter[]).map((f) => ({ value: f, label: filters[f].label, short: filters[f].short, count: items.filter((i) => keepItem(i, f)).length }))} />
+            choices={(Object.keys(filters) as ListFilter[]).map((f) => ({ value: f, label: filters[f].label, short: filters[f].short, count: totalOf(items, f) }))} />
         </div>
       </div>
       <PaneList items={shown} current={current} onPick={goTo} openAll={narrowed} countOf={(i) => countUnder(i, filter)} empty={query.trim() ? 'Nothing matches.' : 'Nothing left here.'} />

@@ -53,7 +53,7 @@ const tests: TestsData = {
   sections: [{ doc: 'kavita-fsd', section: 'S-0019', number: 'kavita-fsd S-0019', priority: '', saved: true, coverage: 'low', said: 'A test checks 2 of 49.', suggested: null }],
   areas: [
     area({ behaviours: [behaviour({ sections: [{ doc: 'kavita-fsd', section: 'S-0019', sentence: publicLink.fsd! }] })] }),
-    area({ number: '6', name: 'want-to-read', coverage: 'very-low', behaviours: [behaviour({ number: '6.1', cases: [{ number: '6.1 E6', name: 'Twice', text: 'Twice fast.', answer: null, note: null, ofArea: false, own: false, stale: false, saved: true }] })] }),
+    area({ number: '6', name: 'want-to-read', coverage: 'very-low', behaviours: [behaviour({ number: '6.1', cases: [{ number: '6.1 E6', name: 'Twice', text: 'Twice fast.', answer: null, note: null, own: false, stale: false, saved: true }] })] }),
     area({ number: '7', name: 'Kavita.Services', coverage: 'none' }),
   ],
 };
@@ -88,9 +88,9 @@ describe('the list on the left (D725, D727)', () => {
     expect(lines()).toEqual(['1 Home', '7.1 Reading lists screen1', '7.2 Reading list details1', '8.1 People', '8.2 Person page', 'What the app does that no section says55']);
     // A chapter with one section has no header of its own.
     expect([...pane().querySelectorAll('.pane-chapter')].map((c) => c.textContent)).toEqual(['7 Reading lists', '8 Browse']);
-    // D765: one list, no heading over any part of it, so "All" counts every line.
+    // D765: one list, no heading over any part of it. D797: a number counts things waiting, so "All" has none.
     expect(within(pane()).queryAllByRole('heading')).toEqual([]);
-    expect(filterSays()[0]).toBe('All6');
+    expect(filterSays()[0]).toBe('All');
     expect(pane().querySelector('.pane-count.backlog')!.textContent).toBe('55');
     expect(within(pane()).queryByText(/The app/)).toBeNull();
     expect(within(pane()).queryByRole('button', { name: /Show the app/ })).toBeNull();
@@ -101,7 +101,7 @@ describe('the list on the left (D725, D727)', () => {
     expect(pane().querySelector('.pane-count.backlog')).toBeNull();
   });
 
-  it('counts the same places in the filter and the sidebar: sections waiting, and the place an edge case is answered (D727 (1), D734)', () => {
+  it('counts the same things in the filter and the sidebar: what waits, an edge case included (D727 (1), D734, D797)', () => {
     const items = listItems(map, tests);
     expect(items.filter(needsYou).map((i) => i.label)).toEqual(['7.1 Reading lists screen', '7.2 Reading list details', 'What the app does that no section says']);
     page();
@@ -132,14 +132,14 @@ describe('the list on the left (D725, D727)', () => {
       row({ key: 'S-3', number: '3.3', title: 'Settled', need: 0, findings: [] })] }] };
     const t: TestsData = { ...tests, areas: [area({ number: '9', name: 'Series', behaviours: [behaviour({ id: 'x', number: '9.1', cases: tests.areas.flatMap((a) => a.behaviours).flatMap((b) => b.cases).filter((c) => c.answer === null).slice(0, 1), sections: [{ doc: 'kavita-fsd', section: 'S-3' }] as Behaviour['sections'] })] })] };
     page('/truth-map?section=S-1&tab=rulings', { m, t });
-    expect(filterSays()).toEqual(['All3', 'Needs you3', 'Rulings to give1', 'Sentences to write2', 'Edge cases to decide1', 'Nothing found0']);
+    expect(filterSays()).toEqual(['All', 'Needs you5', 'Rulings to give1', 'Sentences to write3', 'Edge cases1', 'Nothing found']);
     expect(lines()).toEqual(['3.1 Details3', '3.2 Volumes1', '3.3 Settled1']);
     narrow('Sentences to write');
     expect(lines()).toEqual(['3.1 Details2', '3.2 Volumes1']);
     expect(filterButton().textContent).toBe('Show Sentences');
     expect(screen.getByRole('button', { name: 'Next with a sentence to write: 3.2 Volumes' })).toBeTruthy();
     // The place open has none of it: the first that has, on the tab where it is answered.
-    narrow('Edge cases to decide');
+    narrow('Edge cases');
     expect(lines()).toEqual(['3.3 Settled1']);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('3.3 Settled');
     expect(location.search).toContain('section=S-3&tab=tests');
@@ -463,7 +463,7 @@ describe('where each behaviour of the app shows (D754, D755, D757)', () => {
     expect(within(screen.getByRole('tabpanel')).getByText('Do f')).toBeTruthy();
     // D762: nothing is decided on the Tests tab.
     expect(screen.queryByRole('button', { name: /to the FSD/ })).toBeNull();
-    expect(filterSays()[0]).toBe('All10');
+    expect(filterSays()[0]).toBe('All');
   });
 
   it('says in the section that no sentence has them, why they are there, and counts their edge cases there', () => {

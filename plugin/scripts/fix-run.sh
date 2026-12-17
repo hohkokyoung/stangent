@@ -16,6 +16,7 @@
 # --feature (D426): a feature whose acceptance tests a developer approved and `stangent feature slices` grouped: branch
 # stangent/feature-<KEY>, the tests committed first, then one fixer per slice in order, each through checks 1–5; a slice
 # that passes is committed and the next prepared; one that fails after its retry stops the feature.
+# A ticket made from a known edge case, or the case's own key (EDGECASE-48213077; D794, D796): its bug proof is run first, by ticket-run.sh, under this run's one --max-cost; a case the proof can't reproduce stops there, with no fix tried.
 # --model, --effort (D348, D351): Sonnet 5.5 at medium effort unless given; they win over stangent.yaml, as on every driver.
 # They set the fixer only: the standards check's reviewer always runs as D445 measured it, Sonnet 5.5 at medium effort.
 # Caps (D348): each fixer call 30 turns and $1 and never more than what's left of the ticket's $3, the proof's cost
@@ -278,9 +279,30 @@ export REVIEW_SETTINGS
 guard_estimate "fix check" "${#KEYS[@]}"
 [ -z "$ESTIMATE" ] || exit 0
 [ ! -f "$STANGENT_COST_DIR/stopped" ] || guard_finish 0
+# Known edge cases (D794, D796): the ticket made from one is what is fixed, or the case itself where the project has no tracker.
+# Pulled with its cited code as starting points, then proven, one at a time, before the checkout is compared (a proof writes its
+# test there). The same cost folder and run id, so one cap and one run. A project's ordinary tickets pass through untouched.
+RUN_KEYS=()
+for key in "${KEYS[@]}"; do
+  out="$($STANGENT ticket edge-case "$key" 2>/dev/null || true)"
+  if ! jq -e '.ok' <<<"$out" >/dev/null 2>&1; then
+    printf 'error\t%s\tstart\t%s\n' "$key" "$(jq -r '.error.message // "no result"' <<<"$out" 2>/dev/null | head -c 300)" >&2
+    guard_mark_refused '{"ok":false}' "$key start"
+    continue
+  fi
+  fixkey="$(jq -r '.result.fixKey // empty' <<<"$out")"
+  if [ -n "$fixkey" ]; then
+    if [ -n "$FEATURE" ]; then echo "--feature doesn't go with a known edge case ($key): it is a bug" >&2; exit 2; fi
+    key="$fixkey"
+    (unset MODEL EFFORT; "$(dirname "$0")/ticket-run.sh" ${MAXCOST:+--max-cost "$MAXCOST"} ${STOPUSAGE:+--stop-at-usage "$STOPUSAGE"} --no-find --prove "$key") || guard_mark_refused '{"ok":false}' "$key prove"
+  fi
+  RUN_KEYS+=("$key")
+done
+[ ! -f "$STANGENT_COST_DIR/stopped" ] || guard_finish 0
+[ ${#RUN_KEYS[@]} -gt 0 ] || guard_finish 0
 # The fix works in its own worktree: the developer's checkout must come out as it went in (T.5).
 guard_app_before
 rc=0
-printf '%s\0' "${KEYS[@]}" | xargs -0 -n 1 -P "$JOBS" bash -c 'run_fix "$1"' _ || rc=$?
+printf '%s\0' "${RUN_KEYS[@]}" | xargs -0 -n 1 -P "$JOBS" bash -c 'run_fix "$1"' _ || rc=$?
 guard_app_after
 guard_finish "$rc"

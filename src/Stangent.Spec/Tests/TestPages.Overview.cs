@@ -234,20 +234,16 @@ public static partial class TestPages
                 var title = worded is not null && worded.Lines.TryGetValue("B", out var b) ? b : null;
                 var flowPaths = Counted(map, f.Paths);
                 var proposals = new JsonArray();
-                foreach (var pr in Proposals(view, a, f))
+                foreach (var pr in Proposals(view, f))
                 {
                     var n = int.Parse(pr.Tag[1..], CultureInfo.InvariantCulture);
-                    var ownKey = pr.Own ? OwnKey(f.Id, n) : CaseKey(f, n);
                     if (pr.Answer is null) waiting++;
-                    var c = Answer(pr.Answer, head.Cases.GetValueOrDefault(pr.OfArea ? CaseKey(a, n) : ownKey));
-                    // A behaviour's own answer taken back leaves the area's showing, itself unchanged: still not saved.
-                    if (pr.OfArea && head.Cases.ContainsKey(ownKey)) c = new JsonObject { ["saved"] = false };
+                    var c = Answer(pr.Answer, head.Cases.GetValueOrDefault(pr.Own ? OwnKey(f.Id, n) : CaseKey(f, n)));
                     c["number"] = $"{number} {pr.Tag}";
                     c["name"] = pr.Name;
                     c["text"] = pr.Text;
                     c["answer"] = pr.Answer?.Call;
                     c["note"] = pr.Answer?.Note;
-                    c["ofArea"] = pr.OfArea;
                     c["own"] = pr.Own;
                     c["stale"] = pr.Stale;
                     // D742: how much it matters as code or the AI judged it, and why; null when worded before weights. The PM's answer says it for good (D774).
