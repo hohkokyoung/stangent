@@ -48,6 +48,7 @@
         "new": { "description": "A match added after its section's matches were confirmed. The PM deletes the line, or rules it.", "type": "boolean" },
         "page": { "description": "D676: the page of its screen every finding is on, when one address shows several (its address and title). Set by code on each refresh.", "type": "object", "required": ["address", "title"], "additionalProperties": false, "properties": { "address": { "type": "string" }, "title": { "type": "string" } } },
         "notInScope": { "description": "D676: its page is one `fsd.scope` leaves out: listed as not in scope, no words asked for, the ruling kept. Set by code on each refresh.", "type": "boolean" },
+        "bySentence": { "description": "Found by checking its sentence alone (D802), not by the review: its notes say what the app does, for a match too. Set by code on each refresh.", "type": "boolean" },
         "onDemand": { "description": "Code the checklist left out, every finding a control (D414): listed, not asked; asked in Jira when a ticket lands on it. Set by code on each refresh.", "type": "boolean" },
         "carriedFrom": { "description": "D676: who made this ruling and when, read from git before code moved the entry (re-sorted by page); used only while the ruling is still this one. Set by code.", "type": "object", "required": ["ruling", "by", "on", "commit"], "additionalProperties": false, "properties": { "ruling": { "type": "string" }, "by": { "type": "string" }, "on": { "type": "string" }, "commit": { "type": "string" }, "reworded": { "description": "D767: the PM gave new words, or a section for them, since the move: not saved until those lines are committed. Absent means false.", "type": "boolean" } } },
         "writtenFrom": {
@@ -97,7 +98,7 @@
       "properties": {
         "commit": { "type": "string" },
         "fsdVersion": { "type": "string" },
-        "runs": { "type": "integer", "minimum": 0 },
+        "runs": { "type": "integer", "minimum": 0 }, "sentences": { "description": "The sentences.json the last refresh read (D802); absent when there was none.", "type": "string" },
         "hash": { "type": "string" }
       }
     },

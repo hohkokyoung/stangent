@@ -54,6 +54,7 @@
         "takeOut": { "description": "D760: ruled code-right on something the app doesn't do, its sentence to go out of the FSD at the next write; once it has, writtenFrom.removed is true. Absent means false.", "type": "boolean" },
         "goesIn": { "description": "D767: the permanent id of the section the PM's sentence about undocumented code goes in at the next write, when they picked one.", "type": "string" },
         "notInScope": { "description": "D676: its page is one `fsd.scope` leaves out: listed as not in scope, no words asked for, the ruling kept. Absent means false.", "type": "boolean" },
+        "bySentence": { "description": "Found by checking its sentence alone (D802): its notes say what the app does, for a match too. Absent means false.", "type": "boolean" },
         "onDemand": { "description": "A control the checklist left out (D414): listed, not asked; numbered after every question, and asked in Jira when a ticket lands on it. Absent means false.", "type": "boolean" },
         "needsWords": { "description": "Ruled keep with no sentence (D417): counts as blank until the PM says what the kept code should do. Absent means false.", "type": "boolean" }
       }

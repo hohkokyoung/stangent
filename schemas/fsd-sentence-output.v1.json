@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:fsd-sentence-output:v1",
+  "title": "What stangent-sentence-checker returns (D802, D806)",
+  "description": "Each FSD sentence of the call split into its claims, each answered from the source. Code checks that every sentence asked is answered, that a claim's words are the sentence's and that every cited line holds the code quoted, and works out each sentence's answer itself.",
+  "type": "object",
+  "required": [
+    "sentences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sentences": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "noClaim",
+          "claims",
+          "elsewhere"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The sentence's id, as in its heading.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "noClaim": {
+            "description": "Only for a sentence that says nothing the app could do or not do: why, in one sentence. Otherwise null.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "claims": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "object",
+              "required": [
+                "words",
+                "answer",
+                "note",
+                "evidence"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "words": {
+                  "description": "The claim: one run of the sentence's words, copied as they are.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "answer": {
+                  "enum": [
+                    "does",
+                    "different",
+                    "missing",
+                    "cant-tell"
+                  ]
+                },
+                "note": {
+                  "description": "What the app does, in plain words for a product manager.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 800
+                },
+                "evidence": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "at",
+                      "text"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "at": {
+                        "description": "path:line or path:from-to, relative to the repo; for a missing claim a path alone will do.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "text": {
+                        "description": "The code of that line, copied. Null only for a path that shows where something missing would be.",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 1000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "elsewhere": {
+            "description": "Other FSD sentences that change or contradict this one.",
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "doc",
+                "section",
+                "quote",
+                "note"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "doc": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "note": {
+                  "description": "How it changes or contradicts this sentence.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

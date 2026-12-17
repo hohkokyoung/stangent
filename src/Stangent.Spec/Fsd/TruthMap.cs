@@ -103,6 +103,8 @@ public static partial class TruthMap
         if (!File.Exists(reviewPath)) warnings.Add((JsonNode)$"{Rel(root, reviewPath)} is gone; the rulings are read as they are.");
         else if (CanonicalJson.Hash(File.ReadAllText(reviewPath)) != file.ReviewHash)
             warnings.Add((JsonNode)$"review.json changed since the last `stangent fsd rulings {doc}`; run it, so the rulings follow the review.");
+        if (FsdSentences.FileHash(root, doc) != file.SentencesHash)
+            warnings.Add((JsonNode)$"sentences.json changed since the last `stangent fsd rulings {doc}`; run it, so the rulings follow the sentences checked (D802).");
         JsonObject document;
         try { document = FsdOutline.Load(root, doc); }
         catch (StangentException) { throw new StangentException("not_imported", $"{doc} isn't imported: the truth map shows each section's text, so `stangent fsd import` it first.", ExitCodes.NotFound); }
@@ -409,6 +411,7 @@ public static partial class TruthMap
         };
         // Only when true, so a map with neither reads as before (D414, D417).
         if (e.OnDemand) o["onDemand"] = true;
+        if (e.BySentence) o["bySentence"] = true;
         if (e.NeedsWords) o["needsWords"] = true;
         if (e.TakeOut) o["takeOut"] = true;
         if (e.GoesIn is not null) o["goesIn"] = e.GoesIn;

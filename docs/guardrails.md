@@ -45,7 +45,7 @@ Agents come in three kinds, from most to least fenced.
 **One-turn calls (most AI steps).** No tools at all (`--tools ""`), no settings files, no MCP servers, no slash commands.
 The input goes in as one file and is kept as sent; the answer must match a JSON schema.
 
-**Read-only agents** (file finder, FSD reviewer and lister, skill learner and reviewer, change explainer, risk reader and
+**Read-only agents** (file finder, FSD reviewer, lister and sentence checker, skill learner and reviewer, change explainer, risk reader and
 prover, check reader, case writer):
 
 - Their tool list is short, usually Read, Glob and Grep.

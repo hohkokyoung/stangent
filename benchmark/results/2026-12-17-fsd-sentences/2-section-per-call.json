@@ -1,0 +1,729 @@
+[
+ {
+  "answer": "does",
+  "askedWith": 4,
+  "at": "2026-12-17T14:21:16.654Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:18",
+      "text": "<select class=\"form-select\" id=\"library-type\" [formField]=\"settingsForm.bookReaderFontFamily\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:30",
+      "text": "step=\"10\" [formField]=\"settingsForm.bookReaderFontSize\""
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:41",
+      "text": "step=\"10\" [formField]=\"settingsForm.bookReaderLineSpacing\""
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:51",
+      "text": "<input type=\"range\" class=\"form-range ms-2 me-2\" id=\"margin\" step=\"5\" [formField]=\"settingsForm.bookReaderMargin\" [ngbTooltip]=\"settingsForm.bookReaderMargin().value() | percent\">"
+     }
+    ],
+    "note": "The reader settings offer a font family dropdown and sliders for font size, line spacing and margin.",
+    "words": "The settings drawer sets the font family, font size, line spacing and margin,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:79",
+      "text": "<button (click)=\"toggleReadingDirection()\" class=\"btn btn-icon\" aria-labelledby=\"readingdirection\""
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:88",
+      "text": "<button (click)=\"toggleWritingStyle()\" id=\"writing-style\" class=\"btn btn-icon\""
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:101",
+      "text": "<input type=\"checkbox\" id=\"tap-pagination\" [formField]=\"settingsForm.bookReaderTapToPaginate\" class=\"form-check-input\" aria-labelledby=\"tapPagination-help\" switch>"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:112",
+      "text": "<input type=\"checkbox\" id=\"immersive-mode\" [formField]=\"settingsForm.bookReaderImmersiveMode\" class=\"form-check-input\" aria-labelledby=\"immersiveMode-help\" switch>"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:136",
+      "text": "<button (click)=\"toggleFullscreen()\" class=\"btn btn-icon\" aria-labelledby=\"fullscreen\">"
+     }
+    ],
+    "note": "The same settings panel has a reading direction toggle, a writing style toggle, switches for tap pagination and immersive mode, and a fullscreen button.",
+    "words": "along with reading direction, writing style, tap pagination, immersive mode and fullscreen."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.046571,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-c8572797",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "The settings drawer sets the font family, font size, line spacing and margin, along with reading direction, writing style, tap pagination, immersive mode and fullscreen."
+ },
+ {
+  "answer": "different",
+  "askedWith": 4,
+  "at": "2026-12-17T14:21:16.654Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/_services/epub-reader-settings.service.ts:79",
+      "text": "min(path.bookReaderFontSize, 50);"
+     },
+     {
+      "at": "UI/Web/src/app/_services/epub-reader-settings.service.ts:80",
+      "text": "max(path.bookReaderFontSize, 300);"
+     }
+    ],
+    "note": "The font size is limited to between 50% and 300%, not 200%.",
+    "words": "Font size can be set from 50% to 200%."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.046571,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-248788f8",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Font size can be set from 50% to 200%."
+ },
+ {
+  "answer": "does",
+  "askedWith": 4,
+  "at": "2026-12-17T14:21:16.654Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:158",
+      "text": "<label class=\"btn btn-outline-primary\" for=\"layout-mode-default\">{{ t('layout-mode-option-scroll') }}</label>"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:165",
+      "text": "<label class=\"btn btn-outline-primary\" for=\"layout-mode-col1\">{{ t('layout-mode-option-1col') }}</label>"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:167",
+      "text": "@if (writingStyle() === WritingStyle.Horizontal) {"
+     }
+    ],
+    "note": "The layout choice has Scroll, 1 Column and 2 Column options. The 2 Column option only appears when the writing style is horizontal.",
+    "words": "The layout can be Scroll, 1 Column or 2 Column, with 2 Column only offered for horizontal writing,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.ts:58",
+      "text": "translationKey: 'theme-dark'"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.ts:68",
+      "text": "translationKey: 'theme-black'"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.ts:78",
+      "text": "translationKey: 'theme-white'"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.ts:88",
+      "text": "translationKey: 'theme-paper'"
+     }
+    ],
+    "note": "The reader offers four colour themes: Dark, Black, White and Paper.",
+    "words": "and the colour themes are Dark, Black, White and Paper."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.046571,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-995b479a",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "The layout can be Scroll, 1 Column or 2 Column, with 2 Column only offered for horizontal writing, and the colour themes are Dark, Black, White and Paper."
+ },
+ {
+  "answer": "does",
+  "askedWith": 4,
+  "at": "2026-12-17T14:21:16.654Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/_drawers/view-toc-drawer/view-toc-drawer.component.ts:21",
+      "text": "selector: 'app-view-toc-drawer',"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/_drawers/view-bookmarks-drawer/view-bookmark-drawer.component.ts:29",
+      "text": "selector: 'app-view-bookmarks-drawer',"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/_drawers/view-annotations-drawer/view-annotations-drawer.component.ts:17",
+      "text": "selector: 'app-view-annotations-drawer',"
+     }
+    ],
+    "note": "The reader has separate drawers for the table of contents, bookmarks and annotations.",
+    "words": "Other drawers show the table of contents and the user's bookmarks and annotations,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html:9",
+      "text": "<button class=\"btn btn-icon btn-sm\" (click)=\"copy()\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html:17",
+      "text": "<button class=\"btn btn-icon btn-sm\" (click)=\"switchMode(BookLineOverlayMode.Annotate)\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html:25",
+      "text": "<button class=\"btn btn-icon btn-sm\" (click)=\"switchMode(BookLineOverlayMode.Bookmark)\">"
+     }
+    ],
+    "note": "Selecting text shows a small menu with Copy, Annotate and Bookmark buttons. Annotate is hidden if the selection is already an annotation.",
+    "words": "and selecting text offers to copy, bookmark or annotate it."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.046571,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-34d3390e",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Other drawers show the table of contents and the user's bookmarks and annotations, and selecting text offers to copy, bookmark or annotate it."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 4,
+  "at": "2026-12-17T14:21:16.654Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html",
+      "text": ""
+     }
+    ],
+    "note": "The selection menu only offers copy, annotate, bookmark and close. I found no text-to-speech or read-aloud feature in the web app.",
+    "words": "Selected text can be read aloud using the device's text-to-speech voice."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.046571,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-63b93a19",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Selected text can be read aloud using the device's text-to-speech voice."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:20:59.972Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:3",
+      "text": "<app-change-username />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:7",
+      "text": "<app-change-email />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:11",
+      "text": "<app-change-password />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:28",
+      "text": "<app-change-age-restriction />"
+     }
+    ],
+    "note": "The Account page has sections for username, email, password and age restriction. The password is shown only as a row of dots, never the real value.",
+    "words": "The Account page shows the user's username, email address, password and age restriction,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/change-username/change-username.component.html:3",
+      "text": "[canEdit]=\"!isReadOnly()\""
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/change-email/change-email.component.ts:57",
+      "text": "canEdit = computed(() => !this.accountService.hasReadOnlyRole());"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:452",
+      "text": "[DisallowRole(PolicyConstants.ReadOnlyRole)]"
+     }
+    ],
+    "note": "For Read Only users the edit option is switched off for both the username and the email. The server also rejects the email change for them.",
+    "words": "and users with the Read Only role cannot change their username or email address."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.034952,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-095f7848",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "The Account page shows the user's username, email address, password and age restriction, and users with the Read Only role cannot change their username or email address."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:20:59.972Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:467",
+      "text": "if (!await userManager.CheckPasswordAsync(user, dto.Password))"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/change-email/change-email.component.ts:47",
+      "text": "required(p.password);"
+     }
+    ],
+    "note": "The email form asks for the password, and the server refuses the change if the password is wrong or empty.",
+    "words": "Changing the email address requires the current password,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/change-email/change-email.component.ts:83",
+      "text": "this.accountService.isEmailConfirmed().subscribe((confirmed) => {"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/change-email/change-email.component.html:5",
+      "text": "@if(emailConfirmed()) {"
+     }
+    ],
+    "note": "The email section checks with the server whether the email is confirmed and displays a different state depending on the result.",
+    "words": "and the page shows whether the email has been confirmed."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.034952,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-da241b51",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "Changing the email address requires the current password, and the page shows whether the email has been confirmed."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:20:59.972Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:149",
+      "text": "if (!isResettingOtherUser && !await userManager.CheckPasswordAsync(user, resetPasswordDto.OldPassword))"
+     }
+    ],
+    "note": "The form has a current-password field, and the server checks it. Only an admin resetting someone else's password skips this check.",
+    "words": "Changing the password requires the current password"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/change-password/change-password.component.ts:47",
+      "text": "return !readOnly && (isAdmin || changePassword);"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:130",
+      "text": "if (resetPasswordDto.UserName == Username! && !(User.IsInRole(PolicyConstants.ChangePasswordRole) || isAdmin))"
+     }
+    ],
+    "note": "Users can change their own password only if they are an admin or have the Change Password role. Read Only users cannot change it at all. The page and the server both enforce this.",
+    "words": "and is only open to administrators and users with the Change Password role."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.034952,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-f9039ba4",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "Changing the password requires the current password and is only open to administrators and users with the Change Password role."
+ },
+ {
+  "answer": "different",
+  "askedWith": 5,
+  "at": "2026-12-17T14:20:59.972Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Extensions/IdentityServiceExtensions.cs:59",
+      "text": "opt.Password.RequiredLength = 6;"
+     }
+    ],
+    "note": "The app only requires 6 characters for a password, not 8. No other length rule was found on the change-password form.",
+    "words": "A new password must be at least 8 characters long."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.034952,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-2cfd6812",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "A new password must be at least 8 characters long."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:20:59.972Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Services/AccountService.cs:115",
+      "text": "return roles.Contains(PolicyConstants.ChangeRestrictionRole) || roles.Contains(PolicyConstants.AdminRole);"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:585",
+      "text": "if (!hasRole) return BadRequest(await localizationService.TranslateAsync(UserId, \"permission-denied\"));"
+     }
+    ],
+    "note": "Editing is allowed only for users with the Change Restriction role, or admins who also pass that check. The server rejects anyone else.",
+    "words": "The age restriction can only be changed by users with the Change Restriction role."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.034952,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-a2566b0a",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "The age restriction can only be changed by users with the Change Restriction role."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 5,
+  "at": "2026-12-17T14:20:59.972Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html",
+      "text": ""
+     }
+    ],
+    "note": "No two-factor sign-in or authenticator app setup exists in the app. The only trace is an unused database column from the login framework.",
+    "words": "Users can turn on two-factor sign-in with an authenticator app."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.034952,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-1b0093ec",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "Users can turn on two-factor sign-in with an authenticator app."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:79",
+      "text": "[formField]=\"formGroup.ipAddresses\" type=\"number\" step=\"1\""
+     }
+    ],
+    "note": "The settings page has fields for host name, base URL, IP addresses and port. The port input is wired to the IP addresses value in the page, so editing it would change the IP addresses, not the port.",
+    "words": "The General page holds the host name, base URL, IP addresses and port,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:90",
+      "text": "pattern(path.baseUrl, /^(\\/[\\w-]+)*\\/$/);"
+     }
+    ],
+    "note": "The base URL field is checked against a pattern that needs a leading and trailing slash, and shows a message saying so. The server also adds a missing leading slash.",
+    "words": "and the base URL must start and end with a slash."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-47281a27",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "The General page holds the host name, base URL, IP addresses and port, and the base URL must start and end with a slash."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/assets/langs/en.json:2464",
+      "text": "\"restart-required\": \"Changing Port, Base Url, Cache Size or IPs requires a manual restart of Kavita to take effect.\","
+     }
+    ],
+    "note": "A warning banner at the top of the page says changing Port, Base Url, Cache Size or IPs needs a manual restart.",
+    "words": "A notice warns that changing the port, base URL, cache size or IP addresses needs a restart of Kavita."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-8ddeaf76",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "A notice warns that changing the port, base URL, cache size or IP addresses needs a restart of Kavita."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:93",
+      "text": "max(path.totalBackups, 30);"
+     },
+     {
+      "at": "Kavita.Services/SettingsService.cs:455",
+      "text": "if (updateSettingsDto.TotalLogs > 30 || updateSettingsDto.TotalLogs < 1)"
+     }
+    ],
+    "note": "Both fields are limited to 1 to 30 on the page, and the server rejects values outside that range.",
+    "words": "Days of Backups and Days of Logs each accept a value from 1 to 30"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Database/Seed.cs:174",
+      "text": "new() {Key = ServerSettingKey.TotalBackups, Value = \"30\"},"
+     },
+     {
+      "at": "Kavita.Database/Seed.cs:175",
+      "text": "new() {Key = ServerSettingKey.TotalLogs, Value = \"30\"},"
+     }
+    ],
+    "note": "A fresh install sets both backups and logs to 30.",
+    "words": "and both default to 30."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-e57741f5",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Days of Backups and Days of Logs each accept a value from 1 to 30 and both default to 30."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:95",
+      "text": "min(path.cacheSize, 50);"
+     }
+    ],
+    "note": "The page refuses cache sizes below 50 and shows a message.",
+    "words": "Cache Size must be at least 50 MB,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:166",
+      "text": "<input type=\"checkbox\" class=\"form-check-input\" [formField]=\"formGroup.enableOpds\">"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:176",
+      "text": "<input type=\"checkbox\" class=\"form-check-input\" [formField]=\"formGroup.enableFolderWatching\" role=\"switch\">"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:186",
+      "text": "<input type=\"checkbox\" class=\"form-check-input\" [formField]=\"formGroup.allowStatCollection\" role=\"switch\">"
+     }
+    ],
+    "note": "There are three switches on the page: OPDS, folder watching and stats collection.",
+    "words": "and switches turn OPDS, folder watching and anonymous usage collection on or off."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-de8eb861",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Cache Size must be at least 50 MB, and switches turn OPDS, folder watching and anonymous usage collection on or off."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:160",
+      "text": "this.confirmService.confirm$(translate('toasts.confirm-reset-server-settings')).pipe("
+     }
+    ],
+    "note": "The Reset to Default button asks for confirmation, then asks the server to reset the settings and reloads the form with them.",
+    "words": "A Reset to Default button restores these settings after a confirmation."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-1ecfcd8b",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "A Reset to Default button restores these settings after a confirmation."
+ },
+ {
+  "answer": "different",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:116",
+      "text": "debounceTime(300),"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:128",
+      "text": "return this.settingsService.updateServerSettings(data).pipe(catchError(err => {"
+     }
+    ],
+    "note": "The page has no Save button. Valid changes are sent to the server automatically shortly after each edit.",
+    "words": "Changes on this page are stored only when the administrator presses Save."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-50e69dfd",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Changes on this page are stored only when the administrator presses Save."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 6,
+  "at": "2026-12-17T14:20:46.489Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html",
+      "text": ""
+     }
+    ],
+    "note": "I found no maintenance mode setting or switch, and nothing that blocks non-admin sign-in. The only matches for maintenance are the nightly cleanup job and a cleanup progress message.",
+    "words": "A maintenance mode switch blocks all non-admin users from signing in until it is turned off."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.016645,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-d71d68fd",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "A maintenance mode switch blocks all non-admin users from signing in until it is turned off."
+ }
+]

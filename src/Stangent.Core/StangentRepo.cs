@@ -210,6 +210,10 @@ public sealed class StangentConfig
         public int ExportMaxLines { get; set; } = 1500;
         /// <summary><c>fsd review</c>'s cap per run (D341): turns and dollars, its one retry inside it. D321 used 105K tokens, Kavita 205–242K.</summary>
         public ReviewBudgetConfig ReviewBudget { get; set; } = new();
+        /// <summary><c>fsd sentence</c>'s cap per sentence (D802): turns and dollars, its one retry inside it. The first trial's dearest sentence took $0.10 and 14 turns (D806).</summary>
+        public SentenceBudgetConfig SentenceBudget { get; set; } = new();
+        /// <summary>How many sentences of one section <c>fsd sentences</c> puts in one call at most (D806). 1 asks them one at a time.</summary>
+        public int SentencesPerCall { get; set; } = 10;
         /// <summary>How many review runs <c>fsd review-merge</c> unions (D341, D324: two merged found 28–29 of 30).</summary>
         public int ReviewRuns { get; set; } = 2;
         /// <summary>An attachment holding more text than this is marked "not checked" in the import report and its record (D123). A stated setting, not a measured one.</summary>
@@ -325,6 +329,13 @@ public sealed class StangentConfig
     {
         public double Usd { get; set; } = 3.0;
         public int Turns { get; set; } = 60;
+    }
+
+    /// <summary><c>fsd.sentenceBudget</c> (D802): its own defaults, so setting only one value keeps the other's.</summary>
+    public sealed class SentenceBudgetConfig
+    {
+        public double Usd { get; set; } = 0.3;
+        public int Turns { get; set; } = 30;
     }
 
     public sealed class TestsConfig

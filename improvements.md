@@ -336,6 +336,16 @@ corner things"), in their order. DB.1 (D740–D745) and DB.3 (D745) are decided 
   has a ruling already. Letting a ruling hold several links would fix it; it changes the `rulings` contract.
 - DB.7 · Two FSDs in one project (found by D754's fresh check, read in the code, not tried): a behaviour linked only in the second FSD
   shows under "No section fits" on the first one's page, as if nothing described it. It could say "in <other FSD>, 2.1".
+- DB.8 · A sentence whose proof sits in a method several behaviours share can be linked to the wrong one (found 2026-12-17, read in
+  the code, not tried). `TruthLinks.Pick` takes a start flow before a shared one, then the first by id, and nothing marks it as a guess:
+  "Delete many series", proven only by a line in the delete method "Delete one series" also runs, can be linked to "Delete one series".
+  Recommend: link to every behaviour that fits (needs DB.6's several links per ruling), or until then mark the link unsure and name the
+  others. First count how many of Kavita's and Sonarr's links had more than one behaviour to pick from. Not discussed yet.
+- DB.9 · Requirements in several documents: which one wins (owner, 2026-12-17: "sometimes the requirements comes from many different
+  documents also"). Each document is imported, checked and ruled on its own. The check of one sentence (D805) reads them all and
+  names a sentence that contradicts it, but nothing looks for such pairs, and the PM answers the same difference once per document.
+  Recommend: an order the PM sets ("the change request wins over the FSD"), and the losing sentence shown as replaced, not asked.
+  To settle first: is it the whole document that wins, or section by section? Not discussed yet. See DB.7.
 - TW.1 · `tests words` sends a run's behaviours to the writer in batches, not one call (D752). Today every waiting behaviour
   of a run goes in one call (40 turns, at most 200 flows out); Kavita's Customize area has 131 behaviours and 454 open kinds.
   Recommend: batches of about 10 behaviours per call, each checked as today, under the run's one cap. Not discussed yet.

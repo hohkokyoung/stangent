@@ -155,6 +155,45 @@ static class FsdCommands
             return result;
         }));
         fsd.Subcommands.Add(reviewMerge);
+        // D802: one FSD sentence checked alone, with its reason.
+        var docSectionOption = new Option<string?>("--section") { Description = "Only this section: its permanent id (S-0012) or its number." };
+        var lineArgument = new Argument<string[]>("line") { Description = "The line's id, as `stangent fsd sentences` lists it (S-0012-3fa91c2b): its section's permanent id and a fingerprint of its words. Several lines of one section go in one call.", Arity = ArgumentArity.OneOrMore };
+        var linesOption = new Option<string[]>("--line") { Description = "Only these lines in `calls`, also ones that wouldn't be asked. Repeat for several." };
+        var perCallOption = new Option<int?>("--per-call") { Description = "How many sentences of one section go in one call at most (default: fsd.sentencesPerCall, 10)." };
+        var trialOption = new Option<bool>("--trial") { Description = "A trial: the answers stay in .stangent/ and never reach sentences.json, the rulings or the page. A line that already has a finding can be asked this way, to compare." };
+        var sentences = new Command("sentences", "Every line of the FSD (a sentence, a list item, a table row) and where it stands (D802): to ask, checked with its answer and reason, with a finding already, or not asked with why. `calls` is how they would be asked, a section's lines together (D806). With --trial, the trial's answers beside what is known. Reads only.") { docArgument, docSectionOption, linesOption, perCallOption, trialOption, againOption, viewFormat };
+        sentences.SetAction(pr => Cli.Run(pr, "fsd sentences", ctx => FsdSentences.List(ctx.Repo, pr.GetValue(docArgument)!, pr.GetValue(trialOption), pr.GetValue(docSectionOption), pr.GetValue(linesOption), pr.GetValue(perCallOption), pr.GetValue(againOption)),
+            pr.GetValue(viewFormat) == "text" ? r => FsdSentences.ListText(r!) : null));
+        fsd.Subcommands.Add(sentences);
+        var sentence = new Command("sentence", "Prepare the check of one FSD sentence, or several of one section in one call (D802, D806): their words, what they stand under and their section for stangent-sentence-checker, which reads the repo itself, read-only, in a worktree of HEAD. Says what runs next, with the agent's limits (fsd.sentenceBudget).") { docArgument, lineArgument, trialOption, againOption };
+        sentence.SetAction(pr => Cli.Run(pr, "fsd sentence", ctx =>
+        {
+            var (doc, line, trial) = (pr.GetValue(docArgument)!, pr.GetValue(lineArgument)!, pr.GetValue(trialOption));
+            var step = FsdSentences.Prepare(ctx.Repo, doc, line, trial, pr.GetValue(againOption));
+            var json = SpecCommands.Finish(step, $"{doc} {string.Join(' ', line)}").AsObject();
+            if (step.Agent is not null) json["next"]!["limits"] = FsdSentences.DriverLimits(ctx.Repo, doc, line, trial);
+            return json;
+        }));
+        fsd.Subcommands.Add(sentence);
+        var sentenceCheck = new Command("sentence-check", "Check the answers of a call (D802, D806), given the same lines as `fsd sentence`: every sentence is answered, each claim's words are the sentence's, each cited line holds the code quoted. One retry with the errors, for the sentences that failed; after it, a claim that still fails counts as \"can't tell\". The sentence's answer is worked out by code from its claims.") { docArgument, lineArgument, trialOption, usageOption };
+        sentenceCheck.SetAction(pr => Cli.Run(pr, "fsd sentence-check", ctx =>
+        {
+            var (doc, line, trial) = (pr.GetValue(docArgument)!, pr.GetValue(lineArgument)!, pr.GetValue(trialOption));
+            var step = FsdSentences.Check(ctx.Repo, doc, line, trial, SpecCommands.ReadUsage(ctx, pr.GetValue(usageOption)));
+            if (step.Status != "retry") return SpecCommands.Finish(step, $"{doc} {string.Join(' ', line)}");
+            var retry = step.ToJson($"{doc} {string.Join(' ', line)}");
+            retry["next"]!["limits"] = FsdSentences.DriverLimits(ctx.Repo, doc, line, trial);
+            throw new CheckFailed("check_failed", $"{doc} {string.Join(' ', line)}: the code check failed; the checker gets one retry with the errors, for the sentences that failed.", retry);
+        }));
+        fsd.Subcommands.Add(sentenceCheck);
+        var sentencesMerge = new Command("sentences-merge", "Put every checked sentence into specs/fsd/<doc>/sentences.json (contract fsd-sentences v1, D802), the newer answer where there are two; one whose words left the FSD goes out, named. `stangent fsd rulings` then reads it beside the review. Code only.") { docArgument };
+        sentencesMerge.SetAction(pr => Cli.Run(pr, "fsd sentences-merge", ctx =>
+        {
+            var result = FsdSentences.Merge(ctx.Repo, pr.GetValue(docArgument)!);
+            ctx.Span.Attributes["stangent.artifact.count"] = (int)result["sentences"]!;
+            return result;
+        }));
+        fsd.Subcommands.Add(sentencesMerge);
         var links = new Command("links", "The truth map's links (D362): each finding of review.json linked to a flow, else a screen (with the App frame), else a graph node, else its file; prints the share linked by fallback. Reads only.") { docArgument };
         links.SetAction(pr => Cli.Run(pr, "fsd links", ctx => Stangent.Spec.Fsd.TruthLinks.Run(ctx.Repo, pr.GetValue(docArgument)!)));
         fsd.Subcommands.Add(links);

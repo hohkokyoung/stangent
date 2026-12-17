@@ -32,6 +32,9 @@ public sealed class RulingEntry
     /// <summary>Code the checklist left out, every finding a control (D414): listed, not asked; numbered after every question,
     /// asked in Jira when a ticket lands on it. Set by code from the review on each refresh, never by a person.</summary>
     public bool OnDemand;
+    /// <summary>D802: found by checking its sentence alone, not by the review; its notes say what the app does, for a match too.
+    /// Set by code on each refresh.</summary>
+    public bool BySentence;
     /// <summary>D676: the page of its screen every finding is on, when one address shows several; and whether <c>fsd.scope</c>
     /// leaves that page out (listed as not in scope, no words asked for, the ruling kept). Set by code on each refresh.</summary>
     public string? PageAddress;
@@ -135,6 +138,8 @@ public sealed class RulingsFile
     public string ReviewCommit = "";
     public string FsdVersion = "";
     public string ReviewHash = "";
+    /// <summary>D802: the <c>sentences.json</c> the last refresh read, null when there was none.</summary>
+    public string? SentencesHash;
     public int Runs;
     public List<RulingSection> Sections = [];
     public List<RulingEntry> Undocumented = [];
@@ -207,6 +212,7 @@ public static partial class Rulings
             ReviewCommit = Str(json["review"]?["commit"]) ?? "",
             FsdVersion = Str(json["review"]?["fsdVersion"]) ?? "",
             ReviewHash = Str(json["review"]?["hash"]) ?? "",
+            SentencesHash = Str(json["review"]?["sentences"]),
             Runs = json["review"]?["runs"] is JsonValue rv && rv.TryGetValue<int>(out var runs) ? runs : 0,
         };
         var sectionNodes = Child(rootNode, "sections") as YamlSequenceNode;
@@ -247,6 +253,7 @@ public static partial class Rulings
             Flagged = Str(e["flagged"]),
             New = e["new"] is JsonValue n && n.TryGetValue<bool>(out var nv) && nv,
             OnDemand = e["onDemand"] is JsonValue od && od.TryGetValue<bool>(out var odv) && odv,
+            BySentence = e["bySentence"] is JsonValue bs && bs.TryGetValue<bool>(out var bsv) && bsv,
             PageAddress = Str(e["page"]?["address"]),
             PageTitle = Str(e["page"]?["title"]),
             NotInScope = e["notInScope"] is JsonValue nis && nis.TryGetValue<bool>(out var nisv) && nisv,
@@ -304,7 +311,7 @@ public static partial class Rulings
         node.Children.FirstOrDefault(c => c.Key is YamlScalarNode { Value: var v } && v == key).Value;
 
     static readonly HashSet<string> IntKeys = ["version", "runs"];
-    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "notInScope", "takeOut", "removed", "reworded"];
+    static readonly HashSet<string> BoolKeys = ["exact", "disagrees", "linked", "new", "inFsd", "onDemand", "bySentence", "notInScope", "takeOut", "removed", "reworded"];
 
     /// <summary>YAML → the JSON the schema checks: plain scalars typed by their key (numbers in <c>version</c> and <c>runs</c>,
     /// booleans in <c>exact</c>, <c>disagrees</c>, <c>new</c> and a v1 file's <c>inFsd</c>), blanks as null, everything else a string.</summary>
@@ -347,7 +354,7 @@ public static partial class Rulings
         sb.Append("# commit, then run `stangent fsd rulings-check " + file.Doc + "`.\n");
         sb.Append($"contract: {Rulings.Contract}\nversion: {Version}\n");
         sb.Append($"doc: {S(file.Doc)}\n");
-        sb.Append($"review: {{ commit: {S(file.ReviewCommit)}, fsdVersion: {S(file.FsdVersion)}, runs: {file.Runs}, hash: {S(file.ReviewHash)} }}\n");
+        sb.Append($"review: {{ commit: {S(file.ReviewCommit)}, fsdVersion: {S(file.FsdVersion)}, runs: {file.Runs}, hash: {S(file.ReviewHash)}{(file.SentencesHash is null ? "" : $", sentences: {S(file.SentencesHash)}")} }}\n");
         sb.Append("sections:");
         if (file.Sections.Count == 0) sb.Append(" []");
         sb.Append('\n');
@@ -390,6 +397,7 @@ public static partial class Rulings
         if (e.Flagged is not null) sb.Append($"{p}flagged: {S(e.Flagged)}\n");
         if (e.New) sb.Append($"{p}new: true\n");
         if (e.OnDemand) sb.Append($"{p}onDemand: true\n");
+        if (e.BySentence) sb.Append($"{p}bySentence: true\n");
         if (e.PageAddress is not null) sb.Append($"{p}page: {{ address: {S(e.PageAddress)}, title: {S(e.PageTitle ?? e.PageAddress)} }}\n");
         if (e.NotInScope) sb.Append($"{p}notInScope: true\n");
         if (e.Jira is not null) sb.Append($"{p}jira: {e.Jira.ToJsonString(Json)}\n");
@@ -582,6 +590,7 @@ public static partial class Rulings
         {
             if (!oldSections.TryGetValue(block.SectionId, out var os)) continue;
             var full = built.Texts.GetValueOrDefault(block.SectionId) ?? "";
+            var own = FsdReading.SectionSentences(full).Select(FsdReview.NormalizeQuote).ToHashSet(StringComparer.Ordinal);
             var changed = os.TextHash.Length > 0 && os.TextHash != block.TextHash;
             var wasConfirmed = block.MatchesConfirmed;
             if (changed)
@@ -591,7 +600,8 @@ public static partial class Rulings
             }
             foreach (var e in block.Entries)
             {
-                var quoteGone = e.KeyQuote is { } q && !FsdReview.Quoted(q, full);
+                // One of the section's own lines is there however short it is ("Users can sort." inside a paragraph, D802).
+                var quoteGone = e.KeyQuote is { } q && !FsdReview.Quoted(q, full) && !own.Contains(FsdReview.NormalizeQuote(q));
                 // D760: a sentence taken out of the FSD isn't in the section, and that is right; one the FSD says again is asked again.
                 if (e.TakenOut)
                 {
@@ -816,11 +826,18 @@ public static partial class Rulings
         // as the app's English text says it today ("“Scrobbling: [value]”"): code wrote that name, so code may say it again.
         var translations = new Stangent.Flows.Translations(root, resources: true);
         var noteOf = new Dictionary<JsonObject, string?>(ReferenceEqualityComparer.Instance);
-        foreach (var f in review["findings"]!.AsArray().OfType<JsonObject>())
+        // D807: what the review says of a sentence already checked goes on that sentence's entry, never beside it.
+        string? SectionOf(JsonObject f) => (string?)f["sectionId"] ?? ((string?)f["section"] is { } s ? permanent.GetValueOrDefault(s, s) : null);
+        var (onLine, disagree) = FsdSentences.Joined(root, doc, document, [.. review["findings"]!.AsArray().OfType<JsonObject>()
+            .Where(f => (string?)f["fsdQuote"] is not null && SectionOf(f) is not null).Select(f => (f, SectionOf(f)!, (string)f["fsdQuote"]!))]);
+        // D802: the sentences checked alone, beside the review's findings: a new review never loses them.
+        foreach (var f in review["findings"]!.AsArray().OfType<JsonObject>().Concat(FsdSentences.Findings(root, doc, document)))
         {
             var state = (string)f["state"]!;
             var note = noteOf[f] = (string?)f["note"] is { } n ? translations.Words(n) : null;
-            var section = (string?)f["sectionId"] ?? ((string?)f["section"] is { } s ? permanent.GetValueOrDefault(s, s) : null);
+            var section = SectionOf(f);
+            string? quote = (string?)f["fsdQuote"];
+            if (onLine.TryGetValue(f, out var line)) (section, quote) = line;
             var link = linker.Link(f).Link;
             (string Address, string Title)? page = state != "undocumented" ? null
                 : (string?)f["page"] is { } recorded ? (recorded, (string?)f["pageTitle"] ?? recorded)
@@ -829,13 +846,13 @@ public static partial class Rulings
             if (section is null && page is { } p && !outOfScope) section = FsdReview.PageSection(p.Title, titled);
             var key = state == "undocumented"
                 ? RulingEntry.LinkKey(section, RulingEntry.ControlLink(link.Key, link.Kind, note), link.Kind == "screen" && page is { } kp ? kp.Address : null)
-                : $"{section ?? "-"}\u0001quote\u0001{FsdReview.NormalizeQuote((string?)f["fsdQuote"])}";
+                : $"{section ?? "-"}\u0001quote\u0001{FsdReview.NormalizeQuote(quote)}";
             if (!groups.TryGetValue(key, out var list)) { groups[key] = list = []; keys.Add(key); }
             list.Add((f, link, section, page, outOfScope));
         }
         var twins = ListedOnce(groups, keys);
 
-        var file = new RulingsFile { Doc = doc, ReviewCommit = (string?)review["commit"] ?? "", FsdVersion = (string?)review["fsdVersion"] ?? "", ReviewHash = CanonicalJson.Hash(reviewText), Runs = reviewRuns };
+        var file = new RulingsFile { Doc = doc, ReviewCommit = (string?)review["commit"] ?? "", FsdVersion = (string?)review["fsdVersion"] ?? "", ReviewHash = CanonicalJson.Hash(reviewText), SentencesHash = FsdSentences.FileHash(root, doc), Runs = reviewRuns };
         var blocks = new Dictionary<string, RulingSection>(StringComparer.Ordinal);
         foreach (var key in keys)
         {
@@ -850,9 +867,10 @@ public static partial class Rulings
             var e = new RulingEntry
             {
                 KeySection = first.Section, State = state,
-                KeyQuote = state == "undocumented" ? null : (string?)first.Finding["fsdQuote"],
+                KeyQuote = state == "undocumented" ? null : onLine.TryGetValue(first.Finding, out var its) ? its.Words : (string?)first.Finding["fsdQuote"],
                 Link = use.Select(x => x.Link).OrderBy(l => l.Precision).ThenBy(l => l.Key, StringComparer.Ordinal).First(),   // not by finding order: a re-review that reorders them mustn't flag
-                Disagrees = differences.Count > 0 && matches.Count > 0,
+                Disagrees = (differences.Count > 0 && matches.Count > 0) || use.Any(x => (string?)x.Finding["line"] is { } id && disagree.Contains(id)),
+                BySentence = use.All(x => (bool?)x.Finding[FsdSentences.BySentence] == true),
             };
             if (state == "undocumented")
             {

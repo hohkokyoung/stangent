@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:stangent:schema:fsd-sentences:v1",
+  "title": "specs/fsd/<doc>/sentences.json (D802)",
+  "description": "The FSD sentences checked alone, in the FSD's order. Written by `stangent fsd sentences-merge` only. An id is the section's permanent id and a fingerprint of the words, so a reworded sentence is a new one and its old answer goes out at the next merge.",
+  "type": "object",
+  "required": ["contract", "version", "doc", "sentences"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "fsd-sentences" },
+    "version": { "const": 1 },
+    "doc": { "type": "string" },
+    "sentences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "section", "sectionId", "words", "answer", "why", "claims", "elsewhere", "commit", "at", "model", "effort", "costUsd", "askedWith"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "section": { "type": "string" },
+          "sectionId": { "type": "string" },
+          "words": { "description": "The sentence as the page shows it.", "type": "string" },
+          "answer": { "description": "Worked out by code from the claims: any difference is different; missing only when the app does none of it; does only when it does all of it.", "enum": ["does", "different", "missing", "cant-tell", "no-claim"] },
+          "why": { "description": "For no-claim: why there is nothing to check.", "type": ["string", "null"] },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["words", "answer", "note", "evidence"], "additionalProperties": false,
+              "properties": {
+                "words": { "type": "string" },
+                "answer": { "enum": ["does", "different", "missing", "cant-tell"] },
+                "note": { "type": "string" },
+                "evidence": {
+                  "type": "array",
+                  "items": { "type": "object", "required": ["at", "text"], "additionalProperties": false, "properties": { "at": { "type": "string" }, "text": { "type": "string" } } }
+                }
+              }
+            }
+          },
+          "elsewhere": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["doc", "title", "section", "quote", "note"], "additionalProperties": false,
+              "properties": { "doc": { "type": "string" }, "title": { "type": "string" }, "section": { "type": "string" }, "quote": { "type": "string" }, "note": { "type": "string" } }
+            }
+          },
+          "commit": { "description": "The commit whose code was read.", "type": "string" },
+          "at": { "description": "When, in UTC.", "type": "string" },
+          "model": { "type": "string" },
+          "effort": { "type": "string" },
+          "costUsd": { "description": "Its even share of its call's cost.", "type": "number", "minimum": 0 },
+          "askedWith": { "description": "How many other sentences were asked in the same call.", "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

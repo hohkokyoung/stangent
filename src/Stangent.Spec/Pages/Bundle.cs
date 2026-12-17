@@ -167,6 +167,25 @@ public static partial class Quotes
         return false;
     }
 
+    /// <summary>A character of a script written without spaces between words (Chinese, Japanese, Thai, Lao, Khmer, Burmese): each counts as
+    /// a word of its own, so a rule about words holds there too (D807).</summary>
+    public static bool Unspaced(char c) => c is >= '\u0E00' and <= '\u0EFF' or >= '\u1000' and <= '\u109F' or >= '\u1780' and <= '\u17FF'
+        or >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u4DBF' or >= '\u4E00' and <= '\u9FFF' or >= '\uF900' and <= '\uFAFF';
+
+    /// <summary>A text's words: what stands between spaces, and each character of an unspaced script.</summary>
+    public static List<string> Words(string text)
+    {
+        var words = new List<string>();
+        foreach (var run in text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var from = 0;
+            for (var i = 0; i < run.Length; i++)
+                if (Unspaced(run[i])) { if (i > from) words.Add(run[from..i]); words.Add(run[i].ToString()); from = i + 1; }
+            if (from < run.Length) words.Add(run[from..]);
+        }
+        return words;
+    }
+
     /// <summary>A sentence quoted from prose (an FSD section, a page statement), D53: word for word, and either at
     /// least 4 words or a whole line of the text (a table cell, a short list item). A fragment proves nothing. A line's
     /// Markdown marks (quote, heading, bullet, number, task tick) aren't part of the line.</summary>
@@ -175,7 +194,7 @@ public static partial class Quotes
         var q = Normalize(quote);
         var t = Normalize(text);
         if (q.Length == 0 || !t.Contains(q, StringComparison.Ordinal)) return false;
-        if (q.Split(' ').Length >= 4) return true;
+        if (Words(q).Count >= 4) return true;
         // The line as written, or without its Markdown marks: either may be what was quoted.
         return text.Split('\n').SelectMany(l => new[] { Normalize(l).TrimStart('-', ' ').Trim('|', ' '), LineMark().Replace(Normalize(l), "").TrimStart('-', ' ').Trim('|', ' ') })
             .Any(l => l == q || l.Split('|').Select(c => c.Trim()).Contains(q));

@@ -167,12 +167,19 @@ public static partial class FsdReview
     /// and <c>fsd.reviewBudget</c>. A retry gets what is left of the cap. The driver swaps <c>root</c> for a worktree of HEAD.</summary>
     public static JsonObject DriverLimits(StangentRepo repo, string doc, int run)
     {
-        var root = AbsoluteRule(repo.Root);
         var cap = repo.Config.Fsd.ReviewBudget;
         var state = PageRun.LoadJson(Path.Combine(RunDir(repo.Root, doc, run), "state.json")) as JsonObject;
         // D404: once the review is checked, the call waiting is the lister's, under its own cap.
         if ((string?)state?["stage"] == "checked" && PageRun.LoadJson(Path.Combine(ListDir(repo.Root, doc, run), "state.json")) is JsonObject listState)
             state = listState;
+        return SearchLimits(repo, cap.Turns, cap.Usd, state);
+    }
+
+    /// <summary>What an agent that searches the source for the FSD runs under (D101, D401): the reviewer, the lister and the
+    /// sentence checker (D802). <paramref name="state"/> is the run's: what it has spent comes off the cap.</summary>
+    internal static JsonObject SearchLimits(StangentRepo repo, int turns, double usd, JsonObject? state)
+    {
+        var root = AbsoluteRule(repo.Root);
         var spent = state is null ? 0 : Usage.FromJson(state["usage"]).CostUsd;
         return new JsonObject
         {
@@ -182,8 +189,8 @@ public static partial class FsdReview
             ["allowedTools"] = new JsonArray($"Read({root}/**)"),
             ["disallowedTools"] = new JsonArray($"Read({root}/.stangent/**)", $"Read({root}/.git/**)", $"Read({root}/specs/**)", $"Read({root}/stangent.yaml)"),
             ["permissionMode"] = "dontAsk",
-            ["maxTurns"] = cap.Turns,
-            ["maxBudgetUsd"] = Usage.Budget(cap.Usd - spent),
+            ["maxTurns"] = turns,
+            ["maxBudgetUsd"] = Usage.Budget(usd - spent),
             // The commit the checks hold the evidence to: the driver's worktree is made at it, so a moved HEAD changes nothing.
             ["commit"] = (string?)state?["commit"],
         };
@@ -360,14 +367,14 @@ public static partial class FsdReview
     }
 
     /// <summary>D341 (2)'s checks, for one run: the reviewed version's sections and the reviewed commit's files.</summary>
-    sealed class FindingChecker
+    internal sealed class FindingChecker
     {
         readonly string root;
         readonly string commit;
         readonly Dictionary<string, string> sectionText = new(StringComparer.Ordinal);
         public Dictionary<string, string> SectionText => sectionText;
         readonly IReadOnlySet<string>? files;
-        readonly Dictionary<string, int?> lineCounts = new(StringComparer.Ordinal);
+        readonly Dictionary<string, string[]?> contents = new(StringComparer.Ordinal);
 
         public FindingChecker(string root, JsonObject document, string commit)
         {
@@ -410,7 +417,7 @@ public static partial class FsdReview
             if (!m.Success)
                 // A path with no line (a gap points at where a thing would be): the file or folder must exist.
                 return Exists(path) ? null : $"evidence \"{Short(e)}\": no such file or folder at the reviewed commit";
-            if (Lines(path) is not { } count) return $"evidence \"{Short(e)}\": no such file {path} at the reviewed commit";
+            if (Lines(path)?.Length is not { } count) return $"evidence \"{Short(e)}\": no such file {path} at the reviewed commit";
             var from = int.Parse(m.Groups["from"].Value);
             var to = m.Groups["to"].Success ? int.Parse(m.Groups["to"].Value) : from;
             if (from < 1 || to < from) return $"evidence \"{Short(e)}\": the lines aren't a range";
@@ -428,15 +435,33 @@ public static partial class FsdReview
             ? files.Contains(path) || files.Any(f => f.StartsWith(path + "/", StringComparison.Ordinal))
             : File.Exists(Path.Combine(root, path)) || Directory.Exists(Path.Combine(root, path));
 
-        int? Lines(string path)
+        /// <summary>D802: where the quoted code is: <paramref name="e"/> itself when its lines hold it; the line it is really on when the
+        /// file has it in one place only (a model miscounts lines, code doesn't); else null.</summary>
+        public string? Place(string e, string code)
         {
-            if (lineCounts.TryGetValue(path, out var hit)) return hit;
+            var m = PathLine().Match(e);
+            if (Clean(m.Success ? m.Groups["path"].Value : e) is not { } path || Lines(path) is not { } raw) return null;
+            var lines = raw.Select(Quotes.Normalize).ToArray();
+            if (m.Success)
+            {
+                var from = int.Parse(m.Groups["from"].Value);
+                var to = m.Groups["to"].Success ? int.Parse(m.Groups["to"].Value) : from;
+                if (Quotes.InSource(code, lines[(from - 1)..to])) return e;
+            }
+            // A quote may run over a few lines: it starts at a line when the lines from there hold it and those after it don't.
+            var span = code.Split('\n').Length + 4;
+            var hits = Enumerable.Range(0, lines.Length).Where(i => Quotes.InSource(code, lines[i..Math.Min(lines.Length, i + span)])
+                && (Quotes.InSource(code, [lines[i]]) || !Quotes.InSource(code, lines[(i + 1)..Math.Min(lines.Length, i + span)]))).Take(2).ToList();
+            return hits.Count == 1 ? $"{path}:{hits[0] + 1}" : null;
+        }
+
+        string[]? Lines(string path)
+        {
+            if (contents.TryGetValue(path, out var hit)) return hit;
             string? text = null;
             if (files is not null) { if (files.Contains(path)) text = Stangent.Graph.Git.Run(root, $"show \"{commit}:./{path}\""); }
             else if (File.Exists(Path.Combine(root, path))) text = File.ReadAllText(Path.Combine(root, path));
-            int? count = text is null ? null : text.Length == 0 ? 0 : text.Split('\n').Length - (text.EndsWith('\n') ? 1 : 0);
-            lineCounts[path] = count;
-            return count;
+            return contents[path] = text is null ? null : text.Length == 0 ? [] : (text.EndsWith('\n') ? text[..^1] : text).Split('\n');
         }
     }
 
@@ -473,17 +498,17 @@ public static partial class FsdReview
     }
 
     /// <summary>The quote sits in the text with no letter or digit run on at either end: "he reader shows" isn't from "The reader shows".</summary>
-    static bool WholeWords(string q, string t)
+    internal static bool WholeWords(string q, string t)
     {
         if (q.Length == 0) return false;
         for (var at = t.IndexOf(q, StringComparison.Ordinal); at >= 0; at = t.IndexOf(q, at + 1, StringComparison.Ordinal))
         {
             var end = at + q.Length;
-            var startOk = at == 0 || !char.IsLetterOrDigit(t[at - 1]) || !char.IsLetterOrDigit(q[0]);
-            var endOk = end == t.Length || !char.IsLetterOrDigit(t[end]) || !char.IsLetterOrDigit(q[^1]);
-            if (startOk && endOk) return true;
+            if ((at == 0 || !Joined(t[at - 1], q[0])) && (end == t.Length || !Joined(q[^1], t[end]))) return true;
         }
         return false;
+        // Two letters side by side are one word, but not where each character is its own (D807).
+        static bool Joined(char a, char b) => char.IsLetterOrDigit(a) && char.IsLetterOrDigit(b) && !Quotes.Unspaced(a) && !Quotes.Unspaced(b);
     }
 
     static string Short(string s) => s.Length > 80 ? s[..80] + "…" : s;

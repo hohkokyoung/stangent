@@ -1,0 +1,411 @@
+[
+ {
+  "answer": "different",
+  "at": "2026-12-17T14:00:37Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/dashboard/_components/dashboard.component.ts:194",
+      "text": "s.api = this.seriesService.getOnDeck(1, 20)"
+     },
+     {
+      "at": "UI/Web/src/app/dashboard/_components/dashboard.component.ts:171",
+      "text": "return this.seriesService.getOnDeck(pageNum, pageSize)"
+     },
+     {
+      "at": "Kavita.Database/Repositories/SeriesRepository.cs:775",
+      "text": "return await PagedList<SeriesDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);"
+     }
+    ],
+    "note": "The On Deck row first loads 20 series, and the row can load further pages as the user scrolls it. The server puts no cap of 50 on the list; it returns every in-progress series that qualifies, one page at a time.",
+    "words": "The On Deck row shows up to 50 series."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.090439,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0001-a16e4a0d",
+  "model": "claude-sonnet-5-5",
+  "section": "1",
+  "sectionId": "S-0001",
+  "why": null,
+  "words": "The On Deck row shows up to 50 series."
+ },
+ {
+  "answer": "missing",
+  "at": "2026-12-17T14:00:36Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/library-detail/library-detail.component.html:6",
+      "text": "<app-card-actionables [actions]=\"actions()\" [entity]=\"library()\" (actionHandler)=\"handleActionCallback($event)\"  />"
+     }
+    ],
+    "note": "The library screen shows the library name, its actions menu, the series count, the card list with a jump bar and bulk operations. It has no Random button, and nothing in the web app opens a random series. The only random picks in the app are a random genre on the dashboard and random cover images.",
+    "words": "A Random button on the library screen opens a randomly chosen series from that library."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.073289,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0003-1ad65fd1",
+  "model": "claude-sonnet-5-5",
+  "section": "2.1",
+  "sectionId": "S-0003",
+  "why": null,
+  "words": "A Random button on the library screen opens a randomly chosen series from that library."
+ },
+ {
+  "answer": "different",
+  "at": "2026-12-17T14:00:50Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/_services/epub-reader-settings.service.ts:79",
+      "text": "min(path.bookReaderFontSize, 50);"
+     },
+     {
+      "at": "UI/Web/src/app/_services/epub-reader-settings.service.ts:80",
+      "text": "max(path.bookReaderFontSize, 300);"
+     }
+    ],
+    "note": "The font size slider in the book reader settings starts at 50% and moves in steps of 10, but its upper limit is 300%, not 200%.",
+    "words": "Font size can be set from 50% to 200%."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.049786,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-248788f8",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Font size can be set from 50% to 200%."
+ },
+ {
+  "answer": "does",
+  "at": "2026-12-17T14:01:16Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/collections/_components/all-collections/all-collections.component.html:12",
+      "text": "[jumpBarKeys]=\"jumpbarKeys()\""
+     },
+     {
+      "at": "UI/Web/src/app/collections/_components/all-collections/all-collections.component.ts:77",
+      "text": "jumpbarKeys = computed(() => this.jumpbarService.getJumpKeys(this.collections(), (t: Tag) => t.title));"
+     }
+    ],
+    "note": "The Collections screen passes a list of jump keys built from the collection titles to its card layout, so a jump bar is shown.",
+    "words": "It has a jump bar"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/collections/_components/all-collections/all-collections.component.html:13",
+      "text": "[filteringDisabled]=\"true\""
+     },
+     {
+      "at": "UI/Web/src/app/collections/_components/all-collections/all-collections.component.html:3",
+      "text": "<app-side-nav-companion-bar [hasFilter]=\"false\" (filterOpen)=\"filterOpen.emit($event)\">"
+     }
+    ],
+    "note": "The screen turns filtering off and tells the top bar it has no filter, so there is no filter panel.",
+    "words": "but no filter panel."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.043211,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0015-ac86528c",
+  "model": "claude-sonnet-5-5",
+  "section": "6.1",
+  "sectionId": "S-0015",
+  "why": null,
+  "words": "It has a jump bar but no filter panel."
+ },
+ {
+  "answer": "does",
+  "at": "2026-12-17T14:01:13Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/collections/_components/collection-detail/collection-detail.component.ts:255",
+      "text": "updateFilter(data: FilterEvent<SeriesFilterField, SeriesSortField>) {"
+     }
+    ],
+    "note": "The collection screen has a filter panel that applies to the series in the collection. The collection's own tag is always kept in the filter, so results stay within it.",
+    "words": "Its series can be filtered"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/collections/_components/collection-detail/collection-detail.component.html:69",
+      "text": "<app-bulk-operations />"
+     }
+    ],
+    "note": "Series cards on the collection screen can be selected, and a bulk actions bar acts on the selected series.",
+    "words": "and selected in bulk."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.044385,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0016-0aa6bb26",
+  "model": "claude-sonnet-5-5",
+  "section": "6.2",
+  "sectionId": "S-0016",
+  "why": null,
+  "words": "Its series can be filtered and selected in bulk."
+ },
+ {
+  "answer": "does",
+  "at": "2026-12-17T14:01:02Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.ts:79",
+      "text": "required(path.title);"
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.ts:81",
+      "text": "uniqueName(path.title, 'readinglist', this.originalReadingListTitle);"
+     }
+    ],
+    "note": "The edit dialog has a title field that cannot be left empty and is checked for uniqueness against other reading list names (the list's own current title is allowed).",
+    "words": "The edit dialog holds the title, which is required and must be unique,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:101",
+      "text": "<textarea id=\"summary\" class=\"form-control\" [formField]=\"formGroup.summary\" rows=\"3\"></textarea>"
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:88",
+      "text": "<input id=\"ending-year\" class=\"form-control\" [formField]=\"formGroup.endingYear\" type=\"number\""
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:137",
+      "text": "<app-cover-image-chooser [config]=\"chooserConfig()\" (coverChanged)=\"handleCoverChanged($event)\" (resetClicked)=\"handleReset()\" />"
+     }
+    ],
+    "note": "The dialog has a summary box, month and year fields for both the start and the end, a Tags tab and a Cover Image tab.",
+    "words": "the summary, the starting and ending month and year, tags and the cover image,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:24",
+      "text": "@if (accountService.hasAdminRole()) {"
+     }
+    ],
+    "note": "The Promote switch is shown only when the signed-in user has the admin role; other users do not see it.",
+    "words": "and only administrators see its Promote switch."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.073153,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-f911a461",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "The edit dialog holds the title, which is required and must be unique, the summary, the starting and ending month and year, tags and the cover image, and only administrators see its Promote switch."
+ },
+ {
+  "answer": "does",
+  "at": "2026-12-17T14:01:01Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:3",
+      "text": "<app-change-username />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:7",
+      "text": "<app-change-email />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:11",
+      "text": "<app-change-password />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:28",
+      "text": "<app-change-age-restriction />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/change-password/change-password.component.html:8",
+      "text": "<span class=\"col-12\">•••••••••••••••</span>"
+     }
+    ],
+    "note": "The Account page has sections for username, email, password and age restriction. The email is partly hidden with dots, and the password appears only as a row of dots, never the real value.",
+    "words": "The Account page shows the user's username, email address, password and age restriction,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/change-username/change-username.component.html:3",
+      "text": "[canEdit]=\"!isReadOnly()\""
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/change-email/change-email.component.ts:57",
+      "text": "canEdit = computed(() => !this.accountService.hasReadOnlyRole());"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:384",
+      "text": "[DisallowRole(PolicyConstants.ReadOnlyRole)]"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:452",
+      "text": "[DisallowRole(PolicyConstants.ReadOnlyRole)]"
+     }
+    ],
+    "note": "For Read Only users the edit option is switched off for both username and email on the page. The server also rejects username and email change requests from Read Only users.",
+    "words": "and users with the Read Only role cannot change their username or email address."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.104371,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-095f7848",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "The Account page shows the user's username, email address, password and age restriction, and users with the Read Only role cannot change their username or email address."
+ },
+ {
+  "answer": "different",
+  "at": "2026-12-17T14:00:43Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "Kavita.Services/AccountService.cs:113",
+      "text": "if (roles.Contains(PolicyConstants.ReadOnlyRole)) return false;"
+     },
+     {
+      "at": "Kavita.Services/AccountService.cs:115",
+      "text": "return roles.Contains(PolicyConstants.ChangeRestrictionRole) || roles.Contains(PolicyConstants.AdminRole);"
+     },
+     {
+      "at": "UI/Web/src/app/_services/account.service.ts:74",
+      "text": "public readonly hasChangeAgeRestrictionRole = computed(() => this.hasRole(this._currentUser(), Role.ChangeRestriction));"
+     }
+    ],
+    "note": "The server also lets administrators change the age restriction without the Change Restriction role. Users with the Read Only role are refused even if they have the Change Restriction role. The web page only checks for the Change Restriction role, so an administrator without that role sees it as not editable.",
+    "words": "The age restriction can only be changed by users with the Change Restriction role."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.037929,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-a2566b0a",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "The age restriction can only be changed by users with the Change Restriction role."
+ },
+ {
+  "answer": "different",
+  "at": "2026-12-17T14:00:30Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:114",
+      "text": "toObservable(this.formModel).pipe("
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:116",
+      "text": "debounceTime(300),"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:128",
+      "text": "return this.settingsService.updateServerSettings(data).pipe(catchError(err => {"
+     }
+    ],
+    "note": "The General page has no Save button. Any change is saved automatically about a third of a second after the administrator makes it, as long as the form is valid. Only Reset to Default is a button.",
+    "words": "Changes on this page are stored only when the administrator presses Save."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.047569,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-50e69dfd",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Changes on this page are stored only when the administrator presses Save."
+ },
+ {
+  "answer": "does",
+  "at": "2026-12-17T14:01:04Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/sidenav/_modals/library-settings-modal/library-settings-modal.component.ts:270",
+      "text": "case LibraryType.Comic:"
+     },
+     {
+      "at": "UI/Web/src/app/sidenav/_modals/library-settings-modal/library-settings-modal.component.ts:271",
+      "text": "case LibraryType.ComicVine:"
+     },
+     {
+      "at": "UI/Web/src/app/sidenav/_modals/library-settings-modal/library-settings-modal.component.ts:272",
+      "text": "return [FileTypeGroup.Archive];"
+     }
+    ],
+    "note": "When a library is set up as Comic or Comic (Flexible), only the Archive file type is selected by default.",
+    "words": "Comic, Comic (Flexible) | Archive"
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.049917,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0030-2f8cb912",
+  "model": "claude-sonnet-5-5",
+  "section": "10.3",
+  "sectionId": "S-0030",
+  "why": null,
+  "words": "Comic, Comic (Flexible) | Archive"
+ }
+]

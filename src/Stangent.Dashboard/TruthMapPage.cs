@@ -319,8 +319,9 @@ public static class TruthMapPage
         };
         var waiting = IsWaiting(e);
         var fsd = (string?)e["key"]?["quote"];
-        // The review's notes on a match are its checklist, not the app's behaviour; the FSD's sentence says it all.
-        var app = state == "match" ? [] : notes;
+        // The review's notes on a match are its checklist, not the app's behaviour; the FSD's sentence says it all. A sentence
+        // checked alone (D802) says what the app does, so its reason shows.
+        var app = state == "match" && (bool?)e["bySentence"] != true ? [] : notes;
         // A left-out control's sentence comes from code in one shape (FsdReview.LeftOutNote): read back into its parts, the
         // page lists "“Next” button: Goes to the next chapter" under its screen once (D677). Other notes stay as written.
         var controls = new JsonArray();
@@ -377,16 +378,12 @@ public static class TruthMapPage
         // Cut as the reading copy cuts it (FsdReading.SectionSentences): each list item and table row on its own line, never
         // a whole list run into one sentence that a finding on one item would mark.
         var sentences = string.IsNullOrWhiteSpace(text) ? [] : FsdReading.SectionSentences(text);
-        var plain = sentences.Select(Plain).ToList();
+        var plain = sentences.Select(FsdReading.Plain).ToList();
         var on = sentences.Select(_ => new List<JsonObject>()).ToList();
         foreach (var f in findings)
         {
-            if ((string?)f["fsd"] is not { } q || Plain(q) is not { Length: > 0 } pq) continue;
-            // The quote is a whole sentence (the usual case); else the sentences it spans, whole; else the one sentence it
-            // is part of. A short sentence ("Yes.") never takes the mark of a longer quote that merely contains it.
-            var spans = Enumerable.Range(0, plain.Count).Where(i => plain[i].Length >= 12 && pq.Contains(plain[i], StringComparison.Ordinal)).ToList();
-            var part = pq.Length >= 12 ? plain.FindIndex(s => s.Contains(pq, StringComparison.Ordinal)) : -1;
-            List<int> hit = plain.IndexOf(pq) is var eq and >= 0 ? [eq] : spans.Count >= 2 ? spans : part >= 0 ? [part] : [];
+            if ((string?)f["fsd"] is not { } q) continue;
+            var hit = FsdReading.Quoting(plain, q);
             foreach (var i in hit) on[i].Add(f);
             if (hit.Count > 0) f["sentence"] = hit[0];
         }

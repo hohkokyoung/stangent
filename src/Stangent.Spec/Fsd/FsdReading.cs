@@ -22,8 +22,8 @@ public static partial class FsdReading
     private static partial Regex Number();
 
     /// <summary>A sentence ends at <c>.</c>, <c>!</c> or <c>?</c> (a closing quote or bracket may follow) before a space and a
-    /// capital, a digit or an opening quote.</summary>
-    [GeneratedRegex(@"(?<=[.!?][”""’')\]]?)\s+(?=[“""‘'(\[]?[\p{Lu}\d])")]
+    /// capital, a digit or an opening quote; and at a full-width <c>。！？</c>, which no space follows (D807).</summary>
+    [GeneratedRegex(@"(?<=[.!?][”""’')\]]?)\s+(?=[“""‘'(\[]?[\p{Lu}\d])|(?<=[。！？][」』”’）]?)(?![」』”’）。！？])\s*(?=\S)")]
     private static partial Regex SentenceBreak();
 
     /// <summary>Words after which a full stop doesn't end a sentence.</summary>
@@ -108,6 +108,22 @@ public static partial class FsdReading
             }
         }
         return [.. result.Where(s => s.Length > 0)];
+    }
+
+    /// <summary>A sentence and a quote as they are compared on the page: quotes straightened, spaces collapsed.</summary>
+    public static string Plain(string s) => Regex.Replace(s.Replace('’', '\'').Replace('‘', '\'').Replace('“', '"').Replace('”', '"'), @"\s+", " ").Trim();
+
+    /// <summary>D724: which of a section's sentences (<see cref="Plain"/>) a quote speaks of: the whole sentence it is (the usual
+    /// case); else the sentences it spans, whole; else the one it is part of. A short sentence ("Yes.") never takes a longer
+    /// quote that merely contains it.</summary>
+    public static List<int> Quoting(IReadOnlyList<string> plain, string quote)
+    {
+        if (Plain(quote) is not { Length: > 0 } pq) return [];
+        var whole = Enumerable.Range(0, plain.Count).Where(i => plain[i] == pq).Take(1).ToList();
+        if (whole.Count > 0) return whole;
+        var spans = Enumerable.Range(0, plain.Count).Where(i => plain[i].Length >= 12 && pq.Contains(plain[i], StringComparison.Ordinal)).ToList();
+        if (spans.Count >= 2) return spans;
+        return pq.Length >= 12 ? [.. Enumerable.Range(0, plain.Count).Where(i => plain[i].Contains(pq, StringComparison.Ordinal)).Take(1)] : [];
     }
 
     /// <summary>

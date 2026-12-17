@@ -7852,3 +7852,74 @@ A fix of such a ticket has its code lines in the ticket's words only, not set as
 **Deployed** is said per ticket*: its commits (found as D615 finds them) are in what an environment last deployed with success; none found says "not known". One setting names dev, uat and prod, each with its branch and deploy job* (only `release.prod` exists). Read only: D577 stands.
 **Open:** what is gathered from a ticket (status, deletion and replies to the PM's question recommended); GitHub or GitLab first; the page it shows on.
 **Cost:** a hosted tracker or code host can't reach 127.0.0.1 without a public address.
+
+## D802 · One FSD sentence can be checked alone, and it says why
+
+**Date:** 2026-12-17. **Who:** the owner, "yes sure go with ur order" (first the sentences with no answer), "this will be something devs look at also, so it's fine that the dev can verify as well". The parts marked * are my calls. Takes over D755's step 3 (TP.1 B); D800 uses it after a fix.
+**Seen first (free), Kavita:** 45 of 91 lines have no finding. Two are no claim (a table's lead-in and its header), five are one table's rows, and many hold several claims (7.2's edit dialog holds about six). The cause was known: the review isn't asked for what the app gets right (D401).
+**What*:** in D60's three parts. Code prepares the sentence with its section and scope; a fresh agent reads the source in a throwaway worktree, as the reviewer does, told nothing of a ruling, test or fix; it splits the sentence into its claims and answers each *does*, *doesn't* or *can't tell*, with what the app does in plain words and the lines behind it.
+Code checks each claim's words are in the sentence and each cited line holds what is quoted, one retry, and works out the sentence's answer: all do, matches; any doesn't, differs; else can't tell, said so.
+**Where it goes*:** into the truth map as a finding like the review's, its reason kept for a match too, so "Does what the FSD says." is never all a person sees. Table rows are asked with their header; a header or lead-in is not asked.
+**Who confirms:** a match, by the PM or a developer (amends D800); which side is right when they differ, the PM alone*.
+**Trial before any full run*:** five of the 45, and five whose answer is already known to see if it is right, under a cap, on the owner's yes (D126). **Cost:** price unknown; up to about 40 more matches to confirm on Kavita, which a section can confirm at once.
+
+## D803 · One page per FSD sentence, with the answer first
+
+**Date:** 2026-12-17. **Who:** the owner: "open these test/ruling/fsd into a new page … like a ticket view"; then "yes sure go with ur order" on the critique. The parts marked * are my calls.
+**What:** a sentence, its ruling and its edge cases open one page: whether the app does it and why, then the ruling, its tickets and where each is deployed, its tests, its edge cases. Where the FSD has no sentence, the page is about the behaviour*.
+**The lists stay***, with their quick answers: over 100 things wait on Kavita's PM. **For developers too:** the code lines behind the answer, folded*.
+**Order:** D802, a mockup the owner sees, the page, D800's recheck after a fix, D801's ticket status and deploys.
+**Known gap:** only about 14 of Kavita's 91 sentences link to a behaviour, so to tests; DB.6 (a sentence holds one link) is part of it.
+
+## D804 · Python support is expanded later, not now
+
+**Date:** 2026-12-17. **Who:** the owner: "our python is not prepared enough also, we will expand to that in the future". The part marked * is my call.
+**What:** Python stays as D127 left it: read without a compiler, so calls it can't settle are ❓, and only Flask's routes are read. Growing it is wanted work with no date.
+**What it could cover*, not decided:** the known gaps in `docs/code-graph.md`, "Python (D127)": better call resolving, Django and FastAPI routes, Flask templates, typed responses matched to frontend fields. Which first is settled by the project that needs it (D22).
+**Cost until then:** on a Python app, impact answers, test picking and behaviour pages miss more than on C#.
+
+## D805 · The check of one sentence is built: how untidy FSDs, several documents and the record work
+
+**Date:** 2026-12-17. **Who:** the owner: "ok start building the one sentence check"; while it was built, "sometimes fsd is more chaotic and more sentences, so be aware of them" and "sometimes the requirements comes from many different documents also". How is my call throughout. Builds D802.
+**Untidy FSDs:** every line is listed, and one not asked says why (a lead-in, a table's header, one word alone, a picture); naming it asks it anyway. A line goes with what it stands under ("Admins can:", a table's first row) and its section, so "Delete" in a list can be answered; the same words in two places are one line with both. The agent may say there is nothing to check, with why.
+A table's first row counts as a header only when it is short labels with no figures: "Max upload size | 10 MB" is asked.
+**Nothing half answered reads as answered:** every word of the sentence belongs to a claim. Three or more words no claim covers, or a claim whose code doesn't hold, go back once, then count as "can't tell". "Missing" only when the app does none of the sentence, since the PM may then take it out of the FSD (D760).
+**A wrong line number is put right by code** when the quoted code is in that file in one place.
+**Several documents:** the agent gets every imported FSD in one file, and may name a sentence elsewhere that changes or contradicts this one; code checks it word for word and it shows in the reason. Which document wins isn't decided (`improvements.md`, DB.9).
+**The record:** `specs/fsd/<doc>/sentences.json` (contract `fsd-sentences` v1), apart from `review.json`; `fsd rulings` reads both, so a new review never loses an answer. A line's id is its section's and a fingerprint of its words: reworded, it is a new line, and its old answer goes out at the next merge, named. "Can't tell" and "nothing to check" stay in this record and are no finding.
+**A line with a finding is refused** but as a trial, whose answers stay in `.stangent/`: D800's recheck will say what a second answer does to the first.
+**Cap:** `fsd.sentenceBudget`, 30 turns and $0.50 a sentence, until the trial measured it (D806: $0.30). **Cost:** one call a sentence, so an FSD of 500 lines was up to 500 calls; changed by D806.
+**Contracts (D20):** `rulings` v2 and `truth-map` v3 gain the optional `bySentence`, and `rulings` the optional `review.sentences`; additive, no bump (as D414).
+**Fixed on the way:** a sentence under four words inside a paragraph ("Users can sort.") read as gone from its section at each refresh, so a confirmed one would have been flagged or blanked.
+**Checked (free):** 16 new tests; on a copy of Kavita, 93 lines: 46 with a finding, 45 to ask, 2 not asked; one answer written by hand went through to the truth map, every existing ruling unchanged. **Not checked:** a fresh reviewer.
+**Tests changed,** each for a change decided before: `StateChangesTests` still listed the ticket status D799 took out; `DriverRig`'s stand-in didn't know `ticket edge-case`, which `fix-run.sh` asks since D796, so 14 driver tests failed from that commit on.
+**Left:** "can't tell" and "nothing to check" aren't shown on the dashboard yet (D803's page).
+
+## D806 · A section's sentences go in one call, cut by the document's own structure; the first trial was right on all ten
+
+**Date:** 2026-12-17. **Who:** the owner: "why is it 500 line fsd means 500 calls, cant we have one call and have it deconstruct", "ok build the per-section version", then "just analyze if the fsd has structure or somewhat of a structure, those can be categorized as one section per call". The parts marked * are my calls. Changes D802 (one sentence per call) and D805's cap.
+**The trial** (ten Kavita sentences, one per call, Sonnet 5.5 at medium effort, $0.61 of $5, 4 to 14 turns, no retry): all ten answers right, checked by me against the code. The five with no finding: four true, one false the review had missed (font size goes to 300%, not 200%).
+The five known: three as recorded; two where the record was wrong (the age restriction, confirmed as a match, can be changed by an administrator too; the Account page does what its sentence says, ruled "not a match" by the test stand-in, D405). So a blank line is not a match, and a confirmed match made from the checklist isn't proof either.
+**What:** one call answers a section's lines, at most `fsd.sentencesPerCall` (10*), each judged alone by code. An answer that holds is kept; the one retry asks only for the others*.
+**Structure:** real headings make sections already (the import). In a section with typed titles (bold, capitals or numbered, on a line of their own) calls are cut there, as at headings*; a longer one between paragraphs, lists and tables*. Sections are never mixed*, so a tidy FSD of short sections saves less: Kavita's 91 lines take 24 calls, its 45 with no finding 22.
+**Not one call for the whole FSD:** more asked of one call made the reviewer find less (D399, D401, D404), and one failure would lose every answer.
+**Cap:** $0.30 and 30 turns for a call's first sentence, a third more for each further one*.
+**The second trial, a section per call** (Kavita 4.2, 9.1 and 10.1: 18 lines, 3 calls, the same model and effort, $0.56 of $2.50, one retry for one line): 17 of 18 right, checked by me against the code. $0.031 a line against $0.061 alone.
+The wrong one: "The age restriction can only be changed by users with the Change Restriction role" came back as *does* with a note saying administrators can too; asked alone it was right. One run each, so this doesn't show whether grouping caused it. Of the 14 with a finding, 11 as recorded, and one more record was wrong: changing a password does need the current one, which the server checks (ruled the other way from the form alone).
+**Changed after it*:** the instructions say that "only", "all", "never" are claims of their own, that an answer is read against its own note, and that a thing wired to the wrong place is `different` (the Port field on 10.1 edits the IP addresses; it was said in the note of a *does*).
+**The third trial, with them** (the same three sections and 4.1 and 7.2, new: 32 lines, 5 calls, $0.86 of $2.50, no retry): 30 right, 2 debatable, none plainly wrong; $0.027 a line. The age restriction and the Port field came back right. Debatable: the current password called *different* because an administrator can reset someone else's without it, on a page about one's own account; a "Read" button that reads Continue called *does*.
+For the first, one more line in the instructions* (an exception outside what the sentence is about goes in the note), not tried.
+**Enough trials*:** a section per call is the normal way; one at a time stays possible (`--per-call 1`). The answers are in `benchmark/results/2026-12-17-fsd-sentences/`. I checked them, not a fresh agent (D61).
+**Next:** a fresh check of the code (D158), then D803's mockup, with these answers as its content. Kavita's 45 blank lines (22 calls, about $2, not measured) wait until a page shows them.
+
+## D807 · A fresh check of the sentence check found ten faults; all fixed
+
+**Date:** 2026-12-17. **Who:** the owner ("Run the check"); the fixes are my calls. A fresh agent (D61, D158), given the requirement and nothing about how it was made, 178K tokens, no AI calls of Stangent's; eight reproduced by a test, two partly by reading. I read each against the code and added a test with its example.
+**Could put a wrong answer in the record:** (1) a claim whose words aren't the sentence's was dropped, and the rest could read *does*: now the sentence can't be told, and any word no claim covers goes back (it was three; none of the 60 trial answers left one out).
+(2) A line's id now covers what it stands under: "Delete" under "Admins can:" kept its answer when the lead-in became "Guests can never:". (3) Two answers for one sentence took the first: now neither.
+**Could ask a person twice:** (4) a later review quoting part of a checked sentence, or quoting it under a parent section, made a second entry: now it goes on the sentence's own; one spanning several sentences stays apart, and those it contradicts are marked as disagreeing.
+**Untidy or other text:** (5) Chinese, Japanese, Thai and the like have no spaces between words, so their sentences counted as one word and weren't asked: each character counts as a word, a full-width stop ends a sentence, on the FSD's page too, and a quote of one sentence in such a paragraph is accepted, in the review too.
+(8) "1.1 Users can reset their password" was taken for a title: a typed title over two words cuts the calls but is asked, and numbered lines in a row are rules. (9) A table row with an empty cell is given whole, its columns kept.
+**Money and honesty:** (6) answers accepted before a retry are recorded at once, so a run stopped there keeps them. (7) A slip in one answer's form costs only that answer. (10) A call with sentences left unanswered says `partial` and the run ends with exit 1. Also `--again` now asks checked lines again.
+**Left as it is:** another sentence of the section changing can change what "It" means without changing the line; a confirmed match is flagged when its section changes (D363), an unconfirmed one isn't.
+**Not checked:** the fixes by a fresh agent; the driver with parallel calls or stopped by Ctrl+C; a section over 8,000 characters in a real call.

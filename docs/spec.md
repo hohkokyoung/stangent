@@ -420,6 +420,51 @@ stangent fsd review-merge <doc>          # → specs/fsd/<doc>/review.json and r
 - **Checked free (2026-11-15):** the saved Kavita runs through the built command: 29 of 30, 0 dropped
   (`benchmark/results/2026-11-15-fsd-review-free/`).
 
+## FSD sentences checked against the code (D802, D805, D806; contract `fsd-sentences` v1)
+
+The review writes down what is wrong, so a sentence it says nothing about may be right or may have been missed. This asks
+for every sentence and always gets an answer with its reason. `plugin/scripts/fsd-sentences-run.sh --max-cost 5 <doc>...` runs it for every
+line nothing speaks of yet (`--section`, `--line ID`, `--per-call N`, `--jobs N`, `--estimate`); by hand:
+
+```bash
+stangent fsd sentences <doc> --format text        # every line and where it stands: to ask, checked, with a finding, not asked and why
+stangent fsd sentence <doc> <line>...             # one call: writes .stangent/fsd/<doc>/sentences/<call>/input.md, names stangent-sentence-checker
+stangent fsd sentence-check <doc> <line>... --usage <claude result>
+stangent fsd sentences-merge <doc>                # → specs/fsd/<doc>/sentences.json; then `fsd rulings`, `fsd rulings-check`
+```
+
+- **Lines** are cut as the page cuts them (`FsdReading.SectionBlocks`): a sentence, a list item, a table row. An id is the section's
+  permanent id and a fingerprint of the words and what they stand under, so it holds while those do (D807). Not asked, each with why: a lead-in to a list or table,
+  a table's header, a short title inside the text, one word alone in a paragraph, a line with no words, a picture. Naming a line asks it
+  anyway (a picture can't be).
+- **Calls** (D806): `fsd sentences` gives `calls`, the lines to ask grouped: a section is one call, its lines being read against the same
+  code, `fsd.sentencesPerCall` (10) at most. In a section with titles that aren't headings (a paragraph of its own of at most eight words,
+  all bold, all capitals or numbered) the calls are cut at them, a part under three lines going with the next. A title of more than two words is asked all the same, as it may be a rule, and
+  numbered lines in a row are rules. One still too long is cut
+  between paragraphs, lists and tables, a lead-in staying with its list. Sections are never mixed.
+- **Input:** each line under its id, what it stands under (several places when its words are in the section twice), its section (cut around it over
+  8,000 characters), and every imported FSD in one file beside it. Never a ruling, a finding, a test or a fix.
+- **Answer** (`fsd-sentence-output.v1.json`): for each line, the sentence split into claims, each `does`, `different`, `missing` or `cant-tell`, with
+  what the app does in plain words and the lines behind it (`at`, and `text`, that line's code); or `noClaim`, why there is nothing to
+  check; and `elsewhere`, a sentence in this document or another that changes or contradicts it.
+- **Checks:** a claim's words are one run of the sentence's; every cited line holds its `text` (12 characters or more), and a wrong line
+  number is put right when the file holds that code in one place; `missing` names where it would be; a note names no file; `elsewhere`
+  is word for word in the section it names; words no claim covers go back. Each line is
+  judged alone: one that holds is kept, and the one retry asks only for the others, with every error. After it a claim that fails counts as
+  `cant-tell`, its words kept, and one about words the sentence doesn't have makes the whole sentence `cant-tell`. What holds is recorded
+  before the retry. A line with no answer, or two, is not recorded: the call says `partial`, the driver ends with exit 1, and it is asked
+  again next time.
+- **The sentence's answer is code's:** all claims `missing` → `missing`; any `missing` or `different` → `different`; all `does` → `does`;
+  else `cant-tell`.
+- **In the truth map:** `fsd rulings` reads `sentences.json` beside `review.json`: `does` is a match, `missing` a gap, `different` a
+  conflict, marked `bySentence: true`, with the claims' notes; a match's note shows on the page too. `cant-tell` and `no-claim` are no
+  finding and stay in `sentences.json`. A later review's finding on part of the sentence, or under a section above, goes on the same entry.
+- **Limits:** the reviewer's, under `fsd.sentenceBudget` (30 turns and $0.30 for a call's first sentence, a third of it more for
+  each further one, the retry inside it); the model and
+  effort are `ai.steps.stangent-sentence-checker`'s, or the global ones.
+- **A trial** (`--trial` with `--line ID`... or `--section S`, whose lines with a finding it asks too) keeps its answers in `.stangent/fsd/<doc>/sentences-trial/`. It is the only way to ask a line that
+  already has a finding; `stangent fsd sentences <doc> --trial --format text` shows each answer beside what was known.
+
 ## The truth map (D361–D374; `phases/tm-truth-map.md`), being built
 
 The PM's rulings on the review's findings judge tickets. Built so far:

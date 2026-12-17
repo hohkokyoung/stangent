@@ -1,0 +1,1205 @@
+[
+ {
+  "answer": "does",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.html:15",
+      "text": "<button class=\"btn btn-icon\" style=\"height: 100%\" [title]=\"t('back')\" (click)=\"closeReader()\">"
+     },
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.html:29",
+      "text": "<span class=\"ms-2\">{{t('series-progress', {percentage: (Math.min(1, ((totalSeriesPagesRead() + pageNum()) / totalSeriesPages())) | percent)}) }}</span>"
+     }
+    ],
+    "note": "The top bar has a back button, the title, a chapter subtitle, and a series progress percentage that shows when the series has pages.",
+    "words": "The top bar shows a back button, the chapter title and how far through the series the user is."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-56538944",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "The top bar shows a back button, the chapter title and how far through the series the user is."
+ },
+ {
+  "answer": "does",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:385",
+      "text": "hasBookmarkRights = computed(() => this.accountService.hasBookmarkRole() || this.accountService.hasAdminRole());"
+     },
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.html:57",
+      "text": "<div appDblClick (doubleClick)=\"bookmarkPage($event)\" (singleClick)=\"toggleMenu()\">"
+     }
+    ],
+    "note": "Users with the Bookmark role or admins see a bookmark button in the top bar, and double-clicking the page also bookmarks it. Anyone else is blocked.",
+    "words": "Users with the Bookmark role, and administrators, can bookmark the current page from the top bar or by double-clicking the page."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-b1cd4f76",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "Users with the Bookmark role, and administrators, can bookmark the current page from the top bar or by double-clicking the page."
+ },
+ {
+  "answer": "does",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:1903",
+      "text": "toggleReaderMode() {"
+     }
+    ],
+    "note": "The reading mode button cycles left-right, then up-down, then webtoon, then back to left-right.",
+    "words": "The reading mode cycles between left-right paging, up-down paging and webtoon scrolling,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/_models/preferences/reading-profiles.ts:72",
+      "text": "export const layoutModes = [{text: 'single', value: LayoutMode.Single}, {text: 'double', value: LayoutMode.Double}, {text: 'double-manga', value: LayoutMode.DoubleReversed}]; // TODO: Build this, {text: 'Double (No Cover)', value: LayoutMode.DoubleNoCover}"
+     }
+    ],
+    "note": "The layout choice offers single, double and double-manga (reversed order).",
+    "words": "and the layout can show one page, two pages side by side, or two pages in manga order."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-e67b1228",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "The reading mode cycles between left-right paging, up-down paging and webtoon scrolling, and the layout can show one page, two pages side by side, or two pages in manga order."
+ },
+ {
+  "answer": "does",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:336",
+      "text": "disabled(p.pageSplitOption, {when: () => this.splitAndFitDisabled()});"
+     },
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:337",
+      "text": "disabled(p.fittingOption, {when: () => this.splitAndFitDisabled()});"
+     }
+    ],
+    "note": "The splitting and scaling controls are disabled whenever the layout is not single-page (and in webtoon mode), so they can only be changed in single-page layout.",
+    "words": "Image splitting and image scaling can only be changed in single-page layout."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-1f3eaa81",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "Image splitting and image scaling can only be changed in single-page layout."
+ },
+ {
+  "answer": "different",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:328",
+      "text": "min(p.darkness, 10);"
+     },
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:329",
+      "text": "max(p.darkness, 100);"
+     }
+    ],
+    "note": "Brightness has a lowest allowed value of 10%, not 0%. The top is 100%.",
+    "words": "Brightness can be set anywhere from 0% to 100%."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-b82c6837",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "Brightness can be set anywhere from 0% to 100%."
+ },
+ {
+  "answer": "does",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.html:23",
+      "text": "<span class=\"clickable\" (click)=\"turnOffIncognito()\" role=\"button\" [attr.aria-label]=\"t('incognito-alt')\">(<i class=\"fa fa-glasses\"  aria-hidden=\"true\"></i><span class=\"visually-hidden\">{{t('incognito-title')}}</span>)</span>"
+     }
+    ],
+    "note": "While incognito, a glasses icon is shown next to the title in the top bar.",
+    "words": "In incognito mode a glasses icon appears beside the title,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts:2005",
+      "text": "this.readerService.saveProgress(this.libraryId, this.seriesId, this.volumeId, this.chapterId(), this.pageNum()).subscribe(() => {/* No operation */});"
+     }
+    ],
+    "note": "Clicking the icon turns incognito off and saves the current page as progress (unless in bookmark mode).",
+    "words": "and clicking it turns incognito off so progress is saved again."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-323c5873",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "In incognito mode a glasses icon appears beside the title, and clicking it turns incognito off so progress is saved again."
+ },
+ {
+  "answer": "does",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.html:304",
+      "text": "(click)=\"updateParentPref()\">"
+     }
+    ],
+    "note": "An 'update parent' button saves the changed settings back to the profile they came from, when the reader is using temporary changes.",
+    "words": "Settings changed in the reader can be saved to the reading profile they came from"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.html:310",
+      "text": "(click)=\"createNewProfileFromImplicit()\">"
+     }
+    ],
+    "note": "A 'create new' button turns the changed settings into a new reading profile.",
+    "words": "or turned into a new reading profile."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-4423fb27",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "Settings changed in the reader can be saved to the reading profile they came from or turned into a new reading profile."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 7,
+  "at": "2026-12-17T14:23:28.042Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/manga-reader/_components/manga-reader/manga-reader.component.ts",
+      "text": ""
+     }
+    ],
+    "note": "The image reader has no slideshow or auto-advance mode; searching the web app found nothing like it.",
+    "words": "A slideshow mode turns the page automatically after a set number of seconds."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.019884,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0011-75fa5b53",
+  "model": "claude-sonnet-5-5",
+  "section": "4.1",
+  "sectionId": "S-0011",
+  "why": null,
+  "words": "A slideshow mode turns the page automatically after a set number of seconds."
+ },
+ {
+  "answer": "does",
+  "askedWith": 4,
+  "at": "2026-12-17T14:23:34.656Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:18",
+      "text": "<select class=\"form-select\" id=\"library-type\" [formField]=\"settingsForm.bookReaderFontFamily\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:51",
+      "text": "<input type=\"range\" class=\"form-range ms-2 me-2\" id=\"margin\" step=\"5\" [formField]=\"settingsForm.bookReaderMargin\" [ngbTooltip]=\"settingsForm.bookReaderMargin().value() | percent\">"
+     }
+    ],
+    "note": "The settings drawer has a font family dropdown and sliders for font size, line spacing and margin.",
+    "words": "The settings drawer sets the font family, font size, line spacing and margin,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:79",
+      "text": "<button (click)=\"toggleReadingDirection()\" class=\"btn btn-icon\" aria-labelledby=\"readingdirection\" title=\"{{readingDirection() === ReadingDirection.LeftToRight ? t('left-to-right') : t('right-to-left')}}\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:136",
+      "text": "<button (click)=\"toggleFullscreen()\" class=\"btn btn-icon\" aria-labelledby=\"fullscreen\">"
+     }
+    ],
+    "note": "The same drawer has controls for reading direction, writing style, tap to paginate, immersive mode and fullscreen.",
+    "words": "along with reading direction, writing style, tap pagination, immersive mode and fullscreen."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.035854,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-c8572797",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "The settings drawer sets the font family, font size, line spacing and margin, along with reading direction, writing style, tap pagination, immersive mode and fullscreen."
+ },
+ {
+  "answer": "different",
+  "askedWith": 4,
+  "at": "2026-12-17T14:23:34.656Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/_services/epub-reader-settings.service.ts:79",
+      "text": "min(path.bookReaderFontSize, 50);"
+     },
+     {
+      "at": "UI/Web/src/app/_services/epub-reader-settings.service.ts:80",
+      "text": "max(path.bookReaderFontSize, 300);"
+     }
+    ],
+    "note": "The lowest font size is 50%, but the highest allowed is 300%, not 200%.",
+    "words": "Font size can be set from 50% to 200%."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.035854,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-248788f8",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Font size can be set from 50% to 200%."
+ },
+ {
+  "answer": "does",
+  "askedWith": 4,
+  "at": "2026-12-17T14:23:34.656Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:167",
+      "text": "@if (writingStyle() === WritingStyle.Horizontal) {"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.html:173",
+      "text": "<label class=\"btn btn-outline-primary\" for=\"layout-mode-col2\">{{ t('layout-mode-option-2col') }}</label>"
+     }
+    ],
+    "note": "The layout choices are Scroll, 1 Column and 2 Column, and the 2 Column choice only appears when the writing style is horizontal.",
+    "words": "The layout can be Scroll, 1 Column or 2 Column, with 2 Column only offered for horizontal writing,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.ts:51",
+      "text": "name: 'Dark',"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/reader-settings/reader-settings.component.ts:81",
+      "text": "name: 'Paper',"
+     }
+    ],
+    "note": "The reader offers exactly four colour themes: Dark, Black, White and Paper.",
+    "words": "and the colour themes are Dark, Black, White and Paper."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.035854,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-995b479a",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "The layout can be Scroll, 1 Column or 2 Column, with 2 Column only offered for horizontal writing, and the colour themes are Dark, Black, White and Paper."
+ },
+ {
+  "answer": "does",
+  "askedWith": 4,
+  "at": "2026-12-17T14:23:34.656Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-reader/book-reader.component.ts:2480",
+      "text": "this.epubMenuService.openViewBookmarksDrawer(this.chapterId, this.pageNum(),"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-reader/book-reader.component.ts:2502",
+      "text": "await this.epubMenuService.openViewAnnotationsDrawer((annotation: Annotation) => {"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-reader/book-reader.component.ts:2516",
+      "text": "this.epubMenuService.openViewTocDrawer(this.chapterId, this.pageNum(),"
+     }
+    ],
+    "note": "The book reader opens separate drawers for the table of contents, bookmarks and annotations.",
+    "words": "Other drawers show the table of contents and the user's bookmarks and annotations,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html:9",
+      "text": "<button class=\"btn btn-icon btn-sm\" (click)=\"copy()\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html:17",
+      "text": "<button class=\"btn btn-icon btn-sm\" (click)=\"switchMode(BookLineOverlayMode.Annotate)\">"
+     },
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.html:25",
+      "text": "<button class=\"btn btn-icon btn-sm\" (click)=\"switchMode(BookLineOverlayMode.Bookmark)\">"
+     }
+    ],
+    "note": "Selecting text shows a small menu with Copy, Annotate and Bookmark. Annotate is hidden if the selection is already an annotation.",
+    "words": "and selecting text offers to copy, bookmark or annotate it."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.035854,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-34d3390e",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Other drawers show the table of contents and the user's bookmarks and annotations, and selecting text offers to copy, bookmark or annotate it."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 4,
+  "at": "2026-12-17T14:23:34.656Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/book-reader/_components/book-line-overlay/book-line-overlay.component.ts",
+      "text": ""
+     }
+    ],
+    "note": "I found no read-aloud or text-to-speech feature in the web app. The selection menu only offers copy, annotate and bookmark.",
+    "words": "Selected text can be read aloud using the device's text-to-speech voice."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.035854,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0012-63b93a19",
+  "model": "claude-sonnet-5-5",
+  "section": "4.2",
+  "sectionId": "S-0012",
+  "why": null,
+  "words": "Selected text can be read aloud using the device's text-to-speech voice."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:06.847Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:99",
+      "text": "<app-read-more [text]=\"readingListSummary()\" [useResponsiveLength]=\"true\" />"
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:156",
+      "text": "{{t('item-count', {num: items().length | number})}}"
+     }
+    ],
+    "note": "The screen shows the summary, a Writers list, a Cover Artists list, tags and an item count.",
+    "words": "A reading list's screen shows its summary, writers, cover artists, tags and number of items,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:57",
+      "text": "<button ngbDropdownItem (click)=\"read(true)\">"
+     }
+    ],
+    "note": "A Continue button sits beside a dropdown. The dropdown offers Read and Continue, each with an incognito variant. The main button is labelled Continue, not Read.",
+    "words": "with a Read button whose menu also offers incognito reading."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.028847,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-c1d3e15d",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "A reading list's screen shows its summary, writers, cover artists, tags and number of items, with a Read button whose menu also offers incognito reading."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:06.847Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:71",
+      "text": "@if (isOwnedReadingList()) {"
+     }
+    ],
+    "note": "The edit button is shown only when the list belongs to the current user.",
+    "words": "The list's owner sees an Edit button"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:89",
+      "text": "<div class=\"col-auto ms-2 d-none d-md-block btn-actions\">"
+     }
+    ],
+    "note": "The reorder button is shown to the owner only on medium and larger screens. It is hidden on small ones.",
+    "words": "and, on larger screens, a Reorder button."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.028847,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-12305b27",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "The list's owner sees an Edit button and, on larger screens, a Reorder button."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:06.847Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:228",
+      "text": "[showRemoveButton]=\"formGroup.edit().value()\""
+     }
+    ],
+    "note": "Turning on reorder mode shows a remove button on every item.",
+    "words": "In reorder mode each item gets a remove button,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:186",
+      "text": "<label class=\"form-check-label\" for=\"accessibility-mode\">{{t('order-numbers-label')}}</label>"
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_components/draggable-ordered-list/draggable-ordered-list.component.html:46",
+      "text": "<input id=\"reorder-{{idx}}\" class=\"form-control manual-input\" type=\"number\" inputmode=\"numeric\" min=\"0\""
+     }
+    ],
+    "note": "In reorder mode an Order Numbers switch appears. When it is on, each item gets a number box for typing its new position.",
+    "words": "and an Order Numbers switch adds a box to each item for typing its new position."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.028847,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-8ae1f7f5",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "In reorder mode each item gets a remove button, and an Order Numbers switch adds a box to each item for typing its new position."
+ },
+ {
+  "answer": "different",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:06.847Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html:204",
+      "text": "@if (items().length > 10 && !isLoading()) {"
+     }
+    ],
+    "note": "The filter box appears once a list has more than 10 items, not 25.",
+    "words": "A filter box for finding items appears once a list has more than 25 items."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.028847,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-4b31b288",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "A filter box for finding items appears once a list has more than 25 items."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:06.847Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.ts:79",
+      "text": "required(path.title);"
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:20",
+      "text": "duplicateName: t('name-unique-validation')"
+     }
+    ],
+    "note": "The title is required, and the dialog shows a message when the name is already used.",
+    "words": "The edit dialog holds the title, which is required and must be unique,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:101",
+      "text": "<textarea id=\"summary\" class=\"form-control\" [formField]=\"formGroup.summary\" rows=\"3\"></textarea>"
+     },
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:137",
+      "text": "<app-cover-image-chooser [config]=\"chooserConfig()\" (coverChanged)=\"handleCoverChanged($event)\" (resetClicked)=\"handleReset()\" />"
+     }
+    ],
+    "note": "The dialog has a summary box, start and end month and year fields, a Tags tab and a Cover Image tab.",
+    "words": "the summary, the starting and ending month and year, tags and the cover image,"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_modals/edit-reading-list-modal/edit-reading-list-modal.component.html:24",
+      "text": "@if (accountService.hasAdminRole()) {"
+     }
+    ],
+    "note": "The Promote switch is shown only to users with the admin role.",
+    "words": "and only administrators see its Promote switch."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.028847,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-f911a461",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "The edit dialog holds the title, which is required and must be unique, the summary, the starting and ending month and year, tags and the cover image, and only administrators see its Promote switch."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:06.847Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/reading-list/_components/reading-list-detail/reading-list-detail.component.html",
+      "text": ""
+     }
+    ],
+    "note": "I found no share action or public link for reading lists in the screen, its menu or the dialog. A share-URL field exists on a data model but nothing uses it.",
+    "words": "The owner can share a reading list through a public link that opens without signing in."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.028847,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0019-db0c2628",
+  "model": "claude-sonnet-5-5",
+  "section": "7.2",
+  "sectionId": "S-0019",
+  "why": null,
+  "words": "The owner can share a reading list through a public link that opens without signing in."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:19.723Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:3",
+      "text": "<app-change-username />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:7",
+      "text": "<app-change-email />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:11",
+      "text": "<app-change-password />"
+     },
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html:28",
+      "text": "<app-change-age-restriction />"
+     }
+    ],
+    "note": "The Account page has a section each for username, email (partly masked), password (a heading with an edit option, never the actual password) and age restriction, which shows the current rating.",
+    "words": "The Account page shows the user's username, email address, password and age restriction"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/change-username/change-username.component.html:3",
+      "text": "[canEdit]=\"!isReadOnly()\""
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:384",
+      "text": "[DisallowRole(PolicyConstants.ReadOnlyRole)]"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:452",
+      "text": "[DisallowRole(PolicyConstants.ReadOnlyRole)]"
+     }
+    ],
+    "note": "Read Only users get no edit option for username or email, and the server also refuses both changes for them.",
+    "words": "and users with the Read Only role cannot change their username or email address."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.036481,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-095f7848",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "The Account page shows the user's username, email address, password and age restriction, and users with the Read Only role cannot change their username or email address."
+ },
+ {
+  "answer": "does",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:19.723Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:467",
+      "text": "if (!await userManager.CheckPasswordAsync(user, dto.Password))"
+     }
+    ],
+    "note": "The form asks for the current password, and the server rejects the change if it is missing or wrong.",
+    "words": "Changing the email address requires the current password"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/change-email/change-email.component.html:5",
+      "text": "@if(emailConfirmed()) {"
+     }
+    ],
+    "note": "Next to the email, a check icon shows when it is confirmed and a warning icon when it is not.",
+    "words": "and the page shows whether the email has been confirmed."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.036481,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-da241b51",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "Changing the email address requires the current password, and the page shows whether the email has been confirmed."
+ },
+ {
+  "answer": "different",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:19.723Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:136",
+      "text": "if (string.IsNullOrEmpty(resetPasswordDto.OldPassword) && !isAdmin)"
+     },
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:149",
+      "text": "if (!isResettingOtherUser && !await userManager.CheckPasswordAsync(user, resetPasswordDto.OldPassword))"
+     }
+    ],
+    "note": "Non-admin users must give the current password. An administrator changing another user's password does not need it. An administrator changing their own does need it.",
+    "words": "Changing the password requires the current password"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Controllers/AccountController.cs:130",
+      "text": "if (resetPasswordDto.UserName == Username! && !(User.IsInRole(PolicyConstants.ChangePasswordRole) || isAdmin))"
+     }
+    ],
+    "note": "Changing your own password needs the Admin or Change Password role, and Read Only users are blocked. Only admins can change someone else's.",
+    "words": "and is only open to administrators and users with the Change Password role."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.036481,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-f9039ba4",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "Changing the password requires the current password and is only open to administrators and users with the Change Password role."
+ },
+ {
+  "answer": "different",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:19.723Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "Kavita.Server/Extensions/IdentityServiceExtensions.cs:59",
+      "text": "opt.Password.RequiredLength = 6;"
+     }
+    ],
+    "note": "The server's minimum is 6 characters, not 8. The change-password form sets no length minimum of its own.",
+    "words": "A new password must be at least 8 characters long."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.036481,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-2cfd6812",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "A new password must be at least 8 characters long."
+ },
+ {
+  "answer": "different",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:19.723Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "Kavita.Services/AccountService.cs:115",
+      "text": "return roles.Contains(PolicyConstants.ChangeRestrictionRole) || roles.Contains(PolicyConstants.AdminRole);"
+     }
+    ],
+    "note": "Administrators can also change it, even without the Change Restriction role. Read Only users cannot, even with the role.",
+    "words": "The age restriction can only be changed by users with the Change Restriction role."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.036481,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-a2566b0a",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "The age restriction can only be changed by users with the Change Restriction role."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 5,
+  "at": "2026-12-17T14:24:19.723Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/user-settings/account-settings/account-settings.component.html",
+      "text": ""
+     }
+    ],
+    "note": "Nothing in the app offers two-factor sign-in or authenticator apps. The Account page has no such option, and the code has no setup or login step for it.",
+    "words": "Users can turn on two-factor sign-in with an authenticator app."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.036481,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0025-1b0093ec",
+  "model": "claude-sonnet-5-5",
+  "section": "9.1",
+  "sectionId": "S-0025",
+  "why": null,
+  "words": "Users can turn on two-factor sign-in with an authenticator app."
+ },
+ {
+  "answer": "different",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:79",
+      "text": "[formField]=\"formGroup.ipAddresses\" type=\"number\" step=\"1\""
+     }
+    ],
+    "note": "The page shows host name, base URL, IP addresses and port. But when editing, the port box is wired to the IP addresses value, not to the port, so the port can't be changed there and typing in it changes the IP addresses.",
+    "words": "The General page holds the host name, base URL, IP addresses and port"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:90",
+      "text": "pattern(path.baseUrl, /^(\\/[\\w-]+)*\\/$/);"
+     }
+    ],
+    "note": "The base URL field only accepts values that start and end with a slash, and shows a message saying so.",
+    "words": "and the base URL must start and end with a slash"
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-47281a27",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "The General page holds the host name, base URL, IP addresses and port, and the base URL must start and end with a slash."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:9",
+      "text": "<strong>{{t('notice')}}</strong> {{t('restart-required')}}"
+     },
+     {
+      "at": "UI/Web/src/assets/langs/en.json:2464",
+      "text": "\"restart-required\": \"Changing Port, Base Url, Cache Size or IPs requires a manual restart of Kavita to take effect.\","
+     }
+    ],
+    "note": "A warning box at the top of the page says changing Port, Base Url, Cache Size or IPs requires a manual restart.",
+    "words": "A notice warns that changing the port, base URL, cache size or IP addresses needs a restart of Kavita."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-8ddeaf76",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "A notice warns that changing the port, base URL, cache size or IP addresses needs a restart of Kavita."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:93",
+      "text": "max(path.totalBackups, 30);"
+     },
+     {
+      "at": "Kavita.Services/SettingsService.cs:443",
+      "text": "if (updateSettingsDto.TotalBackups > 30 || updateSettingsDto.TotalBackups < 1)"
+     }
+    ],
+    "note": "Both fields accept 1 to 30 on the page, and the server also rejects values outside that range.",
+    "words": "Days of Backups and Days of Logs each accept a value from 1 to 30"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "Kavita.Database/Seed.cs:174",
+      "text": "new() {Key = ServerSettingKey.TotalBackups, Value = \"30\"},"
+     },
+     {
+      "at": "Kavita.Database/Seed.cs:175",
+      "text": "new() {Key = ServerSettingKey.TotalLogs, Value = \"30\"},"
+     }
+    ],
+    "note": "A fresh install sets both backups and logs to 30.",
+    "words": "and both default to 30"
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-e57741f5",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Days of Backups and Days of Logs each accept a value from 1 to 30 and both default to 30."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:95",
+      "text": "min(path.cacheSize, 50);"
+     }
+    ],
+    "note": "The cache size field rejects values below 50.",
+    "words": "Cache Size must be at least 50 MB"
+   },
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:166",
+      "text": "<input type=\"checkbox\" class=\"form-check-input\" [formField]=\"formGroup.enableOpds\">"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:176",
+      "text": "<input type=\"checkbox\" class=\"form-check-input\" [formField]=\"formGroup.enableFolderWatching\" role=\"switch\">"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:186",
+      "text": "<input type=\"checkbox\" class=\"form-check-input\" [formField]=\"formGroup.allowStatCollection\" role=\"switch\">"
+     }
+    ],
+    "note": "There are three switches on the page: OPDS, folder watching and statistics collection.",
+    "words": "and switches turn OPDS, folder watching and anonymous usage collection on or off."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-de8eb861",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Cache Size must be at least 50 MB, and switches turn OPDS, folder watching and anonymous usage collection on or off."
+ },
+ {
+  "answer": "does",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "does",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:160",
+      "text": "this.confirmService.confirm$(translate('toasts.confirm-reset-server-settings')).pipe("
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html:4",
+      "text": "<button type=\"button\" class=\"btn btn-primary position-absolute custom-position\" (click)=\"resetToDefaults()\">{{t('reset-to-default')}}</button>"
+     }
+    ],
+    "note": "The Reset to Default button asks for confirmation and, if confirmed, asks the server to reset the settings and reloads the form.",
+    "words": "A Reset to Default button restores these settings after a confirmation."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-1ecfcd8b",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "A Reset to Default button restores these settings after a confirmation."
+ },
+ {
+  "answer": "different",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "different",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:116",
+      "text": "debounceTime(300),"
+     },
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.ts:128",
+      "text": "return this.settingsService.updateServerSettings(data).pipe(catchError(err => {"
+     }
+    ],
+    "note": "The page has no Save button. Any valid change is saved automatically about 0.3 seconds after it is made.",
+    "words": "Changes on this page are stored only when the administrator presses Save."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-50e69dfd",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "Changes on this page are stored only when the administrator presses Save."
+ },
+ {
+  "answer": "missing",
+  "askedWith": 6,
+  "at": "2026-12-17T14:24:37.839Z",
+  "claims": [
+   {
+    "answer": "missing",
+    "evidence": [
+     {
+      "at": "UI/Web/src/app/admin/manage-settings/manage-settings.component.html",
+      "text": ""
+     }
+    ],
+    "note": "I found no maintenance mode setting or switch, and nothing that blocks non-admin sign-in.",
+    "words": "A maintenance mode switch blocks all non-admin users from signing in until it is turned off."
+   }
+  ],
+  "commit": "99899396d779eb7a74853b010d435670cc814149",
+  "costUsd": 0.018227,
+  "effort": "medium",
+  "elsewhere": [],
+  "id": "S-0028-d71d68fd",
+  "model": "claude-sonnet-5-5",
+  "section": "10.1",
+  "sectionId": "S-0028",
+  "why": null,
+  "words": "A maintenance mode switch blocks all non-admin users from signing in until it is turned off."
+ }
+]
