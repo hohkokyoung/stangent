@@ -7942,3 +7942,37 @@ For the first, one more line in the instructions* (an exception outside what the
 **Also on Rulings*:** a match nobody confirmed says "To confirm", as DESIGN.md has it, where it said "Needs your ruling".
 **Cost:** a sentence's address changes with its words, so an old link lands on its section. The deploys and a ticket's status wait for D801, the recheck for D800.
 **Checked:** the page tests (17 added), one server test, the detector (nothing new), and real Kavita pages with the trial's answers, light, dark and at phone width: opened, ruled, undone, back. **Not checked:** by a fresh agent; the full C# suite.
+
+## D810 · A fixed ruling settles itself: small once its test passes and it is deployed, big once a person has tested it
+
+**Date:** 2026-12-18. **Who:** the owner, on my "Check again" button: "PM create a ticket using the dashboard, dev use stangent to spawn agent to fix it, it will update ticket and deploy, then the deployment should automatically update the status to ready to test, and once it's tested nicely by a human (if the feature is big), if the feature is small … the test passed and deployed, we can automatically mark it as okay, no need someone to … click it". The parts marked * are my calls.
+**The flow:** the PM makes the ticket from the ruling (D799); a developer runs Stangent's fix agent on it; the change is reviewed, merged and deployed; the deploy moves the ticket to the team's "ready to test" by itself. A small change is then settled by itself when its test passes and it is deployed. A big one waits for a person to test it.
+**No button** starts or ends it. A person is asked only for a big change, or when something disagrees*.
+**Changes:** D800: the PM's click is gone for a small change, and deployed is now part of settled. D654: this one status move is no longer shown first and posted by a person; every other comment and move still is*.
+**Stays:** the team's own pipeline deploys, not Stangent (D577); the fix agent never merges*.
+**How Stangent hears of a deploy*:** the team's pipeline runs a Stangent step after its deploy job, as `release status` reads one now, so nothing needs a public address. D801's webhooks are then needed only for what people do in the tracker.
+**The AI's read (D800) stays*,** without a click: the fix's test is written by the agent that made the fix, so a wrong idea can pass its own test. About $0.06 a sentence, under a cap (D126). It disagrees: a person is asked.
+**Open:** who says a change is small or big (recommended: code); which environment counts as deployed.
+**Not built.**
+
+## D811 · An AI judges whether a fix is big or small, as the PR review judges risk; a ruling goes on the ticket it has, or on a new one
+
+**Date:** 2026-12-18. **Who:** the owner: "sounds good overall, for big fix, the status can change to pending to test instead of just done in ticket, make sure its evaluated by AI to check if its a big or small fix, whether its something sensitive that requires human intervention, just like how we do PR also"; and "we can either use existing ticket if it already ties to it (we just update the comment and change the status) or we can create an entirely new ticket for it". The parts marked * are my calls. Settles D810's first open point and confirms its AI read.
+**Big or small:** an AI reads the change and says whether a person must test it, with its reason, above all where it is sensitive. Code's own rules come first*: a change to saved data, to who may do something, or to more than one feature is big whatever the AI says. The AI can make a fix big, never small again*. No answer from the AI counts as big*. It is part of the PR review's run and cap*, so no new paid step.
+**In the ticket:** once deployed, a big fix goes to "pending to test", never straight to done; a small one goes to done when D810's checks hold. A comment says which, and why*. The team's own status names are a setting, as `release.tickets.status` is*.
+**After a person tests*:** they move the ticket to done in the tracker, and the sentence's page reads it fresh when opened. Moved back instead: the sentence still differs.
+**The ruling's ticket:** where one is tied to it already, the PM can post the ruling there as a comment and have its status set back to be worked on, or make a new one; with none, a new one. By the PM's click*. Changes D799, which refused a second ticket. A new one beside an old one names it*.
+**Open:** which environment counts as deployed.
+**Not built.**
+
+## D812 · An app change counts as existing only on prod; the FSD's own words count once saved
+
+**Date:** 2026-12-18. **Who:** the owner: "everything must be in prod including fsd app changes and stuff only counts as truly exist, because dev or uat changes can be reverted anytime"; then "sorry except fsd because that one didnt matter". The parts marked * are my calls. Settles D810's and D811's open point.
+**What:** "the app does this" means the app on prod. A fix of a ruling settles only once it is on prod; on dev or uat the sentence still differs, and the page may say "on uat, not on prod yet"* as news, never as the answer.
+**The FSD's words** are a document, not deployed: a new sentence counts as soon as it is saved (D380), as today.
+**The app's side of the comparison*:** the review, the check of one sentence and the truth map are about prod's code. Today they read whatever commit is checked out (`Git.Head` in `FsdReview` and `FsdSentences`), so a run on a dev branch records dev's behaviour as the app's: to change.
+**The ticket is not the truth*:** a big fix still goes to "pending to test" when it reaches the test environment, so a person tests it before users have it. It goes to done, small or big, only once it is on prod.
+**Prod can go back too*:** each prod deploy is read again; where a settled sentence's code changed, it is checked again (D810) and says so if it no longer matches.
+**Which code is prod's*:** the commit the last successful prod deploy put there, as the pipeline's step says (D810); until a project tells Stangent of its deploys, the branch `release.prod` names, "main" by default. The page says which it used.
+**Cost:** a fix in a monthly release stays "Differs" for up to a month; a project not live yet has only its prod branch to go by.
+**Not built.**
