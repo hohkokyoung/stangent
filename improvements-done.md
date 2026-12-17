@@ -597,3 +597,8 @@ From "Was off until its test said so", cut, so no test is owed:
 - **DB.5 · A saved ruling changes the FSD by itself (owner 2026-12-14, "build it" 2026-12-16; D760):** 17 Kavita rulings said the app is right
   while the FSD kept the old words, 9.2's 500 MB among them, and nothing showed it. *Built 2026-12-16: the ruling asks for the new sentence,
   or takes it out when the app doesn't do it; Save writes it in the same commit; a ruling left without one says so and counts as waiting.*
+
+## From `improvements.md` §21, moved 2026-12-17
+
+- **DB.4 · A ruling that the app must change becomes a ticket (owner 2026-12-17; D799):** "the FSD is right" was recorded and nobody was asked to
+  change the app. *Built 2026-12-17: "Create YouTrack ticket" (or Jira) on that ruling and on "take it out of the app", once, then only its link.*

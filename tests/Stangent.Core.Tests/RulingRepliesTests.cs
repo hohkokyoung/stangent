@@ -284,6 +284,12 @@ public sealed class RulingRepliesTests : IDisposable
     sealed class RecordingTracker : IIssueTracker
     {
         public List<(string Key, string Text)> Posted { get; } = [];
+        public List<NewTicket> Made { get; } = [];
+        public Task<string> CreateAsync(NewTicket ticket, CancellationToken ct = default)
+        {
+            Made.Add(ticket);
+            return Task.FromResult($"SHOP-{Made.Count + 70}");
+        }
         public string Source => "jira";
         public bool Replaying => false;
         public Task<Ticket> GetAsync(string key, CancellationToken ct = default) => throw new NotSupportedException();
@@ -305,7 +311,8 @@ public sealed class RulingRepliesTests : IDisposable
         Asked(BundleEntry("A refund sends"));
         PulledHere(Comment("101", "Pat Reporter", "We'd like the email within the hour."), Comment("102", "Sam Dev", "Noted."));
         var t = Linked(Root);
-        Assert.Equal(("SHOP-1", "Refund email never arrives", "To Do"), ((string)t["key"]!, (string)t["title"]!, (string)t["status"]!));
+        Assert.Equal(("SHOP-1", "Refund email never arrives"), ((string)t["key"]!, (string)t["title"]!));
+        Assert.False(t.ContainsKey("status"));   // D799: the tracker alone says how far a ticket is
         Assert.Equal("https://acme.atlassian.net/browse/SHOP-1", (string?)t["url"]);
         var link = Assert.Single(t["entries"]!.AsArray())!;
         Assert.Equal(("S-0001|A refund sends the customer an email.", "proof"), ((string)link["entry"]!, (string)link["how"]!));
@@ -412,5 +419,76 @@ public sealed class RulingRepliesTests : IDisposable
         File.AppendAllText(RulingsPath, "\n");
         Assert.Equal("not_saved", Assert.Throws<StangentException>(() => writes.PostRuling("shop", Key, "S-0001|A refund sends the customer an email.")).Code);
         Assert.Empty(tracker.Posted);
+    }
+
+    /// <summary>D799: "the FSD is right" asks for a change to the app, so once saved it becomes a ticket, once; "the app is right" never does.</summary>
+    [Fact]
+    public void A_saved_ruling_that_the_app_must_change_becomes_one_ticket_and_commits_nothing_else()
+    {
+        Write("stangent.yaml", File.ReadAllText(Path.Combine(Root, "stangent.yaml")) + "tickets: { site: acme.atlassian.net, projects: [SHOP] }\n");
+        Git("config", "user.name", "Pat PM");
+        Git("config", "user.email", "pat@example.com");
+        Commit("tracker");
+        var tracker = new RecordingTracker();
+        using var writes = new Stangent.Dashboard.DashboardWrites(Root, _ => tracker);
+        const string email = "S-0001|A refund sends the customer an email.", ship = "S-0001|Orders ship within two days of payment.";
+        JsonObject Map() => JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject();
+        int N(string state) => (int)Map()["sections"]!.AsArray().OfType<JsonObject>().SelectMany(x => x["entries"]!.AsArray().OfType<JsonObject>()).Single(e => (string)e["state"]! == state)["n"]!;
+        string Refused(string entry) => Assert.Throws<StangentException>(() => writes.CreateRulingTicket("shop", entry)).Code;
+
+        Assert.Equal("no_change_asked", Refused(email));
+        writes.Rule("shop", [N("conflict")], "fsd", null, PmAnswers.MapId(Map()));
+        Assert.Equal("not_saved", Refused(email));
+        Commit("Rule the email", "Pat PM");
+        TruthMap.Check(Repo, "shop", out _);
+        Commit("map");
+        // Another answer, not saved: creating the ticket must not save it.
+        writes.Rule("shop", [N("gap")], "code", null, PmAnswers.MapId(Map()));
+        Assert.Equal("no_change_asked", Refused(ship));
+
+        var made = writes.CreateRulingTicket("shop", email);
+        Assert.Equal("SHOP-71", (string?)made["ticket"]);
+        Assert.False(made.ContainsKey("notCommitted"));
+        var ticket = Assert.Single(tracker.Made);
+        Assert.Equal(("SHOP", "Bug", "The app differs from the FSD: A refund sends the customer an email"), (ticket.Project, ticket.Type, ticket.Summary));
+        Assert.StartsWith("Pat PM ruled on ", ticket.Description);
+        Assert.Contains("> A refund sends the customer an email.", ticket.Description);
+        Assert.Contains("- `src/orders.ts:5`", ticket.Description);
+        Assert.Contains("rulings.yaml", GitOut("status", "--porcelain"));
+        Assert.Equal(RulingTickets.FileFor("shop"), GitOut("show", "--name-only", "--format=", "HEAD").Trim());
+
+        var linked = Linked(Root);
+        Assert.Equal(("SHOP-71", "https://acme.atlassian.net/browse/SHOP-71"), ((string)linked["key"]!, (string)linked["url"]!));
+        Assert.Equal((email, "created"), ((string)linked["entries"]![0]!["entry"]!, (string)linked["entries"]![0]!["how"]!));
+        Assert.Equal("already_created", Refused(email));
+        Assert.Single(tracker.Made);
+    }
+
+    [Fact]
+    public void A_ruling_ticket_for_a_client_says_nothing_about_the_code()
+    {
+        var e = JsonNode.Parse("""
+            { "key": { "link": "feature:email" }, "state": "undocumented", "ruling": "remove", "by": "Pat PM", "on": "2026-12-14", "pmNote": "Ask Sam first.",
+              "notes": ["The app has “Email” in Settings. The FSD says nothing about it.", "Calls `MailService.Send`."], "evidence": ["src/mail.ts:3"], "link": { "title": "Settings" } }
+            """)!.AsObject();
+        Assert.Equal("Take out of the app: Email", RulingTickets.Summary(e));
+        var client = RulingTickets.Words(e, null, code: false);
+        Assert.StartsWith("Pat PM ruled on 14 Dec 2026: take it out of the app.", client);
+        Assert.Contains("The app no longer has this: Email. All of it goes", client);
+        foreach (var kept in new[] { "MailService", "src/mail.ts", "Ask Sam" })
+        {
+            Assert.DoesNotContain(kept, client);
+            Assert.Contains(kept, RulingTickets.Words(e, null, code: true));
+        }
+    }
+
+    string GitOut(params string[] args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = Root, RedirectStandardOutput = true };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        var text = p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        return text;
     }
 }

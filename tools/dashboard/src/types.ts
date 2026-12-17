@@ -270,8 +270,6 @@ export type EdgeCase = Answered & {
   key?: string; ticket?: string | null; url?: string | null;
   /** Tickets pulled on this machine whose own code it is in. */
   tickets?: string[];
-  /** A fix tried on this machine: `stop` is why it ended, null while it runs. */
-  fix?: { branch: string | null; stop: string | null } | null;
 };
 
 /** D795: a project whose dashboard was opened on this machine. */
@@ -398,13 +396,12 @@ export type TestsSaved = { saved: boolean; summary: string; commit?: string; by?
 export interface LinkedTicket {
   key: string;
   title: string | null;
-  status: string | null;
-  /** The ticket in its own tracker; null when the pull recorded no real site. */
+  /** The ticket in its own tracker, which alone says how far it is (D799); null when no real site is known. */
   url: string | null;
-  /** When it was last pulled on this machine; null for a ticket known only from a ruling's `jira:` line. */
+  /** When it was last pulled on this machine; null for one known only from a committed file. */
   pulled: string | null;
-  /** The findings it is linked to: a ruling drawn from its reply, or the entry its bug proof stopped on. */
-  entries: { entry: string; how: 'ruling' | 'proof' }[];
+  /** The findings it is linked to: created from its ruling (D799), a ruling drawn from its reply, or the entry its bug proof stopped on. */
+  entries: { entry: string; how: 'created' | 'ruling' | 'proof' }[];
   /** Stangent's question to the PM, posted on the ticket. */
   question: { at: string; by: string | null } | null;
   /** The latest comment after that question, Stangent's own left out. */

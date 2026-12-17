@@ -3,7 +3,6 @@ using Stangent.Core;
 using Stangent.Graph;
 using Stangent.Spec.Pages;
 using Stangent.Spec.Tests;
-using Stangent.Tickets.Fix;
 
 namespace Stangent.Tickets.EdgeCases;
 
@@ -85,7 +84,8 @@ public static class EdgeCaseTickets
     public static string? CaseOf(string root, string ticket) => Created(root).FirstOrDefault(kv => (string?)kv.Value?["ticket"] == ticket).Key;
 
     /// <summary>The project keeps its tickets in a tracker, so its edge cases go there too.</summary>
-    public static bool HasTracker(StangentRepo repo) => repo.Config.Tickets.Site is { Length: > 0 };
+    public static bool HasTracker(StangentRepo repo) => HasTracker(repo.Config);
+    static bool HasTracker(StangentConfig config) => config.Tickets.Site is { Length: > 0 };
 
     /// <summary>D796: the edge case as a ticket in the project's own tracker, in the first of <c>tickets.projects</c>, under the person's own login. Once only.</summary>
     public static async Task<JsonObject> CreateAsync(StangentRepo repo, IIssueTracker tracker, string key, string who, CancellationToken ct = default)
@@ -164,16 +164,16 @@ public static class EdgeCaseTickets
         })]);
     }
 
-    /// <summary>D797: the Tests tab's data (<see cref="TestPages.Overview"/>) with, on each known edge case, its key, its ticket, the tickets pulled on
-    /// this machine whose code it is in, and its fix here, if one was tried. One whose behaviour's code changed since is no longer among
-    /// the proposed ones, so it is put back here, marked stale, until its behaviour is worded again.</summary>
-    public static JsonObject Annotate(StangentRepo repo, JsonObject tests)
+    /// <summary>D797: the Tests tab's data (<see cref="TestPages.Overview"/>) with, on each known edge case, its key, its ticket and the tickets pulled on
+    /// this machine whose code it is in; never how far a ticket or a fix is (D799). One whose behaviour's code changed since is no longer among
+    /// the proposed ones, so it is put back here, marked stale, until its behaviour is worded again. Reading needs no <c>stangent.yaml</c>: without one there is no tracker.</summary>
+    public static JsonObject Annotate(string root, JsonObject tests)
     {
-        var root = repo.Root;
-        var settings = repo.Config.Tickets;
-        var source = repo.Config.Adapters.Tickets ?? "jira";
+        var config = StangentRepo.TryDiscover(root)?.Config ?? new StangentConfig();
+        var settings = config.Tickets;
+        var source = config.Adapters.Tickets ?? "jira";
         // Where a new ticket goes; null where the project has no tracker, and its edge cases are fixed by their own key.
-        tests["tracker"] = HasTracker(repo) ? Trackers.Name(source) : null;
+        tests["tracker"] = HasTracker(config) ? Trackers.Name(source) : null;
         var known = TestPages.Known(root);
         if (known.Count == 0) return tests;
         var foundBy = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -202,8 +202,6 @@ public static class EdgeCaseTickets
             row["ticket"] = ticket;
             row["url"] = ticket is null ? null : Trackers.Url(source, settings.Site, ticket);
             row["tickets"] = new JsonArray([.. foundBy.GetValueOrDefault(c.Key, []).Select(t => (JsonNode)t)]);
-            row["fix"] = PageRun.LoadJson(new FixPaths(root, ticket ?? c.Key).State) is JsonObject fix
-                ? new JsonObject { ["branch"] = (string?)fix["branch"], ["stop"] = (string?)fix["stop"]?["reason"] } : null;
         }
         return tests;
     }

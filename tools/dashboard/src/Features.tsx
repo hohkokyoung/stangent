@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import type { Feature } from './types';
+import type { Feature, LinkedTicket } from './types';
 import { NotInFsdAnswers, type PlaceSentence, type RuleOn, type SectionChoice } from './Place';
-import { Dot, findingMark, rulingSentence } from './TruthMap';
+import { Dot, findingMark, rulingSentence, RulingTicket, type TicketActions } from './TruthMap';
 
 export type Deciding = { sections: SectionChoice[]; onPlace: PlaceSentence; onRule: RuleOn };
 
 /** D762: the one question on a feature the FSD has no section for. Its answer covers everything in it that has none of its own. */
-export function FeatureQuestion({ feature, name, where, covers, deciding }: {
+export function FeatureQuestion({ feature, name, where, covers, deciding, tickets = [], actions }: {
   feature: Feature; name: string; /** Where the app has it, in words, or empty. */ where: string; /** How many things in it have no answer of their own. */ covers: number; deciding?: Deciding;
+  tickets?: LinkedTicket[]; actions?: TicketActions;
 }) {
   const [changing, setChanging] = useState(false);
   const q = feature.question;
@@ -37,6 +38,7 @@ export function FeatureQuestion({ feature, name, where, covers, deciding }: {
             : <button type="button" className="link-button inline" onClick={() => setChanging(true)}>Change</button>
         )}
         {changing && <button type="button" className="link-button inline" onClick={() => setChanging(false)}>Keep the ruling as it is</button>}
+        {!open && <RulingTicket f={q} tickets={tickets} actions={actions} />}
       </div>
     </div>
   );

@@ -70,6 +70,7 @@ public sealed class DriverRig : IDisposable
           while [ $# -gt 0 ]; do case "$1" in --model) m="$2"; shift ;; --effort) e="$2"; shift ;; esac; shift; done
           printf '{"ok":true,"result":{"agent":"%s","model":"%s","effort":"%s"}}\n' "$a" "$m" "$e" ;;
         "ai compare "*) echo '{"ok":true,"result":{"steady":true,"agreed":1,"decisions":1}}' ;;
+        "ticket edge-case "*) echo '{"ok":true,"result":{"fixKey":null}}' ;;
         "cost estimate "*) echo '{"ok":true,"result":{"estimateUsd":null,"basis":"fake"}}' ;;
         *) echo "fake stangent: unexpected: $*" >&2; exit 99 ;;
         esac

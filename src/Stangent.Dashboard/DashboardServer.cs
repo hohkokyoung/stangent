@@ -147,6 +147,13 @@ public sealed class DashboardServer : IAsyncDisposable
             var body = await Body(req);
             return Do(() => writes.PullTicket((string?)body?["key"]));
         });
+        // D799: a saved ruling that the app must change, as a ticket in the project's tracker, by a person's click.
+        app.MapPost("/api/ruling-ticket/{doc}", async (string doc, HttpRequest req) =>
+        {
+            if (!Known(repoRoot, doc)) return NoDoc(doc);
+            var body = await Body(req);
+            return Do(() => writes.CreateRulingTicket(doc, (string?)body?["entry"]));
+        });
         app.MapPost("/api/ticket-post/{doc}", async (string doc, HttpRequest req) =>
         {
             if (!Known(repoRoot, doc)) return NoDoc(doc);

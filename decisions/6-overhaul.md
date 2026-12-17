@@ -7814,3 +7814,41 @@ same; something two sections link to counts once. All and Nothing found have non
 **What:** the "Show" filter on a section's tabs, the priority on a page and in a table's row, and the section and FSD pickers* lose their frame. A ground shows under the pointer, and while the menu is open. One rule in `styles.css`, as they are one component.
 The list's filter keeps its place inside the search box, whose frame is the search field's*.
 **Cost:** a drop-down is told from plain bold text by its arrow alone until pointed at, and on a phone nothing points. **Contracts (D20):** none. **Tests:** none changed.
+
+## D799 · The dashboard links to a ticket and never says its status; a ruling that the app must change becomes a ticket too
+
+**Date:** 2026-12-17. **Who:** the owner. On showing "Merged on …" beside an edge case's ticket: "having the ticket status is not so ideal because who knows if the ticket is reopen or have new context … then the resync is a bit annoying"; then "Link only".
+On rulings: "we can do something similar on the fsd and ruling itself". The parts marked * are my calls. Amends D721, D726 (a ticket tab's filter by state) and D797 (the fix shown on the row).
+**Link only:** a row says which ticket it became, as a link, and nothing about how far it is. A merge or a status read once looks like "done" after the ticket is reopened. The tracker is the one place that says. The planned "Merged on 18 Dec" step is not built.
+**Two old statuses go*:** "Fixed on the branch …, to review and merge" on an edge case (a file on one machine, still there after the merge), and the status beside each ticket in a section's Tickets tab (as old as the last pull).
+**Looking again comes from the code**, as before: "The code it cited has changed since" on an edge case, "Look again" on a ruling.
+**A ruling's ticket (improvements DB.4):** a saved ruling "the FSD is right" or "take it out of the app" has "Create YouTrack ticket" (or Jira) in its own box in Rulings; "the app is right" has none, as only the FSD's words change.
+It goes in the first of `tickets.projects`, as a bug*, under that person's login, by a click, never at Save. One whose ticket exists already, because a ticket asked for the ruling or the ruling came from its reply, shows that one and can't make a second*.
+**One ticket each*:** `specs/fsd/<doc>/tickets.json`, committed by the page alone. Not in `rulings.yaml`: committing that would save answers the PM hasn't saved.
+**A client's tracker*:** with `tickets.tone: client` the ticket has no code line, no note naming code and no PM's note.
+**Cost:** the PM can't see progress without opening the ticket. A project with no tracker sees nothing of its fixes on the page. A sentence reworded in the FSD is a new finding, so its ticket isn't linked to it any more and a second could be made.
+A fix of such a ticket has its code lines in the ticket's words only, not set as starting points, as an edge case's are (D796).
+**Contracts (D20):** none.
+**Checked:** page tests (one added) and the C# classes for the dashboard, rulings, tests pages, fix loop, bundle and YouTrack, and the page on a copy of Kavita. **Not checked:** a ruling's ticket really created in YouTrack or Jira; the full suite; a fresh reviewer.
+**Found on the way:** since D794 the Tests page refused to load in a folder with no `stangent.yaml` (7 tests failed, not run since); it loads again, with no tracker.
+**Tests changed** because the status they check was removed here: one line in `RulingRepliesTests`, one value in a page fixture.
+**Open:** a section opens on "Needs you", so a ruling just saved, and its button, show only under All.
+
+## D800 · A fix of a ruling ends with a recheck of its one sentence, by its test and by AI reading the code
+
+**Date:** 2026-12-17. **Who:** the owner, on the critique that a fix never gets a clear ending: "our test will be updated when we propose a bug fix and ticket, so we can do both test and ai read". The parts marked * are my calls.
+**What:** after the change for "the FSD is right" (or "take it out of the app") is merged, only that sentence is checked again, and it says "It matches now" or "It still doesn't match" with what the app does. "Look again" stays for when nothing was rechecked*.
+**Both checks:** the test the fix run wrote, failing before the fix and passing after, linked to the sentence; and an AI reading the code, in a fresh context and without seeing the test or the fixer's words* (D61). Code checks the lines it cites exist.
+**Who decides*:** both say it matches: settled, nobody is asked. They disagree, or there is no such test (a fix made by hand may bring none): the PM confirms with one click (D18).
+**Where it is true*:** the answer is about the code read; a deploy says where that code runs.
+**Cost:** an AI call per recheck, under a cap (D126); its price isn't measured. A merge naming no ticket is found only when the code the ruling cites changed.
+**Not built:** the review runs on a whole document only; no test is linked to a sentence.
+
+## D801 · News of tickets, merges and deploys comes by webhook
+
+**Date:** 2026-12-17. **Who:** the owner: "the webhook makes sense to me", hosting not a worry while developing, YouTrack first; then "github/gitlab pipeline, using webhook also, to see if the feature has been deployed", for dev, uat and prod. The parts marked * are my calls.
+**What:** a message says only that something changed; Stangent then reads it fresh, and reads everything linked once when it starts, so a missed message is caught up*. One receiver for all senders, each message's token checked*.
+**Changes D799** ("link only"): a ticket's status may be shown once it comes this way, never from an old pull.
+**Deployed** is said per ticket*: its commits (found as D615 finds them) are in what an environment last deployed with success; none found says "not known". One setting names dev, uat and prod, each with its branch and deploy job* (only `release.prod` exists). Read only: D577 stands.
+**Open:** what is gathered from a ticket (status, deletion and replies to the PM's question recommended); GitHub or GitLab first; the page it shows on.
+**Cost:** a hosted tracker or code host can't reach 127.0.0.1 without a public address.

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { backlogSays, leftoverSays, listItems, MainView, needsYou, plainArea, sectionSays } from './MainPage';
 import { inAppPath, routeFor } from './App';
 import { Sidebar } from './Sidebar';
-import { rulingsToPost, Writes } from './TruthMap';
+import { rulingsToPost, Writes, type TicketActions } from './TruthMap';
 import type { Behaviour, Finding, LinkedTicket, Row, TestArea, TestsData, TruthMapData } from './types';
 import { pick, choicesOf } from './testSelect';
 
@@ -58,13 +58,13 @@ const tests: TestsData = {
   ],
 };
 const ticket = (over: Partial<LinkedTicket>): LinkedTicket => ({
-  key: 'KAVR-10', title: 'Reading list filter box shows up at 10 items', status: 'To Do', url: 'https://acme.atlassian.net/browse/KAVR-10', pulled: '2026-12-12T09:00:00Z',
+  key: 'KAVR-10', title: 'Reading list filter box shows up at 10 items', url: 'https://acme.atlassian.net/browse/KAVR-10', pulled: '2026-12-12T09:00:00Z',
   entries: [{ entry: filterBox.entry!, how: 'proof' }], question: { at: '2026-12-10T09:00:00Z', by: 'Dev' },
   comment: { author: 'Pat Reporter', created: '2026-12-12T09:00:00Z', text: 'Our lists are usually 12 to 20 items. 25 would suit us better.' },
   waiting: true, posted: [], ...over,
 });
 
-function page(at = '/truth-map', over: { tickets?: LinkedTicket[]; m?: TruthMapData; t?: TestsData; actions?: { pull: () => Promise<void>; post: () => Promise<void> }; place?: boolean } = {}) {
+function page(at = '/truth-map', over: { tickets?: LinkedTicket[]; m?: TruthMapData; t?: TestsData; actions?: TicketActions; place?: boolean } = {}) {
   history.replaceState(null, '', at);
   return render(
     <Writes.Provider value={async () => {}}>
@@ -652,5 +652,25 @@ describe('tickets (D721, D722)', () => {
     page('/truth-map?section=S-0019&tab=rulings', { m, tickets: [ticket({ waiting: false, posted: [{ entry: filterBox.entry!, by: 'Planter PM', at: '2026-12-14T10:00:00Z', commentId: '1' }] })], actions: { pull: async () => {}, post } });
     expect(screen.queryByRole('button', { name: 'Post to KAVR-10' })).toBeNull();
     expect(screen.getByText(/Posted to KAVR-10 by Planter PM/)).toBeTruthy();
+  });
+
+  // D799: only a saved ruling that the app must change becomes a ticket, and the row then has its link and no status.
+  it('offers a ticket on a saved ruling that the app must change, once, and then links to it', async () => {
+    const ruled = { ...filterBox, waiting: false, standing: 'ruled', ruling: 'Ruled: the FSD is right, the app changes', rulingCode: 'fsd-right', by: 'Planter PM', on: '2026-12-14', committed: true };
+    const create = vi.fn(async () => {});
+    const actions = { pull: async () => {}, post: async () => {}, tracker: 'YouTrack', create };
+    const show = (f: typeof ruled, tickets: LinkedTicket[] = [], a: TicketActions = actions) => {
+      cleanup();
+      page('/truth-map?section=S-0019&tab=rulings', { tickets, actions: a, m: { ...map, chapters: map.chapters.map((c) => ({ ...c, rows: c.rows.map((r) => (r.key === 'S-0019' ? { ...r, findings: [f] } : r)) })) } });
+      return screen.queryByRole('button', { name: 'Create YouTrack ticket' });
+    };
+    fireEvent.click(show(ruled)!);
+    await waitFor(() => expect(create).toHaveBeenCalledWith(filterBox.entry));
+    expect(show({ ...ruled, committed: false })).toBeNull();
+    expect(show({ ...ruled, rulingCode: 'code-right', ruling: 'Ruled: the app is right' })).toBeNull();
+    expect(show(ruled, [], { ...actions, tracker: null })).toBeNull();
+    const made = ticket({ key: 'DEMO-25', title: null, url: 'https://acme.youtrack.cloud/issue/DEMO-25', waiting: false, question: null, comment: null, pulled: null, entries: [{ entry: filterBox.entry!, how: 'created' }] });
+    expect(show(ruled, [made])).toBeNull();
+    expect(screen.getByRole('link', { name: 'DEMO-25' }).getAttribute('href')).toBe(made.url);
   });
 });

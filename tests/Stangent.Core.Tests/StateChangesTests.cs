@@ -206,7 +206,6 @@ public partial class StateChangesTests
         [("src/Stangent.Tickets/Proof/BugProof.cs", "outcome")] = (3, "one attempt's result, appended and never changed; the proof's own outcome is on the module"),
         [("src/Stangent.Tickets/Proof/BugProof.cs", "verdict")] = (5, "an attempt's truth map verdict (D361; D702's unclear one kept beside the test it led to), what one attempt said as code settled it, appended and never changed: not a state that moves"),
         [("src/Stangent.Tickets/Skills/SkillUpstream.cs", "status")] = (1, "what one look at a pack's upstream found (D704), worked out again on every check; nothing is stored"),
-        [("src/Stangent.Dashboard/TicketLinks.cs", "status")] = (2, "a copy of the tracker's status for the page, null until a pull; the tracker owns it"),
         [("src/Stangent.Dashboard/TicketLinks.cs", "posted")] = (2, "the page's copy of the rulings posted to the ticket (D722), read from RulingPosts' list"),
         [("src/Stangent.Dashboard/DashboardWrites.cs", "status")] = (1, "a copy of what `fsd check` just found, for the Save page; nothing is stored"),
         [("src/Stangent.Graph/TestChecks.cs", "verdict")] = (1, "a switch-off result (D497), worked out again by each `tests check` run from the code: not a state that moves (D505)"),

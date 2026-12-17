@@ -331,9 +331,6 @@ and written, then the page itself, and also fix the way the pdf print of the fsd
 corner things"), in their order. DB.1 (D740–D745) and DB.3 (D745) are decided and on the roadmap; DB.2 comes after DB.1.
 
 - DB.2 · The Tests tab's page itself, after DB.1 changes what it shows.
-- DB.4 · A ruling that "the FSD is right" makes no ticket by itself: the PM's ruling is recorded and judges tickets, but
-  nobody is asked to change the app. Recommend: offer a ticket draft from such a ruling (posted by a person, as `ticket
-  post` is). Not discussed with the owner yet.
 - DB.6 · A sentence can be tied to one behaviour only (found 2026-12-16, D759). A ruling is kept per sentence and holds one link, so
   "Users can edit or delete a list" can't be linked to both "Edit" and "Delete", and "Add it to the FSD" refuses a sentence that
   has a ruling already. Letting a ruling hold several links would fix it; it changes the `rulings` contract.

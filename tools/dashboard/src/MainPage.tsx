@@ -260,6 +260,12 @@ export function MainPage({ doc, data }: { doc: string; data: ReturnType<typeof u
   const actions: TicketActions = {
     pull: async (key) => { await postJson('/api/ticket-pull', { key }); await reload(); },
     post: async (key, entry) => { await postJson(`/api/ticket-post/${encodeURIComponent(doc)}`, { key, entry }); await reload(); },
+    tracker: tests?.tracker ?? null,
+    create: async (entry) => {
+      const made = await postJson<{ notCommitted?: string }>(`/api/ruling-ticket/${encodeURIComponent(doc)}`, { entry });
+      await reload();
+      if (made.notCommitted) throw new Error(made.notCommitted);
+    },
   };
   return (
     <Writes.Provider value={answer}><CaseTickets.Provider value={{ tracker: tests?.tracker ?? null, create: createTicket }}>
@@ -560,7 +566,7 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
 }) {
   const rows = item.rows;
   const findings = rows.flatMap((r) => r.findings);
-  const entries = new Set(findings.map((f) => f.entry).filter(Boolean) as string[]);
+  const entries = new Set([...findings, ...(item.feature ? [item.feature.question] : [])].map((f) => f.entry).filter(Boolean) as string[]);
   const linked = tickets.filter((t) => t.entries.some((e) => entries.has(e.entry)) || (item.backlog && t.notCovered));
   const waitingTickets = linked.filter((t) => t.waiting);
   const title = item.label;
@@ -614,7 +620,7 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
     const q = item.feature.question;
     rulingItems.unshift({ id: 'feature', group: q.waiting || q.committed === false ? 'Needs you' : 'Ruled', waiting: q.waiting || q.committed === false, count: 1, always: true,
       node: <FeatureQuestion feature={item.feature} name={item.label} where={item.where}
-        covers={findings.filter((f) => f.follows).length + notSaid.length} deciding={deciding} /> });
+        covers={findings.filter((f) => f.follows).length + notSaid.length} deciding={deciding} tickets={linked} actions={actions} /> });
   }
   // D754: the behaviours this section's own sentences link to, and nothing else of their part of the app. On the backlog
   // what has no feature, by part of the app.
@@ -628,7 +634,7 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
         node: <SectionTests item={item} onAnswer={answerTest} />,
       }];
   const ticketItems: TabItem[] = linked.map((t) => ({
-    id: t.key, group: t.waiting ? 'Needs you' : t.status ?? 'Pulled', waiting: t.waiting,
+    id: t.key, group: t.waiting ? 'Needs you' : 'Linked', waiting: t.waiting,
     node: (
       <div className="link-row">
         <span className="link-main">
@@ -636,7 +642,6 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
           <span className="link-why">{ticketSays(t, findings)}</span>
         </span>
         <span className="link-side">
-          {t.status && <span className="link-state">{t.status}</span>}
           {t.url && <a className="inline-link" href={t.url} target="_blank" rel="noreferrer">Open in the tracker</a>}
         </span>
       </div>
@@ -777,6 +782,7 @@ function ticketSays(t: LinkedTicket, findings: Finding[]): string {
   if (t.waiting) return 'Needs your ruling. Answer it in Rulings; once you save, you can post the answer to the ticket.';
   if (t.notCovered) return 'Asked about something no section says.';
   const about = f?.fsd ? ` About: “${f.fsd}”` : '';
+  if (t.entries.some((e) => e.how === 'created')) return `Created from the ruling here.${about}`;
   if (t.entries.some((e) => e.how === 'ruling')) return `The ruling here came from its reply.${about}`;
   return `Its bug proof stopped on a finding here.${about}`;
 }

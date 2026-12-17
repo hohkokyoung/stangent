@@ -3,7 +3,7 @@ import type { Answered, Behaviour, BehaviourParts, FeatureRank, BehaviourRule, C
 import { ApiError, postJson } from './api';
 import { ChevronRight, Flag } from './icons';
 import { Select } from './Select';
-import { Dot, Inline } from './TruthMap';
+import { CreateTicket, Dot, Inline, TicketKey } from './TruthMap';
 import { dayOf, listed, noGitName } from './words';
 
 // D708 (1): the server decides the word; the page only says it (DESIGN.md's status words).
@@ -459,33 +459,18 @@ export function caseSaid(c: EdgeCase): string {
 /** D797: the project's tracker and what makes a ticket of an edge case, for every row below. */
 export const CaseTickets = createContext<{ tracker: string | null; create: (key: string) => Promise<void> }>({ tracker: null, create: async () => undefined });
 
-/** What was done about a known edge case on this machine; nothing said when nothing was. */
-export function fixSaid(c: EdgeCase): string {
-  if (!c.fix) return '';
-  if (c.fix.stop === null) return 'A fix was started.';
-  return c.fix.stop === 'fixed' ? `Fixed on the branch ${c.fix.branch}, to review and merge.` : 'A fix was tried and stopped; its report says why.';
-}
-
-/** D796, D797: the ticket a real problem became, or the click that makes it one in the project's own tracker, under this person's sign-in. */
+/** D796, D797: the ticket a real problem became, or the click that makes it one in the project's own tracker, under this person's sign-in.
+ * Only the link: how far the ticket is, the tracker says (D799). */
 function CaseTicket({ c }: { c: EdgeCase }) {
   const { tracker, create } = useContext(CaseTickets);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   if (!c.key) return null;
-  const make = async () => {
-    setBusy(true);
-    setError(null);
-    try { await create(c.key!); } catch (e) { setError((e as Error).message); }
-    setBusy(false);
-  };
   const also = c.tickets?.length ? `${listed(c.tickets)} ${c.tickets.length === 1 ? 'touches' : 'touch'} this code too.` : '';
   return (
     <>
-      {c.ticket ? <p className="note">Ticket {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.ticket}</a> : c.ticket}</p>
+      {c.ticket ? <p className="note">Ticket <TicketKey t={{ key: c.ticket, url: c.url }} /></p>
         : !tracker ? <p className="note"><code>{c.key}</code></p>
-        : c.saved && <button type="button" className="link-button inline" disabled={busy} onClick={make}>{busy ? `Creating a ${tracker} ticket…` : `Create ${tracker} ticket`}</button>}
-      {(fixSaid(c) || also) && <p className="note">{[fixSaid(c), also].filter(Boolean).join(' ')}</p>}
-      {error && <p className="answer-error" role="alert">{error}</p>}
+        : c.saved && <CreateTicket tracker={tracker} create={() => create(c.key!)} />}
+      {also && <p className="note">{also}</p>}
     </>
   );
 }

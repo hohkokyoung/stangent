@@ -414,7 +414,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
     /// <summary>The Tests page's data (<see cref="TestPages.Overview"/>), with the branch and the git name a save would use.</summary>
     public JsonObject Tests()
     {
-        var page = EdgeCaseTickets.Annotate(Repo(), TestPages.Overview(repoRoot));
+        var page = EdgeCaseTickets.Annotate(repoRoot, TestPages.Overview(repoRoot));
         var user = Git(repoRoot, ["config", "user.name"])?.Trim();
         page["user"] = string.IsNullOrEmpty(user) ? null : user;
         page["branch"] = Git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"])?.Trim();
@@ -499,14 +499,57 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             catch (StangentException) { throw; }
             catch (Exception e) when (e is not OperationCanceledException) { throw TrackerFailed(tracker, e); }
             finally { tracker?.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            return CommitCreated(created, EdgeCaseTickets.TicketsFile, $"{(string)created["ticket"]!} created for an edge case, from the Stangent dashboard\n\n{key} (D796).");
+        }
+    }
+
+    JsonObject CommitCreated(JsonObject created, string file, string message)
+    {
+        try
+        {
+            GitOrThrow(repoRoot, ["add", "--", file]);
+            GitOrThrow(repoRoot, ["commit", "-q", "-m", message, "--", file]);
+        }
+        catch (StangentException e) { created["notCommitted"] = $"{(string)created["ticket"]!} was created, but {file} wasn't committed: {e.Message}"; }
+        return created;
+    }
+
+    /// <summary>D799: a saved ruling that the app must change, as a ticket in the project's tracker, once, then one commit of the file that says
+    /// which ticket it is and of nothing else: answers the PM hasn't saved stay unsaved. Refused for a finding a ticket is linked to already.</summary>
+    public JsonObject CreateRulingTicket(string doc, string? entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry)) throw new StangentException("bad_ticket", "Say which ruling to create a ticket for.", ExitCodes.Usage);
+        lock (gate)
+        {
+            var map = TruthMapJson(doc);
+            var (section, found) = EntryIn(map, entry);
+            if (TicketLinks.Build(repoRoot, doc, map)["tickets"]!.AsArray().OfType<JsonObject>()
+                    .FirstOrDefault(t => t["entries"]!.AsArray().Any(l => (string?)l!["entry"] == entry)) is { } has)
+                throw new StangentException("already_created", $"This ruling has a ticket already: {(string?)has["key"]}.", ExitCodes.Usage);
+            var repo = Repo();
+            var who = Git(repoRoot, ["config", "user.name"])?.Trim() is { Length: > 0 } u ? u : "someone";
+            IIssueTracker? tracker = null;
+            JsonObject created;
             try
             {
-                GitOrThrow(repoRoot, ["add", "--", EdgeCaseTickets.TicketsFile]);
-                GitOrThrow(repoRoot, ["commit", "-q", "-m", $"{(string)created["ticket"]!} created for an edge case, from the Stangent dashboard\n\n{key} (D796).", "--", EdgeCaseTickets.TicketsFile]);
+                tracker = Tracker(repo);
+                created = RulingTickets.CreateAsync(repo, tracker, doc, entry, found, section, who).GetAwaiter().GetResult();
             }
-            catch (StangentException e) { created["notCommitted"] = $"{(string)created["ticket"]!} was created, but {EdgeCaseTickets.TicketsFile} wasn't committed: {e.Message}"; }
-            return created;
+            catch (StangentException) { throw; }
+            catch (Exception e) when (e is not OperationCanceledException) { throw TrackerFailed(tracker, e); }
+            finally { tracker?.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            return CommitCreated(created, RulingTickets.FileFor(doc), $"{(string)created["ticket"]!} created for a ruling on {doc}, from the Stangent dashboard\n\n{entry} (D799).");
         }
+    }
+
+    /// <summary>An entry of the truth map by its identity, with its section (null for code no section covers).</summary>
+    static (JsonObject? Section, JsonObject Entry) EntryIn(JsonObject map, string entry)
+    {
+        bool Is(JsonObject e) => TruthMapPage.EntryKey(e["key"] as JsonObject) == entry;
+        foreach (var s in (map["sections"] as JsonArray ?? []).OfType<JsonObject>())
+            if ((s["entries"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(Is) is { } e) return (s, e);
+        return (null, (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(Is)
+            ?? throw new StangentException("not_found", "That finding isn't in the truth map any more: reload the page.", ExitCodes.NotFound));
     }
 
     /// <summary>A tracker call that failed for a reason of its own (no sign-in, no network), said in words.</summary>
@@ -586,12 +629,7 @@ public sealed class DashboardWrites(string repoRoot, Func<StangentRepo, IIssueTr
             var linked = TicketLinks.Build(repoRoot, doc, map)["tickets"]!.AsArray().OfType<JsonObject>().FirstOrDefault(t => (string?)t["key"] == key);
             if (linked is null || !linked["entries"]!.AsArray().OfType<JsonObject>().Any(l => (string?)l["entry"] == entry))
                 throw new StangentException("not_linked", $"{key} isn't linked to that finding.", ExitCodes.Usage);
-            JsonObject? section = null;
-            JsonObject? found = null;
-            foreach (var s in (map["sections"] as JsonArray ?? []).OfType<JsonObject>())
-                if ((s["entries"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(e => TruthMapPage.EntryKey(e["key"] as JsonObject) == entry) is { } e) { (section, found) = (s, e); break; }
-            found ??= (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(e => TruthMapPage.EntryKey(e["key"] as JsonObject) == entry);
-            if (found is null) throw new StangentException("not_found", "That finding isn't in the truth map any more: reload the page.", ExitCodes.NotFound);
+            var (section, found) = EntryIn(map, entry);
             if ((bool?)found["notInScope"] == true)
                 throw new StangentException("not_in_scope", "That finding is on a page the FSD leaves out: there is no ruling to post.", ExitCodes.Usage);
             if (TruthMapPage.IsWaiting(found) || RulingSaid(found) is not { } said)

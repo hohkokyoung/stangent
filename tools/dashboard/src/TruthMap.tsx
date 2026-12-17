@@ -310,6 +310,45 @@ export interface TicketActions {
   pull: (key: string) => Promise<void>;
   /** D722: post this finding's saved ruling to the ticket. */
   post: (key: string, entry: string) => Promise<void>;
+  /** D799: the project's tracker, null when it has none, and what makes a ticket of a saved ruling there. */
+  tracker?: string | null;
+  create?: (entry: string) => Promise<void>;
+}
+
+/** A ticket's key, a link when its address is known. */
+export const TicketKey = ({ t }: { t: { key: string; url?: string | null } }) =>
+  t.url ? <a href={t.url} target="_blank" rel="noreferrer">{t.key}</a> : <>{t.key}</>;
+
+/** D796, D799: the click that makes an edge case or a ruling a ticket in the project's own tracker, under this person's sign-in. */
+export function CreateTicket({ tracker, create }: { tracker: string; create: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const make = async () => {
+    setBusy(true);
+    setError(null);
+    try { await create(); } catch (e) { setError((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <>
+      <button type="button" className="link-button inline" disabled={busy} onClick={make}>{busy ? `Creating a ${tracker} ticket…` : `Create ${tracker} ticket`}</button>
+      {error && <p className="answer-error" role="alert">{error}</p>}
+    </>
+  );
+}
+
+/** D799: a saved ruling that the app must change. Only these become tickets: "the app is right" changes the FSD's words alone. */
+export const asksForChange = (f: Finding) => (f.rulingCode === 'fsd-right' || f.rulingCode === 'remove') && f.standing === 'ruled'
+  && f.committed === true && !f.waiting && !f.follows && !f.ruling.startsWith('Not in scope');
+
+/** D799: the ticket a ruling became, or the click that creates it; nothing for one whose ticket the box already names. */
+export function RulingTicket({ f, tickets, actions }: { f: Finding; tickets: LinkedTicket[]; actions?: TicketActions }) {
+  const linked = tickets.filter((t) => f.entry && t.entries.some((l) => l.entry === f.entry));
+  const asks = asksForChange(f);
+  const shown = linked.filter((t) => !t.question && t.key !== f.ticket && (asks || t.entries.some((l) => l.entry === f.entry && l.how === 'created')));
+  if (shown.length > 0) return <>{shown.map((t) => <p key={t.key} className="note">Ticket <TicketKey t={t} /></p>)}</>;
+  if (!asks || !f.entry || linked.length > 0 || f.ticket || !actions?.tracker || !actions.create) return null;
+  return <CreateTicket tracker={actions.tracker} create={() => actions.create!(f.entry!)} />;
 }
 
 /** D721 (3), D727 (1): a ticket whose posted question asks this finding's ruling is that ruling: one line in its box, with
@@ -332,7 +371,7 @@ export function TicketNote({ t, actions }: { t: LinkedTicket; actions?: TicketAc
   };
   return (
     <div className="ticket-note">
-      <span className="side-label">Also asked in ticket {t.url ? <a href={t.url} target="_blank" rel="noreferrer">{t.key}</a> : t.key}</span>
+      <span className="side-label">Also asked in ticket <TicketKey t={t} /></span>
       {t.comment ? (
         <blockquote className="ticket-comment">
           <p><Inline text={t.comment.text ?? ''} /></p>
@@ -392,7 +431,8 @@ export function useFollowUps(f: Finding, tickets: LinkedTicket[], actions?: Tick
     canChange: !f.waiting && !f.needsWords && !f.follows && f.committed !== false && questionsOf(f).length > 0 && !f.ruling.startsWith('Not in scope') && !f.takenOut && !!answer,
     // D722: a saved ruling a ticket asked about, with a "Post to" button per ticket.
     toPost: !f.waiting && f.committed === true && f.entry && actions ? asking : [],
-    fromTicket: f.ticket && !asking.some((t) => t.key === f.ticket) ? f.ticket : null,
+    fromTicket: f.ticket && !asking.some((t) => t.key === f.ticket) ? tickets.find((t) => t.key === f.ticket) ?? { key: f.ticket } : null,
+    tickets,
   };
 }
 
@@ -441,14 +481,14 @@ export function oldWordsSay(f: Pick<Finding, 'oldWords' | 'takeOut'>): string {
 }
 
 /** The answers and what else can be done, under a finding or in its row of the list (`about`). */
-export function StripBody({ f, fromTicket, canChange, toPost, actions, about, places }: {
-  f: Finding; places?: Places; fromTicket: string | null; canChange: boolean; toPost: LinkedTicket[]; actions?: TicketActions; about?: string;
+export function StripBody({ f, fromTicket, tickets, canChange, toPost, actions, about, places }: {
+  f: Finding; places?: Places; fromTicket: { key: string; url?: string | null } | null; tickets: LinkedTicket[]; canChange: boolean; toPost: LinkedTicket[]; actions?: TicketActions; about?: string;
 }) {
   const [changing, setChanging] = useState(false);
   const goesTo = f.goesIn && places?.sections.find((s) => s.id === f.goesIn)?.label;
   return (
     <div className="strip-body">
-      {fromTicket && <span className="note">From the reply on {fromTicket}.</span>}
+      {fromTicket && <span className="note">From the reply on <TicketKey t={fromTicket} />.</span>}
       {f.oldWords && <p className="old-words">{oldWordsSay(f)}</p>}
       {f.words && <span className="ruling-words"><span className="finding-label">The new words: </span>“<Inline text={f.words} />”{goesTo && <> At the end of {goesTo}.</>}</span>}
       <UndoAnswer f={f} />
@@ -457,6 +497,7 @@ export function StripBody({ f, fromTicket, canChange, toPost, actions, about, pl
       )}
       <AnswerFor f={f} override={changing ? kindChoices(f) : undefined} onDone={() => setChanging(false)} about={about} places={places} />
       {changing && <button type="button" className="link-button inline" onClick={() => setChanging(false)}>Keep the ruling as it is</button>}
+      {!changing && <RulingTicket f={f} tickets={tickets} actions={actions} />}
       {toPost.map((t) => <PostRuling key={t.key} t={t} entry={f.entry!} actions={actions!} />)}
     </div>
   );

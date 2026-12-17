@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Stangent.Core;
 using Stangent.Spec.Pages;
 using Stangent.Tickets;
 using Stangent.Tickets.Proof;
@@ -7,12 +8,14 @@ using Stangent.Tickets.Proof;
 namespace Stangent.Dashboard;
 
 /// <summary>
-/// D721: the tickets linked to one FSD's truth map, for the main page. Two ways in, both read only: a ruling that came from
+/// D721: the tickets linked to one FSD's truth map, for the main page. Three ways in, all read only: one created from a ruling
+/// on the dashboard (<see cref="RulingTickets"/>, committed, D799), a ruling that came from
 /// a ticket's reply (its <c>jira:</c> line in <c>rulings.yaml</c>, carried into <c>truth-map.json</c>, committed, so every
 /// machine sees it), and a ticket pulled on this machine (<c>.stangent/tickets/&lt;KEY&gt;/</c>) whose latest bug proof
 /// stopped on an entry. Each ticket says which entries it is linked to (by the entry's identity,
 /// <see cref="TruthMapPage.EntryKey"/>), whether Stangent's question to the PM was posted on it and is still open, the latest
 /// comment after that question (Stangent's own left out), when it was pulled, and the ruling posted back to it (D722).
+/// A ticket's status isn't given (D799): it is as old as the last pull, and the tracker says it.
 /// No tracker is called here: "Check for new comments" is a pull (<see cref="DashboardWrites.PullTicket"/>).
 /// </summary>
 public static class TicketLinks
@@ -32,7 +35,7 @@ public static class TicketLinks
 
         JsonObject Ticket(string key) => tickets.TryGetValue(key, out var t) ? t : tickets[key] = new JsonObject
         {
-            ["key"] = key, ["title"] = null, ["status"] = null, ["url"] = null, ["pulled"] = null,
+            ["key"] = key, ["title"] = null, ["url"] = null, ["pulled"] = null,
             ["entries"] = new JsonArray(), ["question"] = null, ["comment"] = null, ["waiting"] = false, ["posted"] = new JsonArray(),
         };
         static void Link(JsonObject t, string entry, string how)
@@ -40,6 +43,15 @@ public static class TicketLinks
             var list = t["entries"]!.AsArray();
             if (!list.OfType<JsonObject>().Any(l => (string?)l["entry"] == entry)) list.Add((JsonNode)new JsonObject { ["entry"] = entry, ["how"] = how });
         }
+
+        // D799: created from a ruling, on any machine. No title until it is pulled here; its address from the project's own settings.
+        foreach (var (entry, key) in RulingTickets.All(root, doc))
+            if (Now(entry) is { } now && byKey.ContainsKey(now))
+            {
+                Link(Ticket(key), now, "created");
+                var config = StangentRepo.TryDiscover(root)?.Config;
+                tickets[key]["url"] = Trackers.Url(config?.Adapters.Tickets ?? "jira", config?.Tickets.Site, key);
+            }
 
         // A ruling drafted from a ticket's reply: its jira line, committed or not.
         foreach (var e in entries)
@@ -68,8 +80,7 @@ public static class TicketLinks
                 var t = Ticket(key);
                 var ticket = pulled["ticket"] as JsonObject;
                 t["title"] = (string?)ticket?["summary"];
-                t["status"] = (string?)ticket?["status"];
-                t["url"] = Url((string?)pulled["source"], (string?)pulled["site"], key);
+                t["url"] = Url((string?)pulled["source"], (string?)pulled["site"], key) ?? (string?)t["url"];
                 t["pulled"] = File.GetLastWriteTimeUtc(file).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
                 if (entry is not null) Link(t, entry, "proof");
                 if (question is not null)

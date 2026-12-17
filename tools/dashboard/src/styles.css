@@ -607,7 +607,6 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 .link-name { font-size: var(--text-body); font-weight: 600; color: var(--ink); }
 .link-why.waits { color: var(--ink); font-weight: 600; }
 .link-side { display: flex; align-items: baseline; gap: var(--space-3); white-space: nowrap; }
-.link-state { font-size: var(--text-small); color: var(--ink-body); }
 .inline-link { font-size: var(--text-small); font-weight: 600; }
 /* D738: a part of the app on a Tests tab: a row opening in place to its priority and behaviours. */
 .area-row-head {
@@ -616,7 +615,6 @@ a.button-primary:hover, .button-primary:hover:not(:disabled) { background: var(-
 }
 .area-row-head:hover { background: var(--subtle); }
 .area-row-head .chevron { margin-top: 5px; }
-.area-row-head .link-state { white-space: nowrap; }
 .area-row-body { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-2) var(--space-4) var(--space-5) calc(var(--space-4) + 14px + var(--space-3)); }
 .area-row-body.only { padding: 0; }
 
