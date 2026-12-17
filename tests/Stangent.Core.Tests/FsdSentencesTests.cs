@@ -515,7 +515,7 @@ public sealed class FsdSentencesTests : IDisposable
     public void Each_sentence_has_an_address_and_its_check_for_its_own_page()
     {
         Git("add", "-A");
-        Git("commit", "-qm", "before the check", "--allow-empty");
+        Git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "before the check", "--allow-empty");
         Review();
         Ask(Id(PageLine), Fifty);
         FsdSentences.Merge(Repo, "shop");
