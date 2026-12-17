@@ -439,7 +439,7 @@ export function behaviourLine(b: Behaviour): string {
 
 /** D774: an edge case is ranked like everything else; "Not needed" says what it means for one. */
 const caseWords: typeof priorityWords = { ...priorityWords, 'not-needed': 'Not needed: fine as it is' };
-const caseState = (c: EdgeCase): string => (c.answer === null ? 'To decide' : c.answer === 'not-needed' ? 'Fine as it is' : 'Not handled');
+export const caseState = (c: EdgeCase): string => (c.answer === null ? 'To decide' : c.answer === 'not-needed' ? 'Fine as it is' : 'Not handled');
 
 /** D742: why a case matters, and that it looks serious where code or the AI says so and the PM hasn't decided yet. */
 export function weightSaid(c: EdgeCase): string {

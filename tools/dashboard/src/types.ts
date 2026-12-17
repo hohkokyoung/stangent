@@ -62,6 +62,27 @@ export interface Finding {
   own?: boolean;
   /** D724: the index of the section's sentence this finding quotes, when it quotes one. */
   sentence?: number | null;
+  /** D803: every sentence of the section it speaks of, by index: one that spans two is on both pages. */
+  sentences?: number[];
+  /** D803: the code lines behind it ("src/a.ts:12"). */
+  evidence?: string[];
+}
+
+/** D803: one part of a sentence as its own check answered it, with the lines that show it. */
+export interface SentenceClaim { words: string; answer: 'does' | 'different' | 'missing' | 'cant-tell'; note: string; evidence: { at: string; text: string }[] }
+
+export interface RowSentence {
+  text: string;
+  mark: Mark;
+  /** D803: its page's address, the same while its words are; none for a title or a lead-in nothing speaks of. */
+  id?: string | null;
+  /** What it stands under, where it says little alone. */
+  under?: string[];
+  /** Its own check (D802): when, what each part came to, and whether the code it read changed since. Null when never checked alone. */
+  check?: {
+    answer: 'does' | 'different' | 'missing' | 'cant-tell' | 'no-claim'; why: string | null; claims: SentenceClaim[]; at: string; codeChanged: boolean | null;
+    elsewhere: { doc: string; title: string; section: string; quote: string; note: string }[];
+  } | null;
 }
 
 /** D724: a sentence's mark in The text tab. */
@@ -87,7 +108,7 @@ export interface Row {
   /** D727 (1): the one count of what waits on the PM here (rulings waiting plus words owed). */
   need?: number;
   /** D724: the section's own sentences, each with its mark. */
-  sentences?: { text: string; mark: Mark }[];
+  sentences?: RowSentence[];
   /** D733: the section's text laid out as the FSD page lays it out, for The text tab: no marks. */
   blocks?: ReadingBlock[];
   /** D727 (5): the code no section covers: its count is a backlog, shown grey, never "Needs you". */

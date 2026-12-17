@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import type React from 'react';
+import type { ReactNode } from 'react';
 import type { Control, Finding, LinkedTicket } from './types';
 import { Status } from './Status';
 import { dayOf } from './words';
@@ -250,7 +251,7 @@ export function UndoAnswer({ f }: { f: Finding }) {
 
 /** The finding's status word; `Status` gives it its look. */
 export function findingMark(f: Finding): string {
-  if (f.waiting) return 'Needs your ruling';
+  if (f.waiting) return f.standing === 'unconfirmed' ? 'To confirm' : 'Needs your ruling';
   if (f.follows) return 'Goes with the feature';
   if (f.oldWords === 'owed') return 'FSD still to change';
   if (f.needsWords) return 'Words needed';
@@ -266,7 +267,7 @@ export function findingMark(f: Finding): string {
 }
 
 /** D681: the kind in plain words, beside the status at the box's top. */
-const kindSays: Record<Finding['kind'], string> = {
+export const kindSays: Record<Finding['kind'], string> = {
   differs: 'The FSD and the app say different things.',
   'not-in-app': "The FSD says it; the app doesn't do it.",
   'not-in-fsd': "The app does it; the FSD doesn't mention it.",
@@ -276,7 +277,7 @@ const kindSays: Record<Finding['kind'], string> = {
 
 /** D681: what a side says when it has nothing of its own. */
 const fsdNone = 'Says nothing about this.';
-const appNone = (f: Finding) => (f.kind === 'agreed' ? 'Does what the FSD says.' : 'No note from the review.');
+export const appNone = (f: Finding) => (f.kind === 'agreed' ? 'Does what the FSD says.' : 'No note from the review.');
 
 export function RulingLine({ f }: { f: Finding }) {
   const s = rulingSentence(f);
@@ -334,11 +335,11 @@ export const asksForChange = (f: Finding) => (f.rulingCode === 'fsd-right' || f.
   && f.committed === true && !f.waiting && !f.follows && !f.ruling.startsWith('Not in scope');
 
 /** D799: the ticket a ruling became, or the click that creates it; nothing for one whose ticket the box already names. */
-export function RulingTicket({ f, tickets, actions }: { f: Finding; tickets: LinkedTicket[]; actions?: TicketActions }) {
+export function RulingTicket({ f, tickets, actions, listed = false }: { f: Finding; tickets: LinkedTicket[]; actions?: TicketActions; listed?: boolean }) {
   const linked = tickets.filter((t) => f.entry && t.entries.some((l) => l.entry === f.entry));
   const asks = asksForChange(f);
   const shown = linked.filter((t) => !t.question && t.key !== f.ticket && (asks || t.entries.some((l) => l.entry === f.entry && l.how === 'created')));
-  if (shown.length > 0) return <>{shown.map((t) => <p key={t.key} className="note">Ticket <TicketKey t={t} /></p>)}</>;
+  if (shown.length > 0) return listed ? null : <>{shown.map((t) => <p key={t.key} className="note">Ticket <TicketKey t={t} /></p>)}</>;
   if (!asks || !f.entry || linked.length > 0 || f.ticket || !actions?.tracker || !actions.create) return null;
   return <CreateTicket tracker={actions.tracker} create={() => actions.create!(f.entry!)} />;
 }
@@ -431,14 +432,9 @@ export function useFollowUps(f: Finding, tickets: LinkedTicket[], actions?: Tick
 /** D681, D729: one finding on a sentence of the FSD, one closed box: its status at the top with the kind in
  * words, the FSD and the app side by side, a ticket asking it, and the answer strip at the bottom (tinted while it waits).
  * What the app does that the FSD doesn't mention is one list instead (`GapList`, D764). */
-export function FindingBox({ f, tickets = [], actions }: { f: Finding; tickets?: LinkedTicket[]; actions?: TicketActions }) {
-  const { asking, ...rest } = useFollowUps(f, tickets, actions);
+export function FindingBox({ f, tickets = [], actions, open }: { f: Finding; tickets?: LinkedTicket[]; actions?: TicketActions; /** D803: to its sentence's own page. */ open?: ReactNode }) {
   return (
-    <div className="finding">
-      <div className="finding-head">
-        <Status word={findingMark(f)} />
-        <span className="finding-kind-says">{f.takenOut ? "The FSD said it; the app doesn't do it." : kindSays[f.kind]}</span>
-      </div>
+    <FindingFrame f={f} word={findingMark(f)} says={f.takenOut ? "The FSD said it; the app doesn't do it." : kindSays[f.kind]} tickets={tickets} actions={actions} open={open}>
       <div className="compare">
         <div className="side side-fsd">
           <span className="side-label">{f.takenOut ? 'The FSD said' : 'The FSD says'}</span>
@@ -452,18 +448,36 @@ export function FindingBox({ f, tickets = [], actions }: { f: Finding; tickets?:
           {f.app.length === 0 && <span className="side-text none">{appNone(f)}</span>}
         </div>
       </div>
+    </FindingFrame>
+  );
+}
+
+/** The box around a finding, in a section's Rulings and on its sentence's own page (D803): its status, what it says, a ticket asking it,
+ * and the answers. `listed`: the page lists its tickets itself. */
+export function FindingFrame({ f, word, says, tickets, actions, open, listed = false, children }: {
+  f: Finding; word: string; says: string; tickets: LinkedTicket[]; actions?: TicketActions; open?: ReactNode; listed?: boolean; children: ReactNode;
+}) {
+  const { asking, ...rest } = useFollowUps(f, tickets, actions);
+  return (
+    <div className="finding">
+      <div className="finding-head">
+        <Status word={word} />
+        <span className="finding-kind-says">{says}</span>
+        {open}
+      </div>
+      {children}
       {asking.map((t) => <TicketNote key={t.key} t={t} actions={actions} />)}
       <div className={f.waiting || f.needsWords ? 'ruling-strip waiting' : 'ruling-strip'}>
         {/* The box's top already says "Needs your ruling": the strip doesn't say it again (fresh review, D728). */}
         {saysMore(f) && <RulingLine f={f} />}
-        <StripBody f={f} {...rest} actions={actions} />
+        <StripBody f={f} {...rest} actions={actions} listed={listed} />
       </div>
     </div>
   );
 }
 
 /** Whether the ruling line adds anything to the status word. */
-export const saysMore = (f: Finding) => !(f.waiting && f.committed !== false && f.ruling === 'Waiting for a ruling');
+export const saysMore = (f: Finding) => !(f.waiting && f.committed !== false && (f.ruling === 'Waiting for a ruling' || f.ruling === 'To confirm'));
 
 /** D760: a ruling that changes the FSD isn't finished while the FSD still has the old words: said, never left to look done. */
 export function oldWordsSay(f: Pick<Finding, 'oldWords' | 'takeOut'>): string {
@@ -472,8 +486,8 @@ export function oldWordsSay(f: Pick<Finding, 'oldWords' | 'takeOut'>): string {
 }
 
 /** The answers and what else can be done, under a finding or in its row of the list (`about`). */
-export function StripBody({ f, fromTicket, tickets, canChange, toPost, actions, about, places }: {
-  f: Finding; places?: Places; fromTicket: { key: string; url?: string | null } | null; tickets: LinkedTicket[]; canChange: boolean; toPost: LinkedTicket[]; actions?: TicketActions; about?: string;
+export function StripBody({ f, fromTicket, tickets, canChange, toPost, actions, about, places, listed = false }: {
+  f: Finding; listed?: boolean; places?: Places; fromTicket: { key: string; url?: string | null } | null; tickets: LinkedTicket[]; canChange: boolean; toPost: LinkedTicket[]; actions?: TicketActions; about?: string;
 }) {
   const [changing, setChanging] = useState(false);
   const goesTo = f.goesIn && places?.sections.find((s) => s.id === f.goesIn)?.label;
@@ -488,7 +502,7 @@ export function StripBody({ f, fromTicket, tickets, canChange, toPost, actions, 
       )}
       <AnswerFor f={f} override={changing ? kindChoices(f) : undefined} onDone={() => setChanging(false)} about={about} places={places} />
       {changing && <button type="button" className="link-button inline" onClick={() => setChanging(false)}>Keep the ruling as it is</button>}
-      {!changing && <RulingTicket f={f} tickets={tickets} actions={actions} />}
+      {!changing && <RulingTicket f={f} tickets={tickets} actions={actions} listed={listed} />}
       {toPost.map((t) => <PostRuling key={t.key} t={t} entry={f.entry!} actions={actions!} />)}
     </div>
   );

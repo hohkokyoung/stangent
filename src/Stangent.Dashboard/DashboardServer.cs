@@ -272,12 +272,19 @@ public sealed class DashboardServer : IAsyncDisposable
             return Error(StatusCodes.Status422UnprocessableEntity, "invalid_truth_map", $"specs/fsd/{doc}/truth-map.json isn't a truth map.");
         JsonObject page;
         // D762: the rulings sit with their features; a person's wrong line in specs/groups.yaml is said, not hidden.
-        try { page = TruthMapPage.Build(map, ProjectName(repoRoot), TruthMapPage.Features.Read(StangentRepo.Discover(repoRoot))); }
+        try { page = TruthMapPage.Build(map, ProjectName(repoRoot), TruthMapPage.Features.Read(StangentRepo.Discover(repoRoot)), Lines(repoRoot, doc)); }
         catch (StangentException e) { return Error(StatusCodes.Status422UnprocessableEntity, e.Code, e.Message); }
         page["codeChanged"] = CodeChangedSince(repoRoot, (string?)map["review"]?["commit"]);
         // D705: the map the page shows, sent back with an answer so one given against an older map is refused.
         page["mapId"] = PmAnswers.MapId(map);
         return Json(page);
+    }
+
+    /// <summary>D803: each sentence's own page; none when the FSD's chapters aren't there to read, and the rest of the page still shows.</summary>
+    static ILookup<string, FsdSentences.PageLine>? Lines(string repoRoot, string doc)
+    {
+        try { return FsdSentences.ForPage(repoRoot, doc); }
+        catch (StangentException) { return null; }
     }
 
     /// <summary>Has the app's own code changed since the commit the FSD was compared at? Stangent's own files (specs/,

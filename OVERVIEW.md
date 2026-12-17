@@ -103,6 +103,8 @@ Web pages for the PM and the developers, run on your own machine with `stangent 
 FSD's sections, each with a plain number of what waits on the PM, and the app's areas; on the right the picked one in tabs:
 The text (each sentence as the FSD has it), Rulings (each finding with its answer buttons), Tests (what the app does that
 its own sentences are about, nothing else: Kavita's 9.1 Account shows 2 things, where it showed 131) and Tickets (the tickets linked to it, with a link to the original). Example on Kavita: 7.2 shows "3";
+"Open" on a finding, or a click on any sentence of the text, opens that one sentence's page (D809): whether the app does it, why, the code lines that
+show it, the ruling, its edge cases, tickets and tests ("Font size can be set from 50% to 200%": the app allows 300%). On 7.2
 the PM opens it, rules on the filter box, saves, and if a ticket had asked, clicks "Post to KAVR-10" to tell it. The
 paragraph below describes the pages before this change; Home, the separate Tests and FSD pages are now parts of the main
 page. Before: three pages were built. **Home** lists what waits on the PM. **The truth

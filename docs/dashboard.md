@@ -191,6 +191,12 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
   A behaviour's sentence: `POST /api/place/<doc>` writes it (`fsd write --flow`), the truth map is rebuilt and the behaviour moves under that section, "not
   saved yet" until Save. To take one back before Save, undo the chapter and `rulings.yaml` in git: the page has no undo for words already in the FSD. When the
   section has the sentence already (D759) none is added: the behaviour is linked to it, and the save bar says so until the PM opens another section.
+- **One sentence (D803, D809):** `SentencePage.tsx`, over its section's page, at `?section=…&tab=…&sentence=<id>`; opened by "Open" on a finding or by the
+  sentence in The text. `TruthMapPage` gives each of a row's `sentences` its `id` (`FsdSentences.ForPage`: the section's permanent id and a fingerprint of
+  its words, so a reworded sentence is another page), `under` (what it stands under) and `check`, its own check from `sentences.json` with `codeChanged`;
+  each finding has `sentences`, all it speaks of, and `evidence`, its code lines. No `id`: a title, a lead-in or a table's header nothing speaks of. The
+  status: the finding's, but "Differs" once ruled that the app must change; with no finding "Not checked", "Can't tell" or "Nothing to check". Below: edge
+  cases, tickets and tests of the behaviours linked to it, narrowed by "Show" above five things, opening on what is still open.
 - **Tickets:** the tickets linked to the section, waiting ones first, each with what it is about and "Open in the
   tracker".
 - **An area of the app:** inside a Tests tab (D738), no page of its own; what it shows is below.

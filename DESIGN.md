@@ -103,7 +103,7 @@ The look follows what the word means, never a colour picked beside it (D808): `S
 | Differs, Not tested, None and Very low (test coverage), Needs a test, Tests to check, Tests need updating, Tests to be removed, Not handled (an edge case), Deploy failed | `--warn-*` | a real problem, or a gap someone has to close |
 | Low, Partly tested, Read, not proven | `--low-*` | covered in part |
 | Agreed, Tested, High, Passing, Settled, Done, Confirmed, Fine as it is | `--ok-*` | nothing left to do |
-| Medium, Not measured, Not in the app, Taken out of the FSD, Ruled: …, Out of scope, Not a match, In progress, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
+| Medium, Not measured, Not in the app, Taken out of the FSD, Ruled: …, Out of scope, Not a match, Not checked, Can't tell, Nothing to check (D809), In progress, In review, Not set, Not saved | `--neutral-*` | facts with no action from this person; "Not saved" (D705) waits only on Save, which the page's one primary button already offers |
 
 ## Components
 
@@ -158,6 +158,9 @@ What the mockups settled; the dashboard's code reuses one of each.
   opened row's findings are a numbered list: 1, 2, 3 in `--ink-muted` in the margin under the row's chevron, level with
   each box's top line. A line under answers says only what it adds: what each of two answers changes, once per box; never that an
   answer is a draft (the ruling line and the save bar say it). On Tests, a behaviour with nothing to open has no chevron.
+- **One sentence's page (D809).** The sentence is the title, and nowhere repeated whole: a part is quoted only where it differs, and the parts that agree
+  fold into one row. One Finding box with the answer, the code behind it folded (path in `--ink-muted`, the line in `--font-mono`), the ruling strip; then one
+  Definition list: edge cases, tickets, tests, checked. A "Show" drop-down only above five things. In The text a sentence is a link that looks like text until pointed at.
 - **What the FSD doesn't mention (D764).** One List per page, always open, titled "The app does these; the FSD doesn't mention them":
   one row per thing, its name in `--ink` and what it does in `--ink-body`, the same two answers at the row's right as two icon buttons of equal
   weight in `--ink-icon` (D769: a page with a plus, a bin; what each means is said on it on hover and

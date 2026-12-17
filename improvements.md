@@ -346,6 +346,10 @@ corner things"), in their order. DB.1 (D740–D745) and DB.3 (D745) are decided 
   names a sentence that contradicts it, but nothing looks for such pairs, and the PM answers the same difference once per document.
   Recommend: an order the PM sets ("the change request wins over the FSD"), and the losing sentence shown as replaced, not asked.
   To settle first: is it the whole document that wins, or section by section? Not discussed yet. See DB.7.
+- DB.10 · A heading with sentences of its own and sections under it is left off the truth map while nothing was found on it (seen 2026-12-17, building D809).
+  Kavita's "10 Server administration" says "These pages are shown only to administrators." and its "4 Readers" has one too: nobody sees there that
+  neither was checked. `TruthMapPage.Build` skips such a heading as having "nothing of its own". Recommend: skip it only when it has no text.
+  `DashboardTests` counts 6 sections with such a heading skipped, so that test changes with it: the owner's yes first. Not discussed yet.
 - TW.1 · `tests words` sends a run's behaviours to the writer in batches, not one call (D752). Today every waiting behaviour
   of a run goes in one call (40 turns, at most 200 flows out); Kavita's Customize area has 131 behaviours and 454 open kinds.
   Recommend: batches of about 10 behaviours per call, each checked as today, under the run's one cap. Not discussed yet.

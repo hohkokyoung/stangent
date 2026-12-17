@@ -21,7 +21,9 @@ public static class TruthMapPage
     /// <summary>The page for <paramref name="map"/>; <paramref name="project"/> names the app in the subtitle.</summary>
     /// <param name="features">D762: which feature each ruling on code no section covers sits with, as <c>stangent groups</c> decided;
     /// null when the app's behaviours can't be read, and they are then one list, as before.</param>
-    public static JsonObject Build(JsonObject map, string project, Features? features = null)
+    /// <param name="lines">D803: the FSD's lines as they are asked about one by one (<see cref="FsdSentences.ForPage"/>), so each sentence has a
+    /// page of its own; null when they can't be read, and no sentence opens.</param>
+    public static JsonObject Build(JsonObject map, string project, Features? features = null, ILookup<string, FsdSentences.PageLine>? lines = null)
     {
         var doc = (string?)map["doc"] ?? "";
         var all = (map["undocumented"] as JsonArray ?? []).OfType<JsonObject>().ToList();
@@ -61,6 +63,7 @@ public static class TruthMapPage
             var row = Row((string?)s["sectionId"] ?? number, number, title, whole, [.. entries.Select(Found), .. moved.Select(e => PlaceOf(e)!.Feature is null ? Housed(Found(e)) : Follows(Found(e), FollowsWords))]);
             // D723, D724: the section's own sentences as the FSD has them (the committed text, D380), each with its mark.
             row["sentences"] = SentenceMarks((string?)s["text"] ?? "", row["findings"]!.AsArray().OfType<JsonObject>().ToList());
+            if (lines is not null) Pages(row["sentences"]!.AsArray(), (string)row["key"]!, [.. lines[(string)row["key"]!]]);
             // D733: The text tab shows the section clean, laid out as the FSD page lays it out; marks stay in Rulings.
             row["blocks"] = FsdReading.SectionBlocks((string?)s["text"] ?? "");
             rows.Add((JsonNode)row);
@@ -344,6 +347,8 @@ public static class TruthMapPage
             ["fsd"] = fsd,
             ["app"] = new JsonArray([.. app.Select(a => (JsonNode)a)]),
             ["controls"] = controls,
+            // D803: the code lines behind it, for a developer, on its sentence's page.
+            ["evidence"] = e["evidence"]?.DeepClone() ?? new JsonArray(),
             ["ruling"] = outOfScope ? OutOfScopeWords(ruling) : RulingWords(standing, ruling, keepNeedsWords, listed, e),
             ["words"] = (string?)e["statement"],
             ["oldWords"] = oldWords, ["takeOut"] = takeOut, ["takenOut"] = takenOut, ["goesIn"] = (string?)e["goesIn"],
@@ -385,12 +390,29 @@ public static class TruthMapPage
             if ((string?)f["fsd"] is not { } q) continue;
             var hit = FsdReading.Quoting(plain, q);
             foreach (var i in hit) on[i].Add(f);
-            if (hit.Count > 0) f["sentence"] = hit[0];
+            if (hit.Count > 0) (f["sentence"], f["sentences"]) = (hit[0], new JsonArray([.. hit.Select(i => (JsonNode)i)]));
         }
         var marks = new JsonArray();
         for (var i = 0; i < sentences.Count; i++)
             marks.Add((JsonNode)new JsonObject { ["text"] = sentences[i], ["mark"] = on[i].Count == 0 ? "none" : on[i].Select(Mark).OrderBy(MarkOrder).First() });
         return marks;
+    }
+
+    /// <summary>D803: what a sentence's own page needs: its address (<c>id</c>, the same while its words are), what it stands under, and its
+    /// check when it was asked alone. A title, a lead-in or a table's header that nothing speaks of has no page: there is nothing to say.</summary>
+    static void Pages(JsonArray sentences, string section, List<FsdSentences.PageLine> lines)
+    {
+        var byWords = lines.GroupBy(l => FsdReading.Plain(l.Line.Words), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        foreach (var (s, i) in sentences.OfType<JsonObject>().Select((s, i) => (s, i)))
+        {
+            var line = byWords.GetValueOrDefault(FsdReading.Plain((string)s["text"]!));
+            // A map older than the FSD's words: the sentence still opens, by its place.
+            if (line is null) { s["id"] = $"{section}-{i + 1}"; continue; }
+            if (line.Line.Skip is not null && line.Check is null && (string)s["mark"]! == "none") continue;
+            s["id"] = line.Line.Id;
+            if (line.Line.Under.Count > 0) s["under"] = new JsonArray([.. line.Line.Under.Select(u => (JsonNode)u)]);
+            s["check"] = line.Check?.DeepClone();
+        }
     }
 
     static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s.Replace('’', '\'').Replace('‘', '\'').Replace('“', '"').Replace('”', '"'), @"\s+", " ").Trim();

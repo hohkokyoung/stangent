@@ -2,12 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { Behaviour, Changes, Feature, FeatureGroup, Finding, FeatureRank, LinkedTicket, ReadingBlock, Row, TestArea, TestsData, TicketsData, TruthMapData } from './types';
 import { getJson, postJson } from './api';
 import { Status } from './Status';
-import { FindingBox, Writes, type TicketActions } from './TruthMap';
+import { FindingBox, Inline, Writes, type TicketActions } from './TruthMap';
 import { AreaBody, AreaDetail, BehaviourList, CaseTickets, coverageWords, RankBox, sameAs, TestsSave, type TestAnswer } from './TestsPage';
 import type { PlaceSentence, RuleOn, SectionChoice } from './Place';
 import { FeatureQuestion, type Deciding } from './Features';
 import { GapList } from './Gaps';
 import { Blocks } from './FsdPage';
+import { InPlace, sentenceOf, sentencesOf, SentenceView } from './SentencePage';
 import { ChevronDown, ChevronRight, List, Search } from './icons';
 import { Select } from './Select';
 import { listed } from './words';
@@ -183,7 +184,8 @@ const num = (n: number) => (n < spell.length ? spell[n] : String(n));
 // ---- the page --------------------------------------------------------------------------------------------------------
 
 /** `area`: a part of the app to show opened on the Tests tab (D738: an old `?area=N` link, or an opened row). */
-type Selection = { item: string | null; tab: Tab; area?: string | null};
+/** `sentence`: the one whose own page is open (D803), over its section's. */
+type Selection = { item: string | null; tab: Tab; area?: string | null; sentence?: string | null };
 export type Tab = 'text' | 'rulings' | 'tests' | 'tickets';
 const tabs: [Tab, string][] = [['text', 'The text'], ['rulings', 'Rulings'], ['tests', 'Tests'], ['tickets', 'Tickets']];
 
@@ -192,14 +194,19 @@ function readSelection(): Selection {
   const t = p.get('tab') as Tab | null;
   // D738: an old link to an area's page opens the section that lists it, on its Tests tab, with the area open.
   if (!p.get('section') && p.get('area')) return { item: null, tab: 'tests', area: p.get('area') };
-  return { item: p.get('section'), tab: t && tabs.some(([k]) => k === t) ? t : 'rulings', area: p.get('area') };
+  return { item: p.get('section'), tab: t && tabs.some(([k]) => k === t) ? t : 'rulings', area: p.get('area'), sentence: p.get('sentence') };
+}
+
+/** The address of a section's tab, or of one of its sentences. */
+function addressOf(s: Selection): string {
+  const p = new URLSearchParams(location.search);
+  for (const k of ['section', 'area', 'tab', 'open', 'filter', 'from', 'sentence']) p.delete(k);
+  if (s.item) { p.set('section', s.item); p.set('tab', s.tab); if (s.sentence) p.set('sentence', s.sentence); }
+  return `/truth-map${p.toString() ? `?${p}` : ''}`;
 }
 
 function writeSelection(s: Selection, push: boolean) {
-  const p = new URLSearchParams(location.search);
-  p.delete('section'); p.delete('area'); p.delete('tab'); p.delete('open'); p.delete('filter'); p.delete('from');
-  if (s.item) { p.set('section', s.item); p.set('tab', s.tab); }
-  const url = `/truth-map${p.toString() ? `?${p}` : ''}`;
+  const url = addressOf(s);
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
 }
@@ -309,9 +316,9 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   useEffect(() => {
     if (current && current.key !== sel.item) writeSelection({ item: current.key, tab: sel.tab }, false);
   }, [current, sel]);
-  const pick = (key: string, tab: Tab = sel.tab) => {
+  const pick = (key: string, tab: Tab = sel.tab, sentence: string | null = null) => {
     setNotice(null);
-    const next = { item: key, tab };
+    const next = { item: key, tab, sentence };
     setSel(next);
     writeSelection(next, true);
     detail.current?.scrollTo?.({ top: 0 });
@@ -320,6 +327,12 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
       detail.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
     });
   };
+
+  // D803: one sentence's own page, over its section's; an address whose words have changed since shows the section, and says so.
+  const open = (s: { id?: string | null }, tab?: Tab) => ({ href: addressOf({ item: current!.key, tab: tab ?? sel.tab, sentence: s.id }), go: () => pick(current!.key, tab ?? sel.tab, s.id) });
+  const sentences = current && current.key === sel.item ? sentencesOf(current.rows) : [];
+  const on = sel.sentence ? sentences.findIndex((s) => s.id === sel.sentence) : -1;
+  const near = (s: (typeof sentences)[number] | undefined) => s && { s, ...open(s) };
 
   const shown = searchItems(items.filter((i) => keepItem(i, filter)), query, tickets);
   // D727 (7): Previous / Next follow the list's filter.
@@ -345,21 +358,26 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
 
   return (
     <div className="split">
-      <Contents items={items} shown={shown} current={current?.key ?? null} filter={filter} setFilter={narrow}
+      <Contents items={items} shown={shown} current={current?.key ?? null} page={on < 0 ? null : sel.sentence} filter={filter} setFilter={narrow}
         query={query} setQuery={setQuery} onPick={(k) => pick(k)} />
       <div className="detail" ref={detail}>
         {!current ? (
           <Message title="Truth map" text="This FSD has no sections yet." />
-        ) : (
+        ) : on >= 0 ? (
+          <SentenceView key={sel.sentence} s={sentences[on]} row={current.rows.find((r) => r.sentences?.some((s) => s.id === sel.sentence))!} section={current.label}
+            map={map} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions} back={open({})} testsTab={open({}, 'tests')}
+            near={{ prev: near(sentences[on - 1]), next: near(sentences[on + 1]) }} />
+        ) : (<>
+          {sel.sentence && <p className="note" role="status">That sentence isn't in the FSD in those words any more. This is the section it was in.</p>}
           <SectionView key={current.key} item={current} map={map} tests={tests} testsNote={testsNote} tickets={tickets} actions={actions}
             tab={sel.item === current.key || !sel.area ? sel.tab : 'tests'} openArea={sel.area ?? null}
             onTab={(t) => { setSel({ item: current.key, tab: t }); writeSelection({ item: current.key, tab: t }, false); }}
-            onTestAnswer={onTestAnswer} onTestsSaved={onTestsSaved} onPlace={place} onRuleOn={onRuleOn} />
-        )}
-        <nav className="prev-next" aria-label="Sections">
+            onTestAnswer={onTestAnswer} onTestsSaved={onTestsSaved} onPlace={place} onRuleOn={onRuleOn} openSentence={open} />
+        </>)}
+        {on < 0 && <nav className="prev-next" aria-label="Sections">
           {prev ? <button type="button" className="link-button" onClick={() => pick(prev.key)}>Previous{filters[filter].step}: {prev.label}</button> : <span />}
           {next && <button type="button" className="link-button" onClick={() => pick(next.key)}>Next{filters[filter].step}: {next.label}</button>}
-        </nav>
+        </nav>}
         {(unsaved > 0 || other || notice || toWrite > 0) && (
           <div className="save-bar" role="region" aria-label="Not saved yet">
             {notice && <p className="save-said" role="status">{notice}</p>}
@@ -380,8 +398,8 @@ export function MainView({ map, changes, tests, testsNote = null, tickets, actio
   );
 }
 
-function Contents({ items, shown, current, filter, setFilter, query, setQuery, onPick }: {
-  items: Item[]; shown: Item[]; current: string | null; filter: ListFilter; setFilter: (f: ListFilter) => void;
+function Contents({ items, shown, current, page, filter, setFilter, query, setQuery, onPick }: {
+  items: Item[]; shown: Item[]; current: string | null; /** The sentence whose page is open: its title is another. */ page?: string | null; filter: ListFilter; setFilter: (f: ListFilter) => void;
   query: string; setQuery: (q: string) => void; onPick: (key: string) => void;
 }) {
   const [folded, setFolded] = useState(true);
@@ -398,7 +416,7 @@ function Contents({ items, shown, current, filter, setFilter, query, setQuery, o
     const seen = new IntersectionObserver(([e]) => setTitleGone(!e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: '-52px 0px 0px 0px' });
     seen.observe(title);
     return () => seen.disconnect();
-  }, [current]);
+  }, [current, page]);
   // Open, the list fills what is left of the screen under the bar and starts at the section picked.
   useLayoutEffect(() => {
     if (folded) return;
@@ -560,10 +578,10 @@ type Half = { title: string; says: string };
  * the group of each of its rows, and the list with one group's rows alone, so the filter narrows its rows as it does boxes (D785, D790). */
 type TabItem = { id: string; group: string; waiting: boolean; count?: number; node: ReactNode; bare?: boolean; half?: Half; always?: boolean; holds?: string[]; only?: (group: string) => ReactNode };
 
-function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openArea, onTab, onTestAnswer, onTestsSaved, onPlace, onRuleOn }: {
+function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openArea, onTab, onTestAnswer, onTestsSaved, onPlace, onRuleOn, openSentence }: {
   item: Item; map: TruthMapData; tests: TestsData | null; testsNote: string | null; tickets: LinkedTicket[];
   actions?: TicketActions; tab: Tab; openArea: string | null; onTab: (t: Tab) => void; onTestAnswer?: TestAnswer; onTestsSaved?: () => Promise<void>;
-  onPlace?: PlaceSentence; onRuleOn?: RuleOn;
+  onPlace?: PlaceSentence; onRuleOn?: RuleOn; openSentence: (s: { id?: string | null }, tab?: Tab) => { href: string; go: () => void };
 }) {
   const rows = item.rows;
   const findings = rows.flatMap((r) => r.findings);
@@ -576,9 +594,12 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
   // in Rulings.
   // A server older than D733 sends no layout: its sentences, one bullet each, rather than an empty tab.
   const blocks = rows.flatMap((r): ReadingBlock[] => r.blocks ?? (r.sentences?.length ? [{ kind: 'sentences', sentences: r.sentences.map((s) => s.text) }] : []));
+  // D803: each sentence is a link to its own page, with no mark on it (D733).
+  const pages = new Map(sentencesOf(rows).map((s) => [s.text, s]));
+  const opens = { texts: [...pages.keys()], link: (words: string, show = words) => <InPlace {...openSentence(pages.get(words)!)} className="sentence-link"><Inline text={show} /></InPlace> };
   const textItems: TabItem[] = blocks.length === 0 ? [] : [{
     id: 'text', group: 'The text', waiting: false,
-    node: <div className="fsd section-text"><Blocks blocks={blocks} /></div>,
+    node: <div className="fsd section-text"><Blocks blocks={blocks} opens={opens} /></div>,
   }];
   const answerTest = onTestAnswer ?? (async () => {});
   const choices = sectionChoices(map);
@@ -599,9 +620,10 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
       suggested={(b) => choices.filter((c) => c.id === item.key || (b.fits ?? []).some((f) => f.doc === map.doc && f.section === c.id))} />
   );
   const others = deciding ? notSaid : [];
+  const openLink = (r: Row, f: Finding) => { const s = sentenceOf(r, f); return s && <InPlace {...openSentence(s)} className="open-link" label={`Open: ${s.text}`}>Open</InPlace>; };
   const rulingItems: TabItem[] = rows.flatMap((r, n) => {
     const found: TabItem[] = r.findings.filter((f) => f.kind !== 'not-in-fsd').map((f, i) => ({
-      id: `${r.key}-${i}`, group: findingGroup(f), waiting: needsYouFinding(f), node: <FindingBox f={f} tickets={linked} actions={actions} />,
+      id: `${r.key}-${i}`, group: findingGroup(f), waiting: needsYouFinding(f), node: <FindingBox f={f} tickets={linked} actions={actions} open={openLink(r, f)} />,
     }));
     const its = [...found, ...gapsOf(r.findings.filter((f) => f.kind === 'not-in-fsd'), n === rows.length - 1 ? others : [], `${r.key}-gaps`)];
     if (rows.length === 1 || its.length === 0) return its;

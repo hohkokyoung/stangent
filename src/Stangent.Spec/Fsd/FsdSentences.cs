@@ -764,6 +764,28 @@ public static partial class FsdSentences
 
     internal const string BySentence = "bySentence";
 
+    /// <summary>D803: the document's lines for the page about each, by their section's permanent id.</summary>
+    /// <param name="Line">The line, with what it stands under and why it isn't asked.</param>
+    /// <param name="Check">Its recorded answer, with <c>codeChanged</c>: whether a file it cites changed since it was read (null when git can't tell);
+    /// null when it was never checked alone.</param>
+    public sealed record PageLine(FsdLine Line, JsonObject? Check);
+
+    /// <inheritdoc cref="PageLine"/>
+    public static ILookup<string, PageLine> ForPage(string root, string doc)
+    {
+        var recorded = Recorded(root, doc);
+        var code = new TruthMap.CodeCheck(root, "");
+        JsonObject? Check(FsdLine line)
+        {
+            if (recorded.GetValueOrDefault(line.Id) is not { } item) return null;
+            var check = new JsonObject([.. new[] { "answer", "why", "claims", "elsewhere", "at" }.Select(k => KeyValuePair.Create(k, item[k]?.DeepClone()))]);
+            var cited = item["claims"]!.AsArray().SelectMany(c => c!["evidence"]!.AsArray()).Select(e => (string)e!["at"]!);
+            check["codeChanged"] = code.Since((string?)item["commit"], cited, new TruthLink("file", "", "", "")) switch { "changed" => true, "same" => false, _ => null };
+            return check;
+        }
+        return Lines(FsdOutline.Load(root, doc)).ToLookup(l => l.SectionId, l => new PageLine(l, Check(l)), StringComparer.Ordinal);
+    }
+
     /// <summary>The fingerprint of <c>sentences.json</c>, or null when there is none.</summary>
     internal static string? FileHash(string root, string doc) => File.Exists(FileOf(root, doc)) ? CanonicalJson.Hash(File.ReadAllText(FileOf(root, doc))) : null;
 }

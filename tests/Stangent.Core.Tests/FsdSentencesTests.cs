@@ -512,6 +512,33 @@ public sealed class FsdSentencesTests : IDisposable
     }
 
     [Fact]
+    public void Each_sentence_has_an_address_and_its_check_for_its_own_page()
+    {
+        Git("add", "-A");
+        Git("commit", "-qm", "before the check", "--allow-empty");
+        Review();
+        Ask(Id(PageLine), Fifty);
+        FsdSentences.Merge(Repo, "shop");
+        Rulings.Refresh(Repo, "shop");
+        var report = TruthMap.Check(Repo, "shop", out var ok);
+        Assert.True(ok, report["problems"]!.ToJsonString());
+        List<JsonObject> Page() => [.. Stangent.Dashboard.TruthMapPage.Build(JsonNode.Parse(File.ReadAllText(TruthMap.JsonPath(Root, "shop")))!.AsObject(), "Shop", lines: FsdSentences.ForPage(Root, "shop"))["chapters"]!.AsArray()
+            .SelectMany(c => c!["rows"]!.AsArray()).SelectMany(r => r!["sentences"]?.AsArray() ?? []).Select(s => s!.AsObject())];
+        var asked = Page().Single(s => (string)s["text"]! == PageLine);
+        Assert.Equal((Id(PageLine), "different", false), ((string)asked["id"]!, (string)asked["check"]!["answer"]!, (bool?)asked["check"]!["codeChanged"]));
+        Assert.Equal("src/orders.ts:1", (string)asked["check"]!["claims"]![0]!["evidence"]![0]!["at"]!);
+        // One nobody checked opens too, and says so; a title nothing speaks of has no page.
+        var never = Page().Single(s => (string)s["text"]! == "Currency | US dollars");
+        Assert.Equal((Id("Currency | US dollars"), true, "a table with the columns Option | Default"), ((string)never["id"]!, never["check"] is null, (string)never["under"]![0]!));
+        var skipped = Lines().Where(l => l.Skip is not null).Select(l => l.Words).ToHashSet();
+        Assert.All(Page(), s => Assert.Equal(skipped.Contains((string)s["text"]!), s["id"] is null));
+
+        // The file it cites changed since: said; another file's change isn't.
+        File.AppendAllText(Path.Combine(Root, "src/orders.ts"), "\n// later\n");
+        Assert.True((bool?)Page().Single(s => (string)s["text"]! == PageLine)["check"]!["codeChanged"]);
+    }
+
+    [Fact]
     public void A_sentence_reworded_in_the_FSD_goes_out_of_the_record_named_and_is_asked_again()
     {
         Review();

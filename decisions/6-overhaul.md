@@ -7932,3 +7932,13 @@ For the first, one more line in the instructions* (an exception outside what the
 **Cost:** a new status word must be put in the list, or it is neutral.
 **The sentence page (D803), drawn, not built:** "i want filter so not everything always show": its edge cases, tickets and tests get Rulings' "Show" menu, opening on Still open*, with All and each kind, and a line saying how many it hides. Deploys are said under each ticket*.
 **Checked:** the page tests (two added; two lines that checked the dot changed with it), the detector, the real pages light, dark and at phone width. **Not checked:** a fresh reviewer on the filter.
+
+## D809 · The page for one FSD sentence is built as drawn, and a sentence nobody checked says so
+
+**Date:** 2026-12-17. **Who:** the owner, "Build it", on the mockup of D803. The parts marked * are my calls.
+**What:** "Open" on a finding under Rulings, and each sentence of The text (a plain link, no mark, D733), open its page at an address of its own: the sentence as the title, whether the app does it and why, the code behind it folded, the same answers as Rulings, then its edge cases, tickets and tests, and who read the code and when. Previous and Next go through the section's sentences.
+**Not in the drawing*:** "Not checked" for a sentence with no finding and no check, with the command a developer runs; "Can't tell" and "Nothing to check" for those answers; what it stands under (a list's lead-in, a table's columns); another sentence that contradicts it; "The code it read has changed since", only when a file it cites did; an address whose words left the FSD shows the section and says so. A title or a lead-in nothing speaks of has no page.
+**Changed from the drawing*:** tests show the behaviours linked to the sentence with the Tests tab's own words, since single tests aren't linked to a sentence; the "Show" menu comes only above five things, as a shorter list is read whole; a ticket always counts as open, since only its tracker knows (D799).
+**Also on Rulings*:** a match nobody confirmed says "To confirm", as DESIGN.md has it, where it said "Needs your ruling".
+**Cost:** a sentence's address changes with its words, so an old link lands on its section. The deploys and a ticket's status wait for D801, the recheck for D800.
+**Checked:** the page tests (17 added), one server test, the detector (nothing new), and real Kavita pages with the trial's answers, light, dark and at phone width: opened, ruled, undone, back. **Not checked:** by a fresh agent; the full C# suite.
