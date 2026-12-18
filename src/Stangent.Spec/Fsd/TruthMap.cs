@@ -166,7 +166,7 @@ public static partial class TruthMap
         ok = problems.Count == 0;
         if (!ok) return report;
 
-        var codeSince = CodeSince(root, flowsRoot ?? root, entries, blame);
+        var codeSince = CodeSince(root, flowsRoot ?? root, entries, blame, ProdCode.Against(repo));
         var map = Build(flowsRoot ?? root, doc, file, document, entries, blame, counts, linkCounts, CanonicalJson.Hash(yaml), codeSince);
         var errors = SchemaRegistry.Embedded.Validate(Schema, map.ToJsonString());
         if (errors.Count > 0) throw new StangentException("bad_truth_map", $"truth-map.json doesn't match its contract: {errors[0]}");
@@ -505,10 +505,10 @@ public static partial class TruthMap
     /// (a draft) or no file to compare, or git can't answer.
     /// </summary>
     static Dictionary<RulingEntry, string> CodeSince(string root, string flowsRoot, List<(RulingSection? Section, RulingEntry Entry)> entries,
-        IReadOnlyDictionary<int, BlameLine> blame)
+        IReadOnlyDictionary<int, BlameLine> blame, string? against)
     {
         var result = new Dictionary<RulingEntry, string>(ReferenceEqualityComparer.Instance);
-        var check = new CodeCheck(root, flowsRoot);
+        var check = new CodeCheck(root, flowsRoot, against);
         foreach (var (section, e) in entries.Where(x => x.Entry.Flagged == Rulings.LinkChanged))
             if (check.Since(Who(e, section, blame)?.Commit, e.Evidence, e.Link) is { } since) result[e] = since;
         return result;
@@ -520,7 +520,8 @@ public static partial class TruthMap
     /// cites (<c>path:line</c>). "changed", "same", or null when there is no commit, no file, or git can't answer. One
     /// <c>git diff</c> per commit.
     /// </summary>
-    public sealed class CodeCheck(string root, string flowsRoot)
+    /// <param name="against">D813: the commit the code is compared with, prod's (<see cref="ProdCode.Against"/>); null: the working files.</param>
+    public sealed class CodeCheck(string root, string flowsRoot, string? against = null)
     {
         readonly Dictionary<string, HashSet<string>?> changedSince = new(StringComparer.Ordinal);
         Dictionary<string, string>? flowFiles;
@@ -535,7 +536,7 @@ public static partial class TruthMap
             files.RemoveWhere(f => f.Length == 0);
             if (files.Count == 0) return null;
             if (!changedSince.TryGetValue(commit, out var changed))
-                changedSince[commit] = changed = Git.Run(root, $"diff --name-only {commit} --") is { } text
+                changedSince[commit] = changed = Git.Run(root, $"diff --name-only {commit} {against} --") is { } text
                     ? new HashSet<string>(text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.Ordinal)
                     : null;
             return changed is null ? null : files.Any(changed.Contains) ? "changed" : "same";

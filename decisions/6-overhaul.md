@@ -7976,3 +7976,15 @@ For the first, one more line in the instructions* (an exception outside what the
 **Which code is prod's*:** the commit the last successful prod deploy put there, as the pipeline's step says (D810); until a project tells Stangent of its deploys, the branch `release.prod` names, "main" by default. The page says which it used.
 **Cost:** a fix in a monthly release stays "Differs" for up to a month; a project not live yet has only its prod branch to go by.
 **Not built.**
+
+## D813 · A ruling is always about prod's code, whatever branch is checked out; a check on other code is refused
+
+**Date:** 2026-12-18. **Who:** the owner, "Yes, always prod", on my question: what a ruling given while a dev branch is checked out means. The parts marked * are my calls.
+**What:** the PM rules on what prod does. A ruling saved on any branch counts once saved, as the FSD's words do (D812); it records prod's commit.
+**The checks that compare the FSD with the code*** (`fsd review`, `fsd sentence`) read the code on disk, so they run only where that code is prod's: HEAD's files outside `specs/`, `.stangent/` and `stangent.yaml` are the same as prod's commit. Uncommitted and untracked files are left to the check that was already there: a finding citing a file that isn't in the recorded commit is refused (`FindingChecker`); counting them too stopped a review test that stages a file to prove that check. A dev branch that changes only rulings or the FSD passes. Any other difference is refused, naming the files and prod's commit, with the command to get there. They record prod's commit, not HEAD's.
+**Why not a second checkout of prod*:** the agent reads the folder it runs in, and the graph, flows and inventory are built there; a separate prod copy of all of them is a larger build for the same answer. The refusal is exact and cheap. Raised again if people find switching branches a burden.
+**Prod's commit*:** `origin/<release.prod>` when it exists, else the local branch, until D810's pipeline step names the deployed commit. No such branch at all: the project has no prod yet, the checked-out code is used and every output says so.
+**A trial* (`fsd sentence --trial`)** records nothing, so it runs on any code and says which.
+**The dashboard*:** "the code changed since the review" compares the review's commit with prod's, no longer with HEAD; the page names the code it used ("prod: origin/main at 1a2b3c4").
+**Gap*:** `origin/<prod>` is as fresh as the last `git fetch`; the refusal says to fetch.
+**Built:** 2026-12-18.

@@ -691,7 +691,7 @@ function SectionView({ item, map, tests, testsNote, tickets, actions, tab, openA
           {item.cases > 0 && ` ${item.cases === 1 ? 'An edge case' : `${capital(num(item.cases))} edge cases`} in its tests ${item.cases === 1 ? 'waits' : 'wait'} on you.`}
         </p>
         {map.codeChanged === true && (
-          <p className="note">The app's code has changed since the FSD was compared with it, so some rulings may be out of date until <code>stangent fsd rulings-check</code> runs again.</p>
+          <p className="note">{map.prodRef ? <>Prod's code (<code>{map.prodRef}</code>) has changed</> : "The app's code has changed"} since the FSD was compared with it, so some rulings may be out of date until <code>stangent fsd rulings-check</code> runs again.</p>
         )}
       </header>
       <TabbedItems key={item.key} tabs={available} tab={shownTab} onTab={onTab} all={all} waitingIn={waitingIn}

@@ -90,7 +90,8 @@ public static partial class FsdReview
         var listInput = ListInput(repo.Config.Fsd.Scope);
         var fsd = Markdown(document);
         var hash = "sha256:" + CanonicalJson.Hash(input + "\n" + Untrusted.Plain(fsd) + (checklist is null ? "" : "\n" + listInput + "\n" + CanonicalJson.Serialize(checklist)));
-        var commit = Stangent.Graph.Git.Head(repo.Root);
+        // D813: the reviewer reads the code on disk, so it must be prod's; the run records prod's commit.
+        var commit = ProdCode.Require(repo, "fsd review").Commit;
         var dir = RunDir(repo.Root, doc, run);
         var list = ListDir(repo.Root, doc, run);
         if (!again && PageRun.LoadJson(Path.Combine(dir, "state.json")) is JsonObject old
@@ -209,10 +210,11 @@ public static partial class FsdReview
     public static JsonObject Status(StangentRepo repo, string doc)
     {
         FsdOutline.Load(repo.Root, doc);
-        var head = Stangent.Graph.Git.Head(repo.Root);
+        var prod = ProdCode.Find(repo);   // D813: a run is stale once prod moved on
+        var head = prod.Commit;
         return new JsonObject
         {
-            ["doc"] = doc, ["runs"] = repo.Config.Fsd.ReviewRuns, ["commit"] = head,
+            ["doc"] = doc, ["runs"] = repo.Config.Fsd.ReviewRuns, ["commit"] = head, ["code"] = prod.Shown,
             // D404: with an inventory each run makes two calls, the review and the list, for the driver's estimate.
             ["callsPerRun"] = File.Exists(Path.Combine(repo.Root, Stangent.Flows.InventoryFiles.JsonFile)) ? 2 : 1,
             ["run"] = new JsonArray([.. Enumerable.Range(1, Math.Max(repo.Config.Fsd.ReviewRuns, 0)).Select(r =>

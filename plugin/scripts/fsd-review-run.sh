@@ -110,6 +110,9 @@ fi
 status="$($STANGENT fsd review-status "$DOC" || true)"
 RUNS="$(jq -r '.result.runs // empty' <<<"$status" 2>/dev/null || true)"
 case "$RUNS" in ''|0|*[!0-9]*) echo "stangent fsd review-status gave no run count" >&2; exit 125 ;; esac
+# D813: the FSD is compared with prod's code; say which.
+CODE="$(jq -r '.result.code // empty' <<<"$status" 2>/dev/null || true)"
+[ -z "$CODE" ] || echo "stangent: the app's code: $CODE" >&2
 # D404: with an inventory each run is two calls, the review and the list.
 PER="$(jq -r '.result.callsPerRun // 1' <<<"$status" 2>/dev/null || echo 1)"
 case "$PER" in ''|*[!0-9]*) PER=1 ;; esac

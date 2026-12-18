@@ -232,6 +232,9 @@ export function SentenceView({ s, row, section, map, tests, testsNote, tickets, 
   const checked = s.check ? <>An AI read the app's code on {dayOf(s.check.at)}.{s.check.codeChanged === true && ' The code it read has changed since.'}</>
     : findings.length === 0 ? 'Not yet'
     : <>An AI review compared the FSD with the app's code{map.commit && <> at <code>{map.commit}</code></>}.{map.codeChanged === true && " The app's code has changed since."}</>;
+  // D813: the app is prod's code; say where it came from, or that there is no prod yet.
+  const prodSays = map.prodRef ? <> The app's code is prod's, read from <code>{map.prodRef}</code>.</>
+    : map.prodBranch ? <> This project has no prod branch (<code>{map.prodBranch}</code>) yet, so the checked-out code was read.</> : null;
 
   return (
     <>
@@ -250,7 +253,7 @@ export function SentenceView({ s, row, section, map, tests, testsNote, tickets, 
             </FindingFrame>
           );
         })}
-        <Facts items={items} none={none} elsewhere={s.check?.elsewhere ?? []} checked={checked} />
+        <Facts items={items} none={none} elsewhere={s.check?.elsewhere ?? []} checked={<>{checked}{s.check || findings.length > 0 ? prodSays : null}</>} />
       </article>
       <nav className="prev-next" aria-label="Sentences">
         {near.prev ? <InPlace href={near.prev.href} go={near.prev.go} className="near">Previous: {startOf(near.prev.s.text)}</InPlace> : <span />}

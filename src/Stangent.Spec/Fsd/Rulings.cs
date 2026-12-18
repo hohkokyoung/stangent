@@ -639,7 +639,7 @@ public static partial class Rulings
         // app's code behind it unchanged since the commit its ruling was made in: then only Stangent's description of the code
         // was rebuilt (Kavita's flow files, 30 Nov), the ruling stands on the same code, and the new fingerprint is taken. A flag
         // made that way before is cleared on the same check.
-        var check = new TruthMap.CodeCheck(root, root);
+        var check = new TruthMap.CodeCheck(root, root, ProdCode.Against(repo));   // D813: the code is prod's
         IReadOnlyDictionary<int, TruthMap.BlameLine>? blameAll = null;
         string? CodeSince(RulingEntry e)
         {

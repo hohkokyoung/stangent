@@ -203,3 +203,20 @@ it('words parts, starts and what a sentence stands under', () => {
   expect(underSays(['Each type has its own: a table with the columns A | B'])).toBe('In the FSD it stands under “Each type has its own:”, in a table with “A”, “B”.');
   expect(underSays(['a table with the columns A | B'])).toBe('In the FSD it stands in a table with “A”, “B”.');
 });
+
+describe('the code it read is prod’s (D813)', () => {
+  const at = (map: TruthMapData) => {
+    history.replaceState(null, '', '/truth-map?section=S-1&tab=rulings&sentence=S-1-a');
+    return render(<Writes.Provider value={async () => {}}><MainView map={map} changes={null} tests={testsOf([])} tickets={[]} /></Writes.Provider>);
+  };
+  it('names the branch prod was read from, or says there is no prod yet', () => {
+    at({ ...mapOf([finding({})]), prodRef: 'origin/main', prodBranch: 'main' });
+    expect(fact('Checked')).toContain("The app's code is prod's, read from origin/main.");
+    cleanup();
+    at({ ...mapOf([finding({})]), prodRef: null, prodBranch: 'main' });
+    expect(fact('Checked')).toContain('This project has no prod branch (main) yet, so the checked-out code was read.');
+    cleanup();
+    at(mapOf([finding({})]));
+    expect(fact('Checked')).not.toContain('prod');
+  });
+});

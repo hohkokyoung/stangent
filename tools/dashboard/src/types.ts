@@ -151,6 +151,10 @@ export interface TruthMapData {
   commit: string | null;
   /** Whether the app's code changed after that commit (git; Stangent's own files left out); null when git can't tell. */
   codeChanged?: boolean | null;
+  /** D813: where prod's code was read from (origin/main, main); null when the project has no prod branch yet. */
+  prodRef?: string | null;
+  /** D813: the branch `release.prod` names. */
+  prodBranch?: string | null;
   sections: number;
   settled: number;
   waiting: Waiting[];

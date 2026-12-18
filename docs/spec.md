@@ -338,6 +338,15 @@ stangent fsd review <doc> --run 2 …      # fsd.reviewRuns, default 2
 stangent fsd review-merge <doc>          # → specs/fsd/<doc>/review.json and review.md
 ```
 
+- **Prod's code only (D812, D813):** the FSD is compared with the app on prod, so `fsd review` and `fsd sentence` (not `--trial`)
+  run only where HEAD's code is prod's: `ProdCode.Require` compares HEAD with prod's commit outside `specs/`, `.stangent/` and
+  `stangent.yaml`, and refuses (`not_prod`, the files in `details`) on any difference. A branch that only adds rulings or FSD changes
+  passes. Prod's commit is `origin/<release.prod>`, else the local branch (fetch first: the remote is as fresh as the last fetch); no
+  such branch: the project has no prod yet and the checked-out commit is used, said by `fsd review-status`'s `code`. Runs record prod's
+  commit. Uncommitted and untracked files aren't compared: a finding citing one fails its own check (the file must be in the recorded
+  commit). "The code changed since" (rulings flagged by a changed link, a sentence's `codeChanged`, the dashboard's note) compares with
+  prod's commit when prod isn't what's checked out (`ProdCode.Against`).
+
 - **Input** (`fsd review`, D401): D323's measured prompt word for word but for the app's name and three filled-in
   parts: `fsd.scope`'s route prefixes, where the FSD is and where to write the answer. The FSD is a file beside the input
   (`fsd.md`: the current version's sections as Markdown with each id in its heading, `### 2.1 Library  [section id:

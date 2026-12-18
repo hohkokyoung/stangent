@@ -426,7 +426,8 @@ public static partial class FsdSentences
             throw new StangentException("has_finding", $"{string.Join(", ", spoken.Select(l => l.Id))} already has a finding, so a second answer would stand beside it. Pass --trial to ask it without recording the answer.", ExitCodes.Usage);
         var input = Input(document, lines);
         var hash = "sha256:" + CanonicalJson.Hash(Untrusted.Plain(input));
-        var commit = Stangent.Graph.Git.Head(repo.Root);
+        // D813: a recorded answer is about prod's code, so it runs only where that is on disk; a trial records nothing and runs anywhere.
+        var commit = (trial ? ProdCode.Find(repo) : ProdCode.Require(repo, "fsd sentence")).Commit;
         var dir = RunDir(repo.Root, doc, ids, trial);
         if (!again && PageRun.LoadJson(Path.Combine(dir, "state.json")) is JsonObject old
             && (string?)old["stage"] == "checked" && (string?)old["inputs"] == hash && (string?)old["commit"] == commit)
@@ -774,7 +775,10 @@ public static partial class FsdSentences
     public static ILookup<string, PageLine> ForPage(string root, string doc)
     {
         var recorded = Recorded(root, doc);
-        var code = new TruthMap.CodeCheck(root, "");
+        string? against = null;
+        try { against = ProdCode.Against(StangentRepo.Discover(root)); }   // D813: changed on prod, not on this branch
+        catch (StangentException) { }
+        var code = new TruthMap.CodeCheck(root, "", against);
         JsonObject? Check(FsdLine line)
         {
             if (recorded.GetValueOrDefault(line.Id) is not { } item) return null;

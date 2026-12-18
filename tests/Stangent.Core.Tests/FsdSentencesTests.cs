@@ -188,6 +188,42 @@ public sealed class FsdSentencesTests : IDisposable
     // ---- prepare ----
 
     [Fact]
+    public void Prepare_refuses_where_the_code_on_disk_isnt_prods_and_a_trial_runs_anyway()
+    {
+        // D813: prod is the branch release.prod names (main); a dev branch with a code change can't record an answer about the app.
+        Git("branch", "-M", "main");
+        var prod = ProdCode.Find(Repo).Commit;
+        Git("switch", "-q", "-c", "dev");
+        Put("src/orders.ts", "export const pageSize = 20;\n");
+        Git("add", "-A");
+        Git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "dev code");
+        var id = Id("Delete");
+        var refused = Assert.Throws<StangentException>(() => FsdSentences.Prepare(Repo, "shop", [id], trial: false, again: false));
+        Assert.Equal("not_prod", refused.Code);
+        Assert.Contains("main at " + prod[..7], refused.Message);
+        Assert.Equal("  src/orders.ts", Assert.Single(refused.Details));
+        FsdSentences.Prepare(Repo, "shop", [id], trial: true, again: false);
+        var state = JsonNode.Parse(File.ReadAllText(Path.Combine(FsdSentences.RunDir(Root, "shop", [id], true), "state.json")))!;
+        Assert.Equal(prod, (string)state["commit"]!);
+    }
+
+    [Fact]
+    public void Prepare_on_a_branch_that_changes_only_rulings_records_prods_commit()
+    {
+        Git("branch", "-M", "main");
+        var prod = ProdCode.Find(Repo).Commit;
+        Git("switch", "-q", "-c", "dev");
+        Put("specs/fsd/shop/note.md", "a PM's note\n");
+        Git("add", "-A");
+        Git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "rulings only");
+        var id = Id("Delete");
+        FsdSentences.Prepare(Repo, "shop", [id], trial: false, again: false);
+        var state = JsonNode.Parse(File.ReadAllText(Path.Combine(FsdSentences.RunDir(Root, "shop", [id], false), "state.json")))!;
+        Assert.Equal(prod, (string)state["commit"]!);
+        Assert.NotEqual(Stangent.Graph.Git.Head(Root), prod);
+    }
+
+    [Fact]
     public void Prepare_gives_the_line_what_it_stands_under_and_every_document_and_no_finding()
     {
         Review(new JsonObject { ["state"] = "conflict", ["section"] = "1.1", ["sectionId"] = null, ["fsdQuote"] = PageLine, ["screen"] = null, ["note"] = "SECRET-FINDING", ["evidence"] = new JsonArray("src/orders.ts:1"), ["runs"] = new JsonArray(1) });

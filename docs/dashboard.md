@@ -193,7 +193,8 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
   section has the sentence already (D759) none is added: the behaviour is linked to it, and the save bar says so until the PM opens another section.
 - **One sentence (D803, D809):** `SentencePage.tsx`, over its section's page, at `?section=…&tab=…&sentence=<id>`; opened by "Open" on a finding or by the
   sentence in The text. `TruthMapPage` gives each of a row's `sentences` its `id` (`FsdSentences.ForPage`: the section's permanent id and a fingerprint of
-  its words, so a reworded sentence is another page), `under` (what it stands under) and `check`, its own check from `sentences.json` with `codeChanged`;
+  its words, so a reworded sentence is another page), `under` (what it stands under) and `check`, its own check from `sentences.json` with `codeChanged`
+  (against prod's commit, D813); the map's `prodRef` and `prodBranch` say where prod's code was read from, or that there is no prod branch yet, under "Checked";
   each finding has `sentences`, all it speaks of, and `evidence`, its code lines. No `id`: a title, a lead-in or a table's header nothing speaks of. The
   status: the finding's, but "Differs" once ruled that the app must change; with no finding "Not checked", "Can't tell" or "Nothing to check". Below: edge
   cases, tickets and tests of the behaviours linked to it, narrowed by "Show" above five things, opening on what is still open.

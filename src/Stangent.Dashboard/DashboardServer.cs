@@ -274,7 +274,13 @@ public sealed class DashboardServer : IAsyncDisposable
         // D762: the rulings sit with their features; a person's wrong line in specs/groups.yaml is said, not hidden.
         try { page = TruthMapPage.Build(map, ProjectName(repoRoot), TruthMapPage.Features.Read(StangentRepo.Discover(repoRoot)), Lines(repoRoot, doc)); }
         catch (StangentException e) { return Error(StatusCodes.Status422UnprocessableEntity, e.Code, e.Message); }
-        page["codeChanged"] = CodeChangedSince(repoRoot, (string?)map["review"]?["commit"]);
+        // D813: the app is prod's code; the page says where it read prod from, or that there is no prod branch yet.
+        ProdCode? prod = null;
+        try { prod = ProdCode.Find(StangentRepo.Discover(repoRoot)); }
+        catch (StangentException) { }
+        page["codeChanged"] = CodeChangedSince(repoRoot, (string?)map["review"]?["commit"], prod?.Ref is null ? "HEAD" : prod.Commit);
+        page["prodRef"] = prod?.Ref;
+        page["prodBranch"] = prod?.Branch;
         // D705: the map the page shows, sent back with an answer so one given against an older map is refused.
         page["mapId"] = PmAnswers.MapId(map);
         return Json(page);
@@ -287,14 +293,14 @@ public sealed class DashboardServer : IAsyncDisposable
         catch (StangentException) { return null; }
     }
 
-    /// <summary>Has the app's own code changed since the commit the FSD was compared at? Stangent's own files (specs/,
-    /// .stangent/, stangent.yaml) don't count: rulings and maps change there all the time. True, false, or null when git
-    /// can't tell (no commit, not a git repo). Read only: `git diff --quiet`.</summary>
-    public static bool? CodeChangedSince(string repoRoot, string? commit)
+    /// <summary>Has the app's own code changed between the commit the FSD was compared at and <paramref name="to"/> (prod's
+    /// commit, D813)? Stangent's own files (specs/, .stangent/, stangent.yaml) don't count: rulings and maps change there all
+    /// the time. True, false, or null when git can't tell (no commit, not a git repo). Read only: `git diff --quiet`.</summary>
+    public static bool? CodeChangedSince(string repoRoot, string? commit, string to = "HEAD")
     {
         if (string.IsNullOrWhiteSpace(commit)) return null;
         var psi = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = repoRoot, RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var a in new[] { "diff", "--quiet", commit, "HEAD", "--", ".", ":(exclude)specs", ":(exclude).stangent", ":(exclude)stangent.yaml" }) psi.ArgumentList.Add(a);
+        foreach (var a in new[] { "diff", "--quiet", commit, to, "--", ".", ":(exclude)specs", ":(exclude).stangent", ":(exclude)stangent.yaml" }) psi.ArgumentList.Add(a);
         try
         {
             using var p = System.Diagnostics.Process.Start(psi)!;
