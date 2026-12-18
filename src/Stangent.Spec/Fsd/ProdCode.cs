@@ -20,8 +20,8 @@ public sealed record ProdCode(string Commit, string? Ref, string Branch)
     public static ProdCode Find(StangentRepo repo)
     {
         var branch = repo.Config.Release.Prod;
-        foreach (var r in new[] { $"origin/{branch}", branch })
-            if (Resolve(repo.Root, r) is { } sha) return new ProdCode(sha, r, branch);
+        // D816: the branch as last fetched (the push webhook and the dashboard's start fetch it), else the local one.
+        if (Environments.RefOf(repo.Root, branch) is { } r && Resolve(repo.Root, r) is { } sha) return new ProdCode(sha, r, branch);
         return new ProdCode(Stangent.Graph.Git.Head(repo.Root), null, branch);
     }
 

@@ -264,11 +264,7 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
   file. Nothing would show it. Recommend: each history and run-log line carries the hash of the line before it, and
   `stangent audit verify` reports a break; the read-only hook and the fixer's deny list refuse writes to history files.*
 
-- AU.6 · Who did it is recorded from a checked source.  
-  *Today "who" is git's `user.name`, else `developer`, and `--by <name>` is free text. A `Ruling:` author isn't checked
-  (G.9). Recommend: record where the name came from, plus git's `user.email`, and the signed-in Jira or GitHub account
-  where Stangent used one; a free-text `--by` is marked as such.*
-
+- AU.6 · Decided 2026-12-18 (D819): on `roadmap.md`.
 - AU.7 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
 
 - AU.8 · Decided 2026-12-12 (D697–D699) and built 2026-12-12: in `improvements-done.md`.
@@ -317,13 +313,7 @@ what isn't committed. Ranked by harm. AU.1–AU.4 matter most.
 
 ## 20. From rediscussing the dashboard (2026-12-13)
 
-- TK.1 · A question for the PM goes to the PM by itself: the ticket assigned back, or the PM named in the comment.  
-  *Today a person posts the questions draft (`ticket post`) and nobody is told. The owner (2026-12-13): "we should be
-  able to auto ping the PM or even assign the ticket back to PM to clarify". Recommend: on `ticket post` of a questions
-  draft, name the PM set in `stangent.yaml` in the comment and, where the tracker allows, assign the ticket to them;
-  still posted by a person (nothing goes out alone). Open: who the PM is per project or per area; YouTrack and Jira
-  assign differently.*
-
+- TK.1 · Decided 2026-12-18 (D818): on `roadmap.md`.
 ## 21. From the owner's dashboard pass (2026-12-14)
 
 The owner's list for the next session (2026-12-14: "i wanna do the improvement after especially the way tests are categorized

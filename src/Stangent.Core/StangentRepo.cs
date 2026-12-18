@@ -90,6 +90,9 @@ public sealed class StangentConfig
         public string Branches { get; set; } = "shared";
         /// <summary>D617: the prod branch a shared release branch is cut from.</summary>
         public string Prod { get; set; } = "main";
+        /// <summary>D816: the environments before prod, each with its branch (<c>dev: develop</c>); a commit is in one once its
+        /// branch holds it. Prod's branch is <see cref="Prod"/>, never named here. A branch the repo doesn't have is left out.</summary>
+        public Dictionary<string, string> Environments { get; set; } = new(StringComparer.Ordinal) { ["dev"] = "dev", ["uat"] = "uat" };
         /// <summary>D622: the deployable apps and the folders each builds from (relative to the repo). Empty: found by code, 🟡.</summary>
         public List<ServiceConfig> Services { get; set; } = [];
         /// <summary>D623, D637 (5): the checks on a merged commit that are the deploy (a reusable workflow's job may be named by its
@@ -364,6 +367,9 @@ public sealed class StangentConfig
 /// <summary>A repo stangent has been initialised in, and where its files live.</summary>
 public sealed class StangentRepo
 {
+    /// <summary>A name or branch in settings that git and a shell take as one word: no space, no leading dash.</summary>
+    static readonly System.Text.RegularExpressions.Regex SafeName = new(@"^[A-Za-z0-9_.][A-Za-z0-9_./-]*$");
+
     public const string ConfigFile = "stangent.yaml";
 
     /// <summary>Lines <c>stangent init</c> adds to the repo's .gitignore (D690): everything under <c>.stangent/</c> is run or
@@ -443,6 +449,13 @@ public sealed class StangentRepo
             foreach (var lib in config.Flows.OutsideLibraries)
                 if (string.IsNullOrWhiteSpace(lib) || !System.Text.RegularExpressions.Regex.IsMatch(lib, @"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$"))
                     throw new StangentException("invalid_config", $"{path}: flows.outsideLibraries has '{lib}'; each entry is a namespace (or namespace and type), such as Acme.Billing.");
+            foreach (var (env, branch) in config.Release.Environments)
+            {
+                if (env == "prod")
+                    throw new StangentException("invalid_config", $"{path}: release.environments names prod; prod's branch is release.prod (D816).");
+                if (!SafeName.IsMatch(env) || !SafeName.IsMatch(branch ?? ""))
+                    throw new StangentException("invalid_config", $"{path}: release.environments has '{env}: {branch}'; each is a name and a branch, such as uat: uat.");
+            }
             if (config.Release.Branches is not ("shared" or "separate"))
                 throw new StangentException("invalid_config", $"{path}: release.branches is '{config.Release.Branches}'; it is shared or separate (D617).");
             if (config.Version != 1)

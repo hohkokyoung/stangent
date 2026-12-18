@@ -192,6 +192,17 @@ function Facts({ items, none, elsewhere, checked }: { items: Fact[]; none: Recor
 const isOpen = (word: string) => !['done', 'neutral'].includes(statusKind(word));
 
 /** D803: one sentence of the FSD: whether the app does it and why, its ruling and the answers, then what is being done about it. */
+/** D812, D816: where a ticket's change is, by the branches that hold a commit naming it. Only prod counts as done; the rest is news. */
+export function whereSays(where: LinkedTicket['where']): string {
+  if (!where || where.length === 0) return '';
+  const on = where.filter((w) => w.on).map((w) => w.env);
+  const prod = where.find((w) => w.env === 'prod');
+  if (on.length === 0) return ' No commit names it yet.';
+  if (prod?.on) return ' On prod.';
+  const list = on.length === 1 ? on[0] : `${on.slice(0, -1).join(', ')} and ${on[on.length - 1]}`;
+  return prod ? ` On ${list}, not on prod yet.` : ` On ${list}; no prod branch here to say more.`;
+}
+
 export function SentenceView({ s, row, section, map, tests, testsNote, tickets, actions, back, testsTab, near }: {
   s: RowSentence; row: Row; /** Its section's name. */ section: string; map: TruthMapData; tests: TestsData | null; testsNote: string | null; tickets: LinkedTicket[]; actions?: TicketActions;
   back: { href: string; go: () => void }; /** The section's Tests tab, where a behaviour and its edge cases are. */ testsTab: { href: string; go: () => void };
@@ -216,7 +227,7 @@ export function SentenceView({ s, row, section, map, tests, testsNote, tickets, 
       node: <><span className="fact-name">{toTests(c.name)}</span><Status word={caseState(c)} />{c.text && <p className="note"><Inline text={c.text} /></p>}</>,
     })),
     // How far a ticket is, only its tracker says (D799): it always counts as open here.
-    ...linked.map((t): Fact => ({ kind: 'Tickets', id: t.key, open: true, node: <><span className="fact-name"><TicketKey t={t} />{t.title && ` ${t.title}`}</span><p className="note">{howLinked(t, entries)}</p></> })),
+    ...linked.map((t): Fact => ({ kind: 'Tickets', id: t.key, open: true, node: <><span className="fact-name"><TicketKey t={t} />{t.title && ` ${t.title}`}</span><p className="note">{howLinked(t, entries)}{whereSays(t.where)}</p></> })),
     ...cases.filter((c) => c.ticket && !linked.some((t) => t.key === c.ticket)).map((c): Fact => ({ kind: 'Tickets', id: c.ticket!, open: true, node: <><span className="fact-name"><TicketKey t={{ key: c.ticket!, url: c.url }} /></span><p className="note">From the edge case “{c.name}”.</p></> })),
     ...behaviours.map((b): Fact => ({
       kind: 'Tests', id: b.number, open: isOpen(coverageWords[b.coverage]),

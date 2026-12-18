@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MainView } from './MainPage';
-import { partsSay, partWords, startOf, underSays } from './SentencePage';
+import { partsSay, partWords, startOf, underSays, whereSays } from './SentencePage';
 import { Writes, type TicketActions } from './TruthMap';
 import { pick } from './testSelect';
 import type { Behaviour, EdgeCase, Finding, LinkedTicket, Row, RowSentence, SentenceClaim, TestsData, TruthMapData } from './types';
@@ -218,5 +218,18 @@ describe('the code it read is prod’s (D813)', () => {
     cleanup();
     at(mapOf([finding({})]));
     expect(fact('Checked')).not.toContain('prod');
+  });
+});
+
+describe('where a ticket’s change is (D816)', () => {
+  const w = (env: string, on: boolean) => ({ env, branch: env === 'prod' ? 'origin/main' : `origin/${env}`, on, commit: on ? 'abc' : null });
+  it('says prod when prod has it, else where it is so far, and nothing when no branch is here', () => {
+    expect(whereSays([w('dev', true), w('uat', true), w('prod', true)])).toBe(' On prod.');
+    expect(whereSays([w('dev', true), w('uat', true), w('prod', false)])).toBe(' On dev and uat, not on prod yet.');
+    expect(whereSays([w('dev', true), w('uat', false), w('prod', false)])).toBe(' On dev, not on prod yet.');
+    expect(whereSays([w('dev', false), w('prod', false)])).toBe(' No commit names it yet.');
+    expect(whereSays([w('uat', true)])).toBe(' On uat; no prod branch here to say more.');
+    expect(whereSays([])).toBe('');
+    expect(whereSays(undefined)).toBe('');
   });
 });

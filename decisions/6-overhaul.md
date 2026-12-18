@@ -7988,3 +7988,104 @@ For the first, one more line in the instructions* (an exception outside what the
 **The dashboard*:** "the code changed since the review" compares the review's commit with prod's, no longer with HEAD; the page names the code it used ("prod: origin/main at 1a2b3c4").
 **Gap*:** `origin/<prod>` is as fresh as the last `git fetch`; the refusal says to fetch.
 **Built:** 2026-12-18.
+
+## D814 · Any pipeline tells Stangent "this commit is on prod" with one step; `release status` uses the same step
+
+**Date:** 2026-12-18. **Who:** the owner, "Yes, one step", on my question: how Stangent hears a fix reached prod. The parts marked * are my calls.
+**What:** a command* (working name `stangent deployed --to prod`) that a team's pipeline runs as the job after its prod deploy. It records which commit is now on prod. Settles D810's "how Stangent hears of a deploy" for every team, not only those using `stangent release`.
+**`release status`** calls the same step when it reads a passed prod deploy*, so a team on Stangent releases adds nothing.
+**It replaces D813's guess:** once a project has told Stangent of a deploy, prod's commit is the one recorded, not the tip of `release.prod`'s branch.
+**Cost:** a team that deploys its own way adds one job to its pipeline; without it, D813's branch guess stays.
+**Open:** where the fact is kept; whether a uat deploy counts for anything.
+**Not built.**
+
+## D815 · Deploy news comes by webhook after all, as D801 said; the pipeline step is dropped
+
+**Date:** 2026-12-18. **Who:** the owner, "didnt we plan a webhook for this", then "yes" to going back to it. The parts marked * are my calls.
+**Why:** D810's "how Stangent hears of a deploy" swapped D801's webhook for a step in the team's pipeline, my call to avoid needing a public address, never put to the owner, who had said hosting isn't a worry while developing. D814 built on that swap. The owner also weighed making teams ship only through `stangent release`; with the webhook nothing has to be enforced: any deploy is heard.
+**What:** D801 stands for deploys. GitHub or GitLab tells Stangent when a deploy job finishes on dev, uat or prod; the message only says something changed, and Stangent reads fresh which commit that environment last deployed with success*. It reads the same when it starts, so a missed message or no webhook at all is caught up on the next start*; the webhook makes the news arrive at once.
+**Replaces** D814 and D810's pipeline step. A team on `stangent release` is heard the same way*; `release status` keeps reading its own records.
+**Prod's commit (D813):** the last successful prod deploy as read this way; the branch `release.prod` names only until a deploy has been read.
+**Cost:** a public address: a tunnel to the laptop while developing, a small hosted receiver later.
+**Built** as D816 settles it (by branch, GitHub's push event), 2026-12-18.
+
+## D816 · Deploy news from GitHub only, for now
+
+**Date:** 2026-12-18. **Who:** the owner, "lets just do github for now", on my question: GitHub or GitLab first (D801 left it open); then a prod branch, not GitHub's environments, with the webhook kept; then on the branch is enough, deployed or not. The parts marked * are my calls, taken as the owner asked (keep going on my calls).
+**What:** D815's webhook and its read on start are built for GitHub. GitLab is not planned yet; a GitLab project keeps D813's branch guess.
+**What counts as on prod:** being on the prod branch, deployed or not (the owner: "if a change is prod branch, not necessarily deployed, we can clear already"). Each environment is a branch (prod: `release.prod`; dev and uat in the same setting*); a commit is in an environment once that branch holds it. No deploy check is read. **Cost:** a fix merged into prod whose deploy failed settles anyway, until someone notices. The webhook is GitHub's `push` event* on those branches, so the news arrives as the merge lands.
+**Where it is kept*:** nowhere new: git already holds the branches; the webhook only tells Stangent to `git fetch` and read again.
+**The receiver*:** inside `stangent dashboard`, checking GitHub's signature with a secret from the keychain; while developing, its address is a tunnel the developer opens. With the dashboard closed nothing is lost: it reads on start.
+**Through `gh`*,** as the code host does (D613), so no new sign-in.
+**Built:** 2026-12-18 (`Environments`, `GitHubWebhook`, `stangent github webhook-secret`, a ticket's `where` on the sentence page). Tried for real the same day on the private `hohkokyoung/stangent-pr-scratch` through `gh webhook forward` (no tunnel): a `PROJ-1` push on the test branch set as uat was heard, fetched and found on uat only; unsigned: 401; everything removed after.
+
+## D817 · Stangent writes its own audit trail, one line per change, committed with the change; an undone commit is caught through the push webhook
+
+**Date:** 2026-12-18. **Who:** the owner: "i want some history track per thing to it, so we can always go back, if there's something deleted, the trace can still be shown in a way (figure it out)". My first answer, read each thing's history from git, the owner turned down ("its so heavy to the app, why not we just write an audit trail ourselves?"); hand edits of the FSD won't happen, an undone commit can ("this one we can have hook instead", "a webhook i mean"). The parts marked * are my calls.
+**What:** an FSD section or sentence, a ruling, a test, an edge case: each change Stangent makes adds one line to a trail: what, its id, who, when, from where (dashboard, a command), why, before and after*. Read fast, never rebuilt from git's past versions.
+**Committed in the same commit as the change*,** so a clone carries it and it can't fall out of step with what it describes.
+**An undone commit:** a `git revert`, on a laptop or by GitHub's Revert button, makes no trail line. GitHub's push webhook (D816) brings every push; where a pushed commit changes what the trail covers without a line of its own, Stangent records it as undone or changed outside Stangent, by that commit's author and in that commit*. With the dashboard closed it is caught on start, as deploys are. Not a git hook on each laptop: one can be left uninstalled or skipped, and GitHub's button runs none.
+**A removed thing*:** its last line says removed, when, by whom, and its last words, so its page still opens.
+**A reworded sentence*:** its id is a fingerprint of its words (D807), so the trail line of a rewording names the id it replaced, and its history runs through.
+**Cost:** the trail grows by one line per change; what isn't committed has no line until it is.
+**Open, since settled:** who counts as "who" (D819); going back (D821); where the line for an undone commit is committed (D820).
+**Not built.**
+
+## D818 · A question for the PM reaches them through the tracker: named in it, the ticket assigned to them
+
+**Date:** 2026-12-18. **Who:** the owner, "ok", on my recommendation after "we need to be able to ping the PM if something needs them suddenly". Takes TK.1 (owner 2026-12-13: "auto ping the PM or even assign the ticket back to PM"). The parts marked * are my calls.
+**What:** when Stangent's question to the PM goes onto a ticket, it names the PM (a mention) and, where the tracker allows, assigns the ticket to them, so the tracker's own notices reach them (phone, email). No new channel.
+**When the PM is needed suddenly* (the cases raised 2026-12-18):** the client changes their mind in a ticket; a fixed sentence's recheck disagrees (D810); prod's code changed under a settled sentence (D812); a new FSD file changes ruled sections; a PR goes against a ruling; the fix agent hits something the FSD doesn't say; a big fix reaches uat (maybe a tester, not the PM).
+**Stays:** a person posts the question (`ticket post`, D654) unless a later decision says otherwise.
+**Open:** who the PM is (settled by D822); YouTrack and Jira assign differently; the cases with no ticket (settled by D823: told in the dashboard).
+**Not built.**
+
+## D819 · "Who" is the account the person is signed into; a git name alone is marked unchecked
+
+**Date:** 2026-12-18. **Who:** the owner, "yse signed in account", on my question: who counts as "who" in the audit trail (D817's open point; takes AU.6). The parts marked * are my calls.
+**What:** a developer is their GitHub account (through `gh`, as releases and the webhook use it); the PM is their tracker account (YouTrack or Jira, the sign-in the dashboard already posts under, D721)*. Where neither is signed in, git's `user.name` and `user.email` are recorded, marked unchecked.
+**Why:** a git name is text anyone sets; a PM ruling on a developer's laptop would be recorded as the developer.
+**Not built.**
+
+## D820 · What people decide lives on a branch of its own, `stangent/specs`, pushed at each Save; code branches hold only code
+
+**Date:** 2026-12-18. **Who:** the owner, asking whether every dashboard change goes into the code's branches ("it will make the code branches super messy no?"), then "okay sure" to my recommendation: a branch of its own in the same repo, not a separate repo. The parts marked * are my calls.
+**Why:** today each Save is a commit on whatever branch the dashboard's machine has checked out, never pushed (D705): rulings sit between code commits, a release finds commits by ticket key and a ruling commit names none, the PM's work goes with a dropped feature branch, and it sits on one laptop until pushed. D813 already says a ruling is about prod's code whatever branch is checked out.
+**What:** the FSD's chapters, rulings, the tests' answers, ticket links and D817's audit trail* are committed to `stangent/specs` and pushed at once, as `stangent/releases` is (D625, `--force-with-lease` naming where Stangent last left it, so another push is never overwritten). Stangent reads them from that branch, through a checkout of it inside `.stangent/`*, wherever the developer works. What code can rebuild stays where it is (rule 4).
+**Settles D817's open point:** the trail line for an undone commit is committed there by the dashboard that heard the push.
+**Changes D705:** Save pushes, to that branch only.
+**Cost:** every command that reads the FSD or rulings from disk reads that branch instead (a real change); saving needs push rights; a project with `specs/fsd/` on its code branches moves it once*.
+**Not built.**
+
+## D821 · Going back puts old words back as a new change, by a person's click, recorded; history is never rewritten
+
+**Date:** 2026-12-18. **Who:** the owner, "Yes, as a new change", on my question: what "going back" means (D817's open point). The parts marked * are my calls.
+**What:** any earlier version in a thing's history can be put back by a person's click; that is a new change with its own trail line ("put back to the version of 15 Dec, by …"), saved and pushed as any change is (D820). No trail line or commit is ever removed or rewritten, so an undo always shows, and by whom.
+**Stays:** the checks every change goes through (`fsd check` for the FSD's words, D380) run on a put-back version too*; one that no longer fits (its section was removed) is refused and says why*.
+**Not built.**
+
+## D822 · A project lists its PMs; a question goes to the PM who made the decision involved, else to every PM listed
+
+**Date:** 2026-12-18. **Who:** the owner: "tehre woculd be multiple pm per proejct right", then "there's no area pm", on my question who "the PM" is (D818's open point). The parts marked * are my calls.
+**What:** `stangent.yaml` lists the project's PMs by tracker account*, no parts of the app per PM. A question or alert about something a PM decided goes to that PM, known from the audit trail (D817) by signed-in account (D819). Where nobody decided it yet (a gap the FSD never covered), every PM listed is named.
+**Assigning:** most trackers take one assignee: the ticket is assigned to the first PM picked, the others named in the comment*. A PM no longer listed is skipped for the next*.
+**Not built.**
+
+## D823 · Where no ticket exists, the PM is told in the dashboard and chooses whether to open one
+
+**Date:** 2026-12-18. **Who:** the owner, first "Yes, open one" to my recommendation (Stangent opens a ticket by itself), then at once instead: "it should ping the PM in teh dashboard of the discrepancy, the PM can choose to open a ticket in the dahsboard". Settles D818's "cases with no ticket". The parts marked * are my calls.
+**What:** a sudden case with no ticket (prod's code changed under a settled sentence, a fixed sentence's recheck disagrees, a new FSD file changes ruled sections) is shown to the PM it concerns (D822) in the dashboard, with what changed and why it needs them. The PM may open a ticket from there by a click, as D799's "Create ticket" does; nothing is posted to the tracker by itself (D654 stands).
+**Where a ticket exists,** D818 stands: the PM is named on it.
+**While the dashboard is closed:** a desktop notice while it is open and the item waiting in a "needs you" list for the next open; fine for now, because what is built is for development (the owner: "the env we building now is just dev, when we deploy these will automatically be solved"): a hosted dashboard reaches the PM at any time.
+**Not built.**
+
+## D824 · A real-use trial on Sonarr and Kavita: recent real bugs, their real fixes as the key, a plain-agent baseline, a miss log, and fixes held to stable-fix rules
+
+**Date:** 2026-12-18. **Who:** the owner, after a blind critic scored Stangent 3 of 10 (no real use; its layers often only match a plain agent; small, self-graded results; process growing with no user) and a second outside summary said "use it and let its failures tell you what to build": "i rather to do it on the. current project first" (Sonarr, Kavita), "idw to log something, but we do quick fix rather than stable fix", then "yes it should" to the tasks. The parts marked * are my calls.
+**Tasks:** real bugs Sonarr and Kavita fixed after the AI models' training (merged from 2026-10-18; 56 fix-like PRs on Sonarr, 13 on Kavita at the time), each done with Stangent and, for a share, with plain Claude Code alone*; the project's own fix is the answer key (files, behaviour, its tests).
+**The miss log*:** one committed file; a line whenever the work needed something Stangent didn't give or gave wrong: what was needed, what was given, its kind (missing point, missing link, outside dependency, wrong direction, stale graph, not retrieved, the agent ignored it), and its state.
+**Stable-fix rules*:** (1) no fix before the cause is named, and the fix goes in that layer, never in one task's prompt; (2) each miss becomes a test that failed before and passes after, kept; (3) a fix must also hold on a held-out app (bitwarden or nopCommerce), checked by the free benchmarks, and lower nothing; (4) a fresh agent asks of each fix whether it is a special case (a project's names in Stangent's code, a one-off exception, a threshold hiding the problem); (5) a miss closes only when its test passes and reopens when its kind comes back; (6) never: a project's names in code, a skipped check, a changed test (D447). A cause static reading can't see may need a new ability, such as running the app's tests to record what really ran (dynamic analysis, growing Phase 5's coverage), chosen when the log's counts show it.
+**Grouped by cause** (the owner: "sometimes the fix can be group together based on the bugs right"): after each round, not each bug, the log's misses are grouped by their named cause, never by how they looked; the biggest group is fixed first, at its shared cause; a group of one waits to see if it grows*.
+**Order*:** the trial comes before building D817–D823, which wait for what it shows.
+**Cost:** paid per bug and per side, under a cap chosen before it runs (D126).
+**Not built.**

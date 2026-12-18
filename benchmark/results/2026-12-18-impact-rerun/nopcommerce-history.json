@@ -1,0 +1,1120 @@
+{
+  "repo": "nopcommerce",
+  "graphCommit": "77d112f365e210ebdfa2f9790c8202a0e3b1c74e",
+  "windowMonths": "all",
+  "history": "main line only (git log --first-parent, merges diffed against their first parent; D36)",
+  "predictors": "graph (lines): changed methods found by name in today's graph · graph (lines+deps): plus what they directly use · graph (files): every point in the changed files · same project / same folder / co-change: baselines without the graph",
+  "labels": "certain = ✅ only; certain+guessed = ✅ and \uD83D\uDFE1; certain+guessed+history adds \uD83D\uDCDC (Phase 1c).",
+  "memberMatching": {
+    "sameFile": 3751,
+    "moved": 56,
+    "unmatched": 3206
+  },
+  "test1FindsTheRest": {
+    "cases": 728,
+    "backendToFrontend": {
+      "cases": 10,
+      "graph (lines)": {
+        "recall": 0,
+        "precision": 0,
+        "medianCasePrecision": 0,
+        "found": 0,
+        "of": 13,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 2
+      },
+      "same folder": {
+        "recall": 0,
+        "precision": 0,
+        "medianCasePrecision": 0,
+        "found": 0,
+        "of": 13,
+        "medianPredictedFiles": 41,
+        "emptyAnswers": 1
+      },
+      "co-change": {
+        "recall": 0.308,
+        "precision": 0.006,
+        "medianCasePrecision": 0,
+        "found": 4,
+        "of": 13,
+        "medianPredictedFiles": 66,
+        "emptyAnswers": 0
+      }
+    },
+    "graph (lines)": {
+      "certain": {
+        "recall": 0.361,
+        "precision": 0.005,
+        "medianCasePrecision": 0.004,
+        "found": 1440,
+        "of": 3985,
+        "medianPredictedFiles": 17,
+        "emptyAnswers": 182
+      },
+      "certain+guessed": {
+        "recall": 0.368,
+        "precision": 0.005,
+        "medianCasePrecision": 0.003,
+        "found": 1465,
+        "of": 3985,
+        "medianPredictedFiles": 20,
+        "emptyAnswers": 102
+      }
+    },
+    "graph (lines, depth ≤ 1)": {
+      "certain": {
+        "recall": 0.151,
+        "precision": 0.063,
+        "medianCasePrecision": 0.091,
+        "found": 603,
+        "of": 3985,
+        "medianPredictedFiles": 3,
+        "emptyAnswers": 213
+      },
+      "certain+guessed": {
+        "recall": 0.153,
+        "precision": 0.063,
+        "medianCasePrecision": 0.053,
+        "found": 609,
+        "of": 3985,
+        "medianPredictedFiles": 3,
+        "emptyAnswers": 140
+      }
+    },
+    "graph (lines, depth ≤ 2)": {
+      "certain": {
+        "recall": 0.204,
+        "precision": 0.033,
+        "medianCasePrecision": 0.04,
+        "found": 814,
+        "of": 3985,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 185
+      },
+      "certain+guessed": {
+        "recall": 0.207,
+        "precision": 0.033,
+        "medianCasePrecision": 0.023,
+        "found": 825,
+        "of": 3985,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 108
+      }
+    },
+    "graph (lines, depth ≤ 3)": {
+      "certain": {
+        "recall": 0.222,
+        "precision": 0.02,
+        "medianCasePrecision": 0.022,
+        "found": 885,
+        "of": 3985,
+        "medianPredictedFiles": 8,
+        "emptyAnswers": 183
+      },
+      "certain+guessed": {
+        "recall": 0.225,
+        "precision": 0.019,
+        "medianCasePrecision": 0.015,
+        "found": 898,
+        "of": 3985,
+        "medianPredictedFiles": 8,
+        "emptyAnswers": 104
+      }
+    },
+    "graph (lines+deps)": {
+      "certain": {
+        "recall": 0.438,
+        "precision": 0.006,
+        "medianCasePrecision": 0.006,
+        "found": 1747,
+        "of": 3985,
+        "medianPredictedFiles": 38,
+        "emptyAnswers": 7
+      },
+      "certain+guessed": {
+        "recall": 0.445,
+        "precision": 0.006,
+        "medianCasePrecision": 0.007,
+        "found": 1772,
+        "of": 3985,
+        "medianPredictedFiles": 45,
+        "emptyAnswers": 5
+      }
+    },
+    "graph (files)": {
+      "certain": {
+        "recall": 0.399,
+        "precision": 0.005,
+        "medianCasePrecision": 0.004,
+        "found": 1591,
+        "of": 3985,
+        "medianPredictedFiles": 31,
+        "emptyAnswers": 162
+      },
+      "certain+guessed": {
+        "recall": 0.406,
+        "precision": 0.005,
+        "medianCasePrecision": 0.003,
+        "found": 1619,
+        "of": 3985,
+        "medianPredictedFiles": 47,
+        "emptyAnswers": 65
+      }
+    },
+    "same project": {
+      "recall": 0.537,
+      "precision": 0.004,
+      "medianCasePrecision": 0.003,
+      "found": 2138,
+      "of": 3985,
+      "medianPredictedFiles": 585,
+      "emptyAnswers": 0
+    },
+    "same folder": {
+      "recall": 0.192,
+      "precision": 0.04,
+      "medianCasePrecision": 0.023,
+      "found": 765,
+      "of": 3985,
+      "medianPredictedFiles": 22,
+      "emptyAnswers": 33
+    },
+    "co-change": {
+      "recall": 0.362,
+      "precision": 0.067,
+      "medianCasePrecision": 0.077,
+      "found": 1442,
+      "of": 3985,
+      "medianPredictedFiles": 12,
+      "emptyAnswers": 182
+    },
+    "co-change (top 10)": {
+      "recall": 0.22,
+      "precision": 0.196,
+      "medianCasePrecision": 0.2,
+      "found": 876,
+      "of": 3985,
+      "medianPredictedFiles": 10,
+      "emptyAnswers": 182
+    },
+    "graph (lines, depth ≤ 2) + co-change (top 10)": {
+      "certain": {
+        "recall": 0.204,
+        "precision": 0.033,
+        "medianCasePrecision": 0.04,
+        "found": 814,
+        "of": 3985,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 185
+      },
+      "certain+guessed": {
+        "recall": 0.346,
+        "precision": 0.048,
+        "medianCasePrecision": 0.083,
+        "found": 1380,
+        "of": 3985,
+        "medianPredictedFiles": 11,
+        "emptyAnswers": 23
+      }
+    },
+    "\uD83D\uDCDC (top 10)": {
+      "recall": 0.165,
+      "precision": 0.243,
+      "medianCasePrecision": 0.2,
+      "found": 656,
+      "of": 3985,
+      "medianPredictedFiles": 3,
+      "emptyAnswers": 232
+    },
+    "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+      "certain+guessed": {
+        "recall": 0.207,
+        "precision": 0.033,
+        "medianCasePrecision": 0.023,
+        "found": 825,
+        "of": 3985,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 108
+      },
+      "certain+guessed+history": {
+        "recall": 0.302,
+        "precision": 0.044,
+        "medianCasePrecision": 0.062,
+        "found": 1205,
+        "of": 3985,
+        "medianPredictedFiles": 10,
+        "emptyAnswers": 30
+      }
+    }
+  },
+  "test2PredictsWhatBroke": {
+    "cases": 36,
+    "graph (lines)": {
+      "certain": {
+        "recall": 0.721,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 49,
+        "of": 68,
+        "medianPredictedFiles": 1103,
+        "emptyAnswers": 1
+      },
+      "certain+guessed": {
+        "recall": 0.721,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 49,
+        "of": 68,
+        "medianPredictedFiles": 1140,
+        "emptyAnswers": 1
+      }
+    },
+    "graph (lines, depth ≤ 1)": {
+      "certain": {
+        "recall": 0.265,
+        "precision": 0.005,
+        "medianCasePrecision": 0,
+        "found": 18,
+        "of": 68,
+        "medianPredictedFiles": 69,
+        "emptyAnswers": 1
+      },
+      "certain+guessed": {
+        "recall": 0.265,
+        "precision": 0.005,
+        "medianCasePrecision": 0,
+        "found": 18,
+        "of": 68,
+        "medianPredictedFiles": 69,
+        "emptyAnswers": 1
+      }
+    },
+    "graph (lines, depth ≤ 2)": {
+      "certain": {
+        "recall": 0.338,
+        "precision": 0.003,
+        "medianCasePrecision": 0,
+        "found": 23,
+        "of": 68,
+        "medianPredictedFiles": 128,
+        "emptyAnswers": 1
+      },
+      "certain+guessed": {
+        "recall": 0.338,
+        "precision": 0.003,
+        "medianCasePrecision": 0,
+        "found": 23,
+        "of": 68,
+        "medianPredictedFiles": 130,
+        "emptyAnswers": 1
+      }
+    },
+    "graph (lines, depth ≤ 3)": {
+      "certain": {
+        "recall": 0.382,
+        "precision": 0.002,
+        "medianCasePrecision": 0.001,
+        "found": 26,
+        "of": 68,
+        "medianPredictedFiles": 276,
+        "emptyAnswers": 1
+      },
+      "certain+guessed": {
+        "recall": 0.382,
+        "precision": 0.002,
+        "medianCasePrecision": 0.001,
+        "found": 26,
+        "of": 68,
+        "medianPredictedFiles": 279,
+        "emptyAnswers": 1
+      }
+    },
+    "graph (lines+deps)": {
+      "certain": {
+        "recall": 0.824,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 56,
+        "of": 68,
+        "medianPredictedFiles": 1154,
+        "emptyAnswers": 0
+      },
+      "certain+guessed": {
+        "recall": 0.824,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 56,
+        "of": 68,
+        "medianPredictedFiles": 1192,
+        "emptyAnswers": 0
+      }
+    },
+    "graph (files)": {
+      "certain": {
+        "recall": 0.779,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 53,
+        "of": 68,
+        "medianPredictedFiles": 1107,
+        "emptyAnswers": 0
+      },
+      "certain+guessed": {
+        "recall": 0.779,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 53,
+        "of": 68,
+        "medianPredictedFiles": 1145,
+        "emptyAnswers": 0
+      }
+    },
+    "same project": {
+      "recall": 0.838,
+      "precision": 0.001,
+      "medianCasePrecision": 0.001,
+      "found": 57,
+      "of": 68,
+      "medianPredictedFiles": 1747,
+      "emptyAnswers": 0
+    },
+    "same folder": {
+      "recall": 0.294,
+      "precision": 0.003,
+      "medianCasePrecision": 0,
+      "found": 20,
+      "of": 68,
+      "medianPredictedFiles": 147,
+      "emptyAnswers": 0
+    },
+    "co-change": {
+      "recall": 0.368,
+      "precision": 0.004,
+      "medianCasePrecision": 0.004,
+      "found": 25,
+      "of": 68,
+      "medianPredictedFiles": 148,
+      "emptyAnswers": 1
+    },
+    "co-change (top 10)": {
+      "recall": 0.074,
+      "precision": 0.014,
+      "medianCasePrecision": 0,
+      "found": 5,
+      "of": 68,
+      "medianPredictedFiles": 10,
+      "emptyAnswers": 1
+    },
+    "graph (lines, depth ≤ 2) + co-change (top 10)": {
+      "certain": {
+        "recall": 0.338,
+        "precision": 0.003,
+        "medianCasePrecision": 0,
+        "found": 23,
+        "of": 68,
+        "medianPredictedFiles": 128,
+        "emptyAnswers": 1
+      },
+      "certain+guessed": {
+        "recall": 0.382,
+        "precision": 0.003,
+        "medianCasePrecision": 0.001,
+        "found": 26,
+        "of": 68,
+        "medianPredictedFiles": 132,
+        "emptyAnswers": 0
+      }
+    },
+    "\uD83D\uDCDC (top 10)": {
+      "recall": 0.059,
+      "precision": 0.013,
+      "medianCasePrecision": 0,
+      "found": 4,
+      "of": 68,
+      "medianPredictedFiles": 10,
+      "emptyAnswers": 2
+    },
+    "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+      "certain+guessed": {
+        "recall": 0.338,
+        "precision": 0.003,
+        "medianCasePrecision": 0,
+        "found": 23,
+        "of": 68,
+        "medianPredictedFiles": 130,
+        "emptyAnswers": 1
+      },
+      "certain+guessed+history": {
+        "recall": 0.368,
+        "precision": 0.003,
+        "medianCasePrecision": 0.001,
+        "found": 25,
+        "of": 68,
+        "medianPredictedFiles": 132,
+        "emptyAnswers": 0
+      }
+    }
+  },
+  "historySettings": "window 10, minShared 3, minShare 0.2, maxFiles 50, renames followed",
+  "historySelfCheck": true,
+  "gate2": {
+    "note": "D44 Gate 2: \uD83D\uDCDC from history older than each change; adds something when the gain's 95% range is above zero on ≥ 30 fixes",
+    "all": {
+      "fixes": 36,
+      "countsTowardVerdict": true,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.338,
+        "recallRange95": [
+          0.216,
+          0.484
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 130
+      },
+      "\uD83D\uDCDC (top 10)": {
+        "recall": 0.059,
+        "recallRange95": [
+          0.014,
+          0.132
+        ],
+        "precision": 0.013,
+        "precisionRange95": [
+          0.003,
+          0.026
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+        "recall": 0.368,
+        "recallRange95": [
+          0.244,
+          0.523
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 132
+      },
+      "recallGain": 0.029,
+      "recallGainRange95": [
+        0,
+        0.082
+      ],
+      "historyHelps": false,
+      "co-change (top 10)": {
+        "recall": 0.074,
+        "recallRange95": [
+          0.02,
+          0.136
+        ],
+        "precision": 0.014,
+        "precisionRange95": [
+          0.003,
+          0.027
+        ],
+        "medianPredictedFiles": 10
+      },
+      "medianFilesAdded": 5,
+      "checks": {
+        "addsSomething": false,
+        "filtersHelpNotHurt": false,
+        "answersStayShort": true
+      }
+    },
+    "singleTopic": {
+      "fixes": 21,
+      "countsTowardVerdict": false,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.475,
+        "recallRange95": [
+          0.288,
+          0.694
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 246
+      },
+      "\uD83D\uDCDC (top 10)": {
+        "recall": 0.05,
+        "recallRange95": [
+          0,
+          0.147
+        ],
+        "precision": 0.011,
+        "precisionRange95": [
+          0,
+          0.028
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+        "recall": 0.475,
+        "recallRange95": [
+          0.288,
+          0.694
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 256
+      },
+      "recallGain": 0,
+      "recallGainRange95": [
+        0,
+        0
+      ],
+      "historyHelps": false,
+      "co-change (top 10)": {
+        "recall": 0.075,
+        "recallRange95": [
+          0,
+          0.182
+        ],
+        "precision": 0.014,
+        "precisionRange95": [
+          0,
+          0.033
+        ],
+        "medianPredictedFiles": 10
+      },
+      "medianFilesAdded": 3,
+      "checks": {
+        "addsSomething": false,
+        "filtersHelpNotHurt": false,
+        "answersStayShort": true
+      }
+    },
+    "bundle": {
+      "fixes": 15,
+      "countsTowardVerdict": false,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.143,
+        "recallRange95": [
+          0,
+          0.259
+        ],
+        "precision": 0.002,
+        "precisionRange95": [
+          0,
+          0.006
+        ],
+        "medianPredictedFiles": 67
+      },
+      "\uD83D\uDCDC (top 10)": {
+        "recall": 0.071,
+        "recallRange95": [
+          0,
+          0.235
+        ],
+        "precision": 0.016,
+        "precisionRange95": [
+          0,
+          0.038
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+        "recall": 0.214,
+        "recallRange95": [
+          0.087,
+          0.389
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.001,
+          0.007
+        ],
+        "medianPredictedFiles": 76
+      },
+      "recallGain": 0.071,
+      "recallGainRange95": [
+        0,
+        0.235
+      ],
+      "historyHelps": false,
+      "co-change (top 10)": {
+        "recall": 0.071,
+        "recallRange95": [
+          0,
+          0.167
+        ],
+        "precision": 0.014,
+        "precisionRange95": [
+          0,
+          0.036
+        ],
+        "medianPredictedFiles": 10
+      },
+      "medianFilesAdded": 6,
+      "checks": {
+        "addsSomething": false,
+        "filtersHelpNotHurt": true,
+        "answersStayShort": true
+      }
+    }
+  },
+  "tuning": null,
+  "gate1": {
+    "note": "D44 Gate 1: one case per fix; history helps when the 95% range of the recall gain is above zero on ≥ 30 fixes",
+    "all": {
+      "fixes": 36,
+      "countsTowardVerdict": true,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.338,
+        "recallRange95": [
+          0.216,
+          0.484
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 130
+      },
+      "co-change (top 10)": {
+        "recall": 0.074,
+        "recallRange95": [
+          0.02,
+          0.136
+        ],
+        "precision": 0.014,
+        "precisionRange95": [
+          0.003,
+          0.027
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + co-change (top 10)": {
+        "recall": 0.382,
+        "recallRange95": [
+          0.257,
+          0.531
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 132
+      },
+      "recallGain": 0.044,
+      "recallGainRange95": [
+        0,
+        0.094
+      ],
+      "historyHelps": false
+    },
+    "singleTopic": {
+      "fixes": 21,
+      "countsTowardVerdict": false,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.475,
+        "recallRange95": [
+          0.288,
+          0.694
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.004
+        ],
+        "medianPredictedFiles": 246
+      },
+      "co-change (top 10)": {
+        "recall": 0.075,
+        "recallRange95": [
+          0,
+          0.182
+        ],
+        "precision": 0.014,
+        "precisionRange95": [
+          0,
+          0.033
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + co-change (top 10)": {
+        "recall": 0.5,
+        "recallRange95": [
+          0.314,
+          0.733
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0.002,
+          0.005
+        ],
+        "medianPredictedFiles": 251
+      },
+      "recallGain": 0.025,
+      "recallGainRange95": [
+        0,
+        0.088
+      ],
+      "historyHelps": false
+    },
+    "bundle": {
+      "fixes": 15,
+      "countsTowardVerdict": false,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.143,
+        "recallRange95": [
+          0,
+          0.259
+        ],
+        "precision": 0.002,
+        "precisionRange95": [
+          0,
+          0.006
+        ],
+        "medianPredictedFiles": 67
+      },
+      "co-change (top 10)": {
+        "recall": 0.071,
+        "recallRange95": [
+          0,
+          0.167
+        ],
+        "precision": 0.014,
+        "precisionRange95": [
+          0,
+          0.036
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + co-change (top 10)": {
+        "recall": 0.214,
+        "recallRange95": [
+          0.045,
+          0.36
+        ],
+        "precision": 0.003,
+        "precisionRange95": [
+          0,
+          0.008
+        ],
+        "medianPredictedFiles": 74
+      },
+      "recallGain": 0.071,
+      "recallGainRange95": [
+        0,
+        0.167
+      ],
+      "historyHelps": false
+    },
+    "bundlePattern": "\\b(fixes|polish(es)?|misc|bunch|collection|various|random|several|a few|lots? of|and more|tech debt)\\b"
+  },
+  "test2Fixes": {
+    "fixCommitsSampled": 400,
+    "fixCommitsMatching": 1032,
+    "changeFixPairs": 555,
+    "fixesWithFilesElsewhere": 36,
+    "trivialFixesExcluded": 225,
+    "cases": 36,
+    "handCheckSample": [
+      {
+        "fix": "ebfea4368641e1d4ef12052ddd649ff72b50a6ed",
+        "fixSubject": "#8263 Fix XML documentation for some methods",
+        "bundle": false,
+        "changes": [
+          "f8e425ab14 #7053 Added setting to log honeypot detection entries"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Core/Domain/Customers/CustomerChangeMultiFactorAuthenticationProviderEvent.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "45a3bdd85cc8be6059a650a59ab738e67e15803d",
+        "fixSubject": "Merge branch '4.80-bug-fixes' into develop",
+        "bundle": true,
+        "changes": [
+          "550b54d216 Merge branch 'issue-3095-nopCommerce-on-Linux' into develop",
+          "e9f579a9a0 > Added installation wizard > Added SQL Server (and SQL Express) support. Information about current data provider and connection string is stored into \\Presentation\\Nop.Web\\App_Data\\Settings.txt NOTE: NOW IF MODEL CHANGES YOU NEED TO MANUALLY UPDATE YOUR DATABASE SCHEMA OR REINSTALL THE APPLICATION (just delete \\Presentation\\Nop.Web\\App_Data\\Settings.txt) P.S. Contributor: Orchard project"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Common/NopHttpClient.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "32db8a57115e1f9e91a17a5959eeaab459906540",
+        "fixSubject": "#6936 Roll back changes on Migration Manager and fix Test TaskScheduler class",
+        "bundle": false,
+        "changes": [
+          "6c66faebfc  #6936 Used the correct approach to get a scoped class from DI in the singleton object"
+        ],
+        "fixFilesElsewhere": [
+          "src/Tests/Nop.Tests/Nop.Services.Tests/ScheduleTasks/TestTaskScheduler.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "27bc4d9f901235b88b7b23513cbe458048394ec1",
+        "fixSubject": "Merge branch '4.60-bug-fixes' into develop",
+        "bundle": true,
+        "changes": [
+          "a8beb9dc42 Revert \"Order Note Status Change Localization (#4016)\""
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Orders/IOrderProcessingService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "792b4e1dc9fa9fa27ca4cc2f1fbae74b51f25525",
+        "fixSubject": "Fix some typos (#6594)",
+        "bundle": false,
+        "changes": [
+          "2008fc6a47 Merge branch 'develop' of https://github.com/nopSolutions/nopCommerce into develop",
+          "40e5c63358 #3289 UPS shipping plugin. Use the latest API version to request UPS services",
+          "5060165afa #5571 The dependency registration process is unified to be performed in a single flow through an internal DI",
+          "95963f61f9 Performance optimization. Cache a value indicating whether a customer has some products in the shopping cart. If this property is set to false, then we do not need to load \"ShoppingCartItems\" navifation property for each page load."
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Security/PermissionService.cs",
+          "src/Presentation/Nop.Web.Framework/Models/BaseSearchModel.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "2ccee0f9103096dffc886692bd409769f12f7727",
+        "fixSubject": "Merge branch '4.50-bug-fixes' into develop",
+        "bundle": true,
+        "changes": [
+          "b575205275 Merge branch '4.50-bug-fixes' into develop",
+          "d0aede9546 Merge branch 'issue-6303-update-migrations-during-installation' into develop",
+          "ecb046566b  #6102. Refactoring of plugin system"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Messages/MessageTokenProvider.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "42cdc163cd5e1a4663a5ad032e226e6ab260d2df",
+        "fixSubject": "#6316 Fixed typo in ExportProductAttribute.ProducAttributeCellOffset",
+        "bundle": false,
+        "changes": [
+          "14b39f8690 Fixed building error on Nop.Services.Tests project",
+          "36545ac45d Merge branch 'issue-2320-split-big-import-file' into develop",
+          "c98ce7ec8b Merge branch 'issue-1778-Add-ability-to-select-how-to-export-import-related-entities' into develop"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/ExportImport/ExportProductAttribute.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "0cf957ef26766c477ee4ada92a6a8934819ef8dc",
+        "fixSubject": "Merge branch '4.50-bug-fixes' into develop",
+        "bundle": true,
+        "changes": [
+          "5f3adfe120 Merge branch 'issue-5580-MigrateUp-execute-unapplied-and-skipped-migrations' into develop",
+          "ddcc7fa9ae Changed version and add new update migrations"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/ExportImport/ImportManager.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "b75ae8c74e9676005bc27f97276944ef502ce607",
+        "fixSubject": "Merge branch '4.40-bug-fixes' into develop",
+        "bundle": true,
+        "changes": [
+          "42f30d4c79 #3038 Move affiliate extension methods to the service"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs",
+          "src/Libraries/Nop.Services/Orders/CheckoutAttributeFormatter.cs",
+          "src/Presentation/Nop.Web/Areas/Admin/Factories/CommonModelFactory.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "1512818486c51ba04a69b9a810926ba807535364",
+        "fixSubject": "Merge branch 'issue-4382-Shipping-Calculation-Bug' into develop",
+        "bundle": false,
+        "changes": [
+          "20a66c3133 #2386 add \"pickup in store\" on the shipping method page",
+          "34ba08f056 #3647 Made \"PickUp\" and \"Pickup\" naming consistent",
+          "42a602d3af Merge branch 'develop' of https://github.com/nopSolutions/nopCommerce into develop",
+          "48e9dedb7a Merge branch 'develop' of https://github.com/nopSolutions/nopCommerce.git",
+          "5fb08df815 #3231 Revert unnecessary changes due to new implementation of plugin managers. See details in #471",
+          "6d8e185b17 Merge branch 'develop' of https://github.com/nopSolutions/nopCommerce into develop",
+          "9ccaa06231 #4432 Fixed issue with discount error message disappering",
+          "a65d1d8679 Merge branch 'issue-3216-Linq-Query-for-getting-cart-should-be-it's-own-method' into develop",
+          "adbd8d5c0d Shipping refactoring. Several 'Free shipping over X' issues fixed (work item 10398).",
+          "f09b52edf8 Issue fixed. Selected checkout attributes should be saved when clicking buttons on the shopping cart page (such as \"Estimate shipping\", \"Apply discount\", \"Add gift card\", \"Estimate Shipping\")"
+        ],
+        "fixFilesElsewhere": [
+          "src/Presentation/Nop.Web/Controllers/ProductController.cs",
+          "src/Presentation/Nop.Web/Factories/ICheckoutModelFactory.cs",
+          "src/Presentation/Nop.Web/Factories/IShoppingCartModelFactory.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "182e5f52541e9c4c2341a3ca0f9be3cd278081c9",
+        "fixSubject": "Fixed problem with updating instance of Picture object",
+        "bundle": false,
+        "changes": [
+          "349bf35c44 Fixed merge conflicts",
+          "37703e6b34 Merge branch 'issue-2448-Code-polishing-12' into develop",
+          "71ef1e97b3 #290 Add PictureId to product attribute combination",
+          "7d99e02208 Line ending issue fixed (no real changes done)",
+          "926c2ddc8d Added picture service (IPictureService/PictureService)",
+          "9843ee0f19 #2933 More clear preparing sorting options",
+          "b1e13cb4b1 #3038 Move media extension methods to  services",
+          "f2b1713b92 Merge branch 'develop' of https://github.com/nopSolutions/nopCommerce into develop",
+          "f434eca9eb Merge branch 'issue-2891-html-editor-uploading-images-to-database' into develop"
+        ],
+        "fixFilesElsewhere": [
+          "src/Presentation/Nop.Web/Areas/Admin/Factories/ProductModelFactory.cs",
+          "src/Presentation/Nop.Web/Factories/VendorModelFactory.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "1fc7e936d2f19d32b6b2935fcaab6b2c13e09e97",
+        "fixSubject": "Merge branch 'issue-3792-Stock-qty-bug-in-multiple-warehouse' into develop",
+        "bundle": false,
+        "changes": [
+          "3f1f946761 Performance optimization. Now we do not use CustomerContent table (TPH approach). The following entities now does not inherit from CustomerContent: BlogComment, ProductReview, ProductReviewHelpfulness, NewsComment, PollVotingRecord"
+        ],
+        "fixFilesElsewhere": [
+          "src/Presentation/Nop.Web/Areas/Admin/Controllers/OrderController.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "6feffda3e63f9a0219c50914c2b24e7451277dc9",
+        "fixSubject": " #2976 Fixed some of compilation warnings",
+        "bundle": false,
+        "changes": [
+          "518207e74b  #1897 Add CommonModelFactory in the admin area",
+          "6ed5454fbe Use tag helper instead of ActionConfirmation extension method",
+          "c7ef68b4f1 Use tag helper instead of DeleteConfirmation extension ,ethod"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Catalog/ProductService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "c9588a572c8c31d80039a650442948c1a56f4a74",
+        "fixSubject": "Merge branch 'release-3.90-bug-fixes' into develop",
+        "bundle": true,
+        "changes": [
+          "3824e00d5b  #576 Delay usage of reward points"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Blogs/BlogService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "ae2568adf8ade343319027551d2a4e8c93695a3a",
+        "fixSubject": "Issue fixed. If you have a product set up with \"Manage inventory method\" set to \"Don't manage stock\" and a product attribute value associated to some other product, then when the item is sold nopCommerce does not correctly adjust the stock level of the associated product.",
+        "bundle": false,
+        "changes": [
+          "fd404527aa Further OrderService changes (refactored some of the methods from nopCommerce 1.90)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Orders/ShoppingCartService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "dd68d58240823e56dad35ab380f157a780327673",
+        "fixSubject": "> Allow a store owner to restrict payment methods by countries > Some typo fixed",
+        "bundle": false,
+        "changes": [
+          "5a451f58e1 Added new setting (ShoppingCartSettings.RoundPricesDuringCalculation) setting which indicates whether calculated prices and totals should be rounded",
+          "d4be173d66 Allow a store owner to limit plugin per store (multi-store environment). Admin area > plugins > edit > stores tab."
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Directory/CurrencyService.cs",
+          "src/Libraries/Nop.Services/Directory/ICurrencyService.cs",
+          "src/Libraries/Nop.Services/Localization/ILanguageService.cs",
+          "src/Libraries/Nop.Services/Localization/LanguageService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "eef2c85aaf341bd66fc59dd29d8dbfd4ad9f1ac7",
+        "fixSubject": "Issue fixed. Tier prices did not work when buying a product with different product attributes. For example, you could have several shopping cart items of the same products. In this case tier prices did not work. Now you can set 'shoppingcartsettings.grouptierpricesfordistinctshoppingcartitems' setting to 'true' in order to enable the new logic.",
+        "bundle": true,
+        "changes": [
+          "2616e0f67d Allow a store owner to specify an overridden price for attribute combinations. For example, you can give a discount for bundled products this way."
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Core/Domain/Orders/ShoppingCartSettings.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "69f19fdcb74684b337160deb386d5db8477a33a8",
+        "fixSubject": "Minor issue fixed. 'PrintOrdersToPdf' method of 'PdfService' and 'ProductListToHtmlTable' of 'MessageTokenProvider' should use passed 'language' parameter when formatting prices.",
+        "bundle": false,
+        "changes": [
+          "166836ed74 Merginging changes.",
+          "4c82f532d7 PDF Service issue fixed. PDF invoice generated in admin area did not use the correct currency when 'Display all applied tax rates' was enabled and customer used non primary store currency,",
+          "79ec27933e Public store. Order details page",
+          "c306125fc3 Further email changes"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Services/Catalog/IPriceFormatter.cs",
+          "src/Libraries/Nop.Services/Catalog/PriceFormatter.cs",
+          "src/Libraries/Nop.Services/Messages/MessageTokenProvider.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "00b0700946af0aa1ff15c0059f27597f59d455da",
+        "fixSubject": "> Added a new 'Allow Customer Impersonation' ACL permission > Minor customer impersonation issue fixed",
+        "bundle": false,
+        "changes": [
+          "8bf1afb58c Minor performance optimization. Added caching to PermissionService",
+          "bc3357fe36 Admin area. Customer details page. Added 'Impersonate' (place order) tab"
+        ],
+        "fixFilesElsewhere": [
+          "src/Presentation/Nop.Web.Framework/WebWorkContext.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "4f6f5ea22bc297f07d9d3a32e3b7b21015dcf6f3",
+        "fixSubject": "Refactored activity log implementation (and fixed several bugs)",
+        "bundle": true,
+        "changes": [
+          "127b28cd98 Merge",
+          "4bbf87db67 Merge",
+          "d365f397aa Merge"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Nop.Core/Domain/Localization/Language.cs",
+          "src/Presentation/Nop.Web/Controllers/HomeController.cs"
+        ],
+        "genuine": null
+      }
+    ]
+  },
+  "exactCheck": null,
+  "test4CompileBreak": null,
+  "test3StableAndFast": null
+}

@@ -437,6 +437,8 @@ export interface LinkedTicket {
   notCovered?: boolean;
   /** D722: rulings posted to it from the dashboard. */
   posted: { entry: string; by: string | null; at: string | null; commentId: string | null }[];
+  /** D816: each environment whose branch is here, prod last, and whether a commit on it names the ticket. */
+  where?: { env: string; branch: string; on: boolean; commit: string | null }[];
 }
 
 export interface TicketsData {

@@ -100,6 +100,12 @@ public static class TicketLinks
                 })]);
             }
 
+        // D816: where each ticket's change is: the environments whose branch holds a commit naming it, prod last.
+        if (StangentRepo.TryDiscover(root) is { } project)
+        {
+            var envs = Stangent.Spec.Fsd.Environments.Of(project);
+            foreach (var (key, t) in tickets) t["where"] = Stangent.Spec.Fsd.Environments.Where(root, envs, key);
+        }
         return new JsonObject { ["doc"] = doc, ["tickets"] = new JsonArray([.. tickets.Values]) };
     }
 

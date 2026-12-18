@@ -118,6 +118,7 @@ stangent release status --push                                            # merg
 stangent release tickets --branch release/2026-12-07                      # after a passed deploy: the tracker list shown; then --post posts exactly it (D654; `release jira` still works)
 plugin/scripts/release-run.sh advise --plan plan.json --max-cost 1        # Phase 7b layer 5 (paid): advice at a choice; `explain` the words per ticket; `rewrite` the AI rewrite (D647)
 stangent audit PROJ-12 --format md                         # AU.3: a ticket's story in order: pulls, runs and their cost, state changes, kept runs, versions used
+openssl rand -hex 32 | stangent github webhook-secret      # D816: the push webhook's secret in the keychain; GitHub posts pushes to the dashboard's `webhook` address
 stangent dashboard                                         # Phase 8: the pages on 127.0.0.1 (a free port, --port N); the PM rules, words, Save commits specs/fsd/<doc>/ (D674, D705); Ctrl+C stops
 npm --prefix tools/dashboard ci && npm --prefix tools/dashboard test   # the dashboard's pages: colour test and page tests; `dotnet build` builds them
 ```

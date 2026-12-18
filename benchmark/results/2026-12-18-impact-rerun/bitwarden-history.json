@@ -1,0 +1,1176 @@
+{
+  "repo": "bitwarden",
+  "graphCommit": "9129efbd1531d5d8472345638efad7ef25a7337a",
+  "windowMonths": "all",
+  "history": "main line only (git log --first-parent, merges diffed against their first parent; D36)",
+  "predictors": "graph (lines): changed methods found by name in today's graph · graph (lines+deps): plus what they directly use · graph (files): every point in the changed files · same project / same folder / co-change: baselines without the graph",
+  "labels": "certain = ✅ only; certain+guessed = ✅ and \uD83D\uDFE1; certain+guessed+history adds \uD83D\uDCDC (Phase 1c).",
+  "memberMatching": {
+    "sameFile": 11266,
+    "moved": 138,
+    "unmatched": 3207
+  },
+  "test1FindsTheRest": {
+    "cases": 941,
+    "backendToFrontend": {
+      "cases": 2,
+      "graph (lines)": {
+        "recall": 0,
+        "precision": 0,
+        "medianCasePrecision": 0,
+        "found": 0,
+        "of": 2,
+        "medianPredictedFiles": 6,
+        "emptyAnswers": 1
+      },
+      "same folder": {
+        "recall": 0,
+        "precision": 0,
+        "medianCasePrecision": 0,
+        "found": 0,
+        "of": 2,
+        "medianPredictedFiles": 1,
+        "emptyAnswers": 0
+      },
+      "co-change": {
+        "recall": 0,
+        "precision": 0,
+        "medianCasePrecision": 0,
+        "found": 0,
+        "of": 2,
+        "medianPredictedFiles": 11,
+        "emptyAnswers": 0
+      }
+    },
+    "graph (lines)": {
+      "certain": {
+        "recall": 0.222,
+        "precision": 0.015,
+        "medianCasePrecision": 0.086,
+        "found": 1414,
+        "of": 6361,
+        "medianPredictedFiles": 3,
+        "emptyAnswers": 354
+      },
+      "certain+guessed": {
+        "recall": 0.223,
+        "precision": 0.015,
+        "medianCasePrecision": 0.087,
+        "found": 1416,
+        "of": 6361,
+        "medianPredictedFiles": 3,
+        "emptyAnswers": 352
+      }
+    },
+    "graph (lines, depth ≤ 1)": {
+      "certain": {
+        "recall": 0.132,
+        "precision": 0.091,
+        "medianCasePrecision": 0.4,
+        "found": 840,
+        "of": 6361,
+        "medianPredictedFiles": 1,
+        "emptyAnswers": 389
+      },
+      "certain+guessed": {
+        "recall": 0.132,
+        "precision": 0.091,
+        "medianCasePrecision": 0.4,
+        "found": 842,
+        "of": 6361,
+        "medianPredictedFiles": 1,
+        "emptyAnswers": 385
+      }
+    },
+    "graph (lines, depth ≤ 2)": {
+      "certain": {
+        "recall": 0.186,
+        "precision": 0.045,
+        "medianCasePrecision": 0.2,
+        "found": 1185,
+        "of": 6361,
+        "medianPredictedFiles": 2,
+        "emptyAnswers": 356
+      },
+      "certain+guessed": {
+        "recall": 0.187,
+        "precision": 0.045,
+        "medianCasePrecision": 0.2,
+        "found": 1187,
+        "of": 6361,
+        "medianPredictedFiles": 2,
+        "emptyAnswers": 354
+      }
+    },
+    "graph (lines, depth ≤ 3)": {
+      "certain": {
+        "recall": 0.205,
+        "precision": 0.03,
+        "medianCasePrecision": 0.143,
+        "found": 1303,
+        "of": 6361,
+        "medianPredictedFiles": 2,
+        "emptyAnswers": 355
+      },
+      "certain+guessed": {
+        "recall": 0.205,
+        "precision": 0.03,
+        "medianCasePrecision": 0.15,
+        "found": 1305,
+        "of": 6361,
+        "medianPredictedFiles": 2,
+        "emptyAnswers": 353
+      }
+    },
+    "graph (lines+deps)": {
+      "certain": {
+        "recall": 0.333,
+        "precision": 0.021,
+        "medianCasePrecision": 0.087,
+        "found": 2118,
+        "of": 6361,
+        "medianPredictedFiles": 14,
+        "emptyAnswers": 28
+      },
+      "certain+guessed": {
+        "recall": 0.333,
+        "precision": 0.021,
+        "medianCasePrecision": 0.087,
+        "found": 2120,
+        "of": 6361,
+        "medianPredictedFiles": 14,
+        "emptyAnswers": 28
+      }
+    },
+    "graph (files)": {
+      "certain": {
+        "recall": 0.25,
+        "precision": 0.009,
+        "medianCasePrecision": 0.026,
+        "found": 1591,
+        "of": 6361,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 286
+      },
+      "certain+guessed": {
+        "recall": 0.25,
+        "precision": 0.009,
+        "medianCasePrecision": 0.027,
+        "found": 1593,
+        "of": 6361,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 286
+      }
+    },
+    "same project": {
+      "recall": 0.28,
+      "precision": 0.003,
+      "medianCasePrecision": 0.002,
+      "found": 1779,
+      "of": 6361,
+      "medianPredictedFiles": 495,
+      "emptyAnswers": 0
+    },
+    "same folder": {
+      "recall": 0.069,
+      "precision": 0.021,
+      "medianCasePrecision": 0,
+      "found": 442,
+      "of": 6361,
+      "medianPredictedFiles": 5,
+      "emptyAnswers": 63
+    },
+    "co-change": {
+      "recall": 0.155,
+      "precision": 0.1,
+      "medianCasePrecision": 0.125,
+      "found": 984,
+      "of": 6361,
+      "medianPredictedFiles": 2,
+      "emptyAnswers": 393
+    },
+    "co-change (top 10)": {
+      "recall": 0.128,
+      "precision": 0.207,
+      "medianCasePrecision": 0.2,
+      "found": 813,
+      "of": 6361,
+      "medianPredictedFiles": 2,
+      "emptyAnswers": 393
+    },
+    "graph (lines, depth ≤ 2) + co-change (top 10)": {
+      "certain": {
+        "recall": 0.186,
+        "precision": 0.045,
+        "medianCasePrecision": 0.2,
+        "found": 1185,
+        "of": 6361,
+        "medianPredictedFiles": 2,
+        "emptyAnswers": 356
+      },
+      "certain+guessed": {
+        "recall": 0.274,
+        "precision": 0.059,
+        "medianCasePrecision": 0.188,
+        "found": 1746,
+        "of": 6361,
+        "medianPredictedFiles": 8,
+        "emptyAnswers": 150
+      }
+    },
+    "\uD83D\uDCDC (top 10)": {
+      "recall": 0.107,
+      "precision": 0.272,
+      "medianCasePrecision": 0.25,
+      "found": 680,
+      "of": 6361,
+      "medianPredictedFiles": 1,
+      "emptyAnswers": 406
+    },
+    "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+      "certain+guessed": {
+        "recall": 0.187,
+        "precision": 0.045,
+        "medianCasePrecision": 0.2,
+        "found": 1187,
+        "of": 6361,
+        "medianPredictedFiles": 2,
+        "emptyAnswers": 354
+      },
+      "certain+guessed+history": {
+        "recall": 0.257,
+        "precision": 0.058,
+        "medianCasePrecision": 0.214,
+        "found": 1632,
+        "of": 6361,
+        "medianPredictedFiles": 5,
+        "emptyAnswers": 168
+      }
+    }
+  },
+  "test2PredictsWhatBroke": {
+    "cases": 98,
+    "graph (lines)": {
+      "certain": {
+        "recall": 0.554,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 163,
+        "of": 294,
+        "medianPredictedFiles": 749,
+        "emptyAnswers": 4
+      },
+      "certain+guessed": {
+        "recall": 0.554,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 163,
+        "of": 294,
+        "medianPredictedFiles": 749,
+        "emptyAnswers": 4
+      }
+    },
+    "graph (lines, depth ≤ 1)": {
+      "certain": {
+        "recall": 0.34,
+        "precision": 0.005,
+        "medianCasePrecision": 0.003,
+        "found": 100,
+        "of": 294,
+        "medianPredictedFiles": 62,
+        "emptyAnswers": 4
+      },
+      "certain+guessed": {
+        "recall": 0.34,
+        "precision": 0.005,
+        "medianCasePrecision": 0.003,
+        "found": 100,
+        "of": 294,
+        "medianPredictedFiles": 62,
+        "emptyAnswers": 4
+      }
+    },
+    "graph (lines, depth ≤ 2)": {
+      "certain": {
+        "recall": 0.466,
+        "precision": 0.004,
+        "medianCasePrecision": 0.004,
+        "found": 137,
+        "of": 294,
+        "medianPredictedFiles": 182,
+        "emptyAnswers": 4
+      },
+      "certain+guessed": {
+        "recall": 0.466,
+        "precision": 0.004,
+        "medianCasePrecision": 0.004,
+        "found": 137,
+        "of": 294,
+        "medianPredictedFiles": 182,
+        "emptyAnswers": 4
+      }
+    },
+    "graph (lines, depth ≤ 3)": {
+      "certain": {
+        "recall": 0.52,
+        "precision": 0.002,
+        "medianCasePrecision": 0.002,
+        "found": 153,
+        "of": 294,
+        "medianPredictedFiles": 374,
+        "emptyAnswers": 4
+      },
+      "certain+guessed": {
+        "recall": 0.52,
+        "precision": 0.002,
+        "medianCasePrecision": 0.002,
+        "found": 153,
+        "of": 294,
+        "medianPredictedFiles": 374,
+        "emptyAnswers": 4
+      }
+    },
+    "graph (lines+deps)": {
+      "certain": {
+        "recall": 0.67,
+        "precision": 0.002,
+        "medianCasePrecision": 0.002,
+        "found": 197,
+        "of": 294,
+        "medianPredictedFiles": 856,
+        "emptyAnswers": 2
+      },
+      "certain+guessed": {
+        "recall": 0.67,
+        "precision": 0.002,
+        "medianCasePrecision": 0.002,
+        "found": 197,
+        "of": 294,
+        "medianPredictedFiles": 856,
+        "emptyAnswers": 2
+      }
+    },
+    "graph (files)": {
+      "certain": {
+        "recall": 0.66,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 194,
+        "of": 294,
+        "medianPredictedFiles": 1801,
+        "emptyAnswers": 1
+      },
+      "certain+guessed": {
+        "recall": 0.66,
+        "precision": 0.001,
+        "medianCasePrecision": 0.001,
+        "found": 194,
+        "of": 294,
+        "medianPredictedFiles": 1801,
+        "emptyAnswers": 1
+      }
+    },
+    "same project": {
+      "recall": 0.769,
+      "precision": 0.001,
+      "medianCasePrecision": 0.001,
+      "found": 226,
+      "of": 294,
+      "medianPredictedFiles": 2764,
+      "emptyAnswers": 1
+    },
+    "same folder": {
+      "recall": 0.187,
+      "precision": 0.002,
+      "medianCasePrecision": 0,
+      "found": 55,
+      "of": 294,
+      "medianPredictedFiles": 70,
+      "emptyAnswers": 1
+    },
+    "co-change": {
+      "recall": 0.167,
+      "precision": 0.004,
+      "medianCasePrecision": 0,
+      "found": 49,
+      "of": 294,
+      "medianPredictedFiles": 69,
+      "emptyAnswers": 5
+    },
+    "co-change (top 10)": {
+      "recall": 0.058,
+      "precision": 0.019,
+      "medianCasePrecision": 0,
+      "found": 17,
+      "of": 294,
+      "medianPredictedFiles": 10,
+      "emptyAnswers": 5
+    },
+    "graph (lines, depth ≤ 2) + co-change (top 10)": {
+      "certain": {
+        "recall": 0.466,
+        "precision": 0.004,
+        "medianCasePrecision": 0.004,
+        "found": 137,
+        "of": 294,
+        "medianPredictedFiles": 182,
+        "emptyAnswers": 4
+      },
+      "certain+guessed": {
+        "recall": 0.5,
+        "precision": 0.004,
+        "medianCasePrecision": 0.004,
+        "found": 147,
+        "of": 294,
+        "medianPredictedFiles": 190,
+        "emptyAnswers": 1
+      }
+    },
+    "\uD83D\uDCDC (top 10)": {
+      "recall": 0.082,
+      "precision": 0.031,
+      "medianCasePrecision": 0,
+      "found": 24,
+      "of": 294,
+      "medianPredictedFiles": 10,
+      "emptyAnswers": 7
+    },
+    "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+      "certain+guessed": {
+        "recall": 0.466,
+        "precision": 0.004,
+        "medianCasePrecision": 0.004,
+        "found": 137,
+        "of": 294,
+        "medianPredictedFiles": 182,
+        "emptyAnswers": 4
+      },
+      "certain+guessed+history": {
+        "recall": 0.486,
+        "precision": 0.004,
+        "medianCasePrecision": 0.004,
+        "found": 143,
+        "of": 294,
+        "medianPredictedFiles": 185,
+        "emptyAnswers": 1
+      }
+    }
+  },
+  "historySettings": "window 10, minShared 3, minShare 0.2, maxFiles 50, renames followed",
+  "historySelfCheck": true,
+  "gate2": {
+    "note": "D44 Gate 2: \uD83D\uDCDC from history older than each change; adds something when the gain's 95% range is above zero on ≥ 30 fixes",
+    "all": {
+      "fixes": 98,
+      "countsTowardVerdict": true,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.466,
+        "recallRange95": [
+          0.383,
+          0.565
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 182
+      },
+      "\uD83D\uDCDC (top 10)": {
+        "recall": 0.082,
+        "recallRange95": [
+          0.048,
+          0.12
+        ],
+        "precision": 0.031,
+        "precisionRange95": [
+          0.018,
+          0.044
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+        "recall": 0.486,
+        "recallRange95": [
+          0.403,
+          0.586
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 185
+      },
+      "recallGain": 0.02,
+      "recallGainRange95": [
+        0.006,
+        0.038
+      ],
+      "historyHelps": true,
+      "co-change (top 10)": {
+        "recall": 0.058,
+        "recallRange95": [
+          0.031,
+          0.09
+        ],
+        "precision": 0.019,
+        "precisionRange95": [
+          0.01,
+          0.029
+        ],
+        "medianPredictedFiles": 10
+      },
+      "medianFilesAdded": 4,
+      "checks": {
+        "addsSomething": true,
+        "filtersHelpNotHurt": true,
+        "answersStayShort": true
+      }
+    },
+    "singleTopic": {
+      "fixes": 85,
+      "countsTowardVerdict": true,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.498,
+        "recallRange95": [
+          0.402,
+          0.597
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 189
+      },
+      "\uD83D\uDCDC (top 10)": {
+        "recall": 0.088,
+        "recallRange95": [
+          0.046,
+          0.135
+        ],
+        "precision": 0.032,
+        "precisionRange95": [
+          0.017,
+          0.048
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+        "recall": 0.522,
+        "recallRange95": [
+          0.423,
+          0.621
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 197
+      },
+      "recallGain": 0.024,
+      "recallGainRange95": [
+        0.007,
+        0.047
+      ],
+      "historyHelps": true,
+      "co-change (top 10)": {
+        "recall": 0.06,
+        "recallRange95": [
+          0.03,
+          0.096
+        ],
+        "precision": 0.019,
+        "precisionRange95": [
+          0.009,
+          0.031
+        ],
+        "medianPredictedFiles": 10
+      },
+      "medianFilesAdded": 4,
+      "checks": {
+        "addsSomething": true,
+        "filtersHelpNotHurt": true,
+        "answersStayShort": true
+      }
+    },
+    "bundle": {
+      "fixes": 13,
+      "countsTowardVerdict": false,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.279,
+        "recallRange95": [
+          0.167,
+          0.52
+        ],
+        "precision": 0.006,
+        "precisionRange95": [
+          0.003,
+          0.01
+        ],
+        "medianPredictedFiles": 171
+      },
+      "\uD83D\uDCDC (top 10)": {
+        "recall": 0.047,
+        "recallRange95": [
+          0,
+          0.118
+        ],
+        "precision": 0.023,
+        "precisionRange95": [
+          0,
+          0.065
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + \uD83D\uDCDC (top 10)": {
+        "recall": 0.279,
+        "recallRange95": [
+          0.167,
+          0.52
+        ],
+        "precision": 0.005,
+        "precisionRange95": [
+          0.003,
+          0.01
+        ],
+        "medianPredictedFiles": 178
+      },
+      "recallGain": 0,
+      "recallGainRange95": [
+        0,
+        0
+      ],
+      "historyHelps": false,
+      "co-change (top 10)": {
+        "recall": 0.047,
+        "recallRange95": [
+          0,
+          0.138
+        ],
+        "precision": 0.02,
+        "precisionRange95": [
+          0,
+          0.045
+        ],
+        "medianPredictedFiles": 10
+      },
+      "medianFilesAdded": 3,
+      "checks": {
+        "addsSomething": false,
+        "filtersHelpNotHurt": true,
+        "answersStayShort": true
+      }
+    }
+  },
+  "tuning": null,
+  "gate1": {
+    "note": "D44 Gate 1: one case per fix; history helps when the 95% range of the recall gain is above zero on ≥ 30 fixes",
+    "all": {
+      "fixes": 98,
+      "countsTowardVerdict": true,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.466,
+        "recallRange95": [
+          0.383,
+          0.565
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 182
+      },
+      "co-change (top 10)": {
+        "recall": 0.058,
+        "recallRange95": [
+          0.031,
+          0.09
+        ],
+        "precision": 0.019,
+        "precisionRange95": [
+          0.01,
+          0.029
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + co-change (top 10)": {
+        "recall": 0.5,
+        "recallRange95": [
+          0.419,
+          0.596
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 190
+      },
+      "recallGain": 0.034,
+      "recallGainRange95": [
+        0.013,
+        0.06
+      ],
+      "historyHelps": true
+    },
+    "singleTopic": {
+      "fixes": 85,
+      "countsTowardVerdict": true,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.498,
+        "recallRange95": [
+          0.402,
+          0.597
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 189
+      },
+      "co-change (top 10)": {
+        "recall": 0.06,
+        "recallRange95": [
+          0.03,
+          0.096
+        ],
+        "precision": 0.019,
+        "precisionRange95": [
+          0.009,
+          0.031
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + co-change (top 10)": {
+        "recall": 0.538,
+        "recallRange95": [
+          0.449,
+          0.639
+        ],
+        "precision": 0.004,
+        "precisionRange95": [
+          0.003,
+          0.005
+        ],
+        "medianPredictedFiles": 195
+      },
+      "recallGain": 0.04,
+      "recallGainRange95": [
+        0.015,
+        0.072
+      ],
+      "historyHelps": true
+    },
+    "bundle": {
+      "fixes": 13,
+      "countsTowardVerdict": false,
+      "graph (lines, depth ≤ 2)": {
+        "recall": 0.279,
+        "recallRange95": [
+          0.167,
+          0.52
+        ],
+        "precision": 0.006,
+        "precisionRange95": [
+          0.003,
+          0.01
+        ],
+        "medianPredictedFiles": 171
+      },
+      "co-change (top 10)": {
+        "recall": 0.047,
+        "recallRange95": [
+          0,
+          0.138
+        ],
+        "precision": 0.02,
+        "precisionRange95": [
+          0,
+          0.045
+        ],
+        "medianPredictedFiles": 10
+      },
+      "graph (lines, depth ≤ 2) + co-change (top 10)": {
+        "recall": 0.279,
+        "recallRange95": [
+          0.167,
+          0.52
+        ],
+        "precision": 0.005,
+        "precisionRange95": [
+          0.003,
+          0.01
+        ],
+        "medianPredictedFiles": 180
+      },
+      "recallGain": 0,
+      "recallGainRange95": [
+        0,
+        0
+      ],
+      "historyHelps": false
+    },
+    "bundlePattern": "\\b(fixes|polish(es)?|misc|bunch|collection|various|random|several|a few|lots? of|and more|tech debt)\\b"
+  },
+  "test2Fixes": {
+    "fixCommitsSampled": 400,
+    "fixCommitsMatching": 465,
+    "changeFixPairs": 673,
+    "fixesWithFilesElsewhere": 99,
+    "trivialFixesExcluded": 219,
+    "cases": 98,
+    "handCheckSample": [
+      {
+        "fix": "b778e5a1cc42df855b0414dbde2c565712555482",
+        "fixSubject": "[PM-44658] fix: Send and apply U2F AppID for migrated WebAuthn 2FA keys (#8554)",
+        "bundle": false,
+        "changes": [
+          "b11ed3b62e [PM-40870] Auth renovate fido2 v4 migration (#8071)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Common/Fakes/FakeWebAuthnAuthenticator.cs",
+          "test/Core.Test/Auth/Identity/WebAuthnTokenProviderMigratedU2fKeyTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "608746dcab8da5dc98da764c2a38853c611556ab",
+        "fixSubject": "[PM-42940] fix: prevent custom-role collection bypass on GetAdmin cipher endpoint (#8472)",
+        "bundle": true,
+        "changes": [
+          "0c29e9227c Remove provider-export-permission feature flag (#5263)",
+          "46b4d48a8f [PM-41268] Withhold gated cipher secrets behind a type-checked witness (#8115)",
+          "f6ebb20847 [Provider] Add support for events (#1447)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Api/Utilities/ServiceCollectionExtensions.cs",
+          "src/Core/Vault/Authorization/Ciphers/CipherOrganizationAuthorizationHandler.cs",
+          "src/Core/Vault/Authorization/Ciphers/CipherOrganizationOperationRequirement.cs",
+          "test/Core.Test/Vault/Authorization/CipherOrganizationAuthorizationHandlerTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "8551fb499a509be8bd60e1157c13d38898d3403b",
+        "fixSubject": "[BRE-1175] Fix Teams integration tenant (#8452)",
+        "bundle": false,
+        "changes": [
+          "a565fd9ee4 Add Microsoft Teams integration (#6410)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Core/Dirt/Services/Implementations/TeamsService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "2294b786bc771290059137468d1ec3b1fc2c71c2",
+        "fixSubject": "[PM-39927] Subscription preview fixes (#8337)",
+        "bundle": true,
+        "changes": [
+          "27de6da992 Feat: Add Organization Subscription-Preview Endpoint (#8245)",
+          "2fe59bfbba Resolve Item-Scoped Discounts for Subscription Preview (#8336)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Libraries/Invoicing/InvoicePreviews/InvoicePreviewBuilder.cs",
+          "src/Libraries/Invoicing/InvoicePreviews/Models/InvoicePreview.cs",
+          "src/Libraries/Invoicing/InvoicePreviews/Models/InvoicePreviewDiscount.cs",
+          "src/Libraries/Invoicing/InvoicePreviews/Models/PasswordManagerInvoiceItems.cs",
+          "src/Libraries/Invoicing/InvoicePreviews/Models/PurchasableProration.cs",
+          "src/Libraries/Invoicing/InvoicePreviews/ProrationMapper.cs",
+          "test/Libraries/Invoicing.Test/InvoicePreviewBuilderTests.cs",
+          "test/Libraries/Invoicing.Test/ProrationMapperTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "9951ac79cd00a765ec7544b2839101228756a97f",
+        "fixSubject": "[SHOT-187] fix: Make database migration execution timeout configurable (#8143)",
+        "bundle": false,
+        "changes": [
+          "2790687dc2 [PM-6938] Allow certain database operations to be skipped (#3914)",
+          "2d257dc274 chore: run `dotnet format` (#5137)",
+          "743465273c [PM-6909] Centralize database migration logic (#3910)",
+          "b38b537ed1 Add variable for production migration transaction level (#4702)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Migrator.Test/DbMigratorTests.cs",
+          "util/Migrator/MigratorConstants.cs",
+          "util/Setup/EnvironmentFileBuilder.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "88b37eb2c3be089ddf6709a2abd3d26ea4fcdd1e",
+        "fixSubject": "[PM-16936] Fix double encoding (#8047)",
+        "bundle": false,
+        "changes": [
+          "18aed0bd79 Added conditional subject and button text to invite email. (#6304)",
+          "1b75e35c31 [PM-10319] - Revoke Non Complaint Users for 2FA and Single Org Policy Enablement (#5037)",
+          "2242a70e50 [PM-336] Nullable Platform & Unowned Services (#5646)",
+          "2e3e96a25c [PM-1095][PM-1104] Update email template (#2746)",
+          "3422f4cd50 [PM-18971] Special Characters in Org Names (#5514)",
+          "4264fc0729 [PM-7004] Org Admin Initiate Delete (#3905)",
+          "6d1e6e4b31 [PM-37648] Fix double HTML encoding in emergency access emails (#7652)",
+          "7c216366a7 [PM-31153] email updates for domain claim pt 2 (#6965)",
+          "9560a32495 [SM-1211] Adding API endpoint to send out Access Request for SM to Admins, addi… (#4155)",
+          "9b3adf0ddc [PM-21741] Welcome email updates (#6479)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Core.Test/Utilities/CoreHelpersTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "58c0897a521e3e400bfba469c46979adf68a2c43",
+        "fixSubject": "[PM-38874] fix: Keep Admin org page accessible when Stripe customer is deleted (#7913)",
+        "bundle": false,
+        "changes": [
+          "fc1c488a78 [AC-2567] Billing Performance Improvements (#4143)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Admin.Test/AdminConsole/Controllers/OrganizationsControllerTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "3c0b1ece991467e2ab73194b13255cc862a52b0f",
+        "fixSubject": "[PM-38830] fix: Surface fixed-amount and time-bounded discounts in billing API (#7814)",
+        "bundle": false,
+        "changes": [
+          "f6be80f0ab [PM-37170] feat: Add churn-mitigation offer query, command, and API endpoints (#7722)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Api/Models/Response/BillingCustomerDiscount.cs",
+          "src/Core/Models/Business/SubscriptionInfo.cs",
+          "test/Api.Test/Models/Response/BillingCustomerDiscountTests.cs",
+          "test/Core.Test/Models/Business/SubscriptionInfoTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "94f2bc3bf9775b1d8c2c455223894745a44b74c4",
+        "fixSubject": "[PM-25056] - Deadlock testing fix (#7478)",
+        "bundle": false,
+        "changes": [
+          "03327cb082 [PM-24278] Fix sproc to return UserId (#6203)",
+          "0bb818bc97 [PM-34147] Add GetManyConfirmedAcceptedDetailsByUserAsync to IOrganizationUserRepository (#7399)",
+          "2986a883eb [PM-25126] Add Bulk Policy Details (#6256)",
+          "449603d180 [PM-26632] - Adding Idempotent Confirm User (#6459)",
+          "45ac58b7b5 [PM-34146] Add `GetManyConfirmedAcceptedByUserIdAsync(Guid userId)` to the `IPolicyRepository` interface (#7392)",
+          "463ca89710 [PM-32066] - Add Org Ability View (#7194)",
+          "54d59b3b92 [PM-16812] Shortcut duplicate group patch requests (#5354)",
+          "786b0edceb [PM-18527] - Fix allowing restored user to own multiple free orgs (#5444)",
+          "83478f9c69 [PM-13274] [Unified] Add integration tests for creating and updating collections (#5814)",
+          "86ce3a86e9 [PM-20452] - Offloading Stripe Update (#6034)",
+          "99454f5fe7 [PM-33216] Finalize RequireSsoPolicyRequirement (#7173)",
+          "9b313d9c0a [PM-25923] Simplify and align response models for Organization members and Provider users (#6385)",
+          "d2410747d0 [PM-22503] Fix manage cipher permission (#5972)",
+          "d83395aeb0 [PM-25372] Filter out DefaultUserCollections from CiphersController.GetAssignedOrganizationCiphers (#6274)",
+          "de504d800b [PM-24055] - Collection Users and Groups null on Public response (#6713)",
+          "ff5659cc0f Add bulk default collection creation method (#6075)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Infrastructure.IntegrationTest/AdminConsole/Repositories/CollectionRepository/CreateDefaultCollectionsSharedTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "0a8d6d426803ed5450ed957f1a54384158e84f38",
+        "fixSubject": "[PM-32260] Fix missing device approval event logs for accepted users (#7247)",
+        "bundle": false,
+        "changes": [
+          "0662fc2163 log events to various organization indexes as well",
+          "1c3afcdffc Trusted Device Encryption feature (#3151)",
+          "5d26a2040a [PM-33042] Refactor EventService to remove deprecated GetOrganizationAbilitiesAsync (#7240)",
+          "9e718d7336 [PM-15637] Add Email Notification Templates and Logic for Device Approval Requests (#5270)",
+          "aef05f5fb6 [PM-19290] Skip the notification step if no admin emails are available. (#5582)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Core/Dirt/Services/IEventService.cs",
+          "src/Core/Dirt/Services/NoopImplementations/NoopEventService.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "ad19efcff7a4dacb3d538689479867dd780e14eb",
+        "fixSubject": "[PM-22236] Fix invited accounts stuck in intermediate claimed status (#6810)",
+        "bundle": false,
+        "changes": [
+          "6cb97d9bf9 [PM-18972] - Fix query for Org By User Domain (#5474)",
+          "786b0edceb [PM-18527] - Fix allowing restored user to own multiple free orgs (#5444)",
+          "86ce3a86e9 [PM-20452] - Offloading Stripe Update (#6034)",
+          "a618f97234 [PM 20621]Update error message when lowering seat count (#5836)",
+          "acd556d56f [PM-21031]\u00A0Optimize GET Members endpoint performance (#5907)",
+          "c189e4aaf5 [PM-22104] Migrate default collection when org user is removed (#6135)",
+          "d6cd73cfcc [PM-11404]\u00A0Account Management: Prevent a verified user from purging their vault (#4853)",
+          "f2180aa7b7 [PM-10311] Account Management: Create helper methods for checking against verified domains (#4636)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Infrastructure.IntegrationTest/AdminConsole/Repositories/OrganizationRepository/GetByVerifiedUserEmailDomainAsyncTests.cs",
+          "test/Infrastructure.IntegrationTest/AdminConsole/Repositories/OrganizationUserRepository/GetManyByOrganizationWithClaimedDomainsAsyncTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "02be34159d1371e74a683084c2ecdd19eebf3ac6",
+        "fixSubject": "fix(vuln): Change OTP and Email providers to use time-constant equality operators",
+        "bundle": false,
+        "changes": [
+          "828003f101 [PM-19055] Add OTP Token Provider that is not dependent on the User entity (#6081)",
+          "d2567dd42d [PM-5518] Refactor Email Token Providers (#3784)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Core/Auth/Identity/TokenProviders/EmailTokenProvider.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "2e14a46ceeddafc56e9ddc6c67c897325b5d6315",
+        "fixSubject": "[PM-22344] - fix Error: Cannot Decrypt when moving a vault item to a collection (#5911)",
+        "bundle": true,
+        "changes": [
+          "2c4393cc16 [PM-22204] - update cipher/share endpoint to return revision date (#5900)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Core.Test/Vault/Services/CipherServiceTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "786b0edcebd19c08992194e46886d5c37b8a85f9",
+        "fixSubject": "[PM-18527] - Fix allowing restored user to own multiple free orgs (#5444)",
+        "bundle": false,
+        "changes": [
+          "04e5626c57 [PM-16777] Fix exception when bulk restoring revoked users who never accepted invitations (#5224)",
+          "0a01051d83 [EC-507 / EC-508] SCIM CQRS Refactor - Groups/Users (#2344)",
+          "24b63f2dcd [PM-12493] Extract ConfirmUser methods from OrganizationService into commands (#5505)",
+          "37ed4f43b2 [EC-449] Event log user for SCIM events (#2306)",
+          "395d6e845c [AC-2678] Enterprise to Families Sponsorship Bugs (#4118)",
+          "4643f5960e [EC-635] Extract organizationService.UpdateLicenseAsync to a command (#2408)",
+          "58c6f09629 [PM-12684] Remove Members Bulk 2FA feature flag logic (#4864)",
+          "6a77a6d8ee [PM-14552] Update error messages copy (#5059)",
+          "7c3637c8ba [EC-387] Don't count revoked users towards occupied seat count (#2256)",
+          "8d69bb0aaa [AC-1698] Check if a user has 2FA enabled more efficiently (#4524)",
+          "93e49ffe74 [AC-607]\u00A0Extract IOrganizationService.DeleteUserAsync into IRemoveOrganizationUserCommand (#4803)",
+          "a12b61cc9e [PM-17168] Sync organization user revoked/restored status immediately via push notification (#5330)",
+          "b2a0aa2860 EC-262 - implement org user deactivated flag and behavior server (#2050)",
+          "c0a4ba8de1 [AC-2965] Use OrganizationBillingService to purchase org when FF is on (#4737)",
+          "ebdd30f5d4 [EC-388] Enforce organization policies when restoring user (#2152)",
+          "febc696c80 [AC-240] - BUG - Confirm Admin/Owners to org when excluded from Single Org Policy (#4087)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Core/AdminConsole/OrganizationFeatures/OrganizationUsers/RestoreUser/v1/IRestoreOrganizationUserCommand.cs",
+          "src/Core/AdminConsole/OrganizationFeatures/OrganizationUsers/RestoreUser/v1/RestoreOrganizationUserCommand.cs",
+          "src/Core/AdminConsole/Repositories/IOrganizationRepository.cs",
+          "src/Infrastructure.Dapper/AdminConsole/Repositories/OrganizationRepository.cs",
+          "src/Infrastructure.EntityFramework/AdminConsole/Repositories/OrganizationRepository.cs",
+          "test/Core.Test/AdminConsole/OrganizationFeatures/OrganizationUsers/RestoreUser/RestoreOrganizationUserCommandTests.cs",
+          "test/Infrastructure.IntegrationTest/AdminConsole/Repositories/OrganizationRepositoryTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "933b3e969619b4a64adf2f1e0cc1565b216655f3",
+        "fixSubject": "Fix flaky OrganizationService tests (#4686)",
+        "bundle": false,
+        "changes": [
+          "a6d97118fa Feature/bit auto data (#2219)"
+        ],
+        "fixFilesElsewhere": [
+          "test/Core.Test/AdminConsole/Services/OrganizationServiceTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "c5d5de0aed34bb92fab4a01e81ee24ffe9fc0115",
+        "fixSubject": "[AC-2334] Fix unable to load members when permissions is \"null\" (#3922)",
+        "bundle": false,
+        "changes": [
+          "a9b9231cfa [AC-2114] Downgrade Custom roles to User if flexible collections are enabled and only active permissions are 'Edit/Delete assigned collections' (#3770)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Core/Utilities/CoreHelpers.cs",
+          "test/Api.Test/AdminConsole/Controllers/OrganizationUsersControllerTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "f9038472ce495e0ac58520aa92ba9ffc36ba0816",
+        "fixSubject": "Fix typos in comments (#2876)",
+        "bundle": false,
+        "changes": [
+          "1652669667 [PS-1928] Cipher Collections Fix (#2462)",
+          "2bf8438ff7 [EC-502] Rate Limiting Improvements (#2231)"
+        ],
+        "fixFilesElsewhere": [
+          "bitwarden_license/src/Sso/Controllers/AccountController.cs",
+          "bitwarden_license/src/Sso/Utilities/ClaimsExtensions.cs",
+          "src/Admin/Controllers/ToolsController.cs",
+          "test/Core.Test/Services/HandlebarsMailServiceTests.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "b070e9a387deda9a94d0517c3c1156fb5e684db7",
+        "fixSubject": "[PS-589] Fix emergency contact takeover device verification and endpoints for its settings (#2016)",
+        "bundle": false,
+        "changes": [
+          "2e2d3075d1 EC-198 Added feature flag for 2FA Email for new device login (#1993)",
+          "a7a45893a3 PS-82 check send 2FA email for new devices on TwoFactorController send-email-login (#1977)"
+        ],
+        "fixFilesElsewhere": [
+          "src/Api/Models/Request/DeviceVerificationRequestModel.cs",
+          "src/Api/Models/Response/DeviceVerificationResponseModel.cs",
+          "src/Core/Entities/User.cs",
+          "src/Core/Utilities/ClaimsExtensions.cs",
+          "test/Core.Test/Utilities/ClaimsExtensionsTests.cs",
+          "util/MySqlMigrations/Migrations/20220524171600_DeviceUnknownVerification.Designer.cs",
+          "util/MySqlMigrations/Migrations/20220524171600_DeviceUnknownVerification.cs",
+          "util/MySqlMigrations/Migrations/DatabaseContextModelSnapshot.cs",
+          "util/PostgresMigrations/Migrations/20220524170740_DeviceUnknownVerification.Designer.cs",
+          "util/PostgresMigrations/Migrations/20220524170740_DeviceUnknownVerification.cs",
+          "util/PostgresMigrations/Migrations/DatabaseContextModelSnapshot.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "7cc7b84eaf4e8cf779444115b82293dbdc29939a",
+        "fixSubject": "use fixed-time comparison of secrets (#1698)",
+        "bundle": false,
+        "changes": [
+          "022e404cc5 Attachment blob upload (#1229)",
+          "5259b07889 create org with license file"
+        ],
+        "fixFilesElsewhere": [
+          "src/Billing/Controllers/AppleController.cs",
+          "src/Billing/Controllers/BitPayController.cs",
+          "src/Billing/Controllers/PayPalController.cs",
+          "src/Billing/Controllers/StripeController.cs",
+          "src/Core/Services/Implementations/UserService.cs",
+          "src/Core/Utilities/CoreHelpers.cs"
+        ],
+        "genuine": null
+      },
+      {
+        "fix": "255855887b2463478ec93133bee301c61a18b517",
+        "fixSubject": "fix double `//`",
+        "bundle": false,
+        "changes": [
+          "3ac1f87e12 env files for compose. fixes to push relays"
+        ],
+        "fixFilesElsewhere": [
+          "src/Core/Services/Implementations/BaseIdentityClientService.cs"
+        ],
+        "genuine": null
+      }
+    ]
+  },
+  "exactCheck": null,
+  "test4CompileBreak": null,
+  "test3StableAndFast": null
+}

@@ -319,6 +319,7 @@ AreaCommands.Add(root);
 PageCommands.Add(root);
 ReleaseCommands.Add(root);
 DashboardCommands.Add(root);
+GitHubCommands.Add(root);
 
 return Cli.Execute(root, args, prettyOption);
 

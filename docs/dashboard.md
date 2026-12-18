@@ -17,7 +17,7 @@ stangent dashboard              # a free port; --port 5199 to pick one
 It prints one envelope as soon as it answers, then serves until Ctrl+C:
 
 ```json
-{"ok":true,"result":{"docs":["kavita-fsd"],"pagesBuilt":true,"stop":"Ctrl+C","url":"http://127.0.0.1:53124/"}}
+{"ok":true,"result":{"docs":["kavita-fsd"],"pagesBuilt":true,"stop":"Ctrl+C","url":"http://127.0.0.1:53124/","webhook":"http://127.0.0.1:53125/github"}}
 ```
 
 Open the `url` in a browser. It listens on 127.0.0.1 only and refuses a request naming any other host (400), so nothing
@@ -26,6 +26,23 @@ off the machine, and no web page elsewhere, can reach it. A write (D705) must al
 (a page from another local server is refused too); anything else is 403, and a body value of the wrong type is 400. A page
 on another site can't send that header or JSON without the browser asking this server first, and it never says yes. Warnings (pages not built, no truth map) go to stderr. A port
 already taken is exit 2, `port_in_use`.
+
+**GitHub's push webhook (D815, D816).** `webhook` is a second listener, on 127.0.0.1 too (`--webhook-port N`, else a free
+port), that answers `POST /github` and nothing else (404), so a tunnel pointed at it reaches no page and no write. Set up once:
+
+```bash
+openssl rand -hex 32 | stangent github webhook-secret     # saved in the keychain for this project (origin's address, else the folder); never printed
+# GitHub → Settings → Webhooks → Add: <the tunnel's address>/github, application/json, the same secret, just the push event
+```
+
+Each message's `X-Hub-Signature-256` is checked against that secret first (none saved: 503; wrong: 401). A `push` to an
+environment's branch (`release.prod`, `release.environments`) is 202 and that branch is fetched into `origin/<branch>`; `ping`,
+other events and other branches are 200 and nothing is done; a body that isn't JSON is 400. Only the branch name is read from
+a message. On start the dashboard fetches every environment's branch, so a message missed while it was closed is caught up.
+A fetch never asks for a password (`GIT_TERMINAL_PROMPT=0`). While developing, no tunnel is needed: GitHub's own `gh webhook forward
+--repo=<owner/repo> --events=push --url=<webhook> --secret=<the same secret>` (`gh extension install cli/gh-webhook`) adds a webhook
+that lives while it runs. Tried for real that way on 2026-12-18, on a private scratch repo: a pushed `PROJ-1` commit on the uat
+branch was heard, fetched and found on uat only; an unsigned message got 401 and the pages' address on the webhook port 404.
 
 ## What it serves
 
@@ -195,6 +212,8 @@ picked (`?section=S-0019&tab=rulings`, `?area=5`), so Back and a shared link wor
   sentence in The text. `TruthMapPage` gives each of a row's `sentences` its `id` (`FsdSentences.ForPage`: the section's permanent id and a fingerprint of
   its words, so a reworded sentence is another page), `under` (what it stands under) and `check`, its own check from `sentences.json` with `codeChanged`
   (against prod's commit, D813); the map's `prodRef` and `prodBranch` say where prod's code was read from, or that there is no prod branch yet, under "Checked";
+  each linked ticket's `where` (D816, from `/api/tickets/<doc>`): each environment whose branch is here, prod last, `on` when a commit on it names the key
+  (`Environments.Where`, as releases find a ticket's commits, so a copy on a release branch counts): "On prod.", "On dev and uat, not on prod yet.", "No commit names it yet.";
   each finding has `sentences`, all it speaks of, and `evidence`, its code lines. No `id`: a title, a lead-in or a table's header nothing speaks of. The
   status: the finding's, but "Differs" once ruled that the app must change; with no finding "Not checked", "Can't tell" or "Nothing to check". Below: edge
   cases, tickets and tests of the behaviours linked to it, narrowed by "Show" above five things, opening on what is still open.

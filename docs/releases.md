@@ -66,7 +66,7 @@ Nothing is pushed and the person's checkout isn't touched: the branch is built i
 `.stangent/releases/<branch>/worktree` (git-ignored), and a conflict is fixed there.
 
 **The branch (D617, D633 (2)).** `release.branches` in `stangent.yaml`: `shared` (the default) cuts `release/<date>` from
-`release.prod` (default `main`); `separate` cuts `release/<target>-<date>` from the target. `--branches` and `--branch`
+`release.prod` (default `main`; the environments before it, each with its branch, are `release.environments`, default `{dev: dev, uat: uat}`, D816, which names no prod); `separate` cuts `release/<target>-<date>` from the target. `--branches` and `--branch`
 change one build. A branch that exists is refused.
 
 **Before anything is made (D627).** Every dependency finding of the plan needs a choice: add the left-out ticket to the keys,
